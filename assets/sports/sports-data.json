@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T18:42:58.506Z",
+  "updatedAt": "2026-11-29T20:42:50.567Z",
   "baseball": {
     "yankees": {
       "active": true,
@@ -50,15 +50,6 @@
       "shortName": "Liverpool",
       "upcoming": [
         {
-          "id": "5795528",
-          "date": "2026-11-29T12:00:00.000Z",
-          "when": "today · Sun, Nov 29 · 7:00 AM ET",
-          "status": "scheduled",
-          "home": "Everton",
-          "away": "Liverpool",
-          "competition": "Premier League"
-        },
-        {
           "id": "5795541",
           "date": "2026-12-02T19:30:00.000Z",
           "when": "Wed, Dec 2 · 2:30 PM ET",
@@ -93,6 +84,15 @@
           "home": "Liverpool",
           "away": "Leeds",
           "competition": "Premier League"
+        },
+        {
+          "id": "6532340",
+          "date": "2026-12-16T20:00:00.000Z",
+          "when": "Wed, Dec 16 · 3:00 PM ET",
+          "status": "scheduled",
+          "home": "Liverpool",
+          "away": "Bournemouth",
+          "competition": "EFL Cup"
         }
       ],
       "standings": {
@@ -101,92 +101,92 @@
           {
             "rank": 1,
             "team": "Arsenal",
-            "points": 28,
-            "played": 11,
+            "points": 29,
+            "played": 12,
             "highlight": false
           },
           {
             "rank": 2,
-            "team": "Brighton",
-            "points": 22,
-            "played": 11,
+            "team": "Man City",
+            "points": 23,
+            "played": 12,
             "highlight": false
           },
           {
             "rank": 3,
-            "team": "Man City",
+            "team": "Brighton",
             "points": 22,
-            "played": 11,
+            "played": 12,
             "highlight": false
           },
           {
             "rank": 4,
             "team": "Liverpool",
-            "points": 21,
-            "played": 11,
+            "points": 22,
+            "played": 12,
             "highlight": true
           },
           {
             "rank": 5,
+            "team": "Bournemouth",
+            "points": 21,
+            "played": 12,
+            "highlight": false
+          },
+          {
+            "rank": 6,
             "team": "Brentford",
             "points": 20,
             "played": 12,
             "highlight": false
           },
           {
-            "rank": 6,
+            "rank": 7,
             "team": "Leeds",
             "points": 20,
             "played": 12,
             "highlight": false
           },
           {
-            "rank": 7,
-            "team": "Bournemouth",
+            "rank": 8,
+            "team": "Tottenham",
             "points": 18,
-            "played": 11,
+            "played": 12,
             "highlight": false
           },
           {
-            "rank": 8,
+            "rank": 9,
+            "team": "Hull",
+            "points": 17,
+            "played": 12,
+            "highlight": false
+          },
+          {
+            "rank": 10,
+            "team": "Everton",
+            "points": 17,
+            "played": 12,
+            "highlight": false
+          },
+          {
+            "rank": 11,
             "team": "Chelsea",
             "points": 16,
             "played": 12,
             "highlight": false
           },
           {
-            "rank": 9,
-            "team": "Everton",
+            "rank": 12,
+            "team": "Newcastle",
             "points": 16,
-            "played": 11,
-            "highlight": false
-          },
-          {
-            "rank": 10,
-            "team": "Tottenham",
-            "points": 15,
-            "played": 11,
-            "highlight": false
-          },
-          {
-            "rank": 11,
-            "team": "Aston Villa",
-            "points": 15,
             "played": 12,
             "highlight": false
           },
           {
-            "rank": 12,
-            "team": "Hull",
-            "points": 14,
-            "played": 11,
-            "highlight": false
-          },
-          {
             "rank": 13,
-            "team": "Newcastle",
-            "points": 13,
-            "played": 11,
+            "team": "Aston Villa",
+            "points": 15,
+            "played": 12,
             "highlight": false
           },
           {
@@ -214,14 +214,14 @@
             "rank": 17,
             "team": "Fulham",
             "points": 11,
-            "played": 11,
+            "played": 12,
             "highlight": false
           },
           {
             "rank": 18,
             "team": "Sunderland",
             "points": 9,
-            "played": 11,
+            "played": 12,
             "highlight": false
           },
           {
@@ -235,7 +235,7 @@
             "rank": 20,
             "team": "Crystal Palace",
             "points": 7,
-            "played": 11,
+            "played": 12,
             "highlight": false
           }
         ]
@@ -246,15 +246,6 @@
       "team": "Hearts",
       "shortName": "Hearts",
       "upcoming": [
-        {
-          "id": "5793984",
-          "date": "2026-11-29T15:00:00.000Z",
-          "when": "today · Sun, Nov 29 · 10:00 AM ET",
-          "status": "scheduled",
-          "home": "Hearts",
-          "away": "Celtic",
-          "competition": "Premiership"
-        },
         {
           "id": "5793990",
           "date": "2026-12-02T19:45:00.000Z",
@@ -290,6 +281,15 @@
           "home": "Hearts",
           "away": "Motherwell",
           "competition": "Premiership"
+        },
+        {
+          "id": "6112418",
+          "date": "2026-12-17T20:00:00.000Z",
+          "when": "Thu, Dec 17 · 3:00 PM ET",
+          "status": "scheduled",
+          "home": "Pafos FC",
+          "away": "Hearts",
+          "competition": "Conference League"
         }
       ],
       "standings": {
@@ -306,22 +306,22 @@
             "rank": 2,
             "team": "Celtic",
             "points": 34,
-            "played": 14,
-            "highlight": false
-          },
-          {
-            "rank": 3,
-            "team": "Falkirk",
-            "points": 24,
             "played": 15,
             "highlight": false
           },
           {
-            "rank": 4,
+            "rank": 3,
             "team": "Hearts",
-            "points": 23,
-            "played": 13,
+            "points": 26,
+            "played": 14,
             "highlight": true
+          },
+          {
+            "rank": 4,
+            "team": "Falkirk",
+            "points": 24,
+            "played": 15,
+            "highlight": false
           },
           {
             "rank": 5,
@@ -480,37 +480,37 @@
           },
           {
             "rank": 7,
+            "team": "Swansea",
+            "points": 30,
+            "played": 18,
+            "highlight": false
+          },
+          {
+            "rank": 8,
             "team": "QPR",
             "points": 29,
             "played": 18,
             "highlight": false
           },
           {
-            "rank": 8,
+            "rank": 9,
             "team": "Blackburn",
             "points": 28,
             "played": 18,
             "highlight": false
           },
           {
-            "rank": 9,
+            "rank": 10,
             "team": "West Ham",
             "points": 27,
             "played": 18,
             "highlight": false
           },
           {
-            "rank": 10,
+            "rank": 11,
             "team": "Sheff Utd",
             "points": 27,
             "played": 18,
-            "highlight": false
-          },
-          {
-            "rank": 11,
-            "team": "Swansea",
-            "points": 27,
-            "played": 17,
             "highlight": false
           },
           {
@@ -557,14 +557,14 @@
           },
           {
             "rank": 18,
-            "team": "Cardiff",
+            "team": "Millwall",
             "points": 18,
-            "played": 17,
+            "played": 18,
             "highlight": false
           },
           {
             "rank": 19,
-            "team": "Millwall",
+            "team": "Cardiff",
             "points": 18,
             "played": 18,
             "highlight": false
@@ -613,15 +613,6 @@
       "shortName": "Fiorentina",
       "upcoming": [
         {
-          "id": "5749768",
-          "date": "2026-11-29T11:30:00.000Z",
-          "when": "today · Sun, Nov 29 · 6:30 AM ET",
-          "status": "scheduled",
-          "home": "Udinese",
-          "away": "Fiorentina",
-          "competition": "Serie A"
-        },
-        {
           "id": "5749772",
           "date": "2026-12-07T19:45:00.000Z",
           "when": "Mon, Dec 7 · 2:45 PM ET",
@@ -656,6 +647,15 @@
           "home": "Fiorentina",
           "away": "Bologna",
           "competition": "Serie A"
+        },
+        {
+          "id": "5749804",
+          "date": "2027-01-02T14:00:00.000Z",
+          "when": "Sat, Jan 2 · 9:00 AM ET",
+          "status": "scheduled",
+          "home": "Fiorentina",
+          "away": "Lazio",
+          "competition": "Serie A"
         }
       ],
       "standings": {
@@ -670,29 +670,29 @@
           },
           {
             "rank": 2,
+            "team": "Roma",
+            "points": 33,
+            "played": 13,
+            "highlight": false
+          },
+          {
+            "rank": 3,
             "team": "Inter",
             "points": 32,
             "played": 13,
             "highlight": false
           },
           {
-            "rank": 3,
-            "team": "Roma",
-            "points": 30,
-            "played": 12,
-            "highlight": false
-          },
-          {
             "rank": 4,
-            "team": "Milan",
-            "points": 27,
-            "played": 12,
+            "team": "Como",
+            "points": 29,
+            "played": 13,
             "highlight": false
           },
           {
             "rank": 5,
-            "team": "Como",
-            "points": 26,
+            "team": "Milan",
+            "points": 27,
             "played": 12,
             "highlight": false
           },
@@ -707,21 +707,21 @@
             "rank": 7,
             "team": "Juventus",
             "points": 21,
-            "played": 12,
+            "played": 13,
             "highlight": false
           },
           {
             "rank": 8,
-            "team": "Bologna",
+            "team": "Napoli",
             "points": 19,
             "played": 13,
             "highlight": false
           },
           {
             "rank": 9,
-            "team": "Napoli",
-            "points": 18,
-            "played": 12,
+            "team": "Bologna",
+            "points": 19,
+            "played": 13,
             "highlight": false
           },
           {
@@ -756,7 +756,7 @@
             "rank": 14,
             "team": "Monza",
             "points": 10,
-            "played": 12,
+            "played": 13,
             "highlight": false
           },
           {
@@ -770,35 +770,35 @@
             "rank": 16,
             "team": "Fiorentina",
             "points": 9,
-            "played": 12,
+            "played": 13,
             "highlight": true
           },
           {
             "rank": 17,
-            "team": "Sassuolo",
-            "points": 8,
-            "played": 12,
+            "team": "Udinese",
+            "points": 9,
+            "played": 13,
             "highlight": false
           },
           {
             "rank": 18,
+            "team": "Sassuolo",
+            "points": 9,
+            "played": 13,
+            "highlight": false
+          },
+          {
+            "rank": 19,
             "team": "Parma",
             "points": 8,
             "played": 13,
             "highlight": false
           },
           {
-            "rank": 19,
+            "rank": 20,
             "team": "Venezia",
             "points": 7,
             "played": 13,
-            "highlight": false
-          },
-          {
-            "rank": 20,
-            "team": "Udinese",
-            "points": 6,
-            "played": 12,
             "highlight": false
           }
         ]
@@ -860,17 +860,17 @@
         "rows": [
           {
             "rank": 1,
+            "team": "Polissya Zhytomyr",
+            "points": 30,
+            "played": 13,
+            "highlight": false
+          },
+          {
+            "rank": 2,
             "team": "Shakhtar Donetsk",
             "points": 30,
             "played": 13,
             "highlight": true
-          },
-          {
-            "rank": 2,
-            "team": "Polissya Zhytomyr",
-            "points": 29,
-            "played": 12,
-            "highlight": false
           },
           {
             "rank": 3,
@@ -889,15 +889,15 @@
           {
             "rank": 5,
             "team": "Karpaty",
-            "points": 22,
-            "played": 12,
+            "points": 23,
+            "played": 13,
             "highlight": false
           },
           {
             "rank": 6,
             "team": "LNZ Cherkasy",
-            "points": 19,
-            "played": 12,
+            "points": 22,
+            "played": 13,
             "highlight": false
           },
           {
@@ -932,7 +932,7 @@
             "rank": 11,
             "team": "Epitsentr Kamianets-Podilskyi",
             "points": 13,
-            "played": 13,
+            "played": 14,
             "highlight": false
           },
           {
@@ -944,30 +944,30 @@
           },
           {
             "rank": 13,
+            "team": "Kryvbas",
+            "points": 10,
+            "played": 12,
+            "highlight": false
+          },
+          {
+            "rank": 14,
             "team": "Obolon Kyiv",
             "points": 9,
             "played": 13,
             "highlight": false
           },
           {
-            "rank": 14,
+            "rank": 15,
             "team": "Veres Rivne",
             "points": 9,
-            "played": 13,
-            "highlight": false
-          },
-          {
-            "rank": 15,
-            "team": "Kudrivka",
-            "points": 8,
-            "played": 12,
+            "played": 14,
             "highlight": false
           },
           {
             "rank": 16,
-            "team": "Kryvbas",
-            "points": 7,
-            "played": 11,
+            "team": "Kudrivka",
+            "points": 8,
+            "played": 12,
             "highlight": false
           }
         ]
