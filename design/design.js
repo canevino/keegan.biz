@@ -1,478 +1,360 @@
 (() => {
   'use strict';
-  const projects = window.DESIGN_PORTFOLIO || [];
-  if (!projects.length) return;
+  const source = window.DESIGN_PORTFOLIO;
+  if (!Array.isArray(source) || !source.length) return;
+  const sourceById = Object.fromEntries(source.map(project => [project.id, project]));
+  const from = (project, chapter, slide) => sourceById[project].chapters[chapter].slides[slide];
 
-  const byId = id => document.getElementById(id);
-  const overview = byId('overview');
-  const study = byId('study');
-  const index = byId('work-index');
-  const gallery = byId('project-gallery');
-  const featureImage = byId('feature-image');
-  const featureDescription = byId('feature-description');
-  const dialog = byId('art-dialog');
-  const dialogImage = byId('art-dialog-image');
-  const dialogCaption = byId('art-dialog-caption');
+  // Curated spreads use the existing source objects. No image path is rewritten.
+  // Unfeatured source artwork remains available in the expandable archive.
+  const studies = [
+    {
+      id: 'triennial', name: 'Triennial 2025', title: 'Triennial 2025',
+      tagline: 'Campaign design for the Boston Public Art Triennial',
+      role: 'Design and production, working from Siena Scarff Design’s brand guidelines',
+      cover: sourceById.triennial.cover,
+      spreads: [
+        {title: 'Campaign identity', summary: 'The More ___ identity adapted for window posters, A-frames, and digital kiosks.', kind: 'lead', items: [from('triennial',0,0),from('triennial',1,0),from('triennial',1,1)]},
+        {title: 'Across formats', summary: 'Transit artwork and event designs using the same type and color system.', kind: 'wide', items: [from('triennial',1,2),from('triennial',2,0),from('triennial',2,1)]}
+      ],
+      story: [
+        ['Campaign system', 'I adapted the More ___ identity across a citywide public art exhibition. Siena Scarff Design developed the brand guidelines. I applied them to bus wraps, digital kiosks, A-frames, window posters, and a map showing twenty artist locations across nine neighborhoods. Each piece needed to work at a different distance and carry a different amount of information.', 'After the Triennial closed, I updated the window poster shown here to keep directing visitors to Swoon’s installation.'],
+        ['Extensions', 'For individual events, I used the same identity in new formats. The Art + Stroll walking-tour flyer uses an edited Boston skyline, with an animated version for social media. Public Processes brought the system to a co-presented exhibition with Boston Cyberarts, pairing it with an architectural drawing and model.'],
+        ['Credits', 'Design and production by Keegan Andrulis. Brand guidelines by Siena Scarff Design. Produced in-house at the Boston Public Art Triennial, 2025.']
+      ]
+    },
+    {
+      id: 'making-public', name: 'Making Public', title: 'Making Public',
+      tagline: 'Print and digital design for the Triennial’s 2025 convening',
+      role: 'Event design and production for the Boston Public Art Triennial',
+      cover: from('triennial',3,1).front,
+      spreads: [
+        {title: 'Event identity', summary: 'One set of graphics used for the event banner, printed program, social posts, and documentation.', kind: 'wide', items: [from('triennial',3,0),from('triennial',3,1),from('triennial',3,2),from('triennial',3,3)]}
+      ],
+      story: [
+        ['Making Public', 'I designed the print and digital materials for Making Public, the Triennial’s October 2025 convening at Roxbury Community College. Source imagery came from a youth workshop led by Ñ Press with NUBE East Boston, part of Gabriel Sosa’s Triennial project. I adapted this material for posters, wayfinding, a program handout, a QR flyer, a newsletter ad, and the event banner.'],
+        ['Credits', 'Design by Keegan Andrulis. Source imagery created at a youth workshop with Ñ Press and NUBE East Boston for Gabriel Sosa’s project Ñ Press. Event photography by Annielly Camargo. Produced in-house at the Boston Public Art Triennial, 2025.']
+      ]
+    },
+    {
+      id: 'angels', name: 'Better Angels', title: 'Better Angels',
+      tagline: 'Identity, printed objects, and signage for a participatory public artwork',
+      role: 'Identity, collateral, map illustration, and production with Heather Kapplow',
+      cover: sourceById.angels.cover,
+      spreads: [
+        {title: 'Identity in use', summary: 'A printed identity designed to accompany an installation that invited visitors to take part.', kind: 'lead', items: [
+          {type: 'image', title: 'Foldout takeaway in use', src: sourceById.angels.cover, alt: 'Visitors using the Better Angels foldout takeaway'},
+          from('angels',1,1), from('angels',0,0)
+        ]},
+        {title: 'Printed takeaways', summary: 'A foldout card and paper whistle that visitors could fold, fill out, and use.', kind: 'lead', items: [from('angels',1,0),from('angels',2,0),from('angels',2,1)]},
+        {title: 'Signage and participation', summary: 'Interpretive signage and documentation from the installation.', kind: 'lead', items: [from('angels',3,1),from('angels',3,0),from('angels',3,5)]}
+      ],
+      story: [
+        ['The installation', 'Better Angels is a participatory pop-up installation by Boston artist Heather Kapplow, commissioned by the Boston Public Art Triennial. Inflatable clouds, a set of gates, and a cast of angels invited visitors to pause, connect, and reflect. I worked with the artist on the identity, and with fabricators on the physical takeaways and signage.'],
+        ['Printed work', 'The identity appears on flyers, rack cards, interpretive and directional signs, a T-shirt, and a preview render. I drew a map to locate the installation and a simple illustration of the inflatable structures. Triennial staff hand tie-dyed the shirts I designed. I also edited a Pneuhaus 3D model into a promotional image before the installation was built.'],
+        ['Takeaways', 'The Heaven Membership Card is a working paper whistle that visitors could fill out and use to call the angels. A separate foldout card holds the whistle and stands like a set of gates. It includes project information and instructions. Both pieces needed to be cut, folded, and handled as objects.'],
+        ['Credits', 'Identity, collateral, and map illustration by Keegan Andrulis. Installation and flyer illustration by Heather Kapplow. Foldout illustration by Bithiah Holton. Foldout sky photograph by Chris Blake. Preview based on a Pneuhaus 3D model, edited by Keegan Andrulis. T-shirts designed by Keegan Andrulis and hand tie-dyed by Triennial staff. Documentation photography by Mel Taing. Commissioned by the Boston Public Art Triennial.']
+      ],
+      archiveLabel: 'More documentation'
+    },
+    {
+      id: 'winter', name: 'Paul Winter Concert Posters', title: 'Paul Winter Concert Posters',
+      tagline: 'Three concert posters for the Paul Winter Consort',
+      role: 'Poster design and concert production, 2023–2024',
+      cover: from('winter',0,2).src,
+      spreads: [
+        {title: 'The concert series', summary: 'Each poster uses an image connected to its music and a different typographic treatment.', kind: 'equal', items: sourceById.winter.chapters[0].slides}
+      ],
+      notes: {
+        'Adventures in the Universe': 'NASA’s Hubble Ultra Deep Field, paired with condensed typography for a concert drawing on Charles Ives.',
+        'Spring Equinox Celebration': 'NOAA satellite imagery, with type running around the globe.',
+        'This Glorious Earth': 'A Paul Winter Consort archive photograph from Crestone, Colorado.'
+      },
+      story: [
+        ['Adventures in the Universe', 'This concert at Yale’s Woolsey Hall marked Charles Ives’s 150th birthday and drew on his unfinished Universe Symphony. I used the Hubble Ultra Deep Field. Its small patch of apparently empty sky contains thousands of galaxies, which connected to the concert’s musical ideas. Heavy condensed type fills the width of the sheet.'],
+        ['Spring Equinox Celebration', 'The image is a NOAA satellite capture of Earth at the vernal equinox, when daylight and darkness are nearly equal at every latitude. I adjusted the image and set the type around the globe. The serif refers to the late 1960s and 1970s, when the Consort formed and released some of its best-known albums.'],
+        ['This Glorious Earth', 'For an Earth Day concert at the Cathedral of St. John the Divine, I used an archival photograph of Crestone, Colorado. The Consort recorded its 2007 album This Glorious Earth there, at 11,800 feet in the Sangre de Cristo Mountains. A photograph of the place connected directly to the music. I used the same condensed type as Adventures in the Universe but set it smaller to give more space to the photograph.'],
+        ['Credits', 'Design by Keegan Andrulis for the Paul Winter Consort, 2023–2024. Adventures in the Universe image from NASA/ESA’s Hubble Ultra Deep Field. Spring Equinox Celebration image from NOAA GOES-East. This Glorious Earth photograph from the Paul Winter Consort archive.']
+      ]
+    },
+    {
+      id: 'prx', name: 'PRX and Radiotopia', title: 'PRX and Radiotopia',
+      tagline: 'Podcast promotion, a newsletter identity, and a network campaign',
+      role: 'Graphic design at PRX, 2024',
+      cover: from('prx',0,0).src,
+      spreads: [
+        {title: 'Ear Hustle', summary: 'Hero artwork for an Apple Podcasts feature on the show’s 2024 election episode.', kind: 'wide', items: [from('prx',0,0)]},
+        {title: 'In the Queue and Radiotopia', summary: 'A newsletter identity and a social graphic promoting ad-free listening.', kind: 'pair', items: [from('prx',1,0),from('prx',1,1)]}
+      ],
+      story: [
+        ['Ear Hustle', 'Ear Hustle is a Radiotopia show made inside San Quentin and a Pulitzer Prize finalist. I wrote a pitch to Apple Podcasts for a feature on its 2024 election episode, in which the team held a presidential poll inside San Quentin. Apple selected it, then needed hero artwork quickly. I used Damien Linnane’s pencil illustration and developed a stars-and-stripes wordmark for the episode.'],
+        ['In the Queue', 'In the Queue is the new name and logo I designed for PRX’s monthly newsletter, previously called Storytime. The mark makes a play button from stacked list lines, combining the ideas of listening and a lineup.'],
+        ['Radiotopia', 'I made a social graphic featuring four Radiotopia shows to promote ad-free subscriptions on Apple Podcasts.'],
+        ['Credits', 'Ear Hustle hero artwork designed by Keegan Andrulis, with illustration by Damien Linnane. In the Queue logo and Radiotopia graphic designed by Keegan Andrulis. Produced at PRX, 2024.']
+      ]
+    },
+    {
+      id: 'college', name: 'Earlier work', title: 'Earlier work',
+      tagline: 'Student radio, a student election campaign, and wine-label design',
+      role: 'Design and illustration at Trinity College Dublin',
+      cover: from('college',0,2).src,
+      spreads: [
+        {title: 'Trinity FM', summary: 'Identity and event graphics made for the student-run radio station.', kind: 'equal', items: sourceById.college.chapters[0].slides},
+        {title: 'Fullam Campaign', summary: 'A coordinated series of graphics for Gabi Fullam’s student election campaign.', kind: 'equal', items: sourceById.college.chapters[1].slides},
+        {title: 'Cane Vino', summary: 'Four illustrated labels designed as a single wine range.', kind: 'four', items: sourceById.college.chapters[2].slides}
+      ],
+      story: [
+        ['Trinity FM', 'I designed a new identity for Trinity College Dublin’s student radio station and ran its social media. The logo uses a wave motif that reads as a sound wave and broadcast signal. I made seasonal color versions and a series of social graphics for station meetings and live music events, including Arts Block Bash.'],
+        ['Fullam Campaign', 'I designed campaign materials for Gabi Fullam’s run for Trinity College Dublin Students’ Union president, which she won on the first count. The campaign focused on racial justice, accessibility, and support for vulnerable students. I made Instagram assets, profile filters, video, and the #ImForFullam treatment. A consistent green, purple, and white palette held the posters, manifesto graphics, and motion together.'],
+        ['Cane Vino', 'For a marketing and branding elective, I designed four wine labels using my own illustrations. Each varietal has its own drawing, palette, and cap, selected to suit the wine. The two reds share a deep red cap. Cabernet Sauvignon uses a loose line drawing, and Pinot Noir pairs a watercolor pinecone with floral lettering. Gewürztraminer has a colorful drawing of a house and a green cap. Grenache Rosé uses an abstract drawing and a white cap. The same label structure connects the series.'],
+        ['Credits', 'Design and illustration by Keegan Andrulis. Trinity College Dublin.']
+      ]
+    }
+  ];
 
-  let previewIndex = 0;
-  let projectIndex = -1;
-  let slideIndex = 0;
-  let activeGroups = [];
-  let groupSize = 2;
-  let lightboxIndex = -1;
-  let lightboxItems = [];
-  let resizeTick = null;
-  let galleryScrollTick = null;
-  let navigationRelease = null;
-  let scrollingByControls = false;
+  const $ = id => document.getElementById(id);
+  const overview = $('overview');
+  const study = $('study');
+  const index = $('work-index');
+  const spreadsContainer = $('project-spreads');
+  const featureImage = $('feature-image');
+  const featureDescription = $('feature-description');
+  const dialog = $('art-dialog');
+  const dialogImage = $('art-dialog-image');
+  let preview = 0;
+  let current = -1;
+  let lightbox = [];
+  let lightboxIndex = 0;
 
-  function el(tag, className = '', text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-  }
-  function button(label, action, className = '') {
-    const node = el('button', className, label);
-    node.type = 'button';
-    node.addEventListener('click', action);
-    return node;
-  }
-  function picture(src, alt, eager = false) {
-    const img = el('img');
-    img.src = src;
-    img.alt = alt || '';
-    img.decoding = 'async';
-    img.loading = eager ? 'eager' : 'lazy';
-    return img;
-  }
+  const node = (tag, cls = '', text = '') => {
+    const result = document.createElement(tag);
+    if (cls) result.className = cls;
+    if (text) result.textContent = text;
+    return result;
+  };
+  const action = (label, handler, cls = 'text-action') => {
+    const control = node('button', cls, label);
+    control.type = 'button';
+    control.addEventListener('click', handler);
+    return control;
+  };
 
   function showPreview(i) {
-    previewIndex = i;
-    const project = projects[i];
-    featureImage.src = project.cover;
-    featureImage.alt = project.tagline;
-    featureDescription.textContent = project.tagline;
-    byId('feature-open').setAttribute('aria-label', `Open ${project.name}`);
-    index.querySelectorAll('.work-item').forEach((node, j) => {
-      node.classList.toggle('is-active', j === i);
-      if (j === i) node.setAttribute('aria-current', 'true');
-      else node.removeAttribute('aria-current');
+    preview = i;
+    const selected = studies[i];
+    featureImage.src = selected.cover;
+    featureImage.alt = `${selected.name} project preview`;
+    featureDescription.textContent = selected.tagline;
+    $('feature-open').setAttribute('aria-label', `Open ${selected.name}`);
+    index.querySelectorAll('button').forEach((button, position) => {
+      const active = position === i;
+      button.classList.toggle('is-active', active);
+      if (active) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
     });
   }
-
-  projects.forEach((project, i) => {
-    const item = button('', () => openProject(i), 'work-item');
-    item.classList.add(`work-item--${project.id}`);
-    item.append(el('span', '', project.name), el('span', 'work-mark', '+'));
-    item.querySelector('.work-mark').setAttribute('aria-hidden', 'true');
-    item.addEventListener('mouseenter', () => {
-      if (matchMedia('(hover: hover) and (pointer: fine)').matches) showPreview(i);
-    });
-    item.addEventListener('focus', () => showPreview(i));
-    index.append(item);
+  studies.forEach((project, i) => {
+    const control = action('', () => openProject(i), 'work-item');
+    control.append(node('span', '', project.name), node('span', 'work-mark', '+'));
+    control.querySelector('.work-mark').setAttribute('aria-hidden', 'true');
+    control.addEventListener('mouseenter', () => showPreview(i));
+    control.addEventListener('focus', () => showPreview(i));
+    index.append(control);
   });
-  byId('feature-open').addEventListener('click', () => openProject(previewIndex));
-  byId('feature-action').addEventListener('click', () => openProject(previewIndex));
+  $('feature-open').addEventListener('click', () => openProject(preview));
+  $('feature-action').addEventListener('click', () => openProject(preview));
+  showPreview(0);
 
-  function registerLightbox(src, alt, title) {
-    if (!lightboxItems.some(item => item.src === src)) lightboxItems.push({src, alt, title});
+  function artworkSource(item) {
+    return item.type === 'image' ? item.src : item.type === 'folder'
+      ? '/design/assets/better%20angels%20takeaway%20outside.png' : item.front;
   }
-  function showLightboxImage() {
-    const item = lightboxItems[lightboxIndex];
-    if (!item) return;
-    dialogImage.onload = null;
-    dialogImage.style.maxWidth = '';
-    dialogImage.style.maxHeight = '';
-    dialogImage.src = item.src;
-    dialogImage.alt = item.alt || item.title;
-    dialogCaption.textContent = item.title;
-    const syncSize = () => {
-      if (dialogImage.src !== new URL(item.src, document.baseURI).href) return;
-      if (!dialogImage.naturalWidth) return;
-      dialogImage.style.maxWidth = `${dialogImage.naturalWidth}px`;
-      dialogImage.style.maxHeight = `${dialogImage.naturalHeight}px`;
+  function alternateSource(item) {
+    return item.type === 'folder' ? '/design/assets/better%20angels%20takeaway%20inside.png'
+      : (item.back || '');
+  }
+  function setNativeImageBounds() {
+    const currentItem = lightbox[lightboxIndex];
+    if (!currentItem) return;
+    dialogImage.onload = () => {
+      dialogImage.style.setProperty('--native-width', `${dialogImage.naturalWidth}px`);
+      dialogImage.style.setProperty('--native-height', `${dialogImage.naturalHeight}px`);
     };
-    if (dialogImage.complete && dialogImage.naturalWidth) syncSize();
-    else dialogImage.onload = syncSize;
-    byId('art-dialog-prev').disabled = lightboxIndex <= 0;
-    byId('art-dialog-next').disabled = lightboxIndex >= lightboxItems.length - 1;
+    dialogImage.style.removeProperty('--native-width');
+    dialogImage.style.removeProperty('--native-height');
+    dialogImage.src = currentItem.src;
+    dialogImage.alt = currentItem.alt;
+    $('art-dialog-caption').textContent = currentItem.title;
+    $('art-dialog-prev').disabled = lightboxIndex <= 0;
+    $('art-dialog-next').disabled = lightboxIndex >= lightbox.length - 1;
+    if (dialogImage.complete && dialogImage.naturalWidth) dialogImage.onload();
   }
-  function openLarge(src, alt, title) {
-    if (!src || !dialog?.showModal) return;
-    let match = lightboxItems.findIndex(item => item.src === src);
-    if (match < 0) {
-      registerLightbox(src, alt, title || alt || 'Artwork');
-      match = lightboxItems.length - 1;
-    }
-    lightboxIndex = match;
-    showLightboxImage();
-    if (!dialog.open) dialog.showModal();
+  function openLightbox(src, title, alt) {
+    const found = lightbox.findIndex(x => x.src === src);
+    if (found < 0) lightbox.push({src, title, alt});
+    lightboxIndex = found >= 0 ? found : lightbox.length - 1;
+    setNativeImageBounds();
+    if (!dialog.open && typeof dialog.showModal === 'function') dialog.showModal();
   }
-  function moveLightbox(direction) {
-    const next = lightboxIndex + direction;
-    if (next < 0 || next >= lightboxItems.length) return;
+  function lightboxMove(delta) {
+    const next = lightboxIndex + delta;
+    if (next < 0 || next >= lightbox.length) return;
     lightboxIndex = next;
-    showLightboxImage();
+    setNativeImageBounds();
   }
-  byId('art-dialog-prev').addEventListener('click', () => moveLightbox(-1));
-  byId('art-dialog-next').addEventListener('click', () => moveLightbox(1));
-  byId('art-dialog-close').addEventListener('click', () => dialog.close());
+  $('art-dialog-prev').addEventListener('click', () => lightboxMove(-1));
+  $('art-dialog-next').addEventListener('click', () => lightboxMove(1));
+  $('art-dialog-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-  dialog.addEventListener('close', () => { dialogImage.removeAttribute('src'); dialogImage.onload = null; });
+  dialog.addEventListener('close', () => { dialogImage.removeAttribute('src'); });
+  document.addEventListener('keydown', event => {
+    if (!dialog.open) return;
+    if (event.key === 'ArrowRight') { event.preventDefault(); lightboxMove(1); }
+    if (event.key === 'ArrowLeft') { event.preventDefault(); lightboxMove(-1); }
+  });
 
-  // Keep the original fold prototype and source files. Its folding geometry can
-  // be revisited independently, without changing the rest of the gallery.
-  function makeFoldout() {
-    const outside = '/design/assets/better%20angels%20takeaway%20outside.png';
-    const inside = '/design/assets/better%20angels%20takeaway%20inside.png';
-    let folded = false;
-    let flipped = false;
-    const view = el('div', 'folder-view');
-    const stage = button('', () => { folded = !folded; sync(); }, 'folder-stage');
-    const flat = picture(outside, 'Better Angels takeaway laid flat');
-    flat.className = 'folder-flat';
-    const model = el('div', 'paper-folder');
-    model.setAttribute('aria-hidden', 'true');
-    for (const part of ['center', 'tongue', 'left', 'right']) {
-      const pane = el('div', `folder-panel folder-panel--${part}`);
-      pane.append(el('div', 'folder-panel__face folder-panel__face--front folder-art--outside'),
-                  el('div', 'folder-panel__face folder-panel__face--back folder-art--inside'));
-      model.append(pane);
+  function renderArtwork(item, project, featured = false) {
+    const figure = node('figure', `artwork${featured ? ' artwork--lead' : ''}`);
+    const media = node('div', 'artwork-media');
+    const mainSrc = artworkSource(item);
+    const altSrc = alternateSource(item);
+    const title = item.title.replace(/\s*·\s*interactive model/i, '');
+    const titleAlt = item.alt || title;
+    const open = action('', () => {
+      const showAlt = media.classList.contains('is-switched') ||
+        (window.matchMedia('(hover: hover) and (pointer: fine)').matches && media.matches(':hover'));
+      openLightbox(showAlt && altSrc ? altSrc : mainSrc, title, titleAlt);
+    }, 'artwork-image-button');
+    open.setAttribute('aria-label', `Enlarge ${title}`);
+    const front = node('img', 'state-front');
+    front.src = mainSrc;
+    front.alt = titleAlt;
+    front.loading = featured ? 'eager' : 'lazy';
+    front.decoding = 'async';
+    open.append(front);
+    if (altSrc) {
+      media.classList.add('has-alternate');
+      const back = node('img', 'state-back');
+      back.src = altSrc;
+      back.alt = '';
+      back.loading = 'lazy';
+      back.decoding = 'async';
+      open.append(back);
     }
-    stage.append(flat, model);
-    const actions = el('div', 'slide-actions');
-    const fold = button('fold', () => { folded = !folded; sync(); }, 'text-action');
-    const flip = button('inside', () => { flipped = !flipped; sync(); }, 'text-action');
-    actions.append(fold, flip);
-    function sync() {
-      view.classList.toggle('is-folded', folded);
-      view.classList.toggle('is-flipped', flipped);
-      flat.src = flipped ? inside : outside;
-      flat.alt = `Better Angels takeaway ${flipped ? 'inside' : 'outside'}`;
-      fold.textContent = folded ? 'unfold' : 'fold';
-      flip.textContent = flipped ? 'outside' : 'inside';
-      fold.setAttribute('aria-pressed', String(folded));
-      flip.setAttribute('aria-pressed', String(flipped));
-      stage.setAttribute('aria-pressed', String(folded));
-      stage.setAttribute('aria-label', folded ? 'Unfold paper takeaway' : 'Fold paper takeaway');
-    }
-    sync();
-    view.append(stage);
-    return {node: view, actions};
-  }
-
-  // Each carousel stop is a group of related works. The next group stays
-  // partly visible to indicate horizontal browsing.
-  function renderArtwork(entry, i) {
-    const item = entry.item;
-    const figure = el('figure', 'viewer-artwork');
-    const frame = el('div', 'viewer-image-frame');
-    const actions = el('div', 'slide-actions');
-    const alt = item.alt || item.title;
-
-    if (item.type === 'image') {
-      frame.append(picture(item.src, alt, i < 2));
-      registerLightbox(item.src, alt, item.title);
-      actions.append(button('enlarge', () => openLarge(item.src, alt, item.title), 'text-action'));
-    } else if (item.type === 'switch' || item.type === 'flip') {
-      let pinned = false;
-      frame.classList.add('has-reverse', `has-reverse--${item.type}`);
-      registerLightbox(item.front, alt, item.title);
-      registerLightbox(item.back, `${item.title}, reverse or in use`, item.title);
-      if (item.type === 'switch') {
-        const front = picture(item.front, alt, i < 2);
-        const back = picture(item.back, `${item.title}, in use`);
-        front.className = 'state-primary';
-        back.className = 'state-secondary';
-        frame.append(front, back);
-      } else {
-        const inner = el('div', 'flip-inner');
-        const front = el('div', 'flip-face front');
-        const back = el('div', 'flip-face back');
-        front.append(picture(item.front, alt, i < 2));
-        back.append(picture(item.back, `${item.title}, reverse side`));
-        inner.append(front, back);
-        frame.append(inner);
-      }
-      const toggle = button(item.type === 'switch' ? 'in use' : 'flip', () => {
-        pinned = !pinned;
-        frame.classList.toggle('is-pinned', pinned);
-        toggle.textContent = pinned ? (item.type === 'switch' ? 'artwork' : 'front') : (item.type === 'switch' ? 'in use' : 'flip');
-        toggle.setAttribute('aria-pressed', String(pinned));
-      }, 'text-action');
+    media.append(open);
+    const caption = node('figcaption', 'artwork-caption');
+    const copy = node('div');
+    copy.append(node('h3', '', title));
+    const description = project.notes?.[title] || item.description;
+    if (description) copy.append(node('p', '', description));
+    caption.append(copy);
+    if (altSrc) {
+      const toggle = action(item.type === 'switch' ? 'in use' : item.type === 'folder' ? 'inside' : 'flip', () => {
+        const toggled = media.classList.toggle('is-switched');
+        toggle.setAttribute('aria-pressed', String(toggled));
+        toggle.textContent = toggled ? (item.type === 'switch' ? 'artwork' : item.type === 'folder' ? 'outside' : 'front') :
+          (item.type === 'switch' ? 'in use' : item.type === 'folder' ? 'inside' : 'flip');
+      }, 'text-action artwork-toggle');
       toggle.setAttribute('aria-pressed', 'false');
-      const large = button('enlarge', () => {
-        const hovered = matchMedia('(hover: hover) and (pointer: fine)').matches && frame.matches(':hover');
-        openLarge(pinned || hovered ? item.back : item.front, alt, item.title);
-      }, 'text-action');
-      actions.append(toggle, large);
-    } else if (item.type === 'folder') {
-      const foldout = makeFoldout();
-      frame.classList.add('viewer-image-frame--folder');
-      frame.append(foldout.node);
-      actions.append(...foldout.actions.children);
-      const outside = '/design/assets/better%20angels%20takeaway%20outside.png';
-      registerLightbox(outside, alt, item.title);
-      registerLightbox('/design/assets/better%20angels%20takeaway%20inside.png', alt, item.title);
-      actions.append(button('enlarge', () => openLarge(outside, alt, item.title), 'text-action'));
+      caption.append(toggle);
     }
-
-    const caption = el('figcaption', 'viewer-caption');
-    const copy = el('div', 'viewer-caption-copy');
-    copy.append(el('h4', '', item.title));
-    if (item.description) copy.append(el('p', '', item.description));
-    caption.append(copy, actions);
-    figure.append(frame, caption);
+    figure.append(media, caption);
+    lightbox.push({src: mainSrc, alt: titleAlt, title});
+    if (altSrc) lightbox.push({src: altSrc, alt: titleAlt, title: `${title} - alternate view`});
     return figure;
   }
 
+  function renderSpread(data, project) {
+    const section = node('section', `spread spread--${data.kind}`);
+    const heading = node('div', 'spread-heading');
+    heading.append(node('h2', '', data.title), node('p', '', data.summary));
+    section.append(heading);
+    const media = node('div', 'spread-media');
+    if (data.kind === 'lead') {
+      media.append(renderArtwork(data.items[0], project, true));
+      const aside = node('div', 'spread-side');
+      data.items.slice(1).forEach(item => aside.append(renderArtwork(item, project)));
+      media.append(aside);
+    } else if (data.kind === 'wide') {
+      media.append(renderArtwork(data.items[0], project, true));
+      if (data.items.length > 1) {
+        const below = node('div', 'wide-support');
+        below.style.setProperty('--count', data.items.length - 1);
+        data.items.slice(1).forEach(item => below.append(renderArtwork(item, project)));
+        media.append(below);
+      }
+    } else {
+      media.style.setProperty('--count', data.items.length);
+      data.items.forEach(item => media.append(renderArtwork(item, project)));
+    }
+    section.append(media);
+    return section;
+  }
+
+  function archiveItems(project) {
+    if (project.id !== 'angels') return [];
+    const used = new Set(project.spreads.flatMap(spread => spread.items));
+    return sourceById.angels.chapters.flatMap(chapter => chapter.slides).filter(item => !used.has(item));
+  }
   function renderStory(project) {
-    const notes = byId('project-notes');
-    const container = byId('project-notes-copy');
-    notes.open = false;
+    const container = $('project-notes-copy');
+    $('project-notes').open = false;
     container.replaceChildren();
-    if (!project.story) { notes.hidden = true; return; }
-    const story = el('div', 'project-story');
-    const intro = el('section', 'project-story-section');
-    intro.append(el('p', '', project.story.intro));
-    story.append(intro);
-    project.story.sections.forEach(section => {
-      const article = el('section', 'project-story-section');
-      article.append(el('h3', '', section.heading));
-      section.paragraphs.forEach(paragraph => article.append(el('p', '', paragraph)));
-      story.append(article);
-    });
-    const credits = el('section', 'project-story-section project-story-credits');
-    credits.append(el('h3', '', 'Credits'), el('p', '', project.story.credit));
-    story.append(credits);
-    container.append(story);
-    notes.hidden = false;
-  }
-
-  // Chapter structure drives the groups. A single larger piece or a clear pair
-  // is easier to read than three small thumbnails. Poster series remain together.
-  function groupSlides(project) {
-    const entries = project.chapters.flatMap((chapter, chapterIndex) =>
-      chapter.slides.map(item => ({chapter, chapterIndex, item})));
-    const mobile = matchMedia('(max-width: 700px)').matches;
-    groupSize = mobile ? 1 : 2;
-    if (mobile) return entries.map(entry => [entry]);
-
-    // Match the actual series, rather than creating arbitrary grids. These
-    // groups keep related artworks together without reducing them to thumbnails.
-    const compositions = {
-      triennial: [[0,1],[2,3],[4,5],[6,7],[8,9]],
-      angels: [[0,1],[2,3],[4,5],[6,7],[8,9],[10,11],[12,13,14]],
-      winter: [[0,1,2]],
-      prx: [[0],[1,2]],
-      college: [[0,1,2],[3,4,5],[6,7],[8,9]]
-    };
-    const planned = compositions[project.id];
-    if (planned && planned.flat().length === entries.length &&
-        planned.flat().every((index, position) => index === position)) {
-      return planned.map(group => group.map(index => entries[index]));
-    }
-    // Safe fallback when new artwork is added to the data later.
-    const groups = [];
-    for (let i = 0; i < entries.length; i += 2) groups.push(entries.slice(i,i+2));
-    return groups;
-  }
-
-  // A regular scroll container replaces the old wheel-driven jump system.
-  // Buttons scroll to group boundaries; touch and trackpad gestures remain native.
-  function positionSlide(animate = true) {
-    const viewport = byId('viewer-visual');
-    const track = byId('viewer-track');
-    const group = track?.children[slideIndex];
-    if (!viewport || !group) return;
-    viewport.scrollTo({
-      left: group.offsetLeft,
-      behavior: animate && !matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 'smooth' : 'instant'
+    project.story.forEach(([heading, ...paragraphs]) => {
+      const section = node('section');
+      section.append(node('h3', '', heading));
+      paragraphs.forEach(text => section.append(node('p', '', text)));
+      container.append(section);
     });
   }
-
-  function showCurrentInfo() {
-    const group = activeGroups[slideIndex];
-    if (!group) return;
-    byId('viewer-track')?.querySelectorAll('.viewer-cluster').forEach((node, i) => {
-      const current = i === slideIndex;
-      node.classList.toggle('is-current', current);
-      // Keep peeking images out of the keyboard tab sequence until selected.
-      node.querySelectorAll('button').forEach(control => {
-        control.tabIndex = current ? 0 : -1;
-      });
-    });
-    const chapter = group[0].chapter;
-    byId('viewer-chapter').textContent = chapter.title;
-    byId('viewer-summary').textContent = chapter.summary || '';
-    byId('viewer-count').textContent = `${slideIndex + 1} / ${activeGroups.length}`;
-    byId('viewer-prev').disabled = slideIndex === 0;
-    byId('viewer-next').disabled = slideIndex === activeGroups.length - 1;
-  }
-
-  function moveSlide(index, animate = true) {
-    slideIndex = Math.max(0, Math.min(activeGroups.length - 1, index));
-    scrollingByControls = true;
-    if (navigationRelease) clearTimeout(navigationRelease);
-    showCurrentInfo();
-    positionSlide(animate);
-    navigationRelease = setTimeout(() => {
-      scrollingByControls = false;
-      syncVisibleGroup();
-    }, animate ? 700 : 40);
-  }
-
-  function syncVisibleGroup() {
-    const viewport = byId('viewer-visual');
-    const track = byId('viewer-track');
-    if (!viewport || !track || projectIndex < 0) return;
-    const position = viewport.scrollLeft;
-    let closest = slideIndex;
-    let minimum = Infinity;
-    Array.from(track.children).forEach((group, index) => {
-      const distance = Math.abs(group.offsetLeft - position);
-      if (distance < minimum) { minimum = distance; closest = index; }
-    });
-    if (closest !== slideIndex) {
-      slideIndex = closest;
-      showCurrentInfo();
-    }
-  }
-
-  function renderProject() {
-    const project = projects[projectIndex];
-    study.dataset.project = project.id;
-    byId('study-title').textContent = project.title;
-    byId('study-tagline').textContent = project.tagline;
+  function renderProject(project) {
+    $('study-title').textContent = project.title;
+    $('study-tagline').textContent = project.tagline;
+    $('study-role').textContent = project.role;
+    lightbox = [];
+    spreadsContainer.replaceChildren();
     renderStory(project);
-    lightboxItems = [];
-    activeGroups = groupSlides(project);
-    slideIndex = 0;
-    if (galleryScrollTick) { clearTimeout(galleryScrollTick); galleryScrollTick = null; }
-    if (navigationRelease) { clearTimeout(navigationRelease); navigationRelease = null; }
-    scrollingByControls = false;
-    gallery.replaceChildren();
-
-    const viewer = el('div', 'viewer');
-    const context = el('div', 'viewer-context');
-    const chapter = el('h3', '', ''); chapter.id = 'viewer-chapter';
-    const summary = el('p', '', ''); summary.id = 'viewer-summary';
-    const controls = el('div', 'viewer-controls');
-    const count = el('span', 'viewer-count', ''); count.id = 'viewer-count';
-    count.setAttribute('aria-live', 'polite');
-    const previous = button('previous', () => moveSlide(slideIndex - 1), 'text-action'); previous.id = 'viewer-prev';
-    const next = button('next', () => moveSlide(slideIndex + 1), 'text-action'); next.id = 'viewer-next';
-    controls.append(previous, next, count);
-    controls.hidden = activeGroups.length <= 1;
-    context.append(chapter, summary, controls);
-
-    const visual = el('div', 'viewer-visual');
-    visual.id = 'viewer-visual';
-    visual.setAttribute('aria-label', `${project.name} artwork groups`);
-    const track = el('div', 'viewer-track');
-    track.id = 'viewer-track';
-    track.classList.toggle('is-single', activeGroups.length <= 1);
-    track.tabIndex = activeGroups.length > 1 ? 0 : -1;
-    track.setAttribute('role', 'region');
-    track.setAttribute('aria-roledescription', 'carousel');
-    track.setAttribute('aria-label', `${project.name} artwork. Swipe sideways or use previous and next.`);
-
-    let artworkIndex = 0;
-    activeGroups.forEach((entries, groupIndex) => {
-      const cluster = el('div', 'viewer-cluster');
-      cluster.dataset.index = String(groupIndex);
-      cluster.dataset.size = String(entries.length);
-      cluster.setAttribute('role', 'group');
-      cluster.setAttribute('aria-roledescription', 'slide');
-      cluster.setAttribute('aria-label', `Artwork group ${groupIndex + 1} of ${activeGroups.length}`);
-      entries.forEach(entry => {
-        cluster.append(renderArtwork(entry, artworkIndex++));
-      });
-      track.append(cluster);
-    });
-
-    visual.append(track);
-    viewer.append(context, visual);
-    gallery.append(viewer);
-    showCurrentInfo();
-
-    // Do not intercept wheel events. Native momentum and touch are much less
-    // abrupt than treating each tiny delta as a command to change groups.
-    visual.addEventListener('scroll', () => {
-      if (scrollingByControls) return;
-      if (galleryScrollTick) clearTimeout(galleryScrollTick);
-      galleryScrollTick = setTimeout(syncVisibleGroup, 120);
-    }, {passive: true});
-    if ('onscrollend' in window) {
-      visual.addEventListener('scrollend', () => {
-        if (!scrollingByControls) syncVisibleGroup();
-      });
+    project.spreads.forEach(spread => spreadsContainer.append(renderSpread(spread, project)));
+    const rest = archiveItems(project);
+    if (rest.length) {
+      const details = node('details', 'more-work');
+      const summary = node('summary', '', project.archiveLabel || 'Additional work');
+      const grid = node('div', 'more-grid');
+      rest.forEach(item => grid.append(renderArtwork(item, project)));
+      details.append(summary, grid);
+      spreadsContainer.append(details);
     }
-    // A manual gesture always takes priority over an in-progress button scroll.
-    const endProgrammaticScroll = () => {
-      scrollingByControls = false;
-      if (navigationRelease) clearTimeout(navigationRelease);
-    };
-    visual.addEventListener('wheel', endProgrammaticScroll, {passive: true});
-    visual.addEventListener('pointerdown', endProgrammaticScroll, {passive: true});
-    track.addEventListener('keydown', event => {
-      if (event.key === 'ArrowRight') { event.preventDefault(); moveSlide(slideIndex + 1); }
-      if (event.key === 'ArrowLeft') { event.preventDefault(); moveSlide(slideIndex - 1); }
-    });
-    requestAnimationFrame(() => positionSlide(false));
-    byId('study-next-project').onclick = () => openProject((projectIndex + 1) % projects.length);
   }
-
-  window.addEventListener('resize', () => {
-    if (projectIndex < 0) return;
-    if (resizeTick) cancelAnimationFrame(resizeTick);
-    resizeTick = requestAnimationFrame(() => {
-      const needed = matchMedia('(max-width: 700px)').matches ? 1 : 2;
-      if (needed !== groupSize) {
-        const visiblePiece = activeGroups[slideIndex]?.[0]?.item;
-        renderProject();
-        const recovered = activeGroups.findIndex(group => group.some(entry => entry.item === visiblePiece));
-        moveSlide(Math.max(0, recovered), false);
-      } else positionSlide(false);
-    });
-  }, {passive: true});
-
-  function updateUrl() {
-    history.pushState(null, '', projectIndex < 0 ? '/design/' : `/design/#${projects[projectIndex].id}`);
+  function updateAddress() {
+    history.pushState(null, '', current < 0 ? '/design/' : `/design/#${studies[current].id}`);
   }
-  function openProject(i, fromUrl = false) {
-    projectIndex = i;
+  function openProject(indexValue, fromHistory = false) {
+    current = indexValue;
     overview.hidden = true;
     study.hidden = false;
-    renderProject();
-    if (!fromUrl) updateUrl();
+    renderProject(studies[current]);
+    if (!fromHistory) updateAddress();
     window.scrollTo({top: 0, behavior: 'instant'});
   }
-  function closeProject(fromUrl = false) {
-    projectIndex = -1;
+  function closeProject(fromHistory = false) {
+    current = -1;
     study.hidden = true;
     overview.hidden = false;
-    if (!fromUrl) updateUrl();
+    if (!fromHistory) updateAddress();
     window.scrollTo({top: 0, behavior: 'instant'});
   }
-  byId('all-work').addEventListener('click', () => closeProject());
-  document.addEventListener('keydown', event => {
-    if (dialog.open) {
-      if (event.key === 'ArrowRight') { event.preventDefault(); moveLightbox(1); }
-      if (event.key === 'ArrowLeft') { event.preventDefault(); moveLightbox(-1); }
-    } else if (event.key === 'Escape' && !study.hidden) closeProject();
-  });
-  function readHash() {
-    const slug = location.hash.slice(1).split('/')[0];
-    const i = projects.findIndex(project => project.id === slug);
+  function nextProject() { openProject((current + 1) % studies.length); }
+  $('all-work').addEventListener('click', () => closeProject());
+  $('study-return-end').addEventListener('click', () => closeProject());
+  $('study-next-project').addEventListener('click', nextProject);
+  $('study-next-end').addEventListener('click', nextProject);
+  function readAddress() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const i = studies.findIndex(p => p.id === id);
     if (i >= 0) openProject(i, true);
-    else if (projectIndex >= 0) closeProject(true);
+    else closeProject(true);
   }
-  window.addEventListener('popstate', readHash);
-  window.addEventListener('hashchange', readHash);
-  showPreview(0);
-  readHash();
-
+  window.addEventListener('popstate', readAddress);
+  window.addEventListener('hashchange', readAddress);
+  readAddress();
 })();
