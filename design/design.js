@@ -4,6 +4,7 @@
   if (!Array.isArray(source) || !source.length) return;
   const sourceById = Object.fromEntries(source.map(project => [project.id, project]));
   const from = (project, chapter, slide) => sourceById[project].chapters[chapter].slides[slide];
+  const image = (title, src, alt) => ({type: 'image', title, src, alt});
 
   // Curated spreads use the existing source objects. No image path is rewritten.
   // Unfeatured source artwork remains available in the expandable archive.
@@ -11,11 +12,19 @@
     {
       id: 'triennial', name: 'Triennial 2025', title: 'Triennial 2025',
       tagline: 'Campaign design for the Boston Public Art Triennial',
-      role: 'Design and production, working from Siena Scarff Design’s brand guidelines',
+      role: 'I adapted Siena Scarff Design’s identity for print, transit, signage, and digital screens.',
       cover: sourceById.triennial.cover,
       spreads: [
-        {title: 'Campaign identity', summary: 'The More ___ identity adapted for window posters, A-frames, and digital kiosks.', kind: 'lead', items: [from('triennial',0,0),from('triennial',1,0),from('triennial',1,1)]},
-        {title: 'Across formats', summary: 'Transit artwork and event designs using the same type and color system.', kind: 'wide', items: [from('triennial',1,2),from('triennial',2,0),from('triennial',2,1)]}
+        {title: 'In the city', summary: 'The campaign appeared on MBTA buses and street-level signs around Boston.', kind: 'feature', items: [
+          image('MBTA bus wrap in Boston', from('triennial',1,2).back, 'Photograph of an MBTA bus carrying the Triennial campaign'),
+          from('triennial',0,0)
+        ]},
+        {title: 'Across formats', summary: 'The same type and colors, adjusted for different sizes, locations, and amounts of information.', kind: 'wide', items: [
+          image('More Fun Is Here / MBTA bus wrap', from('triennial',1,2).front, from('triennial',1,2).alt), from('triennial',1,0), from('triennial',1,1)
+        ]},
+        {title: 'Event graphics', summary: 'I extended the existing system for a walking tour and an exhibition with Boston Cyberarts.', kind: 'pair', items: [
+          from('triennial',2,0), from('triennial',2,1)
+        ]}
       ],
       story: [
         ['Campaign system', 'I adapted the More ___ identity across a citywide public art exhibition. Siena Scarff Design developed the brand guidelines. I applied them to bus wraps, digital kiosks, A-frames, window posters, and a map showing twenty artist locations across nine neighborhoods. Each piece needed to work at a different distance and carry a different amount of information.', 'After the Triennial closed, I updated the window poster shown here to keep directing visitors to Swoon’s installation.'],
@@ -25,11 +34,16 @@
     },
     {
       id: 'making-public', name: 'Making Public', title: 'Making Public',
-      tagline: 'Print and digital design for the Triennial’s 2025 convening',
-      role: 'Event design and production for the Boston Public Art Triennial',
+      tagline: 'Event design for the Triennial’s October 2025 convening',
+      role: 'I designed the event materials using artwork made in a youth workshop.',
       cover: from('triennial',3,1).front,
       spreads: [
-        {title: 'Event identity', summary: 'One set of graphics used for the event banner, printed program, social posts, and documentation.', kind: 'wide', items: [from('triennial',3,0),from('triennial',3,1),from('triennial',3,2),from('triennial',3,3)]}
+        {title: 'At the event', summary: 'The visual identity appeared on printed materials and throughout the convening.', kind: 'feature', items: [
+          from('triennial',3,3), from('triennial',3,1)
+        ]},
+        {title: 'Across print and digital', summary: 'A banner and social graphics using artwork developed in a youth workshop.', kind: 'wide', items: [
+          from('triennial',3,0), from('triennial',3,2)
+        ]}
       ],
       story: [
         ['Making Public', 'I designed the print and digital materials for Making Public, the Triennial’s October 2025 convening at Roxbury Community College. Source imagery came from a youth workshop led by Ñ Press with NUBE East Boston, part of Gabriel Sosa’s Triennial project. I adapted this material for posters, wayfinding, a program handout, a QR flyer, a newsletter ad, and the event banner.'],
@@ -38,16 +52,20 @@
     },
     {
       id: 'angels', name: 'Better Angels', title: 'Better Angels',
-      tagline: 'Identity, printed objects, and signage for a participatory public artwork',
-      role: 'Identity, collateral, map illustration, and production with Heather Kapplow',
+      tagline: 'Identity and printed objects for a participatory installation',
+      role: 'I worked with Heather Kapplow on the collateral, map illustration, signage, and takeaways.',
       cover: sourceById.angels.cover,
       spreads: [
-        {title: 'Identity in use', summary: 'A printed identity designed to accompany an installation that invited visitors to take part.', kind: 'lead', items: [
-          {type: 'image', title: 'Foldout takeaway in use', src: sourceById.angels.cover, alt: 'Visitors using the Better Angels foldout takeaway'},
-          from('angels',1,1), from('angels',0,0)
+        {title: 'The work in use', summary: 'Visitors could take the printed pieces, fold them, and use them during the installation.', kind: 'feature', items: [
+          image('Foldout takeaway in use', sourceById.angels.cover, 'Visitors with the Better Angels printed takeaway'),
+          from('angels',1,0)
         ]},
-        {title: 'Printed takeaways', summary: 'A foldout card and paper whistle that visitors could fold, fill out, and use.', kind: 'lead', items: [from('angels',1,0),from('angels',2,0),from('angels',2,1)]},
-        {title: 'Signage and participation', summary: 'Interpretive signage and documentation from the installation.', kind: 'lead', items: [from('angels',3,1),from('angels',3,0),from('angels',3,5)]}
+        {title: 'Takeaways', summary: 'The foldout carries information and instructions. A separate paper whistle lets visitors call the angels.', kind: 'pair', items: [
+          from('angels',2,0), from('angels',2,1)
+        ]},
+        {title: 'On site', summary: 'The identity extended to interpretive signs and visitor participation.', kind: 'feature', items: [
+          from('angels',3,0), from('angels',3,1), from('angels',3,5)
+        ]}
       ],
       story: [
         ['The installation', 'Better Angels is a participatory pop-up installation by Boston artist Heather Kapplow, commissioned by the Boston Public Art Triennial. Inflatable clouds, a set of gates, and a cast of angels invited visitors to pause, connect, and reflect. I worked with the artist on the identity, and with fabricators on the physical takeaways and signage.'],
@@ -59,11 +77,11 @@
     },
     {
       id: 'winter', name: 'Paul Winter Concert Posters', title: 'Paul Winter Concert Posters',
-      tagline: 'Three concert posters for the Paul Winter Consort',
-      role: 'Poster design and concert production, 2023–2024',
+      tagline: 'Posters for three Paul Winter Consort concerts',
+      role: 'I designed each poster around an image connected to the concert’s music.',
       cover: from('winter',0,2).src,
       spreads: [
-        {title: 'The concert series', summary: 'Each poster uses an image connected to its music and a different typographic treatment.', kind: 'equal', items: sourceById.winter.chapters[0].slides}
+        {title: 'Three concert posters', summary: 'Each poster uses an image connected to the music, with its own typographic treatment.', kind: 'equal', items: sourceById.winter.chapters[0].slides}
       ],
       notes: {
         'Adventures in the Universe': 'NASA’s Hubble Ultra Deep Field, paired with condensed typography for a concert drawing on Charles Ives.',
@@ -79,12 +97,12 @@
     },
     {
       id: 'prx', name: 'PRX and Radiotopia', title: 'PRX and Radiotopia',
-      tagline: 'Podcast promotion, a newsletter identity, and a network campaign',
-      role: 'Graphic design at PRX, 2024',
+      tagline: 'Podcast promotion and newsletter identity',
+      role: 'I designed the Ear Hustle feature artwork, In the Queue logo, and Radiotopia promotion.',
       cover: from('prx',0,0).src,
       spreads: [
-        {title: 'Ear Hustle', summary: 'Hero artwork for an Apple Podcasts feature on the show’s 2024 election episode.', kind: 'wide', items: [from('prx',0,0)]},
-        {title: 'In the Queue and Radiotopia', summary: 'A newsletter identity and a social graphic promoting ad-free listening.', kind: 'pair', items: [from('prx',1,0),from('prx',1,1)]}
+        {title: 'Ear Hustle', summary: 'I made the hero artwork for an Apple Podcasts feature on the show’s 2024 election episode.', kind: 'solo', items: [from('prx',0,0)]},
+        {title: 'Newsletter and network', summary: 'A newsletter identity and a social graphic for podcast subscriptions.', kind: 'pair', items: [from('prx',1,0),from('prx',1,1)]}
       ],
       story: [
         ['Ear Hustle', 'Ear Hustle is a Radiotopia show made inside San Quentin and a Pulitzer Prize finalist. I wrote a pitch to Apple Podcasts for a feature on its 2024 election episode, in which the team held a presidential poll inside San Quentin. Apple selected it, then needed hero artwork quickly. I used Damien Linnane’s pencil illustration and developed a stars-and-stripes wordmark for the episode.'],
@@ -95,13 +113,13 @@
     },
     {
       id: 'college', name: 'Earlier work', title: 'Earlier work',
-      tagline: 'Student radio, a student election campaign, and wine-label design',
-      role: 'Design and illustration at Trinity College Dublin',
+      tagline: 'Selected student work from Trinity College Dublin',
+      role: 'Identity, campaign, and illustration projects made during college.',
       cover: from('college',0,2).src,
       spreads: [
-        {title: 'Trinity FM', summary: 'Identity and event graphics made for the student-run radio station.', kind: 'equal', items: sourceById.college.chapters[0].slides},
-        {title: 'Fullam Campaign', summary: 'A coordinated series of graphics for Gabi Fullam’s student election campaign.', kind: 'equal', items: sourceById.college.chapters[1].slides},
-        {title: 'Cane Vino', summary: 'Four illustrated labels designed as a single wine range.', kind: 'four', items: sourceById.college.chapters[2].slides}
+        {title: 'Trinity FM', summary: 'A radio-station identity and social graphics for student events.', kind: 'equal', items: sourceById.college.chapters[0].slides},
+        {title: 'Fullam Campaign', summary: 'A consistent set of graphics for Gabi Fullam’s student election campaign.', kind: 'equal', items: sourceById.college.chapters[1].slides},
+        {title: 'Cane Vino', summary: 'Four illustrated labels sharing one design system.', kind: 'four', items: sourceById.college.chapters[2].slides}
       ],
       story: [
         ['Trinity FM', 'I designed a new identity for Trinity College Dublin’s student radio station and ran its social media. The logo uses a wave motif that reads as a sound wave and broadcast signal. I made seasonal color versions and a series of social graphics for station meetings and live music events, including Arts Block Bash.'],
@@ -268,33 +286,36 @@
     const section = node('section', `spread spread--${data.kind}`);
     const heading = node('div', 'spread-heading');
     heading.append(node('h2', '', data.title), node('p', '', data.summary));
-    section.append(heading);
     const media = node('div', 'spread-media');
-    if (data.kind === 'lead') {
+    if (data.kind === 'feature') {
       media.append(renderArtwork(data.items[0], project, true));
-      const aside = node('div', 'spread-side');
-      data.items.slice(1).forEach(item => aside.append(renderArtwork(item, project)));
-      media.append(aside);
+      const side = node('div', 'feature-side');
+      data.items.slice(1).forEach(item => side.append(renderArtwork(item, project)));
+      media.append(side);
     } else if (data.kind === 'wide') {
       media.append(renderArtwork(data.items[0], project, true));
       if (data.items.length > 1) {
-        const below = node('div', 'wide-support');
-        below.style.setProperty('--count', data.items.length - 1);
-        data.items.slice(1).forEach(item => below.append(renderArtwork(item, project)));
-        media.append(below);
+        const support = node('div', 'wide-support');
+        support.style.setProperty('--count', data.items.length - 1);
+        data.items.slice(1).forEach(item => support.append(renderArtwork(item, project)));
+        media.append(support);
       }
     } else {
-      media.style.setProperty('--count', data.items.length);
-      data.items.forEach(item => media.append(renderArtwork(item, project)));
+      if (data.kind === 'equal') media.style.setProperty('--count', data.items.length);
+      data.items.forEach((item,i) => media.append(renderArtwork(item, project, i === 0)));
     }
-    section.append(media);
+    section.append(heading, media);
     return section;
   }
 
   function archiveItems(project) {
+    // Include the remaining documentation without repeating the selected images.
+    // Source objects and their paths are never changed.
     if (project.id !== 'angels') return [];
-    const used = new Set(project.spreads.flatMap(spread => spread.items));
-    return sourceById.angels.chapters.flatMap(chapter => chapter.slides).filter(item => !used.has(item));
+    const usedPaths = new Set(project.spreads.flatMap(spread => spread.items)
+      .flatMap(item => [artworkSource(item), alternateSource(item)]).filter(Boolean));
+    return sourceById.angels.chapters.flatMap(chapter => chapter.slides).filter(item =>
+      ![artworkSource(item), alternateSource(item)].filter(Boolean).some(src => usedPaths.has(src)));
   }
   function renderStory(project) {
     const container = $('project-notes-copy');
