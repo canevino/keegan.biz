@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ece7d7">
+  <meta name="theme-color" content="#f8f7f2">
   <meta name="description" content="Graphic design portfolio featuring identities, print, environmental design, and digital work.">
   <title>Design portfolio | keegan.biz</title>
   <link rel="stylesheet" href="/assets/site.css">
-  <link rel="stylesheet" href="/design/design.css?v=20261201-curated">
+  <link rel="stylesheet" href="/design/design.css?v=20261201-studio">
   <script defer src="/design/portfolio-data.js"></script>
-  <script defer src="/design/design.js?v=20261201-curated"></script>
+  <script defer src="/design/design.js?v=20261201-studio"></script>
 </head>
 <body class="design-page">
   <div class="page-shell">
@@ -51,15 +51,15 @@
           <button type="button" class="text-action" id="study-next-project">next project +</button>
         </div>
         <div class="study-intro">
-          <div class="study-intro-copy">
-            <h1 id="study-title"></h1>
+          <h1 id="study-title"></h1>
+          <div class="study-intro-details">
             <p class="study-tagline" id="study-tagline"></p>
             <p class="study-role" id="study-role"></p>
+            <details id="project-notes" class="project-notes">
+              <summary>about this work</summary>
+              <div id="project-notes-copy" class="project-notes-copy"></div>
+            </details>
           </div>
-          <details id="project-notes" class="project-notes">
-            <summary>about this work</summary>
-            <div id="project-notes-copy" class="project-notes-copy"></div>
-          </details>
         </div>
         <div id="project-spreads" class="project-spreads"></div>
         <div class="study-end">
