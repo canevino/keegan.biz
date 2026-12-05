@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>splat | keegan.biz</title>
-<link rel="stylesheet" href="style.css?v=5.1">
+<link rel="stylesheet" href="style.css?v=6.0">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","@sparkjsdev/spark":"https://sparkjs.dev/releases/spark/2.4.0/spark.module.js"}}</script>
 </head>
 <body>
@@ -66,7 +66,7 @@
       <audio id="audio" controls preload="metadata"></audio>
       <label>audio response <output>85</output><input id="response" type="range" min="0" max="100" value="85"></label>
       <div class="meters"><i id="bass"></i><i id="mid"></i><i id="treble"></i></div>
-      <p id="audioStatus" class="note" role="status">Use a local file, your microphone, or tab audio. Browser pages cannot directly capture all laptop output, but tab/screen share audio usually works.</p>
+      <p id="audioStatus" class="note" role="status">Use a local file, your microphone, or tab audio. Microphone works. Laptop audio works best through tab or screen-share audio.</p>
     </div>
   </section>
   <section>
@@ -103,8 +103,8 @@ const panel=document.getElementById('panel'),panelToggle=document.getElementById
 panelToggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;panelToggle.setAttribute('aria-expanded',String(!panel.hidden));});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){panel.hidden=true;panelToggle.setAttribute('aria-expanded','false');panelToggle.focus();}});
 </script>
-<script src="config.js?v=5.1"></script>
-<script src="music.js?v=5.1"></script>
-<script type="module">import('./scene.js?v=5.1').catch(error=>{document.getElementById('loading').hidden=false;document.getElementById('loading').textContent='Could not start the 3D viewer. '+error.message;console.error(error)});</script>
+<script src="config.js?v=6.0"></script>
+<script src="music.js?v=6.0"></script>
+<script type="module">import('./scene.js?v=6.0').catch(error=>{document.getElementById('loading').hidden=false;document.getElementById('loading').textContent='Could not start the 3D viewer. '+error.message;console.error(error)});</script>
 </body>
 </html>
