@@ -10,7 +10,6 @@ for(const b of document.querySelectorAll('[data-preset]'))b.onclick=()=>{presets
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(paused){$('drift').checked=false;$('pauseEffects').textContent='resume effects';}
 $('pauseEffects').onclick=()=>{paused=!paused;$('pauseEffects').textContent=paused?'resume effects':'pause effects';};
-$('panelToggle').onclick=()=>{const p=$('panel');p.hidden=!p.hidden;$('panelToggle').setAttribute('aria-expanded',String(!p.hidden));};
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(e){console.warn(e);}};
 $('tvReset').onclick=()=>{for(const [id,v] of [['tvX',0],['tvY',0],['tvSize',100]])$(id).value=v;};
 // Map the four corners of the measured screen onto the viewport using a projective transform.
