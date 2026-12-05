@@ -20,10 +20,10 @@ const set = (id, v) => {
 };
 
 const presets = {
-  a: { values: [8, 6, 10, 3, 24, 22], palette: 0, cycle: true, drift: false },
-  b: { values: [12, 10, 16, 5, 48, 36], palette: 1, cycle: true, drift: false },
-  c: { values: [7, 18, 8, 2, 8, 16], palette: 2, cycle: true, drift: false },
-  d: { values: [14, 14, 22, 6, 74, 44], palette: 3, cycle: true, drift: false }
+  a: { values: [3, 0, 4, 2, 66, 68], palette: 0, cycle: true, drift: true },
+  b: { values: [9, 5, 9, 3, 80, 82], palette: 1, cycle: true, drift: true },
+  c: { values: [5, 8, 5, 2, 95, 56], palette: 4, cycle: true, drift: true },
+  d: { values: [12, 10, 12, 4, 100, 90], palette: 5, cycle: true, drift: true }
 };
 
 let paletteMode = 0;
@@ -53,7 +53,7 @@ for (const b of document.querySelectorAll('[data-preset]')) {
   b.onclick = () => applyPreset(b.dataset.preset);
 }
 applyPreset('a');
-$('drift').checked = false;
+$('drift').checked = !paused;
 if (paused) $('pauseEffects').textContent = 'resume effects';
 
 $('pauseEffects').onclick = () => {
@@ -101,8 +101,8 @@ function makeModifier(uniforms, effectStrength) {
         float strength = ${effectStrength.toFixed(3)};
 
         vec3 tv = abs(p - vec3(-0.765, 1.322, 2.248));
-        float screen = (1.0 - smoothstep(0.33, 0.42, tv.x)) * (1.0 - smoothstep(0.20, 0.28, tv.y)) * (1.0 - smoothstep(0.03, 0.09, tv.z));
-        float screenGuard = screen * 0.48;
+        float screen = (1.0 - smoothstep(0.39, 0.43, tv.x)) * (1.0 - smoothstep(0.25, 0.29, tv.y)) * (1.0 - smoothstep(0.03, 0.09, tv.z));
+        float screenGuard = screen;
         float mask = 1.0 - screenGuard;
 
         vec3 center = vec3(-0.64, 1.16, 0.98);
@@ -113,9 +113,8 @@ function makeModifier(uniforms, effectStrength) {
         float exterior = smoothstep(0.95, 2.7, r);
         float roomField = clamp(interior * 1.20 + (1.0 - exterior) * 0.14, 0.0, 1.0);
 
-        vec3 doorVec = (p - vec3(1.08, 1.18, 0.52)) * vec3(1.28, 0.82, 1.70);
-        float portal = exp(-dot(doorVec, doorVec) * 0.95);
-        float portalCore = smoothstep(0.12, 0.86, portal);
+        // Kitchen is on negative X; never tint the opposite wall.
+        float kitchen = (1.0 - smoothstep(-3.16, -3.02, p.x));
 
         float bass = ${i.bass};
         float mid = ${i.mid};
@@ -123,13 +122,14 @@ function makeModifier(uniforms, effectStrength) {
         float volume = ${i.volume};
         float pulse = ${i.pulse};
 
-        float pull = clamp((${i.pull} + bass * 0.90 + pulse * 0.18) * strength, 0.0, 1.0);
-        float fade = clamp((${i.fade} + volume * 0.28 + pulse * 0.08) * strength, 0.0, 1.0);
-        float motion = clamp((${i.wave} + mid * 0.65 + pulse * 0.45) * strength, 0.0, 1.0);
-        float grain = clamp((${i.shimmer} + treble * 0.72 + volume * 0.10) * strength, 0.0, 1.0);
-        float color = clamp(${i.warmth} + treble * 0.16 + pulse * 0.10, 0.0, 1.0);
-        float glow = clamp(${i.lights} * (0.76 + 0.24 * sin(t * 0.28)) + pulse * 0.85 + bass * 0.32, 0.0, 1.0);
-        float dist = clamp(volume * 0.95 + mid * 0.25, 0.0, 1.0);
+        float cycle = ${i.cycle};
+        float pull = clamp((${i.pull} + bass * 0.24 + pulse * 0.07 + cycle * 0.80) * strength, 0.0, 1.0);
+        float fade = clamp((${i.fade} + volume * 0.10 + cycle * 0.95) * strength, 0.0, 1.0);
+        float motion = clamp((${i.wave} + mid * 0.12) * strength, 0.0, 1.0);
+        float grain = clamp((${i.shimmer} + treble * 0.12) * strength, 0.0, 1.0);
+        float color = ${i.warmth};
+        float glow = clamp(${i.lights} * (0.86 + 0.14 * sin(t * 0.28)) + pulse * 0.16 + bass * 0.08, 0.0, 1.0);
+        float dist = clamp(volume * 0.32 + mid * 0.08, 0.0, 1.0);
 
         vec3 swirl = vec3(
           sin(p.y * 1.9 + t * 0.55) - cos(p.z * 1.5 - t * 0.42),
@@ -143,67 +143,59 @@ function makeModifier(uniforms, effectStrength) {
           sin(p.z * 5.1 + t * 0.5)
         ) * 0.5;
 
-        float pulseWave = 0.5 + 0.5 * sin(t * (0.6 + pulse * 0.9) + r * 2.8);
-        float dissolveField = clamp(roomField * (0.70 + 0.24 * pulseWave), 0.0, 1.0);
-        float pullAmount = pull * dissolveField * mask;
-        float motionAmount = motion * mask;
-        float portalSpin = portalCore * (0.05 + 0.15 * motion + 0.16 * fade);
-
-        ${o.gsplat}.center += pullAmount * (dir * (0.03 + 0.36 * pull + 0.22 * bass) + flow * (0.04 + 0.18 * motion) + grainDrift * (0.02 + 0.08 * grain));
-        ${o.gsplat}.center += motionAmount * (0.015 + 0.05 * dist) * vec3(
-          sin(p.y * 2.25 + p.z * 0.95 - t * (0.9 + pulse * 0.5)),
-          0.7 * sin(p.x * 1.9 + p.z * 0.85 + t * (0.7 + pulse * 0.4)),
-          cos(p.x * 1.65 - p.y * 1.4 + t * (0.8 + pulse * 0.45))
+        float localField = mix(0.30, 1.0, roomField);
+        float pullAmount = pull * localField * mask;
+        float motionAmount = (motion + dist * 0.28) * localField * mask;
+        ${o.gsplat}.center += pullAmount * (dir * (0.10 + 0.48 * pull) + flow * (0.09 + 0.16 * motion) + grainDrift * (0.02 + 0.10 * grain));
+        ${o.gsplat}.center += motionAmount * (0.012 + 0.045 * dist) * vec3(
+          sin(p.y * 2.25 + p.z * 0.95 - t * 0.9),
+          0.7 * sin(p.x * 1.9 + p.z * 0.85 + t * 0.7),
+          cos(p.x * 1.65 - p.y * 1.4 + t * 0.8)
         );
-        ${o.gsplat}.center += portalSpin * vec3(-doorVec.z, 0.12 * sin(t * 0.7 + doorVec.y * 1.4), doorVec.x);
+        // Continuous opacity, no grid or random per-frame deletion.
+        float alpha = (1.0 - fade * mix(0.84, 1.0, localField));
+        alpha *= 1.0 - cycle * strength * 0.99;
+        alpha *= 1.0 - pullAmount * 0.38;
+        alpha *= 1.0 - kitchen;
+        ${o.gsplat}.rgba.a *= clamp(alpha, 0.0, 1.0);
+        ${o.gsplat}.scales *= 1.0 + grain * 0.07 * sin(p.x * 13.0 + p.z * 9.0 + t * 0.4);
 
-        float baseAlpha = 1.0;
-        baseAlpha *= 1.0 - fade * (0.14 + 0.18 * roomField);
-        baseAlpha *= 1.0 - pullAmount * 0.12;
-        baseAlpha *= 1.0 - portalCore * (0.12 + 0.18 * fade);
-        baseAlpha = mix(baseAlpha, 0.90, screenGuard);
-        float floorAlpha = mix(0.78, 0.42, roomField);
-        float exteriorFloor = 0.72;
-        float alphaFloor = mix(floorAlpha, exteriorFloor, exterior);
-        ${o.gsplat}.rgba.a *= clamp(max(baseAlpha, alphaFloor), 0.0, 1.0);
-
-        ${o.gsplat}.scales *= clamp(1.0 - pullAmount * 0.02 + dist * 0.05 * sin(t * 0.45 + r * 3.2), 0.96, 1.10);
-
-        float l1 = exp(-dot(p - vec3(1.08, 1.56, 2.58), p - vec3(1.08, 1.56, 2.58)) * 1.8);
-        float l2 = exp(-dot(p - vec3(-2.49, 1.87, 1.72), p - vec3(-2.49, 1.87, 1.72)) * 1.8);
-        float l3 = exp(-dot(p - vec3(-0.70, 2.42, 0.72), p - vec3(-0.70, 2.42, 0.72)) * 2.0);
-        float l4 = exp(-dot(p - vec3(-2.28, 0.95, 1.56), p - vec3(-2.28, 0.95, 1.56)) * 2.2);
+        // Measured fixture positions, V33 PLY world coordinates.
+        vec3 a = p - vec3(1.08, 1.61, 2.58);
+        vec3 b = p - vec3(-2.49, 1.96, 1.72);
+        vec3 h = p - vec3(-0.68, 2.43, 0.74);
+        float l1 = exp(-dot(a * vec3(2.6, 1.3, 2.6), a * vec3(2.6, 1.3, 2.6)));
+        float l2 = exp(-dot(b * vec3(2.1, 1.8, 2.1), b * vec3(2.1, 1.8, 2.1)));
+        float l3 = exp(-dot(h * vec3(1.9, 3.0, 1.9), h * vec3(1.9, 3.0, 1.9)));
+        float spill1 = exp(-dot(a,a) * 2.0);
+        float spill2 = exp(-dot(b,b) * 2.0);
+        float spill3 = exp(-dot(h,h) * 1.65);
 
         vec3 c = ${o.gsplat}.rgba.rgb;
         float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
-        vec3 dream = mix(c, vec3(lum), 0.12 * fade);
-        dream *= mix(vec3(0.86, 0.86, 0.92), vec3(1.05, 0.98, 0.90), smoothstep(0.12, 0.95, lum));
-        vec3 vivid = dream * mix(vec3(0.78, 0.70, 1.15), vec3(1.12, 0.95, 0.72), 0.5 + 0.5 * sin(t * 0.25 + pulse));
-        vec3 noir = mix(vec3(lum), vec3(lum) * vec3(0.95, 0.95, 1.03), 0.45);
-        vec3 inverted = 1.0 - dream;
-        float p1 = step(0.5, ${i.palette});
-        float p2 = step(1.5, ${i.palette});
-        float p3 = step(2.5, ${i.palette});
-        float isA = 1.0 - p1;
-        float isB = p1 * (1.0 - p2);
-        float isC = p2 * (1.0 - p3);
-        float isD = p3;
-        c = dream * isA + vivid * isB + noir * isC + inverted * isD;
-
-        vec3 magenta = mix(vec3(0.78, 0.20, 0.96), vec3(0.26, 0.70, 1.0), 0.5 + 0.5 * sin(t * 0.35));
-        vec3 cyan = mix(vec3(0.12, 0.60, 1.0), vec3(0.12, 0.98, 0.78), 0.5 + 0.5 * sin(t * 0.31 + 1.5));
-        vec3 amber = vec3(1.0, 0.76, 0.32);
-        vec3 rose = vec3(1.0, 0.48, 0.70);
-        vec3 haze = mix(vec3(0.14, 0.14, 0.16), mix(magenta, cyan, 0.5 + 0.5 * sin(t * 0.22)), 0.45 + 0.30 * color);
-        vec3 portalColor = mix(vec3(0.01, 0.01, 0.03), mix(magenta, cyan, 0.5 + 0.5 * sin(t * 0.40)), 0.82);
-
-        c += glow * (l1 * amber + l2 * magenta + l3 * rose + l4 * cyan) * (0.05 + 0.42 * lum + pulse * 0.20);
-        c = mix(c, haze, fade * (0.10 + 0.18 * roomField));
-        c = mix(c, portalColor, portalCore * (0.46 + 0.20 * fade + 0.10 * pulse));
-        c = mix(c, 1.0 - c, isD * (0.18 + 0.35 * fade));
-        c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), isC * (0.22 + 0.45 * fade));
-        c = mix(c, c * vec3(1.18, 0.96, 1.12), color * 0.34);
-        c *= 1.0 + pulse * 0.06 + glow * 0.05;
+        float phase = ${i.palette};
+        vec3 neutral = c;
+        vec3 warm = c * vec3(1.12, 0.86, 0.71);
+        vec3 red = c * vec3(1.25, 0.43, 0.46);
+        vec3 indigo = c * vec3(0.57, 0.67, 1.22);
+        vec3 noir = vec3(lum * 0.96);
+        vec3 negative = vec3(1.0) - c;
+        vec3 graded = mix(neutral, warm, smoothstep(0.0, 1.0, phase));
+        graded = mix(graded, red, smoothstep(1.0, 2.0, phase));
+        graded = mix(graded, indigo, smoothstep(2.0, 3.0, phase));
+        graded = mix(graded, noir, smoothstep(3.0, 4.0, phase));
+        graded = mix(graded, negative, smoothstep(4.0, 5.0, phase));
+        graded = mix(graded, neutral, smoothstep(5.0, 6.0, phase));
+        c = mix(neutral, graded, color * strength);
+        // Slowly cycling colors for actual bright shade/glass splats, plus restrained spill.
+        vec3 k1 = 0.62 + 0.38 * cos(vec3(0.0, 2.094, 4.188) + t * 0.28);
+        vec3 k2 = 0.62 + 0.38 * cos(vec3(0.0, 2.094, 4.188) + t * 0.23 + 2.1);
+        vec3 k3 = 0.62 + 0.38 * cos(vec3(0.0, 2.094, 4.188) + t * 0.19 + 4.2);
+        float bright = smoothstep(0.43, 0.76, lum);
+        float fixture = clamp((l1 + l2 + l3) * bright, 0.0, 1.0);
+        vec3 lampColor = (l1*k1 + l2*k2 + l3*k3) / max(l1+l2+l3, 0.001);
+        c = mix(c, lampColor * (0.72 + 0.38 * lum), fixture * glow * strength);
+        c += (spill1*k1 + spill2*k2 + spill3*k3) * glow * strength * (0.035 + lum * 0.15);
         ${o.gsplat}.rgba.rgb = clamp(c, 0.0, 1.0);
       `)
     }).outputs.gsplat
@@ -238,8 +230,8 @@ async function start() {
     { pos: base.clone(), target: homeTarget.clone(), fov: 54 },
     { pos: new THREE.Vector3(-0.75, 1.78, -0.30), target: new THREE.Vector3(-0.62, 2.42, 0.82), fov: 57 },
     { pos: new THREE.Vector3(-0.60, 1.12, -0.14), target: new THREE.Vector3(-0.24, 0.90, 1.10), fov: 56 },
-    { pos: new THREE.Vector3(-0.42, 1.42, -0.08), target: new THREE.Vector3(0.78, 1.18, 0.62), fov: 58 },
-    { pos: new THREE.Vector3(-0.80, 1.28, -0.42), target: new THREE.Vector3(-1.90, 1.15, 0.88), fov: 56 },
+    { pos: new THREE.Vector3(-0.42, 1.42, -0.08), target: new THREE.Vector3(0.68, 1.18, 1.75), fov: 58 },
+    { pos: new THREE.Vector3(-0.80, 1.28, -0.42), target: new THREE.Vector3(-1.90, 1.15, 1.85), fov: 56 },
     { pos: base.clone(), target: homeTarget.clone(), fov: 54 }
   ];
 
@@ -301,11 +293,11 @@ async function start() {
   $('low').onchange = resize;
 
   const uniforms = {};
-  for (const k of ['t', 'pull', 'fade', 'wave', 'shimmer', 'warmth', 'lights', 'bass', 'mid', 'treble', 'volume', 'pulse', 'palette']) {
+  for (const k of ['t', 'pull', 'fade', 'wave', 'shimmer', 'warmth', 'lights', 'bass', 'mid', 'treble', 'volume', 'pulse', 'palette', 'cycle']) {
     uniforms[k] = dyno.dynoFloat(0);
   }
   const roomModifier = makeModifier(uniforms, 1.0);
-  const exteriorModifier = makeModifier(uniforms, 0.34);
+  const exteriorModifier = makeModifier(uniforms, 0.14);
   const meshes = [];
   let exteriorMesh = null;
 
@@ -355,6 +347,23 @@ async function start() {
   $('exterior').onchange = () => toggleExterior();
   if ($('exterior').checked) toggleExterior(true);
 
+  const portalUniforms = { time: {value: 0}, dissolve: {value: 0} };
+  const portalMaterial = new THREE.ShaderMaterial({
+    uniforms: portalUniforms, side: THREE.DoubleSide, transparent: true, depthWrite: false,
+    vertexShader: `varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader: `varying vec2 vUv; uniform float time; uniform float dissolve;
+      void main(){vec2 p=vUv-0.5; float r=length(p*vec2(1.0,0.78));
+      float w=sin(21.0*r-0.9*time+2.0*sin(p.y*8.0+time*0.12));
+      float f=0.5+0.5*sin(9.0*p.x+13.0*p.y+time*0.25+w);
+      vec3 col=mix(vec3(0.026,0.013,0.025),vec3(0.28,0.045,0.065),f*0.64);
+      col+=vec3(0.13,0.085,0.17)*pow(max(0.0,w),5.0)*0.65;
+      float a=(1.0-dissolve*0.98)*smoothstep(0.0,0.035,min(min(vUv.x,1.0-vUv.x),min(vUv.y,1.0-vUv.y)));
+      gl_FragColor=vec4(col,a);}`
+  });
+  const portalMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 2.12),portalMaterial);
+  portalMesh.position.set(-3.12,1.37,-0.10);
+  portalMesh.rotation.y=Math.PI/2;
+  scene.add(portalMesh);
   const tv = $('tv');
   function placeTV(effectValues) {
     if (!window.splatTrack || !$('showTV').checked || $('tvArt').hidden) {
@@ -364,21 +373,16 @@ async function start() {
     const scale = read('tvSize');
     const ox = read('tvX') * 0.3;
     const oy = read('tvY') * 0.25;
-    const cx = -0.77 + ox;
-    const cy = 1.315 + oy;
-    const hw = 0.265 * scale;
-    const hh = 0.165 * scale;
-    const depth = 2.238;
-    if (camera.position.z >= depth - 0.03) {
-      tv.hidden = true;
-      return;
-    }
-    const corners = [
-      [cx - hw, cy + hh],
-      [cx + hw, cy + hh],
-      [cx + hw, cy - hh],
-      [cx - hw, cy - hh]
-    ].map(([x, y]) => new THREE.Vector3(x, y, depth + (x - cx) * -0.025));
+    // Plane fitted to all 857 captured TV-screen support splats.
+    // Camera looks toward +Z, so world +X is screen-left.
+    const cx = -0.765 - ox;
+    const cy = 1.319 + oy;
+    const hw = 0.366 * scale;
+    const hh = 0.231 * scale;
+    const depth = 2.2389258 + 0.010965 * cx + 0.01604864 * cy - 0.018;
+    if (camera.position.z >= depth - 0.03) { tv.hidden = true; return; }
+    const corners = [[cx+hw,cy+hh],[cx-hw,cy+hh],[cx-hw,cy-hh],[cx+hw,cy-hh]]
+      .map(([x,y]) => new THREE.Vector3(x,y,depth+0.010965*(x-cx)+0.01604864*(y-cy)));
     const points = [];
     for (const p of corners) {
       const v = p.clone().applyMatrix4(camera.matrixWorldInverse);
@@ -401,14 +405,10 @@ async function start() {
       return;
     }
     tv.style.transform = transform;
-    const dissolve = Math.min(0.88, effectValues.fade * 0.30 + effectValues.pull * 0.18 + effectValues.volume * 0.24 + effectValues.cycle * 0.10);
-    const grayscale = paletteMode === 2 ? Math.min(1, 0.72 + effectValues.fade * 0.18) : 0;
-    const invert = paletteMode === 3 ? 0.92 : 0;
-    const hue = paletteMode === 1
-      ? ` hue-rotate(${Math.round(effectValues.t * 16 + effectValues.pulse * 120) % 360}deg) saturate(${1.25 + effectValues.warmth * 0.8})`
-      : ` saturate(${1.04 + effectValues.warmth * 0.34})`;
-    tv.style.opacity = String(1 - dissolve);
-    tv.style.filter = `grayscale(${grayscale}) invert(${invert}) contrast(${1.04 + effectValues.lights * 0.32}) brightness(${0.98 + effectValues.lights * 0.12}) blur(${effectValues.fade * 0.7}px)${hue}`;
+    const dissolve = Math.min(1, effectValues.fade * 0.75 + effectValues.pull * 0.12 + effectValues.cycle * 0.98);
+    tv.style.opacity = String(1-dissolve);
+    // Keep Spotify album artwork unmodified, no flip or color filters.
+    tv.style.filter = 'none';
     tv.hidden = false;
   }
 
@@ -417,6 +417,8 @@ async function start() {
   let cycleTime = 0;
   let lastUpdate = 0;
   let prev = null;
+  let driftTime = 0;
+  const smoothFeatures = {bass:0,mid:0,treble:0,volume:0,pulse:0,tempo:0};
   renderer.setAnimationLoop(now => {
     const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
     last = now;
@@ -425,15 +427,17 @@ async function start() {
       phaseReset = false;
     }
 
-    const features = paused
-      ? { bass: 0, mid: 0, treble: 0, volume: 0, pulse: 0 }
-      : (window.roomAudio?.() || { bass: 0, mid: 0, treble: 0, volume: 0, pulse: 0 });
-
+    const raw = window.roomAudio?.() || {};
+    for (const k of Object.keys(smoothFeatures)) {
+      const target = paused ? 0 : (raw[k] || 0);
+      smoothFeatures[k] += (target-smoothFeatures[k])*(1-Math.exp(-dt*(target>smoothFeatures[k]?5:2.7)));
+    }
+    const features = smoothFeatures;
     const speedBase = read('speed');
-    const reactiveSpeed = speedBase * (0.55 + features.pulse * 0.85 + features.mid * 0.25);
     if (!paused) {
-      phase += dt * (0.11 + reactiveSpeed * 0.85 + features.pulse * 0.35);
-      cycleTime += dt * (0.18 + reactiveSpeed * 0.7);
+      phase += dt * (0.55 + speedBase * 0.85 + features.tempo * 0.12);
+      cycleTime += dt * (0.65 + speedBase * 0.8);
+      driftTime += dt;
     }
 
     if (tourStart !== null) {
@@ -458,11 +462,12 @@ async function start() {
         stopTour();
         lastInteraction = now;
       }
-    } else if (!drag && $('drift').checked && !paused) {
-      const sway = 0.02 + features.volume * 0.025;
-      cameraOffsetTarget.set(Math.sin(now * 0.00008) * sway, Math.sin(now * 0.00006) * sway * 0.5, Math.cos(now * 0.00007) * sway * 0.8);
-      wantYaw = homeYaw + Math.sin(now * 0.00005) * (0.015 + features.pulse * 0.02);
-      wantPitch = homePitch + Math.sin(now * 0.00004) * (0.008 + features.pulse * 0.01);
+    } else if (!drag && $('drift').checked && !paused && now-lastInteraction>6500) {
+      const q = driftTime * 0.045;
+      const ease = Math.min(1,(now-lastInteraction-6500)/9000);
+      cameraOffsetTarget.set(Math.sin(q)*0.32*ease, Math.sin(q*0.73)*0.16*ease, Math.sin(q*0.47)*0.29*ease);
+      wantYaw = homeYaw + Math.sin(q*0.83)*0.55*ease;
+      wantPitch = homePitch + Math.sin(q*0.61)*0.18*ease;
     } else {
       cameraOffsetTarget.multiplyScalar(Math.max(0, 1 - dt * 2.2));
     }
@@ -477,31 +482,20 @@ async function start() {
     camera.lookAt(pos.clone().add(look));
     camera.updateMatrixWorld();
 
-    const cycle = !paused && $('cycle').checked ? (0.5 + 0.5 * Math.sin(cycleTime * (0.35 + features.pulse * 0.3))) * 0.42 : 0;
-    const values = paused ? {
-      t: phase, pull: 0, fade: 0, wave: 0, shimmer: 0, warmth: 0, lights: 0,
-      bass: 0, mid: 0, treble: 0, volume: 0, pulse: 0, palette: paletteMode, cycle: 0
-    } : {
-      t: phase,
-      pull: Math.min(1, read('pull') + cycle * 0.26 + features.bass * 0.16),
-      fade: Math.min(1, read('fade') + cycle * 0.16 + features.volume * 0.06),
-      wave: Math.min(1, read('wave') + features.mid * 0.08),
-      shimmer: Math.min(1, read('shimmer') + features.treble * 0.10),
-      warmth: Math.min(1, read('warmth') + features.pulse * 0.08),
-      lights: Math.min(1, read('lights') + features.volume * 0.10),
-      bass: features.bass,
-      mid: features.mid,
-      treble: features.treble,
-      volume: features.volume,
-      pulse: features.pulse,
-      palette: paletteMode,
-      cycle
+    // Long independent phases; full dissolution near the peak of every cycle.
+    const cycle = !paused && $('cycle').checked ? Math.pow(0.5-0.5*Math.cos(cycleTime*0.083), 3.0) : 0;
+    const palette = (paletteMode + phase * 0.055) % 6;
+    const values = paused ? { t:phase,pull:0,fade:0,wave:0,shimmer:0,warmth:0,lights:0,bass:0,mid:0,treble:0,volume:0,pulse:0,palette:0,cycle:0 } : {
+      t:phase,pull:read('pull'),fade:read('fade'),wave:read('wave'),shimmer:read('shimmer'),
+      warmth:read('warmth'),lights:read('lights'),bass:features.bass,mid:features.mid,treble:features.treble,
+      volume:features.volume,pulse:features.pulse,palette,cycle
     };
-
-    const animated = values.wave > 0 || values.shimmer > 0 || values.lights > 0 || values.pull > 0 || values.fade > 0 || values.bass > 0 || values.mid > 0 || values.treble > 0 || values.volume > 0 || values.pulse > 0;
+    portalUniforms.time.value=phase;
+    portalUniforms.dissolve.value=Math.min(1, values.cycle+values.fade*0.45);
+    const animated = values.cycle > 0 || values.warmth > 0 || values.wave > 0 || values.shimmer > 0 || values.lights > 0 || values.pull > 0 || values.fade > 0 || values.bass > 0 || values.mid > 0 || values.treble > 0 || values.volume > 0 || values.pulse > 0;
     const changed = !prev || Object.keys(values).some(k => (k !== 't' || animated) && Math.abs(values[k] - prev[k]) > 0.0015);
-    if (changed && now - lastUpdate > 33) {
-      for (const k of ['t','pull','fade','wave','shimmer','warmth','lights','bass','mid','treble','volume','pulse','palette']) {
+    if (changed && now - lastUpdate > 25) {
+      for (const k of ['t','pull','fade','wave','shimmer','warmth','lights','bass','mid','treble','volume','pulse','palette','cycle']) {
         uniforms[k].value = values[k];
       }
       for (const m of meshes) if (m.visible !== false) m.updateVersion();

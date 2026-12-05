@@ -27,6 +27,7 @@ let lastFrame = performance.now();
 let previousBass = 0;
 let previousMid = 0;
 let pulse = 0;
+let lastBeat = 0, beatPeriod = 0.55;
 let inputType = 'none';
 let client = store.getItem(key + 'client') || window.SPLAT_CONFIG?.spotifyClientId || '';
 $('clientId').value = client;
@@ -50,7 +51,7 @@ async function ensureAudio() {
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   analyser = ctx.createAnalyser();
   analyser.fftSize = 2048;
-  analyser.smoothingTimeConstant = 0.4;
+  analyser.smoothingTimeConstant = 0.65;
   frequency = new Uint8Array(analyser.frequencyBinCount);
   timeDomain = new Uint8Array(analyser.fftSize);
 }
@@ -62,6 +63,7 @@ function clearMeters() {
   previousBass = 0;
   previousMid = 0;
   pulse = 0;
+  lastBeat = 0; beatPeriod = 0.55;
   ['bass','mid','treble'].forEach(id => $(id).style.setProperty('--level', '0%'));
 }
 function disconnectSources({ keepAudioElement = false } = {}) {
@@ -248,7 +250,7 @@ async function exchange(params) {
 async function poll() {
   if (!token) return;
   const run = epoch;
-  let delay = 15000;
+  let delay = 5000;
   try {
     if (expires < Date.now() + 30000) {
       if (!refresh) throw Error('Session expired. Reconnect Spotify.');
@@ -457,6 +459,10 @@ window.roomAudio = () => {
   const trebleTarget = Math.max(0, (rawTreble - 0.04) * 1.65);
 
   const onset = Math.max(0, (bassTarget - previousBass) * 2.8 + (midTarget - previousMid) * 1.2);
+  if (onset > 0.18 && now-lastBeat > 260) {
+    if (lastBeat && now-lastBeat < 1200) beatPeriod += ((now-lastBeat)/1000-beatPeriod)*0.16;
+    lastBeat=now;
+  }
   previousBass = bassTarget;
   previousMid = midTarget;
   pulse = Math.max(pulse * Math.exp(-dt * 8.0), Math.min(1.2, onset));
@@ -477,7 +483,8 @@ window.roomAudio = () => {
     mid: Math.min(1, levels.mid * response),
     treble: Math.min(1, levels.treble * response),
     volume: Math.min(1, levels.volume * response),
-    pulse: Math.min(1, levels.pulse * response)
+    pulse: Math.min(1, levels.pulse * response),
+    tempo: lastBeat && now-lastBeat<2500 ? Math.max(0,Math.min(1,(1/beatPeriod-0.8)/2.8))*response : 0
   };
 };
 
