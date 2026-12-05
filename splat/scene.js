@@ -85,7 +85,7 @@ function makeModifier(uniforms,effectStrength){
       ${o.gsplat}.center += portal*(0.08+0.15*motion)*vec3(-doorD.z,0.15*sin(t+doorD.y*2.0),doorD.x);
 
       float baseFade = fade*(0.14 + 0.50*dissolveField) + amount*0.26;
-      float exteriorKeep = mix(1.0, 0.45, exteriorField)*(1.0-0.18*fade);
+      float exteriorKeep = 1.0 - 0.18*fade*exteriorField;
       float kitchenHide = portal*(0.45 + 0.45*fade);
       float alpha = (1.0-baseFade) * exteriorKeep * mix(1.0, 0.72, kitchenHide);
       alpha = mix(alpha, alpha*(1.0-0.35*(pull+fade)), screenGuard);

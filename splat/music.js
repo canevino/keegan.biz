@@ -27,21 +27,26 @@ function clearMeters(){ levels=[0,0,0]; ['bass','mid','treble'].forEach(id=>$(id
 function disconnectSources({keepAudioElement=false}={}){
   try{audioSource?.disconnect();}catch{}
   try{streamSource?.disconnect();}catch{}
-  audioSource=null; streamSource=null;
+  streamSource=null;
+  audio.pause();
   if(captureStream){ for(const track of captureStream.getTracks()) track.stop(); captureStream=null; }
   if(!keepAudioElement){ audio.pause(); if(objectURL){ URL.revokeObjectURL(objectURL); objectURL=null; } audio.removeAttribute('src'); }
   inputType='none'; clearMeters();
 }
 async function useAudioElement(){
   await ensureAudio();
-  if(!audioSource){ audioSource=ctx.createMediaElementSource(audio); audioSource.connect(analyser); analyser.connect(ctx.destination); }
+  if(!audioSource) audioSource=ctx.createMediaElementSource(audio);
+  if(inputType!=='file'){
+    if(captureStream){ try{streamSource?.disconnect();}catch{} streamSource=null; for(const track of captureStream.getTracks()) track.stop(); captureStream=null; }
+    audioSource.disconnect(); audioSource.connect(analyser); audioSource.connect(ctx.destination);
+  }
   await resumeAudio();
   inputType='file';
 }
 async function useMic(){
   disconnectSources({keepAudioElement:true});
   await ensureAudio();
-  captureStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  captureStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   streamSource=ctx.createMediaStreamSource(captureStream);
   streamSource.connect(analyser);
   await resumeAudio();
@@ -83,7 +88,7 @@ function showTrack(item,playing){
   window.splatTrack=true;
   window.splatTrackPlaying=!!playing;
   status('Spotify connected.');
-  setModeText(playing?'Spotify connected':'Spotify paused');
+  if(inputType==='none') setModeText(playing?'Spotify connected':'Spotify paused');
 }
 function clearTrack(){
   for(const prefix of ['tv','now']){
@@ -92,7 +97,7 @@ function clearTrack(){
   $('nowTitle').textContent=''; $('nowArtist').textContent=''; $('nowAlbum').textContent=''; $('nowState').textContent=''; $('nowLink').removeAttribute('href'); $('tvLink').href='https://open.spotify.com/';
   $('nowPlaying').hidden=true; $('spotifyCredit').hidden=true; window.splatTrack=false; window.splatTrackPlaying=false; $('tv').hidden=true;
 }
-function schedule(delay=15000){ clearTimeout(timer); if(token&&mode==='spotify') timer=setTimeout(poll,delay); }
+function schedule(delay=15000){ clearTimeout(timer); if(token) timer=setTimeout(poll,delay); }
 async function connect(){
   client=$('clientId').value.trim();
   if(!/^[a-f0-9]{32}$/i.test(client)){ status('Enter the 32-character public Spotify client ID.'); return; }
@@ -105,14 +110,14 @@ async function connect(){
 }
 async function exchange(params){ const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({...params,client_id:client})}); const j=await r.json(); if(!r.ok) throw Error(j.error_description||j.error||'Authorization failed'); token=j.access_token; refresh=j.refresh_token||refresh; expires=Date.now()+j.expires_in*1000; }
 async function poll(){
-  if(!token||mode!=='spotify') return;
+  if(!token) return;
   const run=epoch; let delay=15000;
   try{
     if(expires<Date.now()+30000){ if(!refresh) throw Error('Session expired. Reconnect Spotify.'); await exchange({grant_type:'refresh_token',refresh_token:refresh}); }
     if(run!==epoch) return;
     const r=await fetch('https://api.spotify.com/v1/me/player/currently-playing',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
     if(run!==epoch) return;
-    if(r.status===204){ clearTrack(); status('Connected. Play a track in Spotify.'); setModeText('Spotify connected'); }
+    if(r.status===204){ clearTrack(); status('Connected. Play a track in Spotify.'); if(inputType==='none') setModeText('Spotify connected'); }
     else if(r.status===429){ delay=Math.max(15000,(Number(r.headers.get('Retry-After'))||30)*1000); status('Spotify rate limit; retrying.'); }
     else if(r.status===401){ expires=0; delay=3000; if(!refresh) throw Error('Reconnect Spotify.'); }
     else if(r.status===403){ status('Spotify denied access. Check your account and app settings.'); clearTrack(); return; }
@@ -124,10 +129,10 @@ async function poll(){
 function disconnectSpotify(){ epoch++; clearTimeout(timer); token=refresh=null; expires=0; for(const x of ['verifier','state','redirect']) store.removeItem(key+x); clearTrack(); $('disconnect').hidden=true; $('quickConnect').textContent='connect Spotify'; status('Disconnected.'); if(mode==='spotify') setModeText('room ready'); }
 function changeMode(next){
   if(next===mode) return;
-  mode=next; epoch++; clearTimeout(timer);
+  mode=next;
   $('spotify').hidden=next!=='spotify'; $('local').hidden=next!=='local';
   $('spotifyMode').setAttribute('aria-pressed',String(next==='spotify')); $('localMode').setAttribute('aria-pressed',String(next==='local'));
-  if(next==='spotify'){ clearMeters(); if(token) poll(); setModeText(token?'Spotify connected':'room ready'); }
+  if(next==='spotify'){ setModeText(inputType==='none'?(token?'Spotify connected':'room ready'):inputType+' reactive'); }
   else { setModeText(inputType==='mic'?'microphone reactive':inputType==='tab'?'tab audio reactive':inputType==='file'?'local audio reactive':'local audio'); }
 }
 $('disconnect').onclick=disconnectSpotify;
@@ -145,7 +150,6 @@ $('audioFile').onchange=async()=>{
   if(objectURL) URL.revokeObjectURL(objectURL);
   objectURL=URL.createObjectURL(f);
   audio.src=objectURL;
-  await useAudioElement();
   changeMode('local');
   localStatus(f.name+' · press play');
   setModeText('local audio');
