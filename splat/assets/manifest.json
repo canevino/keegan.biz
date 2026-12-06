@@ -1,5 +1,5 @@
 {
-  "version": "V35-art-direction-repair",
+  "version": "V37",
   "coordinates": "Blender XYZ, Z up",
   "files": [
     {
@@ -43,6 +43,20 @@
       "count": 27257,
       "bytes": 197423,
       "sha256": "7ba5ab7d5b865f8218ae32208fcef19a70d310004b86eb68fe118f0103581a87"
+    },
+    {
+      "file": "doorway-repair.spz",
+      "count": 27436,
+      "bytes": 177273,
+      "sha256": "e4d5e0ea86440740ff0933c614a6cd7cc3447f455e3633a45b65c2942aee578c",
+      "group": 4
+    },
+    {
+      "file": "doorway-veil.spz",
+      "count": 14256,
+      "bytes": 50334,
+      "sha256": "293ef69ec9e3b99dbc151fc28024b870008c6300e338c849917347db8a560d32",
+      "group": 5
     }
   ]
 }

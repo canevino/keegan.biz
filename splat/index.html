@@ -1,110 +1,77 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>splat | keegan.biz</title>
-<link rel="stylesheet" href="style.css?v=7.0">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","@sparkjsdev/spark":"https://sparkjs.dev/releases/spark/2.4.0/spark.module.js"}}</script>
-</head>
-<body>
-<main id="stage" aria-label="Maverick Square living room"></main>
-<div id="tv" hidden aria-label="Television now playing display">
-  <a id="tvLink" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">
-    <img class="cover" id="tvArt" alt="Current album cover" hidden>
-  </a>
-</div>
-<header><a href="/">keegan.biz</a><h1>splat</h1></header>
-<div id="loading" role="status">Loading Maverick Square…</div>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>splat | keegan.biz</title><link rel="stylesheet" href="style.css?v=37-stable"></head><body>
+<main id="stage" aria-label="Interactive living room"><canvas id="view" tabindex="0" aria-label="Drag to look around. Arrow keys turn. W A S D moves gently through the room."></canvas><img id="fallback" alt="Maverick Square living room" hidden></main>
+<header><a href="/">keegan.biz</a><span>splat · V37</span></header>
+<div id="loading" role="status"><span id="loadText">Preparing the room…</span><progress id="progress" max="100" value="0"></progress><button id="retry" hidden>reload</button></div>
+<div id="notice" role="status" aria-live="polite"></div>
 <footer>
-  <span id="modeStatus">room ready</span>
-  <a id="spotifyCredit" hidden href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer" aria-label="View current track on Spotify"><img src="https://developer-assets.spotifycdn.com/images/guidelines/design/full-logo-framed.svg" alt="Spotify"></a>
-  <button id="quickConnect">connect Spotify</button>
-  <button id="pauseEffects">pause effects</button>
-  <button id="panelToggle" aria-expanded="false" aria-controls="panel">settings</button>
+  <div class="status"><span id="modeStatus">Maverick Square</span><span id="trackStatus"></span></div>
+  <nav aria-label="Room controls">
+    <button id="seat">seat</button>
+    <button id="room">room</button>
+    <button id="door">doorway</button>
+    <button id="back">back</button>
+    <button id="musicToggle" aria-expanded="false">music</button>
+    <button id="effectsToggle" aria-expanded="false">effects</button>
+    <button id="full" aria-label="Fullscreen">fullscreen</button>
+  </nav>
 </footer>
-<aside id="panel" hidden aria-label="Settings">
-  <section>
-    <h2>Music</h2>
-    <div class="buttons"><button id="spotifyMode" aria-pressed="true">Spotify</button><button id="localMode" aria-pressed="false">local</button></div>
-    <div id="spotify">
-      <form id="connectForm">
-        <label for="clientId">Spotify app client ID</label>
-        <div class="inputrow"><input id="clientId" type="text" autocomplete="off" spellcheck="false" placeholder="Paste your client ID"><button type="submit">connect</button></div>
-      </form>
-      <p id="spotifyStatus" role="status">Connect to show the music playing on your Spotify device.</p>
-      <div id="nowPlaying" hidden>
-        <a id="nowLink" target="_blank" rel="noopener noreferrer">
-          <img id="nowArt" class="cover" alt="" hidden>
-          <div>
-            <img class="spotifylogo" src="https://developer-assets.spotifycdn.com/images/guidelines/design/full-logo-framed.svg" alt="Spotify">
-            <strong id="nowTitle"></strong>
-            <span id="nowArtist"></span>
-            <span id="nowAlbum"></span>
-            <span id="nowState"></span>
-          </div>
-        </a>
-      </div>
-      <div class="buttons"><a href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">open Spotify</a><button id="disconnect" hidden>disconnect</button></div>
-      <p class="note">Spotify supplies album art and track info only. Beat reaction comes from local audio, microphone, or tab audio. <a href="privacy.html">Privacy</a></p>
-      <details>
-        <summary>Setup and embedded player</summary>
-        <p class="note">Create a Spotify developer app and add this exact redirect URI: <code id="redirectUri"></code>. Enter its public client ID above. No client secret.</p>
-        <form id="spotifyForm">
-          <label for="spotifyUrl">Or paste a Spotify link</label>
-          <div class="inputrow"><input id="spotifyUrl" type="text" placeholder="Track, album, playlist"><button>load</button></div>
-        </form>
-        <p id="spotifyError" role="status"></p>
-        <div id="spotifyPlayer"></div>
-      </details>
-    </div>
-    <div id="local" hidden>
-      <div class="buttons"><button id="useMic">microphone</button><button id="useTab">tab audio</button><button id="stopInput">stop input</button></div>
-      <label for="audioFile">audio file</label>
-      <input id="audioFile" type="file" accept="audio/*">
-      <audio id="audio" controls preload="metadata"></audio>
-      <label>audio response <output>45</output><input id="response" type="range" min="0" max="100" value="45"></label>
-      <div class="meters"><i id="bass"></i><i id="mid"></i><i id="treble"></i></div>
-      <p id="audioStatus" class="note" role="status">Use a local file, your microphone, or tab audio. Microphone works. Laptop audio works best through tab or screen-share audio.</p>
-    </div>
-  </section>
-  <section>
-    <h2>Room</h2>
-    <div class="buttons"><button id="homeView">face TV</button><button id="lookBack">look around</button><button id="full">fullscreen</button></div>
-    <div class="buttons presets"><button data-preset="a">a</button><button data-preset="b">b</button><button data-preset="c">c</button><button data-preset="d">d</button></div>
-    <label>pull apart <output>0</output><input id="pull" type="range" min="0" max="100" value="0"></label>
-    <label>fade <output>0</output><input id="fade" type="range" min="0" max="100" value="0"></label>
-    <label>motion <output>0</output><input id="wave" type="range" min="0" max="100" value="0"></label>
-    <label>grain <output>0</output><input id="shimmer" type="range" min="0" max="100" value="0"></label>
-    <label>color <output>32</output><input id="warmth" type="range" min="0" max="100" value="32"></label>
-    <label>glow <output>45</output><input id="lights" type="range" min="0" max="100" value="45"></label>
-    <label>speed <output>30</output><input id="speed" type="range" min="0" max="100" value="30"></label>
-    <label class="check"><input id="cycle" type="checkbox" checked> dissolve and reconstruct</label>
-    <label class="check"><input id="drift" type="checkbox" checked> slow camera movement</label>
-    <label class="check"><input id="exterior" type="checkbox" checked> show exterior layers</label>
-    <label class="check"><input id="low" type="checkbox"> reduced render resolution</label>
-  </section>
-  <section>
-    <h2>Television</h2>
-    <label class="check"><input id="showTV" type="checkbox" checked> show album cover on TV</label>
-    <details>
-      <summary>Fine-tune screen position</summary>
-      <label>horizontal offset<input id="tvX" type="range" min="-25" max="25" value="0"></label>
-      <label>vertical offset<input id="tvY" type="range" min="-25" max="25" value="0"></label>
-      <label>screen size<input id="tvSize" type="range" min="60" max="120" value="100"></label>
-      <button id="tvReset">reset screen</button>
-    </details>
-  </section>
-  <p class="note">Drag to turn your head. Scroll to zoom. The room should stay legible first and only then get strange.</p>
+
+<aside id="musicPanel" hidden aria-label="Music">
+  <div class="panelhead"><h1>Music</h1><button data-close aria-label="Close music">×</button></div>
+  <div class="choices"><button id="localMode" aria-pressed="true">reactive audio</button><button id="spotifyMode" aria-pressed="false">Spotify</button></div>
+  <div id="local">
+    <p>Use local files, shared tab audio, or a microphone. The room responds fastest to local or tab audio.</p>
+    <div class="choices tight"><button id="tabAudio">tab audio</button><button id="micAudio">microphone</button><button id="stopInput" disabled>stop input</button></div>
+    <label class="filelabel" for="audioFile">choose audio files <span>+</span></label><input id="audioFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple>
+    <audio id="audio" controls preload="metadata"></audio>
+    <div class="choices tight"><button id="previous" disabled>previous</button><button id="next" disabled>next</button><button id="clearAudio" disabled>clear files</button></div>
+    <ol id="queue" aria-label="Local audio queue"></ol>
+    <p id="audioStatus" role="status">No audio selected.</p>
+    <div class="meters" aria-label="Audio frequency activity"><div><span>bass</span><i id="bass"></i></div><div><span>mid</span><i id="mid"></i></div><div><span>treble</span><i id="treble"></i></div></div>
+    <label class="range">Response <output id="responseOut">78</output><input type="range" id="response" min="0" max="100" value="78"></label>
+    <label class="check"><input id="react" type="checkbox" checked> react to live audio</label>
+  </div>
+  <div id="spotify" hidden>
+    <p>Spotify supplies track and artwork only. The room does not analyze Spotify audio directly.</p>
+    <a href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">open Spotify</a>
+    <form id="connectForm"><label for="clientId">Spotify public client ID</label><div class="inputrow"><input id="clientId" autocomplete="off" spellcheck="false"><button>connect</button></div></form>
+    <p id="spotifyStatus" role="status">Optional account connection.</p>
+    <div id="nowPlaying" hidden><a id="nowLink" target="_blank" rel="noopener noreferrer"><img id="nowArt" alt="" hidden><div><strong id="nowTitle"></strong><span id="nowArtist"></span><span id="nowState"></span><small>Spotify</small></div></a></div>
+    <button id="disconnect" hidden>disconnect</button>
+    <details><summary>Developer setup</summary><p>Register this exact redirect URI in your Spotify developer app:</p><code id="redirectUri"></code><p>Use the public client ID, not a client secret.</p></details>
+  </div>
+  <p class="note"><a href="privacy.html">Privacy</a></p>
 </aside>
-<script>
-const panel=document.getElementById('panel'),panelToggle=document.getElementById('panelToggle');
-panelToggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;panelToggle.setAttribute('aria-expanded',String(!panel.hidden));});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){panel.hidden=true;panelToggle.setAttribute('aria-expanded','false');panelToggle.focus();}});
-</script>
-<script src="config.js?v=7.0"></script>
-<script src="music.js?v=7.0"></script>
-<script type="module">import('./scene.js?v=7.0').catch(error=>{document.getElementById('loading').hidden=false;document.getElementById('loading').textContent='Could not start the 3D viewer. '+error.message;console.error(error)});</script>
-</body>
-</html>
+
+<aside id="effectsPanel" hidden aria-label="Room settings">
+  <div class="panelhead"><h1>Room</h1><button data-close aria-label="Close effects">×</button></div>
+  <div class="choices presets"><button data-preset="ambient" aria-pressed="true">ambient</button><button data-preset="club" aria-pressed="false">club</button><button data-preset="dissolve" aria-pressed="false">dissolve</button><button data-preset="ghost" aria-pressed="false">ghost</button></div>
+  <label class="range">Motion <output id="motionOut">18</output><input id="motion" type="range" min="0" max="100" value="18"></label>
+  <label class="range">Dissolve <output id="dissolveOut">22</output><input id="dissolve" type="range" min="0" max="100" value="22"></label>
+  <label class="range">Color phase <output id="colorOut">62</output><input id="color" type="range" min="0" max="100" value="62"></label>
+  <label class="range">Glow <output id="glowOut">58</output><input id="glow" type="range" min="0" max="100" value="58"></label>
+  <label class="range">Speed <output id="speedOut">20</output><input id="speed" type="range" min="0" max="100" value="20"></label>
+  <div class="choices tight"><button id="pauseEffects" aria-pressed="false">pause effects</button><button id="tour">resume wandering</button><button id="reset">reset view</button></div>
+  <label class="check"><input type="checkbox" id="autoMove" checked> automatic movement and zoom</label><details open><summary>Scene and performance</summary><label class="check"><input type="checkbox" id="portal" checked> doorway veil</label>
+    <label class="check"><input type="checkbox" id="captured" checked> recovered scan detail</label>
+    <label class="check"><input type="checkbox" id="backing" checked> plaster gap repairs</label>
+    <label class="check"><input type="checkbox" id="exterior" checked> exterior window detail</label>
+    <label class="check"><input type="checkbox" id="clean" checked> suppress black artifacts</label>
+    <label class="check"><input type="checkbox" id="sh" checked> view-dependent color</label>
+    <label>Render quality<select id="quality"><option value="auto">auto</option><option value="low">low</option><option value="high">high</option></select></label>
+    <p id="renderStatus" class="note"></p>
+  </details>
+  <details><summary>Television alignment</summary>
+    <label class="check"><input id="showTV" type="checkbox" checked> in-room television</label>
+    <label class="check"><input id="testTV" type="checkbox"> alignment guide</label>
+    <label class="range">Horizontal<input id="tvX" type="range" min="-15" max="15" value="0"></label>
+    <label class="range">Vertical<input id="tvY" type="range" min="-15" max="15" value="0"></label>
+    <label class="range">Depth<input id="tvZ" type="range" min="-15" max="15" value="0"></label>
+    <label class="range">Size<input id="tvSize" type="range" min="75" max="125" value="100"></label>
+    <button id="tvReset">reset alignment</button>
+  </details>
+  <p class="note">The camera slowly wanders through the room and occasionally zooms in. Drag or use the keyboard to interrupt it. Esc closes menus.</p>
+</aside>
+
+<script src="config.js"></script><script src="music.js?v=37-stable"></script><script type="module" src="scene.js?v=37-stable"></script>
+</body></html>

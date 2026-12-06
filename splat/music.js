@@ -1,492 +1,88 @@
-(() => {
-'use strict';
+(()=>{'use strict';
+const $=id=>document.getElementById(id),audio=$('audio');
+let mode='local',input='files',files=[],index=-1,url=null;
+let ctx=null,analyser=null,frequency=null,timeData=null,levels=[0,0,0],peak=[.08,.03,.01],last=performance.now(),bassMean=0,onset=0;
+let mediaElementSource=null,streamSource=null,inputStream=null;
+let track=null,token=null,refresh=null,expires=0,timer=null,epoch=0,inFlight=false;
+const prefix='splat.spotify.';
+const store={get:k=>{try{return sessionStorage.getItem(prefix+k)}catch{return null}},set:(k,v)=>{try{sessionStorage.setItem(prefix+k,v)}catch{}},del:k=>{try{sessionStorage.removeItem(prefix+k)}catch{}}};
+const redirect=location.origin+location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
+$('redirectUri').textContent=redirect;
+let client=store.get('client')||window.SPLAT_CONFIG?.spotifyClientId||'';$('clientId').value=client;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const status=s=>$('spotifyStatus').textContent=s;
+function emitTrack(){ $('trackStatus').textContent=track?(track.playing?'Playing · ':'Paused · ')+track.title:''; window.dispatchEvent(new Event('roomtrack')); }
+window.roomMusic={get track(){return track},get mode(){return mode},get input(){return input},sample};
 
-const $ = id => document.getElementById(id);
-const audio = $('audio');
-const store = sessionStorage;
-const key = 'splat.spotify.';
-const redirect = location.origin + location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
-$('redirectUri').textContent = redirect;
+async function ensureContext(){
+  if(ctx) return ctx;
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!C) throw Error('Audio analysis is not supported in this browser.');
+  ctx=new C();
+  analyser=ctx.createAnalyser(); analyser.fftSize=2048; analyser.smoothingTimeConstant=.28;
+  frequency=new Float32Array(analyser.frequencyBinCount); timeData=new Float32Array(analyser.fftSize);
+  return ctx;
+}
+async function connectElement(){
+  await ensureContext();
+  if(!mediaElementSource){ mediaElementSource=ctx.createMediaElementSource(audio); mediaElementSource.connect(analyser); analyser.connect(ctx.destination); }
+  if(ctx.state!=='running') await ctx.resume();
+}
+async function connectStream(stream, label){
+  await ensureContext();
+  stopStream();
+  inputStream=stream; streamSource=ctx.createMediaStreamSource(stream); streamSource.connect(analyser); if(ctx.state!=='running') await ctx.resume();
+  input=label; $('stopInput').disabled=false; $('audioStatus').textContent=label==='tab'?'Tab audio active.':'Microphone active.';
+  track={title:label==='tab'?'Tab audio':'Microphone',artist:'Live input',playing:true,source:label,art:''}; emitTrack();
+  const [t]=stream.getTracks(); if(t) t.onended=()=>stopStream();
+}
+function stopStream(){ if(streamSource){try{streamSource.disconnect()}catch{} streamSource=null;} if(inputStream){inputStream.getTracks().forEach(t=>t.stop()); inputStream=null;} if(input!=='files'){ input='files'; $('stopInput').disabled=true; if(index<0){track=null; emitTrack();} else updateLocal(); $('audioStatus').textContent=index>=0?files[index].name:'No audio selected.'; }}
+function resetMeters(){ peak=[.08,.03,.01]; levels=[0,0,0]; bassMean=0; onset=0; }
+function updateLocal(){ if(mode!=='local') return; const playing=input==='files'&&index>=0&&!audio.paused&&!audio.ended; track=index>=0?{title:files[index].name.replace(/\.[^.]+$/,''),artist:'Local audio',playing,source:'local',art:''}:input==='tab'||input==='mic'?track:null; emitTrack(); $('previous').disabled=index<=0; $('next').disabled=index<0||index>=files.length-1; $('clearAudio').disabled=index<0; [...$('queue').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-current',String(i===index))); }
+function queue(){ const list=$('queue'); list.replaceChildren(); files.forEach((f,i)=>{const li=document.createElement('li'),b=document.createElement('button'); b.textContent=f.name; b.onclick=()=>load(i,true); li.append(b); list.append(li);}); updateLocal(); }
+async function load(i,play){ if(i<0||i>=files.length) return; stopStream(); audio.pause(); if(url) URL.revokeObjectURL(url); index=i; url=URL.createObjectURL(files[i]); audio.src=url; resetMeters(); $('audioStatus').textContent=files[i].name; updateLocal(); if(play){ try{ await connectElement(); await audio.play(); }catch(e){ $('audioStatus').textContent='Press play to start. '+e.message; } } }
 
-let mode = 'spotify';
-let token = null;
-let refresh = null;
-let expires = 0;
-let timer = null;
-let epoch = 0;
-let ctx = null;
-let analyser = null;
-let frequency = null;
-let timeDomain = null;
-let audioSource = null;
-let streamSource = null;
-let captureStream = null;
-let objectURL = null;
-let levels = { bass: 0, mid: 0, treble: 0, volume: 0, pulse: 0 };
-let lastFrame = performance.now();
-let previousBass = 0;
-let previousMid = 0;
-let pulse = 0;
-let lastBeat = 0, beatPeriod = 0.55;
-let inputType = 'none';
-let client = store.getItem(key + 'client') || window.SPLAT_CONFIG?.spotifyClientId || '';
-$('clientId').value = client;
+$('audioFile').onchange=()=>{const added=[...$('audioFile').files]; if(!added.length) return; setMode('local'); files=added; queue(); load(0,true); $('audioFile').value='';};
+$('previous').onclick=()=>load(index-1,true); $('next').onclick=()=>load(index+1,true); $('clearAudio').onclick=()=>{audio.pause(); audio.removeAttribute('src'); audio.load(); if(url) URL.revokeObjectURL(url); url=null; files=[]; index=-1; stopStream(); queue(); $('audioStatus').textContent='No audio selected.';};
+audio.addEventListener('play',()=>{connectElement().catch(e=>$('audioStatus').textContent=e.message); updateLocal();});
+audio.addEventListener('pause',updateLocal); audio.addEventListener('ended',()=>{ if(index+1<files.length) load(index+1,true); else updateLocal(); }); audio.addEventListener('error',()=>{$('audioStatus').textContent='Could not play this file. Try MP3, WAV, AAC, FLAC, or Ogg.'; updateLocal();});
+$('tabAudio').onclick=async()=>{ try{ setMode('local'); const s=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true}); const hasAudio=s.getAudioTracks().length>0; if(!hasAudio){ s.getTracks().forEach(t=>t.stop()); throw Error('Share a tab and enable audio.'); } await connectStream(s,'tab'); }catch(e){ $('audioStatus').textContent=e.message||'Could not capture tab audio.'; } };
+$('micAudio').onclick=async()=>{ try{ setMode('local'); const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); await connectStream(s,'mic'); }catch(e){ $('audioStatus').textContent=e.message||'Could not access the microphone.'; } };
+$('stopInput').onclick=()=>stopStream();
 
-const status = text => { $('spotifyStatus').textContent = text; };
-const localStatus = text => { $('audioStatus').textContent = text; };
-const random = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => x.toString(16).padStart(2, '0')).join('');
-const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/,'');
-
-function showPanel() {
-  const p = $('panel');
-  p.hidden = false;
-  $('panelToggle').setAttribute('aria-expanded', 'true');
-}
-function setModeText(text) {
-  $('modeStatus').textContent = text;
-}
-
-async function ensureAudio() {
-  if (ctx) return;
-  ctx = new (window.AudioContext || window.webkitAudioContext)();
-  analyser = ctx.createAnalyser();
-  analyser.fftSize = 2048;
-  analyser.smoothingTimeConstant = 0.65;
-  frequency = new Uint8Array(analyser.frequencyBinCount);
-  timeDomain = new Uint8Array(analyser.fftSize);
-}
-async function resumeAudio() {
-  if (ctx && ctx.state !== 'running') await ctx.resume();
-}
-function clearMeters() {
-  levels = { bass: 0, mid: 0, treble: 0, volume: 0, pulse: 0 };
-  previousBass = 0;
-  previousMid = 0;
-  pulse = 0;
-  lastBeat = 0; beatPeriod = 0.55;
-  ['bass','mid','treble'].forEach(id => $(id).style.setProperty('--level', '0%'));
-}
-function disconnectSources({ keepAudioElement = false } = {}) {
-  try { audioSource?.disconnect(); } catch {}
-  try { streamSource?.disconnect(); } catch {}
-  streamSource = null;
-  audio.pause();
-  if (captureStream) {
-    for (const track of captureStream.getTracks()) track.stop();
-    captureStream = null;
-  }
-  if (!keepAudioElement) {
-    audio.pause();
-    if (objectURL) {
-      URL.revokeObjectURL(objectURL);
-      objectURL = null;
-    }
-    audio.removeAttribute('src');
-  }
-  inputType = 'none';
-  clearMeters();
-}
-
-async function useAudioElement() {
-  await ensureAudio();
-  if (!audioSource) audioSource = ctx.createMediaElementSource(audio);
-  if (inputType !== 'file') {
-    if (captureStream) {
-      try { streamSource?.disconnect(); } catch {}
-      streamSource = null;
-      for (const track of captureStream.getTracks()) track.stop();
-      captureStream = null;
-    }
-    audioSource.disconnect();
-    audioSource.connect(analyser);
-    audioSource.connect(ctx.destination);
-  }
-  await resumeAudio();
-  inputType = 'file';
-}
-
-async function useMic() {
-  disconnectSources({ keepAudioElement: true });
-  await ensureAudio();
-  captureStream = await navigator.mediaDevices.getUserMedia({
-    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-  });
-  streamSource = ctx.createMediaStreamSource(captureStream);
-  streamSource.connect(analyser);
-  await resumeAudio();
-  inputType = 'mic';
-  changeMode('local');
-  localStatus('Microphone active.');
-  setModeText('microphone reactive');
-}
-
-async function useTab() {
-  disconnectSources({ keepAudioElement: true });
-  await ensureAudio();
-  captureStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-  const hasAudio = captureStream.getAudioTracks().length > 0;
-  if (!hasAudio) {
-    for (const track of captureStream.getTracks()) track.stop();
-    captureStream = null;
-    throw new Error('No tab or screen audio was shared. Try again and enable audio.');
-  }
-  streamSource = ctx.createMediaStreamSource(captureStream);
-  streamSource.connect(analyser);
-  await resumeAudio();
-  inputType = 'tab';
-  changeMode('local');
-  localStatus('Tab audio active.');
-  setModeText('tab audio reactive');
-  captureStream.getVideoTracks().forEach(track => track.addEventListener('ended', () => {
-    if (inputType === 'tab') {
-      disconnectSources({ keepAudioElement: true });
-      localStatus('Tab audio stopped.');
-      setModeText('local input stopped');
-    }
-  }));
-}
-
-function showTrack(item, playing) {
-  if (!item || !item.external_urls?.spotify) {
-    clearTrack();
-    return;
-  }
-  const artist = item.artists?.map(a => a.name).join(', ') || item.show?.name || '';
-  const album = item.album?.name || item.show?.name || '';
-  const art = item.album?.images?.[0]?.url || item.images?.[0]?.url;
-  for (const prefix of ['tv','now']) {
-    const el = $(prefix + 'Art');
-    if (art) {
-      if (el.getAttribute('src') !== art) el.src = art;
-      el.hidden = false;
-    } else {
-      el.hidden = true;
-      el.removeAttribute('src');
-    }
-    if (prefix === 'now') {
-      $('nowTitle').textContent = item.name || '';
-      $('nowArtist').textContent = artist;
-      $('nowAlbum').textContent = album;
-      $('nowLink').href = item.external_urls.spotify;
-    }
-    if (prefix === 'tv') $('tvLink').href = item.external_urls.spotify;
-  }
-  $('nowState').textContent = playing ? 'Playing on Spotify' : 'Paused on Spotify';
-  $('nowPlaying').hidden = false;
-  $('spotifyCredit').href = item.external_urls.spotify;
-  $('spotifyCredit').hidden = false;
-  window.splatTrack = true;
-  window.splatTrackPlaying = !!playing;
-  status('Spotify connected.');
-  if (inputType === 'none') setModeText(playing ? 'Spotify connected' : 'Spotify paused');
-}
-
-function clearTrack() {
-  for (const prefix of ['tv','now']) {
-    const el = $(prefix + 'Art');
-    el.hidden = true;
-    el.removeAttribute('src');
-  }
-  $('nowTitle').textContent = '';
-  $('nowArtist').textContent = '';
-  $('nowAlbum').textContent = '';
-  $('nowState').textContent = '';
-  $('nowLink').removeAttribute('href');
-  $('tvLink').href = 'https://open.spotify.com/';
-  $('nowPlaying').hidden = true;
-  $('spotifyCredit').hidden = true;
-  window.splatTrack = false;
-  window.splatTrackPlaying = false;
-  $('tv').hidden = true;
-}
-
-function schedule(delay = 15000) {
-  clearTimeout(timer);
-  if (token) timer = setTimeout(poll, delay);
-}
-
-async function connect() {
-  client = $('clientId').value.trim();
-  if (!/^[a-f0-9]{32}$/i.test(client)) {
-    status('Enter the 32-character public Spotify client ID.');
-    return;
-  }
-  if (!crypto.subtle) {
-    status('Open the page over HTTPS or on a loopback address.');
-    return;
-  }
-  const verifier = random(48);
-  const state = random(24);
-  store.setItem(key + 'client', client);
-  store.setItem(key + 'verifier', verifier);
-  store.setItem(key + 'state', state);
-  store.setItem(key + 'redirect', redirect);
-  const challenge = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
-  const q = new URLSearchParams({
-    client_id: client,
-    response_type: 'code',
-    redirect_uri: redirect,
-    state,
-    scope: 'user-read-currently-playing',
-    code_challenge_method: 'S256',
-    code_challenge: challenge
-  });
-  location.assign('https://accounts.spotify.com/authorize?' + q);
-}
-
-async function exchange(params) {
-  const r = await fetch('https://accounts.spotify.com/api/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ ...params, client_id: client })
-  });
-  const j = await r.json();
-  if (!r.ok) throw Error(j.error_description || j.error || 'Authorization failed');
-  token = j.access_token;
-  refresh = j.refresh_token || refresh;
-  expires = Date.now() + j.expires_in * 1000;
-}
-
-async function poll() {
-  if (!token) return;
-  const run = epoch;
-  let delay = 5000;
-  try {
-    if (expires < Date.now() + 30000) {
-      if (!refresh) throw Error('Session expired. Reconnect Spotify.');
-      await exchange({ grant_type: 'refresh_token', refresh_token: refresh });
-    }
-    if (run !== epoch) return;
-    const r = await fetch('https://api.spotify.com/v1/me/player/currently-playing', {
-      headers: { Authorization: 'Bearer ' + token },
-      cache: 'no-store'
+function sample(){
+  const now=performance.now(),dt=clamp((now-last)/1000,.001,.12); last=now;
+  let target=[0,0,0];
+  const running = analyser && ctx && ctx.state==='running' && ((input==='files'&& !audio.paused && !audio.ended && audio.currentSrc) || input==='tab' || input==='mic');
+  if(running){
+    analyser.getFloatFrequencyData(frequency); analyser.getFloatTimeDomainData(timeData);
+    let energy=0; for(const v of timeData) energy+=v*v; const gate=clamp(Math.sqrt(energy/timeData.length)/.018);
+    const bin=ctx.sampleRate/analyser.fftSize;
+    target=[[28,170],[170,2200],[2200,12000]].map(([lo,hi],i)=>{
+      let sum=0; const start=Math.max(1,Math.ceil(lo/bin)), end=Math.min(frequency.length,Math.ceil(hi/bin));
+      for(let j=start;j<end;j++) sum+=10**(frequency[j]/10);
+      const v=Math.sqrt(sum/Math.max(1,end-start)); peak[i]=Math.max(v, peak[i]*Math.exp(-dt/4.5), [.014,.007,.0025][i]); return clamp(v/peak[i])**.88*gate;
     });
-    if (run !== epoch) return;
-    if (r.status === 204) {
-      clearTrack();
-      status('Connected. Play a track in Spotify.');
-      if (inputType === 'none') setModeText('Spotify connected');
-    } else if (r.status === 429) {
-      delay = Math.max(15000, (Number(r.headers.get('Retry-After')) || 30) * 1000);
-      status('Spotify rate limit; retrying.');
-    } else if (r.status === 401) {
-      expires = 0;
-      delay = 3000;
-      if (!refresh) throw Error('Reconnect Spotify.');
-    } else if (r.status === 403) {
-      status('Spotify denied access. Check your account and app settings.');
-      clearTrack();
-      return;
-    } else if (!r.ok) {
-      throw Error('Spotify returned ' + r.status);
-    } else {
-      const j = await r.json();
-      if (run !== epoch) return;
-      showTrack(j.item, j.is_playing);
-    }
-  } catch (error) {
-    if (run !== epoch) return;
-    status(error.message);
-    delay = 30000;
-  }
-  if (run === epoch) schedule(document.hidden ? Math.max(delay, 60000) : delay);
+    const rise=Math.max(0,target[0]-bassMean); bassMean+=(target[0]-bassMean)*(1-Math.exp(-dt/.18)); onset=Math.max(clamp(rise*3.1), onset*Math.exp(-dt/.12)); target[0]=clamp(target[0]*.72+onset*.42);
+  } else onset*=Math.exp(-dt/.14);
+  levels=levels.map((v,i)=>v+(target[i]-v)*(1-Math.exp(-dt/(target[i]>v?.03:.16))));
+  ['bass','mid','treble'].forEach((k,i)=>$(k).style.setProperty('--level',Math.round(levels[i]*100)+'%'));
+  const gain=$('react').checked&&mode==='local'?Number($('response').value)/100:0;
+  return [...levels.map(v=>v*gain), onset*gain];
 }
 
-function disconnectSpotify() {
-  epoch++;
-  clearTimeout(timer);
-  token = null;
-  refresh = null;
-  expires = 0;
-  for (const x of ['verifier','state','redirect']) store.removeItem(key + x);
-  clearTrack();
-  $('disconnect').hidden = true;
-  $('quickConnect').textContent = 'connect Spotify';
-  status('Disconnected.');
-  if (mode === 'spotify') setModeText('room ready');
-}
+function setMode(next){ if(next===mode) return; mode=next; epoch++; inFlight=false; clearTimeout(timer); $('local').hidden=next!=='local'; $('spotify').hidden=next!=='spotify'; $('localMode').setAttribute('aria-pressed',String(next==='local')); $('spotifyMode').setAttribute('aria-pressed',String(next==='spotify')); if(next==='spotify'){ audio.pause(); stopStream(); track=null; emitTrack(); if(token) poll(); } else { updateLocal(); } }
+$('localMode').onclick=()=>setMode('local'); $('spotifyMode').onclick=()=>setMode('spotify'); $('response').oninput=()=>$('responseOut').value=$('response').value;
 
-function changeMode(next) {
-  if (next === mode) return;
-  mode = next;
-  $('spotify').hidden = next !== 'spotify';
-  $('local').hidden = next !== 'local';
-  $('spotifyMode').setAttribute('aria-pressed', String(next === 'spotify'));
-  $('localMode').setAttribute('aria-pressed', String(next === 'local'));
-  if (next === 'spotify') {
-    setModeText(inputType === 'none' ? (token ? 'Spotify connected' : 'room ready') : inputType + ' reactive');
-  } else {
-    setModeText(
-      inputType === 'mic' ? 'microphone reactive' :
-      inputType === 'tab' ? 'tab audio reactive' :
-      inputType === 'file' ? 'local audio reactive' :
-      'local audio'
-    );
-  }
-}
-
-$('disconnect').onclick = disconnectSpotify;
-$('connectForm').onsubmit = e => { e.preventDefault(); connect().catch(error => status(error.message)); };
-$('quickConnect').onclick = () => {
-  showPanel();
-  changeMode('spotify');
-  if (!token && $('clientId').value.trim()) connect().catch(error => status(error.message));
-  else if (!token) $('clientId').focus();
-};
-$('spotifyMode').onclick = () => changeMode('spotify');
-$('localMode').onclick = () => changeMode('local');
-$('useMic').onclick = () => useMic().catch(error => localStatus(error.message));
-$('useTab').onclick = () => useTab().catch(error => localStatus(error.message));
-$('stopInput').onclick = () => {
-  disconnectSources({ keepAudioElement: false });
-  localStatus('Local input stopped.');
-  setModeText(mode === 'local' ? 'local audio' : 'room ready');
-};
-$('spotifyForm').onsubmit = e => {
-  e.preventDefault();
-  const raw = $('spotifyUrl').value.trim();
-  let m = raw.match(/^spotify:(track|album|playlist|artist):([A-Za-z0-9]{22})$/);
-  if (!m) {
-    try {
-      const u = new URL(raw);
-      const p = u.pathname.split('/').filter(x => x && x !== 'embed' && !x.startsWith('intl-'));
-      if (u.origin === 'https://open.spotify.com' && p.length === 2 && /^(track|album|playlist|artist)$/.test(p[0]) && /^[A-Za-z0-9]{22}$/.test(p[1])) m = [raw, ...p];
-    } catch {}
-  }
-  if (!m) {
-    $('spotifyError').textContent = 'Paste a Spotify link or URI.';
-    return;
-  }
-  $('spotifyError').textContent = '';
-  const f = document.createElement('iframe');
-  f.title = 'Spotify player';
-  f.src = `https://open.spotify.com/embed/${m[1]}/${m[2]}`;
-  f.height = m[1] === 'track' ? '152' : '352';
-  f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-  $('spotifyPlayer').replaceChildren(f);
-};
-
-$('audioFile').onchange = async () => {
-  const f = $('audioFile').files[0];
-  if (!f) return;
-  disconnectSources({ keepAudioElement: true });
-  if (objectURL) URL.revokeObjectURL(objectURL);
-  objectURL = URL.createObjectURL(f);
-  audio.src = objectURL;
-  changeMode('local');
-  localStatus(f.name + ' · press play');
-  setModeText('local audio');
-};
-audio.addEventListener('play', async () => {
-  try {
-    await useAudioElement();
-    changeMode('local');
-    localStatus('Playing local audio.');
-    setModeText('local audio reactive');
-  } catch (error) {
-    localStatus(error.message);
-  }
-});
-audio.addEventListener('pause', () => {
-  if (inputType === 'file') setModeText('local audio paused');
-});
-
-async function callback() {
-  const q = new URLSearchParams(location.search);
-  if (!q.has('code') && !q.has('error')) return;
-  history.replaceState(null, '', location.pathname + location.hash);
-  showPanel();
-  const verifier = store.getItem(key + 'verifier');
-  const state = store.getItem(key + 'state');
-  const uri = store.getItem(key + 'redirect');
-  for (const x of ['verifier','state','redirect']) store.removeItem(key + x);
-  if (q.has('error')) {
-    status('Spotify authorization cancelled: ' + q.get('error'));
-    return;
-  }
-  if (!verifier || !state || q.get('state') !== state || uri !== redirect) {
-    status('Authorization state mismatch. Connect again.');
-    return;
-  }
-  try {
-    await exchange({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: uri, code_verifier: verifier });
-    $('disconnect').hidden = false;
-    $('quickConnect').textContent = 'Spotify';
-    poll();
-  } catch (error) {
-    status(error.message);
-  }
-}
-
-window.roomAudio = () => {
-  const now = performance.now();
-  const dt = Math.max(0.001, Math.min(0.1, (now - lastFrame) / 1000));
-  lastFrame = now;
-
-  const response = Number($('response').value) / 100;
-  const active = !!(analyser && (inputType === 'mic' || inputType === 'tab' || (inputType === 'file' && !audio.paused && !audio.ended)));
-  if (!active) {
-    clearMeters();
-    return { bass: 0, mid: 0, treble: 0, volume: 0, pulse: 0 };
-  }
-
-  analyser.getByteFrequencyData(frequency);
-  analyser.getByteTimeDomainData(timeDomain);
-
-  let rms = 0;
-  for (let i = 0; i < timeDomain.length; i++) {
-    const sample = (timeDomain[i] - 128) / 128;
-    rms += sample * sample;
-  }
-  rms = Math.sqrt(rms / timeDomain.length);
-  const volumeTarget = Math.max(0, (rms - 0.015) * 4.4);
-
-  const bin = ctx.sampleRate / analyser.fftSize;
-  const bandEnergy = ([a, b]) => {
-    const start = Math.max(1, Math.ceil(a / bin));
-    const end = Math.min(frequency.length, Math.ceil(b / bin));
-    let sum = 0;
-    for (let i = start; i < end; i++) sum += frequency[i] * frequency[i];
-    return end > start ? Math.sqrt(sum / (end - start)) / 255 : 0;
-  };
-
-  const rawBass = bandEnergy([35, 160]);
-  const rawMid = bandEnergy([160, 1800]);
-  const rawTreble = bandEnergy([1800, 9500]);
-
-  const bassTarget = Math.max(0, (rawBass - 0.08) * 1.7);
-  const midTarget = Math.max(0, (rawMid - 0.06) * 1.45);
-  const trebleTarget = Math.max(0, (rawTreble - 0.04) * 1.65);
-
-  const onset = Math.max(0, (bassTarget - previousBass) * 2.8 + (midTarget - previousMid) * 1.2);
-  if (onset > 0.18 && now-lastBeat > 260) {
-    if (lastBeat && now-lastBeat < 1200) beatPeriod += ((now-lastBeat)/1000-beatPeriod)*0.16;
-    lastBeat=now;
-  }
-  previousBass = bassTarget;
-  previousMid = midTarget;
-  pulse = Math.max(pulse * Math.exp(-dt * 8.0), Math.min(1.2, onset));
-
-  levels.bass += (bassTarget - levels.bass) * (1 - Math.exp(-dt * (bassTarget > levels.bass ? 20 : 9)));
-  levels.mid += (midTarget - levels.mid) * (1 - Math.exp(-dt * (midTarget > levels.mid ? 16 : 8)));
-  levels.treble += (trebleTarget - levels.treble) * (1 - Math.exp(-dt * (trebleTarget > levels.treble ? 18 : 9)));
-  levels.volume += (volumeTarget - levels.volume) * (1 - Math.exp(-dt * (volumeTarget > levels.volume ? 18 : 7)));
-  levels.pulse += (pulse - levels.pulse) * (1 - Math.exp(-dt * (pulse > levels.pulse ? 22 : 10)));
-
-  ['bass','mid','treble'].forEach((id, i) => {
-    const v = [levels.bass, levels.mid, levels.treble][i];
-    $(id).style.setProperty('--level', Math.round(Math.min(1, v) * 100) + '%');
-  });
-
-  return {
-    bass: Math.min(1, levels.bass * response),
-    mid: Math.min(1, levels.mid * response),
-    treble: Math.min(1, levels.treble * response),
-    volume: Math.min(1, levels.volume * response),
-    pulse: Math.min(1, levels.pulse * response),
-    tempo: lastBeat && now-lastBeat<2500 ? Math.max(0,Math.min(1,(1/beatPeriod-0.8)/2.8))*response : 0
-  };
-};
-
-callback();
+const rand=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('');
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+$('connectForm').onsubmit=async e=>{e.preventDefault();try{client=$('clientId').value.trim();if(!/^[a-f0-9]{32}$/i.test(client))throw Error('Enter the 32-character public client ID.');if(!crypto.subtle)throw Error('Spotify connection requires HTTPS or localhost.');const verifier=rand(48),state=rand(24);for(const [k,v] of Object.entries({client,verifier,state,redirect}))store.set(k,v);const challenge=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));location.assign('https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:client,response_type:'code',redirect_uri:redirect,state,scope:'user-read-currently-playing',code_challenge_method:'S256',code_challenge:challenge}));}catch(e){status(e.message);}};
+async function exchange(params,run){ const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({...params,client_id:client})}); const j=await r.json(); if(!r.ok||!j.access_token) throw Error(j.error_description||j.error||'Authorization failed'); if(run!==epoch) return false; token=j.access_token; refresh=j.refresh_token||refresh; expires=Date.now()+Number(j.expires_in)*1000; return true; }
+function disconnect(msg='Disconnected.'){ epoch++; inFlight=false; clearTimeout(timer); token=refresh=null; expires=0; for(const k of ['verifier','state','redirect'])store.del(k); $('disconnect').hidden=true; $('nowPlaying').hidden=true; if(mode==='spotify'){ track=null; emitTrack(); } status(msg); }
+$('disconnect').onclick=()=>disconnect();
+function showSpotify(j){ const item=j?.item; if(!item?.external_urls?.spotify){ track=null; $('nowPlaying').hidden=true; status('Connected. Play something in Spotify.'); emitTrack(); return; } track={title:item.name||'Unknown track',artist:item.artists?.map(x=>x.name).join(', ')||item.show?.name||'',playing:!!j.is_playing,source:'spotify',art:item.album?.images?.[0]?.url||item.images?.[0]?.url||'',url:item.external_urls.spotify}; $('nowArt').hidden=!track.art; if(track.art) $('nowArt').src=track.art; else $('nowArt').removeAttribute('src'); $('nowLink').href=track.url; $('nowTitle').textContent=track.title; $('nowArtist').textContent=track.artist; $('nowState').textContent=track.playing?'Playing on Spotify':'Paused on Spotify'; $('nowPlaying').hidden=false; $('disconnect').hidden=false; status('Spotify connected.'); emitTrack(); }
+async function poll(){ if(mode!=='spotify'||!token||inFlight) return; const run=epoch; inFlight=true; let delay=9000; try{ if(Date.now()+30000>expires){ if(!refresh) throw Error('Reconnect Spotify.'); if(!await exchange({grant_type:'refresh_token',refresh_token:refresh},run)) return; } const r=await fetch('https://api.spotify.com/v1/me/player/currently-playing',{headers:{Authorization:'Bearer '+token},cache:'no-store'}); if(run!==epoch) return; if(r.status===204) showSpotify(null); else if(r.status===429){ delay=Math.max(15000,(Number(r.headers.get('Retry-After'))||30)*1000); status('Spotify rate limit. Retrying.'); } else if(r.status===401){ expires=0; delay=3000; } else if(r.status===403){ disconnect('Spotify denied access. Check the app allowlist and account requirements.'); return; } else if(!r.ok) throw Error('Spotify HTTP '+r.status); else showSpotify(await r.json()); } catch(e){ if(run!==epoch) return; if(/invalid.grant|Reconnect/i.test(e.message)){ disconnect(e.message); return; } status(e.message); delay=30000; } finally { if(run===epoch){ inFlight=false; clearTimeout(timer); if(token&&mode==='spotify') timer=setTimeout(poll, document.hidden?Math.max(delay,60000):delay); } } }
+async function callback(){ const q=new URLSearchParams(location.search); if(!q.has('code')&&!q.has('error')) return; history.replaceState(null,'',location.pathname+location.hash); setMode('spotify'); window.dispatchEvent(new Event('openmusic')); const verifier=store.get('verifier'),state=store.get('state'),uri=store.get('redirect'); for(const k of ['verifier','state','redirect']) store.del(k); if(q.has('error')){ status('Authorization cancelled: '+q.get('error')); return; } if(!verifier || state!==q.get('state') || uri!==redirect){ status('Authorization state mismatch. Connect again.'); return; } try{ const run=epoch; if(await exchange({grant_type:'authorization_code',code:q.get('code'),redirect_uri:uri,code_verifier:verifier},run)){ $('disconnect').hidden=false; poll(); } } catch(e){ status(e.message); } }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && token && mode==='spotify' && !inFlight){ clearTimeout(timer); poll(); } });
+setTimeout(callback,0);
 })();
