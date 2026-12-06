@@ -1,5 +1,5 @@
 {
-  "version": "V37",
+  "version": "V39-light-study",
   "coordinates": "Blender XYZ, Z up",
   "files": [
     {
@@ -57,6 +57,34 @@
       "bytes": 50334,
       "sha256": "293ef69ec9e3b99dbc151fc28024b870008c6300e338c849917347db8a560d32",
       "group": 5
+    },
+    {
+      "file": "kick-light.spz",
+      "count": 2300,
+      "group": 6,
+      "bytes": 18863,
+      "sha256": "097342ec6f91253553429a3d33461058f3d08690f9c0ca0786428de084ab690c"
+    },
+    {
+      "file": "snare-light.spz",
+      "count": 2300,
+      "group": 7,
+      "bytes": 18563,
+      "sha256": "e703878a53908734e6d90651a4f702b728a00d0fbb8989d3d3cd97309f864383"
+    },
+    {
+      "file": "hat-light.spz",
+      "count": 2300,
+      "group": 8,
+      "bytes": 18568,
+      "sha256": "8f8fb01566e14e8b875f17cdcaa55241fc13bad4147bdc98db4d6fe9738f90b9"
+    },
+    {
+      "file": "room-haze.spz",
+      "count": 3200,
+      "group": 9,
+      "bytes": 25749,
+      "sha256": "37c0e5684d5745f5fb77ce2281fd00f683bd10664219e09272d1f9369a5f15e3"
     }
   ]
 }

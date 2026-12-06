@@ -1,10 +1,10 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>splat | keegan.biz</title><link rel="stylesheet" href="style.css?v=37-stable"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>splat | keegan.biz</title><link rel="stylesheet" href="style.css?v=39"></head><body>
 <main id="stage" aria-label="Interactive living room"><canvas id="view" tabindex="0" aria-label="Drag to look around. Arrow keys turn. W A S D moves gently through the room."></canvas><img id="fallback" alt="Maverick Square living room" hidden></main>
-<header><a href="/">keegan.biz</a><span>splat · V37</span></header>
+<header><a href="/">keegan.biz</a><span>splat · V39</span></header>
 <div id="loading" role="status"><span id="loadText">Preparing the room…</span><progress id="progress" max="100" value="0"></progress><button id="retry" hidden>reload</button></div>
 <div id="notice" role="status" aria-live="polite"></div>
 <footer>
-  <div class="status"><span id="modeStatus">Maverick Square</span><span id="trackStatus"></span></div>
+  <div class="status"><span id="modeStatus">Maverick Square</span><span id="chapterStatus">Room</span><span id="trackStatus"></span></div>
   <nav aria-label="Room controls">
     <button id="seat">seat</button>
     <button id="room">room</button>
@@ -20,7 +20,7 @@
   <div class="panelhead"><h1>Music</h1><button data-close aria-label="Close music">×</button></div>
   <div class="choices"><button id="localMode" aria-pressed="true">reactive audio</button><button id="spotifyMode" aria-pressed="false">Spotify</button></div>
   <div id="local">
-    <p>Use local files, shared tab audio, or a microphone. The room responds fastest to local or tab audio.</p>
+    <p>Use local files, shared tab audio, or a microphone. The beat shapes the movement of the room. Use audio you have permission to visualize.</p>
     <div class="choices tight"><button id="tabAudio">tab audio</button><button id="micAudio">microphone</button><button id="stopInput" disabled>stop input</button></div>
     <label class="filelabel" for="audioFile">choose audio files <span>+</span></label><input id="audioFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple>
     <audio id="audio" controls preload="metadata"></audio>
@@ -28,7 +28,7 @@
     <ol id="queue" aria-label="Local audio queue"></ol>
     <p id="audioStatus" role="status">No audio selected.</p>
     <div class="meters" aria-label="Audio frequency activity"><div><span>bass</span><i id="bass"></i></div><div><span>mid</span><i id="mid"></i></div><div><span>treble</span><i id="treble"></i></div></div>
-    <label class="range">Response <output id="responseOut">78</output><input type="range" id="response" min="0" max="100" value="78"></label>
+    <label class="range">Response <output id="responseOut">85</output><input type="range" id="response" min="0" max="100" value="85"></label>
     <label class="check"><input id="react" type="checkbox" checked> react to live audio</label>
   </div>
   <div id="spotify" hidden>
@@ -44,16 +44,16 @@
 </aside>
 
 <aside id="effectsPanel" hidden aria-label="Room settings">
-  <div class="panelhead"><h1>Room</h1><button data-close aria-label="Close effects">×</button></div>
-  <div class="choices presets"><button data-preset="ambient" aria-pressed="true">ambient</button><button data-preset="club" aria-pressed="false">club</button><button data-preset="dissolve" aria-pressed="false">dissolve</button><button data-preset="ghost" aria-pressed="false">ghost</button></div>
-  <label class="range">Motion <output id="motionOut">18</output><input id="motion" type="range" min="0" max="100" value="18"></label>
-  <label class="range">Dissolve <output id="dissolveOut">22</output><input id="dissolve" type="range" min="0" max="100" value="22"></label>
-  <label class="range">Color phase <output id="colorOut">62</output><input id="color" type="range" min="0" max="100" value="62"></label>
-  <label class="range">Glow <output id="glowOut">58</output><input id="glow" type="range" min="0" max="100" value="58"></label>
-  <label class="range">Speed <output id="speedOut">20</output><input id="speed" type="range" min="0" max="100" value="20"></label>
-  <div class="choices tight"><button id="pauseEffects" aria-pressed="false">pause effects</button><button id="tour">resume wandering</button><button id="reset">reset view</button></div>
-  <label class="check"><input type="checkbox" id="autoMove" checked> automatic movement and zoom</label><details open><summary>Scene and performance</summary><label class="check"><input type="checkbox" id="portal" checked> doorway veil</label>
-    <label class="check"><input type="checkbox" id="captured" checked> recovered scan detail</label>
+  <div class="panelhead"><h1>Visuals</h1><button data-close aria-label="Close effects">×</button></div>
+  <div class="choices presets"><button data-preset="ambient" aria-pressed="true">night set</button><button data-preset="club" aria-pressed="false">industrial</button><button data-preset="dissolve" aria-pressed="false">cloud</button><button data-preset="ghost" aria-pressed="false">still</button></div>
+  <label class="range">Intensity <output id="motionOut">72</output><input id="motion" type="range" min="0" max="100" value="72"></label>
+  <label class="range">Dissolve override <output id="dissolveOut">0</output><input id="dissolve" type="range" min="0" max="100" value="0"></label>
+  <label class="range">Lighting contrast <output id="colorOut">62</output><input id="color" type="range" min="0" max="100" value="62"></label>
+  <label class="range">Light haze <output id="glowOut">58</output><input id="glow" type="range" min="0" max="100" value="58"></label>
+  <label class="range">Phase speed <output id="speedOut">20</output><input id="speed" type="range" min="0" max="100" value="20"></label>
+  <p class="note">Dissolve override: zero follows the set; 100 scatters the entire room. Cloud previews the full transformation immediately.</p><label class="check"><input type="checkbox" id="autoPhases" checked> automatic visual phases</label><div class="choices tight"><button id="nextPhase">next phase</button><button id="pauseEffects" aria-pressed="false">pause effects</button><button id="tour">resume wandering</button><button id="reset">reset view</button></div>
+  <label class="check"><input type="checkbox" id="autoMove" checked> automatic movement and zoom</label><details><summary>Scene and performance</summary><label class="check"><input type="checkbox" id="portal" checked> doorway particles</label>
+    <label class="check"><input type="checkbox" id="lighting" checked> volumetric light splats</label><label class="check"><input type="checkbox" id="captured" checked> recovered scan detail</label>
     <label class="check"><input type="checkbox" id="backing" checked> plaster gap repairs</label>
     <label class="check"><input type="checkbox" id="exterior" checked> exterior window detail</label>
     <label class="check"><input type="checkbox" id="clean" checked> suppress black artifacts</label>
@@ -70,8 +70,8 @@
     <label class="range">Size<input id="tvSize" type="range" min="75" max="125" value="100"></label>
     <button id="tvReset">reset alignment</button>
   </details>
-  <p class="note">The camera slowly wanders through the room and occasionally zooms in. Drag or use the keyboard to interrupt it. Esc closes menus.</p>
+  <p class="note">The set moves through room, nightfall, refraction, departure, nebula, signal, afterimage, and reassembly. The camera wanders inside and orbits outside. Drag to interrupt. Esc closes menus. Visuals include disintegration and glitch effects; pause effects at any time.</p>
 </aside>
 
-<script src="config.js"></script><script src="music.js?v=37-stable"></script><script type="module" src="scene.js?v=37-stable"></script>
+<script src="config.js"></script><script src="music.js?v=39"></script><script type="module" src="scene.js?v=39"></script>
 </body></html>
