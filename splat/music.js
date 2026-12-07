@@ -5,7 +5,7 @@ let ctx=null,analyser=null,frequency=null,timeData=null,levels=[0,0,0],peak=[.08
 let worklet=null,workletPacket=null,workletTime=0,contextInit=null;
 let mediaElementSource=null,streamSource=null,inputStream=null,silentSink=null; let beatAt=-Infinity,beatMean=0,beatDev=.02,priorBass=0,fluxMean=.02,priorSpectrum=null,latest=[0,0,0,0],lastMeter=0,captureEpoch=0;
 let beatSpectrum=null,analysisFrames=0,fluxAverage=[0,0,0],fluxDeviation=[.0002,.0002,.0002];let rhythm=[0,0,0,0],transient=[0,0,0],bandPrior=[0,0,0],bandMean=[0,0,0],bandDev=[.02,.02,.02],bandAt=[-Infinity,-Infinity,-Infinity];
-let track=null,token=null,refresh=null,expires=0,timer=null,epoch=0,inFlight=false;
+let groove={bpm:0,confidence:0,phrase:0,beat:0};let track=null,token=null,refresh=null,expires=0,timer=null,epoch=0,inFlight=false;
 const prefix='splat.spotify.';
 const store={get:k=>{try{return sessionStorage.getItem(prefix+k)}catch{return null}},set:(k,v)=>{try{sessionStorage.setItem(prefix+k,v)}catch{}},del:k=>{try{sessionStorage.removeItem(prefix+k)}catch{}}};
 const redirect=location.origin+location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
@@ -14,7 +14,7 @@ let client=store.get('client')||window.SPLAT_CONFIG?.spotifyClientId||'';$('clie
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const status=s=>$('spotifyStatus').textContent=s;
 function emitTrack(){ $('trackStatus').textContent=track?(track.playing?'Playing · ':'Paused · ')+track.title:''; window.dispatchEvent(new Event('roomtrack')); }
-window.roomMusic={get track(){return track},get mode(){return mode},get input(){return input},get rhythm(){return rhythm},sample};
+window.roomMusic={get track(){return track},get mode(){return mode},get input(){return input},get rhythm(){return rhythm},get groove(){return groove},sample};
 
 function ensureContext(){
   if(contextInit) return contextInit;
@@ -27,7 +27,7 @@ async function initContext(){
   ctx=new C();
   analyser=ctx.createAnalyser(); analyser.fftSize=2048; analyser.smoothingTimeConstant=.08; silentSink=ctx.createGain();silentSink.gain.value=0;analyser.connect(silentSink);silentSink.connect(ctx.destination);
   frequency=new Float32Array(analyser.frequencyBinCount); timeData=new Float32Array(analyser.fftSize);
-  try{if(ctx.audioWorklet){await ctx.audioWorklet.addModule('audio-worklet.js?v=44');worklet=new AudioWorkletNode(ctx,'splat-rhythm');worklet.connect(silentSink);worklet.port.onmessage=e=>{workletPacket=e.data;workletTime=performance.now()-(Number.isFinite(e.data.audioTime)?Math.max(0,ctx.currentTime-e.data.audioTime)*1000:0);};}}catch(e){console.warn('Using analyser fallback',e);}
+  try{if(ctx.audioWorklet){await ctx.audioWorklet.addModule('audio-worklet.js?v=45');worklet=new AudioWorkletNode(ctx,'splat-rhythm');worklet.connect(silentSink);worklet.port.onmessage=e=>{workletPacket=e.data;workletTime=performance.now()-(Number.isFinite(e.data.audioTime)?Math.max(0,ctx.currentTime-e.data.audioTime)*1000:0);};}}catch(e){console.warn('Using analyser fallback',e);}
   return ctx;
 }
 async function connectElement(){
@@ -46,7 +46,7 @@ async function connectStream(stream, label, ticket){
   stream.getTracks().forEach(t=>t.onended=()=>{if(inputStream===stream)stopStream();});
 }
 function stopStream(){ if(inputStream)resetMeters(); if(streamSource){try{streamSource.disconnect()}catch{} streamSource=null;} if(inputStream){inputStream.getTracks().forEach(t=>t.stop()); inputStream=null;} if(input!=='files'){ input='files'; $('stopInput').disabled=true; if(index<0){track=null; emitTrack();} else updateLocal(); $('audioStatus').textContent=index>=0?files[index].name:'No audio selected.'; }}
-function resetMeters(){workletPacket=null;workletTime=0;worklet?.port.postMessage('reset');analysisFrames=0;beatSpectrum=null;fluxAverage=[0,0,0];fluxDeviation=[.0002,.0002,.0002]; peak=[.08,.03,.01]; levels=[0,0,0]; bassMean=0; onset=0;beatAt=-Infinity;beatMean=0;beatDev=.02;priorBass=0;fluxMean=.02;priorSpectrum=null;latest=[0,0,0,0];rhythm=[0,0,0,0];transient=[0,0,0];bandPrior=[0,0,0];bandMean=[0,0,0];bandDev=[.02,.02,.02];bandAt=[-Infinity,-Infinity,-Infinity]; }
+function resetMeters(){workletPacket=null;workletTime=0;groove={bpm:0,confidence:0,phrase:0,beat:0};worklet?.port.postMessage('reset');analysisFrames=0;beatSpectrum=null;fluxAverage=[0,0,0];fluxDeviation=[.0002,.0002,.0002]; peak=[.08,.03,.01]; levels=[0,0,0]; bassMean=0; onset=0;beatAt=-Infinity;beatMean=0;beatDev=.02;priorBass=0;fluxMean=.02;priorSpectrum=null;latest=[0,0,0,0];rhythm=[0,0,0,0];transient=[0,0,0];bandPrior=[0,0,0];bandMean=[0,0,0];bandDev=[.02,.02,.02];bandAt=[-Infinity,-Infinity,-Infinity]; }
 function updateLocal(){ if(mode!=='local') return; const playing=input==='files'&&index>=0&&!audio.paused&&!audio.ended; track=input==='tab'||input==='mic'?track:index>=0?{title:files[index].name.replace(/\.[^.]+$/,''),artist:'Local audio',playing,source:'local',art:''}:null; emitTrack(); $('previous').disabled=index<=0; $('next').disabled=index<0||index>=files.length-1; $('clearAudio').disabled=index<0; [...$('queue').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-current',String(i===index))); }
 function queue(){ const list=$('queue'); list.replaceChildren(); files.forEach((f,i)=>{const li=document.createElement('li'),b=document.createElement('button'); b.textContent=f.name; b.onclick=()=>load(i,true); li.append(b); list.append(li);}); updateLocal(); }
 async function load(i,play){ if(i<0||i>=files.length) return; const ticket=++captureEpoch;stopStream(); audio.pause(); if(url) URL.revokeObjectURL(url); index=i; url=URL.createObjectURL(files[i]); audio.src=url; resetMeters(); $('audioStatus').textContent=files[i].name; updateLocal(); if(play){ try{ await connectElement(); if(ticket===captureEpoch&&mode==='local'&&input==='files')await audio.play(); }catch(e){ $('audioStatus').textContent='Press play to start. '+e.message; } } }
@@ -61,10 +61,10 @@ $('stopInput').onclick=()=>{captureEpoch++;stopStream();resetMeters();};
 
 function analyze(){
  const now=performance.now(),dt=clamp((now-last)/1000,.005,.25);last=now;
- let target=[0,0,0]; const attack=[.023,.019,.014],release=[.17,.11,.075];
+ let target=[0,0,0]; const attack=[.065,.045,.035],release=[.38,.27,.18];
  transient=transient.map((v,i)=>v*Math.exp(-dt/[.16,.105,.07][i]));
  const running=mode==='local'&&analyser&&ctx?.state==='running'&&((input==='files'&&!audio.paused&&!audio.ended&&audio.currentSrc)||input==='tab'||input==='mic');
- if(running&&workletPacket&&now-workletTime<250){target=workletPacket.level.slice();transient=workletPacket.pulse.map((v,i)=>v*Math.exp(-(now-workletTime)/1000/[.135,.10,.066][i]));}
+ if(running&&workletPacket&&now-workletTime<250){target=workletPacket.level.slice();transient=workletPacket.pulse.map((v,i)=>v*Math.exp(-(now-workletTime)/1000/[.19,.15,.10][i]));const q=workletPacket;groove={bpm:q.period>0?60/q.period:0,confidence:q.confidence||0,phrase:((q.beatCount||0)%16+Math.min(1,(q.sinceKick||0)/Math.max(.1,q.period||.5)))/16,beat:q.beatCount||0};}
  else if(running){
   analysisFrames++; analyser.getFloatFrequencyData(frequency);analyser.getFloatTimeDomainData(timeData);
   let rms=0;for(const v of timeData)rms+=v*v;const gate=clamp(Math.sqrt(rms/timeData.length)/.012);
@@ -84,7 +84,7 @@ function analyze(){
  levels=levels.map((v,i)=>v+(target[i]-v)*(1-Math.exp(-dt/(target[i]>v?attack[i]:release[i]))));
  if(now-lastMeter>75){lastMeter=now;['bass','mid','treble'].forEach((k,i)=>$(k).style.setProperty('--level',Math.round(Math.max(levels[i],transient[i]*.9)*100)+'%'));}
  const gain=$('react').checked&&mode==='local'?Number($('response').value)/100:0;
- latest=[...levels.map(v=>v*gain),transient[0]*gain];rhythm=[...transient.map(v=>v*gain),levels[1]*gain];
+ if(!running)groove={bpm:0,confidence:0,phrase:0,beat:0}; const desired=[...transient.map(v=>v*gain),levels[1]*gain];rhythm=rhythm.map((v,i)=>v+(desired[i]-v)*(1-Math.exp(-dt/(desired[i]>v?[.035,.028,.020,.12][i]:[.22,.18,.12,.38][i]))));latest=[...levels.map(v=>v*gain),rhythm[0]];if(now-lastMeter<20){const tempo=groove.confidence>.65&&groove.bpm>0?`Estimated pulse: ${Math.round(groove.bpm)} BPM`:running?'Listening for rhythmic patterns':'';$('tempoStatus').textContent=tempo;}
 }
 
 function sample(){return latest;}

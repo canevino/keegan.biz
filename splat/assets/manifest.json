@@ -1,5 +1,5 @@
 {
-  "version": "43",
+  "version": "45",
   "coordinates": "Blender XYZ, Z up",
   "files": [
     {
@@ -40,58 +40,58 @@
     {
       "file": "plaster-backing.spz",
       "group": 3,
-      "count": 27257,
-      "bytes": 197423,
-      "sha256": "7ba5ab7d5b865f8218ae32208fcef19a70d310004b86eb68fe118f0103581a87"
+      "count": 24331,
+      "bytes": 176971,
+      "sha256": "33b8dea2f2f73ddb558028d8d6e8b903eb6a91ad3dcec4f990d9252196431192"
     },
     {
       "file": "doorway-repair.spz",
-      "count": 27436,
-      "bytes": 177273,
-      "sha256": "e4d5e0ea86440740ff0933c614a6cd7cc3447f455e3633a45b65c2942aee578c",
+      "count": 24111,
+      "bytes": 154757,
+      "sha256": "71b319fa47077cee935941df5fdabeed99f98e9406adeb3e6ee7e162fd3e805b",
       "group": 4
     },
     {
-      "file": "doorway-veil.spz",
-      "count": 14256,
-      "bytes": 50334,
-      "sha256": "293ef69ec9e3b99dbc151fc28024b870008c6300e338c849917347db8a560d32",
-      "group": 5
-    },
-    {
       "file": "kick-light.spz",
-      "count": 2300,
+      "count": 1800,
       "group": 6,
-      "bytes": 18863,
-      "sha256": "097342ec6f91253553429a3d33461058f3d08690f9c0ca0786428de084ab690c"
+      "bytes": 14092,
+      "sha256": "3621b5fb99723361df42d6cbe8641d2afad71e6538230d1c9044e181018979e1"
     },
     {
       "file": "snare-light.spz",
-      "count": 2300,
+      "count": 1800,
       "group": 7,
-      "bytes": 18563,
-      "sha256": "e703878a53908734e6d90651a4f702b728a00d0fbb8989d3d3cd97309f864383"
+      "bytes": 14234,
+      "sha256": "eac4629fd626d681d1a499303a3474c76888c74c8474ee18475de3ddcd3de755"
     },
     {
       "file": "hat-light.spz",
-      "count": 2300,
+      "count": 2700,
       "group": 8,
-      "bytes": 18568,
-      "sha256": "8f8fb01566e14e8b875f17cdcaa55241fc13bad4147bdc98db4d6fe9738f90b9"
+      "bytes": 21157,
+      "sha256": "129ebd78a264d8673808c7cd80e71bf16d2d880fcfb5667d46ce39a6e4a4c210"
     },
     {
       "file": "room-haze.spz",
-      "count": 3200,
+      "count": 1700,
       "group": 9,
-      "bytes": 25749,
-      "sha256": "37c0e5684d5745f5fb77ce2281fd00f683bd10664219e09272d1f9369a5f15e3"
+      "bytes": 13365,
+      "sha256": "6259ee1ea8b48eccb851ebc157017df1ca8be3e91b103c912143e2625d4c99eb"
     },
     {
       "file": "ceiling-support.spz",
       "count": 24236,
-      "bytes": 147567,
-      "sha256": "1098788748b17521f3c232c45a353662f23de840a87040143f9c9d060e9cbe01",
+      "bytes": 148356,
+      "sha256": "b66345bf75252c0284627004a48807ad34b2a512bb8ca1260b6abdb85a0637f2",
       "group": 4
+    },
+    {
+      "file": "doorway-mirror.spz",
+      "group": 10,
+      "count": 233361,
+      "bytes": 3191935,
+      "sha256": "350b7991a2f32eae55df1387b193ecb70bf510af8aa5e39b2a7e1bd7086985fc"
     }
   ]
 }
