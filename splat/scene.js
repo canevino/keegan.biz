@@ -38,30 +38,35 @@ let chapterScale=1,chapterVisits=Array(chapters.length).fill(0),sceneVariation={
 // Weighted chapters, with mandatory recovery after abstract excursions.
 const abstractPhase=i=>i>=5&&i<=9;
 let recentChapters=[],roomPasses=0;
+// Shared score: one chapter determines lighting, framing, and effect phrasing.
+const scoreRoutes=[[0,1,2,3,4,5,10,11],[0,2,1,3,4,7,10,11],[0,1,8,2,3,4,6,10,11],[0,2,3,9,10,1,11]];
+let route=scoreRoutes[0],routeAt=0,scoreSerial=0,scoreProgress=0,scoreLength=36,scoreAge=0,scoreRecipe=-1;
+const scoreLights=[[.32,.22,.16,.36],[.80,.92,.48,.50],[.70,.42,.62,.54],[.36,.30,.40,.30],[.74,.46,.32,.48],[.65,.46,.86,.70],[.90,.54,.34,.62],[.52,.66,.92,.50],[.82,.88,.62,.72],[.28,.36,.50,.30],[.48,.42,.35,.40],[.40,.28,.20,.36]];
+const scoreFamilies=[[],[0,1,2,6,7,8,20],[5,6,9,12,14,21],[7,8,14,18],[6,9,14,20,21],[7,8,13,14,20],[5,9,13,14,22],[7,8,14,18,21],[3,4,10,11,16,17,19,20,22,23],[0,7,8,12,17],[6,7,9,14,18],[1,2,6,7,8]];
+function scoreEnvelope(x,a,b){return ease((x-a)/.14)*ease((b-x)/.17);}
+function resetScore(){scoreSerial++;scoreRecipe=-1;scoreProgress=0;scoreAge=0;}
+
 function pickChapter(){
  const previous=phaseIndex;chapterVisits[previous]++;recentChapters.push(previous);if(recentChapters.length>5)recentChapters.shift();
- roomPasses=abstractPhase(previous)?0:roomPasses+1;
- const candidates=abstractPhase(previous)?[0,1,2,3,10,11]:[0,1,2,3,4,5,6,7,8,9,10,11].filter(i=>i!==previous&&(!abstractPhase(i)||roomPasses>=3));
- const base=[5.2,3.7,4.5,3.9,1.4,.30,.22,.25,.24,.12,3.2,3.4];
- const weights=candidates.map(i=>base[i]*(recentChapters.includes(i)?.24:1)*(abstractPhase(i)?(.45+musicArc*.9+musicContrast*.18):1));
- let r=Math.random()*weights.reduce((a,b)=>a+b,0);const i=candidates.find((_,j)=>(r-=weights[j])<=0)??candidates[0];
- sceneVariation={flow:Math.random(),orbit:Math.random(),light:Math.random(),palette:Math.random()};return i;
+ let i;if(route[routeAt]!==previous){routeAt=route.indexOf(previous);}
+ if(routeAt<0||routeAt>=route.length-1){const alternatives=scoreRoutes.filter(r=>r!==route);route=alternatives[Math.floor(Math.random()*alternatives.length)];routeAt=0;i=route[0];}else{i=route[++routeAt];}
+ sceneVariation={flow:Math.random(),orbit:Math.random(),light:Math.random(),palette:Math.random()};resetScore();return i;
 }
 const ease=(v)=>{v=clamp(v,0,1);return v*v*(3-2*v)};
 function chapterFrame(dt){
  const auto=$('autoPhases').checked&&!paused&&!reduce&&!manualMode&&!introActive;
- if(auto){chapterTime+=dt*(.52+Number($('speed').value)/100*.72); const length=chapters[phaseIndex].length*chapterScale*(1.12-.18*musicArc),groove=window.roomMusic?.groove;const moveReady=!passage&&!transition&&(!roam.leg||performance.now()-roam.leg.start>2200);const cue=!(groove?.confidence>.65)||(groove.beat%4===0&&groove.phase<.18)||chapterTime>length+2.4;if(chapterTime>=length&&cue&&moveReady){chapterTime=0;phaseFrom=visual?{...visual,colors:visual.colors.map(c=>c.slice()),bg:visual.bg.slice()}:null;phaseIndex=pickChapter();chapterScale=abstractPhase(phaseIndex)?randomBetween(.90,1.08):randomBetween(.90,1.22);}}
+ if(auto){chapterTime+=dt*(.52+Number($('speed').value)/100*.72); const length=chapters[phaseIndex].length*chapterScale*(1.12-.18*musicArc),groove=window.roomMusic?.groove;scoreLength=length;scoreProgress=clamp(chapterTime/length,0,1);scoreAge+=dt;const moveReady=!passage&&!transition;const cue=!(groove?.confidence>.65)||(groove.beat%4===0&&groove.phase<.18)||chapterTime>length+2.4;if(chapterTime>=length&&cue&&moveReady){chapterTime=0;phaseFrom=visual?{...visual,colors:visual.colors.map(c=>c.slice()),bg:visual.bg.slice()}:null;phaseIndex=pickChapter();chapterScale=abstractPhase(phaseIndex)?randomBetween(.90,1.08):randomBetween(.90,1.22);}}
  const dest=chapters[phaseIndex],src=phaseFrom||chapters[(phaseIndex+chapters.length-1)%chapters.length];
- const u=ease(chapterTime/Math.min(10,dest.length*.48*chapterScale));
+ const u=ease(chapterTime/Math.min(9,dest.length*.38*chapterScale));
  const f={name:dest.name}; for(const k of ['shape','vanish','glitch','light','orbit','ring','ribbon','echo'])f[k]=mix(src[k],dest[k],u);
  f.raw=mix(src.raw||0,dest.raw||0,u);f.colors=src.colors.map((c,i)=>mix3(c,dest.colors[i],u));f.bg=mix3(src.bg,dest.bg,u);
  const target=paused||reduce?0:Number($('dissolve').value)/100; manualMorph=mix(manualMorph,target,1-Math.exp(-dt*2.8));
  if(!auto){f.raw=0;f.shape=0;f.vanish=0;f.glitch=.34;f.light=.55;f.orbit=0;f.ring=0;f.ribbon=0;f.echo=.18;f.name='Manual';}
  if(paused||reduce||(!$('autoPhases').checked&&Number($('motion').value)===0&&Number($('color').value)===0&&Number($('glow').value)===0&&Number($('dissolve').value)===0&&$('glitchStyle').value==='auto'&&['colorDrift', 'grainLayer', 'motionLayer', 'fxLayer0', 'fxLayer1', 'fxLayer2', 'fxLayer3', 'pixelLayer', 'foldLayer', 'registerLayer', 'ditherLayer', 'asciiLayer', 'warpLayer', 'fxLayer10', 'fxLayer11', 'fxLayer12', 'fxLayer13', 'fractalLayer', 'fxLayer16', 'fxLayer17', 'fxLayer18', 'fxLayer19', 'fxLayer20', 'fxLayer21', 'fxLayer22', 'fxLayer23'].every(id=>Number($(id).value)===0))){f.raw=0;f.shape=0;f.vanish=0;f.glitch=0;f.light=0;f.orbit=0;f.ring=0;f.ribbon=0;f.echo=0;f.name='Still';manualMorph=0;}
- if(auto&&dest.name!=='Afterimage'){const intensity=Number($('motion').value)/100;f.shape=clamp(f.shape+(f.shape>.07?musicArc*.13*(1-f.shape):0)*intensity,0,1);f.light=clamp(f.light*(.78+.44*sceneVariation.light)+musicArc*.24*intensity,0,1);if(phaseIndex===2){f.ribbon*=.4+sceneVariation.flow;f.orbit*=sceneVariation.orbit;}}f.shape=Math.max(f.shape,manualMorph);f.orbit=$('dissolveView').value==='inside'?0:$('dissolveView').value==='outside'?Math.max(f.orbit,ease((Math.max(f.shape,manualMorph)-.15)/.85)):Math.max(f.orbit,manualMorph>.98&&!auto?1:0); f.vanish=Math.min(.12,f.vanish)*(1-manualMorph); if(manualMorph>.98&&!auto){f.ring=(.5+.5*Math.sin(phase*.12))**3;f.ribbon=(.5+.5*Math.sin(phase*.073+2))**5*(1-f.ring);}
+ if(auto&&dest.name!=='Afterimage'){const cue=scoreEnvelope(scoreProgress,.10,.96);f.light=clamp(f.light*(.68+.46*cue),0,1);const intensity=Number($('motion').value)/100;f.shape=clamp(f.shape+(f.shape>.07?musicArc*.13*(1-f.shape):0)*intensity,0,1);f.light=clamp(f.light*(.78+.44*sceneVariation.light)+musicArc*.24*intensity,0,1);if(phaseIndex===2){f.ribbon*=.4+sceneVariation.flow;f.orbit*=sceneVariation.orbit;}}f.shape=Math.max(f.shape,manualMorph);f.orbit=$('dissolveView').value==='inside'?0:$('dissolveView').value==='outside'?Math.max(f.orbit,ease((Math.max(f.shape,manualMorph)-.15)/.85)):Math.max(f.orbit,manualMorph>.98&&!auto?1:0); f.vanish=Math.min(.12,f.vanish)*(1-manualMorph); if(manualMorph>.98&&!auto){f.ring=(.5+.5*Math.sin(phase*.12))**3;f.ribbon=(.5+.5*Math.sin(phase*.073+2))**5*(1-f.ring);}
  if(introActive){const a=ease((introTime-2)/18),b=ease((introTime-5)/17);f.name='Arrival';f.shape=1-a;f.raw=1-b;f.orbit=1-b;f.ring=0;f.ribbon=0;f.vanish=0;f.glitch=0;f.echo=0;f.light=.18;f.bg=[0,0,0];}if($('chapterStatus').textContent!==f.name)$('chapterStatus').textContent=f.name; return f;
 }
-function jumpChapter(i){chapterScale=1;phaseIndex=i;chapterTime=0;phaseFrom=visual?{...visual,colors:visual.colors.map(c=>c.slice()),bg:visual.bg.slice()}:chapters[0];$('autoPhases').checked=true;$('autoMove').checked=true;lastManual=-Infinity;paused=false;$('pauseEffects').textContent='pause effects';$('pauseEffects').setAttribute('aria-pressed','false');$('dissolve').value=0;$('dissolveOut').value=0;$('playToggle').textContent='pause';$('playToggle').setAttribute('aria-pressed','true');sortDirty=true;}
+function jumpChapter(i){resetScore();chapterScale=1;phaseIndex=i;chapterTime=0;phaseFrom=visual?{...visual,colors:visual.colors.map(c=>c.slice()),bg:visual.bg.slice()}:chapters[0];$('autoPhases').checked=true;$('autoMove').checked=true;lastManual=-Infinity;paused=false;$('pauseEffects').textContent='pause effects';$('pauseEffects').setAttribute('aria-pressed','false');$('dissolve').value=0;$('dissolveOut').value=0;$('playToggle').textContent='pause';$('playToggle').setAttribute('aria-pressed','true');sortDirty=true;}
 $('nextPhase').onclick=()=>jumpChapter((phaseIndex+1)%chapters.length);
 
 function notice(text){$('notice').textContent=text; clearTimeout(noticeTimer); if(text) noticeTimer=setTimeout(()=>$('notice').textContent='',3500);}
@@ -111,7 +116,7 @@ const roamPoints=[
 // Randomized camera choreography along the existing interior route. No teleporting.
 const randomBetween=(a,b)=>a+Math.random()*(b-a);
 const easeSine=t=>.5-.5*Math.cos(Math.PI*clamp(t,0,1));
-const roam={index:0,previous:-1,leg:null,visits:Array(roamPoints.length).fill(0)};let passage=null,lastPassage=0,nextPassage=72000;
+const roam={index:0,previous:-1,leg:null,visits:Array(roamPoints.length).fill(0)};let passage=null,lastPassage=0,nextPassage=72000,lastPortalScore=-1;
 function nearestWaypoint(){return roamPoints.reduce((best,p,i)=>Math.hypot(...sub(p.eye,camera.eye))<Math.hypot(...sub(roamPoints[best].eye,camera.eye))?i:best,0);}
 function randomPose(i){
   const p=roamPoints[i];
@@ -125,11 +130,11 @@ function beginRoam(now,rejoin=false){
   else {
     // Follow neighboring waypoints rather than crossing the room blindly.
     const neighbors=[(roam.index+n-1)%n,(roam.index+1)%n];
-    const weights=neighbors.map(i=>(i===roam.previous?.30:1)/(1+roam.visits[i]*.65));
+    const weights=neighbors.map(i=>(i===roam.previous?.14:1)/(1+roam.visits[i]*.24)*(phaseIndex===2&&i>=3?1.6:1));
     next=Math.random()<weights[0]/(weights[0]+weights[1])?neighbors[0]:neighbors[1];
   }
   const to=randomPose(next);
-  const hold=0, move=clamp(Math.hypot(...sub(to.eye,from.eye))/.105,13,27)*1000*mix(1.35,.80,fxValue('cameraDrift'));
+  const hold=0, move=clamp(Math.max(Math.hypot(...sub(to.eye,from.eye))/.105,Math.abs(Math.atan2(Math.sin(to.yaw-from.yaw),Math.cos(to.yaw-from.yaw)))/.095),13,32)*1000*mix(1.25,.85,fxValue('cameraDrift'));
   const approach=sub(to.eye,from.eye), endVelocity=approach.map(v=>v/move*.55), startTangent=prior?prior.endVelocity.map(v=>v*move):approach.map(v=>v*.55),endTangent=endVelocity.map(v=>v*move);roam.leg={from,to,next,start:now,hold,move,startTangent,endTangent,endVelocity,scan:randomBetween(-.08,.08),zoom:Math.random()<.36?randomBetween(2.5,6.5):0};
 }
 
@@ -171,13 +176,14 @@ function updateRoam(now){
   const pulse=passage.pulse;if(t>=1){passage=null;roam.leg=null;}
   return pulse*(.35+.65*Math.sin(Math.PI*t)**2);
  }
- if(ready&&$('portal').checked&&$('autoMove').checked&&!paused&&!reduce&&!dragging&&!keys.size&&!transition&&orbitMix<.01&&visual.shape<.05&&now-lastManual>12000&&now-lastPassage>nextPassage){
-  lastPassage=now;nextPassage=randomBetween(68000,118000);
+ if(ready&&$('portal').checked&&$('autoMove').checked&&!paused&&!reduce&&!dragging&&!keys.size&&!transition&&orbitMix<.01&&visual.shape<.05&&now-lastManual>12000&&now-lastPassage>nextPassage&&[0,1,11].includes(phaseIndex)&&scoreProgress>.22&&scoreProgress<.48&&lastPortalScore!==scoreSerial){
+  lastPortalScore=scoreSerial;lastPassage=now;nextPassage=randomBetween(68000,118000);
   const i=Math.random()<.5?0:1;const gate=DOORS[i];passage={from:camera.eye.slice(),via:[gate.center[0]-gate.normal[0]*.76,gate.center[1]-gate.normal[1]*.76,1.53],to:[gate.center[0]+gate.normal[0]*.96,gate.center[1]+gate.normal[1]*.96,1.53],yaw:camera.yaw,endYaw:i===0?Math.PI/2:Math.PI,pitch:camera.pitch,endPitch:0,duration:randomBetween(11000,15500),fovStart:camera.fov,fovEnd:56,fovDip:1.2,pulse:.12,start:now};
   return 0;
  }
 
   if(!ready||paused||reduce||!$('autoMove').checked||dragging||keys.size||transition||now-lastManual<12000){if(dragging||keys.size) lastManual=now;return 0;}
+  if(orbitMix>.35){roam.leg=null;return 0;}
   if(!roam.leg) beginRoam(now,true);
   let l=roam.leg, t=now-l.start;
   if(t>=l.move+l.hold){roam.previous=roam.index;roam.index=l.next;roam.visits[l.next]++;const over=t-l.move-l.hold;beginRoam(now-over);l=roam.leg;t=over;}
@@ -186,7 +192,8 @@ function updateRoam(now){
     const h00=2*e**3-3*e**2+1,h10=e**3-2*e**2+e,h01=-2*e**3+3*e**2,h11=e**3-e**2;camera.target=l.from.eye.map((v,i)=>h00*v+h10*l.startTangent[i]+h01*l.to.eye[i]+h11*l.endTangent[i]+[.018,.018,.010][i]*Math.sin(now*.00022+i*2));
     camera.wantYaw=mixAngle(l.from.yaw,l.to.yaw,e)+l.scan*Math.sin(Math.PI*e);
     camera.wantPitch=mix(l.from.pitch,l.to.pitch,e)+.02*Math.sin(Math.PI*e*1.5);
-    camera.wantFov=clamp(mix(l.from.fov,l.to.fov,e)-l.zoom*Math.sin(Math.PI*e)**2,42,68);
+    const phraseZoom=(!manualMode&&$('autoPhases').checked)?scoreEnvelope(scoreProgress,.12,.95)*([0,5,8,0,0,0,0,0,4,0,0,2][phaseIndex]):0;
+    camera.wantFov=clamp(mix(l.from.fov,l.to.fov,e)-l.zoom*Math.sin(Math.PI*e)**2-phraseZoom,42,68);
     return .18*Math.sin(Math.PI*e)**2;
   }
   return 0;
@@ -204,7 +211,7 @@ let paletteState=null,paletteTime=0;function paletteNow(sec,boost=.78){
  const spotify=window.roomMusic?.palette;
  const scenePalettes=[[[64, 42, 30], [183, 110, 57], [205, 184, 156]], [[172, 162, 150], [172, 162, 150], [227, 216, 201]], [[63, 41, 31], [126, 65, 37], [215, 199, 182]], [[180, 166, 149], [155, 62, 61], [216, 203, 184]]];const scene=scenePalettes[Math.floor(sceneVariation.palette*scenePalettes.length)%scenePalettes.length];const weight=spotify?.colors?.length?(.08+.60*sceneVariation.palette):0;const autoBase=(visual?.colors||chapters[0].colors).map((c,i)=>mix3(mix3(c,scene[i],.18+.30*sceneVariation.palette),spotify?.colors?.[i]||c,weight*.75));
  const base=selected==='spotify'&&spotify?.colors?spotify.colors:(selected==='auto'?autoBase:(selected==='scene'?scene:overrides[selected]||visual?.colors||chapters[0].colors));
- const now=performance.now(),dt=clamp((now-paletteTime)/1000,0,.3);paletteTime=now;if(!paletteState)paletteState=base.map(c=>c.slice());else paletteState=paletteState.map((c,i)=>mix3(c,base[i],1-Math.exp(-dt/1.5)));const [a,b,c]=paletteState.map(v=>v.map(x=>x/255));
+ const now=performance.now(),dt=clamp((now-paletteTime)/1000,0,.3);paletteTime=now;if(!paletteState)paletteState=base.map(c=>c.slice());else paletteState=paletteState.map((c,i)=>mix3(c,base[i],1-Math.exp(-dt/2.8)));const [a,b,c]=paletteState.map(v=>v.map(x=>x/255));
  const bgBase=visual?.bg||chapters[0].bg;
  return {tintA:a,tintB:b,tintC:c,bg:bgBase.map(x=>x/255),strength:boost};
 }
@@ -225,29 +232,30 @@ let fxWeights=new Float32Array(24),fxTargets=new Float32Array(24),fxRecipe=[],mu
 const fxValue=id=>Number($(id).value)/100;
 function updateMusicArc(dt){const b=window.roomMusic?.sample?.()||[0,0,0,0], r=window.roomMusic?.rhythm||[0,0,0,0];const e=clamp(.55*b[0]+.38*b[1]+.24*b[2],0,1);musicArc=mix(musicArc,e,1-Math.exp(-dt/(e>musicArc?1.25:4.2)));musicLong=mix(musicLong,e,1-Math.exp(-dt/18));musicContrast=mix(musicContrast,clamp(.45+(musicArc-musicLong)*2,0,1),1-Math.exp(-dt/4));return {b,r};}
 function glitchFrame(dt){
- const {b,r}=updateMusicArc(dt);glitchClock+=dt;lightCue-=dt;
- if(lightCue<=0||(lightCue<3&&musicContrast-lightContrast>.22)){const weights=[.28+b[0],.28+b[1],.28+b[2],.35+musicArc];lightTargets=weights.map((v,i)=>clamp(v*(.35+Math.random()*1.4),.10,1.4));lightCue=randomBetween(6,21)*(1-.35*musicContrast);lightContrast=musicContrast;}
- lightMix=lightMix.map((v,i)=>mix(v,lightTargets[i],1-Math.exp(-dt/(1.4+3.5*sceneVariation.light))));
+ const {b,r}=updateMusicArc(dt);if(!paused&&!introActive)glitchClock+=dt;lightCue-=dt;
+ const inScore=$('autoPhases').checked&&!manualMode&&!paused&&!introActive;
+ if(inScore){const base=scoreLights[phaseIndex], rise=scoreEnvelope(scoreProgress,.08,.98);lightTargets=base.map((v,i)=>clamp(v*(.65+.48*rise)+.34*b[i%3]+.19*musicArc,0,1.4));}
+ else lightTargets=[.7,.7,.7,.6];
+ lightMix=lightMix.map((v,i)=>mix(v,lightTargets[i],1-Math.exp(-dt/1.6)));
  const manual=$('glitchStyle').value!=='auto', amount=fxValue('glitchAmount'),soft=$('gentle').checked?.45:1;
  const g=window.roomMusic?.groove, accent=g?.confidence>.6&&g.beat%4===0;
- const strength=amount*soft;glitchColorDrift=fxValue('colorDrift')*soft*(.35+.30*musicArc+.25*b[2])*(.65+.35*Math.sin(glitchClock*.16));fxSeed=mix(fxSeed,fxSeedTarget,1-Math.exp(-dt*.35));
+ const strength=amount*soft;glitchColorDrift=fxValue('colorDrift')*soft*(.25+.35*musicArc+.35*b[2])*(inScore?.25+.75*scoreEnvelope(scoreProgress,.10,.96):1);fxSeed=mix(fxSeed,fxSeedTarget,1-Math.exp(-dt*.35));
  fxTargets.fill(0);
  if(manual){glitchMode=Number($('glitchStyle').value);fxTargets[glitchMode]=strength;}
- else if(strength>0&&!manualMode){
-  if(glitchClock>=nextGlitch&&glitchClock>=glitchUntil&&(!g||g.confidence<.6||accent&&g.phase<.20||glitchClock>nextGlitch+3.2)){
+ else if(strength>0&&inScore){
+  const family=scoreFamilies[phaseIndex];const second=phaseIndex===8||phaseIndex===2;const slot=second&&scoreProgress>=.55?1:0;const cueStart=slot===0?.17:.59;const cueEnd=slot===0?(second?.52:.91):.94;const cueId=scoreSerial*2+slot;
+  if(family.length&&scoreProgress>=cueStart&&scoreProgress<cueEnd&&(slot===0||second)&&scoreRecipe!==cueId&&(!g||g.confidence<.6||accent&&g.phase<.20||scoreProgress>cueStart+.07)){
    const recipes=[[7],[8],[4],[6,2],[8,1],[7,2],[0,6],[11,2],[13,6],[14,7],[4,7],[5,6],[12,9,6],[10,12],[16,4],[13,14],[5,14,7],[16,12,6],[3,6],[9,2],[8,6,7],[1,2],[17],[18],[19],[20],[21],[22],[23],[17,20],[18,7],[19,23],[21,14],[22,6],[23,8],[17,18],[20,2],[3],[0],[1],[2],[5],[6],[9],[10],[11],[12],[13],[14],[16]];
    const weights=recipes.map((r,i)=>{
-     if(i===previousRecipe)return 0;
+     if(i===previousRecipe||!family.includes(r[0]))return 0;
      const breakup=r.some(x=>[10,16,5,22,23].includes(x));
      const texty=r.includes(7)||r.includes(8)||r.includes(4)||r.includes(14);
-     return (breakup?.60:(r.includes(4)?.80:texty?1.6:1.45))*(r.some(x=>x>=17)?1.35:1);
+     return (breakup?.60:(r.includes(4)?.80:texty?1.6:1.45))*(r.some(x=>x>=17)?1.35:1)*(r.every(x=>family.includes(x))?1:.18);
    });
-   let pick=Math.random()*weights.reduce((a,b)=>a+b,0);let choice=weights.findIndex(v=>(pick-=v)<0);if(choice<0)choice=0;previousRecipe=choice;fxRecipe=recipes[choice].slice();fxSeedTarget=randomBetween(0,100);fxSeed=fxSeedTarget;historyValid=false;glitchMode=fxRecipe[0];
+   let pick=Math.random()*weights.reduce((a,b)=>a+b,0);let choice=weights.findIndex(v=>(pick-=v)<0);if(choice<0)choice=0;previousRecipe=choice;scoreRecipe=cueId;fxRecipe=recipes[choice].slice();fxSeedTarget=randomBetween(0,100);historyValid=false;glitchMode=fxRecipe[0];
    glitchStrength=clamp((.55+.36*musicContrast+.20*Math.random())*strength,0,1);glitchStart=glitchClock;
-   const breakup=fxRecipe.some(x=>[10,16,5,22,23].includes(x));
-   const dwell=breakup?randomBetween(4.5,11):randomBetween(9,24);glitchUntil=glitchClock+dwell*(1+.10*musicArc);nextGlitch=glitchUntil+(Math.random()<.22?randomBetween(12,26):randomBetween(2,8))*(1-.30*musicContrast);
   }
-  if(glitchClock<glitchUntil){const age=glitchClock-glitchStart,remain=glitchUntil-glitchClock,duration=glitchUntil-glitchStart;const envelope=easeSine(age/Math.min(3.5,duration*.28))*easeSine(remain/Math.min(3.5,duration*.28));fxRecipe.forEach((v,i)=>{const drift=.65+.25*Math.sin(age*.45+i*2+fxSeed);const beat=.18*b[i%3]+.22*r[i%3];fxTargets[v]=clamp(glitchStrength*envelope*(i===0?1:.38+.30*musicArc)*(drift+beat),0,1);});}
+  if(family.length&&scoreRecipe===cueId){const env=scoreEnvelope(scoreProgress,cueStart,cueEnd);fxRecipe.forEach((v,i)=>{const drift=.70+.16*Math.sin(scoreAge*.31+i*2+fxSeed);const beat=.18*b[i%3]+.32*r[i%3];fxTargets[v]=clamp(glitchStrength*env*(i===0?1:.40+.28*musicArc)*(drift+beat),0,1);});}
  }
  // Optional manual layers are independent of the main glitch strength and selector.
  for(const [i,id] of [[0, 'fxLayer0'], [1, 'fxLayer1'], [2, 'fxLayer2'], [3, 'fxLayer3'], [4, 'pixelLayer'], [5, 'foldLayer'], [6, 'registerLayer'], [7, 'ditherLayer'], [8, 'asciiLayer'], [9, 'warpLayer'], [10, 'fxLayer10'], [11, 'fxLayer11'], [12, 'fxLayer12'], [13, 'fxLayer13'], [14, 'fractalLayer'], [16, 'fxLayer16'], [17, 'fxLayer17'], [18, 'fxLayer18'], [19, 'fxLayer19'], [20, 'fxLayer20'], [21, 'fxLayer21'], [22, 'fxLayer22'], [23, 'fxLayer23']])fxTargets[i]=Math.max(fxTargets[i],fxValue(id)*soft);
@@ -295,6 +303,9 @@ void main(){
  p.x+=tear*(.5*sin(slice*2.17))*(.10+shape*1.2+rhythm.y*.37); p.z+=tear*(seed2-.5)*(.04+.25*shape);
 
  // Fully separate captured points; inferred architectural backing fades out during abstraction.
+ // Original ribbed lamp: x~1.08, y~-2.58, z~1.0..1.86. Backing belongs behind it, not on top.
+ float lampRegion=smoothstep(.75,.92,orig.x)*(1.-smoothstep(.18,.38,abs(orig.y+2.58)))*smoothstep(.78,1.02,orig.z)*(1.-smoothstep(1.88,2.16,orig.z));
+ if(repair>.5)alpha*=1.-lampRegion*(1.-smoothstep(1.16,1.245,orig.x));
  float cloudAlpha=.28+.64*seed2; alpha=mix(alpha,cloudAlpha,smoothstep(.01,.52,localShape)); if(repair>.5||a.w==5u)alpha*=1.-smoothstep(.28,.88,localShape); if(repair>.5)alpha*=copyCode>0u?max(repairMix,1.-smoothstep(.24,.84,dissolution)):repairMix; alpha*=(1.-min(vanish,.76))*(1.-.22*sin(3.14159265*localShape));if(a.w==0u&&(orig.x< -2.91||orig.x>1.55||orig.y< -2.93||orig.y>1.15||orig.z<.12||orig.z>3.08))alpha*=1.-isolate*.22;if(a.w==1u)alpha*=mix(1.,1.28,smoothstep(.03,.72,localShape));if(a.w<2u)alpha*=mix(1.,.88,copyCode>0u?0.:rawMix);
  vec3 cloudP=target-centerWorld;float radius=length(cloudP);float az=atan(cloudP.y,cloudP.x+1e-6);float spiral=.5+.5*cos(az*3.0+radius*2.1-cloudP.z*2.8+phase*.24);float knots=.5+.5*sin(cloudP.z*3.9+az*2.0-phase*.19);float structure=.06+.94*pow(spiral,1.65)*(.16+.84*pow(knots,.8));float density=mix(.60,1.,structure);if(localShape>.55&&seed3>mix(1.,density,smoothstep(.55,.99,localShape)))alpha*=.003;
  if(copyCode>0u){for(int i=0;i<4;i++){if(i<portalDepth)p.xy=portalToWorld(p.xy,kitchen);}worldPos=p;}vec3 base=p-eye;vec3 v=view(base);if(v.z<.105||v.z>32.||alpha<.002){gl_Position=vec4(2.,2.,2.,1.);coord=vec2(8.);color=vec4(0.);return;}
@@ -310,11 +321,12 @@ void main(){
  vec3 lp=orig;
  float overhead=.52*exp(-1.35*dot(lp-vec3(-.68,-.74,2.40),lp-vec3(-.68,-.74,2.40)))+.16*exp(-1.0*dot(lp-vec3(-.68,-.74,1.24),lp-vec3(-.68,-.74,1.24)));
  float lamp=1.32*exp(-1.70*dot(lp-vec3(-2.53,-1.73,1.96),lp-vec3(-2.53,-1.73,1.96)));
+ float ribbed=1.12*exp(-2.2*dot(lp-vec3(1.08,-2.58,1.66),lp-vec3(1.08,-2.58,1.66)));
  float windows=1.08*exp(-1.28*dot(lp-vec3(.78,-2.30,1.96),lp-vec3(.78,-2.30,1.96)))+1.10*exp(-1.28*dot(lp-vec3(-1.92,-2.26,1.88),lp-vec3(-1.92,-2.26,1.88)));
  float sideBeam=.62*exp(-1.55*dot(lp-vec3(-2.66,-1.60,1.96),lp-vec3(-2.66,-1.60,1.96)))+.46*exp(-1.30*dot(lp-vec3(1.09,-2.58,1.82),lp-vec3(1.09,-2.58,1.82)));
  float rear=.28*exp(-1.12*dot(lp-vec3(-.70,.84,2.24),lp-vec3(-.70,.84,2.24)));
  float crossfade=.5+.5*sin(phase*.037+rhythm.w*.75);float k=(.22+3.55*rhythm.x+.70*bands.x)*overhead+(.26+1.50*rhythm.x+.45*bands.x)*lamp;
- float snare=(.16+2.85*rhythm.y+.48*bands.y)*mix(windows,sideBeam,crossfade);float hats=(.08+2.15*rhythm.z+.34*bands.z)*(mix(sideBeam,windows,crossfade)+rear);
+ float snare=(.16+2.85*rhythm.y+.48*bands.y)*(mix(windows,sideBeam,crossfade)+ribbed*.82);float hats=(.08+2.15*rhythm.z+.34*bands.z)*(mix(sideBeam,windows,crossfade)+rear);
  k*=.55+.65*lightMix.x;snare*=.55+.65*lightMix.y;hats*=.55+.65*lightMix.z;float night=clamp(max(chapterLight*.88,roomDark),0.,1.);vec3 sourceLight=tintA*k+tintB*snare+tintC*hats;
  float ambient=mix(1.,.085,night);vec3 grade=pow(max(rgb,vec3(.0)),vec3(1.10));
  vec3 shadowTint=mix(vec3(1.),mix(tintB,tintA,.38),roomRecolor*.22);
@@ -328,6 +340,7 @@ void main(){
  if(a.w>=6u&&a.w<=9u){
    float lamp=a.w==6u?(.27+.13*sin(phase*.19)+.58*rhythm.x):a.w==7u?(.18+.10*sin(phase*.17+2.)+.46*rhythm.y):a.w==8u?(.14+.10*sin(phase*.28+1.)+.30*rhythm.z):.12+.16*bands.y;
    rgb=a.w==6u?tintA:a.w==7u?tintB:a.w==8u?tintC:mix(tintB,tintC,.65);
+   if(a.w==7u)alpha*=1.-lampRegion*(1.-smoothstep(1.15,1.30,orig.x));
    alpha*=lamp*(.44+.56*night)*pow(glowAmount,1.15)*3.8*(1.-smoothstep(.05,.60,dissolution))*(1.-rawMix);
  }
  rgb=clamp(rgb,0.,1.); color=vec4(rgb,alpha);
@@ -372,7 +385,7 @@ float glyphMask(int i,ivec2 p){
 } 
 vec2 foldCoords(vec2 p,float amt,float seed){float strips=mix(6.,18.,clamp(amt,0.,1.));float band=floor((p.y+.15*noise(vec2(p.x*5.,seed)))*strips);float gate=smoothstep(.40,.95,noise(vec2(band*1.7,seed*3.1)));float local=noise(vec2(band*2.3,seed*7.3))-.5;p.x=mix(p.x,fract(p.x*(1.15+gate*1.9)+local*.65),amt*gate);p.y+=amt*(gate-.5)*.06*(noise(vec2(seed,p.x*7.))-0.5);return p;} 
 vec3 fogLight(vec3 p,vec3 source,vec3 axis,vec3 hue,float pulse){vec3 delta=p-source;float along=dot(delta,axis);float width=.12+.31*max(along,0.);float cone=exp(-dot(delta-axis*along,delta-axis*along)/(width*width))*smoothstep(0.,.20,along)*(1.-smoothstep(1.5,3.3,along));return hue*cone*(.24+1.10*pulse);}
-vec3 atmosphere(){if(fogLevel<.003||fogRoom<.003)return vec3(0.);vec2 q=(gl_FragCoord.xy-viewport*.5)/focal;vec3 ray=normalize(forwardV+rightV*q.x+upV*q.y);vec3 acc=vec3(0.);for(int i=0;i<8;i++){float t=.22+float(i)*.37;vec3 p=eye+ray*t;float bound=smoothstep(-2.90,-2.65,p.x)*(1.-smoothstep(1.20,1.52,p.x))*smoothstep(-2.92,-2.66,p.y)*(1.-smoothstep(.88,1.12,p.y))*smoothstep(.25,.42,p.z)*(1.-smoothstep(2.85,3.05,p.z));if(bound<.001)continue;vec3 a=fogLight(p,vec3(-2.53,-1.73,1.96),normalize(vec3(.23,.16,1.)),tintA,beatBands.x);vec3 b=fogLight(p,vec3(-.68,-.74,2.40),vec3(0.,0.,-1.),tintB,beatBands.y);vec3 c=fogLight(p,vec3(.78,-2.30,1.96),normalize(vec3(-.20,1.,-.25)),tintC,beatBands.z);vec3 d=fogLight(p,vec3(-1.92,-2.26,1.88),normalize(vec3(.20,1.,-.25)),tintB,beatBands.x);acc+=bound*(a+b+c+d)*(.50+.50*noise(p.xy*2.+p.z+t*.1));}return acc*.065*pow(fogLevel,1.25)*fogRoom;}
+vec3 atmosphere(){if(fogLevel<.003||fogRoom<.003)return vec3(0.);vec2 q=(gl_FragCoord.xy-viewport*.5)/focal;vec3 ray=normalize(forwardV+rightV*q.x+upV*q.y);vec3 acc=vec3(0.);for(int i=0;i<8;i++){float t=.22+float(i)*.37;vec3 p=eye+ray*t;float bound=smoothstep(-2.90,-2.65,p.x)*(1.-smoothstep(1.20,1.52,p.x))*smoothstep(-2.92,-2.66,p.y)*(1.-smoothstep(.88,1.12,p.y))*smoothstep(.25,.42,p.z)*(1.-smoothstep(2.85,3.05,p.z));if(bound<.001)continue;vec3 a=fogLight(p,vec3(-2.53,-1.73,1.96),normalize(vec3(.23,.16,1.)),tintA,beatBands.x);vec3 b=fogLight(p,vec3(-.68,-.74,2.40),vec3(0.,0.,-1.),tintB,beatBands.y);vec3 c=fogLight(p,vec3(.78,-2.30,1.96),normalize(vec3(-.20,1.,-.25)),tintC,beatBands.z);vec3 d=fogLight(p,vec3(-1.92,-2.26,1.88),normalize(vec3(.20,1.,-.25)),tintB,beatBands.x);vec3 e=fogLight(p,vec3(1.08,-2.58,1.66),normalize(vec3(-.6,.35,.45)),tintB,beatBands.y);acc+=bound*(a+b+c+d+e*.65)*(.50+.50*noise(p.xy*2.+p.z+t*.1));}return acc*.065*pow(fogLevel,1.25)*fogRoom;}
 void main(){
  vec2 p=uv;float seed=fxSeed;float energy=clamp(drive,0.,1.);float m=clamp(colorDrift,0.,1.);
  
@@ -444,15 +457,15 @@ function draw(now,b,bands,travelPulse){
 }
 
 function loop(now){
-  if(failed) return; requestAnimationFrame(loop); const elapsed=Math.max(0,now-lastFrame),dt=Math.min(elapsed/1000,.075);lastFrame=now;const lost=Math.max(0,elapsed-dt*1000);if(lost){if(roam.leg)roam.leg.start+=lost;if(passage)passage.start+=lost;if(transition)transition.start+=lost;}if(document.hidden)return; frameMean=frameMean*.95+Math.min(dt*1000,150)*.05; const speed=Number($('speed').value)/100; if(!paused&&!reduce&&visual?.name!=='Still') phase+=dt*(.82+speed*1.6);
+  if(failed) return; requestAnimationFrame(loop); const elapsed=Math.max(0,now-lastFrame),dt=Math.min(elapsed/1000,.075);lastFrame=now;const lost=Math.max(0,elapsed-dt*1000);if(lost){if(roam.leg)roam.leg.start+=lost;if(passage)passage.start+=lost;if(transition)transition.start+=lost;}if(document.hidden){if(roam.leg)roam.leg.start+=dt*1000;if(passage)passage.start+=dt*1000;if(transition)transition.start+=dt*1000;return;} frameMean=frameMean*.95+Math.min(dt*1000,150)*.05; const speed=Number($('speed').value)/100; if(!paused&&!reduce&&visual?.name!=='Still') phase+=dt*(.82+speed*1.6);
   visual=chapterFrame(ready?dt:0);visual.spin=visual.shape>.001?phase*.12:0; visual.glitch=glitchFrame(dt);if(paused||reduce||visual.name==='Still')visual.glitch=0;visual.ring*=easeSine((visual.shape-.60)/.40);visual.ribbon*=easeSine((visual.shape-.60)/.40);const autoOrbit=ready&&!introActive&&$('autoMove').checked&&!dragging&&!keys.size&&!transition&&now-lastManual>12000&&!paused&&!reduce;
   const previousEye=camera.eye.slice();const desiredOrbit=autoOrbit?Math.max(visual.orbit,easeSine((visual.shape-.45)/.35)*.94):0;
   if(desiredOrbit>.005&&!orbitAnchor){orbitAnchor={eye:camera.eye.slice(),yaw:camera.yaw,pitch:camera.pitch,fov:camera.fov};orbitAngle=Math.atan2(camera.eye[1]-C[1],camera.eye[0]-C[0]);}
   orbitMix=mix(orbitMix,desiredOrbit,1-Math.exp(-dt*1.4));
   const follow=reduce?1:1-Math.exp(-Math.min(dt,.15)*(passage?2.7:1.8)); const travelPulse=updateRoam(now)+(now<portalRushUntil?.22:0);
-  if(orbitAnchor&&autoOrbit&&orbitMix>.004){const cloudBlend=ease((visual.shape-.45)/.35),cloudView=cloudBlend>.5;orbitAngle+=dt*.083;const rad=mix(5.7,9.4,cloudBlend)+.65*Math.sin(phase*.037);const exterior=[C[0]+rad*Math.cos(orbitAngle),C[1]+rad*Math.sin(orbitAngle),C[2]+(cloudView?1.52:1.15)+(cloudView?.38:1.05)*Math.sin(phase*(cloudView?.07:.11))];const drift=[exterior[0]+(cloudView?.24:.36)*Math.sin(phase*.043),exterior[1]+(cloudView?.18:.30)*Math.cos(phase*.051+1.4),exterior[2]+(cloudView?.10:.18)*Math.sin(phase*.071+2.1)];const look=sub(C,drift),yaw=Math.atan2(-look[0],-look[1]),pitch=Math.atan2(look[2],Math.hypot(look[0],look[1]));camera.target=mix3(camera.target,drift,orbitMix);camera.wantYaw=mixAngle(camera.wantYaw,yaw,orbitMix);camera.wantPitch=mix(camera.wantPitch,pitch,orbitMix);camera.wantFov=mix(camera.wantFov,mix(56,71,ease((visual.shape-.48)/.35))+3*Math.sin(phase*.11),orbitMix);}
+  if(orbitAnchor&&autoOrbit&&orbitMix>.004){const cloudBlend=ease((visual.shape-.45)/.35),cloudView=cloudBlend>.5;orbitAngle+=dt*.083;const rad=mix(5.7,9.4,cloudBlend)+.65*Math.sin(phase*.037);const exterior=[C[0]+rad*Math.cos(orbitAngle),C[1]+rad*Math.sin(orbitAngle),C[2]+(cloudView?1.52:1.15)+(cloudView?.38:1.05)*Math.sin(phase*(cloudView?.07:.11))];const drift=[exterior[0]+(cloudView?.24:.36)*Math.sin(phase*.043),exterior[1]+(cloudView?.18:.30)*Math.cos(phase*.051+1.4),exterior[2]+(cloudView?.10:.18)*Math.sin(phase*.071+2.1)];const look=sub(C,drift),yaw=Math.atan2(-look[0],-look[1]),pitch=Math.atan2(look[2],Math.hypot(look[0],look[1]));camera.target=mix3(orbitAnchor.eye,drift,orbitMix);camera.wantYaw=mixAngle(orbitAnchor.yaw,yaw,orbitMix);camera.wantPitch=mix(orbitAnchor.pitch,pitch,orbitMix);camera.wantFov=mix(orbitAnchor.fov,mix(56,71,ease((visual.shape-.48)/.35))+3*Math.sin(phase*.11),orbitMix);}
   if(orbitMix<.005&&desiredOrbit<.005&&orbitAnchor){orbitAnchor=null;}
-  if(introActive&&ready&&visible>0&&!paused){introTime+=dt;const t=easeSine((introTime-2)/21);camera.target=mix3(introStart,stations.seat.eye,t);camera.eye=camera.target.slice();camera.wantYaw=0;camera.wantPitch=mix(-.137,-.02,t);camera.wantFov=mix(60,57,t);if(introTime>=23){introActive=false;phaseIndex=0;chapterTime=0;phaseFrom=chapters[0];roam.leg=null;lastManual=-Infinity;}}
+  if(introActive&&ready&&visible>0&&!paused){introTime+=dt;const t=easeSine((introTime-2)/21);camera.target=mix3(introStart,stations.seat.eye,t);camera.wantYaw=0;camera.wantPitch=mix(-.137,-.02,t);camera.wantFov=mix(60,57,t);if(introTime>=23){introActive=false;phaseIndex=0;chapterTime=0;resetScore();phaseFrom=chapters[0];roam.leg=null;lastManual=-Infinity;}}
   if(transition){ let u=clamp((now-transition.start)/transition.duration,0,1); u=u*u*(3-2*u); camera.eye=transition.from.map((v,i)=>mix(v,transition.to[i],u)); if(u>=1) transition=null; }
   else {
     const s=stations[camera.station]||stations.seat;
@@ -477,8 +490,8 @@ async function start(){
 
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
     quality();
-    const manifest=await fetch('assets/manifest.json?v=59').then(r=>{ if(!r.ok) throw Error('Scene manifest missing.'); return r.json(); });
-    worker=new Worker('worker.js?v=59'); worker.onerror=e=>fail(e.message); worker.onmessage=e=>{ try{ const m=e.data; if(m.type==='progress'){ $('progress').value=m.value; $('loadText').textContent=m.text; } if(m.type==='data') initData(m); if(m.type==='sort') uploadSort(m); if(m.type==='error') fail(m.error); } catch(err){ fail(err); } };
+    const manifest=await fetch('assets/manifest.json?v=60').then(r=>{ if(!r.ok) throw Error('Scene manifest missing.'); return r.json(); });
+    worker=new Worker('worker.js?v=60'); worker.onerror=e=>fail(e.message); worker.onmessage=e=>{ try{ const m=e.data; if(m.type==='progress'){ $('progress').value=m.value; $('loadText').textContent=m.text; } if(m.type==='data') initData(m); if(m.type==='sort') uploadSort(m); if(m.type==='error') fail(m.error); } catch(err){ fail(err); } };
     worker.postMessage({type:'load',files:manifest.files.map(f=>({file:new URL('assets/'+f.file+'?v='+f.sha256.slice(0,12),location.href).href,group:f.group}))});
     cv.addEventListener('webglcontextlost',e=>{ e.preventDefault(); fail('Graphics context lost. Reload the page.'); });
     requestAnimationFrame(loop);
