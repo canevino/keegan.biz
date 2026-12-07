@@ -1,34 +1,34 @@
 {
-  "version": "45",
+  "version": "48",
   "coordinates": "Blender XYZ, Z up",
   "files": [
     {
       "file": "room-1.spz",
       "group": 0,
-      "count": 830761,
-      "bytes": 21076323,
-      "sha256": "ef1e54eea51f7e4c8caa52fb293144816b8519d6d5714c8be55c94cfb5911b00"
+      "count": 704352,
+      "bytes": 12747988,
+      "sha256": "08af829c9b739410aae446946b5706f618ef9150c2be006683795b3c0d4ffb4e"
     },
     {
       "file": "room-2.spz",
       "group": 0,
-      "count": 860445,
-      "bytes": 18349535,
-      "sha256": "cd0c32cc12ece264ad4f481325a82b709beb7cb58601f1e76cd220fa74e7fc3b"
+      "count": 704352,
+      "bytes": 11074998,
+      "sha256": "9972d7a332a516ae4fc4e5cd915f65fcc3c5308b66d12fc7330e855b48d44a72"
     },
     {
       "file": "room-3.spz",
       "group": 0,
-      "count": 861004,
-      "bytes": 18345701,
-      "sha256": "a8d60d27e29dc80c5f254309654516e20e5cc84daba567020fbd096907b2235e"
+      "count": 704351,
+      "bytes": 12391910,
+      "sha256": "f7af99b98f495604acb969ce2fdef8cea99c129a87c56def826953268b9edc8c"
     },
     {
       "file": "exterior.spz",
       "group": 1,
       "count": 63215,
-      "bytes": 1675448,
-      "sha256": "24602d793e531fde5f9f89ff3b8b1377eeac3022db8550dc05456d9f256f38a1"
+      "bytes": 1240604,
+      "sha256": "f08468056bf8d0badd52f2f2a5390893cd2d7b0b48ebc9ab618e31b93aa4ac83"
     },
     {
       "file": "captured-repair.spz",
@@ -40,44 +40,44 @@
     {
       "file": "plaster-backing.spz",
       "group": 3,
-      "count": 24331,
-      "bytes": 176971,
-      "sha256": "33b8dea2f2f73ddb558028d8d6e8b903eb6a91ad3dcec4f990d9252196431192"
+      "count": 23927,
+      "bytes": 177050,
+      "sha256": "e76f421e35a99468b208b1398e062a451bcdac414ce520e34ee599812c2e799a"
     },
     {
       "file": "doorway-repair.spz",
-      "count": 24111,
-      "bytes": 154757,
-      "sha256": "71b319fa47077cee935941df5fdabeed99f98e9406adeb3e6ee7e162fd3e805b",
+      "count": 17301,
+      "bytes": 111897,
+      "sha256": "a281dfe343d7043ed0db4e88abe5e4dbb133818f0e91f141703b66411d34352b",
       "group": 4
     },
     {
       "file": "kick-light.spz",
-      "count": 1800,
+      "count": 1900,
       "group": 6,
-      "bytes": 14092,
-      "sha256": "3621b5fb99723361df42d6cbe8641d2afad71e6538230d1c9044e181018979e1"
+      "bytes": 14868,
+      "sha256": "26cbb0e6bc314cbf45ec4ed4be95cd31794b4bbfc2369a7b918b1c739b3f0f6a"
     },
     {
       "file": "snare-light.spz",
-      "count": 1800,
+      "count": 1900,
       "group": 7,
-      "bytes": 14234,
-      "sha256": "eac4629fd626d681d1a499303a3474c76888c74c8474ee18475de3ddcd3de755"
+      "bytes": 14976,
+      "sha256": "065bcaa0695146b499baefa148a4e337a7a0fd54c9c33588fb264fa4300a389c"
     },
     {
       "file": "hat-light.spz",
-      "count": 2700,
+      "count": 2850,
       "group": 8,
-      "bytes": 21157,
-      "sha256": "129ebd78a264d8673808c7cd80e71bf16d2d880fcfb5667d46ce39a6e4a4c210"
+      "bytes": 22368,
+      "sha256": "3ac8ba47c48708971663ec1ec54300d467fddc32a095d3c4b54d9ed20e7eb2f5"
     },
     {
       "file": "room-haze.spz",
-      "count": 1700,
+      "count": 1600,
       "group": 9,
-      "bytes": 13365,
-      "sha256": "6259ee1ea8b48eccb851ebc157017df1ca8be3e91b103c912143e2625d4c99eb"
+      "bytes": 12497,
+      "sha256": "ac0c40b881d276672563bd106e5e6dcd3039c6cb3e07d5f9a93e8f8dfe9057af"
     },
     {
       "file": "ceiling-support.spz",
@@ -89,9 +89,23 @@
     {
       "file": "doorway-mirror.spz",
       "group": 10,
-      "count": 233361,
-      "bytes": 3191935,
-      "sha256": "350b7991a2f32eae55df1387b193ecb70bf510af8aa5e39b2a7e1bd7086985fc"
+      "count": 500000,
+      "bytes": 9679234,
+      "sha256": "f8b8b8ae6e2a8b72fbb0f6216ce82bcea228bb50eb6acdc9c21ebf37db403c53"
+    },
+    {
+      "file": "source-additive.spz",
+      "group": 3,
+      "count": 338190,
+      "bytes": 3585981,
+      "sha256": "f9fa24038cebd050ca1a9fe5a94afad916f6aba057afccbaab91fa9d43d5004a"
+    },
+    {
+      "file": "entrance-figure.spz",
+      "group": 11,
+      "count": 98628,
+      "bytes": 1839517,
+      "sha256": "bb38d023147d66a8bce843b2a80a28b36a289b0203413e45cea5d318586f1a22"
     }
   ]
 }
