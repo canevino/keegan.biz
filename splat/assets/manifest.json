@@ -1,5 +1,5 @@
 {
-  "version": "56",
+  "version": "58",
   "coordinates": "Blender XYZ, Z up",
   "files": [
     {
@@ -127,6 +127,20 @@
       "count": 17757,
       "bytes": 45999,
       "sha256": "5c1d5089a9904862518cb8ad4167f6896569885330317c9439e6973415fdc053"
+    },
+    {
+      "file": "recess-captured-source.spz",
+      "group": 0,
+      "count": 1518,
+      "bytes": 20765,
+      "sha256": "acf559996ef1d4dc183b136552985a00b41c06b485ccbbd0032df2328c11f9e8"
+    },
+    {
+      "file": "recess-backing-source.spz",
+      "group": 3,
+      "count": 708,
+      "bytes": 6082,
+      "sha256": "5730f91edbc03a4a90a360b94a5be056cc56b02fc560f6dbdc6c69dd241259c1"
     }
   ]
 }
