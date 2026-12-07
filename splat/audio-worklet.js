@@ -1,0 +1,13 @@
+// Analysis runs in the audio rendering thread, not the animation thread.
+class BandFilter {
+ constructor(f,high=false){const w=2*Math.PI*Math.min(f,sampleRate*.45)/sampleRate,c=Math.cos(w),a=Math.sin(w)/Math.sqrt(2),den=1+a;this.b0=(high?(1+c):(1-c))/2/den;this.b1=(high?-2:2)*this.b0;this.b2=this.b0;this.a1=-2*c/den;this.a2=(1-a)/den;this.z1=this.z2=0;}
+ run(x){const y=this.b0*x+this.z1;this.z1=this.b1*x-this.a1*y+this.z2;this.z2=this.b2*x-this.a2*y;return y;}
+ reset(){this.z1=this.z2=0;}
+}
+class RhythmProcessor extends AudioWorkletProcessor {
+ constructor(){super();this.lp=[0,0,0];this.sum=[0,0,0];this.n=0;this.avg=[.008,.004,.002];this.prev=[0,0,0];this.peak=[.025,.014,.006];this.last=[-1e6,-1e6,-1e6];this.pulse=[0,0,0];this.clock=0;this.warm=0;this.recentMax=0;this.filters=[[new BandFilter(160),new BandFilter(160)],[new BandFilter(200,true),new BandFilter(200,true),new BandFilter(2200),new BandFilter(2200)],[new BandFilter(3000,true),new BandFilter(3000,true),new BandFilter(12000)]];this.port.onmessage=e=>{if(e.data==='reset'){this.sum.fill(0);this.n=0;this.lp.fill(0);this.filters.flat().forEach(f=>f.reset());this.prev.fill(0);this.avg=[.008,.004,.002];this.peak=[.025,.014,.006];this.pulse.fill(0);this.last.fill(-1e6);this.warm=0;this.recentMax=0;}};}
+ process(inputs,outputs){const channels=inputs[0];if(!channels?.length)return true;const len=channels[0].length;for(let j=0;j<len;j++){let x=0;for(let k=0;k<channels.length;k++)x+=channels[k][j];x/=channels.length;for(let k=0;k<3;k++){let v=x;for(const f of this.filters[k])v=f.run(v);this.sum[k]+=v*v;}this.n++;}
+ if(this.n>=sampleRate*.012){const dt=this.n/sampleRate;this.clock+=dt;this.warm+=dt;let level=[],hits=[];const rms=this.sum.map(x=>Math.sqrt(x/this.n));this.recentMax=Math.max(Math.max(...rms),this.recentMax*Math.exp(-dt/.065));for(let i=0;i<3;i++){const amp=rms[i],floor=[.0015,.0009,.00045][i];const avg=this.avg[i],prev=this.prev[i];this.peak[i]=Math.max(amp,this.peak[i]*Math.exp(-dt/2.6),floor*5);const normalized=Math.min(1,amp/this.peak[i]);level.push(normalized*Math.min(1,amp/(floor*3)));this.pulse[i]*=Math.exp(-dt/[.135,.10,.066][i]);const rise=amp-prev;const strong=amp>Math.max(floor*3,this.recentMax*.14,avg*[1.45,1.55,1.5][i])&&rise>Math.max(floor,avg*[.15,.20,.21][i]);if(this.warm>.08&&strong&&this.clock-this.last[i]>[.16,.115,.072][i]){this.last[i]=this.clock;this.pulse[i]=Math.min(1,.48+rise/(avg+floor)*.36);hits.push(i);}this.avg[i]+=(amp-avg)*(1-Math.exp(-dt/.42));this.prev[i]=amp;}
+ this.port.postMessage({level,pulse:this.pulse.slice(),hits,clock:this.clock,audioTime:typeof currentTime==='number'?currentTime:null});this.sum.fill(0);this.n=0;}return true;}
+}
+registerProcessor('splat-rhythm',RhythmProcessor);

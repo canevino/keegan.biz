@@ -1,2 +1,1 @@
-// Optional public Spotify client ID. Preserve your existing config.js.
-window.SPLAT_CONFIG = { spotifyClientId: '' };
+window.SPLAT_CONFIG = window.SPLAT_CONFIG || {};

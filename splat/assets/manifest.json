@@ -1,5 +1,5 @@
 {
-  "version": "V39-light-study",
+  "version": "43",
   "coordinates": "Blender XYZ, Z up",
   "files": [
     {
@@ -85,6 +85,13 @@
       "group": 9,
       "bytes": 25749,
       "sha256": "37c0e5684d5745f5fb77ce2281fd00f683bd10664219e09272d1f9369a5f15e3"
+    },
+    {
+      "file": "ceiling-support.spz",
+      "count": 24236,
+      "bytes": 147567,
+      "sha256": "1098788748b17521f3c232c45a353662f23de840a87040143f9c9d060e9cbe01",
+      "group": 4
     }
   ]
 }

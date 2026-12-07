@@ -1,77 +1,40 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>splat | keegan.biz</title><link rel="stylesheet" href="style.css?v=39"></head><body>
-<main id="stage" aria-label="Interactive living room"><canvas id="view" tabindex="0" aria-label="Drag to look around. Arrow keys turn. W A S D moves gently through the room."></canvas><img id="fallback" alt="Maverick Square living room" hidden></main>
-<header><a href="/">keegan.biz</a><span>splat · V39</span></header>
-<div id="loading" role="status"><span id="loadText">Preparing the room…</span><progress id="progress" max="100" value="0"></progress><button id="retry" hidden>reload</button></div>
-<div id="notice" role="status" aria-live="polite"></div>
-<footer>
-  <div class="status"><span id="modeStatus">Maverick Square</span><span id="chapterStatus">Room</span><span id="trackStatus"></span></div>
-  <nav aria-label="Room controls">
-    <button id="seat">seat</button>
-    <button id="room">room</button>
-    <button id="door">doorway</button>
-    <button id="back">back</button>
-    <button id="musicToggle" aria-expanded="false">music</button>
-    <button id="effectsToggle" aria-expanded="false">effects</button>
-    <button id="full" aria-label="Fullscreen">fullscreen</button>
-  </nav>
-</footer>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>keegan.biz</title>
 
-<aside id="musicPanel" hidden aria-label="Music">
-  <div class="panelhead"><h1>Music</h1><button data-close aria-label="Close music">×</button></div>
-  <div class="choices"><button id="localMode" aria-pressed="true">reactive audio</button><button id="spotifyMode" aria-pressed="false">Spotify</button></div>
-  <div id="local">
-    <p>Use local files, shared tab audio, or a microphone. The beat shapes the movement of the room. Use audio you have permission to visualize.</p>
-    <div class="choices tight"><button id="tabAudio">tab audio</button><button id="micAudio">microphone</button><button id="stopInput" disabled>stop input</button></div>
-    <label class="filelabel" for="audioFile">choose audio files <span>+</span></label><input id="audioFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple>
-    <audio id="audio" controls preload="metadata"></audio>
-    <div class="choices tight"><button id="previous" disabled>previous</button><button id="next" disabled>next</button><button id="clearAudio" disabled>clear files</button></div>
-    <ol id="queue" aria-label="Local audio queue"></ol>
-    <p id="audioStatus" role="status">No audio selected.</p>
-    <div class="meters" aria-label="Audio frequency activity"><div><span>bass</span><i id="bass"></i></div><div><span>mid</span><i id="mid"></i></div><div><span>treble</span><i id="treble"></i></div></div>
-    <label class="range">Response <output id="responseOut">85</output><input type="range" id="response" min="0" max="100" value="85"></label>
-    <label class="check"><input id="react" type="checkbox" checked> react to live audio</label>
+  <!-- Existing sitewide colors, layout, and scarf navigation -->
+  <link rel="stylesheet" href="/assets/site.css">
+  <!-- Homepage-specific layout -->
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="page-shell" id="page-shell">
+    <!-- Populated by the existing /assets/site-nav.js -->
+    <nav data-site-nav></nav>
+
+    <main class="home">
+      <section class="hero" aria-labelledby="home-title">
+        <div class="welcome-slot">
+          <span class="welcome-word">Welcome</span>
+        </div>
+        <h1 class="site-title" id="home-title">to keegan.biz</h1>
+
+        <figure class="home-illustration">
+          <img
+            src="/illustration/group-03.webp"
+            alt="Loose black-ink drawing of a crowded pub interior, with people talking and drinking."
+            fetchpriority="high"
+            decoding="async"
+          >
+        </figure>
+      </section>
+    </main>
   </div>
-  <div id="spotify" hidden>
-    <p>Spotify supplies track and artwork only. The room does not analyze Spotify audio directly.</p>
-    <a href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">open Spotify</a>
-    <form id="connectForm"><label for="clientId">Spotify public client ID</label><div class="inputrow"><input id="clientId" autocomplete="off" spellcheck="false"><button>connect</button></div></form>
-    <p id="spotifyStatus" role="status">Optional account connection.</p>
-    <div id="nowPlaying" hidden><a id="nowLink" target="_blank" rel="noopener noreferrer"><img id="nowArt" alt="" hidden><div><strong id="nowTitle"></strong><span id="nowArtist"></span><span id="nowState"></span><small>Spotify</small></div></a></div>
-    <button id="disconnect" hidden>disconnect</button>
-    <details><summary>Developer setup</summary><p>Register this exact redirect URI in your Spotify developer app:</p><code id="redirectUri"></code><p>Use the public client ID, not a client secret.</p></details>
-  </div>
-  <p class="note"><a href="privacy.html">Privacy</a></p>
-</aside>
 
-<aside id="effectsPanel" hidden aria-label="Room settings">
-  <div class="panelhead"><h1>Visuals</h1><button data-close aria-label="Close effects">×</button></div>
-  <div class="choices presets"><button data-preset="ambient" aria-pressed="true">night set</button><button data-preset="club" aria-pressed="false">industrial</button><button data-preset="dissolve" aria-pressed="false">cloud</button><button data-preset="ghost" aria-pressed="false">still</button></div>
-  <label class="range">Intensity <output id="motionOut">72</output><input id="motion" type="range" min="0" max="100" value="72"></label>
-  <label class="range">Dissolve override <output id="dissolveOut">0</output><input id="dissolve" type="range" min="0" max="100" value="0"></label>
-  <label class="range">Lighting contrast <output id="colorOut">62</output><input id="color" type="range" min="0" max="100" value="62"></label>
-  <label class="range">Light haze <output id="glowOut">58</output><input id="glow" type="range" min="0" max="100" value="58"></label>
-  <label class="range">Phase speed <output id="speedOut">20</output><input id="speed" type="range" min="0" max="100" value="20"></label>
-  <p class="note">Dissolve override: zero follows the set; 100 scatters the entire room. Cloud previews the full transformation immediately.</p><label class="check"><input type="checkbox" id="autoPhases" checked> automatic visual phases</label><div class="choices tight"><button id="nextPhase">next phase</button><button id="pauseEffects" aria-pressed="false">pause effects</button><button id="tour">resume wandering</button><button id="reset">reset view</button></div>
-  <label class="check"><input type="checkbox" id="autoMove" checked> automatic movement and zoom</label><details><summary>Scene and performance</summary><label class="check"><input type="checkbox" id="portal" checked> doorway particles</label>
-    <label class="check"><input type="checkbox" id="lighting" checked> volumetric light splats</label><label class="check"><input type="checkbox" id="captured" checked> recovered scan detail</label>
-    <label class="check"><input type="checkbox" id="backing" checked> plaster gap repairs</label>
-    <label class="check"><input type="checkbox" id="exterior" checked> exterior window detail</label>
-    <label class="check"><input type="checkbox" id="clean" checked> suppress black artifacts</label>
-    <label class="check"><input type="checkbox" id="sh" checked> view-dependent color</label>
-    <label>Render quality<select id="quality"><option value="auto">auto</option><option value="low">low</option><option value="high">high</option></select></label>
-    <p id="renderStatus" class="note"></p>
-  </details>
-  <details><summary>Television alignment</summary>
-    <label class="check"><input id="showTV" type="checkbox" checked> in-room television</label>
-    <label class="check"><input id="testTV" type="checkbox"> alignment guide</label>
-    <label class="range">Horizontal<input id="tvX" type="range" min="-15" max="15" value="0"></label>
-    <label class="range">Vertical<input id="tvY" type="range" min="-15" max="15" value="0"></label>
-    <label class="range">Depth<input id="tvZ" type="range" min="-15" max="15" value="0"></label>
-    <label class="range">Size<input id="tvSize" type="range" min="75" max="125" value="100"></label>
-    <button id="tvReset">reset alignment</button>
-  </details>
-  <p class="note">The set moves through room, nightfall, refraction, departure, nebula, signal, afterimage, and reassembly. The camera wanders inside and orbits outside. Drag to interrupt. Esc closes menus. Visuals include disintegration and glitch effects; pause effects at any time.</p>
-</aside>
-
-<script src="config.js"></script><script src="music.js?v=39"></script><script type="module" src="scene.js?v=39"></script>
-</body></html>
+  <!-- Keep the site's existing scarf links and unfinished-page popup. -->
+  <script src="/assets/site-nav.js" defer></script>
+</body>
+</html>
