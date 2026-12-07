@@ -1,5 +1,5 @@
 {
-  "version": "55",
+  "version": "56",
   "coordinates": "Blender XYZ, Z up",
   "files": [
     {
@@ -38,20 +38,6 @@
       "sha256": "fa6605205e208a98770e163ea55b4f23fc42c6e4fcfdc4f31b3068e970f74c00"
     },
     {
-      "file": "plaster-backing.spz",
-      "group": 3,
-      "count": 16971,
-      "bytes": 124036,
-      "sha256": "fea2c16d998b4375ba5083b7a3e99476bf4e446bc06de0cce281db21a62b566c"
-    },
-    {
-      "file": "doorway-repair.spz",
-      "count": 14618,
-      "bytes": 92939,
-      "sha256": "ad4822103611d72be169283554f379251e3d37c699f45864ab26846e4753c181",
-      "group": 4
-    },
-    {
       "file": "kick-light.spz",
       "count": 1900,
       "group": 6,
@@ -80,27 +66,6 @@
       "sha256": "ac0c40b881d276672563bd106e5e6dcd3039c6cb3e07d5f9a93e8f8dfe9057af"
     },
     {
-      "file": "ceiling-support.spz",
-      "count": 23122,
-      "bytes": 142884,
-      "sha256": "fbb6b6162684ac4c4740ac6186de60366c4bb7e85d3c960b9bb274dc3af11516",
-      "group": 4
-    },
-    {
-      "file": "source-additive.spz",
-      "group": 3,
-      "count": 320240,
-      "bytes": 3398047,
-      "sha256": "5272dd0ca6676a73813bdd8836e1f5043062b6af54161d77f152f301949a7360"
-    },
-    {
-      "file": "wall-support.spz",
-      "group": 4,
-      "count": 86691,
-      "bytes": 600897,
-      "sha256": "19a348ddeff46bfc273db294178fde0a8dafdc9e363c3889538071b50aa2ea4b"
-    },
-    {
       "file": "window-wall-source.spz",
       "group": 0,
       "count": 133538,
@@ -108,25 +73,60 @@
       "sha256": "c4691bad4dd4a5b796634c5a4e504c6e050468b8313500e2e2431cfef61d4b96"
     },
     {
-      "file": "upper-wall-support.spz",
-      "group": 4,
-      "count": 14649,
-      "bytes": 88574,
-      "sha256": "58f99b3127d0cee3c2b68577fcfd8f15e389c0d8f0482136eae7a121b5051da3"
+      "file": "source-additive.spz",
+      "group": 3,
+      "count": 336380,
+      "bytes": 3451157,
+      "sha256": "7148f09403f47cf1e3e5074377a7bcac5e95a38664ad16688cbd047b429e8361"
     },
     {
-      "file": "lintel-support.spz",
+      "file": "registered-detail.spz",
+      "group": 0,
+      "count": 760,
+      "bytes": 14028,
+      "sha256": "a73b6f909ce96a663b86d4f9d1ece7c468cc97eec0b7e173c2864dd35e714be2"
+    },
+    {
+      "file": "upper-wall-support.spz",
       "group": 4,
-      "count": 20366,
-      "bytes": 120686,
-      "sha256": "31232d5ba994287118efe253f9eab4a9a7b9a376eff7dcb9a55a3aee402751c0"
+      "count": 3478,
+      "bytes": 22017,
+      "sha256": "5266d39e0c11edc6f68898ac3e346854a433545ba18b6c6dbbbd96ddedef21bc"
     },
     {
       "file": "corner-return-support.spz",
       "group": 4,
-      "count": 25046,
-      "bytes": 147744,
-      "sha256": "f0638da154dbea580ac095199da06a8cd2740fc3d7fbfd0ad26ee2b470c562b8"
+      "count": 9681,
+      "bytes": 57411,
+      "sha256": "9d9668718a81132e928546706ae72bdf974649c62daca8fcc843d423de22c7cf"
+    },
+    {
+      "file": "wall-support.spz",
+      "group": 4,
+      "count": 54083,
+      "bytes": 374738,
+      "sha256": "32df53b12a26a306475a9e91c3107d5a870481e2677370b41bb1bddea9b7bc4d"
+    },
+    {
+      "file": "plaster-backing.spz",
+      "group": 3,
+      "count": 10802,
+      "bytes": 80679,
+      "sha256": "f09314c2503adbf16b8a95a82f1c0df7b7ae42c4582b2b17dc1e72176e34e7a1"
+    },
+    {
+      "file": "doorway-repair.spz",
+      "group": 4,
+      "count": 7441,
+      "bytes": 49150,
+      "sha256": "ccf0dca0d6a9511a39b440086d9fa04b5afb9f81e8e6fc296e8128d8e344a7f1"
+    },
+    {
+      "file": "junction-backing.spz",
+      "group": 4,
+      "count": 17757,
+      "bytes": 45999,
+      "sha256": "5c1d5089a9904862518cb8ad4167f6896569885330317c9439e6973415fdc053"
     }
   ]
 }

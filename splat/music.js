@@ -84,9 +84,9 @@ async function initContext(){
   const C=window.AudioContext||window.webkitAudioContext;
   if(!C) throw Error('Audio analysis is not supported in this browser.');
   ctx=new C();
-  analyser=ctx.createAnalyser(); analyser.fftSize=2048; analyser.smoothingTimeConstant=.08; silentSink=ctx.createGain();silentSink.gain.value=0;analyser.connect(silentSink);silentSink.connect(ctx.destination);
+  analyser=ctx.createAnalyser(); analyser.fftSize=2048; analyser.smoothingTimeConstant=.05; silentSink=ctx.createGain();silentSink.gain.value=0;analyser.connect(silentSink);silentSink.connect(ctx.destination);
   frequency=new Float32Array(analyser.frequencyBinCount); timeData=new Float32Array(analyser.fftSize);
-  try{if(ctx.audioWorklet){await ctx.audioWorklet.addModule('audio-worklet.js?v=55');worklet=new AudioWorkletNode(ctx,'splat-rhythm');worklet.connect(silentSink);worklet.port.onmessage=e=>{workletPacket=e.data;workletTime=performance.now()-(Number.isFinite(e.data.audioTime)?Math.max(0,ctx.currentTime-e.data.audioTime)*1000:0);};}}catch(e){console.warn('Using analyser fallback',e);}
+  try{if(ctx.audioWorklet){await ctx.audioWorklet.addModule('audio-worklet.js?v=56');worklet=new AudioWorkletNode(ctx,'splat-rhythm');worklet.connect(silentSink);worklet.port.onmessage=e=>{workletPacket=e.data;workletTime=performance.now()-(Number.isFinite(e.data.audioTime)?Math.max(0,ctx.currentTime-e.data.audioTime)*1000:0);};}}catch(e){console.warn('Using analyser fallback',e);}
   return ctx;
 }
 async function connectElement(){
@@ -123,7 +123,7 @@ function analyze(){
  let target=[0,0,0]; const attack=[.020,.016,.012],release=[.32,.24,.15];
  transient=transient.map((v,i)=>v*Math.exp(-dt/[.16,.105,.07][i]));
  const running=analyser&&ctx?.state==='running'&&((input==='files'&&!audio.paused&&!audio.ended&&audio.currentSrc)||input==='tab'||input==='mic');
- if(running&&workletPacket&&now-workletTime<250){target=workletPacket.level.slice();transient=workletPacket.pulse.map((v,i)=>v*Math.exp(-Math.max(0,now-workletTime)/1000/[.15,.105,.065][i]));const q=workletPacket;const elapsed=((q.sinceKick||0)+Math.max(0,now-workletTime)/1000)/Math.max(.1,q.period||.5),locked=q.confidence>.57&&q.period>0;const beat=(q.beatCount||0)+(locked?Math.floor(elapsed):0),beatPhase=locked?elapsed%1:Math.min(1,elapsed);groove={bpm:q.period>0?60/q.period:0,confidence:q.confidence||0,phrase:(beat%16+beatPhase)/16,beat,phase:beatPhase};}
+ if(running&&workletPacket&&now-workletTime<250){target=workletPacket.level.slice().map((v,i)=>Math.max(v,workletPacket.pulse[i]*.78));transient=workletPacket.pulse.map((v,i)=>v*Math.exp(-Math.max(0,now-workletTime)/1000/[.18,.12,.075][i]));const q=workletPacket;const elapsed=((q.sinceKick||0)+Math.max(0,now-workletTime)/1000)/Math.max(.1,q.period||.5),locked=q.confidence>.57&&q.period>0;const beat=(q.beatCount||0)+(locked?Math.floor(elapsed):0),beatPhase=locked?elapsed%1:Math.min(1,elapsed);groove={bpm:q.period>0?60/q.period:0,confidence:q.confidence||0,phrase:(beat%16+beatPhase)/16,beat,phase:beatPhase};}
  else if(running){
   analysisFrames++; analyser.getFloatFrequencyData(frequency);analyser.getFloatTimeDomainData(timeData);
   let rms=0;for(const v of timeData)rms+=v*v;const gate=clamp(Math.sqrt(rms/timeData.length)/.012);
@@ -143,14 +143,14 @@ function analyze(){
  levels=levels.map((v,i)=>v+(target[i]-v)*(1-Math.exp(-dt/(target[i]>v?attack[i]:release[i]))));
  if(now-lastMeter>75){lastMeter=now;['bass','mid','treble'].forEach((k,i)=>$(k).style.setProperty('--level',Math.round(Math.max(levels[i],transient[i]*.9)*100)+'%'));}
  const gain=$('react').checked?Number($('response').value)/100:0;
- const energize=v=>clamp(Math.pow(Math.max(0,v),.86)*1.16*gain);
+ const energize=v=>clamp(Math.pow(Math.max(0,v),.82)*1.24*gain);
  if(!running)groove={bpm:0,confidence:0,phrase:0,beat:0,phase:0};
  // Actual detected accents only: do not manufacture kicks from the estimated tempo.
  const desired=[...transient.map(energize),energize(levels[1])];
  rhythm=rhythm.map((v,i)=>desired[i]>=v?desired[i]:Math.max(desired[i],v*Math.exp(-dt/[.12,.09,.06,.36][i])));
  latest=[...levels.map(energize),rhythm[0]];
  if(gain===0){groove={bpm:0,confidence:0,phrase:0,beat:0,phase:0};rhythm=[0,0,0,0];}
- if(now-lastMeter<20)$('tempoStatus').textContent=groove.confidence>.65&&groove.bpm>0?`Estimated pulse: ${Math.round(groove.bpm)} BPM`:running?'Listening for rhythmic patterns':'';
+ if(now-lastMeter<20)$('tempoStatus').textContent=groove.confidence>.65&&groove.bpm>0?`Pulse: ${Math.round(groove.bpm)} BPM`:running?'Listening for rhythm':'';
 
 }
 
