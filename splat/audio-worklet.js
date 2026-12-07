@@ -6,7 +6,7 @@ class BandFilter {
 }
 // Analysis runs on the audio clock, independently of WebGL and frame rate.
 class RhythmProcessor extends AudioWorkletProcessor {
- constructor(){super();this.banks=[];this.reset();this.port.onmessage=e=>{if(e.data==='reset')this.reset();};}
+ constructor(){super();this.banks=[];this.generation=0;this.reset();this.port.onmessage=e=>{if(e.data==='reset'||e.data?.type==='reset'){this.generation=e.data?.generation??this.generation;this.reset();}};}
  makeBank(){return [[new BandFilter(165),new BandFilter(165)],[new BandFilter(175,true),new BandFilter(175,true),new BandFilter(2350),new BandFilter(2350)],[new BandFilter(2600,true),new BandFilter(2600,true),new BandFilter(11500)]];}
  reset(){this.banks=[];this.sum=[0,0,0];this.n=0;this.clock=0;this.floor=[.0006,.00035,.00018];this.avg=[.006,.003,.001];this.peak=[.018,.009,.003];this.prev=[0,0,0];this.flux=[0,0,0];this.deviation=[.025,.025,.025];this.level=[0,0,0];this.pulse=[0,0,0];this.last=[-100,-100,-100];this.lastStrength=[0,0,0];this.lastKick=-100;this.period=0;this.confidence=0;this.intervals=[];this.beatCount=0;this.beatOrigin=0;this.serial=0;}
  tempo(){if(this.intervals.length<4)return;let best=0,bestScore=0;for(let p=.30;p<=.90;p+=.005){let score=0;for(const v of this.intervals){const m=Math.round(v/p);if(m<1||m>4)continue;const error=Math.abs(v-m*p)/p;score+=Math.exp(-error*error/.009)/(1+.65*(m-1));}if(score>bestScore){bestScore=score;best=p;}}this.confidence=Math.min(1,bestScore/this.intervals.length);if(this.confidence>.56)this.period=this.period&&Math.abs(best-this.period)<.12?this.period*.88+best*.12:best;}
@@ -24,7 +24,7 @@ class RhythmProcessor extends AudioWorkletProcessor {
   const d=novelty-this.flux[i];this.flux[i]+=d*(1-Math.exp(-dt/.65));this.deviation[i]+=(Math.abs(d)-this.deviation[i])*(1-Math.exp(-dt/.85));this.avg[i]+=(amp-avg)*(1-Math.exp(-dt/.55));this.prev[i]=amp;
  }
  const age=this.clock-this.lastKick,confidence=age>2.4?0:this.confidence;const virtual=confidence>.56&&this.period>0?Math.max(0,Math.floor((this.clock-this.beatOrigin)/this.period)):0;
- this.port.postMessage({level:this.level.slice(),pulse:this.pulse.slice(),hits,serial:this.serial,strength:this.lastStrength.slice(),ages:this.last.map(v=>this.clock-v),clock:this.clock,period:this.period,confidence,beatCount:this.beatCount+virtual,sinceKick:confidence>.56&&this.period?Math.max(0,this.clock-this.beatOrigin-virtual*this.period):age,analysisWindow:dt,audioTime:typeof currentTime==='number'?currentTime+n/sampleRate:null});this.sum.fill(0);this.n=0;return true;
+ this.port.postMessage({generation:this.generation,level:this.level.slice(),pulse:this.pulse.slice(),hits,serial:this.serial,strength:this.lastStrength.slice(),ages:this.last.map(v=>this.clock-v),clock:this.clock,period:this.period,confidence,beatCount:this.beatCount+virtual,sinceKick:confidence>.56&&this.period?Math.max(0,this.clock-this.beatOrigin-virtual*this.period):age,analysisWindow:dt,audioTime:typeof currentTime==='number'?currentTime+n/sampleRate:null});this.sum.fill(0);this.n=0;return true;
  }
 }
 registerProcessor('splat-rhythm',RhythmProcessor);
