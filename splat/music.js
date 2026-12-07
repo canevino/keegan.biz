@@ -86,7 +86,7 @@ async function initContext(){
   ctx=new C();
   analyser=ctx.createAnalyser(); analyser.fftSize=2048; analyser.smoothingTimeConstant=.08; silentSink=ctx.createGain();silentSink.gain.value=0;analyser.connect(silentSink);silentSink.connect(ctx.destination);
   frequency=new Float32Array(analyser.frequencyBinCount); timeData=new Float32Array(analyser.fftSize);
-  try{if(ctx.audioWorklet){await ctx.audioWorklet.addModule('audio-worklet.js?v=50');worklet=new AudioWorkletNode(ctx,'splat-rhythm');worklet.connect(silentSink);worklet.port.onmessage=e=>{workletPacket=e.data;workletTime=performance.now()-(Number.isFinite(e.data.audioTime)?Math.max(0,ctx.currentTime-e.data.audioTime)*1000:0);};}}catch(e){console.warn('Using analyser fallback',e);}
+  try{if(ctx.audioWorklet){await ctx.audioWorklet.addModule('audio-worklet.js?v=51');worklet=new AudioWorkletNode(ctx,'splat-rhythm');worklet.connect(silentSink);worklet.port.onmessage=e=>{workletPacket=e.data;workletTime=performance.now()-(Number.isFinite(e.data.audioTime)?Math.max(0,ctx.currentTime-e.data.audioTime)*1000:0);};}}catch(e){console.warn('Using analyser fallback',e);}
   return ctx;
 }
 async function connectElement(){

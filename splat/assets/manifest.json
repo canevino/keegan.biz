@@ -1,27 +1,27 @@
 {
-  "version": "50",
+  "version": "51",
   "coordinates": "Blender XYZ, Z up",
   "files": [
     {
       "file": "room-1.spz",
       "group": 0,
-      "count": 571290,
-      "bytes": 10251792,
-      "sha256": "cef916ecdcb6f5fff7fafd4de95375409e410ee63f6be798e0efdecac0dc7dba"
+      "count": 522658,
+      "bytes": 9486203,
+      "sha256": "b2654c27c9849df7406decc340ed82d604d9daaf126b973c0ac3fd96e675d336"
     },
     {
       "file": "room-2.spz",
       "group": 0,
-      "count": 580493,
-      "bytes": 8803722,
-      "sha256": "d8abf5c28f4257a809552ac6704e0d174eaa42ff74e150442598b67e582f0ac4"
+      "count": 573857,
+      "bytes": 8685018,
+      "sha256": "a78f0b45d6e9bd8e45ffbfc7f101f0db0206f399a290efa2bb0973fff1749819"
     },
     {
       "file": "room-3.spz",
       "group": 0,
-      "count": 655273,
-      "bytes": 11395575,
-      "sha256": "8b14b18987e834a941285c67a5beee0ea0bb240652ce00b38e467fbc691eb016"
+      "count": 577000,
+      "bytes": 10036051,
+      "sha256": "82852a2be37bacd00eb8756ba54764e4fbf32baff49da286f61d36a1687280a8"
     },
     {
       "file": "exterior.spz",
@@ -33,22 +33,22 @@
     {
       "file": "captured-repair.spz",
       "group": 2,
-      "count": 1880,
-      "bytes": 30535,
-      "sha256": "b81c4c4d1381145c7d500a9d60e939471a8caff2cb06398bbeeaeb21646a6b58"
+      "count": 1827,
+      "bytes": 29680,
+      "sha256": "fa6605205e208a98770e163ea55b4f23fc42c6e4fcfdc4f31b3068e970f74c00"
     },
     {
       "file": "plaster-backing.spz",
       "group": 3,
-      "count": 17134,
-      "bytes": 125096,
-      "sha256": "2abe709528f0c8d3071e3d18b2a637b37b9d63d83d2310cc6456c0c859877636"
+      "count": 16971,
+      "bytes": 124036,
+      "sha256": "fea2c16d998b4375ba5083b7a3e99476bf4e446bc06de0cce281db21a62b566c"
     },
     {
       "file": "doorway-repair.spz",
-      "count": 15581,
-      "bytes": 99714,
-      "sha256": "732387abc27ffc0cf1a05cf514bae5428a5296bd8ae279d70a8848f0b744dbb3",
+      "count": 14618,
+      "bytes": 92939,
+      "sha256": "ad4822103611d72be169283554f379251e3d37c699f45864ab26846e4753c181",
       "group": 4
     },
     {
@@ -81,24 +81,45 @@
     },
     {
       "file": "ceiling-support.spz",
-      "count": 24236,
-      "bytes": 149860,
-      "sha256": "f1aa2486fe7ff48fbea14e327c2843e49496e0ccebfb6ec57e28d41bf09d6083",
+      "count": 23122,
+      "bytes": 142884,
+      "sha256": "fbb6b6162684ac4c4740ac6186de60366c4bb7e85d3c960b9bb274dc3af11516",
       "group": 4
     },
     {
       "file": "source-additive.spz",
       "group": 3,
-      "count": 330358,
-      "bytes": 3470320,
-      "sha256": "0d4f014b7d19156046bd8c5b14a9cb3480c072f7e9a02ff89efe75ed137bad0c"
+      "count": 320240,
+      "bytes": 3398047,
+      "sha256": "5272dd0ca6676a73813bdd8836e1f5043062b6af54161d77f152f301949a7360"
     },
     {
       "file": "wall-support.spz",
       "group": 4,
-      "count": 98462,
-      "bytes": 683410,
-      "sha256": "74a38fe885599b45043c268002d38a304ed307e960c03c9fcfc75bff0b767f50"
+      "count": 86691,
+      "bytes": 600897,
+      "sha256": "19a348ddeff46bfc273db294178fde0a8dafdc9e363c3889538071b50aa2ea4b"
+    },
+    {
+      "file": "window-wall-source.spz",
+      "group": 0,
+      "count": 133538,
+      "bytes": 2224554,
+      "sha256": "c4691bad4dd4a5b796634c5a4e504c6e050468b8313500e2e2431cfef61d4b96"
+    },
+    {
+      "file": "upper-wall-support.spz",
+      "group": 4,
+      "count": 14649,
+      "bytes": 88574,
+      "sha256": "58f99b3127d0cee3c2b68577fcfd8f15e389c0d8f0482136eae7a121b5051da3"
+    },
+    {
+      "file": "lintel-support.spz",
+      "group": 4,
+      "count": 20366,
+      "bytes": 120686,
+      "sha256": "31232d5ba994287118efe253f9eab4a9a7b9a376eff7dcb9a55a3aee402751c0"
     }
   ]
 }
