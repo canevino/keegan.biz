@@ -1,5 +1,5 @@
 {
-  "version": "51",
+  "version": "54",
   "coordinates": "Blender XYZ, Z up",
   "files": [
     {
@@ -120,6 +120,13 @@
       "count": 20366,
       "bytes": 120686,
       "sha256": "31232d5ba994287118efe253f9eab4a9a7b9a376eff7dcb9a55a3aee402751c0"
+    },
+    {
+      "file": "corner-return-support.spz",
+      "group": 4,
+      "count": 25046,
+      "bytes": 147744,
+      "sha256": "f0638da154dbea580ac095199da06a8cd2740fc3d7fbfd0ad26ee2b470c562b8"
     }
   ]
 }

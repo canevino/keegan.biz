@@ -12,3 +12,6 @@
 .panelhead{position:sticky;top:-22px;background:#171613;padding:14px 0 10px;margin-top:-12px;z-index:2}aside{max-height:calc(100dvh - var(--footer,47px) - 66px)}@media(max-width:720px){footer{align-items:flex-start;flex-wrap:wrap;gap:4px}nav{flex-wrap:wrap;gap:11px;flex-shrink:1}.status{max-width:100%}aside{max-height:72dvh}.panelhead{top:-18px}}
 
 #tempoStatus:empty{display:none}#effectsPanel label:not(.range):not(.check):not(.quality-label){display:block;margin:12px 0}#effectsPanel select{max-width:100%}
+
+/* Minimal public controls; advanced adjustments remain in the editor. */
+body:not(.editor) .editor-nav{display:none}footer{justify-content:flex-end;background:transparent;text-shadow:0 1px 5px #000}footer .status{display:none}footer nav{background:#171613b8;padding:4px 11px}aside{max-width:340px}#effectsPanel .range{margin:12px 0}

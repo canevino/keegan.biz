@@ -1,17 +1,17 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>splat | keegan.biz</title><link rel="stylesheet" href="style.css?v=51"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>splat | keegan.biz</title><link rel="stylesheet" href="style.css?v=54"></head><body>
 <main id="stage" aria-label="Interactive living room"><canvas id="view" tabindex="0" aria-label="Drag to look around. Arrow keys turn. W A S D moves gently through the room."></canvas><img id="fallback" alt="Living room" hidden></main>
-<header><a href="/">keegan.biz</a><span>splat</span></header>
+<header><a href="/">keegan.biz</a></header>
 <div id="loading" role="status"><span id="loadText">Preparing the room…</span><progress id="progress" max="100" value="0"></progress><button id="retry" hidden>reload</button></div>
 <div id="notice" role="status" aria-live="polite"></div>
 <footer>
-  <div class="status"><span id="chapterStatus">Memory</span><span id="trackStatus"></span></div>
+  <div class="status"><span id="chapterStatus" hidden>Memory</span><span id="trackStatus" hidden></span></div>
   <nav aria-label="Room controls">
-    <button id="seat">seat</button>
-    <button id="room">room</button>
-    <button id="door">doorway</button>
-    <button id="back">back</button>
+    <button id="seat" class="editor-nav">seat</button>
+    <button id="room" class="editor-nav">room</button>
+    <button id="door" class="editor-nav">doorway</button>
+    <button id="back" class="editor-nav">back</button>
     <button id="musicToggle" aria-expanded="false">music</button>
-    <button id="effectsToggle" aria-expanded="false">effects</button>
+    <button id="playToggle" aria-pressed="true">pause</button><button id="effectsToggle" aria-expanded="false" hidden>effects</button>
     <button id="full" aria-label="Fullscreen">fullscreen</button>
   </nav>
 </footer>
@@ -20,7 +20,7 @@
   <div class="panelhead"><h1>Music</h1><button data-close aria-label="Close music">×</button></div>
   <div class="choices"><button id="localMode" aria-pressed="true">reactive audio</button><button id="spotifyMode" aria-pressed="false">Spotify</button></div>
   <div id="local">
-    <p>Choose one audio input. Spotify connection can remain active. Low, mid, and high transients control separate visual elements. Only use audio you have permission to visualize.</p>
+    <p>Choose an audio source.</p>
     <div class="choices tight"><button id="tabAudio">tab audio</button><button id="micAudio">microphone</button><button id="stopInput" disabled>stop input</button></div>
     <label class="filelabel" for="audioFile">choose audio files <span>+</span></label><input id="audioFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple>
     <audio id="audio" controls preload="metadata"></audio>
@@ -28,11 +28,11 @@
     <ol id="queue" aria-label="Local audio queue"></ol>
     <p id="audioStatus" role="status">No audio selected.</p>
     <div class="meters" aria-label="Audio frequency activity"><div><span>kick / bass</span><i id="bass"></i></div><div><span>mid / snare</span><i id="mid"></i></div><div><span>high / hats</span><i id="treble"></i></div></div>
-    <p id="tempoStatus" class="note" aria-live="off"></p><label class="range">Response <output id="responseOut">65</output><input type="range" id="response" min="0" max="100" value="65"></label>
+    <p id="tempoStatus" class="note" aria-live="off"></p><label class="range">Response <output id="responseOut">100</output><input type="range" id="response" min="0" max="100" value="100"></label>
     <label class="check"><input id="react" type="checkbox" checked> react to live audio</label>
   </div>
   <div id="spotify" hidden>
-    <p>Optional track information and artwork colors. Reactive audio can run at the same time using tab audio or local files.</p>
+    
     <a href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">open Spotify</a>
     <form id="connectForm"><label for="clientId">Spotify public client ID</label><div class="inputrow"><input id="clientId" autocomplete="off" spellcheck="false"><button>connect</button></div></form>
     <p id="spotifyStatus" role="status">Optional account connection.</p>
@@ -48,17 +48,17 @@
   <div class="choices presets"><button data-preset="ambient" aria-pressed="true">live</button><button data-preset="club" aria-pressed="false">intense</button><button data-preset="dissolve" aria-pressed="false">cloud</button><button data-preset="ghost" aria-pressed="false">still</button></div>
   <label class="range">Intensity <output id="motionOut">72</output><input id="motion" type="range" min="0" max="100" value="72"></label>
   <label class="range">Dissolve <output id="dissolveOut">0</output><input id="dissolve" type="range" min="0" max="100" value="0"></label>
-  <label class="range">Color intensity <output id="colorOut">62</output><input id="color" type="range" min="0" max="100" value="62"></label>
+  <label class="range">Color <output id="colorOut">62</output><input id="color" type="range" min="0" max="100" value="62"></label>
   <label class="range">Fog and beams <output id="glowOut">58</output><input id="glow" type="range" min="0" max="100" value="58"></label>
-  <label class="range">Phase speed <output id="speedOut">20</output><input id="speed" type="range" min="0" max="100" value="20"></label>
-  <label class="range">Room darkness <output id="darknessOut">0</output><input id="darkness" type="range" min="0" max="100" value="0"></label>
-<label class="range">Room recolor <output id="recolorOut">20</output><input id="recolor" type="range" min="0" max="100" value="20"></label>
-<label>Lighting palette<select id="roomPalette"><option value="auto">sequenced / scene + artwork</option><option value="scene">scene colors</option><option value="spotify">spotify artwork</option><option value="amber">amber</option><option value="blue">blue</option><option value="rose">rose</option><option value="green">green</option><option value="silver">silver</option></select></label>
+  <label class="range">Pace <output id="speedOut">20</output><input id="speed" type="range" min="0" max="100" value="20"></label>
+  <label class="range">Darkness <output id="darknessOut">0</output><input id="darkness" type="range" min="0" max="100" value="0"></label>
 <label class="range">Glitch strength <output id="glitchAmountOut">75</output><input id="glitchAmount" type="range" min="0" max="100" value="75"></label>
-<label>Glitch treatment<select id="glitchStyle"><option value="auto">vary automatically</option><option value="0">monochrome</option><option value="1">channel shift</option><option value="2">color folding</option><option value="3">negative</option><option value="4">pixelation</option><option value="5">image folding</option><option value="6">misregistration</option><option value="7">dithering</option><option value="8">ASCII characters</option><option value="9">wave displacement</option><option value="10">split image</option><option value="11">threshold / line hold</option><option value="12">feedback warp</option></select></label><details><summary>Combine effects</summary><p class="note">Independent layers, including when glitch strength is zero. Select a treatment above to preview it.</p><label class="range">Color drift <output id="colorDriftOut">24</output><input id="colorDrift" type="range" min="0" max="100" value="24"></label><label class="range">Pixelation <output id="pixelLayerOut">0</output><input id="pixelLayer" type="range" min="0" max="100" value="0"></label><label class="range">Image folding <output id="foldLayerOut">0</output><input id="foldLayer" type="range" min="0" max="100" value="0"></label><label class="range">Misregistration <output id="registerLayerOut">0</output><input id="registerLayer" type="range" min="0" max="100" value="0"></label><label class="range">Dithering <output id="ditherLayerOut">0</output><input id="ditherLayer" type="range" min="0" max="100" value="0"></label><label class="range">ASCII <output id="asciiLayerOut">0</output><input id="asciiLayer" type="range" min="0" max="100" value="0"></label><label class="range">Wave distortion <output id="warpLayerOut">0</output><input id="warpLayer" type="range" min="0" max="100" value="0"></label><label class="range">Grain <output id="grainLayerOut">0</output><input id="grainLayer" type="range" min="0" max="100" value="0"></label></details><label>Dissolve viewpoint<select id="dissolveView"><option value="auto">alternate inside and outside</option><option value="inside">stay inside</option><option value="outside">pull outside</option></select></label>
-<p class="note">Dissolve: 0 follows the sequence; 100 separates the room. Choose a viewpoint to stay inside the particles.</p><label class="check"><input type="checkbox" id="autoPhases" checked> automatic visual phases</label><div class="choices tight"><button id="nextPhase">next phase</button><button id="pauseEffects" aria-pressed="false">pause effects</button><button id="tour">resume wandering</button><button id="reset">reset view</button></div>
-  <label class="check"><input type="checkbox" id="autoMove" checked> automatic movement and zoom</label><label class="check"><input type="checkbox" id="trails" checked> optical echoes and signal distortion</label><label class="check"><input type="checkbox" id="gentle"> gentler motion and glitches</label><details><summary>Scene and rendering</summary><label class="check"><input type="checkbox" id="portal" checked> linked doorway</label>
-    <label class="check"><input type="checkbox" id="lighting" checked> volumetric fog and beams</label><label class="check"><input type="checkbox" id="captured" checked> recovered scan detail</label>
+<details><summary>Advanced</summary><label class="range">Recolor <output id="recolorOut">20</output><input id="recolor" type="range" min="0" max="100" value="20"></label>
+<label>Lighting palette<select id="roomPalette"><option value="auto">sequenced / scene + artwork</option><option value="scene">scene colors</option><option value="spotify">spotify artwork</option><option value="amber">amber</option><option value="blue">blue</option><option value="rose">rose</option><option value="green">green</option><option value="silver">silver</option></select></label>
+<label>Glitch treatment<select id="glitchStyle"><option value="auto">vary automatically</option><option value="0">monochrome</option><option value="1">channel shift</option><option value="2">color folding</option><option value="3">negative</option><option value="4">pixelation</option><option value="5">image folding</option><option value="6">misregistration</option><option value="7">dithering</option><option value="8">ASCII characters</option><option value="9">wave displacement</option><option value="10">split image</option><option value="11">threshold / line hold</option><option value="12">feedback warp</option><option value="13">recursive optical folds</option><option value="14">fractal refraction</option><option value="15">spectral light interference</option><option value="16">temporal mosaic</option></select></label><details><summary>Combine effects</summary><label class="range">Color drift <output id="colorDriftOut">24</output><input id="colorDrift" type="range" min="0" max="100" value="24"></label><label class="range">Pixelation <output id="pixelLayerOut">0</output><input id="pixelLayer" type="range" min="0" max="100" value="0"></label><label class="range">Image folding <output id="foldLayerOut">0</output><input id="foldLayer" type="range" min="0" max="100" value="0"></label><label class="range">Misregistration <output id="registerLayerOut">0</output><input id="registerLayer" type="range" min="0" max="100" value="0"></label><label class="range">Dithering <output id="ditherLayerOut">0</output><input id="ditherLayer" type="range" min="0" max="100" value="0"></label><label class="range">ASCII <output id="asciiLayerOut">0</output><input id="asciiLayer" type="range" min="0" max="100" value="0"></label><label class="range">Wave distortion <output id="warpLayerOut">0</output><input id="warpLayer" type="range" min="0" max="100" value="0"></label><label class="range">Grain <output id="grainLayerOut">0</output><input id="grainLayer" type="range" min="0" max="100" value="0"></label><label class="range">Fractal refraction <output id="fractalLayerOut">0</output><input id="fractalLayer" type="range" min="0" max="100" value="0"></label><label class="range">Light interference <output id="lightLayerOut">0</output><input id="lightLayer" type="range" min="0" max="100" value="0"></label><label class="range">Liquid flow <output id="motionLayerOut">0</output><input id="motionLayer" type="range" min="0" max="100" value="0"></label></details><label>Dissolve viewpoint<select id="dissolveView"><option value="auto">alternate inside and outside</option><option value="inside">stay inside</option><option value="outside">pull outside</option></select></label>
+</details><input type="checkbox" id="autoPhases" checked hidden><div class="choices tight"><button id="nextPhase">next phase</button><button id="pauseEffects" aria-pressed="false" hidden>pause effects</button><button id="tour" hidden>resume wandering</button><button id="reset">reset view</button></div>
+  <input type="checkbox" id="autoMove" checked hidden><label class="check"><input type="checkbox" id="trails" checked> optical echoes</label><label class="check"><input type="checkbox" id="gentle"> gentler motion and glitches</label><details><summary>Scene and rendering</summary><label class="check"><input type="checkbox" id="portal" checked> linked doorway</label>
+    <label class="check"><input type="checkbox" id="lighting" checked> fog and beam sources</label><label class="check"><input type="checkbox" id="captured" checked> recovered scan detail</label>
     <label class="check"><input type="checkbox" id="backing" checked> plaster gap repairs</label>
     <label class="check"><input type="checkbox" id="exterior" checked> original exterior splats</label>
     <label class="check"><input type="checkbox" id="clean" checked> suppress black artifacts</label>
@@ -66,8 +66,8 @@
 
     <p id="renderStatus" class="note"></p>
   </details>
-<p class="note">The room moves between photographic and abstract states, including complete disappearance and reconstruction. Drag to look around. Use W A S D to travel through the linked doorways. Escape closes menus. Pause effects at any time.</p>
+
 </aside>
 
-<script src="config.js"></script><script src="music.js?v=51"></script><script type="module" src="scene.js?v=51"></script>
+<script src="config.js"></script><script src="music.js?v=54"></script><script type="module" src="scene.js?v=54"></script>
 </body></html>

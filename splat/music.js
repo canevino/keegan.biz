@@ -86,7 +86,7 @@ async function initContext(){
   ctx=new C();
   analyser=ctx.createAnalyser(); analyser.fftSize=2048; analyser.smoothingTimeConstant=.08; silentSink=ctx.createGain();silentSink.gain.value=0;analyser.connect(silentSink);silentSink.connect(ctx.destination);
   frequency=new Float32Array(analyser.frequencyBinCount); timeData=new Float32Array(analyser.fftSize);
-  try{if(ctx.audioWorklet){await ctx.audioWorklet.addModule('audio-worklet.js?v=51');worklet=new AudioWorkletNode(ctx,'splat-rhythm');worklet.connect(silentSink);worklet.port.onmessage=e=>{workletPacket=e.data;workletTime=performance.now()-(Number.isFinite(e.data.audioTime)?Math.max(0,ctx.currentTime-e.data.audioTime)*1000:0);};}}catch(e){console.warn('Using analyser fallback',e);}
+  try{if(ctx.audioWorklet){await ctx.audioWorklet.addModule('audio-worklet.js?v=54');worklet=new AudioWorkletNode(ctx,'splat-rhythm');worklet.connect(silentSink);worklet.port.onmessage=e=>{workletPacket=e.data;workletTime=performance.now()-(Number.isFinite(e.data.audioTime)?Math.max(0,ctx.currentTime-e.data.audioTime)*1000:0);};}}catch(e){console.warn('Using analyser fallback',e);}
   return ctx;
 }
 async function connectElement(){
@@ -120,10 +120,10 @@ $('stopInput').onclick=()=>{captureEpoch++;stopStream();resetMeters();};
 
 function analyze(){
  const now=performance.now(),dt=clamp((now-last)/1000,.005,.25);last=now;
- let target=[0,0,0]; const attack=[.10,.065,.05],release=[.70,.43,.28];
+ let target=[0,0,0]; const attack=[.045,.035,.025],release=[.48,.32,.20];
  transient=transient.map((v,i)=>v*Math.exp(-dt/[.16,.105,.07][i]));
  const running=analyser&&ctx?.state==='running'&&((input==='files'&&!audio.paused&&!audio.ended&&audio.currentSrc)||input==='tab'||input==='mic');
- if(running&&workletPacket&&now-workletTime<250){target=workletPacket.level.slice();transient=workletPacket.pulse.map((v,i)=>v*Math.exp(-(now-workletTime)/1000/[.19,.15,.10][i]));const q=workletPacket;groove={bpm:q.period>0?60/q.period:0,confidence:q.confidence||0,phrase:((q.beatCount||0)%16+Math.min(1,(q.sinceKick||0)/Math.max(.1,q.period||.5)))/16,beat:q.beatCount||0};}
+ if(running&&workletPacket&&now-workletTime<250){target=workletPacket.level.slice();transient=workletPacket.pulse.map((v,i)=>v*Math.exp(-(now-workletTime)/1000/[.19,.15,.10][i]));const q=workletPacket;const elapsed=((q.sinceKick||0)+Math.max(0,now-workletTime)/1000)/Math.max(.1,q.period||.5),locked=q.confidence>.57&&q.period>0;const beat=(q.beatCount||0)+(locked?Math.floor(elapsed):0),beatPhase=locked?elapsed%1:Math.min(1,elapsed);groove={bpm:q.period>0?60/q.period:0,confidence:q.confidence||0,phrase:(beat%16+beatPhase)/16,beat,phase:beatPhase};}
  else if(running){
   analysisFrames++; analyser.getFloatFrequencyData(frequency);analyser.getFloatTimeDomainData(timeData);
   let rms=0;for(const v of timeData)rms+=v*v;const gate=clamp(Math.sqrt(rms/timeData.length)/.012);
@@ -142,11 +142,11 @@ function analyze(){
  }
  levels=levels.map((v,i)=>v+(target[i]-v)*(1-Math.exp(-dt/(target[i]>v?attack[i]:release[i]))));
  if(now-lastMeter>75){lastMeter=now;['bass','mid','treble'].forEach((k,i)=>$(k).style.setProperty('--level',Math.round(Math.max(levels[i],transient[i]*.9)*100)+'%'));}
- const gain=$('react').checked?Number($('response').value)/100:0;
- if(!running)groove={bpm:0,confidence:0,phrase:0,beat:0}; const desired=[...transient.map(v=>v*gain),levels[1]*gain];rhythm=rhythm.map((v,i)=>v+(desired[i]-v)*(1-Math.exp(-dt/(desired[i]>v?[.055,.040,.025,.20][i]:[.32,.24,.15,.75][i]))));latest=[...levels.map(v=>v*gain),rhythm[0]];if(now-lastMeter<20){const tempo=groove.confidence>.65&&groove.bpm>0?`Estimated pulse: ${Math.round(groove.bpm)} BPM`:running?'Listening for rhythmic patterns':'';$('tempoStatus').textContent=tempo;}
+ const gain=$('react').checked?Number($('response').value)/100:0;const energize=v=>clamp(Math.pow(Math.max(0,v),.80)*1.40*gain);
+ if(!running)groove={bpm:0,confidence:0,phrase:0,beat:0}; const desired=[...transient.map(energize),energize(levels[1])];if(running&&gain>0&&groove.confidence>.68&&levels[0]>.08){const grid=Math.exp(-groove.phase*8)*(.24+.18*(groove.beat%4===0))*energize(levels[0]);desired[0]=Math.max(desired[0],grid);}rhythm=rhythm.map((v,i)=>v+(desired[i]-v)*(1-Math.exp(-dt/(desired[i]>v?[.009,.008,.006,.10][i]:[.22,.15,.10,.55][i]))));latest=[...levels.map(energize),rhythm[0]];if(gain===0){groove={bpm:0,confidence:0,phrase:0,beat:0,phase:0};rhythm=[0,0,0,0];}if(now-lastMeter<20){const tempo=groove.confidence>.65&&groove.bpm>0?`Estimated pulse: ${Math.round(groove.bpm)} BPM`:running?'Listening for rhythmic patterns':'';$('tempoStatus').textContent=tempo;}
 }
 
-function sample(){return latest;}
+function sample(){if(performance.now()-last>9)analyze();return latest;}
 setInterval(analyze,16);
 function setMode(next){mode=next;$('local').hidden=next!=='local';$('spotify').hidden=next!=='spotify';$('localMode').setAttribute('aria-pressed',String(next==='local'));$('spotifyMode').setAttribute('aria-pressed',String(next==='spotify'));if(next==='spotify'&&token&&!inFlight&&!timer)poll();}
 $('localMode').onclick=()=>setMode('local'); $('spotifyMode').onclick=()=>setMode('spotify'); $('response').oninput=()=>$('responseOut').value=$('response').value;
