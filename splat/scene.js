@@ -140,7 +140,7 @@ function beginRoam(now,rejoin=false){
 
 function station(name){introActive=false;
   const s=stations[name]; camera.station=name; orbitAnchor=null;orbitMix=0; camera.target=s.eye.slice(); transition={from:camera.eye.slice(),to:s.eye.slice(),start:performance.now(),duration:reduce?1:900};
-  camera.wantYaw=s.yaw; camera.wantPitch=s.pitch; camera.wantFov=61; lastManual=performance.now(); roam.leg=null;
+  camera.wantYaw=s.yaw; camera.wantPitch=s.pitch; camera.wantFov=60; lastManual=performance.now(); roam.leg=null;
   Object.keys(stations).forEach(n=>$(n).setAttribute('aria-pressed',String(n===name))); sortDirty=true;
 }
 Object.keys(stations).forEach(n=>$(n).onclick=()=>station(n)); $('seat').setAttribute('aria-pressed','true'); $('reset').onclick=()=>station('seat'); $('tour').onclick=()=>{$('autoMove').checked=true;lastManual=-Infinity; roam.leg=null; panel(null);};
@@ -404,7 +404,7 @@ void main(){
  if(fx[23]>.001){vec2 block=floor((p+vec2(.03*noise(p*5.+seed),0.))*vec2(5.,9.));float h=hash21(block+seed);p+=fx[23]*step(.54,h)*vec2(h-.5,hash21(block+12.)-.5)*.085;}
  // Shader glitch: continuously evolving coordinate shearing and quantized phase.
  if(fx[21]>.001){vec2 q=p-.5;float angle=fx[21]*.42*sin(q.y*17.+t*.6+seed);q=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*q;p=mix(p,.5+q+vec2(sin(q.y*40.+t)*.022,cos(q.x*22.-t)*.018),fx[21]);}
- float pixMask=0.;vec2 pixUV=p;if(fx[4]>.001){vec2 mosaic=floor(p*vec2(7.,5.)+vec2(seed*.37,seed*1.13));float patch=hash21(mosaic);float spread=smoothstep(.20,.95,patch+noise(mosaic*.17+seed)*.25+fx[4]*.95-.25);float detail=mix(180.,18.,fx[4]);vec2 anis=vec2(1.+.55*hash21(mosaic+4.),1.+.55*hash21(mosaic+8.));vec2 grid=vec2(detail,detail/aspect)*anis;pixUV=(floor(p*grid)+.5)/grid;pixMask=fx[4]*spread;}
+ float pixMask=0.;vec2 pixUV=p;if(fx[4]>.001){vec2 mosaic=floor(p*vec2(7.,5.)+vec2(seed*.37,seed*1.13));float tileNoise=hash21(mosaic);float spread=smoothstep(.20,.95,tileNoise+noise(mosaic*.17+seed)*.25+fx[4]*.95-.25);float detail=mix(180.,18.,fx[4]);vec2 anis=vec2(1.+.55*hash21(mosaic+4.),1.+.55*hash21(mosaic+8.));vec2 grid=vec2(detail,detail/aspect)*anis;pixUV=(floor(p*grid)+.5)/grid;pixMask=fx[4]*spread;}
  p=1.-abs(mod(p,2.)-1.);vec3 col=texture(frameTex,p).rgb;if(pixMask>.001){vec2 sampleUV=1.-abs(mod(pixUV,2.)-1.);vec3 pixCol=texture(frameTex,sampleUV).rgb;col=mix(col,pixCol,smoothstep(.05,.95,pixMask));}
  float reg=clamp(fx[6]+m*.25,0.,1.);if(reg>.001){vec2 o=reg*vec2(.014+.012*sin(t*.11),.006*cos(t*.17));vec3 c=vec3(texture(frameTex,1.-abs(mod(p+o,2.)-1.)).r,col.g,texture(frameTex,1.-abs(mod(p-o,2.)-1.)).b);col=mix(col,c,smoothstep(0.,.30,reg));}
 
@@ -490,8 +490,8 @@ async function start(){
 
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
     quality();
-    const manifest=await fetch('assets/manifest.json?v=61').then(r=>{ if(!r.ok) throw Error('Scene manifest missing.'); return r.json(); });
-    worker=new Worker('worker.js?v=61'); worker.onerror=e=>fail(e.message); worker.onmessage=e=>{ try{ const m=e.data; if(m.type==='progress'){ $('progress').value=m.value; $('loadText').textContent=m.text; } if(m.type==='data') initData(m); if(m.type==='sort') uploadSort(m); if(m.type==='error') fail(m.error); } catch(err){ fail(err); } };
+    const manifest=await fetch('assets/manifest.json?v=62').then(r=>{ if(!r.ok) throw Error('Scene manifest missing.'); return r.json(); });
+    worker=new Worker('worker.js?v=62'); worker.onerror=e=>fail(e.message); worker.onmessage=e=>{ try{ const m=e.data; if(m.type==='progress'){ $('progress').value=m.value; $('loadText').textContent=m.text; } if(m.type==='data') initData(m); if(m.type==='sort') uploadSort(m); if(m.type==='error') fail(m.error); } catch(err){ fail(err); } };
     worker.postMessage({type:'load',files:manifest.files.map(f=>({file:new URL('assets/'+f.file+'?v='+f.sha256.slice(0,12),location.href).href,group:f.group}))});
     cv.addEventListener('webglcontextlost',e=>{ e.preventDefault(); fail('Graphics context lost. Reload the page.'); });
     requestAnimationFrame(loop);
