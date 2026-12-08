@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       engine_commit:
-        description: 'Optional full Essentia C++ SHA; blank selects a release-era candidate'
+        description: 'Optional full Essentia C++ SHA; blank uses the pinned release-era candidate'
         required: false
         default: ''
 permissions:
@@ -31,7 +31,7 @@ jobs:
             [[ "$REQUESTED_ENGINE" =~ ^[0-9a-fA-F]{40}$ ]]
             ENGINE_SHA=$(git -C engine rev-parse "$REQUESTED_ENGINE^{commit}")
           else
-            ENGINE_SHA=$(git -C engine rev-list --first-parent -1 --before='2021-06-24T22:47:00Z' HEAD)
+            ENGINE_SHA=90d3814fdea69b2125ec59b5ca8ac10ea2535e3c
           fi
           [[ "$ENGINE_SHA" =~ ^[0-9a-f]{40}$ ]]
           git -C engine checkout --detach "$ENGINE_SHA"
@@ -58,6 +58,15 @@ jobs:
           old='FROM emscripten/emsdk:${EMSCRIPTEN_VERSION}'
           assert s.count(old)==1
           s=s.replace(old,'FROM '+os.environ['BASE'])
+          # Debian 10 (Buster) is archived. Replace obsolete mirrors in this
+          # isolated build container, retaining APT signature verification.
+          old='RUN apt-get update'
+          assert s.count(old)==1
+          archive_setup=("RUN printf '%s\\n' "
+                         "'deb [check-valid-until=no] http://archive.debian.org/debian buster main' "
+                         "'deb [check-valid-until=no] http://archive.debian.org/debian-security buster/updates main' "
+                         "> /etc/apt/sources.list\n")
+          s=s.replace(old,archive_setup+old,1)
           start=s.index('COPY src/python/requirements.txt')
           stop=s.index('ARG EIGEN_VERSION',start)
           s=s[:start]+s[stop:]
