@@ -1,3 +1,6 @@
+/* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
+ * Modified 2026-12-08 (V78). SPDX-License-Identifier: AGPL-3.0-only
+ * See LICENSE.txt and source.html. No warranty. */
 // Decoder for the supplied gzip SPZ v2 format and asynchronous view-depth sorter.
 let positions,groups,cloud,morphSeed,cloudSeed,candidateRank,rankedBase,extraIds,N=0,ids,keys,counts,offsets;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

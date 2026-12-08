@@ -1,3 +1,6 @@
+/* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
+ * Modified 2026-12-08 (V78). SPDX-License-Identifier: AGPL-3.0-only
+ * See LICENSE.txt and source.html. No warranty. */
 // Per-band energy, adaptive novelty, and a bounded tempo/beat tracker.
 class BandFilter {
  constructor(f,high=false){const w=2*Math.PI*Math.min(f,sampleRate*.45)/sampleRate,c=Math.cos(w),a=Math.sin(w)/Math.sqrt(2),den=1+a;this.b0=(high?(1+c):(1-c))/2/den;this.b1=(high?-2:2)*this.b0;this.b2=this.b0;this.a1=-2*c/den;this.a2=(1-a)/den;this.reset();}

@@ -1,4 +1,7 @@
-import {createEffects} from './effects.js?v=77';
+/* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
+ * Modified 2026-12-08 (V78). SPDX-License-Identifier: AGPL-3.0-only
+ * See LICENSE.txt and source.html. No warranty. */
+import {createEffects} from './effects.js?v=78';
 const $=id=>document.getElementById(id), cv=$('view');
 const params=new URLSearchParams(location.search);
 const test=params.has('test');
@@ -235,19 +238,19 @@ for(const id of ['glyphSet','glyphEdge','ditherMode','sortAxis','sortOrder','sor
 let paletteState=null,paletteTime=0;function paletteNow(sec,boost=.78){
  const overrides={amber:[[222,146,64],[157,83,38],[238,217,180]],blue:[[65,120,218],[85,160,204],[205,219,231]],rose:[[190,68,113],[118,66,132],[227,193,207]],green:[[70,158,119],[45,106,94],[203,221,191]],silver:[[175,191,211],[127,148,174],[229,230,226]]};
  const selected=$('roomPalette').value;
- const music=window.roomMusic,spotify=music?.palette;const metadataOnly=music?.source==='spotify';
+ const music=window.roomMusic;
  const scenePalettes=[[[34,53,100],[174,72,94],[210,143,75]],[[43,113,114],[130,53,126],[218,187,119]],[[111,29,44],[43,80,125],[201,105,62]],[[34,77,100],[94,121,62],[193,107,157]],[[42,34,80],[185,67,52],[91,155,173]],[[68,82,121],[108,41,58],[216,162,79]]];
  const scene=scenePalettes[Math.floor(clamp(sceneVariation.palette,0,.99999)*scenePalettes.length)];const section=audioFrame.section||{},hi=clamp(section.brightness??.3),energy=clamp(section.energy??.45),bass=clamp(lightAudio[0]);
- const art=spotify?.colors?.length===3&&spotify.colors.every(c=>c.length===3&&c.every(Number.isFinite))?spotify.colors:null;const weight=art?(.60+.18*sceneVariation.palette):0;
+
  const chapter=visual?.colors||chapters[0].colors;
- let autoBase=chapter.map((c,i)=>mix3(mix3(c,scene[i],.72),art?.[i]||c,weight));
+ let autoBase=chapter.map((c,i)=>mix3(c,scene[i],.72));
  // Spectrum affects the actual light palette continuously, independently of beat lock.
  const spectral=lightAudio.slice(0,3).map(v=>clamp(v));const totalSpectral=spectral.reduce((a,b)=>a+b,0)+.0001;const roles=spectral.map(v=>v/totalSpectral);const reactive=musicPresence*clamp(totalSpectral/.65);const accents=[[239,83,35],[92,49,202],[28,176,224]];
- autoBase=autoBase.map((c,i)=>{const other=autoBase[(i+1)%3];const role=i===0?bass*.24:i===1?hi*.32:energy*.23;let mixed=mix3(c,other,role*reactive);const spectralColor=accents[0].map((_,j)=>accents.reduce((v,accent,k)=>v+accent[j]*roles[(k+i)%3],0));mixed=mix3(mixed,spectralColor,reactive*(art?.length?.18:.52));const gray=.2126*mixed[0]+.7152*mixed[1]+.0722*mixed[2];return mixed.map(v=>clamp(gray+(v-gray)*(1.22+.40*hi),12,255));});
- if(section.harmonic>.18&&Number.isFinite(section.root)){const h=section.root*Math.PI/6;const accent=[.5+.5*Math.cos(h),.5+.5*Math.cos(h-2.094),.5+.5*Math.cos(h+2.094)].map(v=>38+v*190);autoBase=autoBase.map((c,i)=>mix3(c,accent,section.harmonic*(i===1?.24:.11)*(art?.length?.45:1)));}const eq=section.eq||[];if(eq.length===12&&musicPresence>.15){const roles=[0,1,2].map(i=>eq.slice(i*4,i*4+4).reduce((a,b)=>a+b,0)/4);const tonal=[[206,78,40],[121,56,200],[39,179,208]];autoBase=autoBase.map((c,i)=>mix3(c,tonal[i],clamp(roles[i]*.32+timbreLift*(timbreBand>=0&&Math.floor(timbreBand/4)===i?.30:0)+dynamicLift*.13)*musicPresence*(art?.length?.68:1)));}const key=section.key;if(key?.confidence>.35&&musicPresence>.15){const angle=key.tonic*Math.PI/6;const harmonicColor=[0,2.094,4.189].map(x=>110+95*Math.cos(angle+x));autoBase=autoBase.map((c,i)=>mix3(c,harmonicColor,key.confidence*musicPresence*(art?.length?.13:.26)*(i===1?1:.6)));}const base=selected==='spotify'&&art?art:(selected==='auto'?autoBase:(selected==='scene'||selected==='spotify'?scene:overrides[selected]||chapter));
+ autoBase=autoBase.map((c,i)=>{const other=autoBase[(i+1)%3];const role=i===0?bass*.24:i===1?hi*.32:energy*.23;let mixed=mix3(c,other,role*reactive);const spectralColor=accents[0].map((_,j)=>accents.reduce((v,accent,k)=>v+accent[j]*roles[(k+i)%3],0));mixed=mix3(mixed,spectralColor,reactive*.52);const gray=.2126*mixed[0]+.7152*mixed[1]+.0722*mixed[2];return mixed.map(v=>clamp(gray+(v-gray)*(1.22+.40*hi),12,255));});
+ if(section.harmonic>.18&&Number.isFinite(section.root)){const h=section.root*Math.PI/6;const accent=[.5+.5*Math.cos(h),.5+.5*Math.cos(h-2.094),.5+.5*Math.cos(h+2.094)].map(v=>38+v*190);autoBase=autoBase.map((c,i)=>mix3(c,accent,section.harmonic*(i===1?.24:.11)));}const eq=section.eq||[];if(eq.length===12&&musicPresence>.15){const roles=[0,1,2].map(i=>eq.slice(i*4,i*4+4).reduce((a,b)=>a+b,0)/4);const tonal=[[206,78,40],[121,56,200],[39,179,208]];autoBase=autoBase.map((c,i)=>mix3(c,tonal[i],clamp(roles[i]*.32+timbreLift*(timbreBand>=0&&Math.floor(timbreBand/4)===i?.30:0)+dynamicLift*.13)*musicPresence));}const key=section.key;if(key?.confidence>.35&&musicPresence>.15){const angle=key.tonic*Math.PI/6;const harmonicColor=[0,2.094,4.189].map(x=>110+95*Math.cos(angle+x));autoBase=autoBase.map((c,i)=>mix3(c,harmonicColor,key.confidence*musicPresence*.26*(i===1?1:.6)));}const base=selected==='auto'?autoBase:selected==='scene'?scene:overrides[selected]||chapter;
  const now=performance.now(),dt=clamp((now-paletteTime)/1000,0,.3);paletteTime=now;if(!paletteState||!paletteState.every(c=>c.every(Number.isFinite)))paletteState=base.map(c=>c.slice());else paletteState=paletteState.map((c,i)=>mix3(c,base[i],1-Math.exp(-dt/mix(7.5,2.5,clamp(dynamicLift+timbreLift*.35)))));const [a,b,c]=paletteState.map(v=>v.map(x=>x/255));
- const bgBase=introActive?[0,0,0]:mix3((visual?.bg||chapters[0].bg).map(v=>v*.44),spotify?.bg?.map(v=>v*.20)||paletteState[0].map(v=>v*.045),.55);
- music?.setVisualPalette?.(paletteState,selected==='spotify'?(spotify?'Spotify artwork':'scene fallback'):selected==='auto'?(spotify?(metadataOnly?'artwork-led / scene':'audio + account artwork'):(musicPresence>.15?'audio spectrum + scene':'scene sequence')):selected); 
+ const bgBase=introActive?[0,0,0]:mix3((visual?.bg||chapters[0].bg).map(v=>v*.44),paletteState[0].map(v=>v*.045),.55);
+ music?.setVisualPalette?.(paletteState,selected==='auto'?(musicPresence>.15?'audio + scene':'scene'):selected); 
  return {tintA:a,tintB:b,tintC:c,bg:bgBase.map(x=>x/255),strength:boost};
 }
 const DOORS=[{center:[-2.80,0],normal:[-1,0],half:.43},{center:[.96,1.05],normal:[0,1],half:.40}];
@@ -588,7 +591,7 @@ async function start(){
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
     quality();
     const manifest=await fetch('assets/manifest.json?v=61').then(r=>{ if(!r.ok) throw Error('Scene manifest missing.'); return r.json(); });
-    worker=new Worker('worker.js?v=77'); worker.onerror=e=>fail(e.message); worker.onmessage=e=>{ try{ const m=e.data; if(m.type==='progress'){ $('progress').value=m.value; $('loadText').textContent=m.text; } if(m.type==='data') initData(m); if(m.type==='sort') uploadSort(m); if(m.type==='error') fail(m.error); } catch(err){ fail(err); } };
+    worker=new Worker('worker.js?v=78'); worker.onerror=e=>fail(e.message); worker.onmessage=e=>{ try{ const m=e.data; if(m.type==='progress'){ $('progress').value=m.value; $('loadText').textContent=m.text; } if(m.type==='data') initData(m); if(m.type==='sort') uploadSort(m); if(m.type==='error') fail(m.error); } catch(err){ fail(err); } };
     worker.postMessage({type:'load',files:manifest.files.map(f=>({file:new URL('assets/'+f.file+'?v='+f.sha256.slice(0,12),location.href).href,group:f.group}))});
     cv.addEventListener('webglcontextlost',e=>{ e.preventDefault(); fail('Graphics context lost. Reload the page.'); });
     requestAnimationFrame(loop);
