@@ -11,19 +11,19 @@ class RhythmProcessor extends AudioWorkletProcessor {
  reset(){this.banks=[];this.sum=[0,0,0];this.n=0;this.clock=0;this.floor=[.0006,.00035,.00018];this.avg=[.006,.003,.001];this.peak=[.018,.009,.003];this.prev=[0,0,0];this.flux=[0,0,0];this.deviation=[.025,.025,.025];this.level=[0,0,0];this.pulse=[0,0,0];this.last=[-100,-100,-100];this.lastStrength=[0,0,0];this.lastKick=-100;this.period=0;this.confidence=0;this.intervals=[];this.beatCount=0;this.beatOrigin=0;this.serial=0;}
  tempo(){if(this.intervals.length<4)return;let best=0,bestScore=0;for(let p=.30;p<=.90;p+=.005){let score=0;for(const v of this.intervals){const m=Math.round(v/p);if(m<1||m>4)continue;const error=Math.abs(v-m*p)/p;score+=Math.exp(-error*error/.009)/(1+.65*(m-1));}if(score>bestScore){bestScore=score;best=p;}}this.confidence=Math.min(1,bestScore/this.intervals.length);if(this.confidence>.56)this.period=this.period&&Math.abs(best-this.period)<.12?this.period*.88+best*.12:best;}
  process(inputs){const channels=inputs[0];if(!channels?.length)return true;const n=channels[0].length;while(this.banks.length<channels.length)this.banks.push(this.makeBank());for(let c=0;c<channels.length;c++){const bank=this.banks[c],ch=channels[c];for(let j=0;j<n;j++){for(let i=0;i<3;i++){let y=ch[j];for(const f of bank[i])y=f.run(y);this.sum[i]+=y*y/channels.length;}}}this.n+=n;if(this.n<sampleRate*.009)return true;
- const dt=this.n/sampleRate;this.clock+=dt;const rms=this.sum.map(x=>Math.sqrt(x/this.n));const hits=[];const dominant=Math.max(...rms);
+ const dt=this.n/sampleRate;this.clock+=dt;const rms=this.sum.map(x=>Math.sqrt(x/this.n));const hits=[];const dominant=Math.max(...rms);const signal=Math.max(0,Math.min(1,(dominant-.00065)/.0045));
  for(let i=0;i<3;i++){
   const amp=rms[i],floor=this.floor[i],avg=this.avg[i];this.peak[i]=Math.max(amp,this.peak[i]*Math.exp(-dt/2.8),floor*6);
-  const raw=Math.min(1,Math.pow(amp/this.peak[i],.72))*Math.min(1,amp/(floor*3));this.level[i]+=(raw-this.level[i])*(1-Math.exp(-dt/(raw>this.level[i]?[.027,.023,.017][i]:[.36,.24,.16][i])));
+  const raw=Math.min(1,Math.pow(amp/this.peak[i],.90))*Math.min(1,amp/(floor*4))*signal;this.level[i]+=(raw-this.level[i])*(1-Math.exp(-dt/(raw>this.level[i]?[.027,.023,.017][i]:[.36,.24,.16][i])));
   const novelty=Math.max(0,Math.log1p(amp/floor)-Math.log1p(this.prev[i]/floor));const threshold=this.flux[i]+Math.max([.085,.10,.11][i],1.55*this.deviation[i]);
-  const onset=amp>Math.max(floor*2.5,avg*.88,dominant*[.20,.20,.18][i])&&novelty>threshold&&amp-this.prev[i]>Math.max(floor*.35,avg*.055);
+  const lowLeak=i===1&&rms[0]>amp*1.55&&this.clock-this.last[0]<.085;const onset=!lowLeak&&signal>.10&&amp>Math.max(floor*2.5,avg*.88,dominant*[.20,.20,.18][i])&&novelty>threshold&&amp-this.prev[i]>Math.max(floor*.35,avg*.055);
   this.pulse[i]*=Math.exp(-dt/[.15,.105,.065][i]);
   if(this.clock>.05&&onset&&this.clock-this.last[i]>[.145,.085,.055][i]){this.last[i]=this.clock;this.lastStrength[i]=Math.min(1,.46+novelty*.29+Math.min(.16,amp/this.peak[i]*.16));this.pulse[i]=this.lastStrength[i];hits.push(i);this.serial++;
    if(i===0){const gap=this.clock-this.lastKick;if(gap>.25&&gap<2.1){this.intervals.push(gap);if(this.intervals.length>18)this.intervals.shift();this.tempo();}if(!this.period||this.confidence<.56){this.beatCount++;this.beatOrigin=this.clock;}else if(this.clock-this.beatOrigin>this.period*.55){const steps=Math.max(1,Math.round((this.clock-this.beatOrigin)/this.period));this.beatCount+=steps;this.beatOrigin+=steps*this.period;this.beatOrigin+=(this.clock-this.beatOrigin)*.32;}this.lastKick=this.clock;}
   }
   const d=novelty-this.flux[i];this.flux[i]+=d*(1-Math.exp(-dt/.65));this.deviation[i]+=(Math.abs(d)-this.deviation[i])*(1-Math.exp(-dt/.85));this.avg[i]+=(amp-avg)*(1-Math.exp(-dt/.55));this.prev[i]=amp;
  }
- const age=this.clock-this.lastKick,confidence=age>2.4?0:this.confidence;const virtual=confidence>.56&&this.period>0?Math.max(0,Math.floor((this.clock-this.beatOrigin)/this.period)):0;
+ const age=this.clock-this.lastKick,confidence=this.confidence*Math.max(0,Math.min(1,(2.4-age)/1.2));const virtual=confidence>.56&&this.period>0?Math.max(0,Math.floor((this.clock-this.beatOrigin)/this.period)):0;
  this.port.postMessage({generation:this.generation,level:this.level.slice(),pulse:this.pulse.slice(),hits,serial:this.serial,strength:this.lastStrength.slice(),ages:this.last.map(v=>this.clock-v),clock:this.clock,period:this.period,confidence,beatCount:this.beatCount+virtual,sinceKick:confidence>.56&&this.period?Math.max(0,this.clock-this.beatOrigin-virtual*this.period):age,analysisWindow:dt,audioTime:typeof currentTime==='number'?currentTime+n/sampleRate:null});this.sum.fill(0);this.n=0;return true;
  }
 }

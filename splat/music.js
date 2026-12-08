@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),audio=$('audio');
 let mode='local',input='files',files=[],index=-1,url=null;
 let ctx=null,analyser=null,frequency=null,timeData=null,levels=[0,0,0],peak=[.08,.03,.01],last=performance.now(),bassMean=0,onset=0;
-let worklet=null,workletPacket=null,workletTime=0,contextInit=null;
+let worklet=null,workletPacket=null,workletTime=0,workletHistory=[],contextInit=null;
 let mediaElementSource=null,streamSource=null,inputStream=null,silentSink=null; let beatAt=-Infinity,beatMean=0,beatDev=.02,priorBass=0,fluxMean=.02,priorSpectrum=null,latest=[0,0,0,0],lastMeter=0,captureEpoch=0;
 let beatSpectrum=null,analysisFrames=0,fluxAverage=[0,0,0],fluxDeviation=[.0002,.0002,.0002];let rhythm=[0,0,0,0],transient=[0,0,0],bandPrior=[0,0,0],bandMean=[0,0,0],bandDev=[.02,.02,.02],bandAt=[-Infinity,-Infinity,-Infinity];
 let groove={bpm:0,confidence:0,phrase:0,beat:0};let track=null,token=null,refresh=null,expires=0,timer=null,epoch=0,inFlight=false;
@@ -91,7 +91,7 @@ async function initContext(){
   ctx=new C();
   analyser=ctx.createAnalyser(); analyser.fftSize=2048; analyser.smoothingTimeConstant=.05; silentSink=ctx.createGain();silentSink.gain.value=0;analyser.connect(silentSink);silentSink.connect(ctx.destination);
   frequency=new Float32Array(analyser.frequencyBinCount); timeData=new Float32Array(analyser.fftSize);
-  try{if(ctx.audioWorklet){await ctx.audioWorklet.addModule('audio-worklet.js?v=64');worklet=new AudioWorkletNode(ctx,'splat-rhythm');worklet.connect(silentSink);worklet.port.postMessage({type:'reset',generation:analysisGeneration});worklet.port.onmessage=e=>{if(e.data.generation!==analysisGeneration)return;workletPacket=e.data;workletTime=performance.now()-(Number.isFinite(e.data.audioTime)?Math.max(0,ctx.currentTime-e.data.audioTime)*1000:0);};}}catch(e){console.warn('Using analyser fallback',e);}
+  try{if(ctx.audioWorklet){await ctx.audioWorklet.addModule('audio-worklet.js?v=70');worklet=new AudioWorkletNode(ctx,'splat-rhythm');worklet.connect(silentSink);worklet.port.postMessage({type:'reset',generation:analysisGeneration});worklet.port.onmessage=e=>{if(e.data.generation!==analysisGeneration)return;workletPacket=e.data;workletTime=performance.now();workletHistory.push(e.data);if(workletHistory.length>64)workletHistory.shift();};}}catch(e){console.warn('Using analyser fallback',e);}
   return ctx;
 }
 async function connectElement(){
@@ -110,7 +110,7 @@ async function connectStream(stream, label, ticket){
   stream.getTracks().forEach(t=>t.onended=()=>{if(inputStream===stream)stopStream();});
 }
 function stopStream(){ if(inputStream)resetMeters(); if(streamSource){try{streamSource.disconnect()}catch{} streamSource=null;} if(inputStream){inputStream.getTracks().forEach(t=>t.stop()); inputStream=null;} if(input!=='files'){ input='files'; $('stopInput').disabled=true; if(index<0){track=null; emitTrack();} else updateLocal(); $('liveStatus').textContent='Live input stopped.'; $('audioStatus').textContent=''; }}
-function resetMeters(){workletPacket=null;workletTime=0;groove=emptyGroove();analysisGeneration++;worklet?.port.postMessage({type:'reset',generation:analysisGeneration});fallbackHits=[];fallbackPeriod=0;fallbackConfidence=0;fallbackBeat=0;fallbackOrigin=0;reactiveStrength=0;analysisFrames=0;beatSpectrum=null;fluxAverage=[0,0,0];fluxDeviation=[.0002,.0002,.0002]; peak=[.08,.03,.01]; levels=[0,0,0]; bassMean=0; onset=0;beatAt=-Infinity;beatMean=0;beatDev=.02;priorBass=0;fluxMean=.02;priorSpectrum=null;latest=[0,0,0,0];rhythm=[0,0,0,0];transient=[0,0,0];bandPrior=[0,0,0];bandMean=[0,0,0];bandDev=[.02,.02,.02];bandAt=[-Infinity,-Infinity,-Infinity]; }
+function resetMeters(){workletPacket=null;workletTime=0;workletHistory=[];groove=emptyGroove();analysisGeneration++;worklet?.port.postMessage({type:'reset',generation:analysisGeneration});fallbackHits=[];fallbackPeriod=0;fallbackConfidence=0;fallbackBeat=0;fallbackOrigin=0;reactiveStrength=0;analysisFrames=0;beatSpectrum=null;fluxAverage=[0,0,0];fluxDeviation=[.0002,.0002,.0002]; peak=[.08,.03,.01]; levels=[0,0,0]; bassMean=0; onset=0;beatAt=-Infinity;beatMean=0;beatDev=.02;priorBass=0;fluxMean=.02;priorSpectrum=null;latest=[0,0,0,0];rhythm=[0,0,0,0];transient=[0,0,0];bandPrior=[0,0,0];bandMean=[0,0,0];bandDev=[.02,.02,.02];bandAt=[-Infinity,-Infinity,-Infinity]; }
 function updateLocal(){ const playing=input==='files'&&index>=0&&!audio.paused&&!audio.ended; track=input==='tab'||input==='mic'?track:index>=0?{title:files[index].name.replace(/\.[^.]+$/,''),artist:'Local audio',playing,source:'local',art:''}:null; emitTrack(); $('previous').disabled=index<=0; $('next').disabled=index<0||index>=files.length-1; $('clearAudio').disabled=index<0; [...$('queue').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-current',String(i===index))); }
 function queue(){ const list=$('queue'); audio.hidden=!files.length;$('queueControls').hidden=!files.length;list.hidden=files.length<2;list.replaceChildren(); files.forEach((f,i)=>{const li=document.createElement('li'),b=document.createElement('button'); b.textContent=f.name; b.onclick=()=>load(i,true); li.append(b); list.append(li);}); updateLocal(); }
 async function load(i,play){ if(i<0||i>=files.length) return; const ticket=++captureEpoch;stopStream(); audio.pause(); if(url) URL.revokeObjectURL(url); index=i; url=URL.createObjectURL(files[i]); audio.src=url; resetMeters(); $('audioStatus').textContent=''; updateLocal(); if(play){ try{ await connectElement(); if(ticket===captureEpoch&&input==='files')await audio.play(); }catch(e){ $('audioStatus').textContent='Press play to start. '+e.message; } } }
@@ -154,11 +154,20 @@ function updateDiagnostics(running,gain,now){
 }
 function analyze(){
  const now=performance.now(),dt=clamp((now-last)/1000,.005,.25);last=now;
- let target=[0,0,0]; const attack=[.020,.016,.012],release=[.32,.24,.15];
+ let target=[0,0,0]; const attack=[.045,.035,.025],release=[.42,.32,.20];
  transient=transient.map((v,i)=>v*Math.exp(-dt/[.16,.105,.07][i]));
  const running=!!(analyser&&ctx?.state==='running'&&((input==='files'&&!audio.paused&&!audio.ended&&audio.currentSrc&&audio.readyState>=2)||((input==='tab'||input==='mic')&&inputStream?.getAudioTracks().some(t=>t.readyState==='live'&&!t.muted&&t.enabled))));
  analysisEngine=running?'analyser fallback':'idle';
- if(running&&workletPacket&&now-workletTime<250){analysisEngine='audio worklet';target=workletPacket.level.slice().map((v,i)=>Math.max(v,workletPacket.pulse[i]*.78));transient=workletPacket.pulse.map((v,i)=>v*Math.exp(-Math.max(0,now-workletTime)/1000/[.18,.12,.075][i]));const q=workletPacket;const elapsed=((q.sinceKick||0)+Math.max(0,now-workletTime)/1000)/Math.max(.1,q.period||.5),locked=q.confidence>.57&&q.period>0;const beat=(q.beatCount||0)+(locked?Math.floor(elapsed):0),beatPhase=locked?elapsed%1:Math.min(1,elapsed);groove={bpm:q.period>0?60/q.period:0,confidence:q.confidence||0,phrase:(beat%16+beatPhase)/16,beat,phase:beatPhase};}
+ if(running&&workletPacket&&now-workletTime<250){
+  analysisEngine='audio worklet';let q=workletPacket,clock=ctx.currentTime;
+  if(input==='files'&&typeof ctx.getOutputTimestamp==='function'){
+   const stamp=ctx.getOutputTimestamp();if(stamp&&stamp.contextTime>0&&stamp.performanceTime>0){const audible=stamp.contextTime+(now-stamp.performanceTime)/1000;if(Number.isFinite(audible)&&audible>0&&Math.abs(clock-audible)<.6){clock=Math.min(clock,audible);for(let i=workletHistory.length-1;i>=0;i--){const packet=workletHistory[i];if(packet.audioTime<=clock){q=packet;break;}}}}
+  }
+  const age=Number.isFinite(q.audioTime)?Math.max(0,clock-q.audioTime):Math.max(0,now-workletTime)/1000;
+  target=q.level.slice();transient=q.pulse.map((v,i)=>v*Math.exp(-age/[.16,.12,.085][i]));
+  const locked=q.confidence>.65&&q.period>0,elapsed=((q.sinceKick||0)+age)/Math.max(.1,q.period||.5),beat=(q.beatCount||0)+(locked?Math.floor(elapsed):0),beatPhase=locked?elapsed%1:Math.min(1,elapsed);
+  groove={bpm:locked?60/q.period:0,confidence:q.confidence||0,phrase:(beat%16+beatPhase)/16,beat,phase:beatPhase};
+ }
  else if(running){
   let lowHit=false;analysisFrames++; analyser.getFloatFrequencyData(frequency);analyser.getFloatTimeDomainData(timeData);
   let rms=0;for(const v of timeData)rms+=v*v;const gate=clamp(Math.sqrt(rms/timeData.length)/.012);
@@ -179,11 +188,11 @@ function analyze(){
  if(!running){target=[0,0,0];transient=[0,0,0];}
  levels=levels.map((v,i)=>v+(target[i]-v)*(1-Math.exp(-dt/(target[i]>v?attack[i]:release[i]))));
  const gain=$('react').checked?Number($('response').value)/100:0;
- const energize=v=>clamp(Math.pow(Math.max(0,v),.82)*1.24*gain);
+ const energize=v=>clamp(Math.pow(Math.max(0,v),1.05)*gain);
  if(!running){groove=emptyGroove();fallbackHits=[];fallbackConfidence=0;fallbackPeriod=0;fallbackBeat=0;fallbackOrigin=0;}
  sourceState=running?(input==='files'?'local':input):spotifyActive()?'spotify':'idle';
  // Actual detected accents only: do not manufacture kicks from the estimated tempo.
- const desired=[...transient.map(energize),energize(levels[1])];
+ const desired=[...transient.map(v=>clamp(v*gain)),energize(levels[1])];
  rhythm=rhythm.map((v,i)=>desired[i]>=v?desired[i]:Math.max(desired[i],v*Math.exp(-dt/[.12,.09,.06,.36][i])));
  latest=[...levels.map(energize),rhythm[0]];
  if(gain===0||!running){rhythm=[0,0,0,0];latest=[0,0,0,0];}
