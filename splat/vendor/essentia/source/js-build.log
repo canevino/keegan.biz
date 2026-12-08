@@ -1,0 +1,16 @@
+
+> essentia.js@0.1.3 build-js-api
+> rollup --config
+
+[36m
+[1msrc/typescript/core_api.ts[22m → [1mdist/essentia.js-core.es.js, dist/essentia.js-core.umd.js, dist/essentia.js-core.js[22m...[39m
+[32mcreated [1mdist/essentia.js-core.es.js, dist/essentia.js-core.umd.js, dist/essentia.js-core.js[22m in [1m1.8s[22m[39m
+[36m
+[1msrc/typescript/machinelearning/index.ts[22m → [1mdist/essentia.js-model.es.js, dist/essentia.js-model.umd.js, dist/essentia.js-model.js[22m...[39m
+[32mcreated [1mdist/essentia.js-model.es.js, dist/essentia.js-model.umd.js, dist/essentia.js-model.js[22m in [1m882ms[22m[39m
+[36m
+[1msrc/typescript/display/plot.ts[22m → [1mdist/essentia.js-plot.es.js, dist/essentia.js-plot.umd.js, dist/essentia.js-plot.js[22m...[39m
+[32mcreated [1mdist/essentia.js-plot.es.js, dist/essentia.js-plot.umd.js, dist/essentia.js-plot.js[22m in [1m671ms[22m[39m
+[36m
+[1msrc/typescript/extractor/extractor.ts[22m → [1mdist/essentia.js-extractor.es.js, dist/essentia.js-extractor.umd.js, dist/essentia.js-extractor.js[22m...[39m
+[32mcreated [1mdist/essentia.js-extractor.es.js, dist/essentia.js-extractor.umd.js, dist/essentia.js-extractor.js[22m in [1m1s[22m[39m

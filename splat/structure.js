@@ -1,5 +1,5 @@
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
- * Modified 2026-12-08 (V78). SPDX-License-Identifier: AGPL-3.0-only
+ * Modified 2026-12-08 (V79). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 /* Causal music fingerprints: chroma, log-band spectrum, onset pattern, novelty, recurrence. */
 (()=>{

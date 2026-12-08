@@ -1,7 +1,7 @@
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
- * Modified 2026-12-08 (V78). SPDX-License-Identifier: AGPL-3.0-only
+ * Modified 2026-12-08 (V79). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
-import {createEffects} from './effects.js?v=78';
+import {createEffects} from './effects.js?v=79';
 const $=id=>document.getElementById(id), cv=$('view');
 const params=new URLSearchParams(location.search);
 const test=params.has('test');
@@ -272,7 +272,7 @@ const fxValue=id=>Number($(id).value)/100;
 let dynamicLift=0,timbreLift=0,timbreBand=-1;let audioFrame={b:[0,0,0,0],r:[0,0,0,0],g:null,section:null},lightAudio=[0,0,0,0],musicPresence=0,phraseEnergy=0,phraseContrast=0,lastPhraseBeat=-1;
 function updateMusicArc(dt){
  const music=window.roomMusic,b=music?.sample?.()||[0,0,0,0],r=music?.rhythm||[0,0,0,0],g=music?.groove;
- const active=!!music&&['local','tab','mic'].includes(music.source)&&$('react').checked&&Number($('response').value)>0;
+ const active=!!music&&['local','tab','mic','device'].includes(music.source)&&$('react').checked&&Number($('response').value)>0;
  const e=active?clamp(.45*b[0]+.35*b[1]+.20*b[2],0,1):0;
  musicPresence=mix(musicPresence,active?1:0,1-Math.exp(-dt/.45));
  musicArc=mix(musicArc,e,1-Math.exp(-dt/(e>musicArc?.75:2.4)));musicLong=mix(musicLong,e,1-Math.exp(-dt/12));
@@ -591,7 +591,7 @@ async function start(){
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
     quality();
     const manifest=await fetch('assets/manifest.json?v=61').then(r=>{ if(!r.ok) throw Error('Scene manifest missing.'); return r.json(); });
-    worker=new Worker('worker.js?v=78'); worker.onerror=e=>fail(e.message); worker.onmessage=e=>{ try{ const m=e.data; if(m.type==='progress'){ $('progress').value=m.value; $('loadText').textContent=m.text; } if(m.type==='data') initData(m); if(m.type==='sort') uploadSort(m); if(m.type==='error') fail(m.error); } catch(err){ fail(err); } };
+    worker=new Worker('worker.js?v=79'); worker.onerror=e=>fail(e.message); worker.onmessage=e=>{ try{ const m=e.data; if(m.type==='progress'){ $('progress').value=m.value; $('loadText').textContent=m.text; } if(m.type==='data') initData(m); if(m.type==='sort') uploadSort(m); if(m.type==='error') fail(m.error); } catch(err){ fail(err); } };
     worker.postMessage({type:'load',files:manifest.files.map(f=>({file:new URL('assets/'+f.file+'?v='+f.sha256.slice(0,12),location.href).href,group:f.group}))});
     cv.addEventListener('webglcontextlost',e=>{ e.preventDefault(); fail('Graphics context lost. Reload the page.'); });
     requestAnimationFrame(loop);

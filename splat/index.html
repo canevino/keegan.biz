@@ -1,4 +1,4 @@
-<!doctype html><!-- Splat visualizer: Copyright (C) 2026 Keegan Andrulis. AGPL-3.0-only. Modified 2026-12-08. See LICENSE.txt. --><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>splat | keegan.biz</title><link rel="stylesheet" href="style.css?v=78"></head><body>
+<!doctype html><!-- Splat visualizer: Copyright (C) 2026 Keegan Andrulis. AGPL-3.0-only. Modified 2026-12-08. See LICENSE.txt. --><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>splat | keegan.biz</title><link rel="stylesheet" href="style.css?v=79"></head><body>
 <main id="stage" aria-label="Interactive living room"><canvas id="view" tabindex="0" aria-label="Drag to look around. Arrow keys turn. W A S D moves gently through the room."></canvas><img id="fallback" alt="Living room" hidden></main>
 <header><a href="/">keegan.biz</a></header>
 <div id="loading" role="status"><span id="loadText">Preparing the room…</span><progress id="progress" max="100" value="0"></progress><button id="retry" hidden>reload</button></div>
@@ -28,7 +28,7 @@
     <p id="audioStatus" role="status" hidden></p>
   </section>
   <section id="liveInput" aria-label="Live audio" hidden>
-    <div class="choices tight"><button id="tabAudio" aria-pressed="false">tab audio</button><button id="micAudio" aria-pressed="false">microphone</button><button id="stopInput" disabled>stop</button></div>
+    <div class="choices tight"><button id="tabAudio" aria-pressed="false">tab audio</button><button id="deviceAudio" aria-pressed="false">device audio</button><button id="micAudio" aria-pressed="false">microphone</button><button id="stopInput" disabled>stop</button></div>
     <p id="liveStatus" role="status">Choose an input.</p>
   </section>
   <div class="music-response">
@@ -39,7 +39,7 @@
     <details id="musicDebug"><summary>Diagnostics</summary>
       <p id="debugPalette">Palette: scene</p><div id="paletteSwatches" aria-label="Current visual palette"><i></i><i></i><i></i></div>
       <p id="debugSection">Section: waiting</p><p id="debugGroove">Groove: no signal</p>
-      <p id="debugMIR">Structure: waiting</p><p id="debugStrength">Reactive strength: 0%</p><p id="debugEQ">Relative EQ shape (40 Hz–16 kHz)</p><div id="eqShape" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <label class="check"><input id="deepAnalysis" type="checkbox" checked> Essentia live analysis</label><p id="debugEssentia">Essentia: waiting for audio</p><p id="debugMIR">Structure: waiting</p><p id="debugStrength">Reactive strength: 0%</p><p id="debugEQ">Relative EQ shape (40 Hz–16 kHz)</p><div id="eqShape" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <p id="debugEngine">Analyzer: idle</p>
     </details>
   </div>
@@ -72,5 +72,5 @@
 
 </aside>
 
-<script src="mir.js?v=78"></script><script src="structure.js?v=78"></script><script src="music.js?v=78"></script><script type="module" src="scene.js?v=78"></script>
+<script src="mir.js?v=79"></script><script src="structure.js?v=79"></script><script src="essentia-adapter.js?v=79"></script><script src="music.js?v=79"></script><script type="module" src="scene.js?v=79"></script>
 </body></html>

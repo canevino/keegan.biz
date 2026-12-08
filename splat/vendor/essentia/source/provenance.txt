@@ -1,0 +1,3 @@
+Essentia.js commit: f46c91c08bdf263d5f3d575ab8fb0f9b81695acf
+Essentia C++ commit: 90d3814fdea69b2125ec59b5ca8ac10ea2535e3c
+Base image: emscripten/emsdk@sha256:f91edb8fbce65438707a78b5cfe70aa713b44d940b796a9acf571e7513bbc5eb
