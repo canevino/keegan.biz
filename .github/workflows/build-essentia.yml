@@ -67,6 +67,63 @@ jobs:
                          "'deb [check-valid-until=no] http://archive.debian.org/debian-security buster/updates main' "
                          "> /etc/apt/sources.list\n")
           s=s.replace(old,archive_setup+old,1)
+          # Waf probes compiler macros via stdin, which older Emscripten
+          # releases can reject. Use a real temporary source file for that
+          # probe only; all compilation still goes through emcc/em++.
+          compiler_setup = r"""#!/usr/bin/env bash
+          set -euo pipefail
+          : "${EMSCRIPTEN:?Emscripten environment missing}"
+          mkdir -p /opt/splat-compiler
+          cat > /opt/splat-compiler/driver <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          case "${0##*/}" in
+            cxx) real="$EMSCRIPTEN/em++"; ext=cpp ;;
+            cc) real="$EMSCRIPTEN/emcc"; ext=c ;;
+            *) exit 2 ;;
+          esac
+          args=("$@")
+          probe=0
+          for arg in "$@"; do [[ "$arg" != -dM ]] || probe=1; done
+          if [[ "$probe" == 1 ]]; then
+            for i in "${!args[@]}"; do
+              if [[ "${args[$i]}" == - ]]; then
+                tmp=$(mktemp --suffix=.$ext)
+                trap 'rm -f "$tmp"' EXIT
+                cat > "$tmp"
+                args[$i]="$tmp"
+                "$real" "${args[@]}"
+                exit
+              fi
+            done
+          fi
+          exec "$real" "$@"
+          SH
+          chmod +x /opt/splat-compiler/driver
+          ln -sf driver /opt/splat-compiler/cc
+          ln -sf driver /opt/splat-compiler/cxx
+          export CC=/opt/splat-compiler/cc CXX=/opt/splat-compiler/cxx
+          export AR="$EMSCRIPTEN/emar" RANLIB="$EMSCRIPTEN/emranlib"
+          unset EMMAKEN_JUST_CONFIGURE
+          emcc --version
+          em++ --version
+          printf '\n' | "$CXX" -dM -E - > /tmp/splat-cxx-macros.txt
+          grep '^#define __clang__ ' /tmp/splat-cxx-macros.txt
+          printf 'int splat_probe() { return 42; }\n' > /tmp/splat-probe.cpp
+          "$CXX" -c /tmp/splat-probe.cpp -o /tmp/splat-probe.o
+          "$AR" rcs /tmp/splat-probe.a /tmp/splat-probe.o
+          ./waf configure --prefix="$EMSCRIPTEN/system/local/" --build-static --fft=KISS --emscripten --static-dependencies --check-cxx-compiler=clang++ --check-c-compiler=clang -v || {
+            rc=$?
+            echo '--- Waf configuration log ---'
+            if [[ -f build/config.log ]]; then cat build/config.log; fi
+            exit "$rc"
+          }
+          """
+          p.with_name('splat-compiler-setup.sh').write_text(compiler_setup)
+          old="emconfigure sh -c './waf configure --prefix=$EMSCRIPTEN/system/local/ --build-static --fft=KISS --emscripten --static-dependencies'"
+          assert s.count(old)==1
+          s=s.replace(old,'emmake bash /tmp/splat-compiler-setup.sh')
+          s=s.replace('RUN apt-get update','COPY splat-compiler-setup.sh /tmp/splat-compiler-setup.sh\nRUN apt-get update',1)
           start=s.index('COPY src/python/requirements.txt')
           stop=s.index('ARG EIGEN_VERSION',start)
           s=s[:start]+s[stop:]
@@ -74,7 +131,7 @@ jobs:
           s=s.replace('&& cd / && rm -rf /essentia/essentia','&& cd /')
           p.with_name('Dockerfile.pinned').write_text(s)
           PY
-          cp js/Dockerfile.pinned "$OUT/source/Dockerfile.pinned"
+          cp js/Dockerfile.pinned js/splat-compiler-setup.sh "$OUT/source/"
           # Avoid including historical upstream dist binaries in the compilation.
           cd js
           docker build --progress=plain -f Dockerfile.pinned -t splat-essentia-build . 2>&1 | tee "$OUT/docker-build.log"
