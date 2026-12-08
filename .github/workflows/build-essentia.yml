@@ -129,16 +129,57 @@ jobs:
           s=s[:start]+s[stop:]
           # Keep the exact engine build tree available for inspection.
           s=s.replace('&& cd / && rm -rf /essentia/essentia','&& cd /')
+          # This Waf revision can emit libessentia.a (the conventional
+          # Unix name), while the older JS Makefile expects essentia.a.
+          # Normalize the actual compiled archive; never use a prebuilt binary.
+          archive_fix = r"""#!/usr/bin/env bash
+          set -euo pipefail
+          libdir="$EMSCRIPTEN/system/local/lib"
+          expected="$libdir/essentia.a"
+          mkdir -p "$libdir"
+          echo '--- Installed and built Essentia static archives ---'
+          find "$libdir" /essentia/essentia/build -type f \( -name essentia.a -o -name libessentia.a \) -print
+          if [[ ! -s "$expected" ]]; then
+            candidate=''
+            for path in "$libdir/libessentia.a" /essentia/essentia/build/src/libessentia.a /essentia/essentia/build/src/essentia.a; do
+              if [[ -s "$path" ]]; then candidate="$path"; break; fi
+            done
+            if [[ -z "$candidate" ]]; then
+              candidate=$(find /essentia/essentia/build -type f \( -name libessentia.a -o -name essentia.a \) -print -quit)
+            fi
+            if [[ -z "$candidate" || ! -s "$candidate" ]]; then
+              echo 'No freshly built Essentia static archive found' >&2
+              exit 1
+            fi
+            echo "Installing $candidate as $expected"
+            cp "$candidate" "$expected"
+          fi
+          "$EMSCRIPTEN/emar" t "$expected" > /tmp/splat-archive-members.txt
+          test -s /tmp/splat-archive-members.txt
+          echo "Static archive contains $(wc -l < /tmp/splat-archive-members.txt) members"
+          sha256sum "$expected"
+          """
+          p.with_name('splat-archive-setup.sh').write_text(archive_fix)
+          old='WORKDIR /essentia/'
+          assert s.count(old)==1
+          s=s.replace(old,'COPY splat-archive-setup.sh /tmp/splat-archive-setup.sh\nRUN bash /tmp/splat-archive-setup.sh\n'+old)
           p.with_name('Dockerfile.pinned').write_text(s)
           PY
-          cp js/Dockerfile.pinned js/splat-compiler-setup.sh "$OUT/source/"
+          cp js/Dockerfile.pinned js/splat-compiler-setup.sh js/splat-archive-setup.sh "$OUT/source/"
           # Avoid including historical upstream dist binaries in the compilation.
           cd js
           docker build --progress=plain -f Dockerfile.pinned -t splat-essentia-build . 2>&1 | tee "$OUT/docker-build.log"
+          docker run --rm splat-essentia-build bash -c 'dpkg-query -W; emcc --version' > "$OUT/source/toolchain-inventory.txt"
+          # Capture headers and the actual engine tree including any downloaded
+          # source dependencies that remain after the upstream build script.
+          docker run --rm -v "$OUT/source:/out" splat-essentia-build bash -c 'set -e; tar --exclude=.git --exclude=build -czf /out/engine-build-tree.tar.gz -C /essentia essentia; tar -czf /out/eigen-headers.tar.gz -C /usr/local/include eigen3; if [ -d "$EMSCRIPTEN/system/local/include" ]; then tar -czf /out/engine-installed-headers.tar.gz -C "$EMSCRIPTEN/system/local" include; fi; chmod a+r /out/*.tar.gz'
           rm -rf dist builds
           docker run --rm -v "$PWD:/work" -w /work splat-essentia-build \
-            bash -c 'set -e; emcc --version; make -f Makefile.essentiajs build; chmod -R a+rX dist builds' 2>&1 | tee "$OUT/wasm-build.log"
+            bash -c 'set -e; emcc --version; test -s "$EMSCRIPTEN/system/local/lib/essentia.a"; make -f Makefile.essentiajs build; chmod -R a+rX dist builds' 2>&1 | tee "$OUT/wasm-build.log"
           test -s dist/essentia-wasm.umd.js
+          sudo chown -R "$(id -u):$(id -g)" dist builds
+          mkdir -p "$OUT/runtime"
+          cp dist/essentia-wasm.umd.js "$OUT/runtime/"
           # Rebuild the JS wrapper too, without downloading any pre-trained models
           # or running npm lifecycle scripts. Retain the resulting dependency lock.
           npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund 2>&1 | tee "$OUT/npm-install.log"
@@ -149,10 +190,6 @@ jobs:
           cp LICENSE AUTHORS.md package.json "$OUT/runtime/"
           cp package-lock.json "$OUT/source/"
           npm ls --all --json > "$OUT/source/npm-dependencies.json" || true
-          docker run --rm splat-essentia-build bash -c 'dpkg-query -W; emcc --version' > "$OUT/source/toolchain-inventory.txt"
-          # Capture headers and the actual engine tree including any downloaded
-          # source dependencies that remain after the upstream build script.
-          docker run --rm -v "$OUT/source:/out" splat-essentia-build bash -c 'set -e; tar --exclude=.git --exclude=build -czf /out/engine-build-tree.tar.gz -C /essentia essentia; tar -czf /out/eigen-headers.tar.gz -C /usr/local/include eigen3; if [ -d "$EMSCRIPTEN/system/local/include" ]; then tar -czf /out/engine-installed-headers.tar.gz -C "$EMSCRIPTEN/system/local" include; fi; chmod a+r /out/*.tar.gz'
           # Smoke test the newly produced files, not the npm release binaries.
           node - "$OUT/runtime" <<'JS' | tee "$OUT/smoke-test.log"
           const assert=require('node:assert/strict');
