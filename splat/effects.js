@@ -1,0 +1,98 @@
+// Independent image-processing passes. No dependencies beyond WebGL2.
+const header=`#version 300 es
+precision highp float; precision highp int;
+in vec2 uv;out vec4 outColor;
+uniform sampler2D image;uniform vec2 size;
+float lum(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+vec2 bound(vec2 p){return clamp(p,.5/size,1.-.5/size);}
+vec3 sampleAt(vec2 p){return texture(image,bound(p)).rgb;}
+`;
+// Block matching: search backwards in the preceding unprocessed image. The field
+// is stored in a small texture, then used to carry corrupted imagery forward.
+const flowFS=header+`
+uniform sampler2D previous;uniform vec2 fieldSize;uniform float reach;
+void main(){vec2 center=(floor(uv*fieldSize)+.5)/fieldSize;vec2 best=vec2(0.);float cost=1e9;
+ for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 d=vec2(float(x),float(y))*reach/size;float err=0.;
+ for(int j=0;j<5;j++){vec2 off=j==0?vec2(0.):j==1?vec2(-3.,-3.):j==2?vec2(3.,-3.):j==3?vec2(-3.,3.):vec2(3.,3.);off/=size;err+=abs(lum(sampleAt(center+off))-lum(texture(previous,bound(center+off+d)).rgb));}
+ err+=.018*length(vec2(float(x),float(y)));if(err<cost){cost=err;best=d;}}
+ outColor=vec4(best*size/(4.*reach)+.5,clamp(1.-cost*.8,0.,1.),1.);}
+`;
+const moshFS=header+`
+uniform sampler2D memory,flow;uniform float amount,hold,smear,decay,reach,seed,age;uniform vec2 fieldSize;
+void main(){vec2 block=floor(uv*fieldSize);vec3 mv=texture(flow,(block+.5)/fieldSize).rgb;vec2 d=(mv.xy-.5)*4.*reach/size;
+ vec3 fresh=sampleAt(uv);float gate=hash(block+floor(seed));float selected=1.-smoothstep(amount*.95,amount*.95+.12,gate);float motion=clamp(length(d*size)/max(reach,1.),0.,1.);
+ vec2 q=uv+d*(.65+smear*3.2);vec3 old=texture(memory,bound(q)).rgb;
+ float retention=mix(.90,.996,hold)*(1.-decay*.12);retention*=mix(.83,1.,mv.z);retention*=mix(.82,1.,motion);float refresh=smoothstep(.985,1.,hash(block+vec2(floor(age*.35),seed)))*.8;
+ float weight=selected*retention*(1.-refresh);if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.))))weight=0.;outColor=vec4(mix(fresh,old,weight),1.);}
+`;
+// Sort contiguous eligible pixels inside bounded runs. Actual discrete samples,
+// no randomly offset neighbours and no translucent overlay. At half resolution.
+const sortFS=header+`
+uniform float amount,threshold,seed;uniform int vertical,order,metric,runLength;
+float keyAt(ivec2 pos){vec3 c=texelFetch(image,clamp(pos,ivec2(0),ivec2(size)-1),0).rgb;if(metric==1)return max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));if(metric==2){vec3 d=texelFetch(image,clamp(pos+ivec2(1,0),ivec2(0),ivec2(size)-1),0).rgb;vec3 e=texelFetch(image,clamp(pos+ivec2(0,1),ivec2(0),ivec2(size)-1),0).rgb;return clamp((abs(lum(c)-lum(d))+abs(lum(c)-lum(e)))*4.,0.,1.);}return lum(c);}
+void main(){ivec2 pos=ivec2(gl_FragCoord.xy),axis=vertical==1?ivec2(0,1):ivec2(1,0);int n=vertical==1?pos.y:pos.x;int crossAxis=vertical==1?pos.x:pos.y;int shift=int(hash(vec2(float(crossAxis/3),seed))*float(runLength));int local=(n+shift)%runLength;int maxN=vertical==1?int(size.y):int(size.x);ivec2 base=pos-axis*local;
+ float lo=threshold*.72*(1.-amount*.65);float hi=1.-(1.-threshold)*.21*(1.-amount);float k=keyAt(pos);if(k<lo||k>hi){outColor=texelFetch(image,pos,0);return;}
+ int first=local,last=local;for(int j=1;j<64;j++){if(local-j<0||n-j<0)break;float v=keyAt(pos-axis*j);if(v<lo||v>hi)break;first=local-j;}for(int j=1;j<64;j++){if(local+j>=runLength||n+j>=maxN)break;float v=keyAt(pos+axis*j);if(v<lo||v>hi)break;last=local+j;}
+ int count=last-first+1;if(count<2){outColor=texelFetch(image,pos,0);return;}float keys[64];int indices[64];bool desc=order==1||(order==2&&((crossAxis/4)%2==0));for(int i=0;i<64;i++){indices[i]=i;keys[i]=i<count?(desc?-keyAt(base+axis*(first+i)):keyAt(base+axis*(first+i))):2.;}
+ // Bitonic sorting network. Stable tie-break prevents grain flicker.
+ int networkSize=2;for(int j=0;j<5;j++){if(networkSize<count)networkSize*=2;}for(int level=2;level<=64;level*=2){if(level>networkSize)break;for(int stride=level/2;stride>0;stride/=2){for(int i=0;i<64;i++){if(i>=networkSize)break;int j=i^stride;if(j>i){bool up=(i&level)==0;bool gt=keys[i]>keys[j]||(keys[i]==keys[j]&&indices[i]>indices[j]);if(gt==up){float v=keys[i];keys[i]=keys[j];keys[j]=v;int idx=indices[i];indices[i]=indices[j];indices[j]=idx;}}}}}
+ outColor=texelFetch(image,base+axis*(first+indices[local-first]),0);}
+`;
+const blurFS=header+`
+uniform vec2 direction;uniform float radius;
+void main(){vec2 d=direction*radius/size;vec3 c=sampleAt(uv)*.227027;c+=(sampleAt(uv+d*1.384615)+sampleAt(uv-d*1.384615))*.316216;c+=(sampleAt(uv+d*3.230769)+sampleAt(uv-d*3.230769))*.070270;outColor=vec4(c,1.);}
+`;
+const finishFS=header+`
+uniform sampler2D glyphs,blurred,glyphMemory,blueNoise;uniform float fx[43];uniform float seed,time,glyphSize,edgeMode,blurReady,memoryReady;uniform int glyphRow,ditherMode;uniform vec3 paletteA,paletteB,paletteC;
+float bayer(ivec2 p,int n){int rank=0;for(int i=0;i<3;i++){if((1<<i)>=n)break;int x=(p.x>>i)&1,y=(p.y>>i)&1;rank=rank*4+((x^y)*2+y);}return (float(rank)+.5)/float(n*n);}
+vec3 quant(vec3 c,float levels,float t){return clamp(floor(c*(levels-1.)+t)/(levels-1.),0.,1.);}
+vec3 source(vec2 p){return sampleAt(p);}
+void main(){vec2 p=uv,px=1./size;
+ if(fx[4]>.001){float width=1.+floor(pow(fx[4],1.65)*55.);p=(floor(uv*size/width)*width+width*.5)/size;}
+ vec3 c=source(p);float l=lum(c);
+ if(fx[41]>.001){vec2 d=(p-.5)*fx[41]*.065;c=vec3(source(p+d).r,c.g,source(p-d).b);}
+ if(fx[42]>.001){vec2 d=normalize(vec2(cos(seed*.18),sin(seed*.18)))*fx[42]*.022;vec3 sm=vec3(0.);for(int i=-4;i<=4;i++)sm+=source(p+d*float(i)/4.);c=mix(c,sm/9.,fx[42]);}
+ if(fx[32]>.001){vec3 trail=source(p-vec2(.018*fx[32],0.));c=mix(c,vec3(trail.r,c.g,trail.b),fx[32]*.65);}
+ if(fx[29]>.001&&blurReady>.5){vec3 bloom=texture(blurred,p).rgb;c+=max(bloom-vec3(.22),vec3(0.))*fx[29]*.7;}
+ if(fx[30]+fx[31]+fx[35]>.001){vec3 a=source(p+vec2(px.x,0.)),b=source(p-vec2(px.x,0.)),d=source(p+vec2(0.,px.y)),e=source(p-vec2(0.,px.y));vec3 lap=4.*c-a-b-d-e;float edge=clamp(length(vec2(lum(a-b),lum(d-e)))*2.8,0.,1.);c+=lap*fx[31]*.9;c=mix(c,c*.3+paletteB*edge*.9,fx[30]);c=mix(c,vec3(.48+lum(a-b+d-e)*2.),fx[35]);}
+ l=lum(c);if(fx[39]>.001)c=mix(c,mix(paletteA*.12,paletteC,smoothstep(.02,.85,l)),fx[39]);if(fx[38]>.001)c=mix(c,mix(c,1.-c,smoothstep(.45,.58,l)),fx[38]);
+ if(fx[25]>.001){float levels=max(2.,floor(mix(128.,3.,pow(fx[25],.55))));c=quant(c,levels,.5);}
+ if(fx[11]>.001){float th=mix(.30,.52,fx[11]);c=mix(c,vec3(step(th,lum(c))),smoothstep(0.,1.,fx[11]));}
+ if(fx[7]>.001||fx[28]>.001){float amt=max(fx[7],fx[28]);float levels=max(2.,floor(mix(64.,2.,pow(amt,.65))));float spacing=1.+floor(amt*2.);ivec2 cell=ivec2(floor(p*size/spacing));float d=ditherMode<=0?hash(vec2(cell)):bayer(cell,ditherMode);if(ditherMode==-1)d=texelFetch(blueNoise,ivec2(cell.x&63,cell.y&63),0).r;if(fx[28]>fx[7])d=hash(vec2(cell)+floor(seed));c=quant(c,levels,d);}
+ if(fx[27]>.001){vec2 q=mat2(.866,.5,-.5,.866)*(p*size)/mix(4.,14.,fx[27]);float radius=sqrt(clamp(1.-lum(c),0.,1.))*.63;float ink=1.-smoothstep(radius-.05,radius+.05,length(fract(q)-.5));c=mix(c,mix(vec3(.83,.79,.70),c*.22,ink),fx[27]);}
+ if(fx[33]>.001)c*=1.-fx[33]*.32*(.5+.5*cos(p.y*size.y*3.14159265));
+ // Full-frame glyph reconstruction from the composed, warped image, not the original scene.
+ if(fx[8]>.001){float cellH=mix(7.,32.,glyphSize);vec2 grid=max(vec2(1.),floor(size/vec2(cellH*.72,cellH)));vec2 ij=floor(uv*grid),f=fract(uv*grid);vec2 center=(ij+.5)/grid;vec3 ink=memoryReady>.5?texture(glyphMemory,center).rgb:source(center);float v=pow(clamp(lum(ink)*1.15,0.,1.),.68);int id=int(clamp(floor(v*16.),0.,15.));if(edgeMode>.5&&glyphRow!=7){vec2 d=.48/grid;float gx=lum(source(center+vec2(d.x,0.)))-lum(source(center-vec2(d.x,0.)));float gy=lum(source(center+vec2(0.,d.y)))-lum(source(center-vec2(0.,d.y)));if(length(vec2(gx,gy))>.21){id=abs(gx)>abs(gy)*1.7?17:abs(gy)>abs(gx)*1.7?16:gx*gy>0.?18:19;}}
+ vec2 coord=(vec2(float(id),float(glyphRow))+vec2(clamp(f.x,0.01,.99),clamp(1.-f.y,.01,.99)))/vec2(20.,9.);vec4 glyph=texture(glyphs,coord);vec3 bg=vec3(.009,.009,.012);vec3 textColor=clamp(ink*.83+vec3(.27),0.,1.);if(glyphRow==7)textColor=glyph.rgb*mix(.65,1.,v);vec3 art=mix(bg,textColor,glyph.a);float coverage=smoothstep(0.,.99,fx[8]);float gate=fx[8]>=.995?1.:smoothstep(hash(ij+floor(seed))-.10,hash(ij+floor(seed))+.02,coverage);c=mix(c,art,gate);}
+ outColor=vec4(clamp(c,0.,1.),1.);}
+`;
+const copyFS=header+`void main(){outColor=texture(image,uv);}`;
+
+const memoryFS=header+`uniform sampler2D previous;uniform float amount;void main(){vec3 c=sampleAt(uv);outColor=vec4(mix(texture(previous,uv).rgb,c,amount),1.);}`;
+// True sequential error diffusion, intentionally optional: only small buffers are read back.
+export function diffuseRGBA(bytes,w,h,levels,kind){
+ const kernels={fs:[[1,0,7/16],[-1,1,3/16],[0,1,5/16],[1,1,1/16]],atkinson:[[1,0,1/8],[2,0,1/8],[-1,1,1/8],[0,1,1/8],[1,1,1/8],[0,2,1/8]],sierra:[[1,0,.5],[-1,1,.25],[0,1,.25]]};const k=kernels[kind]||kernels.fs;
+ const f=new Float32Array(w*h*3);for(let i=0;i<w*h;i++)for(let c=0;c<3;c++)f[i*3+c]=bytes[i*4+c]/255;const out=new Uint8Array(bytes.length);
+ // Readback is bottom-up. Process rows top to bottom, alternating direction.
+ for(let y=h-1;y>=0;y--){const dir=(h-1-y)%2===0?1:-1;for(let u=0;u<w;u++){const x=dir===1?u:w-1-u,i=y*w+x;for(let c=0;c<3;c++){const v=Math.max(0,Math.min(1,f[i*3+c])),q=Math.round(v*(levels-1))/(levels-1);out[i*4+c]=Math.round(q*255);const e=v-q;for(const [dx,dy,weight] of k){const nx=x+dx*dir,ny=y-dy;if(nx>=0&&nx<w&&ny>=0&&ny<h)f[(ny*w+nx)*3+c]+=e*weight;}}out[i*4+3]=255;}}
+ return out;
+}
+function makeNoise(gl){const n=64,N=n*n,dist=new Float32Array(N).fill(1e9),used=new Uint8Array(N),out=new Uint8Array(N);let pick=1217;for(let rank=0;rank<N;rank++){used[pick]=1;out[pick]=Math.floor(rank*256/N);const px=pick%n,py=Math.floor(pick/n);let best=-1,idx=0;for(let j=0;j<N;j++){if(used[j])continue;let dx=Math.abs(j%n-px),dy=Math.abs(Math.floor(j/n)-py);dx=Math.min(dx,n-dx);dy=Math.min(dy,n-dy);dist[j]=Math.min(dist[j],dx*dx+dy*dy);const v=dist[j]+((j*2654435761>>>0)%997)*.0005;if(v>best){best=v;idx=j;}}pick=idx;}const t=gl.createTexture();gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,n,n,0,gl.RED,gl.UNSIGNED_BYTE,out);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);return t;}
+const charsets=[['ascii',' .,:;!ilI?+=xXoO0123456789#%@MW&'],['latin',' .abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'],['cyrillic',' .абвгдежзийклмнопрстуфхцчшщъыьэюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'],['greek',' .αβγδεζηθικλμνξοπρστυφχψωΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ'],['blocks',' ░▒▓▏▎▍▌▋▊▉█▀▄▖▗▘▙▚▛▜▝▞▟'],['braille',' '+Array.from({length:255},(_,i)=>String.fromCodePoint(0x2801+i)).join('')],['symbols',' .·∴∵∷×÷±⊕⊗∩∪∫∑∂∇∎⌘⌗◇◆□■△▲▽▼'],['emoji',' ⚪⚫🔹🔸⭐🌙🌞🌿🍃🌸🍄🐚🦋🪲🌀🌊🔥💎💀👁️🪐🌍'],['kana',' .アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン']];
+function atlas(gl){const tile=40,c=document.createElement('canvas'),tmp=document.createElement('canvas');c.width=20*tile;c.height=9*tile;tmp.width=tmp.height=tile;const ctx=c.getContext('2d'),t=tmp.getContext('2d',{willReadFrequently:true});const measure=g=>{t.clearRect(0,0,tile,tile);t.font='30px monospace';t.textAlign='center';t.textBaseline='middle';t.fillStyle='white';t.fillText(g,tile/2,tile/2+1,tile-4);const a=t.getImageData(0,0,tile,tile).data;let density=0;for(let j=3;j<a.length;j+=4)density+=a[j];return density;};charsets.forEach(([name,chars],row)=>{const candidates=(name==='emoji'?chars.replace(/\uFE0F/g,''):chars);const ranked=Array.from(new Set(Array.from(candidates))).map(g=>({g,d:measure(g)})).sort((a,b)=>a.d-b.d);const selected=Array.from({length:16},(_,i)=>ranked[Math.round(i*(ranked.length-1)/15)].g);selected.push('─','│','╱','╲');selected.forEach((g,i)=>{measure(g);ctx.drawImage(tmp,i*tile,row*tile);});});const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return tex;}
+export function createEffects(gl,link,vs,vao,$){const programs=Object.fromEntries(Object.entries({flow:flowFS,mosh:moshFS,sort:sortFS,blur:blurFS,finish:finishFS,copy:copyFS,memory:memoryFS}).map(([k,v])=>[k,link(vs,v)]));const glyphs=atlas(gl),blueNoise=makeNoise(gl);let w=1,h=1,buf={},valid=false,mi=0,lastSection=-1,gi=0,glyphValid=false,glyphGrid="",lastGlyphTime=0;const loc=new Map();const U=(p,k)=>{let m=loc.get(p);if(!m){m=new Map();loc.set(p,m);}if(!m.has(k))m.set(k,gl.getUniformLocation(p,k));return m.get(k);};function target(w,h,nearest=false){let tex=gl.createTexture();gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,nearest?gl.NEAREST:gl.LINEAR);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);let fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Effect framebuffer incomplete');return {tex,fb,w,h};}
+ function resize(W,H){for(const a of Object.values(buf)){gl.deleteTexture(a.tex);gl.deleteFramebuffer(a.fb);}w=W;h=H;const sw=Math.max(1,Math.round(w*.5)),sh=Math.max(1,Math.round(h*.5)),sortScale=Math.min(.5,480/w,320/h),sortW=Math.max(1,Math.round(w*sortScale)),sortH=Math.max(1,Math.round(h*sortScale));buf={previous:target(w,h),m0:target(w,h),m1:target(w,h),flow:target(Math.max(1,Math.ceil(w/16)),Math.max(1,Math.ceil(h/16)),true),small:target(sortW,sortH,true),sorted:target(sortW,sortH,true),blurA:target(sw,sh),blurB:target(sw,sh),finish:target(w,h),finalStage:target(w,h),diffusion:target(Math.min(w,320),Math.max(1,Math.round(Math.min(w,320)*h/w)),true)};glyphValid=false;glyphGrid="";valid=false;mi=0;gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
+ function run(name,tex,out,sz,values={},textures={}){const p=programs[name];gl.bindFramebuffer(gl.FRAMEBUFFER,out?.fb||null);gl.viewport(0,0,out?.w||w,out?.h||h);gl.useProgram(p);gl.bindVertexArray(vao);let unit=5;for(const [k,t] of Object.entries({image:tex,...textures})){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(U(p,k),unit++);}gl.uniform2f(U(p,'size'),...sz);for(const [k,v] of Object.entries(values)){let l=U(p,k);if(k==='fx[0]')gl.uniform1fv(l,v);else if(Array.isArray(v)){if(v.length===2)gl.uniform2fv(l,v);else gl.uniform3fv(l,v);}else if(['vertical','order','metric','runLength','glyphRow','ditherMode'].includes(k))gl.uniform1i(l,v);else gl.uniform1f(l,v);}gl.drawArrays(gl.TRIANGLES,0,3);}
+ const value=id=>Number($(id).value)/100;const blur=(tex,r)=>{run('blur',tex,buf.blurA,[w,h],{direction:[1,0],radius:r});run('blur',buf.blurA.tex,buf.blurB,[buf.blurA.w,buf.blurA.h],{direction:[0,1],radius:r*.5});return buf.blurB.tex;};
+ function render(tex,fx,ctx){let src=tex;const m=fx[17];if(m>.025){const prev=buf['m'+mi],next=buf['m'+(1-mi)],reach=1+value('moshSmear')*9;if(!valid||!ctx.history||ctx.section!==lastSection){run('copy',src,prev,[w,h]);run('copy',src,next,[w,h]);}else{run('flow',src,buf.flow,[w,h],{fieldSize:[buf.flow.w,buf.flow.h],reach},{previous:buf.previous.tex});run('mosh',src,next,[w,h],{fieldSize:[buf.flow.w,buf.flow.h],reach,amount:m,hold:value('moshHold'),smear:value('moshSmear'),decay:value('moshDecay'),seed:ctx.seed,age:ctx.time},{memory:prev.tex,flow:buf.flow.tex});}run('copy',src,buf.previous,[w,h]);mi=1-mi;src=next.tex;valid=true;lastSection=ctx.section;}else valid=false;
+ if(fx[18]>.025){run('copy',src,buf.small,[w,h]);const ax=$('sortAxis').value,ord=$('sortOrder').value,metric=$('sortMetric').value;run('sort',buf.small.tex,buf.sorted,[buf.small.w,buf.small.h],{amount:fx[18],threshold:value('sortThreshold'),seed:Math.floor(ctx.seed),vertical:ax==='v'||ax==='auto'&&Math.floor(ctx.seed)%2===0?1:0,order:ord==='desc'?1:ord==='alternate'?2:ord==='asc'?0:Math.floor(ctx.seed)%3,metric:metric==='sat'?1:metric==='edge'?2:0,runLength:Math.max(2,Math.min(64,Math.round(2+62*value('sortLength')*Math.sqrt(fx[18]))))});src=buf.sorted.tex;}
+ const blurStrength=fx[26],bloom=fx[29],after=$('blurOrder').value==='after';let blurTex=src;if(blurStrength>.002||bloom>.002){const r=(.5+value('blurRadius')*15)*Math.max(blurStrength,bloom);blurTex=blur(src,r);if(!after&&blurStrength>.002)src=blurTex;}
+ const selected=$('glyphSet').value,glyphRow=selected==='auto'?Math.floor(ctx.seed*1.7)%9:Math.max(0,charsets.findIndex(x=>x[0]===selected));const dm=$('ditherMode').value,ditherMode=dm==='auto'?[2,4,8,0,-1][Math.floor(ctx.seed)%5]:dm==='blue'?-1:dm==='noise'?0:Number(dm);const diffuse=['fs','atkinson','sierra'].includes(dm)&&fx[7]>.001;
+ const hasGlyph=fx[8]>.001,afterBlur=after&&blurStrength>.002,baseFx=new Float32Array(fx);baseFx[8]=0;if(diffuse)baseFx[7]=0;
+ const finish={ 'fx[0]':baseFx,seed:ctx.seed,time:ctx.time,glyphSize:value('glyphSize'),edgeMode:$('glyphEdge').checked?1:0,glyphRow,ditherMode:Number.isFinite(ditherMode)?ditherMode:4,blurReady:bloom>.002?1:0,memoryReady:0,paletteA:ctx.colors[0],paletteB:ctx.colors[1],paletteC:ctx.colors[2]};const common={glyphs,blurred:blurTex,glyphMemory:src,blueNoise};run('finish',src,hasGlyph||afterBlur||diffuse?buf.finish:null,[w,h],finish,common);src=buf.finish.tex;
+ if(diffuse){const d=buf.diffusion;run('copy',src,d,[w,h]);const bytes=new Uint8Array(d.w*d.h*4);gl.bindFramebuffer(gl.FRAMEBUFFER,d.fb);gl.readPixels(0,0,d.w,d.h,gl.RGBA,gl.UNSIGNED_BYTE,bytes);const levels=Math.max(2,Math.round(2+18*(1-fx[7])));const result=diffuseRGBA(bytes,d.w,d.h,levels,dm);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,d.tex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,d.w,d.h,gl.RGBA,gl.UNSIGNED_BYTE,result);src=d.tex;}
+ if(hasGlyph){const cell=7+25*value('glyphSize'),gw=Math.max(1,Math.floor(w/(cell*.72))),gh=Math.max(1,Math.floor(h/cell)),key=gw+':'+gh;if(glyphGrid!==key){for(const k of ['glyph0','glyph1'])if(buf[k]){gl.deleteTexture(buf[k].tex);gl.deleteFramebuffer(buf[k].fb);}buf.glyph0=target(gw,gh);buf.glyph1=target(gw,gh);glyphGrid=key;glyphValid=false;gi=0;}const old=buf['glyph'+gi],next=buf['glyph'+(1-gi)],memory=value('glyphMemory');const dt=Math.max(.008,Math.min(.2,(performance.now()-lastGlyphTime)/1000));lastGlyphTime=performance.now();if(!glyphValid){run('copy',src,next,[w,h]);}else{run('memory',src,next,[w,h],{amount:memory===0?1:1-Math.exp(-dt/(.06+memory*.45))},{previous:old.tex});}gi=1-gi;glyphValid=true;const only=new Float32Array(43);only[8]=fx[8];run('finish',src,afterBlur?buf.finalStage:null,[w,h],{...finish,'fx[0]':only,memoryReady:1},{...common,glyphMemory:next.tex});src=buf.finalStage.tex;}else{glyphValid=false;if(diffuse&&!afterBlur)run('copy',src,null,[w,h]);}
+ if(afterBlur){const b=blur(src,(.5+value('blurRadius')*15)*blurStrength);run('copy',b,null,[w,h]);}gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);}
+ return {resize,render,reset(){valid=false;glyphValid=false;}};
+}

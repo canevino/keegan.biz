@@ -1,0 +1,40 @@
+V72 | Rendering and effect system overhaul
+
+INSTALL
+Complete archive: replace the splat directory with the one provided. Update archive: copy files directly into the existing splat directory. The new effects.js is required. Keep your own public Spotify client ID if different from the supplied config. Hard-refresh after deployment. No dependencies or external fonts are downloaded.
+
+IMPLEMENTED
+- 43 separately selectable treatments and independent layer strengths. The 19 new controls add linewarp, posterize, Gaussian blur, halftone, stochastic dither, bloom, contours, sharpening, VHS smear, scanlines, kaleidoscope, emboss, displacement, tile mosaic, solarize, duotone, lens distortion, chromatic aberration, motion blur.
+- Separate spatial/temporal/quantization passes. Actual UV-cell sampling for pixelation, rather than a translucent block overlay. Dithering no longer mixes circles with Bayer quantization. Bayer 2/4/8, stochastic and experimental progressive-distance noise mask. Halftone has its own control and low automatic weighting.
+- Sequential serpentine Floyd-Steinberg, Atkinson and Sierra-lite error diffusion at reduced resolution (optional manual modes; CPU readback may be slow).
+- Nine runtime glyph atlas character sets: ASCII, Latin, Cyrillic, Greek, blocks, Braille, symbols, emoji, Katakana. Density-ranked glyphs, directional edge characters, smooth cell-color memory, adjustable cell size and full-frame takeover at maximum. Actual glyph availability depends on system fonts, especially emoji and Braille.
+- Contiguous threshold-constrained sorting using a stable bitonic network, with axis, order, metric, threshold and run length controls. Bounded to runs of 64 samples on a low-resolution buffer (up to 480x320). Original pixel samples are preserved within each run. Longer runs and full-resolution sorting are outstanding.
+- Motion-compensated datamosh simulation: block matching between consecutive images, previous-frame advection, hold, smear, decay, section reset. Not actual compressed-video frame corruption or dense optical flow.
+- Recursive optical folds have smooth strength, zoom, depth and symmetry controls. Camera inversion allowed again through bounded periodic roll. Existing portal copies and geometry preserved.
+- V71 palette NaN regression fixed: default clamp bounds and finite-value guard, stronger smoothed audio spectral color mapping, artwork blending and more accurate palette diagnostics. Artwork is still account-level Spotify metadata, not verified against tab capture.
+- Native tab playback preferred; removed experimental 2.5s tab delay due to reported audio quality. If browser explicitly suppresses original audio, a single undelayed unity-gain monitor is used. Local file and microphone input retained. No automatic authorization without user consent.
+- Existing section-aware music tracker, recent recipe penalties, quiet/low-confidence fallback, darker grading, opening reconstruction and additive timing, rendering preparation and all assets retained. Automatic lighting remains restrained rather than strobing.
+
+PARTIAL / OUTSTANDING FROM EARLIER CONVERSATION
+- Dense optical-flow datamosh and actual codec-level manipulation are not implemented; current block-motion approximation is intentionally lighter.
+- Glyph SDF morphing and exact character-shape interpolation not implemented. Memory blends per-cell colors/luminance, not glyph contours. Directional glyph selection uses local gradients rather than a dedicated full Sobel pass.
+- Progressive-distance noise is a practical noise mask, not a validated void-and-cluster blue-noise distribution. Error diffusion is reduced resolution and can be expensive.
+- JPEG effect is an approximation, not actual DCT/codec corruption; bloom/ink bleed, VHS and motion blur are visual approximations. Duotone can combine with posterize, but nearest arbitrary multi-color palette quantization not implemented.
+- 2.5s tab lookahead removed; local full-track preanalysis and buffered high-quality playback are not implemented. Real-song verse/chorus recognition remains approximate acoustic recurrence; exact groove and track synchronization still need validation.
+- Spotify public client ID prefilled; session restore retained, but live authorization and matching artwork to the captured tab remain unverified. Browser permission is necessary for capture.
+- Portal traversal, late sorting, continuous camera motion, scene repair alignment, exterior noise, and real-world rendering quality remain visually unverified. No new geometry/assets, figure, hallway or 3D shape additions. Portal rendering is not certified seamless.
+- Full browser testing blocked by local navigation policy (ERR_BLOCKED_BY_ADMINISTRATOR). GPU performance of new multipass effects on the user's machine is unknown. Sorting and error diffusion have resolution limits to manage workload.
+
+VERIFICATION
+- 13 GLSL shader compilations and 11 program links in offscreen GLES context.
+- Isolated GPU tests: identity, pixelation block sampling, binary Bayer quantization, sorting sample preservation and full glyph replacement.
+- Synthetic palette test reproduced V71 NaN, verified finite V72 palette, audio-dependent color changes and artwork integration.
+- Synthetic error-diffusion output checks (Floyd-Steinberg, Atkinson, Sierra-lite).
+- All 43 selector entries, JavaScript syntax, literal DOM references and script paths verified. All 20 manifest asset checksums matched, 2,322,585 splats retained.
+
+RESEARCH REFERENCES (independent implementation, not copied code)
+- Careaga et al., Datamoshing with Optical Flow (SIGGRAPH Asia 2023), https://yaksoy.github.io/datamosh/
+- AuraASCII, glyph atlas and gradient-based character selection, https://github.com/sunilgentyala/auraascii
+- Morphing ASCII shader, glyph-cell memory and SDF concepts, https://github.com/niccolofanton/morphing-ascii-shader
+- ASCII/dither shader algorithm families, https://github.com/Codeptor/ascii-dither-shader
+- Ordered dithering and screen pixelation, https://godotshaders.com/shader/simple-ordered-dithering-and-screen-pixelation/
