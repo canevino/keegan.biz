@@ -32,7 +32,7 @@ void main(){
  float midZone=exp(-.22*dot(orig-vec3(-.70,-2.05,1.20),orig-vec3(-.70,-2.05,1.20)));
  float highZone=clamp(exp(-.30*dot(orig-vec3(1.10,-1.30,1.64),orig-vec3(1.10,-1.30,1.64)))+exp(-.25*dot(orig-vec3(-2.20,-1.18,1.82),orig-vec3(-2.20,-1.18,1.82))),0.,1.);
  vec3 centerWorld=vec3(-.65,-.55,1.45); vec3 target=shape>.001?cloudTarget(id):vec3(0.);float rho=length(target.xy);vec2 radialXY=target.xy/max(rho,.0001);vec3 torus=vec3(radialXY*(1.65+.46*target.z),.48*(rho-1.3));target=mix(target,torus,ringMix);vec3 ribbon=vec3(radialXY*(.60+.95*abs(target.z)+.15*rho),target.z*1.22);ribbon.xy=mat2(cos(target.z*1.7),sin(target.z*1.7),-sin(target.z*1.7),cos(target.z*1.7))*ribbon.xy;target=mix(target,ribbon,ribbonMix);float cs=cos(cloudSpin),sn=sin(cloudSpin); target.xy=mat2(cs,sn,-sn,cs)*target.xy; target+=centerWorld;
- vec3 anchored=roomWarp(orig,roomArt.x*(1.-smoothstep(.02,.25,shape)),phase);p=mix(anchored,target,localShape);float driftGate=smoothstep(.025,.12,shape)*(1.-smoothstep(.23,.47,shape));float loose=smoothstep(.58,.86,seed2);vec3 drift=vec3(sin(phase*.64+orig.z*3.1+seed*9.),cos(phase*.49+orig.x*2.5+seed3*8.),sin(phase*.55+orig.y*2.3+seed2*6.));p+=drift*(.06+.19*loose)*driftGate;
+ vec3 anchored=roomWarp(orig,roomArt.x*(1.-smoothstep(.02,.25,shape)),phase);p=mix(anchored,target,localShape);p+=(repair>.5?0.:1.)*rhythm.x*bassZone*(1.-localShape)*.024*vec3(sin(orig.z*2.2),cos(orig.x*2.0),sin(orig.y*1.7));float driftGate=smoothstep(.025,.12,shape)*(1.-smoothstep(.23,.47,shape));float loose=smoothstep(.58,.86,seed2);vec3 drift=vec3(sin(phase*.64+orig.z*3.1+seed*9.),cos(phase*.49+orig.x*2.5+seed3*8.),sin(phase*.55+orig.y*2.3+seed2*6.));p+=drift*(.06+.19*loose)*driftGate;
  float keepAway=1.; float field=motion*(.06+.24*bassZone+.12*midZone+.17*highZone)*smoothstep(.035,.24,shape);
  vec3 flow=vec3(sin(phase*.73+orig.y*2.1+orig.z*1.2),cos(phase*.62+orig.x*1.9-orig.z*.8),sin(phase*.48+orig.x*1.3+orig.y*.9));
  float beat=bands.w; float role=.5+.5*sin(phase*.046+orig.y*.72);float pulse=(rhythm.x*shape*.12+bands.x*(.44*shape))*bassZone*(.45+.55*role);
@@ -71,8 +71,8 @@ void main(){
  float stain=roomArt.y*(1.-localShape);
 vec3 grade=pow(max(rgb,vec3(.0)),vec3(1.10));
  vec3 shadowTint=mix(vec3(1.),mix(tintB,tintA,.38),roomRecolor*.22);
- vec3 surfaceTint=mix(vec3(1.),mix(vec3(.62),tintA*1.28,.82),roomRecolor);
- vec3 illumination=mix(vec3(k+snare+hats),sourceLight,colorAmount);illumination+=night*(tintA*lampPool*(.28+.43*crossfade)+tintB*windowPool*(.14+.36*(1.-crossfade))+tintC*floorMask*.10);float practical=2.6*exp(-2.05*dot(lp-vec3(-2.53,-1.73,1.96),lp-vec3(-2.53,-1.73,1.96)));illumination=mix(vec3(practical+.035),illumination*1.45,openingLight);surfaceTint=mix(surfaceTint,mix(tintB,tintC,pigment)*1.55,stain*(.12+.48*wallMask+.25*floorMask));vec3 toned=grade*surfaceTint*ambient*shadowTint+grade*illumination*(.22+.74*night)*(.40+.60*night)+illumination*.018*glowAmount;toned=max(toned,grade*(.025+.012*(1.-night)));
+ vec3 surfaceTint=mix(vec3(1.),mix(vec3(.85),tintA/max(.35,max(tintA.r,max(tintA.g,tintA.b))),.52),roomRecolor);
+ vec3 illumination=mix(vec3(k+snare+hats),sourceLight,colorAmount);illumination+=night*(tintA*lampPool*(.28+.43*crossfade)+tintB*windowPool*(.14+.36*(1.-crossfade))+tintC*floorMask*.10);float practical=2.6*exp(-2.05*dot(lp-vec3(-2.53,-1.73,1.96),lp-vec3(-2.53,-1.73,1.96)));illumination=mix(vec3(practical+.035),illumination*1.45,openingLight);surfaceTint=mix(surfaceTint,mix(tintB,tintC,pigment)*1.35,stain*(.10+.32*wallMask+.16*floorMask));vec3 toned=grade*surfaceTint*ambient*shadowTint+grade*illumination*(.22+.74*night)*(.40+.60*night)+illumination*.018*glowAmount;toned=max(toned,grade*(.025+.012*(1.-night)));
  toned+=stain*.06*lampPool*tintA; float peak=max(toned.r,max(toned.g,toned.b));toned/=1.+.45*max(0.,peak-.78);
 
  toned=mix(rgb,toned,max(1.-openingLight,max(max(roomDark,roomRecolor),max(chapterLight*colorAmount,max(.28*lightAudio.w,.58*glowAmount)))));
@@ -142,7 +142,7 @@ void main(){
  if(fx[14]>.001){vec2 q=p*vec2(5.,5./aspect)+vec2(seed*.17,t*.035);float f=fbm(q),g=fbm(q+vec2(3.8,6.2));p+=fx[14]*vec2(f-.48,g-.48)*.32;}
  if(fx[16]>.001){vec2 cell=floor(p*vec2(12.,8.));float j=hash21(cell+seed);p+=fx[16]*step(.55,j)*vec2(j-.5,hash(j*17.)-.5)*.075;}
  if(fx[5]>.001){vec2 q=foldCoords(p,fx[5],seed);float variant=hash(floor(seed*3.1));if(variant>.33)q=vec2(q.y,q.x);if(variant>.66){vec2 r=(q-.5)*mat2(.7071,.7071,-.7071,.7071);r=foldCoords(r+.5,fx[5]*.8,seed+7.);q=.5+vec2(r.x*.7071-r.y*.7071,r.x*.7071+r.y*.7071);}p=mix(p,q,fx[5]*.82);}
- if(fx[9]>.001){float wave=sin(p.y*12.+t*.28)+.36*sin(p.y*31.-t*.44);p.x+=fx[9]*wave*(.055+.037*kick);p.y+=fx[9]*(.022+.014*kick)*sin(p.x*14.+t*.21);}
+ if(fx[9]>.001){vec2 q=p*vec2(7.,5.);float rise=sin(q.y*1.4+t*.27+sin(q.x*.8))+.4*sin(q.y*3.1-t*.35+q.x);float mask=.24+.76*smoothstep(.10,.9,noise(q*.45+vec2(0.,-t*.06)));p+=fx[9]*mask*vec2(rise*(.014+.018*kick),sin(q.x*1.6+t*.18)*.008);}
  if(fx[10]>.001){float band=floor(p.y*(3.+floor(hash(seed+10.)*6.)));float mask=max(.22+.16*mod(band,2.),smoothstep(.52,.88,noise(vec2(band*1.1,seed*5.1))));vec2 q=vec2(fract(p.x*(1.+1.4*fx[10])+band*.11),p.y);p=mix(p,q,fx[10]*.58*mask);}
  if(fx[24]>.001){float r=floor(p.y*(18.+floor(hash(seed+24.)*93.)));p.x+=fx[24]*(hash(r+seed*9.)-.5)*.18*step(.45,hash(r+seed));p.y=mix(p.y,(floor(p.y*80.)+.5)/80.,fx[24]*.35);} if(fx[32]>.001){p.x+=fx[32]*(.014*sin(p.y*110.+t*.35)+.035*noise(vec2(floor(p.y*28.),seed)));}
  if(fx[12]>.001){vec2 q=p-.5;p=.5+q*(1.+fx[12]*.22*sin(length(q)*21.-t*.38));}
@@ -152,7 +152,7 @@ void main(){
  // Misalignment: offset selected panels in both axes, independent of chromatic effects.
  if(fx[23]>.001){vec2 block=floor((p+vec2(.03*noise(p*5.+seed),0.))*vec2(5.,9.));float h=hash21(block+seed);p+=fx[23]*step(.54,h)*vec2(h-.5,hash21(block+12.)-.5)*.085;}
  // Shader glitch: continuously evolving coordinate shearing and quantized phase.
- if(fx[21]>.001){vec2 q=p-.5;float angle=fx[21]*.42*sin(q.y*17.+t*.6+seed);q=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*q;p=mix(p,.5+q+vec2(sin(q.y*40.+t)*.022,cos(q.x*22.-t)*.018),fx[21]);}
+ if(fx[21]>.001){vec2 q=p-.5;float angle=fx[21]*(.24+.13*snare)*sin(q.y*17.+t*.32+seed);q=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*q;p=mix(p,.5+q+vec2(sin(q.y*40.+t)*.022,cos(q.x*22.-t)*.018),fx[21]);}
  p=1.-abs(mod(p,2.)-1.);vec3 col=texture(frameTex,p).rgb;
  float reg=clamp(fx[6]+m*.25,0.,1.);if(reg>.001){vec2 o=reg*vec2(.012+.010*sin(t*.11)+.012*snare,.006*cos(t*.17));vec3 c=vec3(texture(frameTex,1.-abs(mod(p+o,2.)-1.)).r,col.g,texture(frameTex,1.-abs(mod(p-o,2.)-1.)).b);col=mix(col,c,smoothstep(0.,.30,reg));}
 
