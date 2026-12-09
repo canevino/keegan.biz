@@ -23,3 +23,5 @@ body:not(.editor) .editor-nav{display:none}footer{justify-content:flex-end;backg
 #eqShape{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;height:20px;align-items:end;margin:4px 0 8px}#eqShape i{display:block;height:var(--eq,0%);background:currentColor;opacity:.65;min-height:1px}
 
 #fpsReadout{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+#sourceGate{position:fixed;left:20px;bottom:65px;z-index:9;font-size:14px;color:var(--ink);background:#171613;padding:8px 10px}#sourceGate button{margin-left:10px}body:has(#sourceGate:not([hidden])) #loading{top:20px;left:50%;transform:translateX(-50%);width:min(260px,60vw);padding:7px;border:0;background:transparent}body:has(#sourceGate:not([hidden])) #modeToggle,body:has(#sourceGate:not([hidden])) #playToggle{pointer-events:none;opacity:.4}

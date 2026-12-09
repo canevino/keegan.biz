@@ -12,14 +12,14 @@ async function decode(files){let buffers=[];const downloads=files.map(f=>fetch(f
 
  // Non-destructive repair pass. Captured geometry is authoritative; inferred backing
  // remains stronger in gaps and is attenuated where dense captured points already exist.
- const cell=.04, nx=176,ny=144,nz=88,ox=-4.0,oy=-4.0,oz=-.25,grid=new Uint16Array(nx*ny*nz);
+ const cell=.04, nx=176,ny=144,nz=88,ox=-4.0,oy=-4.0,oz=-.25,grid=new Float32Array(nx*ny*nz);
  function voxel(k){const x=Math.floor((positions[k]-ox)/cell),y=Math.floor((positions[k+1]-oy)/cell),z=Math.floor((positions[k+2]-oz)/cell);return x>=0&&x<nx&&y>=0&&y<ny&&z>=0&&z<nz?[x,y,z]:null;}
  const index=(x,y,z)=>(z*ny+y)*nx+x;
- for(let j=0;j<N;j++){if(groups[j]!==0||attr[j*4]>>>24<45)continue;const v=voxel(j*4);if(v){const i=index(...v);if(grid[i]<65535)grid[i]++;}}
+ for(let j=0;j<N;j++){if(groups[j]!==0||attr[j*4]>>>24<45)continue;const v=voxel(j*4);if(v){const i=index(...v);grid[i]+=Math.min(1.5,Math.max(.15,positions[j*4+3]/.025))*(attr[j*4]>>>24)/255;}}
  let adjusted=0;
  for(let j=0;j<N;j++){const g=groups[j],k=j*4;if(g!==3&&g!==4)continue;const v=voxel(k);if(!v)continue;const [x,y,z]=v;let nearby=0;for(let dz=-1;dz<=1;dz++)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=x+dx,b=y+dy,c=z+dz;if(a>=0&&a<nx&&b>=0&&b<ny&&c>=0&&c<nz)nearby+=grid[index(a,b,c)]*(dx===0&&dy===0&&dz===0?1:.20);}
- const t=clamp((nearby-4)/20,0,1),factor=1-(g===3?.76:.60)*t*t*(3-2*t);const old=attr[k]>>>24,alpha=Math.round(old*factor);if(alpha!==old){attr[k]=((attr[k]&0xffffff)|(alpha<<24))>>>0;adjusted++;}}
- console.info('Splat coverage repair: '+adjusted+' inferred points attenuated; originals unchanged');
+ const t=clamp((nearby-6)/24,0,1),factor=1-(g===3?.72:.52)*t*t*(3-2*t);const old=attr[k]>>>24,alpha=Math.min(255,Math.round(old*factor*(1+.18*(1-t))));if(alpha!==old){attr[k]=((attr[k]&0xffffff)|(alpha<<24))>>>0;adjusted++;}}
+ console.info('Splat coverage repair: '+adjusted+' inferred points adjusted; originals unchanged');
  buffers=null;cloud=new Float32Array(N*3);morphSeed=new Float32Array(N);cloudSeed=new Float32Array(N);candidateRank=new Float32Array(N);for(let i=0;i<N;i++){candidateRank[i]=rnd(i^0x5bd1e995);morphSeed[i]=rnd(i)*.48;cloudSeed[i]=rnd(i^0x71f2);const z=2*rnd(i^0x19a2)-1,a=2*Math.PI*rnd(i^0x94bd),r=2.85*Math.pow(rnd(i^0xafe2),.55)*(.77+.19*Math.sin(a*3+z*4)+.12*Math.sin(a*7-z*5)),h=Math.sqrt(Math.max(0,1-z*z));cloud[i*3]=Math.cos(a)*h*r;cloud[i*3+1]=Math.sin(a)*h*r;cloud[i*3+2]=z*r;}const bins=Array.from({length:256},()=>[]),extras=[];for(let i=0;i<N;i++){if(groups[i]<2)bins[Math.floor(candidateRank[i]*256)].push(i);else extras.push(i);}rankedBase=Uint32Array.from(bins.flat());extraIds=Uint32Array.from(extras.sort((a,b)=>((groups[a]===3?0:groups[a]===4?1:groups[a]===2?2:3)-(groups[b]===3?0:groups[b]===4?1:groups[b]===2?2:3)) || candidateRank[a]-candidateRank[b]));{const candidates=new Uint32Array(extraIds.length+rankedBase.length);let count=0;for(const list of [extraIds,rankedBase])for(const i of list){const k=i*4,g=groups[i],x=positions[k],y=positions[k+1],z=positions[k+2];if(g!==10&&g!==11&&x>=-3.6&&x<=2.25&&y>=-3.65&&y<=1.30&&z>=.12&&z<=3.23)candidates[count++]=i;}portalCandidates=candidates.subarray(0,count);}ids=new Uint32Array(N+500000);keys=new Uint16Array(N+500000);counts=new Uint32Array(65536);offsets=new Uint32Array(65536);const p=positions.slice();postMessage({type:'data',n:N,positions:p,attr,sh},[p.buffer,attr.buffer,sh.buffer]);}
 function roomSmooth(lo,hi,v){const q=clamp((v-lo)/(hi-lo),0,1);return q*q*(3-2*q);}
 function doorKeep(x,y){const d=x*x+y*y;return d<=.55*.55?0:d>=1.05*1.05?1:roomSmooth(.55,1.05,Math.sqrt(d));}
