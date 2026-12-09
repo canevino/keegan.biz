@@ -3,16 +3,33 @@
  * See LICENSE.txt and source.html. No warranty. */
 // Foreground clocks share elapsed time; bounded integration prevents large camera jumps.
 export function frameSteps(elapsed){const seconds=Math.max(0,Number.isFinite(elapsed)?elapsed:0)/1000;const step=Math.min(seconds,.20);return {camera:step,composition:step};}
-// Apply after musical modulation. All effects remain selectable in manual mode.
+// Profiles in mixer order. [maximum, attack seconds, release seconds, evolution period,
+// relative GPU cost, family, visual salience]. Manual mixer bypasses automatic constraints.
+export const effectProfiles=[
+ ['monochrome',.64,5,7,19,.05,'tone',.45],['channel shift',.84,4,6,17,.05,'tone',.55],['color folding',.85,4,6,21,.05,'tone',.52],['negative',.90,5,7,26,.05,'tone',.90],
+ ['pixelation',.88,5,7,18,.10,'raster',.88],['image folding',.90,5,8,24,.18,'optics',.92],['misregistration',.90,3,5,15,.12,'print',.55],['dithering',.86,4,7,22,.60,'print',.66],['glyph reconstruction',.94,8,9,29,.75,'raster',1],
+ ['wave displacement',.92,4,6,20,.15,'optics',.75],['split image',.85,4,7,18,.13,'fracture',.86],['threshold',.65,5,8,24,.12,'tone',.85],['feedback warp',.80,5,7,23,.22,'temporal',.76],['recursive optical folds',.96,6,8,28,.27,'optics',1],['fractal refraction',.92,5,8,26,.60,'optics',.93],['material textures',.72,5,7,23,.18,'print',.58],
+ ['temporal mosaic',.72,5,7,20,.26,'temporal',.88],['datamosh',.82,5,8,28,1.40,'temporal',1],['pixel sorting',.94,5,7,23,1.50,'raster',1],['jpeg corruption',.86,4,7,17,.22,'fracture',.81],['rgb splitting',.92,3,5,16,.20,'print',.69],['shader glitch',.87,4,7,19,.18,'optics',.83],['fragmentation',.92,5,8,23,.50,'fracture',.96],['misalignment',.87,4,7,20,.20,'fracture',.83],
+ ['linewarp',.78,4,6,18,.15,'fracture',.66],['posterize',.88,5,7,25,.10,'tone',.74],['gaussian blur',.62,6,8,26,.65,'soft',.48],['halftone',.72,5,7,23,.23,'print',.71],['stochastic dithering',.79,4,7,21,.22,'print',.63],['bloom / ink bleed',.90,5,8,27,.55,'soft',.63],['contour outlines',.82,4,7,21,.25,'print',.73],['sharpen',.66,5,7,20,.25,'print',.43],
+ ['vhs smear',.79,4,6,18,.20,'fracture',.65],['scanlines',.75,4,6,19,.10,'print',.42],['kaleidoscope',.95,6,9,30,.40,'optics',1],['emboss',.45,5,8,24,.26,'tone',.65],['displacement field',.94,5,7,25,.28,'optics',.90],['tile mosaic',.90,5,8,25,.20,'raster',.90],['solarize',.82,5,8,24,.10,'tone',.86],['duotone',.91,5,7,27,.10,'tone',.82],['lens distortion',.92,5,8,28,.12,'optics',.86],['chromatic aberration',.85,4,6,18,.18,'print',.66],['motion blur',.65,5,7,22,.50,'soft',.54]
+].map(([name,max,attack,release,period,cost,family,salience])=>({name,max,attack,release,period,cost,family,salience,holdMin:period*.65,holdMax:period*1.5}));
+const conflicts=[[0,35,.32],[0,11,.35],[11,35,.25],[11,38,.45],[7,27,.35],[7,28,.35],[8,27,.26],[8,37,.43],[4,37,.35],[13,34,.50],[26,31,.30],[26,42,.40],[16,17,.44],[17,18,.48],[12,17,.55],[3,38,.55]];
+export function compatibility(k,active){return conflicts.reduce((w,[a,b,f])=>w*((k===a&&active.includes(b)||k===b&&active.includes(a))?f:1),1);}
 export function limitAutomaticEffects(values,frameMs,opening=false){
- const caps=opening?{0:.28,11:.35,15:.38,16:.38,17:.42,26:.35,27:.35,35:.20,38:.55}:{0:.75,11:.70,15:.75,16:.65,17:.80,26:.70,27:.70,35:.48,38:.85};
+ for(let i=0;i<43;i++)values[i]=Math.min(effectProfiles[i].max,Math.max(0,Number.isFinite(values[i])?values[i]:0));
+ const caps=opening?{0:.28,8:.45,11:.32,15:.38,16:.35,17:.38,26:.30,27:.35,35:.20,38:.50}:{};
  for(const [k,v] of Object.entries(caps))values[k]=Math.min(values[k],v);
- // Avoid stacked image-collapse treatments wiping out detail in automatic mode.
- const suppressors=[[0,.6],[11,1],[15,.45],[26,.45],[27,.55],[35,1],[38,.4]];
- const collapse=suppressors.reduce((sum,[k,c])=>sum+values[k]*c,0),collapseCap=opening?.64:1.05;
+ // Soft interaction rules: neither member is forbidden, even in rare full-stack recipes.
+ for(const [a,b,f] of conflicts){const low=Math.min(values[a],values[b]),q=Math.max(0,Math.min(1,(low-.09)/.50));const k=values[a]<values[b]?a:b;values[k]*=1-(1-f)*q;}
+ const suppressors=[[0,.65],[11,1],[15,.35],[26,.60],[27,.55],[35,1],[38,.35]];
+ const collapse=suppressors.reduce((sum,[k,c])=>sum+values[k]*c,0),collapseCap=opening?.58:.91;
  if(collapse>collapseCap)for(const [k] of suppressors)values[k]*=collapseCap/collapse;
- const expensive=[[7,.5],[8,.7],[14,.6],[17,1.4],[18,1.5],[22,.5],[26,.6],[29,.5],[34,.4],[42,.5]];
- const cap=2.5-1.25*Math.max(0,Math.min(1,(frameMs-26)/22))-.40*Math.max(0,Math.min(1,(frameMs-48)/22));
- const sum=expensive.reduce((n,[k,c])=>n+values[k]*c,0);if(sum>cap)for(const [k] of expensive)values[k]*=cap/sum;
+ const cap=renderCostCap(frameMs);
+ const sum=effectProfiles.reduce((n,p,k)=>n+values[k]*p.cost,0);if(sum>cap){const f=cap/sum;for(let k=0;k<43;k++)values[k]*=1-(1-f)*Math.min(1,effectProfiles[k].cost/.45);}
+ // The weighted cost must stay within budget even with many cheap layers.
+ capRenderedCost(values,frameMs);
  return values;
 }
+
+function renderCostCap(frameMs){return 3.2-1.25*Math.max(0,Math.min(1,(frameMs-26)/22))-.55*Math.max(0,Math.min(1,(frameMs-48)/22));}
+export function capRenderedCost(values,frameMs){const cap=renderCostCap(frameMs),cost=effectProfiles.reduce((n,p,k)=>n+values[k]*p.cost,0);if(cost>cap)for(let k=0;k<43;k++)values[k]*=cap/cost;return values;}
