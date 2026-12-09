@@ -1,11 +1,11 @@
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
-import {createEffects} from './effects.js?v=82.5';
-import {vs,fs,postVS,postFS,copyFS} from './shaders.js?v=82.5';
-import {openingEffects,openingEnd} from './opening.js?v=82.5';
-import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,createFramePacer} from './policy.js?v=82.5';
-import {createPaletteDeck,paletteRoles} from './wada.js?v=82.5';
+import {createEffects} from './effects.js?v=82.6';
+import {vs,fs,postVS,postFS,copyFS} from './shaders.js?v=82.6';
+import {openingEffects,openingEnd} from './opening.js?v=82.6';
+import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,createFramePacer} from './policy.js?v=82.6';
+import {createPaletteDeck,paletteRoles} from './wada.js?v=82.6';
 const framePacer=createFramePacer();const nextWada=createPaletteDeck();let wadaIndex=nextWada(),wadaRoles=paletteRoles(wadaIndex);
 const $=id=>document.getElementById(id), cv=$('view');
 $('showFps').onchange=()=>{$('fpsReadout').hidden=!$('showFps').checked;};if(new URLSearchParams(location.search).has('fps')){$('showFps').checked=true;$('fpsReadout').hidden=false;}
@@ -79,6 +79,7 @@ let route=scoreRoutes[0],routeAt=0,scoreSerial=0,scoreProgress=0,scoreLength=36,
 const scoreLights=[[.32,.22,.16,.36],[.80,.92,.48,.50],[.70,.42,.62,.54],[.36,.30,.40,.30],[.74,.46,.32,.48],[.65,.46,.86,.70],[.90,.54,.34,.62],[.52,.66,.92,.50],[.82,.88,.62,.72],[.28,.36,.50,.30],[.48,.42,.35,.40],[.40,.28,.20,.36],[.29,.95,.43,.68],[.83,.36,.93,.58],[.38,.82,.75,.85]];
 const scoreFamilies=[[6,7,15,9,12,20],[0,1,2,6,7,20,17],[5,6,9,12,14,21,22],[7,14,18,20,23],[6,9,14,20,21,19],[7,13,14,20,17,22],[5,9,13,14,22,23],[7,14,18,21,20],[3,4,10,11,16,17,19,20,22,23],[0,7,12,17,20,23],[6,7,9,14,18,22],[1,2,6,7,20,21],[5,13,14,36,41,29],[25,35,39,6,7,38],[12,17,18,20,23,36]];
 function scoreEnvelope(x,a,b){return ease((x-a)/.14)*ease((b-x)/.17);}
+let lastPaletteCue=-Infinity,lastDynamicCue=-Infinity, musicalGain=0;
 let responseMode=0,previousResponseMode=0,responseMix=1,filamentMix=0;const fxEnter=new Float64Array(43).fill(-1),fxQuiet=new Float32Array(43);let nextFxEnter=0;
 const responseNames=["saturation","optical breathing","filament tension","illumination"];
 function resetScore(){previousResponseMode=responseMode;responseMode=(responseMode+1+Math.floor(Math.random()*3))%4;responseMix=0;if(openingAge>20){wadaIndex=nextWada();wadaRoles=paletteRoles(wadaIndex);}outgoingFx=Float32Array.from(fxWeights);scoreSerial++;scoreRecipe=-1;scoreProgress=0;scoreAge=0;}
@@ -92,7 +93,7 @@ function pickChapter(section=audioFrame.section,reason='scheduled'){
  const weightFor=i=>i>=12?3.8:[0,1,2,11].includes(i)?1.3:abstractPhase(i)?(locked&&energy>.58?1.25:.85):.9;
 
  // Recall a palette and family for a returning section, but never replay the exact same recipe.
- const themeKey=section?.id?trackThemeKey+':'+section.id:null;const remembered=themeKey&&sectionThemes.get(themeKey);
+ const themeKey=section?.motifId?trackThemeKey+':motif:'+section.motifId:section?.id?trackThemeKey+':'+section.id:null;const remembered=themeKey&&sectionThemes.get(themeKey);
  if(remembered&&!quiet&&reason==='section'&&pool.includes(remembered.chapter))pool=[remembered.chapter,...pool.filter(x=>x!==remembered.chapter)];
  const weights=pool.map((i,j)=>i===previous?0:weightFor(i)*(remembered&&reason==='section'&&i===remembered.chapter?4:1)*Math.pow(.28,recentChapters.filter(x=>x===i).length)/(1+chapterVisits[i]*.05));
  let total=weights.reduce((a,b)=>a+b,0),r=Math.random()*total;let i=pool[weights.findIndex(v=>(r-=v)<0)]??pool.find(x=>x!==previous)??1;
@@ -112,11 +113,11 @@ function chapterFrame(dt){
   const groove=audioFrame.g,moveReady=!transition,locked=groove?.confidence>.58;
   const music=window.roomMusic,eventTime=music?.eventClock??0,events=music?.events||[];
   const since=eventTime>=previousCueClock?Math.max(previousCueClock,eventTime-.25):eventTime-.05;previousCueClock=eventTime;
-  const boundary=events.find(e=>(e.type==='section'||e.type.startsWith('layer-')&&e.strength>.82)&&e.t>lastMusicCue+.25&&e.t<=eventTime+.025&&e.t>=since-.02);if(boundary){sectionCueTime=eventTime;lastMusicCue=boundary.t;}
+  const boundary=events.filter(e=>(e.type==='section'&&e.strength>=.55||e.type.startsWith('layer-')&&e.strength>.82)&&e.t>lastMusicCue+.25&&e.t<=eventTime+.025&&e.t>=since-.02).sort((a,b)=>b.strength-a.strength)[0];if(boundary){sectionCueTime=eventTime;lastMusicCue=boundary.t;}
   const planned=events.find(e=>(e.type==='section'||e.type.startsWith('layer-')&&e.strength>.76)&&e.t>eventTime&&e.t<eventTime+5);
   const downbeat=groove?.confidence>=.40&&groove.meter>0&&groove.beatInBar===1&&groove.phase<.22;
   const pulseReady=groove?.confidence>=.40&&groove.phase<.18;const cue=boundary||downbeat||(!groove?.meter&&pulseReady)||(chapterTime>length+12&&!pulseReady&&!groove?.bpm);
-  const trackChange=trackPending&&scoreAge>32;const change=openingAge>40&&scoreAge>26&&(boundary||eventTime-sectionCueTime<1.2&&downbeat);
+  const trackChange=trackPending&&scoreAge>32;const change=openingAge>32&&scoreAge>22&&(boundary||eventTime-sectionCueTime<1.2&&downbeat);
   if(moveReady&&(trackChange&&cue||(change&&cue)||chapterTime>=length&&cue&&(!planned||chapterTime>length+24))){
     const pending=change?(sectionPending||sec):null;sectionPending=null;if(trackChange)trackPending=null;chapterTime=0;phaseFrom=visual?{...visual,colors:visual.colors.map(c=>c.slice()),bg:visual.bg.slice()}:null;
     lastTransitionReason=boundary?boundary.type:downbeat?"downbeat":pulseReady?"beat":"freeform evolution";phaseIndex=pickChapter(pending||sec,trackChange?'track':pending?'section':'scheduled');chapterScale=randomBetween(.96,1.12);sortDirty=true;
@@ -302,7 +303,7 @@ let paletteState=null,paletteTime=0,paletteBackground=null,backgroundExposure=nu
  const chosen=curated?wadaRoles.colors:selected==='scene'?chapter:overrides[selected]||chapter;
  const amount=manualMode?1:openingColor();const base=curated?chosen.map(c=>mix3([238,238,238],c,amount)):chosen;
  const now=performance.now(),dt=clamp((now-paletteTime)/1000,0,.3);paletteTime=now;
- const blend=1-Math.exp(-dt/10);const colorBlend=(a,b,t)=>a.map((v,i)=>Math.sqrt(mix(v*v,b[i]*b[i],t)));if(!paletteState)paletteState=base.map(c=>c.slice());else paletteState=paletteState.map((c,i)=>colorBlend(c,base[i],blend));
+ const blend=1-Math.exp(-dt/12);const colorBlend=(a,b,t)=>a.map((v,i)=>Math.sqrt(mix(v*v,b[i]*b[i],t)));if(!paletteState)paletteState=base.map(c=>c.slice());else paletteState=paletteState.map((c,i)=>colorBlend(c,base[i],blend));
  const [a,b,c]=paletteState.map(v=>v.map(x=>x/255));
  const background=curated?wadaRoles.background:chosen[1];
  if(!paletteBackground)paletteBackground=background.slice();else paletteBackground=colorBlend(paletteBackground,background,blend);
@@ -338,18 +339,19 @@ function updateMusicArc(dt){
  const active=!!music&&['local','tab','mic','device'].includes(music.source)&&$('react').checked&&Number($('response').value)>0;
  const secNow=music?.section||null;const e=active?clamp(.35*(.45*b[0]+.35*b[1]+.20*b[2])+.65*(secNow?.dynamic??0)):0;
  const eventTime=music?.eventClock??0,events=active?(music?.events||[]):[];
- if(eventTime<lastEventClock-.1){previousCueClock=-Infinity;lastMusicCue=-Infinity;sectionCueTime=-Infinity;lastLayerTimes.fill(-Infinity);layerActivity.fill(0);layerEffect.fill(-1);}lastEventClock=eventTime;
+ if(eventTime<lastEventClock-.1){lastPaletteCue=-Infinity;lastDynamicCue=-Infinity;previousCueClock=-Infinity;lastMusicCue=-Infinity;sectionCueTime=-Infinity;lastLayerTimes.fill(-Infinity);layerActivity.fill(0);layerEffect.fill(-1);}lastEventClock=eventTime;
  // Layer events are confirmed from several seconds of surrounding audio, not just loud transients.
  if(active)for(const ev of events){if(!ev.type.startsWith('layer-')||ev.t>eventTime+.035||ev.t<eventTime-.20||ev.t<=lastLayerTimes[ev.band]+.5)continue;lastLayerTimes[ev.band]=ev.t;if(ev.type==='layer-in'){const choices=ev.band<3?[9,36,24]:ev.band<6?[6,13,25]:[7,30,41];layerEffect[ev.band]=choices[Math.floor(Math.random()*choices.length)];layerActivity[ev.band]=ev.strength;}else layerActivity[ev.band]=0;}
+ if(active&&!introActive&&!manualMode&&!paused&&openingAge>34){const harmonic=events.find(ev=>ev.type==='harmony'&&ev.strength>.50&&ev.t<=eventTime+.025&&ev.t>=eventTime-.20&&ev.t>lastPaletteCue+18);if(harmonic){lastPaletteCue=harmonic.t;wadaIndex=nextWada();wadaRoles=paletteRoles(wadaIndex);lastTransitionReason='harmonic change (palette)';}const dynamic=events.find(ev=>(ev.type==='rise'||ev.type==='fall')&&ev.strength>.50&&ev.t<=eventTime+.025&&ev.t>=eventTime-.20&&ev.t>lastDynamicCue+7);if(dynamic){lastDynamicCue=dynamic.t;musicalGain=dynamic.type==='rise'?dynamic.strength:-dynamic.strength;}}musicalGain*=Math.exp(-dt/5);
  if(!active)layerActivity.fill(0);const upcoming=events.find(ev=>(ev.type==='section'||ev.type.startsWith('layer-')&&ev.strength>.76)&&ev.t>=eventTime&&ev.t<eventTime+5);anticipationCue=mix(anticipationCue,upcoming?easeSine(1-(upcoming.t-eventTime)/5)*openingBuild():0,1-Math.exp(-dt/1.5));
  visualPulse=visualPulse.map((v,i)=>{const a=active?clamp(Math.max(b[i]*.10,r[i]||0)):0;return mix(v,a,1-Math.exp(-dt/(a>v?.055:.30)));});
- const grid=music?.beatGrid;const pulse=grid?.confidence>=.40&&Number.isFinite(grid.phase)?Math.exp(-grid.phase*grid.period/.105):0;
- const status=grid?`${Math.round(grid.bpm)} BPM · ${grid.meter?'beat '+grid.beatInBar+' of '+grid.meter:'meter uncertain'}${grid.held?' · held':''}`:'Beat: acquiring';
+ const grid=music?.beatGrid;const pulse=grid?.confidence>=.40&&Number.isFinite(grid.phase)?Math.exp(-grid.phase*grid.period/.125):0;
+ const status=grid?`${Math.round(grid.bpm)} BPM · ${grid.meter?'beat '+grid.beatInBar+' of '+grid.meter:'meter uncertain'}${grid.held?' · held':''}${grid.native?' · native':''}`:'Beat: acquiring';
  if(lastBeatIndicator!==status){$('beatStatus').textContent=status;lastBeatIndicator=status;}const lamp=String(pulse>.32);if($('beatLamp').dataset.active!==lamp)$('beatLamp').dataset.active=lamp;
  responseMix=Math.min(1,responseMix+dt/6);const mappingText="Musical response: "+responseNames[responseMode]+(responseMix<1?" (transitioning)":"");if($('debugMapping').textContent!==mappingText)$('debugMapping').textContent=mappingText;
  const cueText='Visual transition: '+lastTransitionReason;if($('debugCue').textContent!==cueText)$('debugCue').textContent=cueText;
  beatAccent=active&&!paused&&!reduce&&!introActive?clamp(Math.max(pulse*(grid?.beatInBar===1?1:.8),!grid?Math.max(...r.slice(0,3))*.50:0)*fxValue('response')*(.35+.65*openingBuild())):0;musicPresence=mix(musicPresence,active?1:0,1-Math.exp(-dt/.45));
- musicArc=mix(musicArc,e,1-Math.exp(-dt/(e>musicArc?.75:2.4)));musicLong=mix(musicLong,e,1-Math.exp(-dt/12));
+ musicArc=mix(musicArc,clamp(e+musicalGain*.18),1-Math.exp(-dt/(e>musicArc?.75:2.4)));musicLong=mix(musicLong,e,1-Math.exp(-dt/12));
  musicContrast=mix(musicContrast,active?clamp(.35+(musicArc-musicLong)*3.2,0,1):0,1-Math.exp(-dt/1.4));
  lightAudio=lightAudio.map((v,i)=>{const target=active?(i<3?b[i]*(.35+.65*e):e):0;return mix(v,target,1-Math.exp(-dt/(target>v?1.1:2.8)));});
  if(!active){lastPhraseBeat=-1;phraseEnergy=mix(phraseEnergy,0,1-Math.exp(-dt/2));phraseContrast=mix(phraseContrast,0,1-Math.exp(-dt/2));}
@@ -427,7 +429,7 @@ function glitchFrame(dt){
  
  for(const [i,id] of [[0, 'fxLayer0'], [1, 'fxLayer1'], [2, 'fxLayer2'], [3, 'fxLayer3'], [4, 'pixelLayer'], [5, 'foldLayer'], [6, 'registerLayer'], [7, 'ditherLayer'], [8, 'asciiLayer'], [9, 'warpLayer'], [10, 'fxLayer10'], [11, 'fxLayer11'], [12, 'fxLayer12'], [13, 'fxLayer13'], [14, 'fractalLayer'], [15, 'materialLayer'], [16, 'fxLayer16'], [17, 'fxLayer17'], [18, 'fxLayer18'], [19, 'fxLayer19'], [20, 'fxLayer20'], [21, 'fxLayer21'], [22, 'fxLayer22'], [23, 'fxLayer23'], [24, 'linewarpLayer'], [25, 'posterizeLayer'], [26, 'blurLayer'], [27, 'halftoneLayer'], [28, 'noiseDitherLayer'], [29, 'bloomLayer'], [30, 'contourLayer'], [31, 'sharpenLayer'], [32, 'vhsLayer'], [33, 'scanlineLayer'], [34, 'kaleidoLayer'], [35, 'embossLayer'], [36, 'displaceLayer'], [37, 'mosaicLayer'], [38, 'solarizeLayer'], [39, 'duotoneLayer'], [40, 'lensLayer'], [41, 'chromaticLayer'], [42, 'motionBlurLayer']])fxTargets[i]=Math.max(fxTargets[i],fxValue(id)*soft);
 
- if(!manual&&!manualMode&&musicPresence>.05){for(let k=0;k<43;k++)if(fxTargets[k]>.01)fxTargets[k]*=.56+.64*musicArc;
+ if(!manual&&!manualMode&&musicPresence>.05){for(let k=0;k<43;k++)if(fxTargets[k]>.01)fxTargets[k]*=.48+.64*musicArc;
  const layerCandidates=layerEffect.map((k,i)=>({k,v:layerActivity[i]})).filter(x=>x.k>=0&&x.v>0).sort((a,b)=>(fxTargets[b.k]>.05?1:0)-(fxTargets[a.k]>.05?1:0)||b.v-a.v);const chosen=layerCandidates[0];if(chosen&&(fxTargets[chosen.k]>.05||Math.max(frameMean,gpuFrameMs)<36))fxTargets[chosen.k]=Math.max(fxTargets[chosen.k],strength*chosen.v*.40*fxValue('response'));
  // Anticipation modulates an existing distortion rather than opening another shader path.
  if(fxTargets[36]>.02)fxTargets[36]=Math.max(fxTargets[36],anticipationCue*strength*.28);glitchColorDrift=clamp(glitchColorDrift+.020*visualPulse[2]*strength); }
@@ -447,7 +449,7 @@ function glitchFrame(dt){
    limitAutomaticEffects(fxTargets,Math.max(frameMean,gpuFrameMs),introActive||openingAge<30);
  }
  // Final activation gate: all automatic layers, including late musical additions, receive their own envelope.
- if(inScore&&!manual){for(let k=0;k<43;k++){if(fxTargets[k]<.015){fxQuiet[k]+=dt;if(fxQuiet[k]>2&&fxWeights[k]<.025)fxEnter[k]=-1;}else{fxQuiet[k]=0;if(fxEnter[k]<0){if(fxWeights[k]>.025){fxEnter[k]=glitchClock-Math.max(3.5,effectProfiles[k].attack);}else{fxEnter[k]=Math.max(glitchClock,Math.min(glitchClock+24,nextFxEnter));nextFxEnter=fxEnter[k]+1.6;}}fxTargets[k]*=easeSine((glitchClock-fxEnter[k])/Math.max(3.5,effectProfiles[k].attack));}}}else{fxEnter.fill(-1);fxQuiet.fill(0);nextFxEnter=glitchClock;}
+ if(inScore&&!manual){for(let k=0;k<43;k++){if(fxTargets[k]<.015){fxQuiet[k]+=dt;if(fxQuiet[k]>2&&fxWeights[k]<.025)fxEnter[k]=-1;}else{fxQuiet[k]=0;if(fxEnter[k]<0){if(fxWeights[k]>.025){fxEnter[k]=glitchClock-Math.max(3.5,effectProfiles[k].attack);}else{fxEnter[k]=Math.max(glitchClock,Math.min(glitchClock+32,nextFxEnter));nextFxEnter=fxEnter[k]+2.4;}}fxTargets[k]*=easeSine((glitchClock-fxEnter[k])/Math.max(3.5,effectProfiles[k].attack));}}}else{fxEnter.fill(-1);fxQuiet.fill(0);nextFxEnter=glitchClock;}
  if(paused||reduce||visual.name==='Still'){fxTargets.fill(0);glitchColorDrift=0;}
  for(let i=0;i<43;i++)fxWeights[i]=mix(fxWeights[i],fxTargets[i],1-Math.exp(-dt*(manual||manualMode?3.0:(fxTargets[i]>fxWeights[i]?1.2/effectProfiles[i].attack:1.2/effectProfiles[i].release))));if(!manualMode&&!manual&&!paused&&!reduce&&openingAge<.12&&$('autoPhases').checked){for(let i=0;i<43;i++)fxWeights[i]=Math.max(fxWeights[i],fxTargets[i]);}
  // Do not reapply pairwise attenuation every frame. Only the hard rendering cost cap is needed here.
@@ -519,7 +521,7 @@ function loop(now){
   const coverTarget=!introActive&&!manualMode&&!paused&&!reduce&&$('autoMove').checked&&now-lastManual>12000&&sideRoomLeg()?1:0;
   sideRoomCover=mix(sideRoomCover,coverTarget,1-Math.exp(-dt/(coverTarget>sideRoomCover?.65:2.8)));
   if(!introActive&&!manualMode&&!paused)visual.shape=Math.max(visual.shape,.55*sideRoomCover);
-  const autoFilaments=!manualMode&&!introActive&&$('autoPhases').checked?openingBuild()*Math.max((phaseIndex===7||phaseIndex===6? .85: .0)*Math.sin(Math.PI*clamp(scoreProgress)),responseWeight(2)*(.24+.61*smoothstep(.08,.55,visual.shape))):0;const filamentTarget=paused||reduce?0:Math.max(Number($('filaments').value)/100,autoFilaments);filamentMix=mix(filamentMix,filamentTarget,1-Math.exp(-dt/2.2));
+  const autoFilaments=!manualMode&&!introActive&&$('autoPhases').checked?openingBuild()*Math.max((phaseIndex===7||phaseIndex===6? .85: .0)*Math.sin(Math.PI*clamp(scoreProgress)),responseWeight(2)*(.18+.67*smoothstep(.08,.55,visual.shape))):0;const filamentTarget=paused||reduce?0:Math.max(Number($('filaments').value)/100,autoFilaments);filamentMix=mix(filamentMix,filamentTarget,1-Math.exp(-dt/2.2));
   repairSmooth=mix(repairSmooth,repairTarget(),1-Math.exp(-dt*(introActive?3.0:1.45)));geometryAudio=geometryAudio.map((v,i)=>mix(v,audioFrame.b[i],1-Math.exp(-dt*5.5)));geometryRhythm=geometryRhythm.map((v,i)=>mix(v,Math.max(audioFrame.r[i],i===0?beatAccent:0)*(!manualMode?Math.max(.15,openingBuild()):1),1-Math.exp(-dt*(audioFrame.r[i]>v?25:12))));visual.spin=visual.shape>.001?phase*.12:0; visual.glitch=glitchFrame(compositionDt);if(paused||reduce||visual.name==='Still')visual.glitch=0;visual.ring*=easeSine((visual.shape-.60)/.40);visual.ribbon*=easeSine((visual.shape-.60)/.40);const autoOrbit=ready&&!introActive&&now>=autoResumeAt&&$('autoMove').checked&&!dragging&&!keys.size&&!transition&&now-lastManual>12000&&!paused&&!reduce;
   const viewMode=$('dissolveView').value;
   if(!autoOrbit||manualMode||viewMode!=='auto'){returningOrbit=false;viewRecoverUntil=0;}else if(orbitAnchor&&visual.shape<.76){returningOrbit=true;}
@@ -569,8 +571,8 @@ async function start(){
 
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
     quality();
-    const manifest=await fetch('assets/manifest.json?v=82.5').then(r=>{ if(!r.ok) throw Error('Scene manifest missing.'); return r.json(); });
-    worker=new Worker('worker.js?v=82.5');worker.onerror=e=>fail('Geometry worker: '+(e.message||'unknown error'));worker.onmessageerror=()=>fail('Geometry worker message could not be decoded.');
+    const manifest=await fetch('assets/manifest.json?v=82.6').then(r=>{ if(!r.ok) throw Error('Scene manifest missing.'); return r.json(); });
+    worker=new Worker('worker.js?v=82.6');worker.onerror=e=>fail('Geometry worker: '+(e.message||'unknown error'));worker.onmessageerror=()=>fail('Geometry worker message could not be decoded.');
     worker.onmessage=e=>{try{const m=e.data;if(m.type==='progress'){$('progress').value=m.value;$('loadText').textContent=m.text;}if(m.type==='data')initData(m);if(m.type==='sort')uploadSort(m);if(m.type==='error')fail(m.error);}catch(err){fail(err);}};
     worker.postMessage({type:'load',files:manifest.files.map(f=>({file:new URL('assets/'+f.file+'?v='+f.sha256.slice(0,12),location.href).href,group:f.group,additive:f.group===3}))});
     cv.addEventListener('webglcontextlost',e=>{ e.preventDefault(); fail('Graphics context lost. Reload the page.'); });
