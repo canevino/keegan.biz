@@ -1,7 +1,7 @@
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
-import {createEffects} from './effects.js?v=81.4';
+import {createEffects} from './effects.js?v=81.6';
 const $=id=>document.getElementById(id), cv=$('view');
 $('showFps').onchange=()=>{$('fpsReadout').hidden=!$('showFps').checked;};if(new URLSearchParams(location.search).has('fps')){$('showFps').checked=true;$('fpsReadout').hidden=false;}
 // Keep each independent layer value while showing one mixer channel at a time.
@@ -79,7 +79,7 @@ const chapters=[
 const architecture=[[.10,.48,.12,.62],[.14,.68,.20,.65],[.32,.63,.16,.62],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,.23,.04,.20],[.14,.52,.12,.65],[.86,.58,.72,.78],[.20,.95,.30,.76],[.55,.68,.95,.76]];
 const artProfiles=architecture; // existing abstract chapters stay fully abstract
 let fullRollStart=-1,nextFullRoll=90;
-let autoResumeAt=0,repairSmooth=0,geometryAudio=[0,0,0,0],geometryRhythm=[0,0,0,0];
+let autoResumeAt=0,repairSmooth=1,geometryAudio=[0,0,0,0],geometryRhythm=[0,0,0,0];
 
 let chapterScale=1,chapterVisits=Array(chapters.length).fill(0),sceneVariation={flow:.5,orbit:.5,light:.5,palette:.5};
 // Weighted chapters, with mandatory recovery after abstract excursions.
@@ -192,9 +192,11 @@ const randomBetween=(a,b)=>a+Math.random()*(b-a);
 const easeSine=t=>.5-.5*Math.cos(Math.PI*clamp(t,0,1));
 const roam={index:0,previous:-1,leg:null,visits:Array(roamPoints.length).fill(0)};let passage=null,lastPassage=0,nextPassage=72000,lastPortalScore=-1;
 function nearestWaypoint(){return roamPoints.reduce((best,p,i)=>Math.hypot(...sub(p.eye,camera.eye))<Math.hypot(...sub(roamPoints[best].eye,camera.eye))?i:best,0);}
+const viewAnchors=[[-.75,-2.35,1.45],[.65,-2.45,1.65],[-.8,-2.35,1.43],[-2.20,-1.65,1.48],[-.55,-2.25,1.45],[.45,-1.9,1.48],[-1.6,-2.15,1.48]];
+function aimAt(eye,target){const d=sub(target,eye);return {yaw:Math.atan2(-d[0],-d[1]),pitch:clamp(Math.atan2(d[2],Math.hypot(d[0],d[1])),-.32,.30)};}
 function randomPose(i){
   const p=roamPoints[i];
-  return {eye:p.eye.map((v,i)=>v+randomBetween(-1,1)*[.13,.13,.07][i]),yaw:p.yaw+randomBetween(-.10,.10),pitch:clamp(p.pitch+randomBetween(-.04,.04),-.18,.16),fov:randomBetween(55,61)};
+  const eye=p.eye.map((v,i)=>v+randomBetween(-1,1)*[.10,.10,.045][i]);const focus=viewAnchors[i].map((v,k)=>v+randomBetween(-1,1)*[.20,.10,.12][k]);return {eye,...aimAt(eye,focus),focus,fov:randomBetween(55,61)};
 }
 function hermite(a,b,va,vb,t){const t2=t*t,t3=t2*t;return (2*t3-3*t2+1)*a+(t3-2*t2+t)*va+(-2*t3+3*t2)*b+(t3-t2)*vb;}
 function routeNext(index,previous){const n=roamPoints.length,options=[(index+n-1)%n,(index+1)%n];const weights=options.map(i=>(i===previous?.035:1)/(1+roam.visits[i]*.12));return Math.random()<weights[0]/(weights[0]+weights[1])?options[0]:options[1];}
@@ -203,13 +205,14 @@ function beginRoam(now,rejoin=false){
   if(rejoin){roam.index=nearestWaypoint();roam.previous=-1;}
   const firstRejoin=rejoin&&openingAge<40&&roam.index===0;const next=prior?prior.lookAhead:firstRejoin?1:routeNext(roam.index,roam.previous),lookAhead=routeNext(next,roam.index);
   const to=randomPose(next);to.yaw=mixAngle(from.yaw,to.yaw,1);
+  const fromFocus=prior?.to.focus||[from.eye[0]-3*Math.sin(from.yaw)*Math.cos(from.pitch),from.eye[1]-3*Math.cos(from.yaw)*Math.cos(from.pitch),from.eye[2]+3*Math.sin(from.pitch)];
   const delta=sub(to.eye,from.eye),out=sub(roamPoints[lookAhead].eye,to.eye);
   const move=clamp(Math.max(Math.hypot(...delta)/.12,Math.abs(to.yaw-from.yaw)/.10),12,30)*1000*mix(1.18,.84,fxValue('cameraDrift'));
   const tangent=normalize(delta).map((v,i)=>v+normalize(out)[i]);const turnContinuity=Math.max(.20,Math.hypot(...tangent)/2);const endVelocity=normalize(tangent).map(v=>v*.000085*turnContinuity);
   const startVelocity=prior?prior.endVelocity:camera.velocity.map(v=>v/1000);
   const angular=['yaw','pitch','fov'];const endAngular=angular.map(k=>{const d=k==='yaw'?mixAngle(to[k],roamPoints[lookAhead][k],1)-to[k]:k==='fov'?0:roamPoints[lookAhead][k]-to[k];const a=(to[k]-from[k])/move,b=d/Math.max(12000,Math.hypot(...out)/.12*1000);return a*b>0?2*a*b/(a+b):0;});
   const startAngular=prior?prior.endAngular:[0,0,0];
-  roam.leg={from,to,next,lookAhead,start:now,hold:0,move,startTangent:startVelocity.map(v=>v*move),endTangent:endVelocity.map(v=>v*move),endVelocity,startAngular,endAngular,rejoin,scan:0,zoom:0};
+  roam.leg={from,to,fromFocus,next,lookAhead,start:now,hold:0,move,startTangent:startVelocity.map(v=>v*move),endTangent:endVelocity.map(v=>v*move),endVelocity,startAngular,endAngular,rejoin,scan:0,zoom:0};
 }
 
 function station(name){introActive=false;
@@ -268,8 +271,7 @@ function updateRoam(now){
   if(t<l.move){
     const u=clamp(t/l.move,0,1), e=u;
     const h00=2*e**3-3*e**2+1,h10=e**3-2*e**2+e,h01=-2*e**3+3*e**2,h11=e**3-e**2;camera.target=l.from.eye.map((v,i)=>h00*v+h10*l.startTangent[i]+h01*l.to.eye[i]+h11*l.endTangent[i]);l.pathVelocity=l.from.eye.map((v,i)=>((6*e*e-6*e)*v+(3*e*e-4*e+1)*l.startTangent[i]+(-6*e*e+6*e)*l.to.eye[i]+(3*e*e-2*e)*l.endTangent[i])*1000/l.move);if(l.rejoin&&openingAge<48&&roam.index===0){const arch=16*e*e*(1-e)*(1-e),slope=32*e*(1-e)*(1-2*e)*1000/l.move;camera.target[2]+=.085*arch;l.pathVelocity[2]+=.085*slope;camera.target[1]-=.045*arch;l.pathVelocity[1]-=.045*slope;}
-    camera.wantYaw=hermite(l.from.yaw,l.to.yaw,l.startAngular[0]*l.move,l.endAngular[0]*l.move,e);
-    camera.wantPitch=hermite(l.from.pitch,l.to.pitch,l.startAngular[1]*l.move,l.endAngular[1]*l.move,e);
+    const focus=mix3(l.fromFocus,l.to.focus,easeSine(e));const aim=aimAt(camera.eye,focus);camera.wantYaw=aim.yaw;camera.wantPitch=aim.pitch;
     const phraseZoom=(!manualMode&&$('autoPhases').checked)?1.2*(.5+.5*Math.sin(phase*.025)):0;
     camera.wantFov=clamp(hermite(l.from.fov,l.to.fov,l.startAngular[2]*l.move,l.endAngular[2]*l.move,e)-phraseZoom*(manualMode?1:openingBuild())*(l.rejoin?easeSine(e/.25):1),42,68);
     return .18*Math.sin(Math.PI*e)**2;
@@ -285,7 +287,7 @@ function quality(){qualityBudget=2322585;budget=2322585;resScale=.80;if(test){bu
 
 
 for(const id of ['foldZoom','foldDepth','foldSymmetry','glyphSize','glyphMemory','sortLength','sortThreshold','moshHold','moshSmear','moshDecay','blurRadius'])$(id).oninput=()=>{$(id+'Out').value=$(id).value;frameDirty=true;};
-for(const id of ['glyphSet','glyphEdge','ditherMode','sortAxis','sortOrder','sortMetric','blurOrder'])$(id).onchange=()=>{frameDirty=true;};
+for(const id of ['glyphPaper','glyphSet','glyphEdge','ditherMode','sortAxis','sortOrder','sortMetric','blurOrder'])$(id).onchange=()=>{frameDirty=true;};
 let paletteState=null,paletteTime=0;function paletteNow(sec,boost=.78){
  const overrides={amber:[[222,146,64],[157,83,38],[238,217,180]],blue:[[65,120,218],[85,160,204],[205,219,231]],rose:[[190,68,113],[118,66,132],[227,193,207]],green:[[70,158,119],[45,106,94],[203,221,191]],silver:[[175,191,211],[127,148,174],[229,230,226]]};
  const selected=$('roomPalette').value;
@@ -309,7 +311,7 @@ let portalCoverage=[0,0];let idUploadBuffers=[],idUploadIndex=0;function uploadI
 let portalPreloadAt=-Infinity;let portalCooldown=0,portalCrossings=0,portalRushUntil=0,portalEpoch=0,drawEpoch=0,lastIds=null,portalPrepared=null,portalRequest=null;
 function portalSide(){return basis().forward[0]<-basis().forward[1]?0:1;}
 function rawAmount(){const d=Math.max(0,-2.80-camera.eye[0],camera.eye[0]-1.45,-2.80-camera.eye[1],camera.eye[1]-1.10,camera.eye[2]-2.98,.34-camera.eye[2]);return Math.max(ease(d/.85),ease((orbitMix-.10)/.60),visual?.raw||0);}
-function repairTarget(){const arrival=introActive?easeSine((introTime-5)/10):1;const e=camera.eye;const outside=Math.max(0,-2.97-e[0],e[0]-2.19,-2.98-e[1],e[1]-1.19,e[2]-2.98,.30-e[2]);return arrival*(1-ease((outside-.45)/2.4))*(1-ease(((visual?.shape||0)-.08)/.52));}
+function repairTarget(){const arrival=1;const e=camera.eye;const outside=Math.max(0,-2.97-e[0],e[0]-2.19,-2.98-e[1],e[1]-1.19,e[2]-2.98,.30-e[2]);return arrival*(1-ease((outside-.45)/2.4))*(1-ease(((visual?.shape||0)-.08)/.52));}
 function repairAmount(){return repairSmooth;}
 function figureAmount(){return 0;}
 function roomDarkness(){
@@ -472,10 +474,10 @@ void main(){
  // Keep inferred backing out of the captured front-wall window openings.
  float windowX=max(1.-smoothstep(.40,.54,abs(orig.x+1.98)),1.-smoothstep(.40,.54,abs(orig.x-.40)));
  float windowZ=smoothstep(1.08,1.21,orig.z)*(1.-smoothstep(2.45,2.58,orig.z));
- float frontWall=1.-smoothstep(.48,.95,abs(orig.y+2.89));
- float sideWindow=(1.-smoothstep(.35,.70,abs(orig.x+2.83)))*smoothstep(-2.75,-2.58,orig.y)*(1.-smoothstep(-1.50,-1.30,orig.y))*windowZ;
+ float frontWall=1.-smoothstep(.16,.36,abs(orig.y+2.89));
+ float sideWindow=(1.-smoothstep(.16,.36,abs(orig.x+2.83)))*smoothstep(-2.75,-2.58,orig.y)*(1.-smoothstep(-1.50,-1.30,orig.y))*windowZ;
  alpha*=1.-max(windowX*windowZ*frontWall,sideWindow);
- if(a.w==3u)alpha*=sourceAdditive?.86:.93;
+ if(a.w==3u)alpha*=sourceAdditive?.94:.98;
  }
  float cloudAlpha=.28+.64*seed2; alpha=mix(alpha,cloudAlpha,smoothstep(.01,.52,localShape)); if(a.w==5u)alpha*=1.-smoothstep(.16,.72,dissolution); if(repair>.5)alpha*=repairMix; alpha*=(1.-min(vanish,.76))*(1.-.06*sin(3.14159265*localShape));if(a.w==0u&&(orig.x< -2.91||orig.x>1.55||orig.y< -2.93||orig.y>1.15||orig.z<.12||orig.z>3.08))alpha*=1.-isolate*.22;if(a.w==1u)alpha*=mix(1.,1.28,smoothstep(.03,.72,localShape));if(a.w<2u)alpha*=mix(1.,.88,copyCode>0u?0.:rawMix);
  vec3 cloudP=target-centerWorld;float radius=length(cloudP);float az=atan(cloudP.y,cloudP.x+1e-6);float spiral=.5+.5*cos(az*3.0+radius*2.1-cloudP.z*2.8+phase*.24);float knots=.5+.5*sin(cloudP.z*3.9+az*2.0-phase*.19);float structure=.06+.94*pow(spiral,1.65)*(.16+.84*pow(knots,.8));float density=mix(.60,1.,structure);float densityCut=mix(1.,density,smoothstep(.55,.99,localShape));alpha*=mix(.08,1.,smoothstep(seed3-.055,seed3+.055,densityCut));
@@ -726,7 +728,7 @@ async function start(){
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
     quality();
     const manifest=await fetch('assets/manifest.json?v=61').then(r=>{ if(!r.ok) throw Error('Scene manifest missing.'); return r.json(); });
-    worker=new Worker('worker.js?v=81.5'); worker.onerror=e=>fail(e.message); worker.onmessage=e=>{ try{ const m=e.data; if(m.type==='progress'){ $('progress').value=m.value; $('loadText').textContent=m.text; } if(m.type==='data') initData(m); if(m.type==='sort') uploadSort(m); if(m.type==='error') fail(m.error); } catch(err){ fail(err); } };
+    worker=new Worker('worker.js?v=81.6'); worker.onerror=e=>fail(e.message); worker.onmessage=e=>{ try{ const m=e.data; if(m.type==='progress'){ $('progress').value=m.value; $('loadText').textContent=m.text; } if(m.type==='data') initData(m); if(m.type==='sort') uploadSort(m); if(m.type==='error') fail(m.error); } catch(err){ fail(err); } };
     worker.postMessage({type:'load',files:manifest.files.map(f=>({file:new URL('assets/'+f.file+'?v='+f.sha256.slice(0,12),location.href).href,group:f.group,additive:f.file==='source-additive.spz'}))});
     cv.addEventListener('webglcontextlost',e=>{ e.preventDefault(); fail('Graphics context lost. Reload the page.'); });
     gateControls(true);panel('music'); requestAnimationFrame(loop);
