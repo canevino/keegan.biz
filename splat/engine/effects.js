@@ -66,17 +66,17 @@ float bayer(ivec2 p,int n){int rank=0;for(int i=0;i<3;i++){if((1<<i)>=n)break;in
 vec3 quant(vec3 c,float levels,float t){return clamp(floor(c*(levels-1.)+t)/(levels-1.),0.,1.);}
 vec3 source(vec2 p){return sampleAt(p);}
 void main(){vec2 p=uv,px=1./size;
- if(fx[4]>.001){float width=1.+floor(pow(fx[4],1.65)*55.);p=(floor(uv*size/width)*width+width*.5)/size;}
- vec3 c=source(p);float l=lum(c);
+ float block=1.+pow(fx[4],1.65)*55.;float w0=floor(block),w1=w0+1.;vec2 p0=(floor(uv*size/w0)*w0+w0*.5)/size,p1=(floor(uv*size/w1)*w1+w1*.5)/size;
+ vec3 c=fx[4]>.001?mix(source(p0),source(p1),smoothstep(0.,1.,fract(block))):source(p);float l=lum(c);
  if(fx[41]>.001){vec2 d=(p-.5)*fx[41]*.065;c=vec3(source(p+d).r,c.g,source(p-d).b);}
  if(fx[42]>.001){vec2 d=normalize(vec2(cos(seed*.18),sin(seed*.18)))*fx[42]*.022;vec3 sm=vec3(0.);for(int i=-4;i<=4;i++)sm+=source(p+d*float(i)/4.);c=mix(c,sm/9.,fx[42]);}
  if(fx[32]>.001){vec3 trail=source(p-vec2(.018*fx[32],0.));c=mix(c,vec3(trail.r,c.g,trail.b),fx[32]*.65);}
  if(fx[29]>.001&&blurReady>.5){vec3 bloom=texture(blurred,p).rgb;c+=max(bloom-vec3(.10),vec3(0.))*fx[29]*.8;}
  if(fx[30]+fx[31]+fx[35]>.001){vec3 a=source(p+vec2(px.x,0.)),b=source(p-vec2(px.x,0.)),d=source(p+vec2(0.,px.y)),e=source(p-vec2(0.,px.y));vec3 lap=4.*c-a-b-d-e;float edge=clamp(length(vec2(lum(a-b),lum(d-e)))*2.8,0.,1.);c+=lap*fx[31]*.9;c=mix(c,c*.3+paletteB*edge*.9,fx[30]);c=mix(c,vec3(.48+lum(a-b+d-e)*2.),fx[35]);}
  l=lum(c);if(fx[39]>.001)c=mix(c,mix(paletteA*.12,paletteC,smoothstep(.02,.85,l)),fx[39]);if(fx[38]>.001)c=mix(c,mix(c,1.-c,smoothstep(.45,.58,l)),fx[38]);
- if(fx[25]>.001){float levels=max(2.,floor(mix(128.,3.,pow(fx[25],.55))));c=quant(c,levels,.5);}
+ if(fx[25]>.001){float levels=max(2.,mix(128.,3.,pow(fx[25],.55)));c=mix(quant(c,floor(levels),.5),quant(c,floor(levels)+1.,.5),fract(levels));}
  if(fx[11]>.001){float th=mix(.30,.52,fx[11]);c=mix(c,vec3(step(th,lum(c))),smoothstep(0.,1.,fx[11]));}
- if(fx[7]>.001||fx[28]>.001){float amt=max(fx[7],fx[28]);float levels=max(2.,floor(mix(64.,2.,pow(amt,.65))));float spacing=1.+floor(amt*2.);ivec2 cell=ivec2(floor(p*size/spacing));float d=ditherMode<=0?hash(vec2(cell)):bayer(cell,ditherMode);if(ditherMode==-1)d=texelFetch(blueNoise,ivec2(cell.x&63,cell.y&63),0).r;if(fx[28]>fx[7])d=hash(vec2(cell)+floor(seed));c=quant(c,levels,d);}
+ if(fx[7]>.001||fx[28]>.001){float amt=max(fx[7],fx[28]);float levels=max(2.,mix(64.,2.,pow(amt,.65)));float spacing=1.+floor(hash(vec2(seed,28.))*3.);ivec2 cell=ivec2(floor(p*size/spacing));float d=ditherMode<=0?hash(vec2(cell)):bayer(cell,ditherMode);if(ditherMode==-1)d=texelFetch(blueNoise,ivec2(cell.x&63,cell.y&63),0).r;if(fx[28]>fx[7])d=hash(vec2(cell)+floor(seed));c=mix(quant(c,floor(levels),d),quant(c,floor(levels)+1.,d),fract(levels));}
  if(fx[27]>.001){vec2 q=mat2(.866,.5,-.5,.866)*(p*size)/mix(4.,14.,fx[27]);float radius=sqrt(clamp(1.-lum(c),0.,1.))*.63;float ink=1.-smoothstep(radius-.05,radius+.05,length(fract(q)-.5));c=mix(c,mix(vec3(.83,.79,.70),c*.22,ink),fx[27]);}
  if(fx[33]>.001)c*=1.-fx[33]*.32*(.5+.5*cos(p.y*size.y*3.14159265));
  // Full-frame glyph reconstruction from the composed, warped image, not the original scene.
