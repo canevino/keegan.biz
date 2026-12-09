@@ -35,7 +35,7 @@ void main(){vec2 block=floor(uv*fieldSize);vec3 mv=texture(flow,uv).rgb;vec2 d=(
  vec2 blockMotion=(texture(flow,(block+.5)/fieldSize).xy-.5)*4.*reach/size;
  vec2 q=uv+mix(blockMotion,d,mv.z*.64)*(1.30+smear*4.0);vec3 old=texture(memory,bound(q)).rgb;
  float retention=mix(.94,.998,hold)*(1.-decay*.07);retention*=mix(.92,1.,mv.z);retention*=mix(.91,1.,motion);float refresh=smoothstep(.985,1.,hash(block+vec2(floor(age*.35),seed)))*.8;
- float weight=selected*retention*(1.-refresh);if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.))))weight=0.;outColor=vec4(mix(fresh,old,weight),1.);}
+ float weight=selected*retention*(1.-refresh);weight=min(weight,.975);if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.))))weight=0.;outColor=vec4(mix(fresh,old,weight),1.);}
 `;
 // Sort contiguous eligible pixels inside bounded runs. Actual discrete samples,
 // no randomly offset neighbours and no translucent overlay. At half resolution.
