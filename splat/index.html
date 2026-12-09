@@ -12,6 +12,7 @@
     <button id="door" class="editor-nav">doorway</button>
     <button id="back" class="editor-nav">back</button>
     <button id="kitchen" class="editor-nav">kitchen</button>
+    <button id="floor" class="editor-nav">floor</button>
     <button id="musicToggle" aria-expanded="false">music</button>
     <button id="playToggle" disabled aria-pressed="true">pause</button><button id="modeToggle" disabled aria-pressed="false">manual</button><button id="effectsToggle" aria-expanded="false" hidden>effects</button>
     <button id="full" aria-label="Fullscreen">fullscreen</button>
@@ -27,11 +28,11 @@
     <audio id="audio" controls preload="metadata" hidden></audio>
     <div id="queueControls" class="choices tight" hidden><button id="previous" disabled>previous</button><button id="next" disabled>next</button><button id="clearAudio" disabled>clear</button></div>
     <ol id="queue" aria-label="Local audio queue" hidden></ol>
-    <p id="audioStatus" role="status" hidden></p>
+    <p id="audioStatus" role="status" hidden></p><button id="cancelAnalysis" hidden>cancel analysis</button>
   </section>
   <section id="liveInput" aria-label="Live audio" hidden>
     <div class="choices tight"><button id="tabAudio" aria-pressed="false">tab audio</button><button id="deviceAudio" aria-pressed="false">device audio</button><button id="micAudio" aria-pressed="false">microphone</button><button id="stopInput" disabled>stop</button></div>
-    <label class="check"><input id="bufferAudio" type="checkbox" checked> 30-second buffered playback</label>
+    <label class="check"><input id="bufferAudio" type="checkbox" checked> 30-second buffered tab playback</label>
     <p id="liveStatus" role="status">Choose audio.</p>
   </section>
   <div class="music-response">
@@ -44,7 +45,7 @@
       <p id="debugSection">Section: waiting</p><p id="debugGroove">Groove: no signal</p>
       <label class="check"><input id="deepAnalysis" type="checkbox" checked> Essentia</label><p id="debugEssentia">Essentia: waiting for audio</p><p id="debugMIR">Structure: waiting</p><p id="debugStrength">Reactive strength: 0%</p><p id="debugEQ">EQ (40 Hz–16 kHz)</p><div id="eqShape" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <label class="check"><input id="showFps" type="checkbox"> show frame rate</label><p id="renderStatus" class="note"></p>
-      <p id="debugBuffer">Buffer: idle</p>
+      <p id="debugBuffer">Buffer: idle</p><p id="debugEvents">Timeline: waiting</p>
       <p id="debugEngine">Analyzer: idle</p>
     </details>
   </div>
@@ -77,5 +78,5 @@
 
 </aside>
 
-<script src="mir.js?v=82.1"></script><script src="structure.js?v=82.1"></script><script src="essentia-adapter.js?v=82.1"></script><script src="audio-timeline.js?v=82.1"></script><script src="music.js?v=82.1"></script><script type="module" src="scene.js?v=82.1"></script>
+<script src="mir.js?v=82.2"></script><script src="structure.js?v=82.2"></script><script src="essentia-adapter.js?v=82.2"></script><script src="audio-timeline.js?v=82.2"></script><script src="musical-events.js?v=82.2"></script><script src="music.js?v=82.2"></script><script type="module" src="scene.js?v=82.2"></script>
 </body></html>

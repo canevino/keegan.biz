@@ -1,11 +1,11 @@
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
-import {createEffects} from './effects.js?v=82.1';
-import {vs,fs,postVS,postFS,copyFS} from './shaders.js?v=82.1';
-import {openingEffects,openingEnd} from './opening.js?v=82.1';
-import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost} from './policy.js?v=82.1';
-import {createPaletteDeck,paletteRoles} from './wada.js?v=82.1';
+import {createEffects} from './effects.js?v=82.2';
+import {vs,fs,postVS,postFS,copyFS} from './shaders.js?v=82.2';
+import {openingEffects,openingEnd} from './opening.js?v=82.2';
+import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost} from './policy.js?v=82.2';
+import {createPaletteDeck,paletteRoles} from './wada.js?v=82.2';
 const nextWada=createPaletteDeck();let wadaIndex=nextWada(),wadaRoles=paletteRoles(wadaIndex);
 const $=id=>document.getElementById(id), cv=$('view');
 $('showFps').onchange=()=>{$('fpsReadout').hidden=!$('showFps').checked;};if(new URLSearchParams(location.search).has('fps')){$('showFps').checked=true;$('fpsReadout').hidden=false;}
@@ -45,7 +45,7 @@ const C=[-.65,-.55,1.45];let introActive=!reduce,introTime=0;const INTRO_REVEAL_
 let openingAge=0, musicStarted=false, sourceWaiting=true;
 const sourceReady=()=>['local','tab','mic','device'].includes(window.roomMusic?.source);
 const openingColor=()=>easeSine((openingAge-10)/15);
-const openingBuild=()=>.12+.88*easeSine((openingAge-12)/24);
+const openingBuild=()=>.08+.92*easeSine((openingAge-12)/34);
 const chapters=[
  {name:'Memory',length:36,shape:0,vanish:0,glitch:0,light:.10,orbit:0,ring:0,ribbon:0,echo:0,colors:[[231,194,143],[175,189,205],[235,226,209]],bg:[4,4,8]},
  {name:'Prism',length:30,shape:0,vanish:0,glitch:.10,light:.93,orbit:0,ring:0,ribbon:0,echo:.22,colors:[[50,115,232],[118,171,231],[230,190,136]],bg:[15,24,37]},
@@ -107,10 +107,13 @@ function chapterFrame(dt){
   if(key&&key!==lastSectionKey){const hadSection=!!lastSectionKey;lastSectionKey=key;if(hadSection||sec.silence)sectionPending=sec;}
   chapterTime+=dt*(.82+Number($('speed').value)/100*.24);scoreAge+=dt;
   const length=Math.max(88,chapters[phaseIndex].length*2.4)*chapterScale*(musicPresence>.5?1.24:1);scoreLength=length;scoreProgress=clamp(chapterTime/length,0,1);
-  const groove=audioFrame.g,moveReady=!transition,locked=grooveBlend>.65;
-  const cue=sec?.silence||!locked||(groove?.beat%4===0&&groove.phase<.28)||chapterTime>length+2;
-  const trackChange=trackPending&&scoreAge>70;const change=sectionPending&&!sectionPending.silence&&scoreAge>95&&(sec?.age??0)>=8;
-  if(moveReady&&(trackChange||(change&&cue)||chapterTime>=length&&cue)){
+  const groove=audioFrame.g,moveReady=!transition,locked=groove?.confidence>.58;
+  const music=window.roomMusic,eventTime=music?.eventClock??0,events=music?.events||[];
+  const boundary=events.some(e=>e.type==='section'&&Math.abs(e.t-eventTime)<.22);
+  const downbeat=locked&&groove.meter>0&&groove.beatInBar===1&&groove.phase<.22;
+  const cue=boundary||downbeat||(locked&&(!groove.meter)&&groove.phase<.16)||(!locked&&chapterTime>length+5)||chapterTime>length+12;
+  const trackChange=trackPending&&scoreAge>70;const change=openingAge>46&&scoreAge>34&&(boundary||sectionPending&&!sectionPending.silence&&(sec?.age??0)>=1&&cue);
+  if(moveReady&&(trackChange&&cue||(change&&cue)||chapterTime>=length&&cue)){
     const pending=change?sectionPending:null;sectionPending=null;if(trackChange)trackPending=null;chapterTime=0;phaseFrom=visual?{...visual,colors:visual.colors.map(c=>c.slice()),bg:visual.bg.slice()}:null;
     phaseIndex=pickChapter(pending||sec,trackChange?'track':pending?'section':'scheduled');chapterScale=randomBetween(.96,1.12);sortDirty=true;
   }
@@ -163,7 +166,8 @@ const stations={
   room:{eye:[.69,-.48,1.60],yaw:.65,pitch:-.04,range:[.28,.35,.18]},
   door:{eye:[-1.98,-.04,1.56],yaw:1.42,pitch:-.05,range:[.22,.22,.15]},
   back:{eye:[.92,.58,1.55],yaw:2.72,pitch:-.03,range:[.28,.26,.18]},
-  kitchen:{eye:[-3.35,.35,1.55],yaw:Math.PI/2,pitch:-.04,range:[.12,.10,.10]}
+  kitchen:{eye:[-3.35,.35,1.55],yaw:Math.PI/2,pitch:-.04,range:[.12,.10,.10]},
+  floor:{eye:[-.50,.50,.58],yaw:1.05,pitch:.15,range:[.10,.10,.06]}
 };
 const camera={eye:(introActive?introStart:stations.seat.eye).slice(),target:(introActive?introStart:stations.seat.eye).slice(),yaw:0,pitch:introActive?-.137:-.02,wantYaw:0,wantPitch:introActive?-.137:-.02,fov:60,wantFov:60,roll:0,velocity:[0,0,0],station:'seat'};
 let transition=null,pointers=new Map(),dragging=false,lastPinch=0,keys=new Set(),lastManual=-Infinity;
@@ -178,14 +182,16 @@ const roamPoints=[
   {eye:[-2.62,.24,1.53],yaw:1.57,pitch:-.03},
   {eye:[-3.35,.35,1.55],yaw:1.57,pitch:-.04},
   {eye:[-4.24,.43,1.58],yaw:0,pitch:-.10},
-  {eye:[1.52,.63,1.55],yaw:1.57,pitch:-.03}
+  {eye:[1.52,.63,1.55],yaw:1.57,pitch:-.03},
+  {eye:[-.50,.50,.58],yaw:1.05,pitch:.15},
+  {eye:[.48,.52,.62],yaw:1.25,pitch:.12}
 ];
 // Randomized camera choreography along the existing interior route. No teleporting.
 const randomBetween=(a,b)=>a+Math.random()*(b-a);
 const easeSine=t=>.5-.5*Math.cos(Math.PI*clamp(t,0,1));
 const roam={index:0,previous:-1,leg:null,visits:Array(roamPoints.length).fill(0)};
 function nearestWaypoint(){return roamPoints.reduce((best,p,i)=>Math.hypot(...sub(p.eye,camera.eye))<Math.hypot(...sub(roamPoints[best].eye,camera.eye))?i:best,0);}
-const viewAnchors=[[-.65,-1.85,1.35],[.55,-1.80,1.45],[-.85,-1.65,1.30],[-1.65,-1.40,1.35],[-4.0,.05,1.4],[.42,-1.55,1.42],[-1.40,-1.55,1.38],[-4.05,.12,1.45],[-4.45,-.50,1.55],[-3.20,.22,1.45],[.1,-.65,1.45]];
+const viewAnchors=[[-.65,-1.85,1.35],[.55,-1.80,1.45],[-.85,-1.65,1.30],[-1.65,-1.40,1.35],[-4.0,.05,1.4],[.42,-1.55,1.42],[-1.40,-1.55,1.38],[-4.05,.12,1.45],[-4.45,-.50,1.55],[-3.20,.22,1.45],[.1,-.65,1.45],[-1.98,-.04,1.1],[-1.4,-.62,1.15]];
 function aimAt(eye,target){const d=sub(target,eye);return {yaw:Math.atan2(-d[0],-d[1]),pitch:clamp(Math.atan2(d[2],Math.hypot(d[0],d[1])),-.32,.30)};}
 function randomPose(i){
   const p=roamPoints[i];
@@ -193,14 +199,14 @@ function randomPose(i){
 }
 function hermite(a,b,va,vb,t){const t2=t*t,t3=t2*t;return (2*t3-3*t2+1)*a+(t3-2*t2+t)*va+(-2*t3+3*t2)*b+(t3-t2)*vb;}
 // A connected physical route; the kitchen is entered via its actual jamb, not through a wall.
-const roamGraph=[[1,2,5],[0,2,3],[0,1,3,6],[1,2,4],[3,5,7],[0,4,6,7],[2,5,10],[4,5,8],[7,9],[8],[6]];
+const roamGraph=[[1,2,5,11],[0,2,3],[0,1,3,6],[1,2,4],[3,5,7],[0,4,6,7],[2,5,10,12],[4,5,8],[7,9],[8],[6],[0,12],[6,11]];
 // Side rooms are only entered while the image is already strongly transformed.
-const sideRoom=i=>i>=7;
+const sideRoom=i=>i>=7&&i<=10;
 let sideRoomCover=0;
 function roomEntryReady(){return !introActive&&openingAge>28&&((visual?.shape||0)>.50||[4,5,9,10,13,14,16,17,18,19,21,22,23,34,36,37,40].some(k=>fxWeights[k]>.52));}
 function roomRouteAllowed(from,to){return !sideRoom(to)||sideRoom(from)||roomEntryReady();}
 function sideRoomLeg(){return !!roam.leg&&(sideRoom(roam.index)||sideRoom(roam.leg.next));}
-function routeNext(index,previous){const options=(roamGraph[index]||[0]).filter(i=>roomRouteAllowed(index,i));const weights=options.map(i=>(i===previous&&options.length>1?.07:1)*(i>=7?1.8:1)/(1+roam.visits[i]*.32));let pick=Math.random()*weights.reduce((a,b)=>a+b,0);return options[weights.findIndex(w=>(pick-=w)<0)]??options[0];}
+function routeNext(index,previous){const options=(roamGraph[index]||[0]).filter(i=>roomRouteAllowed(index,i));const weights=options.map(i=>(i===previous&&options.length>1?.07:1)*(sideRoom(i)?1.8:i>=11?.75:1)/(1+roam.visits[i]*.32));let pick=Math.random()*weights.reduce((a,b)=>a+b,0);return options[weights.findIndex(w=>(pick-=w)<0)]??options[0];}
 function beginRoam(now,rejoin=false){
   const prior=rejoin?null:roam.leg;const from=prior?prior.to:{eye:camera.eye.slice(),yaw:camera.yaw,pitch:camera.pitch,fov:camera.fov};
   if(rejoin){roam.index=nearestWaypoint();roam.previous=-1;}
@@ -333,7 +339,7 @@ function updateMusicArc(dt){
  musicContrast=mix(musicContrast,active?clamp(.35+(musicArc-musicLong)*3.2,0,1):0,1-Math.exp(-dt/1.4));
  lightAudio=lightAudio.map((v,i)=>{const target=active?(i<3?b[i]:e):0;return mix(v,target,1-Math.exp(-dt/(target>v?1.1:2.8)));});
  if(!active){lastPhraseBeat=-1;phraseEnergy=mix(phraseEnergy,0,1-Math.exp(-dt/2));phraseContrast=mix(phraseContrast,0,1-Math.exp(-dt/2));}
- else if(g?.confidence>.65){if(g.beat!==lastPhraseBeat&&g.beat%4===0){phraseContrast=clamp(.5+(musicArc-phraseEnergy)*2.5,0,1);phraseEnergy=mix(phraseEnergy,musicArc,.45);}lastPhraseBeat=g.beat;}
+ else if(g?.confidence>.58){if(g.beat!==lastPhraseBeat&&(g.meter?g.beatInBar===1:g.beat%4===0)){phraseContrast=clamp(.5+(musicArc-phraseEnergy)*2.5,0,1);phraseEnergy=mix(phraseEnergy,musicArc,.45);}lastPhraseBeat=g.beat;}
  else {phraseEnergy=mix(phraseEnergy,musicArc,1-Math.exp(-dt/3));phraseContrast=mix(phraseContrast,musicContrast,1-Math.exp(-dt/2));lastPhraseBeat=-1;}
  const trackEvent=music?.trackEvent;if(trackEvent?.serial&&trackEvent.serial!==seenTrackSerial){seenTrackSerial=trackEvent.serial;trackThemeKey=trackEvent.key;lastSectionKey='';sectionPending=null;trackPending=trackEvent;lastPhraseBeat=-1;}const section=music?.section||null;if(section?.serial===0&&lastSectionKey){lastSectionKey='';sectionPending=null;}grooveBlend=mix(grooveBlend,active?(section?.lock||0):0,1-Math.exp(-dt/1.6));dynamicLift=mix(dynamicLift,active?(section?.rise||0)*fxValue('response'):0,1-Math.exp(-dt/(active&&(section?.rise||0)>dynamicLift?.35:2.5)));timbreLift=mix(timbreLift,active?(section?.texture||0)*fxValue('response'):0,1-Math.exp(-dt/1.4));if(active&&section?.textureBand>=0)timbreBand=section.textureBand;audioFrame={b:active?b:[0,0,0,0],r:active?r.slice():[0,0,0,0],g:active?g:null,section:active?section:null};return audioFrame;
 }
@@ -406,7 +412,7 @@ function glitchFrame(dt){
  
  for(const [i,id] of [[0, 'fxLayer0'], [1, 'fxLayer1'], [2, 'fxLayer2'], [3, 'fxLayer3'], [4, 'pixelLayer'], [5, 'foldLayer'], [6, 'registerLayer'], [7, 'ditherLayer'], [8, 'asciiLayer'], [9, 'warpLayer'], [10, 'fxLayer10'], [11, 'fxLayer11'], [12, 'fxLayer12'], [13, 'fxLayer13'], [14, 'fractalLayer'], [15, 'materialLayer'], [16, 'fxLayer16'], [17, 'fxLayer17'], [18, 'fxLayer18'], [19, 'fxLayer19'], [20, 'fxLayer20'], [21, 'fxLayer21'], [22, 'fxLayer22'], [23, 'fxLayer23'], [24, 'linewarpLayer'], [25, 'posterizeLayer'], [26, 'blurLayer'], [27, 'halftoneLayer'], [28, 'noiseDitherLayer'], [29, 'bloomLayer'], [30, 'contourLayer'], [31, 'sharpenLayer'], [32, 'vhsLayer'], [33, 'scanlineLayer'], [34, 'kaleidoLayer'], [35, 'embossLayer'], [36, 'displaceLayer'], [37, 'mosaicLayer'], [38, 'solarizeLayer'], [39, 'duotoneLayer'], [40, 'lensLayer'], [41, 'chromaticLayer'], [42, 'motionBlurLayer']])fxTargets[i]=Math.max(fxTargets[i],fxValue(id)*soft);
 
- if(!manual&&!manualMode&&musicPresence>.05){for(let k=0;k<43;k++){if(fxTargets[k]>.01){const p=visualPulse[k%3];fxTargets[k]=clamp(fxTargets[k]*(.92+.40*p)+.08*p*strength,0,1);}}glitchColorDrift=clamp(glitchColorDrift+.035*visualPulse[2]*strength);}
+ if(!manual&&!manualMode&&musicPresence>.05){for(let k=0;k<43;k++){if(fxTargets[k]>.01){const g=audioFrame.g,accent=g?.confidence>.58?Math.exp(-g.phase*8)*(g.beatInBar===1?1:.65)*fxValue('response'):0;const p=Math.max(visualPulse[k%3],accent*.78);fxTargets[k]=clamp(fxTargets[k]*(.84+.56*p)+.11*p*strength,0,1);}}glitchColorDrift=clamp(glitchColorDrift+.035*visualPulse[2]*strength);}
  if(!manualMode&&!manual){
    // Avoid featureless grey caused by stacking long-lived tone treatments.
    if(fxValue('embossLayer')===0)fxTargets[35]=Math.min(fxTargets[35],.25);
@@ -415,7 +421,7 @@ function glitchFrame(dt){
  }
  if(inScore&&!manual)fxTargets[11]=Math.min(fxTargets[11],.78);
  if(introActive&&!manualMode&&!manual){for(const k of [3,4,5,8,10,11,13,14,16,17,18,19,22,23,34,35,37,38])fxTargets[k]=Math.min(fxTargets[k],k===8?0:.09);}
- if(!manualMode&&!manual&&openingAge<38){const ramp=.10+.90*easeSine((openingAge-12)/26);for(let i=0;i<43;i++)fxTargets[i]*=ramp;}
+ if(!manualMode&&!manual&&openingAge<46){const ramp=.08+.92*easeSine((openingAge-12)/34);for(let i=0;i<43;i++)fxTargets[i]*=ramp;}
  if(!manualMode&&!manual&&fxTargets[8]>.055){const g=easeSine((fxTargets[8]-.055)/.24);for(const k of [7,27,28,30,31,35])fxTargets[k]*=1-.80*g;}
  if(!manualMode&&!manual){
    const heavy=[17,18,14,26,29,42,8];const ranked=heavy.slice().sort((a,b)=>(fxWeights[b]+fxTargets[b]*.35)-(fxWeights[a]+fxTargets[a]*.35));const limit=frameMean>31||gpuFrameMs>31?1:2;for(const k of ranked.slice(limit))if(fxTargets[k]>.025)fxTargets[k]=Math.min(fxTargets[k],.018);
@@ -541,8 +547,8 @@ async function start(){
 
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
     quality();
-    const manifest=await fetch('assets/manifest.json?v=82.1').then(r=>{ if(!r.ok) throw Error('Scene manifest missing.'); return r.json(); });
-    worker=new Worker('worker.js?v=82.1');worker.onerror=e=>fail('Geometry worker: '+(e.message||'unknown error'));worker.onmessageerror=()=>fail('Geometry worker message could not be decoded.');
+    const manifest=await fetch('assets/manifest.json?v=82.2').then(r=>{ if(!r.ok) throw Error('Scene manifest missing.'); return r.json(); });
+    worker=new Worker('worker.js?v=82.2');worker.onerror=e=>fail('Geometry worker: '+(e.message||'unknown error'));worker.onmessageerror=()=>fail('Geometry worker message could not be decoded.');
     worker.onmessage=e=>{try{const m=e.data;if(m.type==='progress'){$('progress').value=m.value;$('loadText').textContent=m.text;}if(m.type==='data')initData(m);if(m.type==='sort')uploadSort(m);if(m.type==='error')fail(m.error);}catch(err){fail(err);}};
     worker.postMessage({type:'load',files:manifest.files.map(f=>({file:new URL('assets/'+f.file+'?v='+f.sha256.slice(0,12),location.href).href,group:f.group,additive:f.group===3}))});
     cv.addEventListener('webglcontextlost',e=>{ e.preventDefault(); fail('Graphics context lost. Reload the page.'); });
