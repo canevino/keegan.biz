@@ -2,7 +2,7 @@
  * Modified 2026-12-08 (V79). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 /* Local full-track analysis in a worker. Audio never leaves the browser. */
-importScripts('mir.js?v=82.4','structure.js?v=82.4','musical-events.js?v=82.4');
+importScripts('mir.js?v=82.5','structure.js?v=82.5','musical-events.js?v=82.5');
 let deep=null;try{self.exports={};importScripts('vendor/essentia/essentia-wasm.umd.js?v=79','vendor/essentia/essentia.js-core.umd.js?v=79','essentia-adapter.js?v=79');deep=SplatEssentia.create(self.exports.EssentiaWASM,self.Essentia);}catch(e){console.warn('Local analysis: Essentia unavailable',e);}
 const N=4096;
 function fft(samples,center){const re=new Float64Array(N),im=new Float64Array(N);for(let i=0,j=0;i<N;i++){re[j]=(samples[center+i-N/2]||0)*(.5-.5*Math.cos(2*Math.PI*i/(N-1)));let bit=N>>1;while(bit&&(j&bit)){j^=bit;bit>>=1;}j^=bit;}for(let len=2;len<=N;len*=2){const angle=-2*Math.PI/len,wr=Math.cos(angle),wi=Math.sin(angle);for(let i=0;i<N;i+=len){let ar=1,ai=0;for(let j=0;j<len/2;j++){const k=i+j,l=k+len/2,tr=ar*re[l]-ai*im[l],ti=ar*im[l]+ai*re[l];re[l]=re[k]-tr;im[l]=im[k]-ti;re[k]+=tr;im[k]+=ti;const next=ar*wr-ai*wi;ai=ar*wi+ai*wr;ar=next;}}}return Float32Array.from(re.subarray(0,N/2),(x,i)=>Math.hypot(x,im[i])*4/N);}

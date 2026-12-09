@@ -3,7 +3,7 @@
 class AudioTimeline {
  constructor(delay=30){this.delay=delay;this.clear();}
  clear(){this.frames=[];}
- push(frame){const last=this.frames.at(-1);if(!Number.isFinite(frame.t)||last&&frame.t<=last.t)return;this.frames.push(frame);while(this.frames.length>2&&(this.frames[1].t<frame.t-this.delay-3||this.frames.length>2048))this.frames.shift();}
+ push(frame){const last=this.frames.at(-1);if(!Number.isFinite(frame.t)||last&&frame.t<=last.t)return;this.frames.push(frame);while(this.frames.length>2&&(this.frames[1].t<frame.t-this.delay-3||this.frames.length>8192))this.frames.shift();}
  at(t){let lo=0,hi=this.frames.length;while(lo<hi){const m=(lo+hi)>>1;if(this.frames[m].t<=t)lo=m+1;else hi=m;}return lo?this.frames[lo-1]:null;}
  forecast(t,offsets){return offsets.map(offset=>({offset,frame:this.at(t+offset)})).filter(v=>v.frame&&Math.abs(v.frame.t-t-v.offset)<.25).map(v=>({offset:v.offset,t:v.frame.t,bands:v.frame.bands.slice(),groove:{...v.frame.groove},section:{...v.frame.section}}));}
  static route(label,requested,settings){if(label==='mic'||label==='device')return 'live';if(settings.suppressLocalAudioPlayback!==true)return 'live';return requested?'buffer':'monitor';}
