@@ -10,4 +10,4 @@ try{
  engine=SplatEssentia.create(self.exports.EssentiaWASM,self.Essentia);
  postMessage({type:'ready',version:engine.version});
 }catch(e){failure=String(e);postMessage({type:'unavailable',error:failure});}
-onmessage=e=>{const m=e.data;if(m.type!=='analyze')return;try{if(!engine)throw Error(failure||'Essentia unavailable');if(generation!==m.generation){generation=m.generation;engine.reset();}const start=performance.now(),result=engine.analyze(m.mag,m.rate);postMessage({type:'result',generation:m.generation,result,ms:performance.now()-start});}catch(e){postMessage({type:'error',generation:m.generation,error:String(e)});}};
+onmessage=e=>{const m=e.data;if(m.type!=='analyze')return;try{if(!engine)throw Error(failure||'Essentia unavailable');if(generation!==m.generation){generation=m.generation;engine.reset();}const start=performance.now(),result=engine.analyze(m.mag,m.rate);postMessage({type:'result',generation:m.generation,audioTime:m.audioTime,result,ms:performance.now()-start});}catch(e){postMessage({type:'error',generation:m.generation,error:String(e)});}};
