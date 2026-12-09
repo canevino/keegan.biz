@@ -25,3 +25,5 @@ body:not(.editor) .editor-nav{display:none}footer{justify-content:flex-end;backg
 #fpsReadout{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 #sourceGate{position:fixed;left:20px;bottom:65px;z-index:9;font-size:14px;color:var(--ink);background:#171613;padding:8px 10px}#sourceGate button{margin-left:10px}body:has(#sourceGate:not([hidden])) #loading{top:20px;left:50%;transform:translateX(-50%);width:min(260px,60vw);padding:7px;border:0;background:transparent}body:has(#sourceGate:not([hidden])) #modeToggle,body:has(#sourceGate:not([hidden])) #playToggle{pointer-events:none;opacity:.4}
+
+.beat-readout{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:inherit}.beat-readout i{display:block;width:10px;height:10px;border:1px solid currentColor;background:#555;flex:none}.beat-readout i[data-active="true"]{background:#e4ff00;border-color:#e4ff00}#fpsTarget{width:auto;margin-left:8px}

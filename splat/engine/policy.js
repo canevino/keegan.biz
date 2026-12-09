@@ -33,3 +33,6 @@ export function limitAutomaticEffects(values,frameMs,opening=false){
 
 function renderCostCap(frameMs){return 3.2-1.25*Math.max(0,Math.min(1,(frameMs-26)/22))-.55*Math.max(0,Math.min(1,(frameMs-48)/22));}
 export function capRenderedCost(values,frameMs){const cap=renderCostCap(frameMs),cost=effectProfiles.reduce((n,p,k)=>n+values[k]*p.cost,0);if(cost>cap)for(let k=0;k<43;k++)values[k]*=cap/cost;return values;}
+
+// Frame pacing follows a deadline, avoiding systematic under-rate on 75/90/144 Hz displays.
+export function createFramePacer(){let next=null,lastRate=0;return (now,rate)=>{const interval=1000/rate;if(next===null||lastRate!==rate||now-next>interval*2){next=now;lastRate=rate;}if(now+0.7<next)return false;next+=interval;if(next<now-interval)next=now+interval;return true;};}

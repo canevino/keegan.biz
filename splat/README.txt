@@ -1,4 +1,4 @@
-Splat V82.3a
+Splat V82.4
 Copyright (C) 2026 Keegan Andrulis. Visualizer software: AGPL-3.0-only.
 Deploy by removing the old splat folder and installing this complete folder; do not merge. The scene uses all active layers of the three Maverick V33 archives. Geometry is encoded into the existing degree-1 SPZ format; the original PLY archives are separate source artwork. The source-layer inventory is in assets/manifest.json. Run locally: cd splat; python3 -m http.server 8000; open http://localhost:8000/.
 Native Essentia rebuilt from pinned commits; keep all source downloads and notices. See source.html and vendor/essentia/source/BUILD.txt.
@@ -10,3 +10,5 @@ Manual camera: drag to look, WASD to move horizontally, Q/E to change height, Sh
 V82.1: Tab capture requests a 30-second native PCM delay; if browser suppression is unconfirmed it uses live analysis, and device audio is analysis-only to avoid duplicate playback. Microphone remains live. Stop discards the buffer. Pause/seek/track changes at the capture source enter the same delayed timeline; restart capture to discard earlier queued audio. Uploaded files are analyzed before playback using a section map and onset/accent-based rhythm windows. Meter is an estimated beat grouping, not a guaranteed notated signature. Analysis can be canceled. Floor viewpoint is available in editor mode and automatic camera routes.
 
 Rhythm analysis uses timestamped PCM blocks from the lightweight audio worklet; spectral flux, beat-grid fitting and sustained spectral-layer change detection run in a worker. The bounded three-block PCM pool drops analysis samples under pressure, never audio playback. Diagnostics report analysis cost and dropped sample duration. Buffered and uploaded playback use audio-clock-aligned musical cues; layer detection is not named-instrument recognition. Meter remains an estimate.
+
+V82.4: Rhythm grid updates require sustained tempo evidence, with bounded prediction through short uncertain windows. Meter remains uncertain until repeated evidence supports a beat grouping. The diagnostic beat indicator uses the same audible-clock grid as the visual accent; response controls alter the art, not the indicator. Diagnostics also show the last major visual cue. Default draw target is 30 FPS, with 60 FPS selectable.
