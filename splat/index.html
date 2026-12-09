@@ -2,7 +2,7 @@
 <main id="stage" aria-label="Interactive living room"><canvas id="view" tabindex="0" aria-label="Drag to look around. Arrow keys turn. W A S D to move, Q and E for height, Shift for faster movement."></canvas><img id="fallback" alt="Living room" hidden></main>
 <header><a href="/">keegan.biz</a><span id="fpsReadout" hidden>0 fps</span></header>
 <div id="loading" role="status"><span id="loadText">Loading…</span><progress id="progress" max="100" value="0"></progress><button id="retry" hidden>reload</button></div>
-<div id="sourceGate" role="status">Connect music to begin. <button id="connectMusic">music</button></div>
+<div id="sourceGate" role="status"><span id="sourceGateText">Connect music to begin.</span> <button id="connectMusic">music</button></div>
 <div id="notice" role="status" aria-live="polite"></div>
 <footer>
   <div class="status"><span id="chapterStatus" hidden>Memory</span><span id="trackStatus" hidden></span></div>
@@ -31,6 +31,7 @@
   </section>
   <section id="liveInput" aria-label="Live audio" hidden>
     <div class="choices tight"><button id="tabAudio" aria-pressed="false">tab audio</button><button id="deviceAudio" aria-pressed="false">device audio</button><button id="micAudio" aria-pressed="false">microphone</button><button id="stopInput" disabled>stop</button></div>
+    <label class="check"><input id="bufferAudio" type="checkbox" checked> 30-second buffered playback</label>
     <p id="liveStatus" role="status">Choose audio.</p>
   </section>
   <div class="music-response">
@@ -43,6 +44,7 @@
       <p id="debugSection">Section: waiting</p><p id="debugGroove">Groove: no signal</p>
       <label class="check"><input id="deepAnalysis" type="checkbox" checked> Essentia</label><p id="debugEssentia">Essentia: waiting for audio</p><p id="debugMIR">Structure: waiting</p><p id="debugStrength">Reactive strength: 0%</p><p id="debugEQ">EQ (40 Hz–16 kHz)</p><div id="eqShape" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <label class="check"><input id="showFps" type="checkbox"> show frame rate</label><p id="renderStatus" class="note"></p>
+      <p id="debugBuffer">Buffer: idle</p>
       <p id="debugEngine">Analyzer: idle</p>
     </details>
   </div>
@@ -75,5 +77,5 @@
 
 </aside>
 
-<script src="mir.js?v=82.0"></script><script src="structure.js?v=82.0"></script><script src="essentia-adapter.js?v=82.0"></script><script src="music.js?v=82.0"></script><script type="module" src="scene.js?v=82.0"></script>
+<script src="mir.js?v=82.1"></script><script src="structure.js?v=82.1"></script><script src="essentia-adapter.js?v=82.1"></script><script src="audio-timeline.js?v=82.1"></script><script src="music.js?v=82.1"></script><script type="module" src="scene.js?v=82.1"></script>
 </body></html>
