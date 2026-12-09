@@ -10,7 +10,7 @@ export function openingEffects(t){
  const n=43, result=new Float32Array(n);
  const make=(start,initial=false)=>{
   const used=new Set(openingSlots.map(x=>x.k));
-  const pool=Array.from({length:n},(_,k)=>k).filter(k=>!used.has(k)&&k!==8);
+  const pool=Array.from({length:n},(_,k)=>k).filter(k=>!used.has(k)&&![8,14,17,18,26,29,42].includes(k));
   const k=pool[Math.floor(Math.random()*pool.length)];
   return {k,start,attack:3+Math.random()*7,hold:k===35?5+Math.random()*8:14+Math.random()*30,release:8+Math.random()*12,level:initial?initialIntensity*(.62+Math.random()*.25):.45+Math.random()*.55,phase:Math.random()*Math.PI*2,rate:.13+Math.random()*.19};
  };

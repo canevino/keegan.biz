@@ -1,41 +1,90 @@
 {
-  "version": "58",
+  "version": "81.10",
   "coordinates": "Blender XYZ, Z up",
   "files": [
     {
-      "file": "room-1.spz",
+      "file": "v33-part-1-0.spz",
       "group": 0,
-      "count": 522658,
-      "bytes": 9486203,
-      "sha256": "b2654c27c9849df7406decc340ed82d604d9daaf126b973c0ac3fd96e675d336"
+      "count": 400579,
+      "bytes": 7432128,
+      "sha256": "9270f983b9578754f7d7eba6f6de82d5e1e0e7df0b3bcf8d498ab69ba87c309c"
     },
     {
-      "file": "room-2.spz",
-      "group": 0,
-      "count": 573857,
-      "bytes": 8685018,
-      "sha256": "a78f0b45d6e9bd8e45ffbfc7f101f0db0206f399a290efa2bb0973fff1749819"
-    },
-    {
-      "file": "room-3.spz",
-      "group": 0,
-      "count": 577000,
-      "bytes": 10036051,
-      "sha256": "82852a2be37bacd00eb8756ba54764e4fbf32baff49da286f61d36a1687280a8"
-    },
-    {
-      "file": "exterior.spz",
+      "file": "v33-part-1-1.spz",
       "group": 1,
-      "count": 62847,
-      "bytes": 1220914,
-      "sha256": "d33a007be21b627bd4a92c42ef1bf58009d3b44bd890d72c5a82de7a5f3865f0"
+      "count": 19707,
+      "bytes": 397128,
+      "sha256": "df3f9b2feb7853f4825bd79183467814becd4fe1fb70ed3840fe139e44d4065c"
     },
     {
-      "file": "captured-repair.spz",
+      "file": "v33-part-1-2.spz",
       "group": 2,
-      "count": 1827,
-      "bytes": 29680,
-      "sha256": "fa6605205e208a98770e163ea55b4f23fc42c6e4fcfdc4f31b3068e970f74c00"
+      "count": 276809,
+      "bytes": 4643671,
+      "sha256": "5b2fb355f9e8f217092f78c43b9bf529662761740aab523202b6810b60fd8989"
+    },
+    {
+      "file": "v33-part-1-3.spz",
+      "group": 3,
+      "count": 153373,
+      "bytes": 2325763,
+      "sha256": "c9e6560b419f980382c5e78cb3da7822c8ba2c44076e24a007f1dc710534b7d9"
+    },
+    {
+      "file": "v33-part-2-0.spz",
+      "group": 0,
+      "count": 292999,
+      "bytes": 5378107,
+      "sha256": "6d206c4dcbeda955e25ab2b25d513be99c77f0981a6936b8f2c0f2bbd1615b8e"
+    },
+    {
+      "file": "v33-part-2-1.spz",
+      "group": 1,
+      "count": 21600,
+      "bytes": 416445,
+      "sha256": "1092a10f1adf207770cc22bc26feaec4a7a603bb69333b42c02b2d255f2ea92a"
+    },
+    {
+      "file": "v33-part-2-2.spz",
+      "group": 2,
+      "count": 540264,
+      "bytes": 7785621,
+      "sha256": "4bb40df3aa7358f3c58e504ae67b1f5042879131bbe05569c27d8c8c231f835e"
+    },
+    {
+      "file": "v33-part-2-3.spz",
+      "group": 3,
+      "count": 27182,
+      "bytes": 248544,
+      "sha256": "27e92eefe6c471188937696a8a867a28475aba0bbc720ec3d8ebd9b3ac0134c1"
+    },
+    {
+      "file": "v33-part-3-0.spz",
+      "group": 0,
+      "count": 309360,
+      "bytes": 5587012,
+      "sha256": "c06c1170cbd69ffb7e40fb906442906be898eef1ecdc9ad15ba1ee9c0481fea6"
+    },
+    {
+      "file": "v33-part-3-1.spz",
+      "group": 1,
+      "count": 21908,
+      "bytes": 415678,
+      "sha256": "718cafc5255be4e5099f36386c90578939ec3f28abe371fd0f4445bc5b3ff31e"
+    },
+    {
+      "file": "v33-part-3-2.spz",
+      "group": 2,
+      "count": 397653,
+      "bytes": 6652019,
+      "sha256": "1024911f04c7e1b577acc3be1b802857c42a497492785066455ba8c4f4610912"
+    },
+    {
+      "file": "v33-part-3-3.spz",
+      "group": 3,
+      "count": 153991,
+      "bytes": 842823,
+      "sha256": "f280270704176c5f95378be500eacebfdd27e404894bcf8ace2e97f2207cdcc8"
     },
     {
       "file": "kick-light.spz",
@@ -64,83 +113,932 @@
       "group": 9,
       "bytes": 12497,
       "sha256": "ac0c40b881d276672563bd106e5e6dcd3039c6cb3e07d5f9a93e8f8dfe9057af"
-    },
+    }
+  ],
+  "source_layers": [
     {
-      "file": "window-wall-source.spz",
-      "group": 0,
-      "count": 133538,
-      "bytes": 2224554,
-      "sha256": "c4691bad4dd4a5b796634c5a4e504c6e050468b8313500e2e2431cfef61d4b96"
-    },
-    {
-      "file": "source-additive.spz",
+      "source": "Scene/Additive - Floor (copied surface).ply",
+      "part": 1,
       "group": 3,
-      "count": 336380,
-      "bytes": 3451157,
-      "sha256": "7148f09403f47cf1e3e5074377a7bcac5e95a38664ad16688cbd047b429e8361"
+      "count": 2107,
+      "sha256": "b07cf6ec25e002ecf9029c192f2d2d899319d9f7641ba1b10c237b37ce8a828f"
     },
     {
-      "file": "registered-detail.spz",
-      "group": 0,
-      "count": 760,
-      "bytes": 14028,
-      "sha256": "a73b6f909ce96a663b86d4f9d1ece7c468cc97eec0b7e173c2864dd35e714be2"
-    },
-    {
-      "file": "upper-wall-support.spz",
-      "group": 4,
-      "count": 3478,
-      "bytes": 22017,
-      "sha256": "5266d39e0c11edc6f68898ac3e346854a433545ba18b6c6dbbbd96ddedef21bc"
-    },
-    {
-      "file": "corner-return-support.spz",
-      "group": 4,
-      "count": 9681,
-      "bytes": 57411,
-      "sha256": "9d9668718a81132e928546706ae72bdf974649c62daca8fcc843d423de22c7cf"
-    },
-    {
-      "file": "wall-support.spz",
-      "group": 4,
-      "count": 54083,
-      "bytes": 374738,
-      "sha256": "32df53b12a26a306475a9e91c3107d5a870481e2677370b41bb1bddea9b7bc4d"
-    },
-    {
-      "file": "plaster-backing.spz",
+      "source": "Scene/Additive - Left_wall (copied surface).ply",
+      "part": 1,
       "group": 3,
-      "count": 10802,
-      "bytes": 80679,
-      "sha256": "f09314c2503adbf16b8a95a82f1c0df7b7ae42c4582b2b17dc1e72176e34e7a1"
+      "count": 501,
+      "sha256": "ba0c67f56ffc53e0a9bdd0e84401f669d8d159a41a2e109aed3c8b0e1a45dda3"
     },
     {
-      "file": "doorway-repair.spz",
-      "group": 4,
+      "source": "Scene/Additive - Stair_threshold (copied surface).ply",
+      "part": 1,
+      "group": 3,
+      "count": 391,
+      "sha256": "f3e56bac0671fec61c62969f6b81f22ce257baeb36bebb5a792c7bcb30ce3276"
+    },
+    {
+      "source": "Scene/Additive - V14 upper wall and beam support.ply",
+      "part": 1,
+      "group": 3,
+      "count": 222,
+      "sha256": "71dc044ec579b24a923a8c1ac946d22a072961d77f907d2ff103f002af4de962"
+    },
+    {
+      "source": "Scene/Additive - V16 floor rug aligned.ply",
+      "part": 1,
+      "group": 3,
+      "count": 118984,
+      "sha256": "0f18bb5018a5f0a3c1d6ece15ff0f33a73e2e18cc18f8e14cc2fab9e3491185d"
+    },
+    {
+      "source": "Scene/Additive - V17 tabletop wood repair.ply",
+      "part": 1,
+      "group": 3,
+      "count": 6995,
+      "sha256": "6e93db6775dd445f81143c09c493e0ab03eef6543122f619242fca827c1070de"
+    },
+    {
+      "source": "Scene/Additive - V23 TV wall above windows measured missing texture.ply",
+      "part": 1,
+      "group": 3,
+      "count": 3493,
+      "sha256": "d390b873d751987c6f3fea50c82ba59bf352b21e7d6b7343bea9ff7c619618db"
+    },
+    {
+      "source": "Scene/Additive - V23 recess left jamb measured missing texture.ply",
+      "part": 1,
+      "group": 3,
+      "count": 9814,
+      "sha256": "8fd18084d48907864479624f15aae81f533e5a9e8d14deb445eaf997fb63abbb"
+    },
+    {
+      "source": "Scene/Additive - V23 recess opposite jamb fill.ply",
+      "part": 1,
+      "group": 3,
+      "count": 3924,
+      "sha256": "739a30ce73717142f0c6d3625576ce6fc77b02e78988631b2e01f6981a62eed8"
+    },
+    {
+      "source": "Scene/Additive - V23 sofa upper seam measured missing texture.ply",
+      "part": 1,
+      "group": 3,
+      "count": 857,
+      "sha256": "76006bb1724518f058f894e98619f27af00c910629ccf41dac8489b37f0a81ad"
+    },
+    {
+      "source": "Scene/Additive - V23 white door measured missing texture.ply",
+      "part": 1,
+      "group": 3,
+      "count": 4239,
+      "sha256": "c32ffb2168dc8aa93bd58448a230fc5df9e9b4f1d9f077a01812d73a977d8eec"
+    },
+    {
+      "source": "Scene/Additive - V32 lower guitar captured contour backing.ply",
+      "part": 1,
+      "group": 3,
+      "count": 1846,
+      "sha256": "e76f3f2f932aa7a257bf7fccfea77413aacb220267eede606ecd9f66063ba896"
+    },
+    {
+      "source": "Scene/Exterior - Maverick Square copy 10.ply",
+      "part": 1,
+      "group": 1,
+      "count": 3290,
+      "sha256": "e46c6b1cba5bc097fbd6aa013ce160291c30713bff4bcb5eb07c50cc553c7ffb"
+    },
+    {
+      "source": "Scene/Exterior - Maverick Square copy 6.ply",
+      "part": 1,
+      "group": 1,
+      "count": 3723,
+      "sha256": "5d0b3186dfc8ef37213f57a7ce5698ba8adb53bc24a446596b4a876b33aeda30"
+    },
+    {
+      "source": "Scene/Exterior - Maverick Square.ply",
+      "part": 1,
+      "group": 1,
+      "count": 12694,
+      "sha256": "0efd5817ae8899e166de563d137bc9e403b4c20b006e600dfe06e0ef8f340bca"
+    },
+    {
+      "source": "Scene/Maverick Square copy 10.ply",
+      "part": 1,
+      "group": 0,
+      "count": 30938,
+      "sha256": "e3caad49672eccdbe3733f10a534fc19de15d00558906a84894f23b740b6dbde"
+    },
+    {
+      "source": "Scene/Maverick Square copy 13.ply",
+      "part": 1,
+      "group": 0,
+      "count": 3982,
+      "sha256": "763dc5f744ad0e3426c76785718abc867646a99cefe692eeee1523e4b9bec697"
+    },
+    {
+      "source": "Scene/Maverick Square copy 18.ply",
+      "part": 1,
+      "group": 0,
+      "count": 323895,
+      "sha256": "436cb2cf734df18d316f54b7624ae3ac0e8a657bd7bd015c25d1c25f0f9453b6"
+    },
+    {
+      "source": "Scene/Maverick Square copy 5.ply",
+      "part": 1,
+      "group": 0,
+      "count": 19315,
+      "sha256": "9b685fe7fd91d5f43dd75e249b3786ad75fcdb3ade565296f1e2b50832f60c1e"
+    },
+    {
+      "source": "Scene/Maverick Square copy 6.ply",
+      "part": 1,
+      "group": 0,
+      "count": 3185,
+      "sha256": "876766cf0f8fdeb9b704a0b3cd2a869f2ea410a8841de223fea416465da43568"
+    },
+    {
+      "source": "Scene/Maverick Square copy 9.ply",
+      "part": 1,
+      "group": 0,
+      "count": 19264,
+      "sha256": "cd0fc98298e742c1700be45afff0334d30f025dd92bf3e76a2b37dc86f34cea1"
+    },
+    {
+      "source": "Scene/Recovered - Final kitchen static N1 measured support.ply",
+      "part": 1,
+      "group": 2,
       "count": 7441,
-      "bytes": 49150,
-      "sha256": "ccf0dca0d6a9511a39b440086d9fa04b5afb9f81e8e6fc296e8128d8e344a7f1"
+      "sha256": "7e905a1b89d0d44641b15a4152e0ba0a1bc7716ea3a5b46a7292572b11a16f3a"
     },
     {
-      "file": "junction-backing.spz",
-      "group": 4,
-      "count": 17757,
-      "bytes": 45999,
-      "sha256": "5c1d5089a9904862518cb8ad4167f6896569885330317c9439e6973415fdc053"
+      "source": "Scene/Recovered - V21 floor (original Maverick Square copy 18).ply",
+      "part": 1,
+      "group": 2,
+      "count": 107,
+      "sha256": "291d79cbeca5568a6441bdb74a1726d08b7fe18c008f7b6ca9e18afd17d13641"
     },
     {
-      "file": "recess-captured-source.spz",
-      "group": 0,
-      "count": 1518,
-      "bytes": 20765,
-      "sha256": "acf559996ef1d4dc183b136552985a00b41c06b485ccbbd0032df2328c11f9e8"
+      "source": "Scene/Recovered - V21 tv_wall (new Maverick Square copy 5).ply",
+      "part": 1,
+      "group": 2,
+      "count": 607,
+      "sha256": "0561ed2bde7f8d07845cbeba4547143bbe7941ee3fcf6408057d5ec0cd799512"
     },
     {
-      "file": "recess-backing-source.spz",
+      "source": "Scene/Recovered - V23 TV wall above windows dominant registered surfaces.ply",
+      "part": 1,
+      "group": 2,
+      "count": 5692,
+      "sha256": "2253f53c0f31aa6d13956c4dfd03c9490664e3c53d997eaeec328c19c25ae1b5"
+    },
+    {
+      "source": "Scene/Recovered - V23 bookshelf lamp continuous captured pole.ply",
+      "part": 1,
+      "group": 2,
+      "count": 4512,
+      "sha256": "70fed5623f7d96c7597bccf54817e41edf4462e1accf516064c31e2f0fc0ced1"
+    },
+    {
+      "source": "Scene/Recovered - V23 kitchen static architecture registered master.ply",
+      "part": 1,
+      "group": 2,
+      "count": 9087,
+      "sha256": "659f4373e4db3bcfc5d89a225387c611361d26c8b96f0962a36728bbc587b196"
+    },
+    {
+      "source": "Scene/Recovered - V25 ceiling medallion original N9.ply",
+      "part": 1,
+      "group": 2,
+      "count": 37722,
+      "sha256": "4dc4a66b72274798ea150d840a5ab55951c7c6921345eab0373164fb3a7e7aa8"
+    },
+    {
+      "source": "Scene/Recovered - V29 V18 regional Maverick Square copy 10.ply",
+      "part": 1,
+      "group": 2,
+      "count": 14,
+      "sha256": "11bc39bfb6dc0f0dd21abdd5ad768ca3dc05376dcd0fc6b560695c1d7ab5dbb3"
+    },
+    {
+      "source": "Scene/Recovered - V29 V18 regional Maverick Square copy 13.ply",
+      "part": 1,
+      "group": 2,
+      "count": 1061,
+      "sha256": "af9d3504abe7e963dbc302c0122acd7882f56e69543cb3d0627af8fb9bca6f6e"
+    },
+    {
+      "source": "Scene/Recovered - V29 V18 regional Maverick Square copy 18.ply",
+      "part": 1,
+      "group": 2,
+      "count": 665,
+      "sha256": "9e92c95ce8c1646b8f44bd542d4ad9a88acdf83163c20a38ed24bdfe07ea397d"
+    },
+    {
+      "source": "Scene/Recovered - V29 V18 regional Maverick Square copy 5.ply",
+      "part": 1,
+      "group": 2,
+      "count": 1590,
+      "sha256": "328f39ff908d4c0c19288a3cb06c0e7387c79efd79aed4cd199bb343aa7c3640"
+    },
+    {
+      "source": "Scene/Recovered - V29 V18 regional Maverick Square copy 7.ply",
+      "part": 1,
+      "group": 2,
+      "count": 37,
+      "sha256": "2c376e22a746e9597c1341e84097a6ac945a85b144787565242df0c7fe5e44ae"
+    },
+    {
+      "source": "Scene/Recovered - V29 V18 regional Maverick Square copy 8.ply",
+      "part": 1,
+      "group": 2,
+      "count": 28,
+      "sha256": "9d93837e47c44b8ca1785229b30bbb5160327d1a4d3c0a239057bc6747833aa5"
+    },
+    {
+      "source": "Scene/Recovered - V29 V18 regional Maverick Square copy 9.ply",
+      "part": 1,
+      "group": 2,
+      "count": 33,
+      "sha256": "4f95f7f0e4c9ed7cc8417f1f30a18c1c52a17972ba7d1448bac83a821c9484d4"
+    },
+    {
+      "source": "Scene/Recovered - V29 cyclist original exclusive.ply",
+      "part": 1,
+      "group": 2,
+      "count": 33886,
+      "sha256": "3a8c83f56500f9571a9398bbde1a11ae09535ba31318c0b48f221f1b45ff2733"
+    },
+    {
+      "source": "Scene/Recovered - V29 kitchen chair B latest layout.ply",
+      "part": 1,
+      "group": 2,
+      "count": 49470,
+      "sha256": "14cb657c179978b8652d3e3bc78d8a0eb498c18f347806f89272ebc1533c3186"
+    },
+    {
+      "source": "Scene/Recovered - V29 locked Additive - V16 floor rug aligned.ply",
+      "part": 1,
+      "group": 2,
+      "count": 5981,
+      "sha256": "8803560705e04a228b939ea16f4cd16e7c872d05ff2a98dabeb3c9c11595d85c"
+    },
+    {
+      "source": "Scene/Recovered - V29 locked Maverick Square copy 18.ply",
+      "part": 1,
+      "group": 2,
+      "count": 14202,
+      "sha256": "9d44eb02a40dfe91e4064537eaf240a4619cf20a21a1e69104c9dafbcce35acf"
+    },
+    {
+      "source": "Scene/Recovered - V29 locked Recovered - V19 wall seam (new copy 10).ply",
+      "part": 1,
+      "group": 2,
+      "count": 2,
+      "sha256": "393254702bdf6548568606029f626e6e8bbda8fcbfbb35d385576fe6faefef5a"
+    },
+    {
+      "source": "Scene/Recovered - V29 ribbed lamp single N6.ply",
+      "part": 1,
+      "group": 2,
+      "count": 30481,
+      "sha256": "a69f56b429115363c5ab08548b00b6043b5d25d2e37f8011a45e0007ddc60fb7"
+    },
+    {
+      "source": "Scene/Recovered - V30 kitchen N1 static captured gaps.ply",
+      "part": 1,
+      "group": 2,
+      "count": 74191,
+      "sha256": "df8be7c1b3a550483424836a53f4f1359a627abc3c0c5fe4f6cc51b279256adf"
+    },
+    {
+      "source": "Scene/Additive - Final entrance recess ceiling backing.ply",
+      "part": 2,
       "group": 3,
-      "count": 708,
-      "bytes": 6082,
-      "sha256": "5730f91edbc03a4a90a360b94a5be056cc56b02fc560f6dbdc6c69dd241259c1"
+      "count": 8246,
+      "sha256": "081e5c8925068a77814c33552c8df8df5bb9d6088cb3364f06b02c9f8295f5af"
+    },
+    {
+      "source": "Scene/Additive - TV_screen (copied surface).ply",
+      "part": 2,
+      "group": 3,
+      "count": 857,
+      "sha256": "1aeebb9fb2334e0e574ac93a36ee472a2ccecde317f31f2e3ac2e987cca6a72b"
+    },
+    {
+      "source": "Scene/Additive - V14 left upper corner.ply",
+      "part": 2,
+      "group": 3,
+      "count": 57,
+      "sha256": "573b890a49e565d9ee6fea67033f5fb1dcc27c9bb91ff58cf572a278c2b19a44"
+    },
+    {
+      "source": "Scene/Additive - V15 TV poster aligned.ply",
+      "part": 2,
+      "group": 3,
+      "count": 8610,
+      "sha256": "b918a022fc41d923b1ab54390584a69707d27cf249fcea5711d395eba5b01135"
+    },
+    {
+      "source": "Scene/Additive - V21 measured sparse tv_wall gaps.ply",
+      "part": 2,
+      "group": 3,
+      "count": 398,
+      "sha256": "bb836a573b3c020392cc2bdc42a5e3e6aa49694b2762fa3562662db69e6642bd"
+    },
+    {
+      "source": "Scene/Additive - V23 beam underside measured missing texture.ply",
+      "part": 2,
+      "group": 3,
+      "count": 3956,
+      "sha256": "6f2f9a9b6a3ba3835122a2a70fb67c5b34e6e1b0f27641f1913d2438dd67e8f9"
+    },
+    {
+      "source": "Scene/Additive - V23 bookshelf upper wall measured missing texture.ply",
+      "part": 2,
+      "group": 3,
+      "count": 1483,
+      "sha256": "13f78a0069f771fa1ca37aff67e06c688cd43f9ed40e293d2d7d616b54eda7e9"
+    },
+    {
+      "source": "Scene/Additive - V23 cyclist surrounding wall measured missing texture.ply",
+      "part": 2,
+      "group": 3,
+      "count": 3575,
+      "sha256": "9f4e25769a69e47a4901f69711eb97c474ab880f413e0da0b3a77d2ecd4a39da"
+    },
+    {
+      "source": "Scene/Exterior - Maverick Square copy 12.ply",
+      "part": 2,
+      "group": 1,
+      "count": 835,
+      "sha256": "77e9dffa26d4ce8830df70c1a39a270373a4acf8df3ffdca4828e88ae290af04"
+    },
+    {
+      "source": "Scene/Exterior - Maverick Square copy 13.ply",
+      "part": 2,
+      "group": 1,
+      "count": 4095,
+      "sha256": "a5376d21537631901ca616e55d4fb501970c04ed28339f6f1eae703a0b26ffae"
+    },
+    {
+      "source": "Scene/Exterior - Maverick Square copy 16.ply",
+      "part": 2,
+      "group": 1,
+      "count": 4260,
+      "sha256": "0d4b951c13b902f2a410269a262784d518ce58fcb82a8e5daa1d31d6d3c36fbc"
+    },
+    {
+      "source": "Scene/Exterior - Maverick Square copy 18.ply",
+      "part": 2,
+      "group": 1,
+      "count": 3328,
+      "sha256": "358713bbe85e94ced0674097619b1a1c654fe478d5b7adbd995d75f4b3d138b9"
+    },
+    {
+      "source": "Scene/Exterior - Maverick Square copy 4.ply",
+      "part": 2,
+      "group": 1,
+      "count": 2020,
+      "sha256": "ed955c135c5e6aff204a9074da976edb06ede8db87a14b01b3ea92d9eed88cbb"
+    },
+    {
+      "source": "Scene/Exterior - Maverick Square copy 5.ply",
+      "part": 2,
+      "group": 1,
+      "count": 3161,
+      "sha256": "8d4e685b7523e9b1f13584556967cf343da0a41c0c3ec9fe005b3288776f4ebe"
+    },
+    {
+      "source": "Scene/Exterior - Maverick Square copy 8.ply",
+      "part": 2,
+      "group": 1,
+      "count": 3901,
+      "sha256": "a093be227468ea9b30df72f9fe8685b0cd7e2ade5aa37731498a5349ec517dab"
+    },
+    {
+      "source": "Scene/Maverick Square copy 11.ply",
+      "part": 2,
+      "group": 0,
+      "count": 13604,
+      "sha256": "86fbe2ea48ab9995f5f83856c5ecb8c5dc0d87961512bd6c53ee983569b0e358"
+    },
+    {
+      "source": "Scene/Maverick Square copy 14.ply",
+      "part": 2,
+      "group": 0,
+      "count": 27575,
+      "sha256": "e45389f7ae92accf7c2afa30a322d4c0bd092291581dd6a9f1171294cbaa3b16"
+    },
+    {
+      "source": "Scene/Maverick Square copy 17.ply",
+      "part": 2,
+      "group": 0,
+      "count": 122095,
+      "sha256": "35a1b0fbbb0b905a92fc66150d68c6259e90a302ce3e07e6c883ba08f9c5b271"
+    },
+    {
+      "source": "Scene/Maverick Square copy.ply",
+      "part": 2,
+      "group": 0,
+      "count": 104432,
+      "sha256": "537ea60dabf592b2c18f7461acbe78bad6e8ebfcd8d1edc220195e54e3c6596a"
+    },
+    {
+      "source": "Scene/Maverick Square.ply",
+      "part": 2,
+      "group": 0,
+      "count": 25293,
+      "sha256": "40577ae3251c203af2b3554caee34ce95e696993358df7c5bda8509b7ddc92ac"
+    },
+    {
+      "source": "Scene/Recovered - V19 wall seam (new copy 10).ply",
+      "part": 2,
+      "group": 2,
+      "count": 68,
+      "sha256": "179e042c338324c90fb9f98288e0d4fc91d48baba35dc7da36e7c9d451cf5453"
+    },
+    {
+      "source": "Scene/Recovered - V19 wall seam (new copy 6).ply",
+      "part": 2,
+      "group": 2,
+      "count": 35,
+      "sha256": "0e63f3535ae230da2af09e6724925630104cd43f1b3c82f336defe016142d56a"
+    },
+    {
+      "source": "Scene/Recovered - V19 wall seam (new copy 7).ply",
+      "part": 2,
+      "group": 2,
+      "count": 22,
+      "sha256": "6465a616fed78e95b1712e8a3ebc1bb1ee7b5eb384fb721354fc1e394d0d885e"
+    },
+    {
+      "source": "Scene/Recovered - V21 beam_bottom (original Maverick Square copy 6).ply",
+      "part": 2,
+      "group": 2,
+      "count": 2,
+      "sha256": "20b19f388712d585fffd4d4a95ff4bc72a8191487740a43c6d1e7fb186492170"
+    },
+    {
+      "source": "Scene/Recovered - V21 kitchen floor tiles (new scans).ply",
+      "part": 2,
+      "group": 2,
+      "count": 32961,
+      "sha256": "5fcdace3b1047f321ad6f46e0943afc6608549226853bdb1ec7d52a66852baf3"
+    },
+    {
+      "source": "Scene/Recovered - V21 kitchen window (new scan).ply",
+      "part": 2,
+      "group": 2,
+      "count": 6236,
+      "sha256": "020eb5fca31e6c68160d3f3544d57af51c14ad068eecd6bb00c5716bd88d5bb3"
+    },
+    {
+      "source": "Scene/Recovered - V21 original wood floor gaps copy 18.ply",
+      "part": 2,
+      "group": 2,
+      "count": 412,
+      "sha256": "8fbbf02c7d7d75daed3306868d65ebdccbba3f988b2012b69bb290d6df0403cb"
+    },
+    {
+      "source": "Scene/Recovered - V23 beam actual vent grille.ply",
+      "part": 2,
+      "group": 2,
+      "count": 14988,
+      "sha256": "2a5f0cdac8ea0a76ceb5398af71dc2522a95e3921fb3f13b9027a465182d8638"
+    },
+    {
+      "source": "Scene/Recovered - V23 ceiling dominant registered surfaces.ply",
+      "part": 2,
+      "group": 2,
+      "count": 205439,
+      "sha256": "da7299411bbaf21f1850d8127a492eb1f633ac155a33bed4fdc0c9b30e2cca1b"
+    },
+    {
+      "source": "Scene/Recovered - V23 door lintel dominant registered surfaces.ply",
+      "part": 2,
+      "group": 2,
+      "count": 4896,
+      "sha256": "135d70c7ad1f17954b4d9e719ae4e56b092e1107f2c9e2e641b1a598da39e913"
+    },
+    {
+      "source": "Scene/Recovered - V23 kitchen lintel and upper wall dominant registered surfaces.ply",
+      "part": 2,
+      "group": 2,
+      "count": 1140,
+      "sha256": "96e6bba0a433fbb87b344e8c049cca5a71f8e95383290a647225276b4714e5ca"
+    },
+    {
+      "source": "Scene/Recovered - V23 recess left jamb dominant registered surfaces.ply",
+      "part": 2,
+      "group": 2,
+      "count": 15994,
+      "sha256": "a555c9fd327772dae5bda60f5b9e833ca6026ac069c7807d3a1ab1f1353ff89a"
+    },
+    {
+      "source": "Scene/Recovered - V23 tan door dominant registered surfaces.ply",
+      "part": 2,
+      "group": 2,
+      "count": 7091,
+      "sha256": "819f552adad188d023089f1d569323409df6d33ea0417459a2592150ed1a12c6"
+    },
+    {
+      "source": "Scene/Recovered - V23 white door dominant registered surfaces.ply",
+      "part": 2,
+      "group": 2,
+      "count": 49981,
+      "sha256": "4cb3efa5e53cfd3dee932578cd6ce6c38661b29a7d56c120b1b89e5e87eba762"
+    },
+    {
+      "source": "Scene/Recovered - V29 V18 regional Maverick Square copy 16.ply",
+      "part": 2,
+      "group": 2,
+      "count": 1574,
+      "sha256": "2da7c962ef304b11fadebba4df0d18518f6b30663913a1cbd03aea7d120806cf"
+    },
+    {
+      "source": "Scene/Recovered - V29 V18 regional Maverick Square copy 17.ply",
+      "part": 2,
+      "group": 2,
+      "count": 163,
+      "sha256": "3b1e206b8eeb288df794fb1abe0f860a08d758adf11e61b708d5bda8b3a3339b"
+    },
+    {
+      "source": "Scene/Recovered - V29 V18 regional Maverick Square copy 4.ply",
+      "part": 2,
+      "group": 2,
+      "count": 11093,
+      "sha256": "f31d316e52bf753be825b8805734e0afcb45e6565fd03548242efa2ce9df96d4"
+    },
+    {
+      "source": "Scene/Recovered - V29 V18 regional Maverick Square copy 6.ply",
+      "part": 2,
+      "group": 2,
+      "count": 17,
+      "sha256": "740215eb04c1fcf5b54d4761c69c4782f80fac4cb9c4b405a6a54f2482e448e3"
+    },
+    {
+      "source": "Scene/Recovered - V29 V18 regional Maverick Square.ply",
+      "part": 2,
+      "group": 2,
+      "count": 911,
+      "sha256": "4b0132d069cbdf4915305f144146df33168452c91f4f4da05fa78b6f5c80529a"
+    },
+    {
+      "source": "Scene/Recovered - V29 kitchen chair A latest layout.ply",
+      "part": 2,
+      "group": 2,
+      "count": 30903,
+      "sha256": "715a59c157730185b0f70b4ff96e5a01aa621083e9824a4f278cc1ba65a63707"
+    },
+    {
+      "source": "Scene/Recovered - V29 kitchen table latest layout.ply",
+      "part": 2,
+      "group": 2,
+      "count": 47701,
+      "sha256": "046cf662cdca16e8ea8592bc4ac00b1f0e4b48ae82545c955cf3c51a51cb4cb2"
+    },
+    {
+      "source": "Scene/Recovered - V29 locked Maverick Square copy 5.ply",
+      "part": 2,
+      "group": 2,
+      "count": 261,
+      "sha256": "7e8c8569455f5272a0e3f8e0717c3af1b337a4c57a00f87526692cca2bcdd495"
+    },
+    {
+      "source": "Scene/Recovered - V29 locked Maverick Square copy 7.ply",
+      "part": 2,
+      "group": 2,
+      "count": 1816,
+      "sha256": "5bd78586a7e75db5bee4e04a3f42fd2033cb9e1cb793192d6a72e002b45e7f20"
+    },
+    {
+      "source": "Scene/Recovered - V30 acoustic guitar and adjacent cabinet O4.ply",
+      "part": 2,
+      "group": 2,
+      "count": 80051,
+      "sha256": "92d016984bce6e60b49c6008625fc7ea4398d80be279006f24a9ba86ed70bc0d"
+    },
+    {
+      "source": "Scene/Recovered - V32 kitchen jamb wall original captured O3 O0 O18.ply",
+      "part": 2,
+      "group": 2,
+      "count": 6321,
+      "sha256": "d613b895016a9f864105af61573a4515a58f967496f8f55fbb9f000ecd7e4f31"
+    },
+    {
+      "source": "Scene/Recovered - V32 upper sofa arm O18 O7 O4 gap collage.ply",
+      "part": 2,
+      "group": 2,
+      "count": 20188,
+      "sha256": "f368d2400a8fbb3203b2dae35f3eae19f00691ab46fe2892a5e3c77f751ae2a1"
+    },
+    {
+      "source": "Scene/Additive - Ceiling (copied surface).ply",
+      "part": 3,
+      "group": 3,
+      "count": 161,
+      "sha256": "ed3b3137aaaa3976e921800928f76dd0b48700c18884a80dcaae344442bb3623"
+    },
+    {
+      "source": "Scene/Additive - Final ceiling backing behind captured texture.ply",
+      "part": 3,
+      "group": 3,
+      "count": 101738,
+      "sha256": "7ce4247d71582f37d9b24b8e48cdf545f43c6f8873b8d2cfa616767f1fdf8f4e"
+    },
+    {
+      "source": "Scene/Additive - Final entrance upper ceiling backing.ply",
+      "part": 3,
+      "group": 3,
+      "count": 5943,
+      "sha256": "41a9c9af602f9e23e5548e6de66e0eafcea15a5e46c44475bb326daddcd35c62"
+    },
+    {
+      "source": "Scene/Additive - V15 cyclist print aligned.ply",
+      "part": 3,
+      "group": 3,
+      "count": 600,
+      "sha256": "98963eb430037d052b038c4c7f6ddde05dfa33170c2aa0ddb4a3062bc6388089"
+    },
+    {
+      "source": "Scene/Additive - V23 beam face measured missing texture.ply",
+      "part": 3,
+      "group": 3,
+      "count": 1388,
+      "sha256": "2db28d8660cb24533c16e5396cedca18b44e729eca3d397bed3c4a8bece958d3"
+    },
+    {
+      "source": "Scene/Additive - V23 bookshelf upper corner continuity.ply",
+      "part": 3,
+      "group": 3,
+      "count": 854,
+      "sha256": "21c7a209d48a88d66c736d87c99bbef6b8b24527d2352b3075ade4a155e791ff"
+    },
+    {
+      "source": "Scene/Additive - V23 ceiling measured missing texture.ply",
+      "part": 3,
+      "group": 3,
+      "count": 20087,
+      "sha256": "38636f6e5a4e67899bf84c047501e984a7d844d0171751f9ece371639a105cb8"
+    },
+    {
+      "source": "Scene/Additive - V23 cyclist window corner wall fill.ply",
+      "part": 3,
+      "group": 3,
+      "count": 3389,
+      "sha256": "b82a8597d8188749cf5dd2a656933194957520158d2f94ea1ecdaa3a2298d1a5"
+    },
+    {
+      "source": "Scene/Additive - V23 door lintel measured missing texture.ply",
+      "part": 3,
+      "group": 3,
+      "count": 1344,
+      "sha256": "e612a58c085357ccfd2b57ac8c349ff7b9f1ad26d838453a4a5d6c1e547f910a"
+    },
+    {
+      "source": "Scene/Additive - V23 tan door measured missing texture.ply",
+      "part": 3,
+      "group": 3,
+      "count": 11191,
+      "sha256": "1766f9aae9a2c0697333fe5b4d3d1d445d8c1486dfdfa7e17b53ff0e4fd673bc"
+    },
+    {
+      "source": "Scene/Additive - V29 portrait wall backing outside artwork.ply",
+      "part": 3,
+      "group": 3,
+      "count": 524,
+      "sha256": "292053d9196cad849d050fe6ac9f0c2ac8bd8466722c4e0b37d1a09c9fae0d62"
+    },
+    {
+      "source": "Scene/Additive - V30 measured entrance roof gap support.ply",
+      "part": 3,
+      "group": 3,
+      "count": 6772,
+      "sha256": "fa925d9f7c98011471d1ea0a56e19d695ed5d91a9d07769ba01ab65b82c4066b"
+    },
+    {
+      "source": "Scene/Exterior - Maverick Square copy 11.ply",
+      "part": 3,
+      "group": 1,
+      "count": 2648,
+      "sha256": "4aada6b5fee1c2b0c5d32b60df6eb4ebcc135e183c0f92af24b5cd72f27af0de"
+    },
+    {
+      "source": "Scene/Exterior - Maverick Square copy 14.ply",
+      "part": 3,
+      "group": 1,
+      "count": 4099,
+      "sha256": "d6f18192fdeda857d2928676773904cdd477f3fb56fb4138577389992e8722b7"
+    },
+    {
+      "source": "Scene/Exterior - Maverick Square copy 17.ply",
+      "part": 3,
+      "group": 1,
+      "count": 5820,
+      "sha256": "06de344c5425b52c63cf018607915c49dd09443f68afdea05b917dc41ee6941b"
+    },
+    {
+      "source": "Scene/Exterior - Maverick Square copy 3.ply",
+      "part": 3,
+      "group": 1,
+      "count": 2881,
+      "sha256": "0369f453ea0e806dc2fe6a1d89618740b5086c5ad161fe42c6af5e5f0a3bfa40"
+    },
+    {
+      "source": "Scene/Exterior - Maverick Square copy 7.ply",
+      "part": 3,
+      "group": 1,
+      "count": 2384,
+      "sha256": "77c9b72ccefec1cfd34e6c6ca4d66b439a931821c78ccd55c0d035b2d7be1e31"
+    },
+    {
+      "source": "Scene/Exterior - Maverick Square copy 9.ply",
+      "part": 3,
+      "group": 1,
+      "count": 4076,
+      "sha256": "27fc7b40d13455686678f43555e797ddc12dad4edc15f5249218aef9e4636328"
+    },
+    {
+      "source": "Scene/Maverick Square copy 12.ply",
+      "part": 3,
+      "group": 0,
+      "count": 7203,
+      "sha256": "994ecc10cd26013b4adf3a7d2adc300e5727e36929c90903b18d01c9bb1692ad"
+    },
+    {
+      "source": "Scene/Maverick Square copy 16.ply",
+      "part": 3,
+      "group": 0,
+      "count": 160429,
+      "sha256": "6b396cc3bb0446b8c85f8d42b40caccc3f8bfda3430ccbb182dbe28d128f45c7"
+    },
+    {
+      "source": "Scene/Maverick Square copy 3.ply",
+      "part": 3,
+      "group": 0,
+      "count": 38026,
+      "sha256": "840bb21dccb98b6cb8464a522b0be6b099c65a0f2945a38ec44f009311264987"
+    },
+    {
+      "source": "Scene/Maverick Square copy 4.ply",
+      "part": 3,
+      "group": 0,
+      "count": 4465,
+      "sha256": "61a0b446bedbe00a11fdb57dfb57bf3fc53212fd63bb117a51caa9a1caaff665"
+    },
+    {
+      "source": "Scene/Maverick Square copy 7.ply",
+      "part": 3,
+      "group": 0,
+      "count": 67226,
+      "sha256": "2fb97ef61b8a325b5f561ca6d2929597eb8e665b978b952f698e68c5c347ef7c"
+    },
+    {
+      "source": "Scene/Maverick Square copy 8.ply",
+      "part": 3,
+      "group": 0,
+      "count": 32011,
+      "sha256": "8b2c0d2ca4efde19c9b90a6149969e5716ec097e720e646e88ded2db6100a24a"
+    },
+    {
+      "source": "Scene/Recovered - V21 beam_face (new Maverick Square copy 10).ply",
+      "part": 3,
+      "group": 2,
+      "count": 53,
+      "sha256": "20ac9975ba0217d6f9fa1caf6b55812dde74c67fff3434380fa51808e3dc3591"
+    },
+    {
+      "source": "Scene/Recovered - V21 door_wall (new Maverick Square copy 7).ply",
+      "part": 3,
+      "group": 2,
+      "count": 300,
+      "sha256": "0530b82243ae43c21f68bea610c540a2a887245b9009a9da01dd91c334331c9f"
+    },
+    {
+      "source": "Scene/Recovered - V23 Wallace and Gromit poster single source.ply",
+      "part": 3,
+      "group": 2,
+      "count": 18521,
+      "sha256": "34f573cad54c237d61e67931a9b75839aeb859cd32085976985e3e79366e6477"
+    },
+    {
+      "source": "Scene/Recovered - V23 beam face dominant registered surfaces.ply",
+      "part": 3,
+      "group": 2,
+      "count": 9206,
+      "sha256": "d6792b6a7e5557a89a86691f10757d1c76b5959a891a50e056b5b73b6af86781"
+    },
+    {
+      "source": "Scene/Recovered - V23 beam underside dominant registered surfaces.ply",
+      "part": 3,
+      "group": 2,
+      "count": 7809,
+      "sha256": "31e7d5f1dfde7906dfc51701d177e988c09fbc9e8ce6a803cc10b9de56b93f69"
+    },
+    {
+      "source": "Scene/Recovered - V23 blue house print single source.ply",
+      "part": 3,
+      "group": 2,
+      "count": 27168,
+      "sha256": "aded467e1d33601e0cf13e05b54dfa36a9f87194321955dc98c3b0cbf4ad02a3"
+    },
+    {
+      "source": "Scene/Recovered - V23 bookshelf upper wall dominant registered surfaces.ply",
+      "part": 3,
+      "group": 2,
+      "count": 1535,
+      "sha256": "a868f696c6d4bf35546447ce505a6f940bfea58cb6d3aaa02aaf43d5331ddd05"
+    },
+    {
+      "source": "Scene/Recovered - V23 cyclist surrounding wall dominant registered surfaces.ply",
+      "part": 3,
+      "group": 2,
+      "count": 10462,
+      "sha256": "f7f03f3cad542afd27b4ff1e3c8efe99eadbaa0254b0c65af216fe6f127b33f7"
+    },
+    {
+      "source": "Scene/Recovered - V23 sofa upper seam dominant registered surfaces.ply",
+      "part": 3,
+      "group": 2,
+      "count": 3439,
+      "sha256": "4c79fbdbc7387f950a7c17d10cc1151f7c20319f96a032288f2044b774845d49"
+    },
+    {
+      "source": "Scene/Recovered - V23 window chair captured leg recovery.ply",
+      "part": 3,
+      "group": 2,
+      "count": 3907,
+      "sha256": "d486f033e9440554ca8e8bf2521fa7148090856cea507d56802caa1860d566d0"
+    },
+    {
+      "source": "Scene/Recovered - V24 kitchen doorway continuity bridge.ply",
+      "part": 3,
+      "group": 2,
+      "count": 29,
+      "sha256": "ae2a2cf03aa8c0de82f9ce90e1e606744a554176292364443c7778c1f55949a2"
+    },
+    {
+      "source": "Scene/Recovered - V24 sofa side texture restore.ply",
+      "part": 3,
+      "group": 2,
+      "count": 63,
+      "sha256": "3056335507b67873e7c70711b19255f342d31073367063a38040f527c1c94782"
+    },
+    {
+      "source": "Scene/Recovered - V25 chandelier single source N9.ply",
+      "part": 3,
+      "group": 2,
+      "count": 51018,
+      "sha256": "144cb6971340caee4ca650c8c572fa51f4ff8124c34a22c5db9f510d769fba35"
+    },
+    {
+      "source": "Scene/Recovered - V29 V18 regional Maverick Square copy 11.ply",
+      "part": 3,
+      "group": 2,
+      "count": 14938,
+      "sha256": "c4e2846c8ee4eada00839390fb4910094a5b45d6ac66de4cf29f05d77b6ba2db"
+    },
+    {
+      "source": "Scene/Recovered - V29 V18 regional Maverick Square copy 14.ply",
+      "part": 3,
+      "group": 2,
+      "count": 182312,
+      "sha256": "a4fde7f2ef165bb96da2e0210b7ff0de5138a88da09e5bfbfc58e4dfeae47465"
+    },
+    {
+      "source": "Scene/Recovered - V29 V18 regional Maverick Square copy 3.ply",
+      "part": 3,
+      "group": 2,
+      "count": 30902,
+      "sha256": "3187fff835b87bee1c716ef90ac66661080daa0aa7d0d82376187460a5d0811f"
+    },
+    {
+      "source": "Scene/Recovered - V29 locked Maverick Square copy 10.ply",
+      "part": 3,
+      "group": 2,
+      "count": 1,
+      "sha256": "fe54f661c143292dad45bbb75dc5a7dab0ba0ca8d06a6e6065e77a61597cdd2b"
+    },
+    {
+      "source": "Scene/Recovered - V29 locked Maverick Square copy 4.ply",
+      "part": 3,
+      "group": 2,
+      "count": 293,
+      "sha256": "3173e8083b02086f788c0ec8fc86809cdff71302a080353d38558ecf48887414"
+    },
+    {
+      "source": "Scene/Recovered - V29 locked Recovered - V21 original wood floor gaps copy 18.ply",
+      "part": 3,
+      "group": 2,
+      "count": 7,
+      "sha256": "3839ed3bc6649eb8f35fed65ebaf8203ac1fbeeef26f45d83f6bb84fde084fd5"
+    },
+    {
+      "source": "Scene/Recovered - V30 sofa side and original metal frame O4.ply",
+      "part": 3,
+      "group": 2,
+      "count": 35690,
+      "sha256": "31487d3e0996e08aa8b5d0d08c367e8dca96e4e4f11f09c874f4489f90718b82"
     }
   ]
 }

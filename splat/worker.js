@@ -1,5 +1,3 @@
-/* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
- * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
- * See LICENSE.txt and source.html. No warranty. */
-importScripts('engine/decoder.js?v=81.9b','engine/sorter.js?v=81.9b');
-onmessage=e=>{const m=e.data;try{if(m.type==='load')decode(m.files).catch(e=>postMessage({type:'error',error:e.message}));else if(m.type==='sort')sort(m);else if(m.type==='snapshot'){const state={positions:positions.slice(),groups:groups.slice(),cloud:cloud.slice(),morphSeed:morphSeed.slice(),rankedBase:rankedBase.slice(),extraIds:extraIds.slice(),portalCandidates:portalCandidates.slice()};postMessage({type:'sortState',state},Object.values(state).map(a=>a.buffer));}else if(m.type==='initSort'){({positions,groups,cloud,morphSeed,rankedBase,extraIds,portalCandidates}=m.state);N=groups.length;ids=new Uint32Array(N+500000);keys=new Uint16Array(N+500000);counts=new Uint32Array(65536);offsets=new Uint32Array(65536);postMessage({type:'sortReady'});}}catch(e){postMessage({type:'error',error:e.message});}};
+/* Splat visualizer — Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
+importScripts('engine/decoder.js?v=81.10','engine/sorter.js?v=81.10');
+onmessage=e=>{const m=e.data;try{if(m.type==='load')decode(m.files).catch(e=>postMessage({type:'error',error:e.message}));else if(m.type==='sort')sort(m);}catch(e){postMessage({type:'error',error:e.message});}};
