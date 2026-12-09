@@ -1,0 +1,12 @@
+Essentia pretrained model weights — separate license
+Music Technology Group, Universitat Pompeu Fabra (MTG-UPF).
+Distributed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International, per the Essentia model collection.
+https://essentia.upf.edu/models.html
+https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+Noncommercial use only. The visualizer application code remains AGPL-3.0-only.
+
+Models: DeepSquare (deepsquare-k16-3), MSD MusiCNN (msd-musicnn-1), Discogs-EffNet (discogs-effnet-bsdynamic-1), MTG-Jamendo instrument and mood/theme heads, voice/instrumental head. Original trained weights supplied by the user from Essentia; TFJS archives unpacked without changing model data.
+Credits: Pablo Alonso, MTG-UPF; Schreiber and Müller, Musical Tempo and Key Estimation using Convolutional Neural Networks with Directional Filters (SMC 2019); Alonso-Jiménez, Bogdanov, Pons and Serra, Tensorflow Audio Models in Essentia (ICASSP 2020); Alonso-Jiménez, Serra and Bogdanov, Music Representation Learning Based on Editorial Metadata from Discogs (ISMIR 2022). See upstream model collection for individual model metadata and citations.
+Browser runtime dependencies (loaded from pinned CDN URLs): ONNX Runtime Web 1.20.1 (MIT), TensorFlow.js 4.22.0 (Apache-2.0).
+https://github.com/microsoft/onnxruntime/blob/v1.20.1/LICENSE
+https://github.com/tensorflow/tfjs/blob/tfjs-v4.22.0/LICENSE
