@@ -1,3 +1,13 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-importScripts('musical-events.js?v=82.3');
-onmessage=e=>{const {rows,generation}=e.data;try{postMessage({generation,model:SplatMusicalEvents.grid(rows),layers:SplatMusicalEvents.layers(rows)});}catch(err){postMessage({generation,error:String(err)});}};
+importScripts('musical-events.js?v=82.3a');
+let sampleRate=48000, spectral=null, expected=-Infinity, activeGeneration=-1;
+class SpectralOnsets {
+ constructor(){this.N=2048;this.hop=512;this.ring=new Float32Array(this.N);this.re=new Float64Array(this.N);this.im=new Float64Array(this.N);this.prev=new Float64Array(this.N/2);this.win=Float64Array.from({length:this.N},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(this.N-1)));this.rev=Uint16Array.from({length:this.N},(_,i)=>{let v=0;for(let k=0;k<11;k++){v=(v<<1)|(i&1);i>>=1;}return v;});this.cos=Float64Array.from({length:this.N/2},(_,i)=>Math.cos(-2*Math.PI*i/this.N));this.sin=Float64Array.from({length:this.N/2},(_,i)=>Math.sin(-2*Math.PI*i/this.N));this.pos=0;this.count=0;this.rows=[];}
+ push(channels,base){for(let j=0;j<channels[0].length;j++){let v=0;for(const ch of channels)v+=ch[j]/channels.length;this.ring[this.pos]=v;this.pos=(this.pos+1)%this.N;this.count++;if(this.count>=this.N&&this.count%this.hop===0)this.measure(base+(j+1-this.N/2)/sampleRate);}}
+ measure(t){const N=this.N,re=this.re,im=this.im;for(let i=0;i<N;i++){re[this.rev[i]]=this.ring[(this.pos+i)%N]*this.win[i];im[this.rev[i]]=0;}for(let len=2;len<=N;len*=2){let half=len/2,step=N/len;for(let i=0;i<N;i+=len)for(let j=0;j<half;j++){let k=i+j,l=k+half,c=this.cos[j*step],s=this.sin[j*step],r=c*re[l]-s*im[l],v=s*re[l]+c*im[l];re[l]=re[k]-r;im[l]=im[k]-v;re[k]+=r;im[k]+=v;}}
+ const flux=[0,0,0],counts=[0,0,0],power=Array(8).fill(0);for(let i=2;i<N/2&&i*sampleRate/N<15000;i++){let hz=i*sampleRate/N,m=Math.hypot(re[i],im[i])*4/N,x=Math.log1p(m*350),band=hz<220?0:hz<2200?1:2;flux[band]+=Math.max(0,x-this.prev[i]);counts[band]++;power[Math.max(0,Math.min(7,Math.floor(Math.log2(hz/55))))]+=m*m;this.prev[i]=x;}
+ const f=flux.map((x,i)=>x/Math.max(1,counts[i]));this.rows.push({t,onset:.48*f[0]+.34*f[1]+.18*f[2],low:f[0],mid:f[1],high:f[2],power});}
+ drain(){const r=this.rows;this.rows=[];return r;}
+}
+
+onmessage=e=>{const {rows,generation,pcm,start,rate}=e.data;if(pcm){let spectralRows=[];const started=performance.now();try{if(!spectral||generation!==activeGeneration||rate!==sampleRate||Math.abs(start-expected)>.003){sampleRate=rate;activeGeneration=generation;spectral=new SpectralOnsets();}spectral.push([pcm],start);expected=start+pcm.length/rate;spectralRows=spectral.drain();}catch(err){spectral=null;}postMessage({type:'spectral',generation,pcm,rows:spectralRows,ms:performance.now()-started},[pcm.buffer]);return;}try{const started=performance.now();postMessage({type:'grid',generation,model:SplatMusicalEvents.grid(rows),layers:SplatMusicalEvents.layers(rows),ms:performance.now()-started});}catch(err){postMessage({type:'grid',generation,error:String(err)});}};

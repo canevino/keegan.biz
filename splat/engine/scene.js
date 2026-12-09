@@ -1,11 +1,11 @@
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
-import {createEffects} from './effects.js?v=82.3';
-import {vs,fs,postVS,postFS,copyFS} from './shaders.js?v=82.3';
-import {openingEffects,openingEnd} from './opening.js?v=82.3';
-import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost} from './policy.js?v=82.3';
-import {createPaletteDeck,paletteRoles} from './wada.js?v=82.3';
+import {createEffects} from './effects.js?v=82.3a';
+import {vs,fs,postVS,postFS,copyFS} from './shaders.js?v=82.3a';
+import {openingEffects,openingEnd} from './opening.js?v=82.3a';
+import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost} from './policy.js?v=82.3a';
+import {createPaletteDeck,paletteRoles} from './wada.js?v=82.3a';
 const nextWada=createPaletteDeck();let wadaIndex=nextWada(),wadaRoles=paletteRoles(wadaIndex);
 const $=id=>document.getElementById(id), cv=$('view');
 $('showFps').onchange=()=>{$('fpsReadout').hidden=!$('showFps').checked;};if(new URLSearchParams(location.search).has('fps')){$('showFps').checked=true;$('fpsReadout').hidden=false;}
@@ -419,9 +419,9 @@ function glitchFrame(dt){
  for(const [i,id] of [[0, 'fxLayer0'], [1, 'fxLayer1'], [2, 'fxLayer2'], [3, 'fxLayer3'], [4, 'pixelLayer'], [5, 'foldLayer'], [6, 'registerLayer'], [7, 'ditherLayer'], [8, 'asciiLayer'], [9, 'warpLayer'], [10, 'fxLayer10'], [11, 'fxLayer11'], [12, 'fxLayer12'], [13, 'fxLayer13'], [14, 'fractalLayer'], [15, 'materialLayer'], [16, 'fxLayer16'], [17, 'fxLayer17'], [18, 'fxLayer18'], [19, 'fxLayer19'], [20, 'fxLayer20'], [21, 'fxLayer21'], [22, 'fxLayer22'], [23, 'fxLayer23'], [24, 'linewarpLayer'], [25, 'posterizeLayer'], [26, 'blurLayer'], [27, 'halftoneLayer'], [28, 'noiseDitherLayer'], [29, 'bloomLayer'], [30, 'contourLayer'], [31, 'sharpenLayer'], [32, 'vhsLayer'], [33, 'scanlineLayer'], [34, 'kaleidoLayer'], [35, 'embossLayer'], [36, 'displaceLayer'], [37, 'mosaicLayer'], [38, 'solarizeLayer'], [39, 'duotoneLayer'], [40, 'lensLayer'], [41, 'chromaticLayer'], [42, 'motionBlurLayer']])fxTargets[i]=Math.max(fxTargets[i],fxValue(id)*soft);
 
  if(!manual&&!manualMode&&musicPresence>.05){for(let k=0;k<43;k++)if(fxTargets[k]>.01)fxTargets[k]*=.56+.64*musicArc;
- for(let i=0;i<8;i++){const k=layerEffect[i];if(k>=0&&layerActivity[i]>0)fxTargets[k]=Math.max(fxTargets[k],strength*layerActivity[i]*.60*fxValue('response'));}
- // Fast accents go straight to shader uniforms; slow effect envelopes stay smooth.
- fxTargets[36]=Math.max(fxTargets[36],anticipationCue*strength*.28);glitchColorDrift=clamp(glitchColorDrift+.020*visualPulse[2]*strength); }
+ const layerCandidates=layerEffect.map((k,i)=>({k,v:layerActivity[i]})).filter(x=>x.k>=0&&x.v>0).sort((a,b)=>(fxTargets[b.k]>.05?1:0)-(fxTargets[a.k]>.05?1:0)||b.v-a.v);const chosen=layerCandidates[0];if(chosen&&(fxTargets[chosen.k]>.05||Math.max(frameMean,gpuFrameMs)<36))fxTargets[chosen.k]=Math.max(fxTargets[chosen.k],strength*chosen.v*.40*fxValue('response'));
+ // Anticipation modulates an existing distortion rather than opening another shader path.
+ if(fxTargets[36]>.02)fxTargets[36]=Math.max(fxTargets[36],anticipationCue*strength*.28);glitchColorDrift=clamp(glitchColorDrift+.020*visualPulse[2]*strength); }
  if(!manualMode&&!manual){
    // Avoid featureless grey caused by stacking long-lived tone treatments.
    if(fxValue('embossLayer')===0)fxTargets[35]=Math.min(fxTargets[35],.25);
@@ -543,7 +543,7 @@ function loop(now){
   const moving=visualKey!==lastVisualKey;
   if(ready&&visible>0&&(frameDirty||moving||active)&&(now-lastDraw>=8)){ if(lastActualDraw&&now-lastActualDraw<250)gpuFrameMs=gpuFrameMs*.91+Math.min(200,now-lastActualDraw)*.09;lastActualDraw=now;lastDraw=now; frameDirty=false; lastVisualKey=visualKey; try{draw(now,b,bands,travelPulse);drawCount++;fpsWindowDraws++;if(lastFpsDraw)fpsWorstGap=Math.max(fpsWorstGap,now-lastFpsDraw);lastFpsDraw=now;}catch(e){fail(e);return;} }
   if(now-fpsWindowStart>=1000){const span=now-fpsWindowStart;$('fpsReadout').textContent=`${Math.round(fpsWindowDraws*1000/span)} fps · ${Math.round(fpsWorstGap)} ms max gap`;fpsWindowStart=now;fpsWindowDraws=0;fpsWorstGap=0;if(!active)lastFpsDraw=0;}
-  if(now-lastReport>1800){ if(ready&&!test&&!paused&&visible>0){const fps=drawCount*1000/Math.max(1,now-reportTime);if(fps<30){slowReports++;fastReports=0;}else if(fps>48){fastReports++;slowReports=0;}else{slowReports=0;fastReports=0;}if(slowReports>=2){const prev=budget;budget=Math.max(750000,Math.round(budget*.85));sortDirty=true;slowReports=0;}else if(fastReports>=7){budget=Math.min(qualityBudget,Math.round(budget*1.05));sortDirty=true;fastReports=0;}} lastReport=now; $('renderStatus').textContent=ready?`${visible.toLocaleString()} visible splats · ${Math.round(drawCount*1000/Math.max(1,now-reportTime))} fps (rendered) · sort ${sortPending?'pending':'ready'} (${Math.round(sortPending?now-lastSort:sortMs)} ms) · budget ${budget.toLocaleString()} · opening ${openingAge.toFixed(1)}s · arrival ${introActive?introTime.toFixed(1):"done"} · eye ${camera.eye.map(v=>v.toFixed(2)).join(",")} · camera ${Math.hypot(...camera.velocity).toFixed(2)} m/s · path ${roam.leg?((now-roam.leg.start)/1000).toFixed(1)+"/"+(roam.leg.move/1000).toFixed(1)+"s":"none"} · rotation ${stunt?(["roll","backflip","inversion"][stunt.kind]):"none"} · recoveries ${roamRecoveries}${returningOrbit?" · returning to room":""} · palette ${$('roomPalette').value==='auto'?'Wada '+(wadaIndex+1)+' / 348':$('roomPalette').value} · active FX ${Array.from(fxWeights).map((v,i)=>v>.08?effectProfiles[i].name+':'+Math.round(v*100):null).filter(v=>v!==null).join(' ')}`:''; drawCount=0;reportTime=now;}
+  if(now-lastReport>1800){ if(ready&&!test&&!paused&&visible>0){const fps=drawCount*1000/Math.max(1,now-reportTime);if(fps<30){slowReports++;fastReports=0;}else if(fps>48){fastReports++;slowReports=0;}else{slowReports=0;fastReports=0;}if(slowReports>=2){const prev=budget;budget=Math.max(750000,Math.round(budget*.85));sortDirty=true;slowReports=0;}else if(fastReports>=7){budget=Math.min(qualityBudget,Math.round(budget*1.05));sortDirty=true;fastReports=0;}} lastReport=now; $('renderStatus').textContent=ready?`${visible.toLocaleString()} visible splats · ${Math.round(drawCount*1000/Math.max(1,now-reportTime))} fps (rendered) · sort ${sortPending?'pending':'ready'} (${Math.round(sortPending?now-lastSort:sortMs)} ms) · budget ${budget.toLocaleString()} · opening ${openingAge.toFixed(1)}s · arrival ${introActive?introTime.toFixed(1):"done"} · dissolve ${Math.round((visual?.shape||0)*100)}% · repair ${Math.round(repairAmount()*100)}% · eye ${camera.eye.map(v=>v.toFixed(2)).join(",")} · camera ${Math.hypot(...camera.velocity).toFixed(2)} m/s · path ${roam.leg?((now-roam.leg.start)/1000).toFixed(1)+"/"+(roam.leg.move/1000).toFixed(1)+"s":"none"} · rotation ${stunt?(["roll","backflip","inversion"][stunt.kind]):"none"} · recoveries ${roamRecoveries}${returningOrbit?" · returning to room":""} · palette ${$('roomPalette').value==='auto'?'Wada '+(wadaIndex+1)+' / 348':$('roomPalette').value} · active FX ${Array.from(fxWeights).map((v,i)=>v>.08?effectProfiles[i].name+':'+Math.round(v*100):null).filter(v=>v!==null).join(' ')}`:''; drawCount=0;reportTime=now;}
  }catch(error){fail(error);}
 }
 
@@ -556,8 +556,8 @@ async function start(){
 
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
     quality();
-    const manifest=await fetch('assets/manifest.json?v=82.3').then(r=>{ if(!r.ok) throw Error('Scene manifest missing.'); return r.json(); });
-    worker=new Worker('worker.js?v=82.3');worker.onerror=e=>fail('Geometry worker: '+(e.message||'unknown error'));worker.onmessageerror=()=>fail('Geometry worker message could not be decoded.');
+    const manifest=await fetch('assets/manifest.json?v=82.3a').then(r=>{ if(!r.ok) throw Error('Scene manifest missing.'); return r.json(); });
+    worker=new Worker('worker.js?v=82.3a');worker.onerror=e=>fail('Geometry worker: '+(e.message||'unknown error'));worker.onmessageerror=()=>fail('Geometry worker message could not be decoded.');
     worker.onmessage=e=>{try{const m=e.data;if(m.type==='progress'){$('progress').value=m.value;$('loadText').textContent=m.text;}if(m.type==='data')initData(m);if(m.type==='sort')uploadSort(m);if(m.type==='error')fail(m.error);}catch(err){fail(err);}};
     worker.postMessage({type:'load',files:manifest.files.map(f=>({file:new URL('assets/'+f.file+'?v='+f.sha256.slice(0,12),location.href).href,group:f.group,additive:f.group===3}))});
     cv.addEventListener('webglcontextlost',e=>{ e.preventDefault(); fail('Graphics context lost. Reload the page.'); });
