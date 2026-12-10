@@ -34,7 +34,7 @@ export function headView(t,kind,headScale=1,energy=.4,pose=headPose(0,[1,0,1,1])
  if(interior){const a=t*.075,roomEye=[-.57+.26*Math.sin(a),.05+.18*Math.cos(a),1.62+.08*Math.sin(a*.64)],roomAim=[-.65+.20*Math.sin(a*.6),.65,1.45];return {eye:center.map((v,i)=>v+(roomEye[i]-v)*roomScale),aim:center.map((v,i)=>v+(roomAim[i]-v)*roomScale),fov:61,inside:1,dissolve:0};}
  const orbit=route?.portraitOnly||portrait?0:2*Math.PI*ease(((t%154)-84)/56)*(Math.floor(t/154)%2===1?-1:1);
  // The orbit winds continuously: use a whole-turn offset at each cycle boundary.
- const angle=-Math.PI/2+(.44+.26*(route?.arc||0))*Math.sin(t*.035)+.045*Math.sin(t*.061)+orbit;
+ const angle=-Math.PI/2+(route?.direction===-1?-1:1)*((.44+.26*(route?.arc||0))*Math.sin(t*.035)+.045*Math.sin(t*.061))+orbit;
  const extent=geometry?Math.max(1,Math.abs(geometry.headMatrix[0])+Math.abs(geometry.headMatrix[3])+Math.abs(geometry.headMatrix[6]),Math.abs(geometry.headMatrix[1])+Math.abs(geometry.headMatrix[4])+Math.abs(geometry.headMatrix[7]),Math.abs(geometry.headMatrix[2])+Math.abs(geometry.headMatrix[5])+Math.abs(geometry.headMatrix[8])):1;
  const radius=portrait?Math.max(.72,3.1*s)/s:(2.85+.22*(route?.distance||0)*Math.sin(t*.037))*Math.sqrt(extent);
  const outside=[radius*Math.cos(angle),radius*Math.sin(angle),.10+(.24+.19*(route?.height||0))*Math.sin(t*.026)+.16*(route?.height||0)*Math.sin(t*.017)];
