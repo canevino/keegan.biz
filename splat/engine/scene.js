@@ -1,20 +1,20 @@
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
-import {unlockTest,visualSteps,passageSteps,focusSteps,formationSteps,effectSteps,createVisualTest,testEnvelope} from './visual-test.js?v=84.15';
+import {unlockTest,visualSteps,passageSteps,focusSteps,formationSteps,effectSteps,createVisualTest,testEnvelope} from './visual-test.js?v=84.16';
 import {createEffects} from './effects.js?v=84.10';
-import {vs,fs,postVS,postFS,copyFS} from './shaders.js?v=84.15';
+import {vs,fs,postVS,postFS,copyFS} from './shaders.js?v=84.16';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.10';
 import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,createFramePacer,createEffectRotation} from './policy.js?v=84.10';
 import {faces,activeFace,validateSceneManifest} from './face-library.js?v=84.10';
-import {createSceneMix,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './scene-mix.js?v=84.15';
-import {createPassagePlan,openingHeadView} from './routes.js?v=84.12';
+import {createSceneMix,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './scene-mix.js?v=84.16';
+import {createPassagePlan,openingHeadView} from './routes.js?v=84.16';
 import {createCloudGuard} from './cloud-guard.js?v=84.10';
-import {createGeometryDirector,neutralGeometry,fitGeometry} from './geometry-director.js?v=84.15';
+import {createGeometryDirector,neutralGeometry,fitGeometry} from './geometry-director.js?v=84.16';
 import {createMusicScore} from './music-score.js?v=84.10';
 import {createChoreography,effectAffinity,swellPalette} from './choreography.js?v=84.10';
 import {createDirector,smoothScene} from './director.js?v=84.10';
-import {createPaletteTransition,openingProgress,slew,portraitArrival,createEffectTransition} from './continuity.js?v=84.15';
+import {createPaletteTransition,openingProgress,slew,portraitArrival,createEffectTransition} from './continuity.js?v=84.16';
 import {createPaletteDeck,paletteRoles} from './wada.js?v=84.10';
 import {createArtDirection,musicalProfile,choosePalette,gradeRoles,recipeAffinity} from './art-direction.js?v=84.10';
 const choreography=createChoreography();let intent={color:.5,room:.5,skin:.5,hair:.5,particles:.5,light:.5,texture:.3,space:.3,contrast:.5,camera:.5,drama:.4,anticipation:0,trackAge:1e6,accentFx:[],route:{arc:0,height:0,distance:0,roll:0}};
@@ -35,7 +35,7 @@ $('layerPicker').onchange = () => {
   });
 };
 const params=new URLSearchParams(location.search);
-const test=await unlockTest(params);let testRun=test?createVisualTest():null,testState=null,testSteps=visualSteps,eyeRoomDone=false,lastTestStatus=0,testSettle=0,passage=null,nextPassageAt=32,headHandoff=null,sortedSubjects={head:0,room:0},sortPassageId=0;document.body.classList.toggle('testing',test);$('testToggle').hidden=!test;$('modeToggle').hidden=!test;if(test){$('showFps').checked=true;$('fpsReadout').hidden=false;}
+const test=await unlockTest(params);let testRun=test?createVisualTest():null,testState=null,testSteps=visualSteps,eyeRoomDone=false,lastTestStatus=0,testSettle=0,passage=null,nextPassageAt=38,headHandoff=null,sortedSubjects={head:0,room:0},sortPassageId=0;document.body.classList.toggle('testing',test);$('testToggle').hidden=!test;$('modeToggle').hidden=!test;if(test){$('showFps').checked=true;$('fpsReadout').hidden=false;}
 const requestedScene=test&&['head','room','portrait','interior'].includes(params.get('scene'))?params.get('scene'):'auto';const sceneMixer=createSceneMix(requestedScene),musicScore=createMusicScore();let sceneState=sceneMixer.update(0),sceneKind=sceneState.kind,sceneMix=sceneState.values,sceneLoading=false,sceneEpoch=0;let subjectPose=headPose(0,sceneMix),poseClock=0,poseRelease=null;const isHead=()=>sceneKind!=='room';$("sceneChoice").value=requestedScene;for(const opt of $("sceneChoice").options)if(sceneLabels[opt.value])opt.textContent=sceneLabels[opt.value];for(const f of faces)$("faceLibrary").add(new Option(f.label,f.id));$("faceLibrary").value=activeFace.id;$("faceLibraryLabel").hidden=faces.length<2;$("faceLibrary").onchange=()=>{const url=new URL(location.href);url.searchParams.set('face',$("faceLibrary").value);location.href=url.href;};let musicStory={energy:0,space:0,color:0,light:0,strand:0,register:0,bass:0,texture:0,voice:0,harmony:0,anticipation:0,accent:[0,0,0],role:'waiting'};
 let editor=test;let manualMode=false;
 $('effectsToggle').hidden=!editor;document.body.classList.toggle('editor',editor);
@@ -55,7 +55,7 @@ let frameDirty=true,lastVisualKey='',noticeTimer,drawCount=0,reportTime=performa
 const ranges=['motion','dissolve','color','glow','speed'];$('filaments').oninput=()=>{$('filamentsOut').value=$('filaments').value;frameDirty=true;};
 const presets={ambient:[82,0,86,70,42],club:[100,0,100,90,62],dissolve:[92,100,92,56,40],ghost:[0,0,0,0,50]};
 let paused=false; let gpuFrameMs=16.7; let lastActualDraw=0; let historyValid=false; let phaseIndex=0, chapterTime=0, phaseFrom=null, visual=null, manualMorph=0, orbitAngle=0, orbitMix=0, orbitAnchor=null;
-const C=[-.65,-.55,1.45];let headClock=0,headAngle=-Math.PI/2;const headSeat=[C[0],C[1]-.08,C[2]+.04];let introActive=!reduce,introTime=0;const INTRO_HOLD=3,INTRO_END=25,INTRO_TRAVEL=INTRO_END-INTRO_HOLD;let roomArrivalHold=0;let introPresented=false;const introStart=[-.65,8.85,2.75],introExitVelocity=[0,-.17,0];let arrivalFinishedAt=-Infinity;let firstArcSign=Math.random()<.5?-1:1;const arrivalEnvelope=()=>portraitArrival(openingAge-INTRO_END);const protectedArrival=()=>!introActive&&!manualMode&&!reduce&&isHead()&&openingAge<INTRO_END+32;
+const C=[-.65,-.55,1.45];let headClock=0,headAngle=-Math.PI/2;const headSeat=[C[0],C[1]-.08,C[2]+.04];let introActive=!reduce,introTime=0;const INTRO_HOLD=3,INTRO_END=25,INTRO_TRAVEL=INTRO_END-INTRO_HOLD;let roomArrivalHold=0;let introPresented=false;const introStart=[-.65,8.85,2.75],introExitVelocity=[0,-.17,0];let arrivalFinishedAt=-Infinity;let firstArcSign=Math.random()<.5?-1:1;const arrivalEnvelope=()=>portraitArrival(openingAge-INTRO_END);const protectedArrival=()=>!introActive&&!manualMode&&!reduce&&isHead()&&openingAge<INTRO_END+24;
 let openingAge=0, musicStarted=false, sourceWaiting=true;
 const sourceReady=()=>test||['local','tab','mic','device'].includes(window.roomMusic?.source);
 const openingColor=()=>easeSine((openingAge-4)/21);
@@ -465,7 +465,7 @@ function glitchFrame(dt){
  if(inScore&&!manual)fxTargets[11]=Math.min(fxTargets[11],.78);
  if(introActive&&!manualMode&&!manual){for(const k of [3,4,5,8,10,11,13,14,16,17,18,19,22,23,34,35,37,38])fxTargets[k]=Math.min(fxTargets[k],k===8?0:.09);}
  if(inScore&&!manual){const activeOrder=fxRecipe.concat(Array.from({length:43},(_,k)=>k).filter(k=>!fxRecipe.includes(k)&&fxTargets[k]>.035));for(const [i,k] of activeOrder.entries()){const musicCue=intent.accentFx.some(x=>x.k===k);const rise=musicCue?1:easeSine((scoreAge-Math.min(9,i*1.35))/Math.max(4,effectProfiles[k].attack));const old=outgoingFx?.[k]||0;fxTargets[k]=Math.max(old*(1-easeSine(scoreAge/12)),fxTargets[k]*rise);}}
- if(!manualMode&&!manual&&openingAge<60){const ramp=introActive?.12*easeSine((introTime-19)/6):openingBuild();for(let i=0;i<43;i++)fxTargets[i]*=ramp;}
+ if(!manualMode&&!manual&&openingAge<60){const ramp=introActive?(.10+.28*easeSine((introTime-14)/8)):mix(.52,1,protectedArrival()?arrivalEnvelope().effects:openingBuild());for(let i=0;i<43;i++)fxTargets[i]*=ramp;}
  if(!manualMode&&!manual&&fxTargets[8]>.055){const g=easeSine((fxTargets[8]-.055)/.24);for(const k of [7,27,28,30,31,35])fxTargets[k]*=1-.80*g;}
  if(inScore&&!manual&&!passage&&recipeLead>=0&&strength>0&&openingAge>openingEnd+6){
    const spotlight=easeSine((scoreAge-3)/8)*(1-easeSine((scoreProgress-.72)/.28));
@@ -480,7 +480,7 @@ function glitchFrame(dt){
  // Final activation gate: all automatic layers, including late musical additions, receive their own envelope.
  if(inScore&&!manual){for(let k=0;k<43;k++){if(fxTargets[k]<.015){fxQuiet[k]+=dt;if(fxQuiet[k]>.25&&(fxEnter[k]>glitchClock||fxWeights[k]<.025))fxEnter[k]=-1;}else{fxQuiet[k]=0;if(fxEnter[k]<0){if(intent.accentFx.some(x=>x.k===k)){fxEnter[k]=glitchClock-Math.max(5,effectProfiles[k].attack)*.50;}else if(fxWeights[k]>.025){fxEnter[k]=glitchClock-Math.max(5,effectProfiles[k].attack);}else{fxEnter[k]=Math.max(glitchClock,Math.min(glitchClock+4,nextFxEnter));nextFxEnter=fxEnter[k]+1.1;}}fxTargets[k]*=easeSine((glitchClock-fxEnter[k])/Math.max(5,effectProfiles[k].attack));}}}else{fxEnter.fill(-1);fxQuiet.fill(0);nextFxEnter=glitchClock;}
  if(paused||reduce||visual.name==='Still'){fxTargets.fill(0);glitchColorDrift=0;}
- if(passage)fxTargets.fill(0);if(introActive)for(let i=0;i<43;i++)fxTargets[i]*=.15*easeSine((introTime-17)/8);if(testState?.step&&!testState.step.openingDemo&&testState.step.scene!=='auto'&&!introActive){fxTargets.fill(0);const k=testState.step.fx;if(k!=null)fxTargets[k]=testEnvelope(Math.max(0,testState.age-testSettle),Math.max(1,testState.step.duration-testSettle),3)*effectProfiles[k].max;}
+ if(passage)fxTargets.fill(0);if(introActive)for(let i=0;i<43;i++)fxTargets[i]*=(.10+.22*easeSine((introTime-12)/10));if(testState?.step&&!testState.step.openingDemo&&testState.step.scene!=='auto'&&!introActive){fxTargets.fill(0);const k=testState.step.fx;if(k!=null)fxTargets[k]=testEnvelope(Math.max(0,testState.age-testSettle),Math.max(1,testState.step.duration-testSettle),3)*effectProfiles[k].max;}
  const guided=!!testState?.step&&testState.step.scene!=='auto'&&!introActive;
  if(!manual&&!manualMode&&!guided&&!introActive){const a=protectedArrival()?arrivalEnvelope().effects:1;const layout=sceneState.changing?1-.65*Math.sin(Math.PI*sceneState.progress)**2:1;const deform=clamp(Math.max(geometry.peel*.65,geometry.shift[3],Math.abs(geometry.headField[0])*.5,Math.abs(geometry.headField[1])*.5,Math.abs(geometry.roomField[0])*.5,Math.abs(geometry.roomField[1])*.5,...geometry.headMatrix.map((v,i)=>Math.abs(v-(i%4===0?1:0))*.48),...geometry.roomMatrix.map((v,i)=>Math.abs(v-(i%4===0?1:0))*.48)));for(let i=0;i<43;i++){const p=effectProfiles[i],competing=p.salience>.7?1-.65*deform:1-.22*deform;fxTargets[i]*=a*layout*competing;}}
  const immediate=paused||reduce||visual.name==='Still';if(immediate){fxWeights.fill(0);fxTransition.reset();renderCostScale=1;}else if(guided||manual||manualMode){for(let i=0;i<43;i++)fxWeights[i]=mix(fxWeights[i],fxTargets[i],1-Math.exp(-dt*3));fxTransition.reset(fxWeights);}else{const v=fxTransition.update(fxTargets,dt,effectProfiles,!!passage);fxWeights.set(v);}
@@ -619,9 +619,26 @@ function loop(now){
   if(!passage&&isHead()&&autoOrbit&&now>=viewRecoverUntil){
     const first=protectedArrival(),a=arrivalEnvelope(),cameraFreedom=first?a.camera:1;headClock+=dt*(first?a.clock:1)*mix(1,.86+.36*intent.camera,cameraFreedom);
     const free=!testState||testState.step.scene==='auto';
-    if(free&&!first&&sceneKind==='head'&&!sceneState.changing&&!stunt&&geometry.mode==='still'&&geometry.headShape<.07&&openingAge>=nextPassageAt&&headClock>8){
-      const variants=sceneState.mode==='auto'?['direct','window','eyes','return','nested','ear']:['ear'];
-      startPassage(variants[Math.floor(Math.random()*variants.length)],Math.random()<.5?-1:1,sceneState.mode==='auto');nextPassageAt=openingAge+95+Math.random()*70;
+    if(free&&!first&&sceneKind==='head'&&!sceneState.changing&&!stunt&&geometry.mode==='still'&&geometry.headShape<.07&&openingAge>=nextPassageAt&&headClock>7.5){
+      const musicGate=clamp(.34*musicStory.energy+.25*musicStory.space+.21*musicStory.strand+.14*musicStory.register+.16*intent.anticipation+.10*(audioFrame.section?.tension||0));
+      const sceneRandom=Math.random();
+      if(sceneRandom<(.16+.68*musicGate)){
+        const pool=sceneState.mode==='auto'?[
+          ['direct',1.05+.35*musicStory.energy+.20*musicStory.texture],
+          ['window',.92+.60*musicStory.space+.30*intent.anticipation],
+          ['eyes',.82+.52*musicStory.register+.28*musicStory.voice],
+          ['return',.58+.38*musicStory.harmony+.22*musicStory.voice],
+          ['nested',.44+.44*musicStory.harmony+.32*musicStory.color],
+          ['ear',.86+.58*musicStory.strand+.26*musicStory.texture]
+        ]:[['ear',1]];
+        let totalWeight=0,chosen=pool[0][0];
+        for(const item of pool){if(item[0]===lastAutomaticPassage)item[1]*=.46;totalWeight+=item[1];}
+        let pick=Math.random()*Math.max(totalWeight,1e-6);
+        for(const [variant,weight] of pool){if((pick-=weight)<=0){chosen=variant;break;}}
+        const leftBias=.5+.16*(musicStory.color-musicStory.register)+.10*Math.sin(openingAge*.17);
+        startPassage(chosen,Math.random()<clamp(leftBias,.24,.76)?-1:1,sceneState.mode==='auto');
+        nextPassageAt=openingAge+(chosen==='window'||chosen==='nested'?58:46)+Math.random()*(42+36*(1-musicGate));
+      }else nextPassageAt=openingAge+10+Math.random()*14;
     }
     if(!passage){const view=headView(headClock,sceneKind,sceneMix[2],artProfile.drive,subjectPose,geometry,{...Object.fromEntries(Object.entries(intent.route).map(([k,v])=>[k,v*cameraFreedom])),direction:firstArcSign,portraitOnly:first||!!sampleStep&&sampleStep.scene==='head'&&!sampleStep.cloud},sceneMix[0]);
       let aim=view.aim;camera.target=view.eye;
@@ -670,9 +687,9 @@ function loop(now){
 function populateTestSteps(){const select=$('testStep');select.replaceChildren();testSteps.forEach((step,i)=>select.add(new Option(`${i+1}. ${step.name}`,String(i))));}
 function startTestSequence(){cancelPassage();if(manualMode)setManual(false);paused=false;$('playToggle').textContent='pause';$('playToggle').setAttribute('aria-pressed','true');testSteps=$('testSequence').value==='effects'?effectSteps:$('testSequence').value==='passages'?passageSteps:$('testSequence').value==='focus'?focusSteps:$('testSequence').value==='formation'?formationSteps:visualSteps;testRun=createVisualTest(testSteps);testState=null;populateTestSteps();$('testExit').textContent='free run';$('testPause').textContent='hold';$('autoPhases').checked=true;$('autoMove').checked=true;lastManual=-Infinity;}
 if(test){$('testPanel').insertBefore($('sceneChoice').parentElement,$('testSequence').parentElement);populateTestSteps();$('testSequence').onchange=startTestSequence;$('testStep').onchange=()=>{const i=Number($('testStep').value);if(!testRun)startTestSequence();testRun.seek(i);paused=false;};$('testPrev').onclick=()=>{if(!testRun)startTestSequence();testRun.seek(testRun.index-1);};$('testNext').onclick=()=>{if(!testRun)startTestSequence();testRun.seek(testRun.index+1);};$('testPause').onclick=()=>{if(!testRun)startTestSequence();if(testRun){testRun.toggle();paused=!testRun.running&&!testRun.finished;$('playToggle').textContent=paused?'resume':'pause';$('playToggle').setAttribute('aria-pressed',String(!paused));}};$('testExit').onclick=()=>{if(testRun){cancelPassage();testRun=null;testState=null;geometryDirector.reset();paused=false;$('playToggle').textContent='pause';$('playToggle').setAttribute('aria-pressed','true');sceneMixer.setMode('auto');$('sceneChoice').value='auto';$('testExit').textContent='restart';$('testProgress').textContent='Free run';}else startTestSequence();};}
-let passageSerial=0;
+let passageSerial=0,lastAutomaticPassage='';
 function cancelPassage(){if(!passage)return;const p=passage;sceneMixer.adopt(sceneKind,sceneMix,sceneKind);sceneMixer.setMode(sceneKind);if(p.automatic)sceneMixer.setMode('auto');passage=null;headHandoff=null;poseRelease={from:structuredClone(p.frozenPose),age:0};sortDirty=true;}
-function startPassage(variant,side,automatic){if(passage)return;poseRelease=null;const forward=basis().forward;const plan=createPassagePlan(variant,side,{eye:camera.eye,forward,velocity:camera.velocity,pose:subjectPose,mix:sceneMix,geometry,fov:camera.fov});passage={id:++passageSerial,plan,automatic,age:0,frame:plan.sample(0),initialGeometry:structuredClone(geometry),frozenPose:structuredClone(subjectPose),roomReady:!plan.prewarm&&!plan.prewarmHead,wait:0,done:false};headHandoff=null;stunt=null;stuntRoll=stuntPitch=0;roam.leg=null;viewRecoverUntil=0;lowViewSorts=0;returningOrbit=false;orbitAnchor=null;orbitMix=0;sortDirty=true;lastTransitionReason='eye passage / '+variant;}
+function startPassage(variant,side,automatic){if(passage)return;poseRelease=null;const forward=basis().forward;const plan=createPassagePlan(variant,side,{eye:camera.eye,forward,velocity:camera.velocity,pose:subjectPose,mix:sceneMix,geometry,fov:camera.fov});passage={id:++passageSerial,plan,automatic,age:0,frame:plan.sample(0),initialGeometry:structuredClone(geometry),frozenPose:structuredClone(subjectPose),roomReady:!plan.prewarm&&!plan.prewarmHead,wait:0,done:false};if(automatic)lastAutomaticPassage=variant;headHandoff=null;stunt=null;stuntRoll=stuntPitch=0;roam.leg=null;viewRecoverUntil=0;lowViewSorts=0;returningOrbit=false;orbitAnchor=null;orbitMix=0;sortDirty=true;lastTransitionReason='eye passage / '+variant;}
 function advancePassage(dt){
  if(!passage||paused||reduce||introActive)return;
  if(manualMode||dragging||keys.size){cancelPassage();return;}
@@ -690,7 +707,7 @@ async function loadScene(kind){
  const epoch=++sceneEpoch;sceneLoading=true;ready=false;visible=0;sortPending=false;sortRestarting=false;sortRestarts=0;sortFailures=0;geometryFiles=null;sortSnapshot=null;sortDirty=true;historyValid=false;effects?.reset();
  $('sceneChoice').disabled=true;$('loading').hidden=false;$('progress').value=0;$('loadText').textContent='Loading '+(isHead()?'head':'living room')+'…';
  worker?.terminate();for(const t of texs)gl.deleteTexture(t);texs=[];gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
- passage=null;roomArrivalHold=0;nextPassageAt=32;headHandoff=null;sortedSubjects={head:0,room:0};effectRotation.reset();recipeLead=-1;cloudGuard.reset();choreography.reset();artDirector.reset();profileAt=-Infinity;profileActive=null;geometryDirector.reset();geometry=neutralGeometry();poseClock=0;poseRelease=null;resetOpening();introActive=!reduce&&!manualMode;introTime=0;introPresented=false;openingAge=0;phaseIndex=0;chapterTime=0;phaseFrom=null;visual=null;repairSmooth=0;orbitAnchor=null;orbitMix=0;returningOrbit=false;roam.leg=null;transition=null;stunt=null;stuntRoll=stuntPitch=0;camera.roll=0;camera.velocity=[0,0,0];headClock=0;headAngle=-Math.PI/2;firstArcSign=Math.random()<.5?-1:1;lastManual=-Infinity;autoResumeAt=0;lastSort=0;lastActualDraw=0;lowViewSorts=0;viewRecoverUntil=0;fxWeights.fill(0);fxTransition.reset();renderCostScale=1;smoothedMotion=0;fxTargets.fill(0);fxEnter.fill(-1);fxQuiet.fill(0);nextFxEnter=glitchClock;accentLayer=null;accentPrevious=null;resetScore();outgoingFx=null;
+ passage=null;roomArrivalHold=0;nextPassageAt=38;headHandoff=null;sortedSubjects={head:0,room:0};effectRotation.reset();recipeLead=-1;cloudGuard.reset();choreography.reset();artDirector.reset();profileAt=-Infinity;profileActive=null;geometryDirector.reset();geometry=neutralGeometry();poseClock=0;poseRelease=null;resetOpening();introActive=!reduce&&!manualMode;introTime=0;introPresented=false;openingAge=0;phaseIndex=0;chapterTime=0;phaseFrom=null;visual=null;repairSmooth=0;orbitAnchor=null;orbitMix=0;returningOrbit=false;roam.leg=null;transition=null;stunt=null;stuntRoll=stuntPitch=0;camera.roll=0;camera.velocity=[0,0,0];headClock=0;headAngle=-Math.PI/2;firstArcSign=Math.random()<.5?-1:1;lastManual=-Infinity;autoResumeAt=0;lastSort=0;lastActualDraw=0;lowViewSorts=0;viewRecoverUntil=0;fxWeights.fill(0);fxTransition.reset();renderCostScale=1;smoothedMotion=0;fxTargets.fill(0);fxEnter.fill(-1);fxQuiet.fill(0);nextFxEnter=glitchClock;accentLayer=null;accentPrevious=null;resetScore();outgoingFx=null;
  const entry=introActive?(isHead()?openingHeadView(0,INTRO_HOLD,INTRO_END,sceneMix[2]).eye:introStart):isHead()?[C[0],C[1]-Math.max(.82,3.05*sceneMix[2]),C[2]+.10*sceneMix[2]]:stations.seat.eye;camera.eye=entry.slice();camera.target=entry.slice();camera.yaw=camera.wantYaw=isHead()?Math.PI:0;camera.pitch=camera.wantPitch=introActive?-.137:0;camera.fov=camera.wantFov=introActive?66:60;camera.station='seat';
  const names=isHead()?['inside','front','left','back','right','low']:['seat','room','doorway','back','kitchen','floor'];['seat','room','door','back','kitchen','floor'].forEach((id,i)=>$(id).textContent=names[i]);
  try{const [roomManifest,headManifest]=await Promise.all(['manifest.json',activeFace.manifest].map(path=>fetch('assets/'+path+'?v=84.10',{signal:AbortSignal.timeout(30000)}).then(r=>{if(!r.ok)throw Error('Scene manifest missing: '+path);return r.json();})));const manifest={files:[...validateSceneManifest(roomManifest).files,...validateSceneManifest(headManifest).files.map(f=>({...f,head:true}))]};validateSceneManifest(manifest);if(epoch!==sceneEpoch)return;

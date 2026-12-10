@@ -58,14 +58,14 @@ export function createPassagePlan(variant,side,start){
  append('Through pupil',6.4,inside,into,{scene:variant==='window'?[mini,.92,startScale,.05]:routeScene,offsetTo:variant==='window'?alignedOffset:roomOffset,layoutCurve:variant==='window'?(u,q)=>[lerp(routeScene[0],mini,smooth(u/.65)),.92*smooth((u-.63)/.37),startScale,1-.95*smooth((u-.70)/.30)]:null,angle:57,endVelocity:v,controls:[add(entry,mul(sub(inside,entry),1/3)),add(entry,mul(sub(inside,entry),2/3))]});
  marks.inside=time;
  if(variant==='ear'){
-   const innerEar=world([ear[0]*.48,ear[1],ear[2]]),outside=world([ear[0]*1.95,ear[1],ear[2]]),earVel=mul(sub(outside,innerEar),1/6);
+   const innerEar=world([ear[0]*.48,ear[1],ear[2]]),outside=world([ear[0]*1.70,ear[1],ear[2]]),earVel=mul(sub(outside,innerEar),1/5.4);
    append('Turn within head',5,innerEar,across,{endVelocity:earVel,angle:61});
-   append('Through ear',6,outside,across,{endVelocity:earVel,controls:[add(innerEar,mul(sub(outside,innerEar),1/3)),add(innerEar,mul(sub(outside,innerEar),2/3))],angle:57});
+   append('Through ear',5.4,outside,unit(sub(world(activeFace.aim),outside)),{endVelocity:earVel,controls:[add(innerEar,mul(sub(outside,innerEar),1/3)),add(innerEar,mul(sub(outside,innerEar),2/3))],angle:56});
    marks.exit=time;
-   const portrait=world([sign*.45,-3.0,.20]),sideFront=world([sign*2.65,-.72,.40]),sideHigh=world([sign*1.95,-2.15,.54]),focus=world(activeFace.aim);
-   append('Emerge / turn to see FACE J',7,sideFront,unit(sub(focus,sideFront)),{endVelocity:mul(unit(sub(sideHigh,sideFront)),.15),angle:55});
-   append('Composed arc around face',8,sideHigh,unit(sub(focus,sideHigh)),{endVelocity:mul(unit(sub(portrait,sideHigh)),.12),angle:51,gazeCurve:(u,q,pos)=>unit(sub(focus,pos))});
-   append('Return to portrait',8,portrait,unit(sub(focus,portrait)),{scene:HEAD,kind:'head',angle:48,gazeCurve:(u,q,pos)=>unit(sub(focus,pos))});
+   const focus=world(activeFace.aim),portrait=world([sign*.38,-3.0,.18]),sideFront=world([sign*2.15,-1.05,.34]),sideHigh=world([sign*1.72,-2.05,.52]);
+   append('Immediate turn back to FACE J',5.2,sideFront,unit(sub(focus,sideFront)),{endVelocity:mul(unit(sub(sideHigh,sideFront)),.13),angle:54,gazeCurve:(u,q,pos)=>unit(sub(focus,pos))});
+   append('Composed arc around face',7.2,sideHigh,unit(sub(focus,sideHigh)),{endVelocity:mul(unit(sub(portrait,sideHigh)),.11),angle:51,gazeCurve:(u,q,pos)=>unit(sub(focus,pos))});
+   append('Return to portrait',7.8,portrait,unit(sub(focus,portrait)),{scene:HEAD,kind:'head',angle:48,gazeCurve:(u,q,pos)=>unit(sub(focus,pos))});
  }else if(variant==='eyes'||variant==='return'){
    const exit=variant==='eyes'?other:pupil,innerExit=[exit[0],exit[1]+.37,exit[2]],smaller=world(innerExit,.14);
    const outerExit=world([exit[0],exit[1]-1.12,exit[2]],.14),vel=mul(sub(outerExit,smaller),1/6);
