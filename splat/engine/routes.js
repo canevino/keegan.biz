@@ -22,7 +22,7 @@ const bezier=(a,b,c,d,u)=>a.map((v,i)=>(1-u)**3*v+3*(1-u)**2*u*b[i]+3*(1-u)*u*u*
 const roomAt=(p,s)=>add(center,mul(sub(p,center),s));
 const ROOM=[1,1,1,0],HEAD=[1,0,1,1],PORTRAIT=[1,1,.14,1],INTERIOR=[.14,1,1,.64];
 export function openingHeadView(age,hold,end,scale=1){
- const t=clamp((age-hold)/Math.max(.001,end-hold)),u=t*t*t*(10+t*(-15+6*t)),s=Math.max(.035,scale),r=lerp(6.4,2.85,u)*s;
+ const t=clamp((age-hold)/Math.max(.001,end-hold)),u=t*t*t*(10+t*(-15+6*t)),s=Math.max(.035,scale),r=lerp(8.1,3.35,u)*s;
  // A single inward dolly. Radius never reverses; the next portrait path starts here.
  const eye=add(center,[.14*s*Math.sin(Math.PI*u)**2,-r,.10*s*u+.24*s*(1-u)]);
  const aim=add(center,mul(activeFace.aim,s));return {eye,aim,forward:unit(sub(aim,eye)),fov:lerp(64,48,u),progress:u};

@@ -20,8 +20,8 @@ function freshDeep(now){return $('deepAnalysis').checked&&deepResult&&now-deepRe
 let lastDiagnosticUI=-Infinity;
 let sectionTracker=new window.SplatSectionTracker(),sectionState=sectionTracker.snapshot(),delayNode=null,lookaheadSeconds=0,rawBands=[0,0,0];
 // PCM stays in the native DelayNode; only timestamped musical descriptors are queued here.
-const timeline=new window.SplatAudioTimeline(60);const contextAnalysis=window.SplatMusicalContext;
-const bufferDuration=()=>[15,30,60,90].includes(Number($('bufferDuration').value))?Number($('bufferDuration').value):60;
+const timeline=new window.SplatAudioTimeline(90);const contextAnalysis=window.SplatMusicalContext;
+const bufferDuration=()=>[15,30,60,90].includes(Number($('bufferDuration').value))?Number($('bufferDuration').value):90;
 const audibleGridTracker=window.SplatAudibleGrid.create();const musical=window.SplatMusicalEvents;let eventRows=[],eventModels=[],liveLayers=[],rhythmWorker=null,rhythmBusy=false,rhythmSent=0,spectralMs=0,gridMs=0,droppedPCM=0,fluxScale=[.008,.008,.008],lastGridAt=-Infinity,lastEventAt=-Infinity,previousPulse=[0,0,0],liveBoundaries=[],lastBoundarySerial=null;
 let metronomeNodes=[],lastClickTime=-Infinity;
 const modelClient=new window.SplatModelClient('model-worker.js?v=84.10');let modelRows=[],modelEvents=[],lastModelEnd=-Infinity,modelRetryAt=-Infinity,modelFailures=0;
