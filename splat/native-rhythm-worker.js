@@ -1,3 +1,3 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-let api=null;try{self.exports={};importScripts('vendor/essentia/essentia-wasm.umd.js?v=84.3','vendor/essentia/essentia.js-core.umd.js?v=84.3','native-rhythm.js?v=84.3');api=new self.Essentia(self.exports.EssentiaWASM);}catch(e){postMessage({type:'unavailable',error:String(e)});}
+let api=null;try{self.exports={};importScripts('vendor/essentia/essentia-wasm.umd.js?v=84.5','vendor/essentia/essentia.js-core.umd.js?v=84.5','native-rhythm.js?v=84.5');api=new self.Essentia(self.exports.EssentiaWASM);}catch(e){postMessage({type:'unavailable',error:String(e)});}
 onmessage=e=>{const {pcm,rate,start,generation}=e.data;const now=performance.now();try{if(!api)throw Error('Native rhythm unavailable');const model=SplatNativeRhythm.analyze(api,pcm,rate,start);postMessage({type:'result',generation,model,ms:performance.now()-now});}catch(e){postMessage({type:'error',generation,error:String(e)});}};

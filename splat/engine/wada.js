@@ -354,5 +354,5 @@ export const wadaPalettes = Object.freeze([
 ].map(x=>Object.freeze(x)));
 export const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 export function shuffled(values,random=Math.random){const a=values.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-export function createPaletteDeck(random=Math.random){let deck=[],last=-1;return ()=>{if(!deck.length){deck=shuffled(wadaPalettes.map((_,i)=>i),random);if(deck[deck.length-1]===last)[deck[0],deck[deck.length-1]]=[deck[deck.length-1],deck[0]];}last=deck.pop();return last;};}
+export function createPaletteDeck(random=Math.random){let deck=[],last=-1;return (weight=null)=>{if(!deck.length){deck=shuffled(wadaPalettes.map((_,i)=>i),random);if(deck[deck.length-1]===last)[deck[0],deck[deck.length-1]]=[deck[deck.length-1],deck[0]];}if(weight){const weights=deck.map(i=>i===last&&deck.length>1?0:Math.max(.0001,weight(i)));let r=random()*weights.reduce((a,b)=>a+b,0);const j=weights.findIndex(v=>(r-=v)<0);last=deck.splice(j<0?deck.length-1:j,1)[0];}else last=deck.pop();return last;};}
 export function paletteRoles(index,random=Math.random){const swatches=shuffled(wadaPalettes[index].map(rgb),random);return {colors:[swatches[0],swatches[1],swatches[2]||swatches[0]],background:swatches[3]||swatches[1],swatches:wadaPalettes[index]};}
