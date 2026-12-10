@@ -31,3 +31,34 @@ body:not(.editor) .editor-nav{display:none}footer{justify-content:flex-end;backg
 /* V84.1 monochrome controls, separate from the artwork's palette. */
 :root{--ink:#fff;--muted:#bcbcbc;--bg:#000;--panel:#000;--line:#383838;--accent:#fff;color-scheme:dark}
 body,#stage{background:#000}aside,#musicPanel,.panelhead,#sourceGate,#loading,#notice{background:#000;color:#fff}footer nav{background:#000d}footer{background:transparent}label select,.inputrow input{background:#111;border-color:#484848;color:#fff}button:hover,button[aria-pressed=true],button[aria-expanded=true],#queue li button[aria-current=true]{color:#fff;text-decoration:underline}button:disabled{color:#777}.beat-readout i{background:#000;border-color:#888}.beat-readout i[data-active="true"]{background:#fff;border-color:#fff}input[type=range],input[type=checkbox],progress{accent-color:#fff}#musicPanel{width:min(360px,100vw);max-width:360px;padding:18px}#musicPanel .panelhead{top:-18px}#musicPanel .analysis-overview{margin:12px 0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}#musicPanel .analysis-overview p{margin:5px 0;line-height:1.35}#musicPanel .analysis-overview p:empty,#builtInStatus:empty{display:none}#debugModel{color:#fff}#musicPanel .primary-action{width:100%;padding:10px 0;margin:5px 0;border-bottom:1px solid var(--line);text-align:left}#musicPanel #builtInTrack{margin-top:6px}#musicPanel .meters{margin:8px 0 4px}#musicPanel .range{margin:12px 0}#musicPanel details>summary,#effectsPanel details>summary{padding:5px 0;color:#fff}#musicPanel details,#effectsPanel details{margin-top:9px}#effectsPanel{padding:18px}#effectsPanel .panelhead{top:-18px}#loading{border-color:#383838}#notice{backdrop-filter:none}#paletteSwatches i{background:#333}@media(max-width:720px){#musicPanel{max-width:100%;width:100%}}
+
+/* V84.6 release interface: monochrome, typography and rules rather than boxes. */
+:root{font:14px/1.42 Arial,Helvetica,sans-serif;--line:#303030;--muted:#bcbcbc;--panel:#000}
+#musicPanel,#effectsPanel{width:min(380px,100vw);max-width:380px;padding:20px 22px 24px;background:#000;scrollbar-color:#555 #000;overscroll-behavior:contain}
+#musicPanel .panelhead,#effectsPanel .panelhead{top:-20px;margin:-8px 0 15px;padding:12px 0 10px;border-bottom:1px solid #fff}
+.panelhead h1{font-size:27px;font-weight:700;line-height:1.05}.panelhead button{font-size:24px;font-weight:400}
+#musicPanel .scene-choice,#faceLibraryLabel{display:block;font-size:11px;font-weight:700}
+#musicPanel select,#effectsPanel select{border:0;border-bottom:1px solid var(--line);background:#000;padding:9px 0;color:#fff;margin:3px 0 12px;border-radius:0}
+#musicPanel .source-tabs{gap:22px;justify-content:flex-start;margin:14px 0 12px;padding:0 0 8px;font-size:12px;font-weight:700}
+#musicPanel .source-tabs button[aria-pressed=false]{color:var(--muted)}
+#musicPanel .source-tabs button[aria-pressed=true]{text-underline-offset:6px;text-decoration-thickness:2px}
+#musicPanel .primary-action{background:#fff;color:#000;text-align:center;font-size:12px;font-weight:700;text-transform:uppercase;padding:10px;margin:0 0 7px;border:0}
+#musicPanel .primary-action:disabled{background:#242424;color:#999}
+#musicPanel .analysis-overview{border-top:0;border-bottom:0;padding:8px 0 2px;margin:6px 0 10px}
+.analysis-overview h2{font-size:11px;font-weight:700;margin:0 0 7px;color:#fff}
+#musicPanel #tempoStatus{display:none}#musicPanel .beat-readout{font-size:18px;font-weight:400;gap:9px;margin:7px 0 12px;line-height:1.2}
+#musicPanel .beat-readout i{width:8px;height:8px}#musicPanel #debugMapping{color:#fff;font-size:13px}
+#musicPanel #scoreState{color:#bcbcbc;font-size:11px}#musicPanel .meters{margin:10px 0 5px;gap:12px}
+#musicPanel .meters span{font-size:10px;text-transform:uppercase}#musicPanel .meters i{height:2px}
+#musicPanel details,#effectsPanel details{border-top:1px solid var(--line);margin:10px 0 0;padding:7px 0 0}
+#musicPanel details>summary,#effectsPanel details>summary{font-size:11px;font-weight:700;padding:6px 0}
+#musicPanel details p:empty{display:none}#musicPanel #analysisDetails{margin-bottom:12px}
+#musicPanel .range{margin:14px 0 12px}#musicPanel .source-line{margin:3px 0 8px;color:var(--muted)}
+#musicPanel .music-response{margin-top:14px;padding-top:6px;border-top:1px solid var(--line)}
+#musicPanel #paletteSwatches i{background:#333} /* Artwork palette preview, intentionally in diagnostics only. */
+footer nav button{text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:0;padding:5px 0}footer nav{gap:17px;padding:5px 12px;background:#000}
+#view:focus-visible{outline:2px solid #fff!important;outline-offset:-3px}
+#loading{border:0}#notice{backdrop-filter:none}
+@media(max-width:720px){#musicPanel,#effectsPanel{width:100%;max-width:none;padding:16px 20px 20px;max-height:calc(100dvh - var(--footer,47px) - 58px)}#musicPanel .panelhead,#effectsPanel .panelhead{top:-16px}footer nav{gap:12px}#musicPanel .beat-readout{font-size:16px}}
+
+#modelSummary{float:right;font-size:10px;font-weight:400;color:var(--muted);text-transform:uppercase}

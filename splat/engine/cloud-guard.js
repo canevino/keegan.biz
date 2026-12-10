@@ -1,9 +1,13 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,Number.isFinite(x)?x:a));
-// Clock is independent of chapter resets and track changes. A strong morph requires a new abstract request after recovery.
-export function createCloudGuard(){let time=0,readyAt=32,burstAt=-Infinity,active=false,armed=true;return {reset(){time=0;readyAt=32;burstAt=-Infinity;active=false;armed=true;},update(dt,{requested=0,head=true,abstract=false,strength=.4,enabled=true}={}){if(!enabled)return requested;time+=clamp(dt,0,.2);const base=head?.095:.12,limit=head?.44:.57;
+const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
+// Strong morphs remain reachable but never persist with a sustained request.
+export function createCloudGuard(){let time=0,readyAt=32,burstAt=-Infinity,active=false,armed=true,peak=0,duration=12;return {
+ reset(){time=0;readyAt=32;burstAt=-Infinity;active=false;armed=true;peak=0;},
+ update(dt,{requested=0,head=true,abstract=false,strength=.4,enabled=true,allowBurst=true}={}){requested=clamp(requested);if(!enabled)return requested;time+=clamp(dt,0,.2);const base=head?.095:.12;
  if(!abstract||requested<.20)armed=true;
- if(active&&time-burstAt>=9){active=false;readyAt=time+42;}
- if(!active&&armed&&time>=readyAt&&abstract&&requested>.26&&strength>.30){active=true;armed=false;burstAt=time;}
- const x=active?clamp((time-burstAt)/9):0;const pulse=active?Math.pow(Math.sin(Math.PI*x),2):0;
- return Math.min(requested,base+(limit-base)*pulse);},status(){return active?'brief abstraction':time<readyAt?'recovery':'recognizable';}};}
+ if(active&&(!allowBurst||time-burstAt>=duration)){active=false;readyAt=time+48;}
+ if(!active&&armed&&allowBurst&&time>=readyAt&&abstract&&requested>.32){active=true;armed=false;burstAt=time;duration=head?11:15;peak=clamp(Math.max(.84,requested),.84,.99);}
+ const age=time-burstAt;const pulse=active?ease(age/3.5)*(1-ease((age-(duration-4))/4)):0;
+ return Math.min(requested,base+(peak-base)*pulse);
+ },status(){return active?'brief abstraction':time<readyAt?'recovery':'recognizable';},active(){return active;}};}

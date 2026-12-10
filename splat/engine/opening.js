@@ -4,7 +4,7 @@
 const easeSine=t=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,t)));
 const initialIntensity=.20+Math.random()*.18;
 // Each visit has its own independent, overlapping effect envelopes. No fixed effect order.
-export const openingEnd=22+Math.random()*20;
+export const openingEnd=12+Math.random()*7;
 const openingSlots=[];
 export function resetOpening(){openingSlots.length=0;}
 export function openingEffects(t){
