@@ -2,7 +2,7 @@
 // One immutable passage plan owns camera, subject scales, opacity, and gaze. No portal renderer.
 import {activeFace} from './face-library.js?v=84.10';
 export const center=[-.65,-.55,1.45];
-export const passageKinds=['direct','window','eyes','return','nested','ear'];
+export const passageKinds=['direct','window','eyes','return','nested','ear','windowReverse'];
 const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -22,45 +22,50 @@ const bezier=(a,b,c,d,u)=>a.map((v,i)=>(1-u)**3*v+3*(1-u)**2*u*b[i]+3*(1-u)*u*u*
 const roomAt=(p,s)=>add(center,mul(sub(p,center),s));
 const ROOM=[1,1,1,0],HEAD=[1,0,1,1],PORTRAIT=[1,1,.14,1],INTERIOR=[.14,1,1,.64];
 export function openingHeadView(age,hold,end,scale=1){
- const t=clamp((age-hold)/Math.max(.001,end-hold)),u=smooth(t),s=Math.max(.035,scale),r=lerp(6.4,2.85,u)*s;
+ const t=clamp((age-hold)/Math.max(.001,end-hold)),u=t*t*t*(10+t*(-15+6*t)),s=Math.max(.035,scale),r=lerp(6.4,2.85,u)*s;
  // A single inward dolly. Radius never reverses; the next portrait path starts here.
  const eye=add(center,[.14*s*Math.sin(Math.PI*u)**2,-r,.10*s*u+.24*s*(1-u)]);
  const aim=add(center,mul(activeFace.aim,s));return {eye,aim,forward:unit(sub(aim,eye)),fov:lerp(64,48,u),progress:u};
 }
 export function createPassagePlan(variant,side,start){
  if(!passageKinds.includes(variant))variant='direct';
+ if(variant==='windowReverse')return reverseWindow(side,start);
  const k=side<0?0:1,j=1-k,sign=k===0?-1:1;
  const eyes=activeFace.pupils,ear=activeFace.ears[k],pupil=eyes[k],other=eyes[j];
  const R=(start.pose?.rotation||identity).slice(),offset=(start.pose?.offset||[0,0,0]).slice(),startScale=start.mix?.[2]||1;
  const startMix=(start.mix||HEAD).slice();const world=(p,s=startScale)=>add(add(center,offset),rotate(mul(p,s),R));
  const local=p=>mul(unrotate(sub(sub(p,center),offset),R),1/startScale);
  const into=rotate([0,1,0],R),out=mul(into,-1),across=rotate([sign,0,0],R);
- const segments=[],marks={};let time=0,eye=start.eye.slice(),gaze=unit(start.forward||into),velocity=(start.velocity||[0,0,0]).slice(),layout=startMix.slice(),fov=start.fov||48,headShape=start.geometry?.headShape||0,roomShape=start.geometry?.roomShape||0;
- function append(name,duration,p,look,{endVelocity=[0,0,0],controls=null,scene=layout,head=0,room=0,kind='head',angle=58,curve=null}={}){
-   const startEye=eye.slice(),startVelocity=velocity.slice(),startGaze=gaze.slice(),startLayout=layout.slice(),startFov=fov,startHead=headShape,startRoom=roomShape;
+ const segments=[],marks={};let time=0,eye=start.eye.slice(),gaze=unit(start.forward||into),velocity=(start.velocity||[0,0,0]).slice(),layout=startMix.slice(),fov=start.fov||48,headShape=start.geometry?.headShape||0,roomShape=start.geometry?.roomShape||0,roomOffset=[0,0,0];
+ function append(name,duration,p,look,{endVelocity=[0,0,0],controls=null,scene=layout,head=0,room=0,kind='head',angle=58,curve=null,offsetTo=roomOffset,offsetCurve=null,gazeCurve=null,layoutCurve=null}={}){
+   const startEye=eye.slice(),startVelocity=velocity.slice(),startGaze=gaze.slice(),startLayout=layout.slice(),startFov=fov,startHead=headShape,startRoom=roomShape,startOffset=roomOffset.slice();
    const b=controls?.[0]||add(startEye,mul(startVelocity,duration/3)),c=controls?.[1]||sub(p,mul(endVelocity,duration/3));
-   segments.push({name,t0:time,t1:time+duration,kind,sample(u){const q=smooth(u),v=curve?curve(u,q):bezier(startEye,b,c,p,u),dir=mixGaze(startGaze,look,q);return {eye:v,forward:dir,aim:add(v,mul(dir,2)),values:mix(startLayout,scene,q),headShape:lerp(startHead,head,q),roomShape:lerp(startRoom,room,q),fov:lerp(startFov,angle,q),kind,stage:name};}});
-   time+=duration;eye=p.slice();gaze=look.slice();velocity=endVelocity.slice();layout=scene.slice();fov=angle;headShape=head;roomShape=room;marks[name]=time;
+   segments.push({name,t0:time,t1:time+duration,kind,sample(u){const q=smooth(u),v=curve?curve(u,q):bezier(startEye,b,c,p,u),dir=gazeCurve?gazeCurve(u,q,v):mixGaze(startGaze,look,q);return {eye:v,forward:dir,roomOffset:offsetCurve?offsetCurve(u,q):mix(startOffset,offsetTo,q),aim:add(v,mul(dir,2)),values:layoutCurve?layoutCurve(u,q):mix(startLayout,scene,q),headShape:lerp(startHead,head,q),roomShape:lerp(startRoom,room,q),fov:lerp(startFov,angle,q),kind,stage:name};}});
+   time+=duration;eye=p.slice();gaze=look.slice();velocity=endVelocity.slice();layout=scene.slice();fov=angle;headShape=head;roomShape=room;roomOffset=offsetTo.slice();marks[name]=time;
  }
  // Begin from the actual rendered pose. Approach from the front without crossing a cheek or skull.
  // Align before reaching the pupil; then maintain one viewing axis throughout the entire crossing.
  const front=[pupil[0],pupil[1]-1.05,pupil[2]],inner=[pupil[0],pupil[1]+.43,pupil[2]];
  const entry=world(front),inside=world(inner),v=mul(sub(inside,entry),1/6.4);
  const current=local(eye);const routeScene=variant==='direct'||variant==='window'||variant==='nested'?[.14,0,startScale,1]:[1,0,startScale,1];
+ const pane=[side<0?-1.98:.40,-2.89,2.02],paneEntry=[pane[0],-3.15,pane[2]],paneExit=[pane[0],-1.95,pane[2]],mini=.28;
+ const alignedOffset=sub(inside,roomAt(paneEntry,mini));
  // If arriving from behind or too close, arc outside the silhouette first.
  if(current[1]>-1.15){const flank=world([sign*2.2,-1.3,.20]);append('Outside alignment',6,flank,unit(sub(entry,flank)),{scene:routeScene,angle:51,endVelocity:mul(unit(sub(entry,flank)),.10)});}
  const d=Math.hypot(...sub(entry,eye));const duration=Math.max(5.5,Math.min(11,d/.26+2));
  append('Align with pupil',duration,entry,into,{scene:routeScene,angle:53,endVelocity:v});
- marks.pupilEnter=time+6.4*(1.05/1.48);
- append('Through pupil',6.4,inside,into,{scene:routeScene,angle:57,endVelocity:v,controls:[add(entry,mul(sub(inside,entry),1/3)),add(entry,mul(sub(inside,entry),2/3))]});
+ marks.readyHold=time;marks.pupilEnter=time+6.4*(1.05/1.48);
+ append('Through pupil',6.4,inside,into,{scene:variant==='window'?[mini,.92,startScale,.05]:routeScene,offsetTo:variant==='window'?alignedOffset:roomOffset,layoutCurve:variant==='window'?(u,q)=>[lerp(routeScene[0],mini,smooth(u/.65)),.92*smooth((u-.63)/.37),startScale,1-.95*smooth((u-.70)/.30)]:null,angle:57,endVelocity:v,controls:[add(entry,mul(sub(inside,entry),1/3)),add(entry,mul(sub(inside,entry),2/3))]});
  marks.inside=time;
  if(variant==='ear'){
    const innerEar=world([ear[0]*.48,ear[1],ear[2]]),outside=world([ear[0]*1.95,ear[1],ear[2]]),earVel=mul(sub(outside,innerEar),1/6);
    append('Turn within head',5,innerEar,across,{endVelocity:earVel,angle:61});
    append('Through ear',6,outside,across,{endVelocity:earVel,controls:[add(innerEar,mul(sub(outside,innerEar),1/3)),add(innerEar,mul(sub(outside,innerEar),2/3))],angle:57});
-   const portrait=world([sign*.85,-2.7,.18]);const sideFront=world([sign*2.2,-1.35,.18]);
-   append('Outside ear / curve to front',7,sideFront,unit(sub(world(activeFace.aim),sideFront)),{endVelocity:mul(unit(sub(portrait,sideFront)),.17),angle:50});
-   append('Return to portrait',7,portrait,unit(sub(world(activeFace.aim),portrait)),{scene:HEAD,kind:'head',angle:48});
+   marks.exit=time;
+   const portrait=world([sign*.45,-3.0,.20]),sideFront=world([sign*2.65,-.72,.40]),sideHigh=world([sign*1.95,-2.15,.54]),focus=world(activeFace.aim);
+   append('Emerge / turn to see FACE J',7,sideFront,unit(sub(focus,sideFront)),{endVelocity:mul(unit(sub(sideHigh,sideFront)),.15),angle:55});
+   append('Composed arc around face',8,sideHigh,unit(sub(focus,sideHigh)),{endVelocity:mul(unit(sub(portrait,sideHigh)),.12),angle:51,gazeCurve:(u,q,pos)=>unit(sub(focus,pos))});
+   append('Return to portrait',8,portrait,unit(sub(focus,portrait)),{scene:HEAD,kind:'head',angle:48,gazeCurve:(u,q,pos)=>unit(sub(focus,pos))});
  }else if(variant==='eyes'||variant==='return'){
    const exit=variant==='eyes'?other:pupil,innerExit=[exit[0],exit[1]+.37,exit[2]],smaller=world(innerExit,.14);
    const outerExit=world([exit[0],exit[1]-1.12,exit[2]],.14),vel=mul(sub(outerExit,smaller),1/6);
@@ -75,8 +80,21 @@ export function createPassagePlan(variant,side,start){
    const roomStop=[-.48,-1.60,1.62],roomAim=[-.75,-.45,1.42];
    append('Reveal surrounding room',7,roomStop,unit(sub(roomAim,roomStop)),{scene:PORTRAIT,kind:'portrait',angle:61,endVelocity:[.015,.02,0]});
    append('Room with FACE J / drift',5,[-.40,-1.48,1.64],unit(sub(roomAim,[-.40,-1.48,1.64])),{scene:PORTRAIT,kind:'portrait',angle:60,endVelocity:[.015,.02,0]});
+ }else if(variant==='window'){
+   // The captured pane lies one short scaled step past the pupil. The room and camera share the same translation and scale.
+   const crossDuration=3, exitVel=[0,.08,0],roomLocalEnd=roomAt(paneExit,mini),crossEnd=add(roomLocalEnd,alignedOffset);
+   const crossB=add(inside,mul(v,crossDuration/3)),crossC=sub(crossEnd,mul(exitVel,crossDuration/3));
+   marks.windowEnter=time;
+   append('Immediately through aligned window',crossDuration,crossEnd,[0,1,0],{scene:[mini,1,startScale,0],kind:'room',angle:61,endVelocity:exitVel,controls:[crossB,crossC],offsetTo:alignedOffset});
+   marks.roomCross=time;marks.roomReady=time;
+   const destination=[pane[0]*.38,-.80,1.65],destVel=[.02,.08,0],duration=11;
+   // Expand and translate as one space, using exact endpoint world tangents.
+   const localB=add(paneExit,mul(exitVel,duration/(3*mini))),localC=sub(destination,mul(destVel,duration/3));
+   append('Window opens into full room',duration,destination,[0,1,0],{scene:ROOM,kind:'room',angle:61,endVelocity:destVel,offsetTo:[0,0,0],curve:(u,q)=>add(roomAt(bezier(paneExit,localB,localC,destination,u),lerp(mini,1,q)),mul(alignedOffset,1-q))});
+   const reveal=[-.54,-.36,1.68],focus=[-.65,-1.30,1.53];
+   append('Turn / reveal room and window',9,reveal,unit(sub(focus,reveal)),{scene:ROOM,kind:'room',angle:62,endVelocity:[0,0,0]});
  }else{
-   const window=variant==='window',nested=variant==='nested';
+   const window=false,nested=variant==='nested';
    // Centers of clear upper panes in the original room point cloud (world X,Z).
    const wx=side<0?-2.16:.65,wz=side<0?2.06:2.14;
    const entryRoom=window?[wx,-3.48,wz]:[-.75,-1.64,1.55],through=window?[wx,-1.72,wz]:[-.70,-.78,1.59];
@@ -100,4 +118,14 @@ export function createPassagePlan(variant,side,start){
  }
  const kind=variant==='ear'?'head':variant==='nested'?'interior':variant==='eyes'||variant==='return'?'portrait':'room';
  return {variant,side,segments,marks,duration:time,kind,finalLayout:layout.slice(),pose:{rotation:R,offset},startScale,prewarm:variant!=='ear',sample(age){const t=Math.max(0,Math.min(time,age)),seg=segments.find(s=>t<s.t1)||segments.at(-1),v=seg.sample(clamp((t-seg.t0)/(seg.t1-seg.t0)));return {...v,age:t,done:t>=time,progress:t/time,headOffset:offset.slice(),headRotation:R.slice(),targetKind:kind};}};
+}
+
+function reverseWindow(side,start){
+ const pose=start.pose||{rotation:identity,offset:[0,0,0]},front=add(add(center,pose.offset||[0,0,0]),rotate([side*.45,-3.0,.20],pose.rotation||identity));
+ const fwd=createPassagePlan('window',side,{eye:front,forward:unit(sub(center,front)),velocity:[0,0,0],pose,mix:[1,0,1,1],fov:48});
+ const last=fwd.sample(fwd.duration),bridge=9,turn=7,duration=bridge+fwd.duration+turn,firstGaze=unit(start.forward||[0,1,0]),startEye=start.eye.slice(),startMix=(start.mix||ROOM).slice(),startVel=start.velocity||[0,0,0];
+ const reversed=f=>{const forward=f.age>=fwd.marks.roomCross?[0,-1,0]:mul(f.forward,-1);return {...f,forward,aim:add(f.eye,mul(forward,2)),kind:f.values[3]>.50?'head':'room',targetKind:'head'};};
+ const revFirst=reversed(last),revLast=reversed(fwd.sample(0));const focus=add(center,pose.offset||[0,0,0]),look=unit(sub(focus,front));
+ const bridgeEnd=last.eye,segments=[{name:'Room / align for return',t0:0,t1:bridge},...fwd.segments.slice().reverse().map(s=>({name:'Reverse / '+s.name,t0:bridge+fwd.duration-s.t1,t1:bridge+fwd.duration-s.t0})),{name:'Turn to FACE J',t0:bridge+fwd.duration,t1:duration}];
+ return {variant:'windowReverse',side,kind:'head',duration,segments,marks:{inside:bridge,readyHold:0,pupilEnter:bridge+fwd.duration-fwd.marks.pupilEnter,windowEnter:bridge+fwd.duration-fwd.marks.roomCross},finalLayout:HEAD.slice(),pose,startScale:1,prewarm:false,prewarmHead:true,sample(age){const t=Math.max(0,Math.min(duration,age));let f;if(t<bridge){const u=t/bridge,q=smooth(u),eye=bezier(startEye,add(startEye,mul(startVel,bridge/3)),bridgeEnd,bridgeEnd,u),forward=mixGaze(firstGaze,revFirst.forward,q);f={...last,eye,forward,aim:add(eye,mul(forward,2)),values:mix(startMix,ROOM,q),stage:'Room / align for return',roomOffset:[0,0,0],fov:lerp(start.fov||61,last.fov,q),kind:'room'};}else if(t<bridge+fwd.duration){f=reversed(fwd.sample(fwd.duration-(t-bridge)));f.stage='Reverse / '+f.stage;}else{const q=smooth((t-bridge-fwd.duration)/turn),forward=mixGaze(revLast.forward,look,q);f={...revLast,forward,aim:add(front,mul(forward,2)),stage:'Turn to FACE J',kind:'head',values:HEAD.slice(),roomOffset:[0,0,0]};}return {...f,age:t,done:t>=duration,progress:t/duration,targetKind:'head'};}};
 }
