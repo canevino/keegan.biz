@@ -10,5 +10,24 @@ export function createSceneMix(initial='auto',random=Math.random){let mode=initi
 // Separate head position and orientation. Matrix is column-major and is shared with shader, sorter and camera.
 export function headPose(t,mix,energy=.4){const portrait=ease((1-mix[2])/.86)*mix[1]*mix[3];const motion=.70+.30*energy;const x=.28*portrait*Math.sin(t*.14)*motion,y=.20*portrait*Math.sin(t*.091+1.2)*motion,z=.20*portrait*Math.sin(t*.111+.4)*motion;const yaw=.45*portrait*Math.sin(t*.074),tilt=.22*portrait*Math.sin(t*.061+.5);const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(tilt),b=Math.sin(tilt);return {offset:[x,y,z],rotation:[c,s,0,-s*a,c*a,b,s*b,-c*b,a],yaw,tilt};}
 export function transformHeadPoint(p,scale,pose){const r=pose.rotation,v=p.map((x,i)=>(x-center[i])*scale);return center.map((x,i)=>x+pose.offset[i]+r[i]*v[0]+r[3+i]*v[1]+r[6+i]*v[2]);}
-// Face-first trajectory: mostly exterior, short visits through the front, not lingering in the cloud.
-export function headView(t,kind,headScale=1,energy=.4,pose=headPose(0,[1,0,1,1])){const s=Math.max(.14,headScale),cycle=t%105,portrait=kind==='portrait',interior=kind==='interior';const visit=portrait?0:interior?ease((cycle-31)/7)*(1-ease((cycle-53)/10)):ease((cycle-65)/7)*(1-ease((cycle-78)/9));const radius=portrait?Math.max(.82,3.1*s):s*(3.05-2.88*visit);const sweep=.70*Math.sin(t*.049)+.15*Math.sin(t*.087);const orbit=!portrait&&!interior&&Math.floor(t/105)%3===2?2*Math.PI*ease((cycle-7)/43):0;const angle=-Math.PI/2+sweep+orbit+pose.yaw;const c=center.map((x,i)=>x+pose.offset[i]);const eye=[c[0]+radius*Math.cos(angle),c[1]+radius*Math.sin(angle),c[2]+s*(.11+.23*Math.sin(t*.038))];const face=transformHeadPoint([center[0],center[1]-.35,center[2]+.18],s,pose);const insideAim=[c[0]+.10*s,c[1]-.76*s,c[2]+.05*s];const aim=face.map((x,i)=>x+(insideAim[i]-x)*ease((visit-.65)/.35));return {eye,aim,fov:portrait?43:48+22*visit,inside:1-visit,dissolve:Math.pow(Math.sin(Math.PI*visit),6)*.22};}
+// Face-first route with occasional eye-to-ear traversal. Landmarks are approximate, not reconstructed cavities.
+export function headView(t,kind,headScale=1,energy=.4,pose=headPose(0,[1,0,1,1])){
+ const s=Math.max(.14,headScale),cycle=t%118,portrait=kind==='portrait',interior=kind==='interior',side=Math.floor(t/118)%2===0?1:-1;
+ const orbit=!portrait&&!interior&&Math.floor(t/118)%3===2?2*Math.PI*ease((cycle-6)/42):0;
+ const angle=-Math.PI/2+.48*Math.sin(t*.039)+.10*Math.sin(t*.071)+orbit;
+ const radius=portrait?Math.max(.82,3.1*s)/s:3.05;
+ const outside=[radius*Math.cos(angle),radius*Math.sin(angle),.10+.17*Math.sin(t*.032)],face=[0,-.36,.18];
+ let local=outside,aim=face,visit=0;
+ if(!portrait&&cycle>=52&&cycle<94){
+   const points=[[side*.32,-2.35,.25],[side*.32,-.83,.25],[side*.21,-.27,.18],[side*.50,.10,.08],[side*.90,.16,.04],[side*2.35,-.45,.12]];
+   const at=[54,62,68,73,79,88];
+   const mix3=(a,b,u)=>a.map((x,i)=>x+(b[i]-x)*u);
+   if(cycle<54){local=mix3(outside,points[0],ease((cycle-52)/2));}
+   else if(cycle>=88){local=mix3(points.at(-1),outside,ease((cycle-88)/6));}
+   else {let i=at.findIndex(x=>x>cycle)-1;i=Math.max(0,i);local=mix3(points[i],points[i+1],ease((cycle-at[i])/(at[i+1]-at[i])));}
+   visit=ease((cycle-56)/9)*(1-ease((cycle-78)/10));
+   aim=mix3(face,[side*.96,.18,.06],visit*.82);
+ }
+ const world=v=>transformHeadPoint(center.map((x,i)=>x+v[i]),s,pose);
+ return {eye:world(local),aim:world(aim),fov:portrait?43:48+12*visit,inside:visit,dissolve:0};
+}

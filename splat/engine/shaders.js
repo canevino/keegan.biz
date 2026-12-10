@@ -7,7 +7,7 @@ layout(location=0) in uint splatId;
 uniform sampler2D opticalHistory; uniform float opticalStrength; uniform sampler2D posTex; uniform usampler2D attrTex; uniform usampler2D shTex; uniform int texWidth;
 uniform vec3 eye,rightV,upV,forwardV; uniform vec2 focal,viewport;
 uniform float phase,motion,dissolution,colorAmount,glowAmount,speedAmount,travelPulse,qualityScale,openingLight;
-uniform vec4 bands,rhythm,lightMix,lightAudio; uniform float visualMode,ringMix,ribbonMix,coverage; uniform bool useSh,clean; uniform float cloudSpin,vanish,glitch,chapterLight; uniform vec3 tintA,tintB,tintC,bgColor; uniform float isolate,roomDark,roomRecolor,rawMix,repairMix;uniform vec4 roomArt; uniform vec4 atmosA,atmosB;uniform float arrivalRepairGate,filamentAmount,filamentBeat;uniform bool headScene; uniform vec4 sceneMix;uniform vec3 headOffset;uniform mat3 headRotation;
+uniform vec4 bands,rhythm,lightMix,lightAudio; uniform float visualMode,ringMix,ribbonMix,coverage; uniform bool useSh,clean; uniform float cloudSpin,vanish,glitch,chapterLight; uniform vec3 tintA,tintB,tintC,bgColor; uniform float isolate,roomDark,roomRecolor,rawMix,repairMix;uniform vec4 roomArt;uniform float arrivalRepairGate,filamentAmount,filamentBeat;uniform bool headScene; uniform vec4 sceneMix;uniform vec3 headOffset;uniform mat3 headRotation;
 out vec2 coord; out vec4 color; flat out vec3 worldPos; flat out float groupId;  flat out uint grainId;
 vec3 bytes(uint x){return vec3(float(x&255u),float((x>>8u)&255u),float((x>>16u)&255u));}
 vec3 view(vec3 x){return vec3(dot(x,rightV),dot(x,upV),dot(x,forwardV));}
@@ -20,22 +20,6 @@ vec3 roomWarp(vec3 p,float a,float t){
  float floorWeight=1.-smoothstep(.16,.78,p.z);
  float keep=1.;float clock=t*.15;
  return p+a*keep*vec3(.13*sin(p.z*2.2+p.y*1.4+clock)*(.35+.65*wall),.12*sin(p.x*2.4-p.z*1.8-clock)*(.4+.6*wall),.10*sin(p.x*2.2+p.y*1.6+clock)*(.45+.55*floorWeight));
-}
-vec3 materialGrade(vec3 base,float lum,float field,float ember,float frost,float tendril,vec4 A,vec4 B){
- float total=clamp(dot(A+B,vec4(1.)),0.,1.);if(total<.005)return base;
- vec3 ink=mix(mix(tintA,tintB,smoothstep(.12,.76,field)),tintC,smoothstep(.72,.99,field));
- float detail=clamp(lum,0.,1.);float grain=.30+.70*sqrt(detail);
- vec3 grade=ink*grain;grade=mix(grade,base*.68+ink*.32,.16);
- // Charred shadows, hot luminous tongues and embers; no globally flashing light.
- if(A.x>.005){vec3 heatColor=mix(tintA*.19,tintB*(.36+.76*detail),smoothstep(.20,.83,field));heatColor=mix(heatColor,tintC*(.68+.32*detail),ember*.86);grade=mix(grade,heatColor,A.x*.87);}
- if(A.y>.005)grade=mix(grade,mix(tintA*.29,tintC*(.36+.64*detail),frost*.72+.20*detail),A.y*.82);
- if(A.z>.005){vec3 pale=mix(tintB*.58,tintC,.40+.52*detail);grade=mix(grade,pale*(.58+.42*detail),A.z*.92);}
- if(A.w>.005)grade=mix(grade,mix(tintA*.34,tintC*.62,detail)*(.76+.24*field),A.w*.84);
- if(B.x>.005)grade=mix(grade,mix(tintA*.30,tintB*(.42+.58*detail),field)+tintC*.10*pow(field,5.),B.x*.80);
- if(B.y>.005)grade=mix(grade,mix(tintA*.66,tintC*(.52+.48*detail),field),B.y*.80);
- if(B.z>.005)grade=mix(grade,mix(tintA*(.46+.38*detail),tintB*(.65+.35*detail),tendril)+tintC*tendril*.14,B.z*.92);
- if(B.w>.005)grade=mix(grade,mix(tintA*.15,tintB*(.22+.58*detail),field)+tintC*ember*.42,B.w*.90);
- return clamp(mix(base,grade,total*.82),0.,1.);
 }
 void main(){
  uint id=splatId;ivec2 uv=ivec2(int(id)%texWidth,int(id)/texWidth); vec4 pp=texelFetch(posTex,uv,0); uvec4 a=texelFetch(attrTex,uv,0);bool sourceAdditive=(a.w&256u)!=0u;bool subjectHead=(a.w&512u)!=0u;a.w&=255u;float subjectScale=subjectHead?sceneMix.z:sceneMix.x;float subjectOpacity=subjectHead?sceneMix.w:sceneMix.y;
@@ -58,21 +42,6 @@ void main(){
  float slice=floor((orig.z+orig.y*.19)*9.); float line=sin(slice*9.31+phase*.23); float tear=smoothstep(.68,.96,line)*glitch*clamp(.64+.36*rhythm.y,0.,1.)*localShape;
  p.x+=tear*(.5*sin(slice*2.17))*(.06+shape*.42+rhythm.y*.12); p.z+=tear*(seed2-.5)*(.025+.10*shape);
 
- // Material fields share local coordinates, so portrait and miniature-room scales remain coherent.
- float heat=atmosA.x,ice=atmosA.y,radiance=atmosA.z,unease=atmosA.w,cold=atmosB.x,warm=atmosB.y,growth=atmosB.z,ash=atmosB.w;
- float materialWeight=clamp(dot(atmosA+atmosB,vec4(1.)),0.,1.);float materialField=.5;float ember=0.;float frost=0.;float tendril=0.;vec3 materialTangent=vec3(0.,0.,1.);
- if(materialWeight>.005&&a.w<=3u){
-  vec3 h=orig-centerWorld;float clock=phase*.38;
-  float wave=sin(dot(h,vec3(2.9,1.6,.7))-clock);float crossWave=cos(dot(h,vec3(-1.4,2.1,2.8))+clock*.61);
-  materialField=.5+.5*wave*crossWave;vec3 delta=vec3(0.);
-  if(heat+ash>.008){float flame=.5+.5*sin(h.x*5.0+h.y*3.2+wave*1.4-h.z*3.6+clock*2.4);ember=smoothstep(.52,.96,flame)*smoothstep(.36,.85,seed2);delta+=vec3(.045*crossWave,.035*wave,.20*ember)*(heat+.52*ash);materialField=mix(materialField,flame,heat*.65);materialTangent=mix(materialTangent,vec3(.28*wave,.18*crossWave,1.),heat);}
-  if(ice>.008){vec3 cell=floor(h*5.2);float shard=fract(dot(cell,vec3(.271,.431,.683)));frost=smoothstep(.44,.86,shard);vec3 crystal=vec3(shard-.5,.5-fract(shard*7.3),fract(shard*3.7)-.5);delta+=ice*frost*.16*crystal;materialTangent=mix(materialTangent,vec3(.6,shard-.5,.5),ice);}
-  if(growth>.008){float angle=h.z*4.5+clock*.31+wave*.55;vec2 curl=vec2(cos(angle),sin(angle));float winding=sin(dot(h.xy,curl)*9.+h.z*2.4);tendril=smoothstep(.48,.94,winding);delta+=growth*tendril*vec3(curl*.12,.065*crossWave);materialTangent=mix(materialTangent,vec3(-curl.y,curl.x,.40),growth);}
-  delta+=vec3(.13*wave,.06*crossWave,.10*crossWave)*(cold+.72*warm);
-  delta+=vec3(.025*crossWave,.02*wave,.075*materialField)*radiance;
-  delta+=vec3(.055*wave,0.,.035*crossWave)*unease;
-  float bound=length(delta);p+=delta*min(1.,.21/max(bound,.0001))*(1.-localShape*.70);
- }
  float cloudAlpha=.16+.72*pow(seed2,1.3); alpha=mix(alpha,cloudAlpha,smoothstep(.01,.52,localShape)); if(a.w==5u)alpha*=1.-smoothstep(.16,.72,dissolution); if(repair>.5){float reveal=min(repairMix,arrivalRepairGate);alpha*=smoothstep(seed2*.25,.58+seed2*.42,reveal)*(1.-smoothstep(.38,.78,dissolution));}/* Captured group 0 detail participates in cloud morph; repair gate applies only to inferred groups. */ if(a.w>=5u&&a.w<=9u)alpha*=1.-smoothstep(.025,.18,dissolution); alpha*=(1.-min(vanish,.76))*(1.-.06*sin(3.14159265*localShape));if(a.w==0u&&(orig.x< -2.91||orig.x>1.55||orig.y< -2.93||orig.y>1.15||orig.z<.12||orig.z>3.08))alpha*=1.-isolate*.22;if(a.w==1u)alpha*=mix(1.,1.28,smoothstep(.03,.72,localShape));if(a.w<3u)alpha*=mix(1.,.88,rawMix);
  vec3 cloudP=target-centerWorld;float radius=length(cloudP);float az=atan(cloudP.y,cloudP.x+1e-6);float spiral=.5+.5*cos(az*3.0+radius*2.1-cloudP.z*2.8+phase*.24);float knots=.5+.5*sin(cloudP.z*3.9+az*2.0-phase*.19);float structure=.06+.94*pow(spiral,1.65)*(.16+.84*pow(knots,.8));float density=mix(.60,1.,structure);float densityCut=mix(1.,density,smoothstep(.55,.99,localShape));alpha*=mix(.08,1.,smoothstep(seed3-.055,seed3+.055,densityCut));
  if(!subjectHead){float outside=max(max(max(-3.20-orig.x,orig.x-1.85),max(-3.20-orig.y,orig.y-1.40)),max(-.10-orig.z,orig.z-3.30));subjectOpacity*=mix(1.-smoothstep(-.15,.05,outside),1.,smoothstep(.25,.60,subjectScale));}alpha*=subjectOpacity;p=sceneCenter+(subjectHead?headRotation*(p-sceneCenter):p-sceneCenter)*subjectScale+(subjectHead?headOffset:vec3(0.));worldPos=p;vec3 base=p-eye;vec3 v=view(base);if(v.z<.035||v.z>32.||alpha<.002){gl_Position=vec4(2.,2.,2.,1.);coord=vec2(8.);color=vec4(0.);return;}
@@ -83,7 +52,7 @@ void main(){
  vec3 aq=rotateQ(vec3(scale.x,0.,0.),q,w),bq=rotateQ(vec3(0.,scale.y,0.),q,w),cq=rotateQ(vec3(0.,0.,scale.z),q,w);if(subjectHead){aq=headRotation*aq;bq=headRotation*bq;cq=headRotation*cq;}vec2 A=jac(view(aq),v);vec2 B=jac(view(bq),v);vec2 C=jac(view(cq),v);
  float xx=A.x*A.x+B.x*B.x+C.x*C.x+.27, yy=A.y*A.y+B.y*B.y+C.y*C.y+.27, xy=A.x*A.y+B.x*B.y+C.x*C.y;
  // An elongated 3D Gaussian along a spatial flow field, projected with the same camera Jacobian.
- float filament=filamentAmount*(a.w<=3u?1.:0.);filament*=mix(1.,.12+.88*tendril,growth*.85)*mix(1.,.27+.73*ember,heat*.65);if(filament>.004){float amount=clamp(filament*(.65+.35*seed2),0.,1.);vec3 tangent=normalize(mix(flow+vec3(.22,.12,.32),materialTangent,clamp(heat*.8+growth*.95+ice*.55+cold*.4+warm*.4+radiance*.5,0.,1.)));if(subjectHead)tangent=headRotation*tangent;vec2 strand=jac(view(tangent*(.025+.095*amount+.022*filamentBeat)*subjectScale),v);float L=max(length(strand),.001);strand*=min(1.,12./L);float keep=1.-.93*amount;xx=xx*keep+strand.x*strand.x*amount;yy=yy*keep+strand.y*strand.y*amount;xy=xy*keep+strand.x*strand.y*amount;alpha*=mix(1.,.62,amount);}
+ float filament=filamentAmount*(a.w<=3u?1.:0.);if(filament>.004){float amount=clamp(filament*(.65+.35*seed2),0.,1.);vec3 tangent=normalize(flow+vec3(.22,.12,.32));if(subjectHead)tangent=headRotation*tangent;vec2 strand=jac(view(tangent*(.025+.095*amount+.022*filamentBeat)*subjectScale),v);float L=max(length(strand),.001);strand*=min(1.,12./L);float keep=1.-.93*amount;xx=xx*keep+strand.x*strand.x*amount;yy=yy*keep+strand.y*strand.y*amount;xy=xy*keep+strand.x*strand.y*amount;alpha*=mix(1.,.62,amount);}
  float mid=(xx+yy)*.5, rad=sqrt(max(0.,(xx-yy)*(xx-yy)*.25+xy*xy)); float l1=max(.27,mid+rad), l2=max(.27,mid-rad); vec2 axis=abs(xy)>.00001?normalize(vec2(l1-yy,xy)):(xx>=yy?vec2(1.,0.):vec2(0.,1.)); vec2 ortho=vec2(-axis.y,axis.x);
  float maxRadius=min(mix(92.,66.,visualMode)*qualityScale,viewport.y*.24);maxRadius=mix(maxRadius,4.5+4.*tear,detach);maxRadius=mix(maxRadius,min(maxRadius,13.),smoothstep(.12,.35,shape));maxRadius=mix(maxRadius,max(maxRadius,21.*qualityScale),filament);if(a.w==5u)maxRadius=min(maxRadius,22.);if(a.w>=6u&&a.w<=9u)maxRadius=min(65.*qualityScale,viewport.y*.18); if(clean&&localShape<.12&&rawMix<.65)maxRadius=mix(min(maxRadius,48.*qualityScale),maxRadius,smoothstep(.06,.45,v.z)); vec2 e1=axis*min(maxRadius,3.*sqrt(l1)); vec2 e2=ortho*min(maxRadius,3.*sqrt(l2)); vec2 corner=vec2((gl_VertexID&1)==0?-1.:1.,(gl_VertexID&2)==0?-1.:1.); vec2 center=projected;vec2 pixel=center+corner.x*e1+corner.y*e2; gl_Position=vec4(pixel*2./viewport,0.,1.); coord=corner*3.;
  // Fixture and window sources match the atmospheric volume assets.
@@ -91,7 +60,7 @@ void main(){
   // Continuous regions of pigment rather than individual randomly colored pixels.
   vec3 h=orig-centerWorld;float fieldA=.5+.5*sin(dot(h,vec3(2.7,1.4,2.2))+phase*.105);float fieldB=.5+.5*cos(dot(h,vec3(-2.1,2.7,1.5))-phase*.073);
   vec3 ink=mix(mix(tintA,tintB,smoothstep(.22,.78,fieldA)),tintC,smoothstep(.40,.94,fieldB));
-  float skin=smoothstep(.012,.10,sourceRGB.r-sourceRGB.b)*smoothstep(.15,.42,lum);float inkL=max(.035,dot(ink,vec3(.2126,.7152,.0722)));vec3 hue=ink/max(.28,inkL);float value=pow(max(.0,lum),1.30);vec3 pigment=mix(rgb*.68,hue*value*(.24+.45*inkL),clamp(.26+.64*skin,0.,1.));float lamp=.28+.52*exp(-1.1*dot(h-vec3(-.8,-1.,.75),h-vec3(-.8,-1.,.75)))+.22*lightAudio.x;float shading=clamp(lamp+.23*lightMix.y+.16*chapterLight,.24,1.);vec3 headCloud=mix(ink,vec3(.48),.15);rgb=mix(pigment*shading,headCloud*(.36+.58*lum),localShape);rgb=mix(rgb,rgb.brg,tear*.15*colorAmount);rgb=materialGrade(rgb,lum,materialField,ember,frost,tendril,atmosA,atmosB);color=vec4(clamp(rgb,0.,1.),alpha);return;
+  float skin=smoothstep(.012,.10,sourceRGB.r-sourceRGB.b)*smoothstep(.15,.42,lum);float inkL=max(.035,dot(ink,vec3(.2126,.7152,.0722)));vec3 hue=ink/max(.28,inkL);float value=pow(max(.0,lum),1.30);vec3 pigment=mix(rgb*.68,hue*value*(.24+.45*inkL),clamp(.26+.64*skin,0.,1.));float lamp=.28+.52*exp(-1.1*dot(h-vec3(-.8,-1.,.75),h-vec3(-.8,-1.,.75)))+.22*lightAudio.x;float shading=clamp(lamp+.23*lightMix.y+.16*chapterLight,.24,1.);vec3 headCloud=mix(ink,vec3(.48),.15);rgb=mix(pigment*shading,headCloud*(.36+.58*lum),localShape);rgb=mix(rgb,rgb.brg,tear*.15*colorAmount);color=vec4(clamp(rgb,0.,1.),alpha);return;
  }
  vec3 lp=orig;
  float overhead=.44*exp(-1.55*dot(lp-vec3(-.68,-.74,2.40),lp-vec3(-.68,-.74,2.40)))+.16*exp(-1.0*dot(lp-vec3(-.68,-.74,1.24),lp-vec3(-.68,-.74,1.24)));
@@ -137,7 +106,7 @@ vec3 grade=pow(max(rgb,vec3(.0)),vec3(1.10));
    }
 
  }
- if(a.w<=3u)rgb=materialGrade(rgb,lum,materialField,ember,frost,tendril,atmosA,atmosB);rgb=clamp(rgb,0.,1.); color=vec4(rgb,alpha);
+ rgb=clamp(rgb,0.,1.); color=vec4(rgb,alpha);
 }`;
 export const fs=`#version 300 es
 precision highp float;precision highp int;in vec2 coord;in vec4 color;flat in vec3 worldPos;flat in highp uint grainId;out vec4 outColor;uniform float rawMix,phase;
