@@ -6,6 +6,7 @@ const initialIntensity=.20+Math.random()*.18;
 // Each visit has its own independent, overlapping effect envelopes. No fixed effect order.
 export const openingEnd=22+Math.random()*20;
 const openingSlots=[];
+export function resetOpening(){openingSlots.length=0;}
 export function openingEffects(t){
  const n=43, result=new Float32Array(n);
  const make=(start,initial=false)=>{

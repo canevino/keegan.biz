@@ -1,0 +1,44 @@
+{
+  "version": "84.2",
+  "files": [
+    {
+      "file": "maverick-head.spz",
+      "group": 0,
+      "count": 101819,
+      "bytes": 1924450,
+      "sha256": "3e8bc67b764889af96642d9f44848ba035e64a49ce2659b43f9dddbe15a86141"
+    }
+  ],
+  "source": "Maverick_Head_v10_backfill.ply",
+  "source_sha256": "c6a40dd18ccc77c91022e68eff15b53306d3c4d198573fbe7e473ac0165b0327",
+  "transform": {
+    "scale": 9.0,
+    "center": [
+      -0.08186128433793784,
+      0.01750489845871918,
+      0.010553916767239498
+    ],
+    "rotation": [
+      [
+        0.0,
+        0.0,
+        1.0
+      ],
+      [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    ],
+    "destination": [
+      -0.65,
+      -0.55,
+      1.45
+    ]
+  }
+}
