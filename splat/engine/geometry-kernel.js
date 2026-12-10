@@ -13,11 +13,13 @@ function warp(x,y,z,mat,field,region,shift,head,base,peel,out){
 }
 function peelDistance(x,y,z,peel){return z-(1.02-1.76*peel+.18*x+.055*Math.sin(x*3));}
 function peelWeight(x,y,z,peel){if(peel<=.0001)return 0;const front=cap((.28-y)/.55,0,1),side=1-cap((Math.abs(x)-.68)/.27,0,1),d=cap(peelDistance(x,y,z,peel)/.13,0,1);return front*front*(3-2*front)*side*side*(3-2*side)*d*d*(3-2*d);}
-function arrivalPoint(x,y,z,shape,out){const u=cap(shape,0,1),a=1.30*u,b=1+1.60*u,c=Math.cos(a),s=Math.sin(a),xx=x*b+.25*u*Math.sin(z*2.2+y),yy=y*b+.28*u*Math.sin(x*2-z),zz=z*(1+1.35*u)+.22*u*Math.sin(x*2+y);out[0]=c*xx-s*yy;out[1]=s*xx+c*yy;out[2]=zz;return out;}
+function arrivalBlend(x,y,z,shape){const q=cap(shape,0,1),delay=.13*Math.sin(z*2.1+x*.8)*Math.sin(Math.PI*q),u=cap(q+delay,0,1);return u*u*(3-2*u);}
+function arrivalPoint(x,y,z,shape,tx,ty,tz,out){const u=arrivalBlend(x,y,z,shape),arc=.22*Math.sin(Math.PI*u);out[0]=x+(tx-x)*u+arc*Math.sin(z*2.1+y);out[1]=y+(ty-y)*u+arc*Math.sin(x*2.3-z);out[2]=z+(tz-z)*u+arc*Math.cos(x*1.7+y);return out;}
 const glsl=`
 float peelDistance(vec3 p,float peel){return p.z-(1.02-1.76*peel+.18*p.x+.055*sin(p.x*3.));}
 float peelWeight(vec3 p,float peel){if(peel<=.0001)return 0.;return smoothstep(-.28,.27,-p.y)*(1.-smoothstep(.68,.95,abs(p.x)))*smoothstep(0.,.13,peelDistance(p,peel));}
-vec3 arrivalPoint(vec3 p,float u){float a=1.30*u,b=1.+1.60*u,c=cos(a),s=sin(a);vec3 q=vec3(p.x*b+.25*u*sin(p.z*2.2+p.y),p.y*b+.28*u*sin(p.x*2.-p.z),p.z*(1.+1.35*u)+.22*u*sin(p.x*2.+p.y));return vec3(c*q.x-s*q.y,s*q.x+c*q.y,q.z);}
+float arrivalBlend(vec3 p,float shape){float q=clamp(shape,0.,1.),u=clamp(q+.13*sin(p.z*2.1+p.x*.8)*sin(3.14159265*q),0.,1.);return u*u*(3.-2.*u);}
+vec3 arrivalPoint(vec3 p,float shape,vec3 target){float u=arrivalBlend(p,shape),arc=.22*sin(3.14159265*u);return mix(p,target,u)+arc*vec3(sin(p.z*2.1+p.y),sin(p.x*2.3-p.z),cos(p.x*1.7+p.y));}
 vec3 bendPoint(vec3 p,vec2 field,vec4 region,vec4 shift,bool head,bool base,float peel){
  if(abs(field.x)>.0001){float twist=field.x*clamp(p.z,-1.5,1.5)*.84;float c=cos(twist),s=sin(twist);p.xy=vec2(c*p.x-s*p.y,s*p.x+c*p.y);}
  if(abs(field.y)>.0001){float a=field.y,w=.5+.5*sin(p.x*3.1+p.y*2.),h=clamp((p.z+1.65)/3.,0.,1.);p.z-=a*(.38+.70*w)*h;p.x+=a*.26*sin(p.y*2.4+p.z*1.3)*h;p.y+=a*.23*sin(p.x*2.7-p.z*1.5)*h;}
@@ -26,5 +28,5 @@ vec3 bendPoint(vec3 p,vec2 field,vec4 region,vec4 shift,bool head,bool base,floa
  return p;
 }
 `;
-globalThis.SplatGeometry={identity,warp,peelWeight,arrivalPoint,glsl};
+globalThis.SplatGeometry={identity,warp,peelWeight,arrivalBlend,arrivalPoint,glsl};
 })();
