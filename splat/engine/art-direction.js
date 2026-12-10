@@ -1,5 +1,5 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-import {wadaPalettes,rgb,paletteRoles} from './wada.js?v=84.7';
+import {wadaPalettes,rgb,paletteRoles} from './wada.js?v=84.8';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,Number.isFinite(x)?x:a));
 const slew=(a,b,dt,t)=>a+(b-a)*(1-Math.exp(-dt/t));
 const luma=c=>.2126*c[0]+.7152*c[1]+.0722*c[2];

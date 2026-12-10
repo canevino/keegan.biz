@@ -2,7 +2,7 @@
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 const easeSine=t=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,t)));
-const initialIntensity=.20+Math.random()*.18;
+const initialIntensity=.32+Math.random()*.24;
 // Each visit has its own independent, overlapping effect envelopes. No fixed effect order.
 export const openingEnd=12+Math.random()*7;
 const openingSlots=[];
@@ -13,7 +13,7 @@ export function openingEffects(t){
   const used=new Set(openingSlots.map(x=>x.k));
   const pool=Array.from({length:n},(_,k)=>k).filter(k=>!used.has(k)&&![8,14,17,18,26,29,42].includes(k));
   const k=pool[Math.floor(Math.random()*pool.length)];
-  return {k,start,attack:3+Math.random()*7,hold:k===35?5+Math.random()*8:14+Math.random()*30,release:8+Math.random()*12,level:initial?initialIntensity*(.62+Math.random()*.25):.30+Math.random()*.42,phase:Math.random()*Math.PI*2,rate:.13+Math.random()*.19};
+  return {k,start,attack:2+Math.random()*5,hold:k===35?5+Math.random()*8:14+Math.random()*30,release:8+Math.random()*12,level:initial?initialIntensity*(.62+Math.random()*.25):.30+Math.random()*.42,phase:Math.random()*Math.PI*2,rate:.13+Math.random()*.19};
  };
  if(!openingSlots.length){const n=1+Math.floor(Math.random()*2);for(let i=0;i<n;i++)openingSlots.push(make(-2-Math.random()*3,true));if(Math.random()<.65)openingSlots.push(make(9+Math.random()*7));}
  for(let i=openingSlots.length-1;i>=0;i--){const a=openingSlots[i];if(t>a.start+a.attack+a.hold+a.release){openingSlots.splice(i,1);openingSlots.push(make(t+Math.random()*5));}}
