@@ -45,30 +45,31 @@ export function createPassagePlan(variant,side,start){
  // Begin from the actual rendered pose. Approach from the front without crossing a cheek or skull.
  // Align before reaching the pupil; then maintain one viewing axis throughout the entire crossing.
  const front=[pupil[0],pupil[1]-1.05,pupil[2]],inner=[pupil[0],pupil[1]+.43,pupil[2]];
- const entry=world(front),inside=world(inner),v=mul(into,.23*startScale);
+ const entry=world(front),inside=world(inner),v=mul(sub(inside,entry),1/6.4);
  const current=local(eye);const routeScene=variant==='direct'||variant==='window'||variant==='nested'?[.14,0,startScale,1]:[1,0,startScale,1];
  // If arriving from behind or too close, arc outside the silhouette first.
  if(current[1]>-1.15){const flank=world([sign*2.2,-1.3,.20]);append('Outside alignment',6,flank,unit(sub(entry,flank)),{scene:routeScene,angle:51,endVelocity:mul(unit(sub(entry,flank)),.10)});}
  const d=Math.hypot(...sub(entry,eye));const duration=Math.max(5.5,Math.min(11,d/.26+2));
- const startControl=add(eye,mul(unit(sub(entry,eye)),Math.min(d*.25,.50)));
- append('Align with pupil',duration,entry,into,{scene:routeScene,angle:53,endVelocity:v,controls:[startControl,sub(entry,mul(v,duration/3))]});
+ append('Align with pupil',duration,entry,into,{scene:routeScene,angle:53,endVelocity:v});
  marks.pupilEnter=time+6.4*(1.05/1.48);
  append('Through pupil',6.4,inside,into,{scene:routeScene,angle:57,endVelocity:v,controls:[add(entry,mul(sub(inside,entry),1/3)),add(entry,mul(sub(inside,entry),2/3))]});
  marks.inside=time;
  if(variant==='ear'){
-   const innerEar=world([ear[0]*.48,ear[1],ear[2]]),outside=world([ear[0]*1.95,ear[1],ear[2]]),earVel=mul(across,.20*startScale);
+   const innerEar=world([ear[0]*.48,ear[1],ear[2]]),outside=world([ear[0]*1.95,ear[1],ear[2]]),earVel=mul(sub(outside,innerEar),1/6);
    append('Turn within head',5,innerEar,across,{endVelocity:earVel,angle:61});
    append('Through ear',6,outside,across,{endVelocity:earVel,controls:[add(innerEar,mul(sub(outside,innerEar),1/3)),add(innerEar,mul(sub(outside,innerEar),2/3))],angle:57});
    const portrait=world([sign*.85,-2.7,.18]);const sideFront=world([sign*2.2,-1.35,.18]);
    append('Outside ear / curve to front',7,sideFront,unit(sub(world(activeFace.aim),sideFront)),{endVelocity:mul(unit(sub(portrait,sideFront)),.17),angle:50});
    append('Return to portrait',7,portrait,unit(sub(world(activeFace.aim),portrait)),{scene:HEAD,kind:'head',angle:48});
  }else if(variant==='eyes'||variant==='return'){
-   const exit=variant==='eyes'?other:pupil,innerExit=[exit[0],exit[1]+.37,exit[2]],to=world(innerExit),smaller=world(innerExit,.14);
+   const exit=variant==='eyes'?other:pupil,innerExit=[exit[0],exit[1]+.37,exit[2]],smaller=world(innerExit,.14);
+   const outerExit=world([exit[0],exit[1]-1.12,exit[2]],.14),vel=mul(sub(outerExit,smaller),1/6);
+   // Scale has zero endpoint derivative; local tangents therefore give exact world velocities.
+   const shrinkB=add(inner,mul(unrotate(v,R),7/(3*startScale))),shrinkC=sub(innerExit,mul(unrotate(vel,R),7/(3*.14)));
    // Room appears while still inside. Shrink the head AND camera coordinates together;
    // do not let the camera chase a landmark on a shrinking scan.
-   append('Room forms outside head',7,smaller,out,{scene:PORTRAIT,angle:61,curve:(u,q)=>world(mix(inner,innerExit,q),lerp(startScale,.14,q))});
+   append('Room forms outside head',7,smaller,out,{scene:PORTRAIT,angle:61,endVelocity:vel,curve:(u,q)=>world(bezier(inner,shrinkB,shrinkC,innerExit,u),lerp(startScale,.14,q))});
    marks.roomReady=time;
-   const outerExit=world([exit[0],exit[1]-1.12,exit[2]],.14),vel=mul(out,.035);
    append(variant==='eyes'?'Out through opposite pupil':'Out through entry pupil',6,outerExit,out,{scene:PORTRAIT,angle:62,endVelocity:vel,controls:[add(smaller,mul(sub(outerExit,smaller),1/3)),add(smaller,mul(sub(outerExit,smaller),2/3))]});
    marks.exit=time;
    const roomStop=[-.48,-1.60,1.62],roomAim=[-.75,-.45,1.42];
@@ -87,9 +88,10 @@ export function createPassagePlan(variant,side,start){
    append(window?'Interior / window emerges':nested?'Interior / miniature room emerges':'Interior / room emerges',7,miniEntry,viewDir,{scene:innerLayout,kind:nested?'interior':'head',head:nested?0:.28,room:0,angle:61,endVelocity:mul(viewDir,.012)});
    marks.roomReady=time;
    const finalScale=nested?.14:1,finalLayout=nested?INTERIOR:ROOM;
+   const roomEndVel=mul(viewDir,.10*finalScale),roomB=add(entryRoom,mul(viewDir,.012*9/(3*.14))),roomC=sub(through,mul(roomEndVel,9/(3*finalScale)));
    // Expand the room and camera in lockstep. Relative to the room the path remains
    // forward through the pane/interior even though the world coordinate scale changes.
-   append(window?'Cross window into room':'Move deeper into room',9,roomAt(through,finalScale),viewDir,{scene:finalLayout,head:0,room:0,kind:nested?'interior':'room',angle:61,curve:(u,q)=>roomAt(mix(entryRoom,through,q),lerp(.14,finalScale,q))});
+   append(window?'Cross window into room':'Move deeper into room',9,roomAt(through,finalScale),viewDir,{scene:finalLayout,head:0,room:0,kind:nested?'interior':'room',angle:61,endVelocity:roomEndVel,curve:(u,q)=>roomAt(bezier(entryRoom,roomB,roomC,through,u),lerp(.14,finalScale,q))});
    marks.roomCross=time;
    const a=roomAt(through,finalScale),b=roomAt(destination,finalScale),focus=roomAt([-.65,.65,1.45],finalScale);
    append('Arrive in room',8,b,unit(sub(focus,b)),{scene:finalLayout,kind:nested?'interior':'room',angle:61,endVelocity:mul(unit(sub(b,a)),.022*finalScale)});

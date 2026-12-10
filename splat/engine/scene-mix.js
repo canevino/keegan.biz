@@ -23,8 +23,10 @@ export function createSceneMix(initial='auto',random=Math.random){let path=null;
 // Separate head position and orientation. Matrix is column-major and is shared with shader, sorter and camera.
 export function headPose(t,mix,energy=.4,extra=[0,0,0]){const portrait=ease((1-mix[2])/.86)*mix[1]*mix[3];const motion=.70+.30*energy;const sway=.125+.225*portrait;const x=sway*Math.sin(t*.14)*motion,y=(.055+.165*portrait)*Math.sin(t*.151)*motion,z=(.035+.165*portrait)*Math.sin(t*.111)*motion;
  const yaw=(.22+.35*portrait)*Math.sin(t*.104)+extra[2],tilt=(.075+.175*portrait)*Math.sin(t*.061)+extra[0],roll=.09*Math.sin(t*.047)+extra[1];
- const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(tilt),b=Math.sin(tilt),r=Math.cos(roll),q=Math.sin(roll);
- const rotation=[c*r-s*b*q,s*r+c*b*q,-a*q,-s*a,c*a,b,c*q+s*b*r,s*q-c*b*r,a*r];return {offset:[x,y,z],rotation,yaw,tilt,roll};}
+ return poseFromAngles([x,y,z],yaw,tilt,roll);}
+function poseFromAngles(offset,yaw,tilt,roll){const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(tilt),b=Math.sin(tilt),r=Math.cos(roll),q=Math.sin(roll);
+ const rotation=[c*r-s*b*q,s*r+c*b*q,-a*q,-s*a,c*a,b,c*q+s*b*r,s*q-c*b*r,a*r];return {offset,rotation,yaw,tilt,roll};}
+export function blendHeadPose(from,to,t){const u=ease(t),angle=(a,b)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*u;return poseFromAngles(from.offset.map((x,i)=>x+(to.offset[i]-x)*u),angle(from.yaw,to.yaw),angle(from.tilt,to.tilt),angle(from.roll,to.roll));}
 export function transformHeadPoint(p,scale,pose){const r=pose.rotation,v=p.map((x,i)=>(x-center[i])*scale);return center.map((x,i)=>x+pose.offset[i]+r[i]*v[0]+r[3+i]*v[1]+r[6+i]*v[2]);}
 // Continuous portrait camera. All landmark crossings use the explicit passage planner.
 export function headView(t,kind,headScale=1,energy=.4,pose=headPose(0,[1,0,1,1]),geometry=null,route=null,roomScale=.14){
