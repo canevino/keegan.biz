@@ -6,7 +6,7 @@ let engine=null, failure=null, generation=-1;
 try{
  // The pinned embedded-WASM build expects a CommonJS-style exports object.
  self.exports={};
- importScripts('vendor/essentia/essentia-wasm.umd.js?v=84.8','vendor/essentia/essentia.js-core.umd.js?v=84.8','essentia-adapter.js?v=84.8');
+ importScripts('vendor/essentia/essentia-wasm.umd.js?v=84.10','vendor/essentia/essentia.js-core.umd.js?v=84.10','essentia-adapter.js?v=84.10');
  engine=SplatEssentia.create(self.exports.EssentiaWASM,self.Essentia);
  postMessage({type:'ready',version:engine.version});
 }catch(e){failure=String(e);postMessage({type:'unavailable',error:failure});}

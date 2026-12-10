@@ -36,3 +36,19 @@ export function capRenderedCost(values,frameMs){const cap=renderCostCap(frameMs)
 
 // Frame pacing follows a deadline, avoiding systematic under-rate on 75/90/144 Hz displays.
 export function createFramePacer(){let next=null,lastRate=0;return (now,rate)=>{const interval=1000/rate;if(next===null||lastRate!==rate||now-next>interval*2){next=now;lastRate=rate;}if(now+0.7<next)return false;next+=interval;if(next<now-interval)next=now+interval;return true;};}
+
+// Track actual visible effect exposure, not recipe nominations. Rare effects can lead
+// occasionally; musical fit changes their weight, never makes an effect unavailable.
+export function createEffectRotation(random=Math.random){
+ const exposure=new Float64Array(effectProfiles.length),last=new Float64Array(effectProfiles.length).fill(-1e6);
+ let clock=0;
+ return {
+   observe(values,dt){dt=Math.max(0,Math.min(.2,Number.isFinite(dt)?dt:0));clock+=dt;const decay=Math.exp(-dt/420);for(let k=0;k<exposure.length;k++){const v=Number.isFinite(values[k])?values[k]:0;exposure[k]=exposure[k]*decay+Math.max(0,v-.045)*dt;if(v>=Math.min(.18,effectProfiles[k].max*.40))last[k]=clock;}},
+   choose(affinity=()=>1,preferred=[]){
+     const avg=exposure.reduce((a,b)=>a+b,0)/exposure.length;
+     const weights=effectProfiles.map((p,k)=>{const age=Math.max(0,clock-last[k]);return (.25+Math.min(4,(avg+2)/(exposure[k]+2)))*(.20+.80*Math.min(1,age/70))*(.35+Math.min(2.5,Math.max(0,affinity(k))))*(preferred.includes(k)?1.25:1);});
+     let v=random()*weights.reduce((a,b)=>a+b,0);const k=weights.findIndex(w=>(v-=w)<0);return k<0?weights.length-1:k;
+   },
+   snapshot(){return Array.from(exposure);},reset(){exposure.fill(0);last.fill(-1e6);clock=0;}
+ };
+}

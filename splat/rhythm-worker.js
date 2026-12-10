@@ -1,5 +1,5 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-importScripts('musical-events.js?v=84.8','music-structure.js?v=84.8','musical-context.js?v=84.8');
+importScripts('musical-events.js?v=84.10','music-structure.js?v=84.10','musical-context.js?v=84.10');
 let sampleRate=48000, spectral=null, expected=-Infinity, activeGeneration=-1,gridGeneration=-1,tracker=SplatMusicalEvents.createGridTracker();
 class SpectralOnsets {
  constructor(){this.N=4096;this.hop=1024;this.ring=new Float32Array(this.N);this.re=new Float64Array(this.N);this.im=new Float64Array(this.N);this.prev=new Float64Array(this.N/2);this.win=Float64Array.from({length:this.N},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(this.N-1)));this.rev=Uint16Array.from({length:this.N},(_,i)=>{let v=0;for(let k=0;k<12;k++){v=(v<<1)|(i&1);i>>=1;}return v;});this.cos=Float64Array.from({length:this.N/2},(_,i)=>Math.cos(-2*Math.PI*i/this.N));this.sin=Float64Array.from({length:this.N/2},(_,i)=>Math.sin(-2*Math.PI*i/this.N));this.pos=0;this.count=0;this.rows=[];}

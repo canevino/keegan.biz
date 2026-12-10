@@ -1,16 +1,16 @@
 {
-  "version": "84.2",
+  "version": "84.10",
   "files": [
     {
       "file": "maverick-head.spz",
       "group": 0,
-      "count": 101819,
-      "bytes": 1924450,
-      "sha256": "3e8bc67b764889af96642d9f44848ba035e64a49ce2659b43f9dddbe15a86141"
+      "count": 116112,
+      "bytes": 2149950,
+      "sha256": "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf"
     }
   ],
-  "source": "Maverick_Head_v10_backfill.ply",
-  "source_sha256": "c6a40dd18ccc77c91022e68eff15b53306d3c4d198573fbe7e473ac0165b0327",
+  "source": "Maverick_Head_v25_Skin_Hair_Seam.ply",
+  "source_sha256": "a907c1ea7a308fe375bab8a92b2913e63798cc70f5748bad7fda8218f5d129a0",
   "transform": {
     "scale": 9.0,
     "center": [

@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-import './geometry-kernel.js?v=84.8';
-import {activeFace} from './face-library.js?v=84.8';
+import './geometry-kernel.js?v=84.10';
+import {activeFace} from './face-library.js?v=84.10';
 const {identity,warp}=globalThis.SplatGeometry;
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x);},mix=(a,b,t)=>a+(b-a)*t;
 // FACE J landmarks in centered, normalized scan coordinates. Approximate masks, not mesh topology.
