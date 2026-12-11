@@ -1,14 +1,14 @@
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
-import './geometry-kernel.js?v=84.29';
+import './geometry-kernel.js?v=84.30';
 export const vs=`#version 300 es
 precision highp float; precision highp int; precision highp usampler2D;
 layout(location=0) in uint splatId;
 uniform sampler2D opticalHistory; uniform float opticalStrength; uniform sampler2D posTex; uniform usampler2D attrTex; uniform usampler2D shTex; uniform int texWidth;
 uniform vec3 eye,rightV,upV,forwardV; uniform vec2 focal,viewport;
 uniform float phase,motion,dissolution,colorAmount,glowAmount,speedAmount,travelPulse,qualityScale,openingLight;
-uniform vec4 bands,rhythm,lightMix,lightAudio; uniform float visualMode,ringMix,ribbonMix,coverage; uniform bool useSh,clean; uniform float cloudSpin,vanish,glitch,chapterLight; uniform vec3 tintA,tintB,tintC,bgColor; uniform float isolate,roomDark,roomRecolor,rawMix,repairMix;uniform vec4 roomArt;uniform float arrivalRepairGate,filamentAmount,filamentBeat;uniform bool headScene; uniform vec4 sceneMix;uniform vec3 headOffset,roomOffset;uniform bool arrival;uniform float arrivalExposure,arrivalGrade;uniform mat3 headRotation;uniform mat3 headMatrix,roomMatrix;uniform vec2 headField,roomField,subjectShapes,materialMix;uniform vec4 faceRegion,faceShift,compositionColor,headLook,roomLook;uniform vec3 headLamp;uniform float peel,peelFade,eyeGlow;uniform vec4 lightingLook;uniform float eyeRole;uniform vec4 celestial;uniform vec2 celestialMotion;uniform vec4 surfaceClip;uniform vec4 copyTransform[8];uniform vec4 copyStyle[8];uniform vec3 copyTreatment[8];
+uniform vec4 bands,rhythm,lightMix,lightAudio; uniform float visualMode,ringMix,ribbonMix,coverage; uniform bool useSh,clean; uniform float cloudSpin,vanish,glitch,chapterLight; uniform vec3 tintA,tintB,tintC,bgColor; uniform float isolate,roomDark,roomRecolor,rawMix,repairMix;uniform vec4 roomArt;uniform float arrivalRepairGate,filamentAmount,filamentBeat;uniform bool headScene; uniform vec4 sceneMix;uniform vec3 headOffset,roomOffset;uniform bool arrival;uniform float arrivalExposure,arrivalGrade;uniform vec3 arrivalMusic;uniform float formationLight;uniform mat3 headRotation;uniform mat3 headMatrix,roomMatrix;uniform vec2 headField,roomField,subjectShapes,materialMix;uniform vec4 faceRegion,faceShift,compositionColor,headLook,roomLook;uniform vec3 headLamp;uniform float peel,peelFade,peelStyle,eyeGlow;uniform vec4 fixtureHits;uniform vec4 lightingLook;uniform float eyeRole;uniform vec4 celestial;uniform vec2 celestialMotion;uniform vec4 surfaceClip;uniform vec4 copyTransform[8];uniform vec4 copyStyle[8];uniform vec3 copyTreatment[8];
 out vec2 coord; out vec4 color; flat out vec3 worldPos; flat out float groupId;flat out float subjectRaw;  flat out uint grainId; flat out float headContribution;
 vec3 bytes(uint x){return vec3(float(x&255u),float((x>>8u)&255u),float((x>>16u)&255u));}
 vec3 view(vec3 x){return vec3(dot(x,rightV),dot(x,upV),dot(x,forwardV));}
@@ -46,13 +46,17 @@ void main(){
 
  float cloudAlpha=.16+.72*pow(seed2,1.3); alpha=mix(alpha,cloudAlpha,(arrival&&subjectHead?smoothstep(.38,.94,localShape):smoothstep(.01,.52,localShape))); if(a.w==5u)alpha*=1.-smoothstep(.16,.72,localDissolution); if(repair>.5){float reveal=min(repairMix,arrivalRepairGate);alpha*=mix(sourceAdditive?.82:0.,1.,smoothstep(seed2*.25,.58+seed2*.42,reveal))*mix(1.-smoothstep(.50,.91,localDissolution),1.-.42*smoothstep(.82,1.,localDissolution),sourceAdditive?1.:0.);}/* Captured group 0 detail participates in cloud morph; repair gate applies only to inferred groups. */ if(a.w==5u)alpha*=1.-smoothstep(.60,.96,localDissolution); alpha*=(1.-min(vanish,(a.w>=6u&&a.w<=9u)?.30:.76))*(1.-.06*sin(3.14159265*localShape));if(a.w==0u&&(orig.x< -2.91||orig.x>1.55||orig.y< -2.93||orig.y>1.15||orig.z<.12||orig.z>3.08))alpha*=1.-isolate*.22;if(a.w==1u)alpha*=mix(1.,1.28,smoothstep(.03,.72,localShape));if(a.w<3u)alpha*=mix(1.,.88,subjectRawMix);
  vec3 cloudP=target-centerWorld;float radius=length(cloudP);float az=atan(cloudP.y,cloudP.x+1e-6);float spiral=.5+.5*cos(az*3.0+radius*2.1-cloudP.z*2.8+phase*.24);float knots=.5+.5*sin(cloudP.z*3.9+az*2.0-phase*.19);float structure=.06+.94*pow(spiral,1.65)*(.16+.84*pow(knots,.8));float density=mix(.60,1.,structure);float densityCut=mix(1.,density,smoothstep(.55,.99,localShape));if(arrival&&subjectHead)densityCut=1.;alpha*=mix(.08,1.,smoothstep(seed3-.055,seed3+.055,densityCut));
- if(!subjectHead&&a.w<6u){float outside=max(max(max(-3.20-orig.x,orig.x-1.85),max(-3.20-orig.y,orig.y-1.40)),max(-.10-orig.z,orig.z-3.30));subjectOpacity*=mix(1.-smoothstep(-.15,.05,outside),1.,smoothstep(.25,.60,subjectScale));}float peelMask=subjectHead?peelWeight(orig-sceneCenter,peel):0.;if(baseLayer)alpha*=smoothstep(.02,.48,peelMask);else if(subjectHead)alpha*=(1.-.08*peelMask)*(1.-peelFade*smoothstep(.02,.48,peelMask));
- float starAmount=(!arrival&&!baseLayer&&a.w<3u)?(subjectHead?celestial.x:celestial.y):0.;float starWeight=celestialWeight(starAmount,celestial.z,seed);float starBright=pow(seed3,6.);if(starAmount>.0001){p=centerWorld+celestialPoint(p-centerWorld,cloudTarget(id),seed,seed2,starAmount,celestial.z,celestial.w,celestialMotion.x,celestialMotion.y);float sparkle=.86+.14*sin(phase*.55+seed2*6.283);float starAlpha=(subjectHead?.18:.055)+(subjectHead?.70:.54)*starBright;alpha=mix(alpha,starAlpha*sparkle,starWeight);}
- if(baseLayer)p.y+=.018*peelMask;p=sceneCenter+deform*bendPoint(p-sceneCenter,bend,faceRegion,faceShift,subjectHead,baseLayer,peel);alpha*=subjectOpacity;p=sceneCenter+(subjectHead?headRotation*((p-sceneCenter)*instanceStretch):p-sceneCenter)*subjectScale+(subjectHead?instanceOffset:roomOffset);if(subjectHead&&dot(surfaceClip.xyz,surfaceClip.xyz)>.5)alpha*=smoothstep(-.008,.018,dot(p,surfaceClip.xyz)-surfaceClip.w);worldPos=p;vec3 base=p-eye;vec3 v=view(base);float relativeDepth=v.z/max(.12,subjectScale);if(relativeDepth<.035||v.z>32.||alpha<(a.w>=6u&&a.w<=9u?.0001:.002)){gl_Position=vec4(2.,2.,2.,1.);coord=vec2(8.);color=vec4(0.);return;}
+ if(!subjectHead&&a.w<6u){float outside=max(max(max(-3.20-orig.x,orig.x-1.85),max(-3.20-orig.y,orig.y-1.40)),max(-.10-orig.z,orig.z-3.30));subjectOpacity*=mix(1.-smoothstep(-.15,.05,outside),1.,smoothstep(.25,.60,subjectScale));}float peelMask=subjectHead?peelWeight(orig-sceneCenter,peel):0.;if(baseLayer)alpha*=smoothstep(.008,.28,peelMask);else if(subjectHead)alpha*=(1.-.08*peelMask)*(1.-peelFade*smoothstep(.02,.48,peelMask));
+ float starAmount=(!arrival&&!baseLayer&&a.w<3u)?(subjectHead?celestial.x:celestial.y):0.;float starWeight=celestialWeight(starAmount,celestial.z,seed);float starBright=pow(seed3,6.);if(starAmount>.0001){p=centerWorld+celestialPoint(p-centerWorld,cloudTarget(id),seed,seed2,starAmount,celestial.z,celestial.w,celestialMotion.x,celestialMotion.y);float sparkle=.86+.14*sin(phase*.55+seed2*6.283);float starAlpha=(subjectHead?.095:.050)+(subjectHead?.84:.64)*starBright;
+ if(celestial.z==1.){starAlpha=seed<.23?.20+.74*starBright:seed<.67?.033+.068*starBright:(.12+.75*starBright)*smoothstep(.92,.985,seed3);
+ alpha*=1.-.998*smoothstep(.0,.90,starAmount)*(1.-smoothstep(.08,.18,seed));}alpha=mix(alpha,starAlpha*sparkle,starWeight);}
+ if(baseLayer)p.y+=.018*peelMask;p=sceneCenter+deform*bendPoint(p-sceneCenter,bend,faceRegion,faceShift,subjectHead,baseLayer,peel);if(subjectHead&&slot>0u)alpha=1.-pow(1.-clamp(alpha,0.,.999),1.28);
+ alpha*=subjectOpacity;p=sceneCenter+(subjectHead?headRotation*((p-sceneCenter)*instanceStretch):p-sceneCenter)*subjectScale+(subjectHead?instanceOffset:roomOffset);if(subjectHead&&dot(surfaceClip.xyz,surfaceClip.xyz)>.5)alpha*=smoothstep(-.008,.018,dot(p,surfaceClip.xyz)-surfaceClip.w);worldPos=p;vec3 base=p-eye;vec3 v=view(base);float relativeDepth=v.z/max(.12,subjectScale);if(relativeDepth<.035||v.z>32.||alpha<(a.w>=6u&&a.w<=9u?.0001:.002)){gl_Position=vec4(2.,2.,2.,1.);coord=vec2(8.);color=vec4(0.);return;}
  vec2 projected=focal*v.xy/v.z;float safeReach=max(20.,2.*min(92.*qualityScale,viewport.y*.24));if(any(greaterThan(abs(projected),viewport*.5+vec2(safeReach)))){gl_Position=vec4(2.,2.,2.,1.);coord=vec2(8.);color=vec4(0.);return;}
  vec3 scale=exp(bytes(a.y)/16.-10.);scale=min(scale,vec3(1.2))*subjectScale;if(clean&&(!subjectHead||!arrival)&&a.w<3u){float cleanMix=1.-smoothstep(.45,.78,subjectRawMix);float closeFade=mix(1.,smoothstep(.035,.16,relativeDepth),smoothstep(.25,.70,pp.w));closeFade*=mix(1.,smoothstep(.06,.30,relativeDepth),smoothstep(.55,1.05,pp.w));closeFade=mix(closeFade,1.,smoothstep(.35,.80,localShape));alpha*=mix(1.,closeFade,cleanMix);}
  if(subjectHead&&!baseLayer&&peelMask>.001)scale*=mix(1.,.98,peelMask);float grainSize=.0044+.0108*pow(seed2,2.)+.0012*rhythm.z*highZone+.0022*localShape+.0015*(1.-smoothstep(.0,.5,lum));float detach=arrival&&subjectHead?smoothstep(.38,.94,localShape):max(smoothstep(.10,.38,localShape),driftGate*loose*.24);scale=mix(scale,vec3(grainSize*(1.+tear*.55),grainSize*.86,grainSize)*subjectScale,detach);if(a.w==5u)scale=clamp(scale*.72,vec3(.004),vec3(.026));if(repair>.5)scale*=sourceAdditive?.95:1.12;if(a.w==0u)scale*=mix(1.,.97,subjectRawMix);if(a.w<3u||a.w==10u)scale*=mix(clamp(pow(1./max(coverage,.12),.28),1.,1.45),1.,detach);if(a.w<3u&&(!subjectHead||!arrival)){alpha*=mix(1.,smoothstep(.20,.72,relativeDepth),smoothstep(.04,.32,shape));alpha*=1.-.80*smoothstep(.11,.32,shape)*(1.-detach)*smoothstep(.045,.08,pp.w);}
- if(starWeight>.0001){float starSize=.0025+.0105*starBright+.0016*seed2;scale=mix(scale,vec3(starSize)*subjectScale,starWeight);}
+ if(starWeight>.0001){float starSize=.0020+.014*starBright+.0014*seed2;
+ if(celestial.z==1.&&seed>=.23&&seed<.67)starSize=.0032+.002*starBright;scale=mix(scale,vec3(starSize)*subjectScale,starWeight);}
  vec3 q=bytes(a.z)/127.5-1.; float w=sqrt(max(0.,1.-dot(q,q))); float qn=sqrt(dot(q,q)+w*w); q/=max(.001,qn); w/=max(.001,qn);
  vec3 aq=rotateQ(vec3(scale.x,0.,0.),q,w),bq=rotateQ(vec3(0.,scale.y,0.),q,w),cq=rotateQ(vec3(0.,0.,scale.z),q,w);if(subjectHead&&!baseLayer&&peelMask>.001){float a=clamp(peelDistance(orig-sceneCenter,peel)/.30,0.,2.75)*peelMask;mat2 rot=mat2(cos(a),sin(a),-sin(a),cos(a));aq.yz=rot*aq.yz;bq.yz=rot*bq.yz;cq.yz=rot*cq.yz;}if(subjectHead&&!baseLayer&&peel<.001&&localShape<.12){mat3 J=mat3(1.);vec3 at=orig-sceneCenter;if(abs(bend.x)+abs(bend.y)>.02){vec3 warped=bendPoint(at,bend,faceRegion,faceShift,true,false,0.);float eps=.012;vec3 dx=(bendPoint(at+vec3(eps,0.,0.),bend,faceRegion,faceShift,true,false,0.)-warped)/eps;vec3 dy=(bendPoint(at+vec3(0.,eps,0.),bend,faceRegion,faceShift,true,false,0.)-warped)/eps;vec3 dz=(bendPoint(at+vec3(0.,0.,eps),bend,faceRegion,faceShift,true,false,0.)-warped)/eps;J=mat3(dx,dy,dz);}else if(faceShift.w>.001){vec3 delta=at-faceRegion.xyz;vec3 r=faceRegion.w*vec3(1.,1.5,1.15);vec3 d=delta/r;float w=exp(-1.65*dot(d,d))*faceShift.w;vec3 pull=delta*faceShift.xyz+vec3(0.,-.12*sign(faceShift.x),0.);vec3 grad=-3.30*w*delta/(r*r);J+=mat3(faceShift.x*w,0.,0.,0.,faceShift.y*w,0.,0.,0.,faceShift.z*w)+outerProduct(pull,grad);}J=mat3(1.)+(J-mat3(1.))*(1.-smoothstep(.06,.12,localShape));aq=J*aq;bq=J*bq;cq=J*cq;}aq=deform*aq;bq=deform*bq;cq=deform*cq;if(subjectHead){aq=headRotation*(aq*instanceStretch);bq=headRotation*(bq*instanceStretch);cq=headRotation*(cq*instanceStretch);}vec2 A=jac(view(aq),v);vec2 B=jac(view(bq),v);vec2 C=jac(view(cq),v);
  float xx=A.x*A.x+B.x*B.x+C.x*C.x+.27, yy=A.y*A.y+B.y*B.y+C.y*C.y+.27, xy=A.x*A.y+B.x*B.y+C.x*C.y;
@@ -69,7 +73,13 @@ void main(){
   float sourceLum=dot(sourceRGB,vec3(.2126,.7152,.0722));float skinChroma=smoothstep(.025,.15,sourceRGB.r-sourceRGB.b)*smoothstep(.13,.35,sourceLum);float crown=smoothstep(.64,.86,h.z);float sides=smoothstep(.58,.79,abs(h.x))*smoothstep(-.54,-.13,h.y)*smoothstep(-.39,.03,h.z);float rear=smoothstep(.12,.55,h.y)*smoothstep(-.65,-.27,h.z);float hairZone=max(crown,max(sides,rear));float earL=1.-smoothstep(.75,1.25,length((h-vec3(-.844,.29,-.12))/vec3(.20,.27,.34)));float earR=1.-smoothstep(.75,1.25,length((h-vec3(.748,.30,-.10))/vec3(.20,.27,.34)));float hairMask=clamp(hairZone*(1.-.70*skinChroma)*(1.-.96*max(earL,earR)),0.,1.);float skinMask=(1.-hairMask)*mix(.90,1.,smoothstep(.04,.23,sourceLum));
   vec3 luma=vec3(.2126,.7152,.0722);vec3 hue=ink-vec3(dot(ink,luma));float chroma=length(hue);vec3 skinTint=clamp(sourceRGB+hue*(.27+.48*materialMix.x+.40*compositionColor.x),0.,1.);float srcL=dot(sourceRGB,luma),skinL=dot(skinTint,luma);skinTint=clamp(skinTint+vec3(srcL-skinL),0.,1.);float abstractColor=smoothstep(.09,.24,chroma)*clamp(colorAmount,0.,1.);vec3 skinPigment=mix(sourceRGB,skinTint,abstractColor*clamp(.28+.36*materialMix.x+.46*headLook.x,0.,1.));
   vec3 hairInk=mix(tintC,tintB,smoothstep(.14,.86,fieldB));vec3 hairPigment=mix(rgb,clamp(rgb*.46+hairInk*(.18+.48*lum),0.,1.),clamp(colorAmount,0.,1.)*clamp(.04+.83*materialMix.y+.28*compositionColor.y,0.,1.));vec3 pigment=mix(rgb,skinPigment,skinMask);pigment=mix(pigment,hairPigment,hairMask);if(baseLayer)pigment=sourceRGB;
-  float lamp=.18+.95*exp(-.90*dot(h-headLamp,h-headLamp))*(.55+.55*headLook.y)+.15*lightAudio.y;float shading=clamp(lamp*lightingLook.x+.18*lightMix.y*lightingLook.z+.10*chapterLight-.16*(headLook.z-.5)+.30*lightingLook.w,.14,1.45);vec3 headCloud=mix(ink,vec3(.48),.30*(1.-compositionColor.z));rgb=mix(pigment*shading,headCloud*(.36+.58*lum),localShape);rgb=mix(rgb,rgb.brg,tear*.15*colorAmount);if(!baseLayer){float eyeL=1.-smoothstep(.28,1.,length((h-vec3(-.376,-.590,.078))/vec3(.091,.105,.069)));float eyeR=1.-smoothstep(.28,1.,length((h-vec3(.220,-.612,.097))/vec3(.091,.105,.069)));float e=max(eyeL,eyeR)*eyeGlow*(1.-smoothstep(.15,.55,localShape));vec3 eyeInk=mix(mix(tintA,tintB,smoothstep(0.,.5,eyeRole)),tintC,smoothstep(.5,1.,eyeRole));rgb=mix(rgb,rgb*.60+mix(eyeInk,vec3(1.),.48)*.86,e);}if(arrivalGrade>0.){vec3 neutral=vec3(dot(sourceRGB,vec3(.2126,.7152,.0722)));vec3 arrivalRGB=mix(sourceRGB,neutral*vec3(.99,1.,1.02),.72*smoothstep(.08,.95,shape))*(.86+.14*exp(-.75*dot(h-vec3(-.45,-.9,.65),h-vec3(-.45,-.9,.65))));rgb=mix(rgb,arrivalRGB,arrivalGrade);rgb*=arrivalExposure;}if(baseLayer){float l=dot(sourceRGB,vec3(.2126,.7152,.0722));rgb=mix(sourceRGB,vec3(l),.16)*(.93+.10*shading);float inner=peelMask*smoothstep(.52,.88,headLook.x)*smoothstep(.15,.75,peel);vec3 innerInk=mix(sourceRGB,vec3(l)*mix(tintB,vec3(1.),.45),.68);rgb=mix(rgb,innerInk*(1.+.24*lightAudio.y),inner);}else rgb*=1.+.16*peelMask;rgb=mix(rgb,clamp(rgb*.72+tintB*.28,0.,1.),instanceTint);if(starWeight>.0001){vec3 st=mix(mix(tintA,tintC,seed2),vec3(.90,.94,1.),.65+.30*starBright);rgb=mix(rgb,st*(.38+.62*starBright+.16*celestialMotion.y),starWeight);}if(slot>0u){float gray=dot(rgb,vec3(.2126,.7152,.0722));rgb=mix(rgb,vec3(gray),instanceMaterial.x*.78);rgb+=instanceMaterial.y*.28*mix(tintA,tintC,seed)*smoothstep(.18,.78,gray);float ink=pow(.5+.5*sin(h.x*24.+h.z*19.+phase*.45),5.);rgb*=1.-instanceMaterial.z*.50*ink;}color=vec4(clamp(rgb,0.,1.),alpha);return;
+  float lamp=.18+.95*exp(-.90*dot(h-headLamp,h-headLamp))*(.55+.55*headLook.y)+.15*lightAudio.y;float shading=clamp(lamp*lightingLook.x+.18*lightMix.y*lightingLook.z+.10*chapterLight-.16*(headLook.z-.5)+.30*lightingLook.w,.14,1.45);vec3 headCloud=mix(ink,vec3(.48),.30*(1.-compositionColor.z));rgb=mix(pigment*shading,headCloud*(.36+.58*lum),localShape);rgb=mix(rgb,rgb.brg,tear*.15*colorAmount);if(!baseLayer){float eyeL=1.-smoothstep(.28,1.,length((h-vec3(-.376,-.590,.078))/vec3(.091,.105,.069)));float eyeR=1.-smoothstep(.28,1.,length((h-vec3(.220,-.612,.097))/vec3(.091,.105,.069)));float e=max(eyeL,eyeR)*eyeGlow*(1.-smoothstep(.15,.55,localShape));e*=1.-smoothstep(.08,.52,peelMask);vec3 eyeInk=mix(mix(tintA,tintB,smoothstep(0.,.5,eyeRole)),tintC,smoothstep(.5,1.,eyeRole));rgb=mix(rgb,rgb*.60+mix(eyeInk,vec3(1.),.48)*.86,e);}if(arrivalGrade>0.){vec3 neutral=vec3(dot(sourceRGB,vec3(.2126,.7152,.0722)));vec3 arrivalRGB=mix(sourceRGB,neutral*vec3(.99,1.,1.02),.72*smoothstep(.08,.95,shape))*(.86+.14*exp(-.75*dot(h-vec3(-.45,-.9,.65),h-vec3(-.45,-.9,.65))));if(arrival){float glint=smoothstep(.67,.98,seed2)*(.30+.70*localShape);
+ arrivalRGB*=1.+.18*arrivalMusic.x+.22*arrivalMusic.z*glint;
+ arrivalRGB=mix(arrivalRGB,arrivalRGB*mix(vec3(1.),tintC,.42),.19*arrivalMusic.y*localShape);}
+ rgb=mix(rgb,arrivalRGB,arrivalGrade);}if(baseLayer){float l=dot(sourceRGB,vec3(.2126,.7152,.0722));rgb=mix(sourceRGB,vec3(l),.16)*(.93+.10*shading);float inner=peelMask*smoothstep(.08,.55,peel);
+ vec3 ceramic=mix(vec3(.24,.31,.36),vec3(.84,.95,.99),sqrt(clamp(l,0.,1.)));
+ vec3 innerInk=mix(ceramic,ceramic*mix(tintB,vec3(1.),.58),.35);
+ rgb=mix(rgb,innerInk*(.84+.16*shading+.14*lightAudio.y),.88*inner);}else rgb*=1.+.16*peelMask;rgb=mix(rgb,clamp(rgb*.72+tintB*.28,0.,1.),instanceTint);if(starWeight>.0001){vec3 st=mix(mix(tintA,tintC,seed2),vec3(.90,.94,1.),.65+.30*starBright);if(celestial.z==1.&&seed<.67)st=seed<.23?mix(vec3(1.,.85,.66),tintC,.20):mix(vec3(.64,.80,.97),tintA,.15);rgb=mix(rgb,st*((celestial.z==1.&&seed<.67?.66:.38)+.62*starBright+.16*celestialMotion.y),starWeight);}if(slot>0u){float gray=dot(rgb,vec3(.2126,.7152,.0722));rgb=mix(rgb,vec3(gray),instanceMaterial.x*.78);rgb+=instanceMaterial.y*.28*mix(tintA,tintC,seed)*smoothstep(.18,.78,gray);float ink=pow(.5+.5*sin(h.x*24.+h.z*19.+phase*.45),5.);rgb*=1.-instanceMaterial.z*.50*ink;}rgb=mix(rgb,sqrt(max(vec3(0.),rgb)),.26*formationLight);color=vec4(clamp(rgb,0.,1.)*arrivalExposure,alpha);return;
  }
  vec3 roomPrimary=mix(mix(tintA,tintB,smoothstep(0.,.5,roomLook.w)),tintC,smoothstep(.5,1.,roomLook.w));vec3 roomA=mix(tintA,roomPrimary,.62),roomB=mix(tintB,roomPrimary,.20),roomC=tintC;vec3 lp=orig;
  float overhead=.44*exp(-1.55*dot(lp-vec3(-.68,-.74,2.40),lp-vec3(-.68,-.74,2.40)))+.16*exp(-1.0*dot(lp-vec3(-.68,-.74,1.24),lp-vec3(-.68,-.74,1.24)));
@@ -105,7 +115,9 @@ vec3 grade=pow(max(rgb,vec3(.0)),vec3(1.10));
    // Preserve the original scene opacity and explicit lighting-off control.
    float brightness=max(rgb.r,max(rgb.g,rgb.b));rgb=mix(rgb/max(.22,brightness),vec3(1.),.18)*(.66+.34*brightness);
    float fixture=a.w==6u?lightingLook.x:a.w==7u?lightingLook.y:a.w==8u?lightingLook.z:.85;
-   float emission=(.82+.36*fixture)*(1.+1.65*lightingLook.w);
+   float lane=a.w==6u?fixtureHits.x:a.w==7u?fixtureHits.y:a.w==8u?fixtureHits.z:fixtureHits.w;
+   float emission=(.90+.34*fixture)*(1.+.68*lightingLook.w)*(1.+2.2*lane);
+   rgb=mix(rgb,vec3(1.),.22*lane);
    alpha*=mix(.65,1.,openingLight)*max(.16,lamp)*pow(glowAmount,.75)*7.8*emission*(1.-.42*smoothstep(.86,1.,localDissolution))*(1.-.10*subjectRawMix);
  }
  // Restrict the optical image to captured splats inside each frame.
@@ -129,17 +141,59 @@ void main(){float r=dot(coord,coord);if(r>9.)discard;float a=min(.995,color.a*ex
 // The head contribution is already occlusion-weighted by the shared sorted draw.
 // Room contribution is the residual; no separate opaque layer is placed over the other.
 export const subjectFS=`#version 300 es
-precision highp float;in vec2 uv;out vec4 outColor;
-uniform sampler2D combinedTex,headTex;uniform vec4 headFx,roomFx;uniform float clock;uniform vec2 pixel;
-vec3 lane(vec2 p,bool head){if(any(lessThan(p,vec2(0.)))||any(greaterThan(p,vec2(1.))))return vec3(0.);vec3 all=texture(combinedTex,clamp(p,0.,1.)).rgb;vec3 h=min(all,texture(headTex,clamp(p,0.,1.)).rgb);return head?h:max(all-h,vec3(0.));}
-vec3 treatment(vec2 p,bool head,vec4 w){if(max(max(w.x,w.y),max(w.z,w.w))<.00001)return lane(p,head);
- float signDir=head?1.:-1.;float row=floor(p.y*35.);float gate=pow(.5+.5*sin(row*2.17+clock*.75),5.);
- vec2 q=p+vec2(signDir*(.042*w.y*sin(p.y*29.+clock*.82)+.034*w.w*gate),.011*w.y*sin(p.x*21.-clock*.64));
- vec2 split=vec2(signDir*(.012*w.x+.017*w.w)*(.6+.4*sin(p.y*16.+clock*.6)),.005*w.x);
- vec3 c=lane(q,head);c.r=lane(q+split,head).r;c.b=lane(q-split,head).b;
- if(w.z<.0001)return c;vec2 d=pixel*(2.+w.z*12.);vec3 bloom=(lane(q+vec2(d.x,0.),head)+lane(q-vec2(d.x,0.),head)+lane(q+vec2(0.,d.y),head)+lane(q-vec2(0.,d.y),head))*.25;
- return c+w.z*.42*max(bloom-vec3(.12),vec3(0.));}
-void main(){outColor=vec4(clamp(treatment(uv,true,headFx)+treatment(uv,false,roomFx),0.,1.),1.);}`;
+precision highp float;
+in vec2 uv;
+out vec4 outColor;
+uniform sampler2D combinedTex,headTex,previousCombined,previousHead;
+uniform vec4 headFx,roomFx,headTone,roomTone,headTime,roomTime;
+uniform float clock,hasHistory;
+uniform vec2 pixel;
+const vec3 luma=vec3(.2126,.7152,.0722);
+vec3 part(vec3 all,vec3 h,bool head){h=min(all,h);return head?h:max(all-h,vec3(0.));}
+bool outside(vec2 p){return any(lessThan(p,vec2(0.)))||any(greaterThan(p,vec2(1.)));}
+vec3 lane(vec2 p,bool head){
+ if(outside(p))return vec3(0.);
+ return part(texture(combinedTex,p).rgb,texture(headTex,p).rgb,head);
+}
+vec3 historyLane(vec2 p,bool head){
+ if(outside(p))return vec3(0.);
+ return part(texture(previousCombined,p).rgb,texture(previousHead,p).rgb,head);
+}
+vec3 treatment(vec2 p,bool head,vec4 w,vec4 tone,vec4 memory){
+ if(max(max(max(w.x,w.y),max(w.z,w.w)),max(max(dot(tone,vec4(1.)),dot(memory,vec4(1.))),0.))<.001)return lane(p,head);
+ float dir=head?1.:-1.,row=floor(p.y*35.),gate=pow(.5+.5*sin(row*2.17+clock*.75),5.);
+ vec2 q=p+vec2(dir*(.042*w.y*sin(p.y*29.+clock*.82)+.034*w.w*gate),.011*w.y*sin(p.x*21.-clock*.64));
+ if(tone.z>.001){vec2 stepSize=pixel*(1.+17.*tone.z);q=mix(q,(floor(q/stepSize)+.5)*stepSize,tone.z);}
+ vec3 c=lane(q,head);
+ if(w.x+w.w>.001){vec2 split=vec2(dir*(.012*w.x+.017*w.w)*(.6+.4*sin(p.y*16.+clock*.6)),.005*w.x);
+   c.r=lane(q+split,head).r;c.b=lane(q-split,head).b;}
+ if(w.z>.001){vec2 d=pixel*(2.+w.z*12.);vec3 bloom=(lane(q+vec2(d.x,0.),head)+lane(q-vec2(d.x,0.),head)+lane(q+vec2(0.,d.y),head)+lane(q-vec2(0.,d.y),head))*.25;
+   c+=w.z*.42*max(bloom-vec3(.12),vec3(0.));}
+ float lum=dot(c,luma);
+ if(tone.x>.001){float cut=smoothstep(.19,.32,lum);c=mix(c,mix(c*.26,c*.42+vec3(.55),cut),tone.x);}
+ if(tone.y>.001){float quant=floor(lum*5.+.5)/5.;c=mix(c,c*quant/max(lum,.025),tone.y);}
+ if(tone.w>.001){float edge=length(vec2(dot(lane(q+vec2(pixel.x*2.,0.),head)-c,luma),dot(lane(q+vec2(0.,pixel.y*2.),head)-c,luma)));
+   c=mix(c,c*.55+smoothstep(.04,.16,edge)*vec3(.7,.85,.92),tone.w);}
+ if(memory.w>.001)c*=1.-memory.w*.40*(.5+.5*cos(p.y/pixel.y*3.14159));
+ if(memory.z>.001){
+   // Local rank exchange along scanlines, sorted within a four-pixel run.
+   int col=int(floor(q.x/pixel.x)),rank=col-int(floor(float(col)/4.))*4;
+   vec2 base=q-vec2(float(rank)*pixel.x,0.);vec3 order[4];
+   for(int i=0;i<4;i++)order[i]=lane(base+vec2(float(i)*pixel.x,0.),head);
+   for(int i=0;i<3;i++)for(int j=0;j<3-i;j++)if(dot(order[j],luma)>dot(order[j+1],luma)){vec3 t=order[j];order[j]=order[j+1];order[j+1]=t;}
+   c=mix(c,order[clamp(rank,0,3)],memory.z);
+ }
+ if(hasHistory>.5&&memory.x+memory.y>.001){
+   vec2 cell=floor(q/ (pixel*18.)),stepDir=vec2(sin(dot(cell,vec2(1.7,3.1))),cos(cell.y*.72+clock*.18));
+   vec2 oldUV=q+pixel*stepDir*(2.+17.*memory.y);
+   float hold=memory.x*(.40+.45*step(.0,sin(cell.x+cell.y+floor(clock*2.))))+memory.y*.86*gate;
+   c=mix(c,historyLane(oldUV,head),min(.91,hold));
+ }
+ return c;
+}
+void main(){
+ outColor=vec4(clamp(treatment(uv,true,headFx,headTone,headTime)+treatment(uv,false,roomFx,roomTone,roomTime),0.,1.),1.);
+}`;
 export const postVS=`#version 300 es
 precision highp float;out vec2 uv;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
 export const postFS=`#version 300 es

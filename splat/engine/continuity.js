@@ -32,17 +32,38 @@ export function createCelestialDirector(random=Math.random){
 }
 
 // Separate image-space lanes, retaining the full original effect deck in global mode.
-export const subjectEffectIndices=[6,9,29,24];
+export const subjectEffectIndices=[6,9,29,24,11,25,4,30,16,17,18,33];
 export function createSubjectEffects(random=Math.random){
- let age=0,next=10,until=0,scope='',gain=0,last='',clock=0;
- return {reset(){age=0;next=10;until=0;scope=last='';gain=0;clock=0;},update(dt,{allowed=false,weights=[],story={},cue=false,forced='',performance=17}={}){
- dt=Math.max(0,Math.min(.2,dt));age+=dt;clock+=dt;const active=allowed&&performance<49;
- if(forced&&active){scope=forced;until=age+1;}else if(active&&age>=next&&age>=until&&gain<.012){
- if(cue||random()<.55){const headWeight=(.55+.55*(story.voice||0))*(last==='head'?.48:1),roomWeight=(.55+.55*(story.space||0))*(last==='room'?.48:1);scope=random()*(headWeight+roomWeight)<headWeight?'head':'room';last=scope;until=age+12+random()*17;next=until+10+random()*14;}else next=age+5+random()*8;}
- const target=active&&age<until?1:0;gain=slew(gain,target,dt,target>gain?1.6:2.6,.55);if(gain<.002&&!target)scope='';
- const global=Float32Array.from(weights),h=[0,0,0,0],r=[0,0,0,0];const values=subjectEffectIndices.map((k,i)=>Math.max(0,Math.min(1,(forced?[.65,.64,.52,.45][i]:weights[k]||0)*gain)));
- for(let i=0;i<4;i++){const k=subjectEffectIndices[i];if(scope==='head')h[i]=values[i];else if(scope==='room')r[i]=values[i];if(global.length>k)global[k]*=1-gain;}
- return {head:h,room:r,global,scope,gain,active:Math.max(...h,...r)>.003};}};
+ let age=0,next=10,until=0,scope='',gain=0,last='';
+ function reset(){age=0;next=10;until=0;scope=last='';gain=0;}
+ return {reset,update(dt,{allowed=false,weights=[],story={},cue=false,forced='',directed=null,performance=17}={}){
+   dt=clamp(dt,0,.2);age+=dt;
+   const enabled=allowed&&(performance<(gain>.1?53:43)||!!forced);
+   if(enabled&&(forced||directed)){
+     scope=forced||directed.target;until=age+dt;next=age+8;
+   }else if(enabled&&age>=next&&age>=until&&gain<.012){
+     if(cue||random()<.55){const h=(.55+.55*(story.voice||0))*(last==='head'?.48:1);
+       const r=(.55+.55*(story.space||0))*(last==='room'?.48:1);
+       scope=random()*(h+r)<h?'head':'room';last=scope;until=age+12+random()*17;next=until+10+random()*14;
+     }else next=age+5+random()*8;
+   }
+   const target=enabled&&(forced||directed||age<until)?1:0;
+   gain=slew(gain,target,dt,target>gain?1.4:2,.6);
+   if(gain<.002&&!target)scope='';
+   const h=new Float32Array(12),r=new Float32Array(12),result={head:h,room:r,global:null,scope,gain,active:false,temporal:false};
+   if(!scope||gain<.002)return result;
+   const lane=scope==='head'?h:r;
+   for(let i=0;i<subjectEffectIndices.length;i++){
+     const k=subjectEffectIndices[i];
+     lane[i]=clamp((forced?([.52,.38,.35,.26,.25,.15,.0,.14,.36,.0,.0,.0][i]):weights[k]||0)*gain);
+   }
+   if(!lane.some(v=>v>.003))return result;
+   const global=Float32Array.from(weights);
+   if(directed||forced){for(let i=0;i<global.length;i++)global[i]*=1-gain;}
+   else for(const k of subjectEffectIndices)global[k]*=1-gain;
+   result.global=global;result.active=true;result.temporal=lane[8]>.003||lane[9]>.003;
+   return result;
+ }};
 }
 
 // Perceptual palette interpolation: preserve hue through saturated transitions;
@@ -63,7 +84,7 @@ export function createLightingDirector(random=Math.random){
  return {reset,update(dt,{enabled=true,active=false,opening=false,locked=false,head=1,story={},profile={},cue=false,forced=null,forceEyes=false}={}){dt=Math.max(0,Math.min(.2,dt));age+=dt;const energy=clamp(story.energy||0),impact=clamp(story.impactLight||0),beat=clamp(story.beat||0),air=clamp(profile.atmospheric||0),dark=clamp(profile.darkness||0);if(enabled&&!opening&&!locked&&forced===null&&age>=next&&(cue||age>=next+6)){const weights=[1+dark*2,1+air*1.4,1+energy,1+dark, .55+energy*1.6+impact*2].map((w,k)=>w*(k===chosen?.18:history.includes(k)?.52:1));let r=random()*weights.reduce((a,b)=>a+b,0);const k=weights.findIndex(w=>(r-=w)<0);chosen=k<0?0:k;history.push(chosen);if(history.length>3)history.shift();next=age+12+random()*23;}
  const target=enabled&&!opening?looks[forced===null?chosen:Math.max(0,Math.min(4,forced))]:neutral;value=value.map((v,i)=>slew(v,target[i],dt,3.0,.32));
  const a=enabled&&active&&!opening?clamp(.28*beat+.92*impact):0;accent=slew(accent,a,dt,a>accent?.11:.85,5);
- if(enabled&&active&&!opening&&!locked&&head>.55&&age>=eyeNext&&(cue||impact>.38||energy>.62&&beat>.55)){if(random()<.48+.32*impact){eyeUntil=age+10+random()*18;eyeNext=eyeUntil+30+random()*32;eyeRole=Math.floor(random()*3)/2;eyeLevel=.60+.30*energy;}else eyeNext=age+6+random()*9;}
- const e=enabled&&!opening&&head>.05&&(forceEyes||active&&age<eyeUntil)?(forceEyes?.85:eyeLevel):0;eye=slew(eye,e,dt,e>eye?2.7:3.7,.24);role=slew(role,eyeRole,dt,2.2,.28);
+ if(enabled&&active&&!opening&&!locked&&head>.55&&age>=eyeNext&&(cue||impact>.38||energy>.62&&beat>.55)){if(random()<.48+.32*impact){eyeUntil=age+10+random()*18;eyeNext=eyeUntil+54+random()*38;eyeRole=Math.floor(random()*3)/2;eyeLevel=.60+.30*energy;}else eyeNext=age+6+random()*9;}
+ const e=enabled&&!opening&&head>.05&&(forceEyes||active&&!locked&&age<eyeUntil)?(forceEyes?.85:eyeLevel):0;eye=slew(eye,e,dt,e>eye?3.2:3.5,.20);role=slew(role,eyeRole,dt,2.2,.28);
  return {values:[...value.slice(0,3),Math.min(1,value[3]+accent*.72)],eye,eyeRole:role,name:lightingLooks[forced===null?chosen:forced]||lightingLooks[0],accent};}};
 }

@@ -1,4 +1,11 @@
-Splat V84.29 (complete)
+Splat V84.30 (complete)
+V84.30 playback changes
+A shared composition director uses audible time, musical cues, recent choices and time spent in each scene. It schedules eight composition families, including complete multi-head formations, four celestial geometries and physical passages. Room quality reductions and head capacity are tracked independently. The group camera fits the full formation. Specified pupil, ear and window routes follow the registered scan landmarks in both directions. Surface emergence varies on the TV, floor and central table. Kick, snare, hat and room haze have separate lighting responses. Twelve optical treatments can be isolated to the head or the room.
+
+Local verification used Chromium WebGL2 with SwiftShader, a generated musical fixture and controlled renders. All 16 programs linked. Each of the 43 effects produced a measurable pixel change in a moving scene. The nine-head render submitted 1,045,008 primary scan points, including eight complete copies. The automated selector also produced a serpent and a constellation in accelerated musical playback. Route tests covered both sides of the face and two face poses. A connected synthetic tab stream exercised the full 90-second buffer. Physical playback latency, target GPU frame rates, Safari, Firefox and mobile remain unverified. Software rendering measured about 1 FPS at a small viewport.
+
+For a local preview, extract the ZIP to a fresh folder, enter splat, run python3 -m http.server 8000 and open http://localhost:8000/. Choose a music source. For target-device testing, use a track with a clear beat and a section change, then check a return through the window and a large head formation while watching Diagnostics.
+
 Copyright (C) 2026 Keegan Andrulis. Visualizer software: AGPL-3.0-only.
 Deploy by removing the old splat folder and installing this complete folder; do not merge. The scene uses all active layers of the three Maverick V33 archives. Geometry is encoded into the existing degree-1 SPZ format; the original PLY archives are separate source artwork. The source-layer inventory is in assets/manifest.json. Run locally: cd splat; python3 -m http.server 8000; open http://localhost:8000/.
 Native Essentia rebuilt from pinned commits; keep all source downloads and notices. See source.html and vendor/essentia/source/BUILD.txt.

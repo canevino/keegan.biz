@@ -19,7 +19,7 @@ export function createSceneMix(initial='auto',random=Math.random){let path=null;
   return path.filter((v,i)=>i===0||v.some((n,j)=>Math.abs(n-path[i-1][j])>1e-7));
  }
  function choose(next,options={}){if(next===kind&&value.every((v,i)=>Math.abs(v-layouts[next][i])<1e-6))return;from=value.slice();duration=options.passage?8:24;path=options.passage&&next==='room'? [from.slice(),[1,0,.14,.22],[1,1,.14,0],layouts.room.slice()]:makePath(from,layouts[next]);kind=next;elapsed=0;age=0;history.push(next);if(history.length>3)history.shift();}
- return {adopt(next,values=layouts[next],newMode=mode){kind=cameraKind=next;mode=newMode;from=value=values.slice();path=[value.slice(),value.slice()];age=0;elapsed=duration=18;history.push(next);if(history.length>3)history.shift();},setMode(next,options){if(next!=='auto'&&!layouts[next])return;mode=next;if(next!=='auto')choose(next,options);},update(dt,{allow=true,advance=allow||mode!=='auto',cue=false,energy=.4,time=0,motif=null,profile={},intent={},onChoice=null}={}){dt=Math.max(0,Math.min(.2,dt));if(allow)age+=dt;if(mode==='auto'&&allow&&elapsed>=duration&&((age>(kind==='head'?17:23)&&cue&&time-cueAt>17)||age>(kind==='head'?54:70)-18*(intent.drama||0))){const pool=Object.keys(layouts).filter(k=>k!==kind),remembered=motif?motifs.get(motif):null,weights=pool.map(k=>(k==='head'?2.7:k==='portrait'?3.2:k==='interior'?2.0:2.8)*(history.includes(k)?.24:1)*(k==='interior'?1+.7*(profile.atmospheric||0):k==='head'?1+.45*(profile.mechanical||0):1)*(remembered===k?2.4:1));let r=random()*weights.reduce((a,b)=>a+b,0);const next=pool[weights.findIndex(v=>(r-=v)<0)]||pool[0];const choice=onChoice?.(next,kind);if(choice===true){age=0;}else if(choice==='defer'){age=Math.max(18,age-8);}else choose(next);cueAt=time;if(motif&&!motifs.has(motif)){if(motifs.size>64)motifs.delete(motifs.keys().next().value);motifs.set(motif,kind);}}if(advance)elapsed=Math.min(duration,elapsed+dt);const u=ease(elapsed/duration);if(path&&path.length>1){const travel=ease(elapsed/duration)*(path.length-1),k=Math.min(path.length-2,Math.floor(travel)),f=ease(travel-k);value=path[k].map((x,i)=>x+(path[k+1][i]-x)*f);}else value=from.map((x,i)=>x+(layouts[kind][i]-x)*u);if(u>=.5&&((kind==='room'&&value[1]>.45)||(kind!=='room'&&value[3]>.45)))cameraKind=kind;if(elapsed>=duration)cameraKind=kind;return {mode,kind:cameraKind,targetKind:kind,values:value.slice(),progress:u,age,changing:elapsed<duration};}};}
+ return {request(next){if(mode==='auto'&&layouts[next])choose(next);},adopt(next,values=layouts[next],newMode=mode){kind=cameraKind=next;mode=newMode;from=value=values.slice();path=[value.slice(),value.slice()];age=0;elapsed=duration=18;history.push(next);if(history.length>3)history.shift();},setMode(next,options){if(next!=='auto'&&!layouts[next])return;mode=next;if(next!=='auto')choose(next,options);},update(dt,{allow=true,directed=false,advance=allow||mode!=='auto',cue=false,energy=.4,time=0,motif=null,profile={},intent={},onChoice=null}={}){dt=Math.max(0,Math.min(directed?2:.2,dt));if(allow||(directed&&advance))age+=dt;if(mode==='auto'&&allow&&elapsed>=duration&&((age>(kind==='head'?17:23)&&cue&&time-cueAt>17)||age>(kind==='head'?54:70)-18*(intent.drama||0))){const pool=Object.keys(layouts).filter(k=>k!==kind),remembered=motif?motifs.get(motif):null,weights=pool.map(k=>(k==='head'?2.7:k==='portrait'?3.2:k==='interior'?2.0:2.8)*(history.includes(k)?.24:1)*(k==='interior'?1+.7*(profile.atmospheric||0):k==='head'?1+.45*(profile.mechanical||0):1)*(remembered===k?2.4:1));let r=random()*weights.reduce((a,b)=>a+b,0);const next=pool[weights.findIndex(v=>(r-=v)<0)]||pool[0];const choice=onChoice?.(next,kind);if(choice===true){age=0;}else if(choice==='defer'){age=Math.max(18,age-8);}else choose(next);cueAt=time;if(motif&&!motifs.has(motif)){if(motifs.size>64)motifs.delete(motifs.keys().next().value);motifs.set(motif,kind);}}if(advance)elapsed=Math.min(duration,elapsed+dt);const u=ease(elapsed/duration);if(path&&path.length>1){const travel=ease(elapsed/duration)*(path.length-1),k=Math.min(path.length-2,Math.floor(travel)),f=ease(travel-k);value=path[k].map((x,i)=>x+(path[k+1][i]-x)*f);}else value=from.map((x,i)=>x+(layouts[kind][i]-x)*u);if(u>=.5&&((kind==='room'&&value[1]>.45)||(kind!=='room'&&value[3]>.45)))cameraKind=kind;if(elapsed>=duration)cameraKind=kind;return {mode,kind:cameraKind,targetKind:kind,values:value.slice(),progress:u,age,changing:elapsed<duration};}};}
 // Separate head position and orientation. Matrix is column-major and is shared with shader, sorter and camera.
 export function headPose(t,mix,energy=.4,extra=[0,0,0]){const portrait=ease((1-mix[2])/.86)*mix[1]*mix[3];const motion=.70+.30*energy;const sway=.125+.225*portrait;const x=sway*Math.sin(t*.14)*motion,y=(.055+.165*portrait)*Math.sin(t*.151)*motion,z=(.035+.165*portrait)*Math.sin(t*.111)*motion;
  const yaw=(.22+.35*portrait)*Math.sin(t*.104)+extra[2],tilt=(.075+.175*portrait)*Math.sin(t*.061)+extra[0],roll=.09*Math.sin(t*.047)+extra[1];
@@ -58,7 +58,7 @@ export function createPortraitShots(random=Math.random){
 // Continuous portrait camera. All landmark crossings use the explicit passage planner.
 export function headView(t,kind,headScale=1,energy=.4,pose=headPose(0,[1,0,1,1]),geometry=null,route=null,roomScale=.14){
  const s=Math.max(.035,headScale),portrait=kind==='portrait',interior=kind==='interior';
- if(interior){const a=t*.075,roomEye=[-.57+.26*Math.sin(a),.05+.18*Math.cos(a),1.62+.08*Math.sin(a*.64)],roomAim=[-.65+.20*Math.sin(a*.6),.65,1.45];return {eye:center.map((v,i)=>v+(roomEye[i]-v)*roomScale),aim:center.map((v,i)=>v+(roomAim[i]-v)*roomScale),fov:61,inside:1,dissolve:0};}
+ if(interior){const a=t*.075,roomEye=[-.57+.26*Math.sin(a),.05+.18*Math.cos(a),1.62+.08*Math.sin(a*.64)],roomAim=[-.72+.38*Math.sin(a*.6),-1.93+.28*Math.sin(a*.38),1.43+.11*Math.sin(a*.42)];return {eye:center.map((v,i)=>v+(roomEye[i]-v)*roomScale),aim:center.map((v,i)=>v+(roomAim[i]-v)*roomScale),fov:61,inside:1,dissolve:0};}
  const orbit=route?.portraitOnly||portrait?0:2*Math.PI*ease(((t%154)-84)/56)*(Math.floor(t/154)%2===1?-1:1);
  // The orbit winds continuously: use a whole-turn offset at each cycle boundary.
  const angle=route?.shot?-Math.PI/2+route.shot.angle:-Math.PI/2+(route?.direction===-1?-1:1)*((.44+.26*(route?.arc||0))*Math.sin(t*.035)+.045*Math.sin(t*.061))+orbit;
@@ -76,22 +76,37 @@ export function createHeadEnsemble(random=Math.random){
  const empty=()=>Array.from({length:8},()=>({offset:[0,0,0],scale:1,opacity:0,tint:0,stretchX:1,stretchZ:1,treatment:[0,0,0]}));
  let slots=empty();
  const choices=['row','snake','echo'];
- return {running(){return !!event;},pending(){return !!event||age>=next;},reset(){age=0;next=21+random()*23;event=null;lastKind='';slots=empty();fast=0;},update(dt,{allowed=false,headScale=1,room=false,energy=0,texture=0,harmony=0,grid=null,cue=false,forced=null,beat=0,maxCopies=8}={}){
+ return {running(){return !!event;},pending(){return !!event||age>=next;},reset(){age=0;next=21+random()*23;event=null;lastKind='';slots=empty();fast=0;},update(dt,{allowed=false,headScale=1,room=false,energy=0,texture=0,harmony=0,grid=null,cue=false,forced=null,directed=null,beat=0,maxCopies=8}={}){
  dt=Math.min(.2,Math.max(0,dt));age+=dt;
  const rhythmic=grid?.confidence>.58&&grid?.bpm>=112?Math.min(1,(grid.bpm-100)/55)*(.5+.5*energy):0;
  fast+=(rhythmic-fast)*(1-Math.exp(-dt/3));
+ if(directed&&allowed&&event?.directorId!==directed.id){
+   event={kind:directed.variant,start:age-directed.age,length:directed.length,sign:directed.sign,
+     independent:true,count:Math.min(directed.count,maxCopies),directorId:directed.id};
+   serial++;
+ }
+ if(!directed&&event?.directorId!=null){event=null;next=age+20;}
  if(forced&&allowed&&event?.kind!==forced){event={kind:forced,start:age,length:30,sign:1,independent:true,count:Math.min(8,maxCopies)};}
- if(!forced&&event&&age-event.start>=event.length){event=null;next=age+20+random()*30;}
- if(!event&&allowed&&maxCopies>=2&&slots.every(s=>s.opacity<.003)&&age>=next){const weights=[.9+harmony,1.6+1.9*fast,.65+texture].map((w,i)=>w*(choices[i]===lastKind?.4:1));if(cue||random()<.65+.25*energy){let r=random()*weights.reduce((a,b)=>a+b,0);const kind=choices[weights.findIndex(w=>(r-=w)<0)]||choices[0];event={kind,start:age,length:26+random()*23,sign:random()<.5?-1:1,independent:random()<.55,count:Math.min(maxCopies,room?2:3+Math.floor(random()*6))};lastKind=kind;serial++;}else next=age+5+random()*9;}
- const u=event?Math.max(0,age-event.start):0,env=event&&allowed?ease(u/6)*ease((event.length-u)/7):0;
+ if(!forced&&!directed&&event&&age-event.start>=event.length){event=null;next=age+20+random()*30;}
+ if(!event&&!directed&&allowed&&maxCopies>=1&&slots.every(s=>s.opacity<.003)&&age>=next){const weights=[.9+harmony,1.6+1.9*fast,.65+texture].map((w,i)=>w*(choices[i]===lastKind?.4:1));if(cue||random()<.65+.25*energy){let r=random()*weights.reduce((a,b)=>a+b,0);const kind=choices[weights.findIndex(w=>(r-=w)<0)]||choices[0];event={kind,start:age,length:26+random()*23,sign:random()<.5?-1:1,independent:random()<.55,count:Math.min(maxCopies,room?2:3+Math.floor(random()*6))};lastKind=kind;serial++;}else next=age+5+random()*9;}
+ const u=event?Math.max(0,directed?.id===event.directorId&&directed?directed.age:age-event.start):0;
+ const env=event&&allowed?ease(u/4.6)*ease((event.length-u)/5.4):0;
  const targets=empty();if(event){const s=headScale,sign=event.sign;for(let i=0;i<Math.min(event.count,maxCopies,8);i++){const j=i+1,side=i%2?-1:1,k=Math.ceil(j/2);let x=0,y=0,z=0,scale=1;
- if(event.kind==='row'){x=side*k*1.54*s;scale=.70;}
- else if(event.kind==='snake'){x=sign*j*1.35*s;y=(.25*j+.52*Math.sin(j*.85-u*.16))*s;z=.54*Math.sin(j*.74-u*.15)*s;scale=Math.max(.48,.90-j*.052);}
- else{x=side*k*1.18*s;y=(.92*k)*s;z=(i%2?.58:-.58)*s;scale=Math.max(.46,.78-j*.04);}
+ const along=side*k,spread=.80+.20*ease(u/5);
+ if(event.kind==='row'){
+   x=along*1.64*s*spread;y=.15*k*k*s;z=.12*Math.sin(along*1.1)*s;scale=.76;
+ }else if(event.kind==='snake'){
+   // The primary head sits at the middle joint of a traveling S curve.
+   const wave=u*.23, bend=Math.sin(along*.91+wave)-Math.sin(wave);
+   x=sign*along*1.40*s*spread;y=(.24*k+.38*bend)*s;
+   z=(.86*bend+.16*along)*s;scale=Math.max(.55,.94-k*.074);
+ }else{
+   x=side*k*1.08*s;y=(.64*k+.18*side)*s;z=side*(.56+.36*k)*s;scale=Math.max(.48,.88-k*.10);
+ }
  if(room){x*=.75;y*=.50;z*=.52;scale*=.74;}
- targets[i]={offset:[x,y,z],scale,opacity:env*(event.kind==='echo'?.86:1),tint:event.independent?(.5+.5*Math.sin(j*2.1+u*.19))*.65:0,stretchX:event.independent?1+env*.28*Math.sin(j*1.8+u*.29)*( .45+.55*texture):1,stretchZ:event.independent?1+env*.36*Math.cos(j*1.5+u*.21)*(.45+.55*harmony):1,treatment:event.independent?[env*(.20+.65*(.5+.5*Math.sin(j*2.4+u*.13))),env*(.15+.65*(.5+.5*Math.cos(j*1.7-u*.19)))*(.45+.55*energy),env*(.12+.72*(.5+.5*Math.sin(j*3.2+u*.11)))*(.45+.55*texture)]:[0,0,0]};}}
+ targets[i]={offset:[x,y,z],scale,opacity:env,tint:event.independent?(.5+.5*Math.sin(j*2.1+u*.19))*.65:0,stretchX:event.independent?1+env*.28*Math.sin(j*1.8+u*.29)*( .45+.55*texture):1,stretchZ:event.independent?1+env*.36*Math.cos(j*1.5+u*.21)*(.45+.55*harmony):1,treatment:event.independent?[env*(.20+.65*(.5+.5*Math.sin(j*2.4+u*.13))),env*(.15+.65*(.5+.5*Math.cos(j*1.7-u*.19)))*(.45+.55*energy),env*(.12+.72*(.5+.5*Math.sin(j*3.2+u*.11)))*(.45+.55*texture)]:[0,0,0]};}}
  // Fixed slot identity means the sorter and shader agree even during a fade.
  const a=1-Math.exp(-dt/1.15);slots=slots.map((v,i)=>{const t=targets[i],hidden=v.opacity<.003,retiring=t.opacity<.002&&!hidden;return {offset:retiring?v.offset.slice():hidden?t.offset.slice():v.offset.map((x,k)=>x+(t.offset[k]-x)*a),scale:retiring?v.scale:hidden?t.scale:v.scale+(t.scale-v.scale)*a,opacity:v.opacity+(t.opacity-v.opacity)*a,tint:v.tint+(t.tint-v.tint)*a,stretchX:v.stretchX+(t.stretchX-v.stretchX)*a,stretchZ:v.stretchZ+(t.stretchZ-v.stretchZ)*a,treatment:v.treatment.map((x,k)=>x+(t.treatment[k]-x)*a)};});
- return {slots:slots.map(s=>({...s,offset:s.offset.slice()})),kind:event?.kind||'',strength:Math.max(...slots.map(s=>s.opacity)),extent:Math.max(0,...slots.map(s=>Math.hypot(s.offset[0],s.offset[1])*s.opacity)),fast,serial};
+ return {slots:slots.map(s=>({...s,offset:s.offset.slice()})),kind:event?.kind||'',strength:Math.max(...slots.map(s=>s.opacity)),extent:Math.max(0,...slots.map(s=>Math.hypot(...s.offset)*s.opacity)),fast,serial};
  }};
 }

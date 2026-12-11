@@ -2,7 +2,7 @@
 // One immutable passage plan owns camera, subject scales, opacity, and gaze. No portal renderer.
 import {activeFace} from './face-library.js?v=84.10';
 export const center=[-.65,-.55,1.45];
-export const passageKinds=['direct','window','eyes','return','nested','ear','windowReverse','pulse','tv','floor','table'];
+export const passageKinds=['direct','window','eyes','return','nested','ear','earReverse','windowReverse','pulse','tv','floor','table'];
 const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -24,7 +24,7 @@ const ROOM=[1,1,1,0],HEAD=[1,0,1,1],PORTRAIT=[1,1,.14,1],INTERIOR=[.14,1,1,.64];
 export function openingHeadView(age,hold,end,scale=1){
  const t=clamp((age-hold)/Math.max(.001,end-hold)),u=t*t*t*(10+t*(-15+6*t)),s=Math.max(.035,scale),r=lerp(9.0,3.35,u)*s;
  // A single inward dolly. Radius never reverses; the next portrait path starts here.
- const eye=add(center,[.14*s*Math.sin(Math.PI*u)**2,-r,.10*s*u+.24*s*(1-u)]);
+ const eye=add(center,[.39*s*(1-u)+.17*s*Math.sin(Math.PI*u)**2,-r,.10*s*u+.32*s*(1-u)]);
  const aim=add(center,mul(activeFace.aim,s));return {eye,aim,forward:unit(sub(aim,eye)),fov:lerp(66,48,u),progress:u};
 }
 export function createPassagePlan(variant,side,start){
@@ -52,17 +52,43 @@ export function createPassagePlan(variant,side,start){
  const current=local(eye);const routeScene=variant==='direct'||variant==='window'||variant==='nested'?[.14,0,startScale,1]:[1,0,startScale,1];
  const pane=[side<0?-1.98:.40,-2.89,2.02],paneEntry=[pane[0],-3.15,pane[2]],paneExit=[pane[0],-1.95,pane[2]],mini=.28;
  const alignedOffset=sub(inside,roomAt(paneEntry,mini));
+ if(variant==='earReverse'){
+   const face=world(activeFace.aim),outside=world([ear[0]*1.75,ear[1],ear[2]]);
+   const mid=world([ear[0]*.46,ear[1],ear[2]]),velocityIn=mul(sub(mid,outside),1/5.6);
+   const flank=world([sign*2.24,-1.18,.26]);
+   append('Arc outside the face',Math.max(6,Math.min(14,Math.hypot(...sub(flank,eye))/.34)),flank,unit(sub(face,flank)),
+     {angle:55,scene:HEAD,endVelocity:mul(unit(sub(outside,flank)),.14)});
+   append('Align outside ear',6.4,outside,mul(across,-1),{angle:54,endVelocity:velocityIn});
+   marks.readyHold=time;marks.earCenter=time+5.6*(.75/1.29);
+   append('Enter through ear',5.6,mid,mul(across,-1),{angle:57,endVelocity:velocityIn,
+     controls:[add(outside,mul(sub(mid,outside),1/3)),add(outside,mul(sub(mid,outside),2/3))]});
+   marks.inside=time;
+   const innerEye=world([pupil[0],pupil[1]+.40,pupil[2]]),outerEye=world([pupil[0],pupil[1]-.82,pupil[2]]);
+   const pupilV=mul(sub(outerEye,innerEye),1/5.6);
+   append('Turn toward pupil',5.3,innerEye,out,{angle:57,endVelocity:pupilV});
+   marks.pupilEnter=time+5.6*(.40/1.22);
+   append('Leave through pupil',5.6,outerEye,out,{angle:56,endVelocity:pupilV,
+     controls:[add(innerEye,mul(sub(outerEye,innerEye),1/3)),add(innerEye,mul(sub(outerEye,innerEye),2/3))]});
+   marks.exit=time;
+   const finish=world([sign*.42,-3.25,.18]);
+   append('Turn back to portrait',7.6,finish,unit(sub(face,finish)),{scene:HEAD,angle:49});
+   return {variant,side,kind:'head',duration:time,segments,marks,pose:{rotation:R,offset},startScale,
+     finalLayout:HEAD.slice(),prewarm:false,sample(age){const t=clamp(age/time)*time,seg=segments.find(x=>t<x.t1)||segments.at(-1);
+       return {...seg.sample(clamp((t-seg.t0)/(seg.t1-seg.t0))),age:t,done:t>=time,progress:t/time,
+         headOffset:offset.slice(),headRotation:R.slice(),targetKind:'head'};}};
+ }
  // If arriving from behind or too close, arc outside the silhouette first.
  if(current[1]>-1.15){const flank=world([sign*2.2,-1.3,.20]);append('Outside alignment',6,flank,unit(sub(entry,flank)),{scene:routeScene,angle:51,endVelocity:mul(unit(sub(entry,flank)),.10)});}
  const d=Math.hypot(...sub(entry,eye));const duration=Math.max(5.5,Math.min(11,d/.26+2));
  append('Align with pupil',duration,entry,into,{scene:routeScene,angle:53,endVelocity:v});
  marks.readyHold=time;marks.pupilEnter=time+6.4*(1.05/1.48);
- append('Through pupil',6.4,inside,into,{scene:variant==='window'?[mini,.92,startScale,.05]:routeScene,offsetTo:variant==='window'?alignedOffset:roomOffset,layoutCurve:variant==='window'?(u,q)=>[lerp(routeScene[0],mini,smooth(u/.65)),.92*smooth((u-.63)/.37),startScale,1-.95*smooth((u-.70)/.30)]:null,angle:57,endVelocity:v,controls:[add(entry,mul(sub(inside,entry),1/3)),add(entry,mul(sub(inside,entry),2/3))]});
+ append('Through pupil',6.4,inside,into,{scene:variant==='window'?[mini,1,startScale,.05]:routeScene,offsetTo:variant==='window'?alignedOffset:roomOffset,offsetCurve:variant==='window'?(u)=>mul(alignedOffset,smooth(u/.42)):null,layoutCurve:variant==='window'?(u,q)=>[lerp(routeScene[0],mini,smooth(u/.65)),smooth((u-.48)/.39),startScale,1-.95*smooth((u-.70)/.30)]:null,angle:57,endVelocity:v,controls:[add(entry,mul(sub(inside,entry),1/3)),add(entry,mul(sub(inside,entry),2/3))]});
  marks.inside=time;
  if(variant==='ear'){
    const innerEar=world([ear[0]*.48,ear[1],ear[2]]),outside=world([ear[0]*1.70,ear[1],ear[2]]),earVel=mul(sub(outside,innerEar),1/5.4);
    append('Turn within head',5,innerEar,across,{endVelocity:earVel,angle:61});
-   append('Through ear',5.4,outside,unit(sub(world(activeFace.aim),outside)),{endVelocity:earVel,controls:[add(innerEar,mul(sub(outside,innerEar),1/3)),add(innerEar,mul(sub(outside,innerEar),2/3))],angle:56});
+   marks.earCenter=time+5.4*(.52/1.22);
+   append('Through ear',5.4,outside,unit(sub(world(activeFace.aim),outside)),{endVelocity:earVel,controls:[add(innerEar,mul(sub(outside,innerEar),1/3)),add(innerEar,mul(sub(outside,innerEar),2/3))],angle:56,gazeCurve:(u,q,pos)=>mixGaze(across,unit(sub(world(activeFace.aim),pos)),smooth((u-.42)/.58))});
    marks.exit=time;
    const focus=world(activeFace.aim),portrait=world([sign*.38,-3.0,.18]),sideFront=world([sign*2.15,-1.05,.34]),sideHigh=world([sign*1.72,-2.05,.52]);
    append('Immediate turn back to FACE J',5.2,sideFront,unit(sub(focus,sideFront)),{endVelocity:mul(unit(sub(sideHigh,sideFront)),.13),angle:54,gazeCurve:(u,q,pos)=>unit(sub(focus,pos))});
@@ -117,7 +143,7 @@ export function createPassagePlan(variant,side,start){
    // forward through the pane/interior even though the world coordinate scale changes.
    append(window?'Cross window into room':'Move deeper into room',9,roomAt(through,finalScale),viewDir,{scene:finalLayout,head:0,room:0,kind:nested?'interior':'room',angle:61,endVelocity:roomEndVel,curve:(u,q)=>roomAt(bezier(entryRoom,roomB,roomC,through,u),lerp(.14,finalScale,q))});
    marks.roomCross=time;
-   const a=roomAt(through,finalScale),b=roomAt(destination,finalScale),focus=roomAt([-.65,.65,1.45],finalScale);
+   const a=roomAt(through,finalScale),b=roomAt(destination,finalScale),focus=roomAt([-.74,-2.05,1.48],finalScale);
    append('Arrive in room',8,b,unit(sub(focus,b)),{scene:finalLayout,kind:nested?'interior':'room',angle:61,endVelocity:mul(unit(sub(b,a)),.022*finalScale)});
    const drift=roomAt(add(destination,[.10,.16,.035]),finalScale);
    append('Room interior / drift',7,drift,unit(sub(focus,drift)),{scene:finalLayout,kind:nested?'interior':'room',angle:60,endVelocity:mul(unit(sub(drift,b)),.022*finalScale)});
@@ -130,10 +156,18 @@ function reverseWindow(side,start){
  const pose=start.pose||{rotation:identity,offset:[0,0,0]},front=add(add(center,pose.offset||[0,0,0]),rotate([side*.45,-3.0,.20],pose.rotation||identity));
  const fwd=createPassagePlan('window',side,{eye:front,forward:unit(sub(center,front)),velocity:[0,0,0],pose,mix:[1,0,1,1],fov:48});
  const last=fwd.sample(fwd.duration),bridge=9,turn=7,duration=bridge+fwd.duration+turn,firstGaze=unit(start.forward||[0,1,0]),startEye=start.eye.slice(),startMix=(start.mix||ROOM).slice(),startVel=start.velocity||[0,0,0];
- const reversed=f=>{const forward=f.age>=fwd.marks.roomCross?[0,-1,0]:mul(f.forward,-1);return {...f,forward,aim:add(f.eye,mul(forward,2)),kind:f.values[3]>.50?'head':'room',targetKind:'head'};};
+ const reversed=f=>{
+   const pane=fwd.marks.windowCenter, crossing=fwd.marks.pupilEnter;
+   const reveal=smooth((fwd.marks.roomCross+4-f.age)/(fwd.marks.roomCross+4-pane+.35));
+   const values=f.values.slice();values[3]=Math.max(values[3],reveal);
+   const retreat=f.age>=fwd.marks.roomCross?[0,-1,0]:mul(f.forward,-1);
+   const face=add(add(center,pose.offset||[0,0,0]),rotate(activeFace.aim,pose.rotation||identity));
+   const forward=mixGaze(retreat,unit(sub(face,f.eye)),smooth((crossing-f.age)/2.8));
+   return {...f,values,forward,aim:add(f.eye,mul(forward,2)),kind:values[3]>.50?'head':'room',targetKind:'head'};
+ };
  const revFirst=reversed(last),revLast=reversed(fwd.sample(0));const focus=add(center,pose.offset||[0,0,0]),look=unit(sub(focus,front));
  const bridgeEnd=last.eye,segments=[{name:'Room / align for return',t0:0,t1:bridge},...fwd.segments.slice().reverse().map(s=>({name:'Reverse / '+s.name,t0:bridge+fwd.duration-s.t1,t1:bridge+fwd.duration-s.t0})),{name:'Turn to FACE J',t0:bridge+fwd.duration,t1:duration}];
- return {variant:'windowReverse',side,kind:'head',duration,segments,marks:{inside:bridge,readyHold:0,pupilEnter:bridge+fwd.duration-fwd.marks.pupilEnter,windowEnter:bridge+fwd.duration-fwd.marks.roomCross},finalLayout:HEAD.slice(),pose,startScale:1,prewarm:false,prewarmHead:true,sample(age){const t=Math.max(0,Math.min(duration,age));let f;if(t<bridge){const u=t/bridge,q=smooth(u),eye=bezier(startEye,add(startEye,mul(startVel,bridge/3)),bridgeEnd,bridgeEnd,u),forward=mixGaze(firstGaze,revFirst.forward,q);f={...last,eye,forward,aim:add(eye,mul(forward,2)),values:mix(startMix,ROOM,q),stage:'Room / align for return',roomOffset:[0,0,0],fov:lerp(start.fov||61,last.fov,q),kind:'room'};}else if(t<bridge+fwd.duration){f=reversed(fwd.sample(fwd.duration-(t-bridge)));f.stage='Reverse / '+f.stage;}else{const q=smooth((t-bridge-fwd.duration)/turn),forward=mixGaze(revLast.forward,look,q);f={...revLast,forward,aim:add(front,mul(forward,2)),stage:'Turn to FACE J',kind:'head',values:HEAD.slice(),roomOffset:[0,0,0]};}return {...f,age:t,done:t>=duration,progress:t/duration,targetKind:'head'};}};
+ return {variant:'windowReverse',side,kind:'head',duration,segments,marks:{inside:bridge,readyHold:0,windowCenter:bridge+fwd.duration-fwd.marks.windowCenter,pupilEnter:bridge+fwd.duration-fwd.marks.pupilEnter,windowEnter:bridge+fwd.duration-fwd.marks.roomCross},finalLayout:HEAD.slice(),pose,startScale:1,prewarm:false,prewarmHead:true,sample(age){const t=Math.max(0,Math.min(duration,age));let f;if(t<bridge){const u=t/bridge,q=smooth(u),eye=bezier(startEye,add(startEye,mul(startVel,bridge/3)),bridgeEnd,bridgeEnd,u),forward=mixGaze(firstGaze,revFirst.forward,q);f={...last,eye,forward,aim:add(eye,mul(forward,2)),values:mix(startMix,ROOM,q),stage:'Room / align for return',roomOffset:[0,0,0],fov:lerp(start.fov||61,last.fov,q),kind:'room'};}else if(t<bridge+fwd.duration){f=reversed(fwd.sample(fwd.duration-(t-bridge)));f.stage='Reverse / '+f.stage;}else{const q=smooth((t-bridge-fwd.duration)/turn),forward=mixGaze(revLast.forward,look,q);f={...revLast,forward,aim:add(front,mul(forward,2)),stage:'Turn to FACE J',kind:'head',values:HEAD.slice(),roomOffset:[0,0,0]};}return {...f,age:t,done:t>=duration,progress:t/duration,targetKind:'head'};}};
 }
 
 // A rhythmically timed series of physical eye crossings. The same captured room is
@@ -185,13 +219,18 @@ export function rhythmicEyePlan(side,start,{period=.5,meter=4,cycles=2,phase=0}=
 // Z=1.28; rug/floor near Z=.31. Real scan geometry emerges through the plane.
 export const roomSurfaces={tv:{point:[-.72,-2.28,1.28],normal:[0,1,0],radius:.26,view:[-.70,-.72,1.54]},floor:{point:[-.60,-.62,.325],normal:[0,0,1],radius:.30,view:[-.63,.62,1.44]},table:{point:[-.65,-.55,.775],normal:[0,0,1],radius:.19,view:[-.78,.52,1.42]}};
 export function surfacePlan(variant,start){
- const surface=roomSurfaces[variant]||roomSurfaces.tv,{point,normal,radius,view}=surface,R=[-1,0,0,0,-1,0,0,0,1],clip=[...normal,dot(point,normal)],a=start.eye.slice(),v=start.velocity||[0,0,0],g=unit(start.forward||[0,-1,0]);
- const style=start.surfaceStyle||[.5,.5,.5],focus=point,approach=9+style[0]*5,emerge=8+style[1]*7,hold=5+style[2]*9,retreat=10+style[0]*4,duration=approach+emerge+hold+retreat,emergeView=add(view,[.08,.04,.025]),holdView=add(emergeView,[.07,.06,.03]),finish=[-.63,.20,1.52],finishLook=unit(sub([-.65,-1.85,1.35],finish));
+ const surface=roomSurfaces[variant]||roomSurfaces.tv,{normal,radius,view}=surface;
+ const style=start.surfaceStyle||[.5,.5,.5],margin=variant==='table'?.065:variant==='floor'?.24:.16;
+ const point=add(surface.point,[(style[0]-.5)*margin*2,normal[2]?(style[2]-.5)*margin:0,normal[1]?(style[2]-.5)*.09:0]);
+ const clip=[...normal,dot(point,normal)],reach=radius*(1.22+.22*style[1]);
+ const a=start.eye.slice(),v=start.velocity||[0,0,0],g=unit(start.forward||[0,-1,0]);
+ const focus=point,approach=9+style[0]*5,emerge=8+style[1]*7,hold=5+style[2]*9,retreat=10+style[0]*4,duration=approach+emerge+hold+retreat,emergeView=add(view,[.08,.04,.025]),holdView=add(emergeView,[.07,.06,.03]),finish=[-.63,.20,1.52],finishLook=unit(sub([-.65,-1.85,1.35],finish));
  const segments=[{name:'Approach '+variant,t0:0,t1:approach},{name:'Physical emergence / '+variant,t0:approach,t1:approach+emerge},{name:'Hold / '+variant,t0:approach+emerge,t1:approach+emerge+hold},{name:'Return to room',t0:approach+emerge+hold,t1:duration}];
  return {variant,side:0,kind:'room',duration,segments,marks:{readyHold:0,inside:approach},finalLayout:ROOM.slice(),pose:start.pose,prewarm:true,prewarmHead:true,sample(age){const t=Math.max(0,Math.min(duration,age)),seg=segments.find(s=>t<s.t1)||segments.at(-1),u=clamp((t-seg.t0)/(seg.t1-seg.t0)),q=smooth(u);let eye,forward,opacity=0,depth=-radius*.95,scale=radius*(.44+.25*style[1]),fov=57;
  if(t<approach){eye=bezier(a,add(a,mul(v,approach/3)),view,view,u);forward=mixGaze(g,unit(sub(focus,view)),q);fov=lerp(start.fov||60,55,q);}
- else if(t<approach+emerge){eye=mix(view,emergeView,q);opacity=smooth(u/.22);depth=lerp(-radius*.95,radius*.70,q);scale=lerp(radius*(.44+.25*style[1]),radius*(.72+.28*style[2]),q);forward=unit(sub(add(point,mul(normal,Math.max(0,depth))),eye));fov=55;}
- else if(t<approach+emerge+hold){eye=mix(emergeView,holdView,q);opacity=1;depth=radius*.70;scale=radius*(.72+.28*style[2]);forward=unit(sub(add(point,mul(normal,depth)),eye));fov=55;}
- else{eye=mix(holdView,finish,q);opacity=1-smooth((u-.20)/.65);depth=lerp(radius*.70,-radius*.65,q);scale=lerp(radius*(.72+.28*style[2]),radius*(.44+.25*style[1]),q);forward=mixGaze(unit(sub(add(point,mul(normal,radius*.70)),holdView)),finishLook,q);fov=lerp(55,60,q);}
- const ho=sub(add(point,mul(normal,depth)),center);return {eye,forward,aim:add(eye,mul(forward,2)),values:t>=duration?ROOM.slice():[1,1,scale,opacity],headOffset:ho,headRotation:R.slice(),roomOffset:[0,0,0],surfaceClip:clip.slice(),headShape:0,roomShape:0,fov,kind:'room',stage:seg.name,age:t,done:t>=duration,progress:t/duration,targetKind:'room'};}};
+ else if(t<approach+emerge){eye=mix(view,emergeView,q);opacity=smooth(u/.22);depth=lerp(-radius*.95,reach,q);scale=lerp(radius*(.44+.25*style[1]),radius*(.72+.28*style[2]),q);forward=unit(sub(add(point,mul(normal,Math.max(0,depth))),eye));fov=55;}
+ else if(t<approach+emerge+hold){eye=mix(emergeView,holdView,q);opacity=1;depth=reach;scale=radius*(.72+.28*style[2]);forward=unit(sub(add(point,mul(normal,depth)),eye));fov=55;}
+ else{eye=mix(holdView,finish,q);opacity=1-smooth((u-.20)/.65);depth=lerp(reach,-radius*.83,q);scale=lerp(radius*(.72+.28*style[2]),radius*(.44+.25*style[1]),q);forward=mixGaze(unit(sub(add(point,mul(normal,reach)),holdView)),finishLook,q);fov=lerp(55,60,q);}
+ const yaw=Math.PI+(style[0]-.5)*.8+(style[2]-.5)*.45*smooth((depth+radius)/(reach+radius)),c=Math.cos(yaw),s=Math.sin(yaw);
+ const R=[c,s,0,-s,c,0,0,0,1],ho=sub(add(point,mul(normal,depth)),center);return {eye,forward,aim:add(eye,mul(forward,2)),values:t>=duration?ROOM.slice():[1,1,scale,opacity],headOffset:ho,headRotation:R.slice(),roomOffset:[0,0,0],surfaceClip:clip.slice(),headShape:0,roomShape:0,fov,kind:'room',stage:seg.name,age:t,done:t>=duration,progress:t/duration,targetKind:'room'};}};
 }
