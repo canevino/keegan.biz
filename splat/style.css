@@ -22,7 +22,7 @@ body:not(.editor) .editor-nav{display:none}footer{justify-content:flex-end;backg
 
 #eqShape{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;height:20px;align-items:end;margin:4px 0 8px}#eqShape i{display:block;height:var(--eq,0%);background:currentColor;opacity:.65;min-height:1px}
 
-#fpsReadout{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#fpsReadout{font-size:12px;font-variant-numeric:tabular-nums}
 
 #sourceGate{position:fixed;left:20px;bottom:65px;z-index:9;font-size:14px;color:var(--ink);background:#000000;padding:8px 10px}#sourceGate button{margin-left:10px}body:has(#sourceGate:not([hidden])) #loading{top:20px;left:50%;transform:translateX(-50%);width:min(260px,60vw);padding:7px;border:0;background:transparent}body:has(#sourceGate:not([hidden])) #modeToggle,body:has(#sourceGate:not([hidden])) #playToggle{pointer-events:none;opacity:.4}
 
@@ -64,4 +64,4 @@ footer nav button{text-transform:uppercase;font-size:11px;font-weight:700;letter
 #modelSummary{float:right;font-size:10px;font-weight:400;color:var(--muted);text-transform:uppercase}
 
 /* Public playback has no editor or diagnostic controls. Testing is a local convenience gate. */
-body:not(.testing) .test-only,body:not(.testing) #modeToggle,body:not(.testing) #effectsToggle,body:not(.testing) #testToggle{display:none!important}body:not(.testing) #view{cursor:default}body.testing #localMode,body.testing #local,body.testing .recording-only,body.testing #musicPanel .analysis-overview,body.testing #musicPanel .scene-choice,body.testing #musicPanel #faceLibraryLabel,body.testing #musicPanel .meters{display:none!important}body.testing #musicPanel .source-tabs{display:none!important}body.testing #musicPanel #activeSource{display:none!important}#testPanel{width:min(340px,100vw);max-width:340px}#testProgress{font-size:16px;color:white}#testMetrics{font-variant-numeric:tabular-nums}#testPanel .choices{gap:12px}#testPanel label{display:block;margin:10px 0}body.testing #sourceGate{display:none!important}
+body:not(.testing) .test-only,body:not(.testing) #modeToggle,body:not(.testing) #effectsToggle,body:not(.testing) #testToggle{display:none!important}body:not(.testing) #view{cursor:default}body.testing #musicPanel .scene-choice{display:none!important}#testPanel{width:min(340px,100vw);max-width:340px}#testProgress{font-size:16px;color:white}#testMetrics{font-variant-numeric:tabular-nums}#testPanel .choices{gap:12px}#testPanel label{display:block;margin:10px 0}body.testing #sourceGate{display:none!important}

@@ -52,3 +52,29 @@ export function createEffectRotation(random=Math.random){
    snapshot(){return Array.from(exposure);},reset(){exposure.fill(0);last.fill(-1e6);clock=0;}
  };
 }
+
+// Continuous dominance: no rank-index swaps when two candidate effects cross in weight.
+// This operates on targets before attack/release, leaving manual and guided tests untouched.
+export function createEffectBalance(){
+ const support=new Float64Array(effectProfiles.length).fill(1);
+ const optical=[5,9,13,14,21,34,36,40],heavy=[8,14,17,18,26,29,42];
+ return {reset(){support.fill(1);},update(values,dt,{lead=-1,frameMs=17,drama=.4,deform=0,passage=false}={}){
+  dt=Math.max(0,Math.min(.2,dt));const target=new Float64Array(values.length).fill(1),positive=k=>Math.max(0,values[k]||0);
+  for(const group of [optical,heavy]){
+   const ranks=group.map(k=>positive(k)*(k===lead?1.45:1)),total=ranks.reduce((a,b)=>a+b,0),max=Math.max(...ranks,.001);
+   const capacity=group===heavy?(frameMs>34?.66:1.08):.85+.40*drama;
+   const pressure=Math.max(0,Math.min(1,(total-capacity)/Math.max(.25,total)));
+   group.forEach((k,i)=>{target[k]*=1-pressure*(.25+.62*(1-ranks[i]/max));});
+  }
+  for(let k=0;k<target.length;k++){
+   const p=effectProfiles[k],conflict=conflicts.reduce((a,[x,y,f])=>{const other=x===k?y:y===k?x:-1;return other<0?a:a+(1-f)*positive(other)*(other===lead?1.15:.7);},0);
+   target[k]*=1/(1+conflict*.8);target[k]*=1-Math.min(.60,deform*(p.salience>.7?.52:.18));
+   if(passage)target[k]*=p.salience>.7?.60:.90;
+   support[k]+=(target[k]-support[k])*(1-Math.exp(-dt/(target[k]<support[k]?1.25:2.8)));
+   values[k]*=support[k];
+  }return values;
+ }};
+}
+
+// Adapt only on active render windows. Explicit test budgets are never modified.
+export function createQualityGovernor(){let slow=0,fast=0;return {reset(){slow=fast=0;},update({fps,target,active,changing,scale,budget,ceiling,locked,room}){if(!active||changing){slow=fast=0;return {scale,budget};}if(fps<target*.88){slow++;fast=0;}else if(fps>=target*.96){fast++;slow=0;}else slow=fast=0;if(slow>=3){slow=0;if(scale>.63)scale=Math.max(.63,scale*.90);else if(room&&!locked)budget=Math.min(ceiling,Math.max(Math.min(750000,ceiling),Math.round(budget*.85)));}else if(fast>=12){fast=0;if(scale<.80)scale=Math.min(.80,scale+.04);else if(room&&!locked)budget=Math.min(ceiling,Math.round(budget*1.05));}return {scale,budget};}};}

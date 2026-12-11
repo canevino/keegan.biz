@@ -1,6 +1,6 @@
-<!doctype html><!-- Splat visualizer: Copyright (C) 2026 Keegan Andrulis. AGPL-3.0-only. Modified 2026-12-08. See LICENSE.txt. --><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>splat | keegan.biz</title><link rel="stylesheet" href="style.css?v=84.10"></head><body>
+<!doctype html><!-- Splat visualizer: Copyright (C) 2026 Keegan Andrulis. AGPL-3.0-only. Modified 2026-12-08. See LICENSE.txt. --><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>splat | keegan.biz</title><link rel="stylesheet" href="style.css?v=84.28"></head><body>
 <main id="stage" aria-label="Interactive splat scene"><canvas id="view" tabindex="0" aria-label="Drag to look around. Arrow keys turn. W A S D to move, Q and E for height, Shift for faster movement."></canvas><img id="fallback" alt="Living room" hidden></main>
-<header><a href="/">keegan.biz</a><span id="fpsReadout" hidden>0 fps</span></header>
+<header><a href="/">keegan.biz</a></header>
 <div id="loading" role="status"><span id="loadText">Loading…</span><progress id="progress" max="100" value="0"></progress><button id="retry" hidden>reload</button></div>
 <div id="sourceGate" role="status"><span id="sourceGateText">Connect music to begin.</span> <button id="connectMusic">music</button></div>
 <div id="notice" role="status" aria-live="polite"></div>
@@ -14,7 +14,7 @@
     <button id="kitchen" class="editor-nav">kitchen</button>
     <button id="floor" class="editor-nav">floor</button>
     <button id="musicToggle" aria-controls="musicPanel" aria-expanded="false">music</button>
-    <button id="playToggle" disabled aria-pressed="true">pause</button><button id="testToggle" hidden>test</button><button id="modeToggle" hidden disabled aria-pressed="false">manual</button><button id="effectsToggle" aria-controls="effectsPanel" aria-expanded="false" hidden>effects</button>
+    <button id="playToggle" disabled aria-pressed="true">pause</button><button id="testToggle" aria-controls="testPanel" aria-expanded="false" hidden>test</button><button id="modeToggle" hidden disabled aria-pressed="false">manual</button><button id="effectsToggle" aria-controls="effectsPanel" aria-expanded="false" hidden>effects</button>
     <button id="full" aria-label="Fullscreen">fullscreen</button>
   </nav>
 </footer>
@@ -46,7 +46,7 @@
       <p id="debugPalette">Palette: scene</p><div id="paletteSwatches" aria-label="Current visual palette"><i></i><i></i><i></i><i></i></div>
       <p id="debugSection">Section: waiting</p><p id="debugGroove">Groove: no signal</p>
       <label class="check"><input id="deepAnalysis" type="checkbox" checked> Essentia</label><label class="range">Visual sync offset (ms) <output id="syncOffsetOut">0</output><input type="range" id="syncOffset" min="-500" max="500" step="5" value="0" oninput="document.getElementById('syncOffsetOut').value=this.value"></label><label class="check"><input id="metronome" type="checkbox"> Beat-check metronome (tab or uploaded audio)</label><p id="debugModelTempo"></p><p id="debugModelErrors"></p><p id="debugNative">Native beat tracker: waiting</p><p id="debugEssentia">Essentia: waiting for audio</p><p id="debugMIR">Structure: waiting</p><p id="debugStrength">Reactive strength: 0%</p><p id="debugEQ">EQ (40 Hz–16 kHz)</p><div id="eqShape" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <label class="check"><input id="showFps" type="checkbox"> show frame rate</label><label>Frame rate <select id="fpsTarget"><option value="30" selected>30 FPS</option><option value="60">60 FPS</option></select></label><p id="renderStatus" class="note"></p>
+      <p id="fpsReadout">Waiting for rendering</p><p id="buildStatus" class="note">V84.28</p><label>Frame rate <select id="fpsTarget"><option value="30" selected>30 FPS</option><option value="60">60 FPS</option></select></label><p id="renderStatus" class="note"></p>
       <p id="debugBuffer">Buffer: idle</p><p id="debugEvents">Timeline: waiting</p><div id="debugLayers"></div>
       <p id="debugEngine">Analyzer: idle</p>
     </details>
@@ -54,7 +54,7 @@
   <p class="note"><a href="privacy.html">Privacy</a> · <a href="source.html">Source &amp; credits</a></p>
 </aside>
 
-<aside id="testPanel" hidden aria-label="Visual test"><div class="panelhead"><h1>TEST</h1><button data-close aria-label="Close test">×</button></div><p id="testProgress">Preparing</p><p id="testMetrics"></p><label>Sequence<select id="testSequence"><option value="visual">Compositions and geometry</option><option value="passages">Opening and passages</option><option value="focus">Opening, ears, windows and peel</option><option value="formation">Opening and three peels</option><option value="effects">All 43 effects</option></select></label><label>Step<select id="testStep"></select></label><div class="choices"><button id="testPrev">previous</button><button id="testNext">next</button><button id="testPause">hold</button><button id="testExit">free run</button></div><p class="note">Silent test. Each step is deliberately exercised. Use manual controls only in free run.</p></aside><aside id="effectsPanel" hidden aria-label="Room settings">
+<aside id="testPanel" hidden aria-label="Visual test"><div class="panelhead"><h1>TEST</h1><button data-close aria-label="Close test">×</button></div><p id="testProgress">Preparing</p><p id="testMetrics"></p><label>Sequence<select id="testSequence"><option value="visual">Compositions and geometry</option><option value="passages">Opening and passages</option><option value="focus">Opening, ears, windows and peel</option><option value="formation">Opening and three peels</option><option value="effects">All 43 effects</option><option value="celestial">Celestial formations</option><option value="regression">Regression focus</option></select></label><label>Step<select id="testStep"></select></label><div class="choices"><button id="testPrev">previous</button><button id="testNext">next</button><button id="testPause">hold</button><button id="testExit">free run</button></div><p class="note">Silent test. Each step is deliberately exercised. Use manual controls only in free run.</p></aside><aside id="effectsPanel" hidden aria-label="Room settings">
   <div class="panelhead"><h1>VISUALS</h1><button data-close aria-label="Close effects">×</button></div>
   <div class="choices presets"><button data-preset="ambient" aria-pressed="true">live</button><button data-preset="club" aria-pressed="false">intense</button><button data-preset="dissolve" aria-pressed="false">cloud</button><button data-preset="ghost" aria-pressed="false">still</button></div>
   <label class="range">Intensity <output id="motionOut">72</output><input id="motion" type="range" min="0" max="100" value="72"></label>
@@ -80,5 +80,5 @@
 
 </aside>
 
-<script src="mir.js?v=84.10"></script><script src="structure.js?v=84.10"></script><script src="essentia-adapter.js?v=84.10"></script><script src="audio-timeline.js?v=84.10"></script><script src="musical-events.js?v=84.10"></script><script src="music-structure.js?v=84.10"></script><script src="musical-context.js?v=84.10"></script><script src="audible-grid.js?v=84.10"></script><script src="model-client.js?v=84.10"></script><script src="model-timeline.js?v=84.10"></script><script src="music.js?v=84.19"></script><script type="module" src="scene.js?v=84.19"></script>
+<script src="mir.js?v=84.10"></script><script src="structure.js?v=84.10"></script><script src="essentia-adapter.js?v=84.10"></script><script src="audio-timeline.js?v=84.10"></script><script src="musical-events.js?v=84.10"></script><script src="music-structure.js?v=84.10"></script><script src="musical-context.js?v=84.10"></script><script src="audible-grid.js?v=84.10"></script><script src="model-client.js?v=84.10"></script><script src="model-timeline.js?v=84.10"></script><script src="music.js?v=84.20"></script><script type="module" src="scene.js?v=84.28"></script>
 </body></html>

@@ -2,7 +2,7 @@
 // One immutable passage plan owns camera, subject scales, opacity, and gaze. No portal renderer.
 import {activeFace} from './face-library.js?v=84.10';
 export const center=[-.65,-.55,1.45];
-export const passageKinds=['direct','window','eyes','return','nested','ear','windowReverse','pulse','tv','floor'];
+export const passageKinds=['direct','window','eyes','return','nested','ear','windowReverse','pulse','tv','floor','table'];
 const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -29,7 +29,7 @@ export function openingHeadView(age,hold,end,scale=1){
 }
 export function createPassagePlan(variant,side,start){
  if(variant==='pulse')return rhythmicEyePlan(side,start,start.rhythm);
- if(variant==='tv'||variant==='floor')return surfacePlan(variant,start);
+ if(variant==='tv'||variant==='floor'||variant==='table')return surfacePlan(variant,start);
  if(!passageKinds.includes(variant))variant='direct';
  if(variant==='windowReverse')return reverseWindow(side,start);
  const k=side<0?0:1,j=1-k,sign=k===0?-1:1;
@@ -84,10 +84,14 @@ export function createPassagePlan(variant,side,start){
    append('Room with FACE J / drift',5,[-.40,-1.48,1.64],unit(sub(roomAim,[-.40,-1.48,1.64])),{scene:PORTRAIT,kind:'portrait',angle:60,endVelocity:[.015,.02,0]});
  }else if(variant==='window'){
    // The captured pane lies one short scaled step past the pupil. The room and camera share the same translation and scale.
-   const crossDuration=3, exitVel=[0,.08,0],roomLocalEnd=roomAt(paneExit,mini),crossEnd=add(roomLocalEnd,alignedOffset);
-   const crossB=add(inside,mul(v,crossDuration/3)),crossC=sub(crossEnd,mul(exitVel,crossDuration/3));
+   const exitVel=[0,.10,0],crossEnd=add(roomAt(paneExit,mini),alignedOffset),paneCenter=add(roomAt(pane,mini),alignedOffset);
    marks.windowEnter=time;
-   append('Immediately through aligned window',crossDuration,crossEnd,[0,1,0],{scene:[mini,1,startScale,0],kind:'room',angle:61,endVelocity:exitVel,controls:[crossB,crossC],offsetTo:alignedOffset});
+   // The pupil and window have different coordinate frames. Bend only in the short
+   // space before the pane; cross its measured center exactly on the room axis.
+   const alignTime=.65,throughTime=(crossEnd[1]-paneCenter[1])/exitVel[1];
+   append('Immediately align through window',alignTime,paneCenter,[0,1,0],{scene:[mini,1,startScale,.01],kind:'room',angle:59,endVelocity:exitVel,offsetTo:alignedOffset});
+   marks.windowCenter=time;
+   append('Cross calibrated window',throughTime,crossEnd,[0,1,0],{scene:[mini,1,startScale,0],kind:'room',angle:61,endVelocity:exitVel,offsetTo:alignedOffset});
    marks.roomCross=time;marks.roomReady=time;
    const destination=[pane[0]*.38,-.80,1.65],destVel=[.02,.08,0],duration=11;
    // Expand and translate as one space, using exact endpoint world tangents.
@@ -137,7 +141,7 @@ function reverseWindow(side,start){
 // Each subsequent head is registered along the actual optical axis of its chosen pupil.
 export function rhythmicEyePlan(side,start,{period=.5,meter=4,cycles=2,phase=0}={}){
  period=Math.max(.32,Math.min(.67,Number(period)||.5));meter=[3,4,6].includes(meter)?meter:4;cycles=Math.max(2,Math.min(3,Math.round(cycles)));
- const bar=period*meter,cycle=bar*Math.ceil(7/bar),phaseTime=clamp(phase)*period,prefix=createPassagePlan('direct',side,start),end=prefix.marks.inside;
+ const bar=period*meter,cycle=bar*Math.ceil(7/bar),phaseTime=clamp(phase)*period,prefix=createPassagePlan('window',side,start),end=prefix.marks.roomCross;
  const first=prefix.sample(end),prev=prefix.sample(end-.001),initialV=mul(sub(first.eye,prev.eye),1000),segments=prefix.segments.filter(s=>s.t1<=end+1e-8).slice(),marks={readyHold:prefix.marks.readyHold,inside:end,pupilEnter:prefix.marks.pupilEnter,crossings:[prefix.marks.pupilEnter]};
  let t=end,eye=first.eye.slice(),vel=initialV,look=first.forward.slice(),values=first.values.slice(),headOffset=first.headOffset.slice(),headRotation=first.headRotation.slice(),roomOffset=first.roomOffset.slice(),fov=first.fov;
  const addSegment=(name,duration,to,{endV=[0,0,0],dir=look,layout=values,ho=headOffset,hr=headRotation,ro=roomOffset,angle=fov,kind='portrait',headCurve=null,roomCurve=null,rotationCurve=null,layoutCurve=null}={})=>{
@@ -151,9 +155,12 @@ export function rhythmicEyePlan(side,start,{period=.5,meter=4,cycles=2,phase=0}=
  let reset=Math.max(2.5,Math.ceil((t+2.5+phaseTime)/bar)*bar-phaseTime-t);
  for(let k=0;k<cycles;k++){
    const resetEnd=add(eye,[0,.18+reset*.065,0]);
-   const roomEntry=[center[0]+p[0]*hs/scale,-1.80,center[2]+p[2]*hs/scale];
-   const offset=sub(resetEnd,roomAt(roomEntry,scale));
-   const ho=offset.slice(); // head center matches the room center; pupil lies on the camera's axis.
+   // Position the next pupil on the optical axis just outside the calibrated window.
+   // A room reveal retains the same transform all the way through the subsequent pane.
+   const paneEntry=[side<0?-1.98:.40,-3.15,2.02],paneExit=[paneEntry[0],-1.95,paneEntry[2]];
+   const pupilWorld=add(resetEnd,[0,.70,0]),innerWorld=add(pupilWorld,[0,.43*hs,0]);
+   const offset=sub(innerWorld,roomAt(paneEntry,scale));
+   const ho=sub(sub(pupilWorld,center),mul(p,hs));
    // Keep a small foreground remnant until crossing; remove it before changing its registration.
    const split=reset*.43,mid=add(eye,mul(sub(resetEnd,eye),.43));
    addSegment('Pupil / release foreground '+(k+1),split,mid,{endV:cruise,dir:axis,layout:[scale,.38,values[2],0],ho:headOffset,hr:headRotation,ro:offset,angle:60,kind:'portrait'});
@@ -163,6 +170,8 @@ export function rhythmicEyePlan(side,start,{period=.5,meter=4,cycles=2,phase=0}=
    addSegment('Rhythmic zoom / pupil '+(k+1),travel,near,{endV:throughV,dir:axis,layout:[scale,1,hs,1],angle:51});
    marks.crossings.push(t+through*(.32/.75));
    addSegment('Cross pupil '+(k+1),through,inner,{endV:throughV,dir:axis,layout:[scale,1,hs,1],angle:60});
+   const windowEnd=add(roomAt(paneExit,scale),offset),windowTime=Math.max(.9,bar),windowVelocity=mul(sub(windowEnd,inner),1/windowTime);
+   addSegment('Cross aligned window '+(k+1),windowTime,windowEnd,{endV:windowVelocity,dir:axis,layout:[scale,1,hs,0],angle:60,kind:'room'});
    reset=Math.max(1.6,Math.ceil((t+1.6+phaseTime)/bar)*bar-phaseTime-t);
  }
  // Settle into the original full-scale room without teleporting the camera.
@@ -174,7 +183,7 @@ export function rhythmicEyePlan(side,start,{period=.5,meter=4,cycles=2,phase=0}=
 
 // Measured from the converted V33 capture: TV black panel near X=-.72, Y=-2.30,
 // Z=1.28; rug/floor near Z=.31. Real scan geometry emerges through the plane.
-export const roomSurfaces={tv:{point:[-.72,-2.28,1.28],normal:[0,1,0],radius:.26,view:[-.70,-.72,1.54]},floor:{point:[-.60,-.62,.325],normal:[0,0,1],radius:.30,view:[-.63,.62,1.44]}};
+export const roomSurfaces={tv:{point:[-.72,-2.28,1.28],normal:[0,1,0],radius:.26,view:[-.70,-.72,1.54]},floor:{point:[-.60,-.62,.325],normal:[0,0,1],radius:.30,view:[-.63,.62,1.44]},table:{point:[-.65,-.55,.775],normal:[0,0,1],radius:.19,view:[-.78,.52,1.42]}};
 export function surfacePlan(variant,start){
  const surface=roomSurfaces[variant]||roomSurfaces.tv,{point,normal,radius,view}=surface,R=[-1,0,0,0,-1,0,0,0,1],clip=[...normal,dot(point,normal)],a=start.eye.slice(),v=start.velocity||[0,0,0],g=unit(start.forward||[0,-1,0]);
  const focus=point,approach=8.5,emerge=9,hold=7,retreat=9,duration=approach+emerge+hold+retreat,emergeView=add(view,[.08,.04,.025]),holdView=add(emergeView,[.07,.06,.03]),finish=[-.63,.20,1.52],finishLook=unit(sub([-.65,-1.85,1.35],finish));
