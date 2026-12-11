@@ -42,3 +42,29 @@ export function headView(t,kind,headScale=1,energy=.4,pose=headPose(0,[1,0,1,1])
  const aim=transformHeadPoint(center.map((x,i)=>x+warp(face)[i]),s,pose),eye=center.map((x,i)=>x+pose.offset[i]+s*outside[i]);
  return {eye,aim,fov:portrait?48:48+3*(route?.distance||0)*Math.sin(t*.027),inside:0,dissolve:0};
 }
+
+// Physical scan instances; each slot is stable until its opacity has reached zero.
+export function createHeadEnsemble(random=Math.random){
+ let age=0,next=32+random()*38,event=null,lastKind='',serial=0,fast=0;
+ const empty=()=>Array.from({length:4},()=>({offset:[0,0,0],scale:1,opacity:0,tint:0,stretchX:1,stretchZ:1}));
+ let slots=empty();
+ const choices=['row','snake','echo'];
+ return {reset(){age=0;next=32+random()*38;event=null;lastKind='';slots=empty();fast=0;},update(dt,{allowed=false,headScale=1,room=false,energy=0,texture=0,harmony=0,grid=null,cue=false,forced=null,beat=0}={}){
+ dt=Math.min(.2,Math.max(0,dt));age+=dt;
+ const rhythmic=grid?.confidence>.58&&grid?.bpm>=112?Math.min(1,(grid.bpm-100)/55)*(.5+.5*energy):0;
+ fast+=(rhythmic-fast)*(1-Math.exp(-dt/3));
+ if(forced&&allowed&&event?.kind!==forced){event={kind:forced,start:age,length:30,sign:1,independent:true};}
+ if(!forced&&event&&age-event.start>=event.length){event=null;next=age+25+random()*55;}
+ if(!event&&allowed&&age>=next){const weights=[.6+harmony,.6+1.5*fast,.7+texture].map((w,i)=>w*(choices[i]===lastKind?.4:1));if(cue||random()<.32+.35*energy){let r=random()*weights.reduce((a,b)=>a+b,0);const kind=choices[weights.findIndex(w=>(r-=w)<0)]||choices[0];event={kind,start:age,length:22+random()*22,sign:random()<.5?-1:1,independent:random()<.55};lastKind=kind;serial++;}else next=age+8+random()*15;}
+ const u=event?Math.max(0,age-event.start):0,env=event&&allowed?ease(u/6)*ease((event.length-u)/7):0;
+ const targets=empty();if(event){const s=headScale,sign=event.sign;for(let i=0;i<4;i++){const j=i+1,side=i%2?-1:1,k=Math.ceil(j/2);let x=0,y=0,z=0,scale=1;
+ if(event.kind==='row'){x=side*k*1.62*s;scale=.66;}
+ else if(event.kind==='snake'){x=sign*j*1.23*s;y=(.25*j+.40*Math.sin(j*.85-u*.25))*s;z=.28*Math.sin(j*.95-u*.23)*s;scale=.84-j*.095;}
+ else{x=side*k*.94*s;y=(.92*k)*s;z=(i%2?.58:-.58)*s;scale=.70-j*.075;}
+ if(room){x*=.80;y*=.75;z*=.65;}
+ targets[i]={offset:[x,y,z],scale,opacity:env*(event.kind==='echo'?.62:1),tint:event.independent?(.5+.5*Math.sin(j*2.1+u*.19))*.65:0,stretchX:event.independent?1+env*.28*Math.sin(j*1.8+u*.29)*( .45+.55*texture):1,stretchZ:event.independent?1+env*.36*Math.cos(j*1.5+u*.21)*(.45+.55*harmony):1};}}
+ // Fixed slot identity means the sorter and shader agree even during a fade.
+ const a=1-Math.exp(-dt/1.15);slots=slots.map((v,i)=>{const t=targets[i],hidden=v.opacity<.001&&t.opacity<.02;return {offset:hidden?t.offset.slice():v.offset.map((x,k)=>x+(t.offset[k]-x)*a),scale:hidden?t.scale:v.scale+(t.scale-v.scale)*a,opacity:v.opacity+(t.opacity-v.opacity)*a,tint:v.tint+(t.tint-v.tint)*a,stretchX:v.stretchX+(t.stretchX-v.stretchX)*a,stretchZ:v.stretchZ+(t.stretchZ-v.stretchZ)*a};});
+ return {slots:slots.map(s=>({...s,offset:s.offset.slice()})),kind:event?.kind||'',strength:Math.max(...slots.map(s=>s.opacity)),extent:Math.max(0,...slots.map(s=>Math.hypot(s.offset[0],s.offset[1])*s.opacity)),fast,serial};
+ }};
+}

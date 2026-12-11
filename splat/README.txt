@@ -1,4 +1,4 @@
-Splat V84.17 (complete)
+Splat V84.19 (complete)
 Copyright (C) 2026 Keegan Andrulis. Visualizer software: AGPL-3.0-only.
 Deploy by removing the old splat folder and installing this complete folder; do not merge. The scene uses all active layers of the three Maverick V33 archives. Geometry is encoded into the existing degree-1 SPZ format; the original PLY archives are separate source artwork. The source-layer inventory is in assets/manifest.json. Run locally: cd splat; python3 -m http.server 8000; open http://localhost:8000/.
 Native Essentia rebuilt from pinned commits; keep all source downloads and notices. See source.html and vendor/essentia/source/BUILD.txt.
@@ -13,7 +13,7 @@ Rhythm analysis uses timestamped PCM blocks from the lightweight audio worklet; 
 
 V82.4: Rhythm grid updates require sustained tempo evidence, with bounded prediction through short uncertain windows. Meter remains uncertain until repeated evidence supports a beat grouping. The diagnostic beat indicator uses the same audible-clock grid as the visual accent; response controls alter the art, not the indicator. Diagnostics also show the last major visual cue. Default draw target is 30 FPS, with 60 FPS selectable.
 
-V82.5: Beat phase refinement uses measured local spectral onsets. Tab buffer duration is selected before capture; default 90 seconds (as of V84.17). Filaments is a manual geometry control and an occasional automatic 3D Gaussian elongation; all 43 original post-processing effects remain. Musical accents rotate between saturation, optical breathing, filament tension and illumination.
+V82.5: Beat phase refinement uses measured local spectral onsets. Tab buffer duration is selected before capture; default 90 seconds (as of V84.19). Filaments is a manual geometry control and an occasional automatic 3D Gaussian elongation; all 43 original post-processing effects remain. Musical accents rotate between saturation, optical breathing, filament tension and illumination.
 
 V82.6: Native Essentia multifeature rhythm extraction runs in a separate worker over bounded PCM windows, with spectral-grid fallback and confidence checks. Uploaded tracks also use bounded native rhythm windows. Visual sync offset is adjustable in Diagnostics (positive advances visual timing). Sustained spectral/harmonic and dynamic changes inform composition cues; chord and recurrence estimates are heuristic. Pretrained neural models are bundled in this beta; see models/MODEL-LICENSE.txt. Device capture remains analysis-only; no remote audio processing.
 

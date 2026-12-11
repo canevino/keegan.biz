@@ -20,7 +20,7 @@ export function limitAutomaticEffects(values,frameMs,opening=false){
  const caps=opening?{0:.28,8:.45,11:.32,15:.38,16:.35,17:.38,26:.30,27:.35,35:.20,38:.50}:{};
  for(const [k,v] of Object.entries(caps))values[k]=Math.min(values[k],v);
  // Soft interaction rules: neither member is forbidden, even in rare full-stack recipes.
- for(const [a,b,f] of conflicts){const low=Math.min(values[a],values[b]),q=Math.max(0,Math.min(1,(low-.09)/.50));const k=values[a]<values[b]?a:b;values[k]*=1-(1-f)*q;}
+ for(const [a,b,f] of conflicts){const low=Math.min(values[a],values[b]),q=Math.max(0,Math.min(1,(low-.09)/.50));const share=values[a]/Math.max(.001,values[a]+values[b]);values[a]*=1-(1-f)*q*(1-share);values[b]*=1-(1-f)*q*share;}
  const suppressors=[[0,.65],[11,1],[15,.35],[26,.60],[27,.55],[35,1],[38,.35]];
  const collapse=suppressors.reduce((sum,[k,c])=>sum+values[k]*c,0),collapseCap=opening?.58:.91;
  if(collapse>collapseCap)for(const [k] of suppressors)values[k]*=collapseCap/collapse;
