@@ -14,17 +14,17 @@ export function createEffectTransition(count=43){const inner=new Float64Array(co
 
 export const celestialNames=['Galactic band','Constellation portrait','Layered star fields','Spiral filaments'];
 export function createCelestialDirector(random=Math.random){
- let age=0,next=45+random()*35,event=null,last=-1,amount=0,wave=0,angle=0,tilt=0,mode=0,scope=[0,0],forcedKey=null;
+ let age=0,next=17+random()*17,event=null,last=-1,amount=0,wave=0,angle=0,tilt=0,mode=0,scope=[0,0],forcedKey=null;
  const zero=()=>({values:[0,0,mode,tilt],motion:[angle,0],amount:0,name:'',mode});
  const ramp=(x)=>{x=clamp(x);return x*x*x*(10+x*(-15+6*x));};
- function reset(){age=0;next=45+random()*35;event=null;last=-1;amount=wave=angle=tilt=mode=0;scope=[0,0];forcedKey=null;}
- return {reset,update(dt,{allowed=false,settled=true,head=1,room=0,story={},profile={},cue=false,forced=null,forcedProgress=0,forcedScope=null,enabled=true}={}){
- dt=Math.max(0,Math.min(.2,dt));if(!enabled){reset();return zero();}age+=dt;
+ function reset(){age=0;next=17+random()*17;event=null;last=-1;amount=wave=angle=tilt=mode=0;scope=[0,0];forcedKey=null;}
+ return {reset,pending(){return !!event||amount>.002||age>=next;},update(dt,{allowed=false,settled=true,head=1,room=0,story={},profile={},cue=false,forced=null,forcedProgress=0,forcedScope=null,enabled=true}={}){
+ dt=Math.max(0,Math.min(.2,dt));if(!enabled){event=null;amount=wave=0;return zero();}age+=dt;
  if(forced!==null){if(forcedKey!==forced){reset();forcedKey=forced;mode=forced;tilt=mode===1?.8:.50;scope=forcedScope||[head>.05?1:0,room>.05?1:0];}const target=settled?ramp(forcedProgress/.22)*ramp((1-forcedProgress)/.28):0;amount=slew(amount,target,dt,.8,.45);angle+=dt*.045;}
  else{if(forcedKey!==null){forcedKey=null;event=null;next=age+35;}
- if(event&&(!allowed||age-event.start>=event.length)){event=null;next=age+45+random()*50;}
- if(!event&&amount<.001&&allowed&&settled&&age>=next){const energy=clamp(story.energy||0),air=clamp(profile.atmospheric||0),texture=clamp(story.texture||0),impact=clamp(story.impact||0);if(random()<.24+.30*air+.16*texture+.24*(cue?1:0)+.08*impact){const weights=[1+air*1.7,head>.1?1.5:0,1+texture,1+energy+impact].map((v,i)=>v*(i===last ? .28 : 1));let pick=random()*weights.reduce((a,b)=>a+b,0);mode=weights.findIndex(v=>(pick-=v)<0);if(mode<0)mode=0;last=mode;tilt=(random()<.5?-1:1)*(.25+random()*.9);angle=random()*Math.PI*2;scope=head>.05&&room>.05?(random()<.55?[1,.0]:[.0,1]):[head>.05?1:0,room>.05?1:0];event={start:age,length:14+random()*12,peak:mode===1?.89:.94+random()*.06,rate:(random()<.5?-1:1)*(.025+.055*energy)};}else next=age+9+random()*15;}
- const t=event?age-event.start:0,target=event?event.peak*ramp(t/4)*ramp((event.length-t)/6):0;amount=slew(amount,target,dt,event ? .85 : 1.1,.33);if(event||amount>.001)angle+=dt*(event?.rate||.025);}
+ if(event&&(!allowed||age-event.start>=event.length)){event=null;next=age+20+random()*24;}
+ if(!event&&amount<.001&&allowed&&settled&&age>=next){const energy=clamp(story.energy||0),air=clamp(profile.atmospheric||0),texture=clamp(story.texture||0),impact=clamp(story.impact||0);if(random()<.68+.12*air+.08*texture+.08*(cue?1:0)+.04*impact){const weights=[1+air*1.7,head>.1?2.8:0,1+texture,1+energy+impact].map((v,i)=>v*(i===last ? .28 : 1));let pick=random()*weights.reduce((a,b)=>a+b,0);mode=weights.findIndex(v=>(pick-=v)<0);if(mode<0)mode=0;last=mode;tilt=(random()<.5?-1:1)*(.25+random()*.9);angle=random()*Math.PI*2;scope=head>.05&&room>.05?(random()<.55?[1,.0]:[.0,1]):[head>.05?1:0,room>.05?1:0];event={start:age,length:25+random()*19,peak:mode===1?.89:.94+random()*.06,rate:(random()<.5?-1:1)*(.025+.055*energy)};}else next=age+4+random()*7;}
+ const t=event?age-event.start:0,target=event?event.peak*ramp(t/5)*ramp((event.length-t)/7):0;amount=slew(amount,target,dt,event ? .85 : 1.1,.33);if(event||amount>.001)angle+=dt*(event?.rate||.025);}
  if(amount<.0008&&!event&&forced===null)amount=0;
  const impulse=clamp(Math.max(story.beat||0,(story.impactGeometry||0)*1.2));wave=slew(wave,amount>0?impulse:0,dt,impulse>wave ? .07 : .55,8);
  return {values:[amount*scope[0],amount*scope[1],mode,tilt],motion:[angle,wave],amount,name:amount>.002?celestialNames[mode]:'',mode};
@@ -58,12 +58,12 @@ export function paletteBlend(a,b,u){u=clamp(u);if(u===0)return a.slice();if(u===
 export const lightingLooks=['Low practical','Window wash','Side pools','Silhouette','Full relight'];
 export function createLightingDirector(random=Math.random){
  const neutral=[1,1,1,0],looks=[[.72,.64,.22,0],[.98,1.45,.62,.08],[1.40,.70,.42,.08],[.58,1.12,.12,.12],[1.40,1.48,1.0,.26]];
- let age=0,chosen=0,next=12+random()*10,history=[],value=neutral.slice(),accent=0,eye=0,eyeUntil=0,eyeNext=6+random()*9,eyeRole=0,role=0;
- function reset(){age=0;chosen=0;next=12+random()*10;history=[];value=neutral.slice();accent=eye=eyeUntil=0;eyeNext=6+random()*9;eyeRole=role=0;}
+ let age=0,chosen=0,next=12+random()*10,history=[],value=neutral.slice(),accent=0,eye=0,eyeUntil=0,eyeNext=15+random()*18,eyeRole=0,role=0,eyeLevel=0;
+ function reset(){age=0;chosen=0;next=12+random()*10;history=[];value=neutral.slice();accent=eye=eyeUntil=0;eyeNext=15+random()*18;eyeRole=role=eyeLevel=0;}
  return {reset,update(dt,{enabled=true,active=false,opening=false,locked=false,head=1,story={},profile={},cue=false,forced=null,forceEyes=false}={}){dt=Math.max(0,Math.min(.2,dt));age+=dt;const energy=clamp(story.energy||0),impact=clamp(story.impactLight||0),beat=clamp(story.beat||0),air=clamp(profile.atmospheric||0),dark=clamp(profile.darkness||0);if(enabled&&!opening&&!locked&&forced===null&&age>=next&&(cue||age>=next+6)){const weights=[1+dark*2,1+air*1.4,1+energy,1+dark, .55+energy*1.6+impact*2].map((w,k)=>w*(k===chosen?.18:history.includes(k)?.52:1));let r=random()*weights.reduce((a,b)=>a+b,0);const k=weights.findIndex(w=>(r-=w)<0);chosen=k<0?0:k;history.push(chosen);if(history.length>3)history.shift();next=age+12+random()*23;}
  const target=enabled&&!opening?looks[forced===null?chosen:Math.max(0,Math.min(4,forced))]:neutral;value=value.map((v,i)=>slew(v,target[i],dt,3.0,.32));
  const a=enabled&&active&&!opening?clamp(.28*beat+.92*impact):0;accent=slew(accent,a,dt,a>accent?.11:.85,5);
- if(enabled&&active&&!opening&&!locked&&head>.15&&age>=eyeNext&&(cue||beat>.46||impact>.35||energy>.5&&age>eyeNext+4||age>eyeNext+12)){eyeUntil=age+13+random()*16;eyeNext=eyeUntil+5+random()*9;eyeRole=Math.floor(random()*3)/2;}
- const e=enabled&&!opening&&head>.05&&(forceEyes||active&&age<eyeUntil)?(.68+.20*energy+.12*beat):0;eye=slew(eye,e,dt,e>eye?1.1:2.4,.48);role=slew(role,eyeRole,dt,2.2,.28);
+ if(enabled&&active&&!opening&&!locked&&head>.55&&age>=eyeNext&&(cue||impact>.38||energy>.62&&beat>.55)){if(random()<.48+.32*impact){eyeUntil=age+10+random()*18;eyeNext=eyeUntil+30+random()*32;eyeRole=Math.floor(random()*3)/2;eyeLevel=.60+.30*energy;}else eyeNext=age+6+random()*9;}
+ const e=enabled&&!opening&&head>.05&&(forceEyes||active&&age<eyeUntil)?(forceEyes?.85:eyeLevel):0;eye=slew(eye,e,dt,e>eye?2.7:3.7,.24);role=slew(role,eyeRole,dt,2.2,.28);
  return {values:[...value.slice(0,3),Math.min(1,value[3]+accent*.72)],eye,eyeRole:role,name:lightingLooks[forced===null?chosen:forced]||lightingLooks[0],accent};}};
 }

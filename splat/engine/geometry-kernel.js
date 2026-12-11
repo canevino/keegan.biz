@@ -14,7 +14,7 @@ function warp(x,y,z,mat,field,region,shift,head,base,peel,out){
 function smooth01(x){x=cap(x,0,1);return x*x*(3-2*x);}
 function peelFull(peel){return smooth01((peel-.85)/1.15);}
 function peelHinge(peel){if(peel<=.85)return peel;const t=cap((peel-.85)/.30,0,1);return .85+.30*(t-.5*t*t);}
-function peelDistance(x,y,z,peel){return z-(1.02-1.76*peelHinge(peel)-.83*peelFull(peel)+.13*x+.078*Math.sin(x*5.4)+.026*Math.sin(x*13.5+y*8.));}
+function peelDistance(x,y,z,peel){return z-(1.02-1.76*peelHinge(peel)-.83*peelFull(peel)+.13*x+.105*Math.sin(x*5.4)+.043*Math.sin(x*13.5+y*8.)+.018*Math.sin(x*31.0-y*17.0));}
 function peelWeight(x,y,z,peel){if(peel<=.0001)return 0;const f=peelFull(peel),front=smooth01((.28+.14*f-y)/.55),side=1-smooth01((Math.abs(x)-.68-.30*f)/.27),d=smooth01(peelDistance(x,y,z,peel)/.21);return front*side*d;}
 function arrivalBlend(x,y,z,shape){const q=cap(shape,0,1),delay=.08*Math.sin(z*1.6+x*.65)*Math.sin(Math.PI*q)**2,u=cap(q+delay,0,1);return u;}
 function arrivalPoint(x,y,z,shape,tx,ty,tz,out){const u=arrivalBlend(x,y,z,shape),arc=.12*Math.sin(Math.PI*u)**2;out[0]=x+(tx-x)*u+arc*Math.sin(z*2.1+y);out[1]=y+(ty-y)*u+arc*Math.sin(x*2.3-z);out[2]=z+(tz-z)*u+arc*Math.cos(x*1.7+y);return out;}
@@ -41,7 +41,7 @@ vec3 celestialPoint(vec3 p,vec3 t,float seed,float seed2,float amount,float mode
 
 float peelFull(float peel){return smoothstep(.85,2.,peel);}
 float peelHinge(float peel){if(peel<=.85)return peel;float t=clamp((peel-.85)/.30,0.,1.);return .85+.30*(t-.5*t*t);}
-float peelDistance(vec3 p,float peel){return p.z-(1.02-1.76*peelHinge(peel)-.83*peelFull(peel)+.13*p.x+.078*sin(p.x*5.4)+.026*sin(p.x*13.5+p.y*8.));}
+float peelDistance(vec3 p,float peel){return p.z-(1.02-1.76*peelHinge(peel)-.83*peelFull(peel)+.13*p.x+.105*sin(p.x*5.4)+.043*sin(p.x*13.5+p.y*8.)+.018*sin(p.x*31.-p.y*17.));}
 float peelWeight(vec3 p,float peel){if(peel<=.0001)return 0.;float f=peelFull(peel);return smoothstep(-.28-.14*f,.27-.14*f,-p.y)*(1.-smoothstep(.68+.30*f,.95+.30*f,abs(p.x)))*smoothstep(0.,.21,peelDistance(p,peel));}
 float arrivalBlend(vec3 p,float shape){float q=clamp(shape,0.,1.),wave=sin(3.14159265*q);return clamp(q+.08*sin(p.z*1.6+p.x*.65)*wave*wave,0.,1.);}
 vec3 arrivalPoint(vec3 p,float shape,vec3 target){float u=arrivalBlend(p,shape),arc=.12*pow(sin(3.14159265*u),2.);return mix(p,target,u)+arc*vec3(sin(p.z*2.1+p.y),sin(p.x*2.3-p.z),cos(p.x*1.7+p.y));}

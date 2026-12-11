@@ -31,11 +31,11 @@ export function transformHeadPoint(p,scale,pose){const r=pose.rotation,v=p.map((
 // Continuous, music-weighted portrait shots. Each endpoint is an exterior view; no
 // anatomical crossing is implied. Quintic blending keeps position and acceleration continuous.
 export function createPortraitShots(random=Math.random){
- const initial=[0,3.35,.10,48,0],families=['sweep','close','rise','low','wide','orbit','still','diagonal'];
+ const initial=[0,3.35,.10,48,0],families=['sweep','close','rise','low','wide','orbit','still','diagonal','profile','retreat'];
  const lerp=(a,b,t)=>a+(b-a)*t, q=t=>{t=clamp(t);return t*t*t*(10+t*(-15+6*t));};
  let from=initial.slice(),to=initial.slice(),age=0,duration=0,recent=[],kind='arrival';
  function choose({energy=0,drive=0,atmospheric=0,texture=0,portrait=false,arrival=false}={}){
-  const e=clamp(energy),d=clamp(drive),weights=[1+e,1+texture,1+atmospheric,.85+.6*d,.75+atmospheric,.55+1.0*d,.35+1.2*(1-e),1+.8*d].map((w,i)=>w*(recent.includes(families[i])?.20:1)*(portrait&&i===5?.10:1));
+  const e=clamp(energy),d=clamp(drive),weights=[1+e,1+texture,1+atmospheric,.85+.6*d,.75+atmospheric,.55+1.0*d,.35+1.2*(1-e),1+.8*d,.85+.6*texture,.85+.5*atmospheric].map((w,i)=>w*(recent.includes(families[i])?.20:1)*(portrait&&i===5?.10:1));
   let r=random()*weights.reduce((a,b)=>a+b,0);kind=arrival?'sweep':families[weights.findIndex(w=>(r-=w)<0)]||'sweep';recent.push(kind);if(recent.length>3)recent.shift();
   const sign=random()<.5?-1:1,rand=(a,b)=>lerp(a,b,random()),front=Math.round(from[0]/(2*Math.PI))*2*Math.PI;
   let a=front+sign*rand(.24,.95),rad=rand(3.0,3.8),z=rand(-.12,.38),fov=rand(46,53),focus=0;
@@ -46,10 +46,12 @@ export function createPortraitShots(random=Math.random){
   if(kind==='orbit'){a=from[0]+sign*rand(2.5,4.6);rad=rand(3.7,4.3);fov=rand(49,57);}
   if(kind==='still'){a=from[0]+sign*rand(.03,.15);rad=from[1]+rand(-.10,.16);z=from[2]+rand(-.09,.12);fov=from[3];}
   if(kind==='diagonal'){a=front+sign*rand(.68,1.2);z=sign*rand(.50,.90);rad=rand(3.0,3.8);}
+  if(kind==='profile'){a=front+sign*rand(1.18,1.65);rad=rand(3.0,3.65);z=rand(-.25,.60);fov=rand(43,53);}
+  if(kind==='retreat'){a=from[0]+sign*rand(.15,.48);rad=rand(5.2,6.3);z=rand(.30,.95);fov=rand(48,57);}
   if(kind!=='orbit')a=from[0]+Math.atan2(Math.sin(a-from[0]),Math.cos(a-from[0]));
   if(portrait){a=front+Math.max(-.75,Math.min(.75,a-front));rad=Math.max(2.8,Math.min(3.8,rad));z=Math.max(-.35,Math.min(.45,z));}
   if(arrival){a=sign*rand(.30,.56);rad=rand(3.1,3.5);z=rand(.13,.32);fov=rand(47,51);}
-  to=[a,rad,z,fov,focus];duration=Math.max(rand(13,24)*(1-.27*e),Math.abs(a-from[0])*13,Math.abs(rad-from[1])*8,Math.abs(z-from[2])*8,arrival?13:9);age=0;
+  to=[a,rad,z,fov,focus];duration=Math.max(rand(17,30)*(1-.13*e),Math.abs(a-from[0])*16,Math.abs(rad-from[1])*11,Math.abs(z-from[2])*10,arrival?16:12);age=0;
  }
  return {reset(){from=initial.slice();to=initial.slice();age=duration=0;recent=[];kind='arrival';},update(dt,options={}){dt=Math.max(0,Math.min(.2,dt));if(!duration)choose(options);age+=dt;if(age>=duration){age-=duration;from=to.slice();choose({...options,arrival:false});}const u=q(age/duration),v=from.map((x,i)=>lerp(x,to[i],u));return {angle:v[0],radius:v[1],height:v[2],fov:v[3],focus:v[4],kind};}};
 }
@@ -70,26 +72,26 @@ export function headView(t,kind,headScale=1,energy=.4,pose=headPose(0,[1,0,1,1])
 
 // Physical scan instances; each slot is stable until its opacity has reached zero.
 export function createHeadEnsemble(random=Math.random){
- let age=0,next=32+random()*38,event=null,lastKind='',serial=0,fast=0;
- const empty=()=>Array.from({length:4},()=>({offset:[0,0,0],scale:1,opacity:0,tint:0,stretchX:1,stretchZ:1,treatment:[0,0,0]}));
+ let age=0,next=21+random()*23,event=null,lastKind='',serial=0,fast=0;
+ const empty=()=>Array.from({length:8},()=>({offset:[0,0,0],scale:1,opacity:0,tint:0,stretchX:1,stretchZ:1,treatment:[0,0,0]}));
  let slots=empty();
  const choices=['row','snake','echo'];
- return {reset(){age=0;next=32+random()*38;event=null;lastKind='';slots=empty();fast=0;},update(dt,{allowed=false,headScale=1,room=false,energy=0,texture=0,harmony=0,grid=null,cue=false,forced=null,beat=0}={}){
+ return {running(){return !!event;},pending(){return !!event||age>=next;},reset(){age=0;next=21+random()*23;event=null;lastKind='';slots=empty();fast=0;},update(dt,{allowed=false,headScale=1,room=false,energy=0,texture=0,harmony=0,grid=null,cue=false,forced=null,beat=0,maxCopies=8}={}){
  dt=Math.min(.2,Math.max(0,dt));age+=dt;
  const rhythmic=grid?.confidence>.58&&grid?.bpm>=112?Math.min(1,(grid.bpm-100)/55)*(.5+.5*energy):0;
  fast+=(rhythmic-fast)*(1-Math.exp(-dt/3));
- if(forced&&allowed&&event?.kind!==forced){event={kind:forced,start:age,length:30,sign:1,independent:true};}
- if(!forced&&event&&age-event.start>=event.length){event=null;next=age+25+random()*55;}
- if(!event&&allowed&&age>=next){const weights=[.6+harmony,.6+1.5*fast,.7+texture].map((w,i)=>w*(choices[i]===lastKind?.4:1));if(cue||random()<.32+.35*energy){let r=random()*weights.reduce((a,b)=>a+b,0);const kind=choices[weights.findIndex(w=>(r-=w)<0)]||choices[0];event={kind,start:age,length:22+random()*22,sign:random()<.5?-1:1,independent:random()<.55};lastKind=kind;serial++;}else next=age+8+random()*15;}
+ if(forced&&allowed&&event?.kind!==forced){event={kind:forced,start:age,length:30,sign:1,independent:true,count:Math.min(8,maxCopies)};}
+ if(!forced&&event&&age-event.start>=event.length){event=null;next=age+20+random()*30;}
+ if(!event&&allowed&&maxCopies>=2&&slots.every(s=>s.opacity<.003)&&age>=next){const weights=[.9+harmony,1.6+1.9*fast,.65+texture].map((w,i)=>w*(choices[i]===lastKind?.4:1));if(cue||random()<.65+.25*energy){let r=random()*weights.reduce((a,b)=>a+b,0);const kind=choices[weights.findIndex(w=>(r-=w)<0)]||choices[0];event={kind,start:age,length:26+random()*23,sign:random()<.5?-1:1,independent:random()<.55,count:Math.min(maxCopies,room?2:3+Math.floor(random()*6))};lastKind=kind;serial++;}else next=age+5+random()*9;}
  const u=event?Math.max(0,age-event.start):0,env=event&&allowed?ease(u/6)*ease((event.length-u)/7):0;
- const targets=empty();if(event){const s=headScale,sign=event.sign;for(let i=0;i<4;i++){const j=i+1,side=i%2?-1:1,k=Math.ceil(j/2);let x=0,y=0,z=0,scale=1;
- if(event.kind==='row'){x=side*k*1.62*s;scale=.66;}
- else if(event.kind==='snake'){x=sign*j*1.23*s;y=(.25*j+.40*Math.sin(j*.85-u*.25))*s;z=.28*Math.sin(j*.95-u*.23)*s;scale=.84-j*.095;}
- else{x=side*k*.94*s;y=(.92*k)*s;z=(i%2?.58:-.58)*s;scale=.70-j*.075;}
- if(room){x*=.80;y*=.75;z*=.65;}
- targets[i]={offset:[x,y,z],scale,opacity:env*(event.kind==='echo'?.62:1),tint:event.independent?(.5+.5*Math.sin(j*2.1+u*.19))*.65:0,stretchX:event.independent?1+env*.28*Math.sin(j*1.8+u*.29)*( .45+.55*texture):1,stretchZ:event.independent?1+env*.36*Math.cos(j*1.5+u*.21)*(.45+.55*harmony):1,treatment:event.independent?[env*(.20+.65*(.5+.5*Math.sin(j*2.4+u*.13))),env*(.15+.65*(.5+.5*Math.cos(j*1.7-u*.19)))*(.45+.55*energy),env*(.12+.72*(.5+.5*Math.sin(j*3.2+u*.11)))*(.45+.55*texture)]:[0,0,0]};}}
+ const targets=empty();if(event){const s=headScale,sign=event.sign;for(let i=0;i<Math.min(event.count,maxCopies,8);i++){const j=i+1,side=i%2?-1:1,k=Math.ceil(j/2);let x=0,y=0,z=0,scale=1;
+ if(event.kind==='row'){x=side*k*1.54*s;scale=.70;}
+ else if(event.kind==='snake'){x=sign*j*1.35*s;y=(.25*j+.52*Math.sin(j*.85-u*.16))*s;z=.54*Math.sin(j*.74-u*.15)*s;scale=Math.max(.48,.90-j*.052);}
+ else{x=side*k*1.18*s;y=(.92*k)*s;z=(i%2?.58:-.58)*s;scale=Math.max(.46,.78-j*.04);}
+ if(room){x*=.75;y*=.50;z*=.52;scale*=.74;}
+ targets[i]={offset:[x,y,z],scale,opacity:env*(event.kind==='echo'?.86:1),tint:event.independent?(.5+.5*Math.sin(j*2.1+u*.19))*.65:0,stretchX:event.independent?1+env*.28*Math.sin(j*1.8+u*.29)*( .45+.55*texture):1,stretchZ:event.independent?1+env*.36*Math.cos(j*1.5+u*.21)*(.45+.55*harmony):1,treatment:event.independent?[env*(.20+.65*(.5+.5*Math.sin(j*2.4+u*.13))),env*(.15+.65*(.5+.5*Math.cos(j*1.7-u*.19)))*(.45+.55*energy),env*(.12+.72*(.5+.5*Math.sin(j*3.2+u*.11)))*(.45+.55*texture)]:[0,0,0]};}}
  // Fixed slot identity means the sorter and shader agree even during a fade.
- const a=1-Math.exp(-dt/1.15);slots=slots.map((v,i)=>{const t=targets[i],hidden=v.opacity<.001&&t.opacity<.02;return {offset:hidden?t.offset.slice():v.offset.map((x,k)=>x+(t.offset[k]-x)*a),scale:hidden?t.scale:v.scale+(t.scale-v.scale)*a,opacity:v.opacity+(t.opacity-v.opacity)*a,tint:v.tint+(t.tint-v.tint)*a,stretchX:v.stretchX+(t.stretchX-v.stretchX)*a,stretchZ:v.stretchZ+(t.stretchZ-v.stretchZ)*a,treatment:v.treatment.map((x,k)=>x+(t.treatment[k]-x)*a)};});
+ const a=1-Math.exp(-dt/1.15);slots=slots.map((v,i)=>{const t=targets[i],hidden=v.opacity<.003,retiring=t.opacity<.002&&!hidden;return {offset:retiring?v.offset.slice():hidden?t.offset.slice():v.offset.map((x,k)=>x+(t.offset[k]-x)*a),scale:retiring?v.scale:hidden?t.scale:v.scale+(t.scale-v.scale)*a,opacity:v.opacity+(t.opacity-v.opacity)*a,tint:v.tint+(t.tint-v.tint)*a,stretchX:v.stretchX+(t.stretchX-v.stretchX)*a,stretchZ:v.stretchZ+(t.stretchZ-v.stretchZ)*a,treatment:v.treatment.map((x,k)=>x+(t.treatment[k]-x)*a)};});
  return {slots:slots.map(s=>({...s,offset:s.offset.slice()})),kind:event?.kind||'',strength:Math.max(...slots.map(s=>s.opacity)),extent:Math.max(0,...slots.map(s=>Math.hypot(s.offset[0],s.offset[1])*s.opacity)),fast,serial};
  }};
 }

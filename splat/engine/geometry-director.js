@@ -1,5 +1,5 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-import './geometry-kernel.js?v=84.25';
+import './geometry-kernel.js?v=84.29';
 import {activeFace} from './face-library.js?v=84.10';
 const {identity,warp}=globalThis.SplatGeometry;
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x);},mix=(a,b,t)=>a+(b-a)*t;
@@ -7,9 +7,9 @@ const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x);return x*
 export const faceRegions=activeFace.regions;
 export const deformationNames=['stretch X','stretch Y','stretch Z','compression','shear','twist','melt','local face','peel','tumble','growth','elastic squeeze','torsional fold'];
 export const neutralGeometry=()=>({headMatrix:identity.slice(),roomMatrix:identity.slice(),headField:[0,0],roomField:[0,0],region:faceRegions[0].slice(),shift:[0,0,0,0],peel:0,peelFade:0,headShape:0,roomShape:0,rotation:[0,0,0],growth:1,skin:.5,hair:.5,mode:'still',target:'both'});
-export function createGeometryDirector(random=Math.random){let age=0,next=4,event=null,lastCue=-Infinity,serial=0,previousMode=-1,scope='both',lastScope=-1,skin=.5,hair=.5,headScope=1,roomScope=1,settle=0;
- const choose=(t,profile,story,headVisible,roomVisible)=>{const weights=[1,1,1,.9,.9,1+.7*(profile.mechanical||0),1+.7*(profile.atmospheric||0),headVisible?3.2:0,headVisible?2.2:0,headVisible?1.3:0,headVisible?1.4:0,1.0+.65*(story.pace||0),.85+.65*(profile.mechanical||0)];for(let i=0;i<weights.length;i++)weights[i]*=(i===previousMode?.30:1)*(i<=6||i>=11?1+.75*(story.pace||0)+1.5*(story.impact||0):1);let r=random()*weights.reduce((a,b)=>a+b,0),k=weights.findIndex(w=>(r-=w)<0);if(k<0)k=0;previousMode=k;const target=k>=7&&k<=10?'head':headVisible&&roomVisible?(random()<.46?'head':random()<.72?'room':'both'):headVisible?'head':'room';const fullPeel=k===8&&random()<.34,vanishPeel=fullPeel&&random()<.52;return {start:t,length:(10+random()*16)/(1+.48*(story.pace||0))+(vanishPeel?8:0),k,target,sign:random()<.5?-1:1,amount:Math.min(1.18,.55+random()*.45+.20*(story.pace||0)+.28*(story.impact||0)),region:[0,1,2,3,6,7,8][Math.floor(random()*7)],axis:Math.floor(random()*3),compressAll:random()<.40,fullPeel,vanishPeel};};
- return {reset(){age=0;next=4;event=null;lastCue=-Infinity;previousMode=-1;lastScope=-1;scope='both';headScope=roomScope=1;settle=0;},update(dt,{enabled=true,shape=0,manual=false,opening=false,changing=false,mixValues=[1,0,1,1],profile={},story={},cue=false,phaseIndex=0,motion=1,forced=null}={}){const g=neutralGeometry();if(!enabled){return g;}age+=clamp(dt,0,.2);const headVisible=mixValues[3]>.05,roomVisible=mixValues[1]>.05;
+export function createGeometryDirector(random=Math.random){let age=0,next=4,event=null,lastCue=-Infinity,serial=0,previousMode=-1,scope='both',lastScope=-1,skin=.5,hair=.5,pressureSmooth=0,impactSmooth=0,headScope=1,roomScope=1,settle=0;
+ const choose=(t,profile,story,headVisible,roomVisible)=>{const weights=[1,1,1,.9,.9,1+.7*(profile.mechanical||0),1+.7*(profile.atmospheric||0),headVisible?3.2:0,headVisible?2.2:0,headVisible?1.3:0,headVisible?1.4:0,1.0+.65*(story.pace||0),.85+.65*(profile.mechanical||0)];for(let i=0;i<weights.length;i++)weights[i]*=(i===previousMode?.30:1)*(i<=6||i>=11?1+.75*(story.pace||0)+1.5*(story.impact||0):1);let r=random()*weights.reduce((a,b)=>a+b,0),k=weights.findIndex(w=>(r-=w)<0);if(k<0)k=0;previousMode=k;const target=k>=7&&k<=10?'head':headVisible&&roomVisible?(random()<.46?'head':random()<.72?'room':'both'):headVisible?'head':'room';const fullPeel=k===8&&random()<.42,vanishPeel=fullPeel&&random()<.52;return {start:t,length:(10+random()*16)/(1+.48*(story.pace||0))+(vanishPeel?8:0),k,target,sign:random()<.5?-1:1,amount:Math.min(1.18,.55+random()*.45+.20*(story.pace||0)+.28*(story.impact||0)),region:[0,1,2,3,6,7,8][Math.floor(random()*7)],axis:Math.floor(random()*3),compressAll:random()<.40,fullPeel,vanishPeel};};
+ return {reset(){age=0;next=4;event=null;lastCue=-Infinity;previousMode=-1;lastScope=-1;scope='both';headScope=roomScope=1;pressureSmooth=impactSmooth=0;settle=0;},update(dt,{enabled=true,shape=0,manual=false,opening=false,changing=false,mixValues=[1,0,1,1],profile={},story={},cue=false,phaseIndex=0,motion=1,forced=null}={}){const g=neutralGeometry();if(!enabled){return g;}age+=clamp(dt,0,.2);const headVisible=mixValues[3]>.05,roomVisible=mixValues[1]>.05;
  // Scope only changes when the dissolution is nearly settled. No cumulative morph terms.
  if(phaseIndex!==lastScope&&(shape<.18||lastScope<0)){scope=headVisible&&roomVisible?['both','head','room'][Math.floor(random()*3)]:'both';lastScope=phaseIndex;}
  const h=manual||opening||!roomVisible||scope!=='room',r=manual||opening||!headVisible||scope!=='head';if(opening||manual||forced){headScope=h?1:0;roomScope=r?1:0;}else{const follow=1-Math.exp(-dt/3.2);headScope=mix(headScope,h?1:0,follow);roomScope=mix(roomScope,r?1:0,follow);}g.headShape=mix(Math.min(.045,shape),shape,headScope);g.roomShape=mix(Math.min(.045,shape),shape,roomScope);
@@ -23,7 +23,7 @@ export function createGeometryDirector(random=Math.random){let age=0,next=4,even
  // Physical impact is applied to the actual shared shader/sorter transform. Keep positive
  // scales, attenuate under a peel or complex deformation, and never touch guided passages.
  if(!forced&&!changing&&motion>.02&&shape<.30&&g.peel<.10){
-  const pressure=clamp(story.pressure||0),impact=clamp(story.impactGeometry||0),weight=(e?.k===9?.25:e?.k===7?.45:e?.k===6?.50:e?.k===8?0:.85);
+  pressureSmooth=mix(pressureSmooth,clamp(story.pressure||0),1-Math.exp(-dt/.18));impactSmooth=mix(impactSmooth,clamp(story.impactGeometry||0),1-Math.exp(-dt/.25));const pressure=pressureSmooth,impact=impactSmooth,weight=(e?.k===9?.25:e?.k===7?.45:e?.k===6?.50:e?.k===8?0:.85);
   const amount=clamp((.13*pressure+.36*impact)*motion*weight*ease(settle),0,.36);
   for(const subject of ['head','room']){if(subject==='head'&&!headVisible||subject==='room'&&!roomVisible)continue;const m=g[subject+'Matrix'],a=amount*(subject==='room'?.60:1);for(let j=0;j<9;j++)m[j]*=j%3===2?1-a:1+.34*a;}
  }
@@ -46,7 +46,7 @@ export function createMaterialDirector(random=Math.random){
  const neutral=()=>({head:[.48,.52,.55,0],room:[.52,.55,.50,0],lamp:[-.8,-1,.75],headRole:0,roomRole:0});
  let v=neutral(),age=0,at=-100,style=null;
  const pick=()=>Math.min(2,Math.floor(random()*3));
- function choose(){return {headRole:pick(),roomRole:pick(),head:.30+.64*random(),room:.24+.72*random(),light:.25+.75*random(),roomLight:.30+.70*random(),contrast:.25+.70*random(),lamp:[(random()-.5)*2.5,-.8-random()*.8,(random()-.35)*2.2]};}
+ function choose(){return {headRole:pick(),roomRole:pick(),head:.30+.64*random(),room:.24+.72*random(),light:.25+.75*random(),roomLight:.30+.70*random(),contrast:.25+.70*random(),lamp:[(random()<.5?-1:1)*(.55+random()*1.1),-.95-random()*.65,-.32+random()*1.75]};}
  return {reset(){v=neutral();age=0;at=-100;style=null;},update(dt,{profile={},story={},intent={},cue=false,enabled=true,opening=false,locked=false,forced=null}={}){dt=clamp(dt,0,.2);age+=dt;if(!style||(!locked&&!opening&&((cue&&age-at>13)||age-at>46))){style=choose();at=age;}
  const n=neutral(),p=profile,m=story,i=intent;
  let h=[clamp(.20+.40*style.head+.32*(m.harmony||0)+.12*(i.skin||0)),clamp(.20+.47*style.light+.32*(m.voice||0)),clamp(.18+.47*style.contrast+.32*(p.tension||0)),style.headRole/2];
