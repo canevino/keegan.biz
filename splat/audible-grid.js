@@ -1,8 +1,29 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-/* The same audible clock drives diagnostics, metronome and artwork. Tempo estimates alone never make a grid. */
+/* One audible clock. Preserve observed intervals; fall back to a slowly corrected lattice. */
 (function(root){'use strict';
-function create(){let state=null,last=-Infinity,evidence=-Infinity,challenge=null,challengeAt=0;const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));function reset(){state=null;last=evidence=-Infinity;challenge=null;}return {reset,update(g,t){if(!Number.isFinite(t))return null;if(t<last-.06||t-last>8)reset();const dt=clamp(t-last,0,.25);last=t;
- if(g&&g.confidence>=.40&&g.period>=.23&&g.period<=1.65&&Number.isFinite(g.beatTime)){if(!state){state={period:g.period,origin:g.beatTime,confidence:g.confidence,meter:g.meter||0,meterConfidence:g.meterConfidence||0,barOrigin:g.beatTime-(Math.max(1,g.beatInBar||1)-1)*g.period,meterAt:t,native:g.native};evidence=t;}else{const ratio=g.period/state.period;if(Math.abs(ratio-1)>.07){if(!challenge||Math.abs(challenge.period/g.period-1)>.05){challenge=g;challengeAt=t;}if(t-challengeAt>2.5&&g.confidence>.47){state=null;return this.update(g,t);}}else{challenge=null;evidence=t;const ref=state.origin+Math.round((g.beatTime-state.origin)/state.period)*state.period;const error=g.beatTime-ref;const period=state.period+(g.period-state.period)*(1-Math.exp(-dt/.9));state.origin=ref+clamp(error,-.12,.12)*(1-Math.exp(-dt/.7));state.period=period;if(g.native&&Math.abs(error)<.10){state.origin=g.beatTime;state.period=g.period;}state.confidence=g.confidence;state.native=g.native;if(g.meter&&g.meterConfidence>=.55){if(state.meter!==g.meter){state.meter=g.meter;state.barOrigin=g.beatTime-(g.beatInBar-1)*g.period;}state.meterConfidence=g.meterConfidence;state.meterAt=t;}}}}
- if(!state||t-evidence>5){state=null;return null;}if(t-state.meterAt>6){state.meter=0;state.meterConfidence=0;}const held=t-evidence>.35,confidence=state.confidence*(held?Math.max(.35,1-(t-evidence)*.15):1),n=Math.floor((t-state.origin)/state.period+1e-8),at=state.origin+n*state.period,phase=clamp((t-at)/state.period,0,.99999),m=state.meter,beatInBar=m?((Math.round((at-state.barOrigin)/state.period)%m)+m)%m+1:0;return {bpm:60/state.period,period:state.period,confidence,phase,beatTime:at,nextBeatTime:at+state.period,beat:Math.round(at/state.period),meter:m,meterConfidence:state.meterConfidence,beatInBar,phrase:m?(((Math.round((at-state.barOrigin)/state.period)%(m*4))+m*4)%(m*4)+phase)/(m*4):0,held,native:state.native};}};}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const mod=(x,m)=>((x%m)+m)%m;
+function create(){let state=null,last=-Infinity,evidence=-Infinity,challenge=null,challengeAt=0,interval=null,bar=null,beatSerial=0,previousBeat=null;
+ function reset(){state=null;last=evidence=-Infinity;challenge=null;interval=null;bar=null;beatSerial=0;previousBeat=null;}
+ return {reset,update(g,t){if(!Number.isFinite(t))return null;if(t<last-.06||t-last>8)reset();const dt=clamp(t-last,0,.25);last=t;
+ const nominal=g?.nominalPeriod||g?.period;
+ const valid=g&&g.confidence>=.40&&nominal>=.23&&nominal<=1.65&&Number.isFinite(g.beatTime)&&Number.isFinite(g.nextBeatTime)&&g.nextBeatTime>g.beatTime;
+ if(valid){let accept=true;if(state&&Math.abs(nominal/state.period-1)>.085){if(!challenge||Math.abs(challenge.period/nominal-1)>.05){challenge={period:nominal};challengeAt=t;}if(t-challengeAt<2.5||g.confidence<.49)accept=false;else{state=null;interval=null;bar=null;}}else challenge=null;
+ if(accept){if(!state)state={period:nominal,origin:g.beatTime,confidence:g.confidence,native:!!g.native};else{const ref=state.origin+Math.round((g.beatTime-state.origin)/state.period)*state.period,error=g.beatTime-ref;state.origin=ref+clamp(error,-.12,.12)*(1-Math.exp(-dt/.6));state.period+=(nominal-state.period)*(1-Math.exp(-dt/1.25));state.confidence=g.confidence;state.native=!!g.native;}
+ if(!g.held)evidence=t;
+ const exact=(g.native||g.measured)&&!g.held&&g.confidence>=.50&&g.beatTime<=t+.004&&g.nextBeatTime>t&&g.nextBeatTime-g.beatTime>=.20&&g.nextBeatTime-g.beatTime<=1.9;
+ // Lock a measured interval for its lifetime: a competing overlapping worker window must not restart the beat.
+ if(exact&&(!interval||t>=interval.next-.001||g.beatTime>=interval.next-.035||Math.abs(interval.at-g.beatTime)<.02&&Math.abs(interval.next-g.nextBeatTime)<.02)){
+  if(!interval||t>=interval.next-.001||g.beatTime>=interval.next-.035){interval={at:g.beatTime,next:g.nextBeatTime,native:!!g.native};state.origin=g.beatTime;}
+ }
+ if(g.meter>=2&&g.meter<=12&&g.meterConfidence>=.55&&!g.held){const origin=g.beatTime-(Math.max(1,g.beatInBar||1)-1)*nominal;if(!bar||bar.meter!==g.meter)bar={meter:g.meter,origin,confidence:g.meterConfidence,at:t,votes:0,voteBeat:g.beatTime};else{const expected=mod(Math.round((g.beatTime-bar.origin)/nominal),bar.meter)+1;if(Math.abs(g.beatTime-bar.voteBeat)>.15){bar.voteBeat=g.beatTime;if(expected!==g.beatInBar){bar.votes++;if(bar.votes>=3){bar.origin=origin;bar.votes=0;}}else bar.votes=0;}bar.at=t;bar.confidence=g.meterConfidence;}}
+ }}
+ if(!state||t-evidence>5){state=null;interval=null;bar=null;return null;}if(bar&&t-bar.at>6)bar=null;
+ const held=t-evidence>.35||!!g?.held,confidence=state.confidence*(held?Math.max(.30,1-(t-evidence)*.16):1);let at,next,measured=false,native=false;
+ if(interval&&t>=interval.at-.004&&t<interval.next){at=interval.at;next=interval.next;measured=true;native=interval.native;}else{if(interval){state.origin=interval.next;interval=null;}const n=Math.floor((t-state.origin)/state.period+1e-8);at=state.origin+n*state.period;next=at+state.period;}
+ if(previousBeat===null){previousBeat=at;}else if(at-previousBeat>Math.max(.10,state.period*.38)){beatSerial+=Math.max(1,Math.round((at-previousBeat)/state.period));previousBeat=at;}
+ const phase=clamp((t-at)/Math.max(.05,next-at),0,.999999),m=bar?.meter||0;const exactMeter=measured&&valid&&g.meter===m&&Math.abs(g.beatTime-at)<.04;const beatInBar=m?(exactMeter?g.beatInBar:mod(Math.round((at-bar.origin)/state.period),m)+1):0;const barBeat=m?Math.round((at-bar.origin)/state.period):0;
+ return {bpm:60/state.period,period:next-at,nominalPeriod:state.period,confidence,phase,beatTime:at,nextBeatTime:next,beat:beatSerial,meter:m,meterConfidence:bar?.confidence||0,beatInBar,phrase:m?(mod(barBeat-(barBeat%m)+(beatInBar-1),m*4)+phase)/(m*4):0,held,measured,native};
+ }};}
 root.SplatAudibleGrid={create};if(typeof module!=='undefined')module.exports=root.SplatAudibleGrid;
 })(globalThis);

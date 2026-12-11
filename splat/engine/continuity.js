@@ -10,58 +10,91 @@ export function createPaletteTransition(seconds=20){let from=null,target=null,el
 export function portraitArrival(age){const t=Math.max(0,age);return {clock:ease((t-.15)/5.8),camera:ease((t-.35)/11.5),material:ease((t-1.1)/13.5),effects:ease((t-.6)/10.5),geometry:ease((t-4.2)/14.5),scene:ease((t-6.5)/11.5)};}
 // Two continuous stages keep a target switch from instantly changing visible velocity.
 // Releases are slightly longer than attacks so effect families can hand off without obvious popping.
-export function createEffectTransition(count=43){const inner=new Float64Array(count),out=new Float64Array(count);return {reset(values=[]){for(let i=0;i<count;i++)inner[i]=out[i]=values[i]||0;},update(values,dt,profiles,quick=false){dt=Math.max(0,Math.min(.2,dt));for(let i=0;i<count;i++){const target=clamp(values[i]||0),p=profiles[i],rising=target>inner[i],seconds=quick? .85 : (rising?Math.max(3.2,p.attack*.82):Math.max(4.4,p.release*.86));inner[i]=slew(inner[i],target,dt,seconds*.58,quick?.55:.19);out[i]=slew(out[i],inner[i],dt,seconds*.52,quick?.50:.16);}return out;}};}
+export function createEffectTransition(count=43){const inner=new Float64Array(count),out=new Float64Array(count);return {reset(values=[]){for(let i=0;i<count;i++)inner[i]=out[i]=values[i]||0;},update(values,dt,profiles,quick=false){dt=Math.max(0,Math.min(.2,dt));for(let i=0;i<count;i++){const target=clamp(values[i]||0),p=profiles[i],rising=target>inner[i],seconds=quick? 1.35 : (rising?Math.max(3.4,p.attack*.88):Math.max(4.8,p.release*.94));inner[i]=slew(inner[i],target,dt,seconds*.58,quick?.55:.19);out[i]=slew(out[i],inner[i],dt,seconds*.52,quick?.50:.16);}return out;}};}
 
-export const celestialNames=['Galactic band','Constellation portrait','Layered star fields','Spiral filaments'];
+export const celestialNames=['Galactic band','Constellation portrait','Layered star fields','Spiral filaments','Nebula dust','Tidal clusters'];
 export function createCelestialDirector(random=Math.random){
- let age=0,next=17+random()*17,event=null,last=-1,amount=0,wave=0,angle=0,tilt=0,mode=0,scope=[0,0],forcedKey=null;
- const zero=()=>({values:[0,0,mode,tilt],motion:[angle,0],amount:0,name:'',mode});
+ let age=0,next=17+random()*17,event=null,last=-1,amount=0,wave=0,angle=0,tilt=0,mode=0,scope=[0,0],forcedKey=null,tide=0,progress=0;
+ const zero=()=>({values:[0,0,mode,tilt],motion:[angle,0,0],amount:0,name:'',mode,progress:0});
+ const harmonyHint=s=>clamp(s.harmony||0);
  const ramp=(x)=>{x=clamp(x);return x*x*x*(10+x*(-15+6*x));};
- function reset(){age=0;next=17+random()*17;event=null;last=-1;amount=wave=angle=tilt=mode=0;scope=[0,0];forcedKey=null;}
+ function reset(){age=0;next=17+random()*17;event=null;last=-1;amount=wave=angle=tilt=mode=tide=progress=0;scope=[0,0];forcedKey=null;}
  return {reset,pending(){return !!event||amount>.002||age>=next;},update(dt,{allowed=false,settled=true,head=1,room=0,story={},profile={},cue=false,forced=null,forcedProgress=0,forcedScope=null,enabled=true}={}){
- dt=Math.max(0,Math.min(.2,dt));if(!enabled){event=null;amount=wave=0;return zero();}age+=dt;
- if(forced!==null){if(forcedKey!==forced){reset();forcedKey=forced;mode=forced;tilt=mode===1?.8:.50;scope=forcedScope||[head>.05?1:0,room>.05?1:0];}const target=settled?ramp(forcedProgress/.22)*ramp((1-forcedProgress)/.28):0;amount=slew(amount,target,dt,.8,.45);angle+=dt*.045;}
+ dt=Math.max(0,Math.min(.2,dt));if(!enabled){event=null;amount=wave=tide=progress=0;return zero();}age+=dt;
+ if(forced!==null){if(forcedKey!==forced){reset();forcedKey=forced;mode=forced;tilt=mode===1?.8:.50;scope=forcedScope||[head>.05?1:0,room>.05?1:0];}progress=clamp(forcedProgress);const target=settled?ramp(forcedProgress/.22)*ramp((1-forcedProgress)/.28):0;amount=slew(amount,target,dt,.8,.45);angle+=dt*.045;}
  else{if(forcedKey!==null){forcedKey=null;event=null;next=age+35;}
  if(event&&(!allowed||age-event.start>=event.length)){event=null;next=age+20+random()*24;}
- if(!event&&amount<.001&&allowed&&settled&&age>=next){const energy=clamp(story.energy||0),air=clamp(profile.atmospheric||0),texture=clamp(story.texture||0),impact=clamp(story.impact||0);if(random()<.68+.12*air+.08*texture+.08*(cue?1:0)+.04*impact){const weights=[1+air*1.7,head>.1?2.8:0,1+texture,1+energy+impact].map((v,i)=>v*(i===last ? .28 : 1));let pick=random()*weights.reduce((a,b)=>a+b,0);mode=weights.findIndex(v=>(pick-=v)<0);if(mode<0)mode=0;last=mode;tilt=(random()<.5?-1:1)*(.25+random()*.9);angle=random()*Math.PI*2;scope=head>.05&&room>.05?(random()<.55?[1,.0]:[.0,1]):[head>.05?1:0,room>.05?1:0];event={start:age,length:25+random()*19,peak:mode===1?.89:.94+random()*.06,rate:(random()<.5?-1:1)*(.025+.055*energy)};}else next=age+4+random()*7;}
- const t=event?age-event.start:0,target=event?event.peak*ramp(t/5)*ramp((event.length-t)/7):0;amount=slew(amount,target,dt,event ? .85 : 1.1,.33);if(event||amount>.001)angle+=dt*(event?.rate||.025);}
+ if(!event&&amount<.001&&allowed&&settled&&age>=next){const energy=clamp(story.energy||0),air=clamp(profile.atmospheric||0),texture=clamp(story.texture||0),impact=clamp(story.impact||0);if(random()<.68+.12*air+.08*texture+.08*(cue?1:0)+.04*impact){const weights=[1+air*1.7,head>.1?2.8:0,1+texture,1+energy+impact,1.5+air+texture,1.15+air+harmonyHint(story)].map((v,i)=>v*(i===last ? .28 : 1));let pick=random()*weights.reduce((a,b)=>a+b,0);mode=weights.findIndex(v=>(pick-=v)<0);if(mode<0)mode=0;last=mode;tilt=(random()<.5?-1:1)*(.25+random()*.9);angle=random()*Math.PI*2;scope=head>.05&&room>.05?(random()<.55?[1,.0]:[.0,1]):[head>.05?1:0,room>.05?1:0];event={start:age,length:25+random()*19,peak:mode===1?.89:.94+random()*.06,rate:(random()<.5?-1:1)*(.025+.055*energy)};}else next=age+4+random()*7;}
+ const t=event?age-event.start:0;if(event)progress=clamp(t/event.length);else if(amount>.001)progress=1;const target=event?event.peak*ramp(t/5)*ramp((event.length-t)/7):0;amount=slew(amount,target,dt,event ? .85 : 1.1,.33);if(event||amount>.001)angle+=dt*(event?.rate||.025);}
  if(amount<.0008&&!event&&forced===null)amount=0;
- const impulse=clamp(Math.max(story.beat||0,(story.impactGeometry||0)*1.2));wave=slew(wave,amount>0?impulse:0,dt,impulse>wave ? .07 : .55,8);
- return {values:[amount*scope[0],amount*scope[1],mode,tilt],motion:[angle,wave],amount,name:amount>.002?celestialNames[mode]:'',mode};
+ const impulse=clamp(Math.max(story.beat||0,(story.impactGeometry||0)*1.2));wave=slew(wave,amount>0?impulse:0,dt,impulse>wave ? .20 : .85,2.8);tide=slew(tide,amount>0?Math.sin(Math.PI*progress)**2:0,dt,.85,.35);
+ return {values:[amount*scope[0],amount*scope[1],mode,tilt],motion:[angle,wave,tide],amount,name:amount>.002?celestialNames[mode]:'',mode,progress};
  }};
 }
 
-// Separate image-space lanes, retaining the full original effect deck in global mode.
-export const subjectEffectIndices=[6,9,29,24,11,25,4,30,16,17,18,33];
+// Subject lanes: the global deck is unchanged. These indices have dedicated
+// lightweight optical kernels. Expensive glyph/atlas and full flow/sort variants
+// keep their original global pipeline (the local temporal/rank versions differ).
+export const subjectEffectIndices=[0,1,2,3,4,5,6,9,10,11,12,14,16,17,18,19,20,21,22,23,24,25,26,29,30,31,32,33,34,35,36,37,38,39,40,41,42];
+const subjectEffectSet=new Set(subjectEffectIndices);
+const localSupport=[6,9,29,30,39,41,26,0,2,14];
 export function createSubjectEffects(random=Math.random){
- let age=0,next=10,until=0,scope='',gain=0,last='';
- function reset(){age=0;next=10;until=0;scope=last='';gain=0;}
- return {reset,update(dt,{allowed=false,weights=[],story={},cue=false,forced='',directed=null,performance=17}={}){
-   dt=clamp(dt,0,.2);age+=dt;
-   const enabled=allowed&&(performance<(gain>.1?53:43)||!!forced);
+ let age=0,next=10,until=0,choice=null,gain=0,last='',requestKey='',pending=null;
+ const weightsHead=new Float32Array(43),weightsRoom=new Float32Array(43);
+ function reset(){age=0;next=10;until=0;choice=pending=null;gain=0;last=requestKey='';weightsHead.fill(0);weightsRoom.fill(0);}
+ function choose(scope,variant,key,{head,room,copies,region,slot,paired=false}={}){
+   if(!scope||scope==='copy'&&!copies)return null;if(scope==='region'&&!head)return null;if(scope==='additive'&&!room)return null;
+   if(scope==='head'&&!head||scope==='room'&&!room)return null;
+   const selectedSlot=scope==='copy'?Math.max(1,Math.min(copies,slot||1+Math.floor(random()*copies))):0;
+   return {scope,variant,key,slot:selectedSlot,region:region??[0,1,2,3,6,7,8][Math.floor(random()*7)],paired,secondary:localSupport[Math.floor(random()*localSupport.length)],seed:random()*1024,level:0};
+ }
+ return {reset,update(dt,{allowed=false,weights=[],story={},cue=false,forced='',forcedEffect=null,directed=null,master=false,performance=17,head=true,room=true,copies=0,progress=1}={}){
+   dt=Math.max(0,Math.min(.2,Number.isFinite(dt)?dt:0));age+=dt;
+   const expensive=[12,16,17,18,42].includes(directed?.variant??choice?.variant);const enabled=allowed&&(!master||!!directed||!!forced)&&(performance<(expensive?(gain>.1?58:48):(gain>.1?76:65))||!!forced);
+   const available={head,room,copies};let wanted=null;
    if(enabled&&(forced||directed)){
-     scope=forced||directed.target;until=age+dt;next=age+8;
-   }else if(enabled&&age>=next&&age>=until&&gain<.012){
-     if(cue||random()<.55){const h=(.55+.55*(story.voice||0))*(last==='head'?.48:1);
-       const r=(.55+.55*(story.space||0))*(last==='room'?.48:1);
-       scope=random()*(h+r)<h?'head':'room';last=scope;until=age+12+random()*17;next=until+10+random()*14;
-     }else next=age+5+random()*8;
-   }
-   const target=enabled&&(forced||directed||age<until)?1:0;
-   gain=slew(gain,target,dt,target>gain?1.4:2,.6);
-   if(gain<.002&&!target)scope='';
-   const h=new Float32Array(12),r=new Float32Array(12),result={head:h,room:r,global:null,scope,gain,active:false,temporal:false};
-   if(!scope||gain<.002)return result;
-   const lane=scope==='head'?h:r;
-   for(let i=0;i<subjectEffectIndices.length;i++){
-     const k=subjectEffectIndices[i];
-     lane[i]=clamp((forced?([.52,.38,.35,.26,.25,.15,.0,.14,.36,.0,.0,.0][i]):weights[k]||0)*gain);
-   }
+     const key=forced?'guided:'+forced+':'+forcedEffect:'plan:'+directed.id+':'+directed.family+':'+directed.variant;
+     if(key!==requestKey||(!pending&&forced==='copy'&&copies>0)){
+       requestKey=key;let scope=forced||directed.target;
+       if(!forced&&directed.family==='ensemble')scope=copies?'copy':'';
+       else if(!forced){
+         if(head&&room){if(scope==='head'&&random()<.18)scope='region';else if(scope==='room'&&random()<.20)scope='additive';}
+         else if(head)scope=random()<.62?'region':'';else if(room)scope=random()<.58?'additive':'';
+       }
+       const variant=forcedEffect??(forced?null:directed.variant);
+       pending=choose(scope,variant,key,{...available,region:directed?.region,paired:!forced&&head&&room&&['head','room'].includes(scope)&&random()<.28});if(pending)pending.kind=forced?'guided':directed.family;
+     }
+     wanted=pending;until=age+dt;next=age+8;
+   }else if(enabled&&!master){
+     if(age>=next&&age>=until&&gain<.012){
+       const pool=[...(head?['head','region']:[]),...(room?['room','additive']:[]),...(copies?['copy']:[])].filter(x=>x!==last);
+       if(pool.length&&(cue||random()<.55)){const scope=pool[Math.floor(random()*pool.length)];last=scope;pending=choose(scope,null,'free:'+age,available);until=age+12+random()*17;next=until+10+random()*14;}else next=age+5+random()*8;
+     }
+     if(age<until)wanted=pending;
+   }else{requestKey='';pending=null;}
+   const same=!!choice&&!!wanted&&choice.key===wanted.key;
+   // Fade out the old mask before changing its identity. A copy or region must
+   // not inherit another subject's feedback buffer.
+   if(!same&&gain<.002){choice=wanted;gain=0;}
+   const valid=choice&&(choice.scope==='copy'?head&&copies>=choice.slot:choice.scope==='region'||choice.scope==='head'?head:room);
+   const target=enabled&&valid&&wanted?.key===choice.key?1:0;
+   gain=slew(gain,target,dt,target>gain?1.35:1.75,.55);
+   weightsHead.fill(0);weightsRoom.fill(0);
+   const result={head:weightsHead,room:weightsRoom,global:null,scope:choice?.scope||'',key:choice?.key||'',slot:choice?.slot||0,region:choice?.region||0,gain,seed:choice?.seed||0,active:false,temporal:false};
+   if(!choice||!valid||gain<.002)return result;
+   const lane=choice.scope==='room'?weightsRoom:weightsHead,other=choice.scope==='room'?weightsHead:weightsRoom;
+   if(choice.variant!=null&&subjectEffectSet.has(choice.variant)){
+     const k=choice.variant;const level=target?(choice.kind==='guided'? .78 : choice.kind==='ensemble'? .58*Math.max(0,Math.sin(Math.PI*progress)) : weights[k]||0):choice.level;choice.level=slew(choice.level,level,dt,.85,.65);lane[k]=clamp(choice.level*gain);
+   }else if(choice.kind==='guided'){for(const [k,v] of [[6,.52],[9,.38],[29,.35],[24,.26],[11,.25],[25,.15],[30,.14],[16,.36]])lane[k]=v*gain;}
+   else for(const k of subjectEffectIndices)lane[k]=clamp((weights[k]||0)*gain);
+   if(choice.paired&&lane.some(v=>v>.025))other[choice.secondary]=.22*gain*Math.max(.35,Math.sin(Math.PI*progress));
    if(!lane.some(v=>v>.003))return result;
-   const global=Float32Array.from(weights);
-   if(directed||forced){for(let i=0;i<global.length;i++)global[i]*=1-gain;}
-   else for(const k of subjectEffectIndices)global[k]*=1-gain;
-   result.global=global;result.active=true;result.temporal=lane[8]>.003||lane[9]>.003;
+   const global=Float32Array.from({length:43},(_,k)=>weights[k]||0);
+   // A supported isolated lead is removed from the global pass continuously;
+   // unsupported effects retain the full-frame implementation.
+   for(const k of subjectEffectIndices)if(lane[k]>.003)global[k]*=1-gain;
+   if(choice.kind==='guided')global.fill(0);
+   result.global=global;result.active=true;result.temporal=[12,16,17,42].some(k=>lane[k]>.003||other[k]>.003);
    return result;
  }};
 }

@@ -1,5 +1,5 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-import {activeFace} from './face-library.js?v=84.10';
+import {activeFace} from './face-library.js?v=84.40';
 // Full FACE J v25 height ≈2.036 (1–99%); .14 ≈.285 room units. Room fits within the head at .14.
 export const layouts={head:[1,0,1,1],room:[1,1,1,0],portrait:[1,1,.14,1],interior:[.14,1,1,.64]};
 export const labels={head:activeFace.label,room:'Room',portrait:activeFace.label+' in room',interior:'Room inside '+activeFace.label};
@@ -74,39 +74,60 @@ export function headView(t,kind,headScale=1,energy=.4,pose=headPose(0,[1,0,1,1])
 export function createHeadEnsemble(random=Math.random){
  let age=0,next=21+random()*23,event=null,lastKind='',serial=0,fast=0;
  const empty=()=>Array.from({length:8},()=>({offset:[0,0,0],scale:1,opacity:0,tint:0,stretchX:1,stretchZ:1,treatment:[0,0,0]}));
- let slots=empty();
- const choices=['row','snake','echo'];
- return {running(){return !!event;},pending(){return !!event||age>=next;},reset(){age=0;next=21+random()*23;event=null;lastKind='';slots=empty();fast=0;},update(dt,{allowed=false,headScale=1,room=false,energy=0,texture=0,harmony=0,grid=null,cue=false,forced=null,directed=null,beat=0,maxCopies=8}={}){
+ let slots=empty(),pile=0,pileFill=0,pileSpread=0,pulse=0;
+ const choices=['row','snake','echo','merge','braid','budding'];
+ return {running(){return !!event;},pending(){return !!event||age>=next;},reset(){age=0;next=21+random()*23;event=null;lastKind='';slots=empty();fast=0;pile=pileFill=pileSpread=pulse=0;},update(dt,{allowed=false,headScale=1,room=false,energy=0,texture=0,harmony=0,grid=null,cue=false,forced=null,directed=null,beat=0,maxCopies=8,forcedDuration=40}={}){
  dt=Math.min(.2,Math.max(0,dt));age+=dt;
  const rhythmic=grid?.confidence>.58&&grid?.bpm>=112?Math.min(1,(grid.bpm-100)/55)*(.5+.5*energy):0;
- fast+=(rhythmic-fast)*(1-Math.exp(-dt/3));
+ fast+=(rhythmic-fast)*(1-Math.exp(-dt/3));pulse+=(clamp(beat)-pulse)*(1-Math.exp(-dt/.50));
  if(directed&&allowed&&event?.directorId!==directed.id){
    event={kind:directed.variant,start:age-directed.age,length:directed.length,sign:directed.sign,
      independent:true,count:Math.min(directed.count,maxCopies),directorId:directed.id};
    serial++;
  }
  if(!directed&&event?.directorId!=null){event=null;next=age+20;}
- if(forced&&allowed&&event?.kind!==forced){event={kind:forced,start:age,length:30,sign:1,independent:true,count:Math.min(8,maxCopies)};}
+ if(forced&&allowed&&event?.kind!==forced){event={kind:forced,start:age,length:Math.max(28,forcedDuration),sign:1,independent:true,count:Math.min(8,maxCopies)};}
  if(!forced&&!directed&&event&&age-event.start>=event.length){event=null;next=age+20+random()*30;}
- if(!event&&!directed&&allowed&&maxCopies>=1&&slots.every(s=>s.opacity<.003)&&age>=next){const weights=[.9+harmony,1.6+1.9*fast,.65+texture].map((w,i)=>w*(choices[i]===lastKind?.4:1));if(cue||random()<.65+.25*energy){let r=random()*weights.reduce((a,b)=>a+b,0);const kind=choices[weights.findIndex(w=>(r-=w)<0)]||choices[0];event={kind,start:age,length:26+random()*23,sign:random()<.5?-1:1,independent:random()<.55,count:Math.min(maxCopies,room?2:3+Math.floor(random()*6))};lastKind=kind;serial++;}else next=age+5+random()*9;}
+ if(!event&&!directed&&allowed&&maxCopies>=1&&slots.every(s=>s.opacity<.003)&&age>=next){const weights=[.9+harmony,1.6+1.9*fast,.65+texture,.85+harmony,maxCopies>=4?1.2:0,.85+texture].map((w,i)=>w*(choices[i]===lastKind?.4:1));if(cue||random()<.65+.25*energy){let r=random()*weights.reduce((a,b)=>a+b,0);const kind=choices[weights.findIndex(w=>(r-=w)<0)]||choices[0];event={kind,start:age,length:26+random()*23,sign:random()<.5?-1:1,independent:random()<.55,count:Math.min(maxCopies,room?2:3+Math.floor(random()*6))};lastKind=kind;serial++;}else next=age+5+random()*9;}
  const u=event?Math.max(0,directed?.id===event.directorId&&directed?directed.age:age-event.start):0;
  const env=event&&allowed?ease(u/4.6)*ease((event.length-u)/5.4):0;
- const targets=empty();if(event){const s=headScale,sign=event.sign;for(let i=0;i<Math.min(event.count,maxCopies,8);i++){const j=i+1,side=i%2?-1:1,k=Math.ceil(j/2);let x=0,y=0,z=0,scale=1;
+ const progress=event?clamp(u/event.length):1,isPile=event?.kind==='pile'&&allowed&&!room;
+ const fill=isPile?ease(progress/.37)*ease((1-progress)/.24):0,spread=isPile?ease((progress-.53)/.23):pileSpread;
+ pile+=( (isPile?env:0)-pile)*(1-Math.exp(-dt/1.2));pileFill+=(fill-pileFill)*(1-Math.exp(-dt/.65));pileSpread+=(spread-pileSpread)*(1-Math.exp(-dt/.85));if(pile<.002&&!isPile)pileSpread=0;
+ const targets=empty();if(event&&event.kind!=='pile'){const s=headScale,sign=event.sign;for(let i=0;i<Math.min(event.count,maxCopies,8);i++){const j=i+1,side=i%2?-1:1,k=Math.ceil(j/2);let x=0,y=0,z=0,scale=1,reveal=1;
  const along=side*k,spread=.80+.20*ease(u/5);
  if(event.kind==='row'){
    x=along*1.64*s*spread;y=.15*k*k*s;z=.12*Math.sin(along*1.1)*s;scale=.76;
+ }else if(event.kind==='merge'){
+   const progress=Math.max(0,Math.min(1,u/event.length)),join=ease((progress-.20)/.25)*ease((.83-progress)/.22),a=j*2.399963+sign*u*.075;
+   const r=s*(1.35+.34*k)*(1-.83*join);x=r*Math.cos(a);z=r*Math.sin(a)*.72;y=s*(.25+.18*k)*(1-.55*join);scale=.83-.18*join;
  }else if(event.kind==='snake'){
    // The primary head sits at the middle joint of a traveling S curve.
-   const wave=u*.23, bend=Math.sin(along*.91+wave)-Math.sin(wave);
-   x=sign*along*1.40*s*spread;y=(.24*k+.38*bend)*s;
-   z=(.86*bend+.16*along)*s;scale=Math.max(.55,.94-k*.074);
+   const wave=u*.20, bend=Math.sin(along*.79+wave)-Math.sin(wave),prop=pulse*Math.sin(along*.9-wave*2);
+   x=sign*along*.84*s*spread;y=(.12*k+.65*bend+.055*prop)*s;
+   z=(1.04*bend+.12*along+.07*prop)*s;scale=Math.max(.56,.95-k*.069+.045*prop);
+ }else if(event.kind==='braid'){
+   const a=k*.76-u*.19,prop=pulse*Math.sin(a*1.7);x=side*(.72*k+.38)*s*spread;y=(.18*k+side*.58*Math.cos(a))*s;z=(side*.78*Math.sin(a)+.12*k+.08*prop)*s;scale=.88-.068*k+.035*prop;
+ }else if(event.kind==='budding'){
+   const grow=ease((progress-.055*j)/.23),release=ease((.94-progress)/.18);const a=j*2.399963+u*.055*sign,r=(.70+.37*k)*grow*s;
+   x=r*Math.cos(a);y=(.30+.17*k)*grow*s;z=r*Math.sin(a)*.73;scale=.19+(.73-.055*k)*grow;reveal=grow*release;
  }else{
    x=side*k*1.08*s;y=(.64*k+.18*side)*s;z=side*(.56+.36*k)*s;scale=Math.max(.48,.88-k*.10);
  }
  if(room){x*=.75;y*=.50;z*=.52;scale*=.74;}
- targets[i]={offset:[x,y,z],scale,opacity:env,tint:event.independent?(.5+.5*Math.sin(j*2.1+u*.19))*.65:0,stretchX:event.independent?1+env*.28*Math.sin(j*1.8+u*.29)*( .45+.55*texture):1,stretchZ:event.independent?1+env*.36*Math.cos(j*1.5+u*.21)*(.45+.55*harmony):1,treatment:event.independent?[env*(.20+.65*(.5+.5*Math.sin(j*2.4+u*.13))),env*(.15+.65*(.5+.5*Math.cos(j*1.7-u*.19)))*(.45+.55*energy),env*(.12+.72*(.5+.5*Math.sin(j*3.2+u*.11)))*(.45+.55*texture)]:[0,0,0]};}}
+ targets[i]={offset:[x,y,z],scale,opacity:env*reveal*(event.kind==='merge'?1-.30*ease((u/event.length-.24)/.22)*ease((.79-u/event.length)/.18):1),tint:event.independent?(.5+.5*Math.sin(j*2.1+u*.19))*.65:0,stretchX:event.independent?1+env*.28*Math.sin(j*1.8+u*.29)*( .45+.55*texture):1,stretchZ:event.independent?1+env*.36*Math.cos(j*1.5+u*.21)*(.45+.55*harmony):1,treatment:event.independent?[env*(.20+.65*(.5+.5*Math.sin(j*2.4+u*.13))),env*(.15+.65*(.5+.5*Math.cos(j*1.7-u*.19)))*(.45+.55*energy),env*(.12+.72*(.5+.5*Math.sin(j*3.2+u*.11)))*(.45+.55*texture)]:[0,0,0]};}}
  // Fixed slot identity means the sorter and shader agree even during a fade.
  const a=1-Math.exp(-dt/1.15);slots=slots.map((v,i)=>{const t=targets[i],hidden=v.opacity<.003,retiring=t.opacity<.002&&!hidden;return {offset:retiring?v.offset.slice():hidden?t.offset.slice():v.offset.map((x,k)=>x+(t.offset[k]-x)*a),scale:retiring?v.scale:hidden?t.scale:v.scale+(t.scale-v.scale)*a,opacity:v.opacity+(t.opacity-v.opacity)*a,tint:v.tint+(t.tint-v.tint)*a,stretchX:v.stretchX+(t.stretchX-v.stretchX)*a,stretchZ:v.stretchZ+(t.stretchZ-v.stretchZ)*a,treatment:v.treatment.map((x,k)=>x+(t.treatment[k]-x)*a)};});
- return {slots:slots.map(s=>({...s,offset:s.offset.slice()})),kind:event?.kind||'',strength:Math.max(...slots.map(s=>s.opacity)),extent:Math.max(0,...slots.map(s=>Math.hypot(...s.offset)*s.opacity)),fast,serial};
+ return {slots:slots.map(s=>({...s,offset:s.offset.slice()})),kind:event?.kind||'',strength:Math.max(pile,...slots.map(s=>s.opacity)),extent:Math.max(pile*4,0,...slots.map(s=>Math.hypot(...s.offset)*s.opacity)),pile,pileFill,pileSpread,fast,serial};
  }};
+}
+
+// A bounded curved penetration of the abstract particle volume. Only the high-
+// abstraction portion may enter the interior; the envelope releases to the normal camera.
+export function celestialFlight({progress,amount,mode,origin,center:focus,scale=1,sign=1,style=0}){
+ const w=ease((amount-.20)/.44),gate=ease((amount-.71)/.20),t=clamp(progress),dive=ease((t-.23)/.25)*ease((.82-t)/.26)*gate*[1,.72,.36][style%3];
+ const d=origin.map((v,i)=>v-focus[i]),a=Math.atan2(d[1],d[0])+sign*[.94,1.52,2.12][style%3]*ease((t-.10)/.72),e=[.15,.38,-.12][style%3]+(.15+.025*mode)*Math.sin(t*Math.PI*2),rad=scale*(6.3-5.55*dive);
+ const n=[Math.cos(a)*Math.cos(e),Math.sin(a)*Math.cos(e),Math.sin(e)],side=[-Math.sin(a),Math.cos(a),0],eye=focus.map((v,i)=>v+rad*n[i]+scale*.32*dive*side[i]);
+ const aim=focus.map((v,i)=>v-scale*.65*dive*n[i]+scale*.15*dive*side[i]);
+ return {eye,aim,fov:54+12*dive,weight:w,dive};
 }

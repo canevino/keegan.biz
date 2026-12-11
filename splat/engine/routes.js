@@ -1,8 +1,8 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
 // One immutable passage plan owns camera, subject scales, opacity, and gaze. No portal renderer.
-import {activeFace} from './face-library.js?v=84.10';
+import {activeFace} from './face-library.js?v=84.40';
 export const center=[-.65,-.55,1.45];
-export const passageKinds=['direct','window','eyes','return','nested','ear','earReverse','windowReverse','pulse','tv','floor','table'];
+export const passageKinds=['direct','window','eyes','return','nested','ear','earReverse','windowReverse','pulse','tv','floor','table','rearFurniture','windowWall'];
 const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -29,7 +29,7 @@ export function openingHeadView(age,hold,end,scale=1){
 }
 export function createPassagePlan(variant,side,start){
  if(variant==='pulse')return rhythmicEyePlan(side,start,start.rhythm);
- if(variant==='tv'||variant==='floor'||variant==='table')return surfacePlan(variant,start);
+ if(Object.hasOwn(roomSurfaces,variant))return surfacePlan(variant,start);
  if(!passageKinds.includes(variant))variant='direct';
  if(variant==='windowReverse')return reverseWindow(side,start);
  const k=side<0?0:1,j=1-k,sign=k===0?-1:1;
@@ -114,16 +114,16 @@ export function createPassagePlan(variant,side,start){
    marks.windowEnter=time;
    // The pupil and window have different coordinate frames. Bend only in the short
    // space before the pane; cross its measured center exactly on the room axis.
-   const alignTime=.65,throughTime=(crossEnd[1]-paneCenter[1])/exitVel[1];
+   const alignTime=1.15,throughTime=(crossEnd[1]-paneCenter[1])/exitVel[1];
    append('Immediately align through window',alignTime,paneCenter,[0,1,0],{scene:[mini,1,startScale,.01],kind:'room',angle:59,endVelocity:exitVel,offsetTo:alignedOffset});
    marks.windowCenter=time;
    append('Cross calibrated window',throughTime,crossEnd,[0,1,0],{scene:[mini,1,startScale,0],kind:'room',angle:61,endVelocity:exitVel,offsetTo:alignedOffset});
    marks.roomCross=time;marks.roomReady=time;
-   const destination=[pane[0]*.38,-.80,1.65],destVel=[.02,.08,0],duration=11;
+   const destination=[pane[0]*.72,-1.55,1.76],destVel=[0,.035,0],duration=13;
    // Expand and translate as one space, using exact endpoint world tangents.
    const localB=add(paneExit,mul(exitVel,duration/(3*mini))),localC=sub(destination,mul(destVel,duration/3));
    append('Window opens into full room',duration,destination,[0,1,0],{scene:ROOM,kind:'room',angle:61,endVelocity:destVel,offsetTo:[0,0,0],curve:(u,q)=>add(roomAt(bezier(paneExit,localB,localC,destination,u),lerp(mini,1,q)),mul(alignedOffset,1-q))});
-   const reveal=[-.54,-.36,1.68],focus=[-.65,-1.30,1.53];
+   const reveal=[pane[0]*.55,-1.16,1.68],focus=[pane[0],-2.89,2.02];
    append('Turn / reveal room and window',9,reveal,unit(sub(focus,reveal)),{scene:ROOM,kind:'room',angle:62,endVelocity:[0,0,0]});
  }else{
    const window=false,nested=variant==='nested';
@@ -147,6 +147,7 @@ export function createPassagePlan(variant,side,start){
    append('Arrive in room',8,b,unit(sub(focus,b)),{scene:finalLayout,kind:nested?'interior':'room',angle:61,endVelocity:mul(unit(sub(b,a)),.022*finalScale)});
    const drift=roomAt(add(destination,[.10,.16,.035]),finalScale);
    append('Room interior / drift',7,drift,unit(sub(focus,drift)),{scene:finalLayout,kind:nested?'interior':'room',angle:60,endVelocity:mul(unit(sub(drift,b)),.022*finalScale)});
+   if(nested){const bend=roomAt([-.86,.02,1.72],finalScale),back=roomAt([-.78,-.58,1.65],finalScale),aim=roomAt([-.74,-2.05,1.48],finalScale);append('Nested room / lateral layer',8,bend,unit(sub(aim,bend)),{scene:finalLayout,kind:'interior',angle:58,endVelocity:mul(unit(sub(back,bend)),.014*finalScale)});append('Nested room / settle',9,back,unit(sub(aim,back)),{scene:finalLayout,kind:'interior',angle:60});}
  }
  const kind=variant==='ear'?'head':variant==='nested'?'interior':variant==='eyes'||variant==='return'?'portrait':'room';
  return {variant,side,segments,marks,duration:time,kind,finalLayout:layout.slice(),pose:{rotation:R,offset},startScale,prewarm:variant!=='ear',sample(age){const t=Math.max(0,Math.min(time,age)),seg=segments.find(s=>t<s.t1)||segments.at(-1),v=seg.sample(clamp((t-seg.t0)/(seg.t1-seg.t0)));return {...v,age:t,done:t>=time,progress:t/time,headOffset:offset.slice(),headRotation:R.slice(),targetKind:kind};}};
@@ -217,20 +218,20 @@ export function rhythmicEyePlan(side,start,{period=.5,meter=4,cycles=2,phase=0}=
 
 // Measured from the converted V33 capture: TV black panel near X=-.72, Y=-2.30,
 // Z=1.28; rug/floor near Z=.31. Real scan geometry emerges through the plane.
-export const roomSurfaces={tv:{point:[-.72,-2.28,1.28],normal:[0,1,0],radius:.26,view:[-.70,-.72,1.54]},floor:{point:[-.60,-.62,.325],normal:[0,0,1],radius:.30,view:[-.63,.62,1.44]},table:{point:[-.65,-.55,.775],normal:[0,0,1],radius:.19,view:[-.78,.52,1.42]}};
+export const roomSurfaces={tv:{point:[-.72,-2.28,1.28],normal:[0,1,0],radius:.26,view:[-.70,-.72,1.54]},floor:{point:[-.60,-.62,.325],normal:[0,0,1],radius:.30,view:[-.63,.62,1.44]},table:{point:[-.65,-.55,.775],normal:[0,0,1],radius:.19,view:[-.78,.52,1.42]},rearFurniture:{point:[-.65,.85,.95],normal:[0,-1,0],radius:.18,view:[-.65,-.58,1.45]},windowWall:{point:[-2.35,-2.85,2.02],normal:[0,1,0],radius:.18,view:[-1.90,-1.28,1.72]}};
 export function surfacePlan(variant,start){
  const surface=roomSurfaces[variant]||roomSurfaces.tv,{normal,radius,view}=surface;
- const style=start.surfaceStyle||[.5,.5,.5],margin=variant==='table'?.065:variant==='floor'?.24:.16;
+ const style=start.surfaceStyle||[.5,.5,.5],margin=variant==='table'||variant==='rearFurniture'||variant==='windowWall'?.065:variant==='floor'?.24:.16;
  const point=add(surface.point,[(style[0]-.5)*margin*2,normal[2]?(style[2]-.5)*margin:0,normal[1]?(style[2]-.5)*.09:0]);
  const clip=[...normal,dot(point,normal)],reach=radius*(1.22+.22*style[1]);
  const a=start.eye.slice(),v=start.velocity||[0,0,0],g=unit(start.forward||[0,-1,0]);
  const focus=point,approach=9+style[0]*5,emerge=8+style[1]*7,hold=5+style[2]*9,retreat=10+style[0]*4,duration=approach+emerge+hold+retreat,emergeView=add(view,[.08,.04,.025]),holdView=add(emergeView,[.07,.06,.03]),finish=[-.63,.20,1.52],finishLook=unit(sub([-.65,-1.85,1.35],finish));
  const segments=[{name:'Approach '+variant,t0:0,t1:approach},{name:'Physical emergence / '+variant,t0:approach,t1:approach+emerge},{name:'Hold / '+variant,t0:approach+emerge,t1:approach+emerge+hold},{name:'Return to room',t0:approach+emerge+hold,t1:duration}];
- return {variant,side:0,kind:'room',duration,segments,marks:{readyHold:0,inside:approach},finalLayout:ROOM.slice(),pose:start.pose,prewarm:true,prewarmHead:true,sample(age){const t=Math.max(0,Math.min(duration,age)),seg=segments.find(s=>t<s.t1)||segments.at(-1),u=clamp((t-seg.t0)/(seg.t1-seg.t0)),q=smooth(u);let eye,forward,opacity=0,depth=-radius*.95,scale=radius*(.44+.25*style[1]),fov=57;
+ return {variant,side:0,kind:'room',duration,segments,marks:{readyHold:0,inside:approach},finalLayout:ROOM.slice(),pose:start.pose,prewarm:true,prewarmHead:true,sample(age){const t=Math.max(0,Math.min(duration,age)),seg=segments.find(s=>t<s.t1)||segments.at(-1),u=clamp((t-seg.t0)/(seg.t1-seg.t0)),q=smooth(u);let eye,forward,opacity=0,depth=-radius*1.6,scale=radius*(.44+.25*style[1]),fov=57;
  if(t<approach){eye=bezier(a,add(a,mul(v,approach/3)),view,view,u);forward=mixGaze(g,unit(sub(focus,view)),q);fov=lerp(start.fov||60,55,q);}
- else if(t<approach+emerge){eye=mix(view,emergeView,q);opacity=smooth(u/.22);depth=lerp(-radius*.95,reach,q);scale=lerp(radius*(.44+.25*style[1]),radius*(.72+.28*style[2]),q);forward=unit(sub(add(point,mul(normal,Math.max(0,depth))),eye));fov=55;}
+ else if(t<approach+emerge){eye=mix(view,emergeView,q);opacity=1;depth=lerp(-radius*1.6,reach,q);scale=lerp(radius*(.44+.25*style[1]),radius*(.72+.28*style[2]),q);forward=unit(sub(add(point,mul(normal,Math.max(0,depth))),eye));fov=55;}
  else if(t<approach+emerge+hold){eye=mix(emergeView,holdView,q);opacity=1;depth=reach;scale=radius*(.72+.28*style[2]);forward=unit(sub(add(point,mul(normal,depth)),eye));fov=55;}
- else{eye=mix(holdView,finish,q);opacity=1-smooth((u-.20)/.65);depth=lerp(reach,-radius*.83,q);scale=lerp(radius*(.72+.28*style[2]),radius*(.44+.25*style[1]),q);forward=mixGaze(unit(sub(add(point,mul(normal,reach)),holdView)),finishLook,q);fov=lerp(55,60,q);}
- const yaw=Math.PI+(style[0]-.5)*.8+(style[2]-.5)*.45*smooth((depth+radius)/(reach+radius)),c=Math.cos(yaw),s=Math.sin(yaw);
+ else{eye=mix(holdView,finish,q);opacity=1;depth=lerp(reach,-radius*1.6,q);scale=lerp(radius*(.72+.28*style[2]),radius*(.44+.25*style[1]),q);forward=mixGaze(unit(sub(add(point,mul(normal,reach)),holdView)),finishLook,q);fov=lerp(55,60,q);}
+ const yaw=(normal[1]<0?0:Math.PI)+(style[0]-.5)*.8+(style[2]-.5)*.45*smooth((depth+radius)/(reach+radius)),c=Math.cos(yaw),s=Math.sin(yaw);
  const R=[c,s,0,-s,c,0,0,0,1],ho=sub(add(point,mul(normal,depth)),center);return {eye,forward,aim:add(eye,mul(forward,2)),values:t>=duration?ROOM.slice():[1,1,scale,opacity],headOffset:ho,headRotation:R.slice(),roomOffset:[0,0,0],surfaceClip:clip.slice(),headShape:0,roomShape:0,fov,kind:'room',stage:seg.name,age:t,done:t>=duration,progress:t/duration,targetKind:'room'};}};
 }

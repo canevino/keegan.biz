@@ -2,7 +2,14 @@
 const clamp = (x, low = 0, high = 1) => Math.min(high, Math.max(low, x));
 const families = ['portrait', 'ensemble', 'celestial', 'spatial', 'cloud', 'peel', 'geometry', 'optics'];
 const shares = {portrait:.17, ensemble:.14, celestial:.18, spatial:.18, cloud:.08, peel:.08, geometry:.08, optics:.09};
-const spans = {portrait:[12,20], ensemble:[20,28], celestial:[18,27], spatial:[10,16], cloud:[12,18], peel:[13,19], geometry:[11,19], optics:[12,20]};
+const spans = {portrait:[15,25], ensemble:[30,42], celestial:[31,43], spatial:[12,20], cloud:[21,27], peel:[18,25], geometry:[15,22], optics:[19,29]};
+const mix=(a,b,t)=>a+(b-a)*t;
+const lanes=['camera','geometry','optics','light','color','texture'];
+const laneTargets={portrait:[.85,.34,.53,.80,.85,.56],ensemble:[.42,.18,.25,.78,.74,.35],celestial:[.38,.12,.28,.50,.70,.78],spatial:[.15,0,.06,.38,.23,.10],cloud:[.36,.14,.25,.62,.63,.68],peel:[.34,.08,.20,.75,.60,.34],geometry:[.50,.72,.24,.55,.52,.32],optics:[.48,.24,1,.52,.65,.40],rest:[.70,.26,.38,.66,.62,.42]};
+// Only the selected visual lane receives full-scale structural emphasis.
+const eventFamily={drop:['geometry','spatial','ensemble','optics'],buildup:['celestial','ensemble','geometry'],resolution:['portrait','cloud','celestial'],section:['spatial','ensemble','celestial'],rise:['geometry','ensemble','celestial'],harmony:['celestial','portrait','peel'],'instrument-in':['ensemble','geometry','optics'],'instrument-out':['portrait','cloud'],'layer-in':['geometry','optics'],'layer-out':['portrait','cloud'],fall:['cloud','portrait']};
+const impactFamily={geometry:'geometry',optics:'optics',space:'spatial',light:'portrait'};
+const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
 const register = keys => Object.fromEntries(keys.map(k => [k,0]));
 
 // Sample the audible transport once per RAF. Discontinuities re-anchor the clock
@@ -31,6 +38,17 @@ function weighted(keys, weight, random) {
 
 export function createCompositionDirector(random = Math.random) {
   const debt = register(families), deferred = register(families);
+  const motifs=new Map(), actual=register(families), selections=register(families);
+  let laneMix=laneTargets.rest.slice(), clock=0, track=null, cue=null, cueKey=null, lastStart=-Infinity, lastSpatial=-Infinity, lastScene=null, sceneAge=0, settling=false, settleAge=0, scheduled=null, rejected=0;
+  const keyFor=input=>input.motif==null?null:String(input.track??'')+':'+String(input.motif);
+  function rememberCue(input){
+    const t=input.time,story=input.story||{};if(!Number.isFinite(t))return;
+    const event=story.major||story.planned;
+    const eligible=event&&event.strength>=.58&&eventFamily[event.type]&&Number.isFinite(event.t)&&event.t>=t-.5&&event.t<=t+8;
+    const hit=story.drop?{t,type:'drop',strength:Math.max(.7,story.impact||0),families:[impactFamily[story.impactLane]||'geometry']}:eligible?{t:event.t,type:event.type,strength:event.strength,families:eventFamily[event.type]}:null;
+    if(hit){const key=hit.type+':'+Math.round(hit.t*2);if(key!==cueKey&&(!cue||hit.type==='drop'||hit.strength>=cue.strength||cue.t<t-1)){cue={...hit,key};cueKey=key;}}
+    if(cue&&t>cue.t+1.6)cue=null;
+  }
   const occupancy = register(['portrait','architecture','layered','abstract']);
   const choices = new Map();
   let number=0, current=null, rest=0, recent=[], lastSide=1, sideRun=0;
@@ -51,14 +69,15 @@ export function createCompositionDirector(random = Math.random) {
   function pick(input) {
     const {scene='head',maxCopies=0,story={},profile={},grid}=input;
     const head=scene==='head', portrait=scene==='portrait', room=scene==='room';
-    const visibleHead=!room, canEnsemble=(head||portrait)&&maxCopies>=1;
+    const visibleHead=!room, pileReady=head&&(input.pileReady??maxCopies>=4), canEnsemble=(head||portrait)&&maxCopies>=1||pileReady;
     const candidates=families.filter(k=> (k!=='ensemble'||canEnsemble) && (k!=='peel'||visibleHead) &&
-      (k!=='cloud'||input.cloudReady!==false));
+      (k!=='cloud'||input.cloudReady!==false) && (k!=='spatial'||input.spatialReady!==false&&clock-lastSpatial>15&&(!room||sceneAge>=22)));
+    const mk=keyFor(input),motif=mk?motifs.get(mk):null, cueNow=cue&&Number.isFinite(input.time)&&Math.abs(cue.t-input.time)<=1.6?cue:null;
     const total=Object.values(occupancy).reduce((a,b)=>a+b,0)||1;
-    const owed = k => clamp(({portrait:.33,architecture:.22,layered:.23,abstract:.22}[k]-occupancy[k]/total)*3,-.55,.85);
+    const owed = k => clamp(({portrait:.18,architecture:.40,layered:.20,abstract:.22}[k]-occupancy[k]/total)*3.6,-.65,1.05);
     const energy=story.energy||0, texture=story.texture||0, harmony=story.harmony||0;
     const fit = {portrait:.5+owed(room?'architecture':'portrait'), ensemble:.5+texture+owed('layered'), celestial:.55+harmony+owed('abstract'),
-      spatial:.6+owed(head?'architecture':'portrait')+(story.drop&&story.impactLane==='space'?2:0),
+      spatial:.6+owed(head?'architecture':'portrait')+(head?.85:0)+(story.drop&&story.impactLane==='space'?2:0),
       cloud:.26+texture+owed('abstract'), peel:.35+energy, geometry:.45+energy, optics:.4+(profile.mechanical||0)};
     for(const k of candidates){debt[k]+=shares[k];deferred[k]++;}
     const overdue=candidates.filter(k=>deferred[k]>=(openingDue[k]??Math.ceil(1.55/shares[k])));
@@ -66,10 +85,14 @@ export function createCompositionDirector(random = Math.random) {
     // one, use the next eligible return to give that composition a turn.
     fullWait++;
     const seekFull=!shownSerpent&&input.largeEnsembles!==false&&fullWait>=firstFullDue;
-    const priority=seekFull?(head&&maxCopies>=4?'ensemble':!head?'spatial':null):null;
-    const k=weighted(priority?[priority]:overdue.length?overdue:candidates, id=>{
+    const priority=seekFull?(head&&maxCopies>=4?'ensemble':!head&&sceneAge>28?'spatial':null):null;
+    const permittedPriority=candidates.includes(priority)?priority:null;
+    const k=weighted(permittedPriority?[permittedPriority]:overdue.length?overdue:candidates, id=>{
       const recurrence=id===recent[0] ? .035 : id===recent[1] ? .45 : 1;
-      return recurrence*Math.exp(clamp(debt[id]*2.55+fit[id],-2,5))*(overdue.length?deferred[id]:1);
+      const remembered=motif?.family===id?2.15:1;
+      const matching=cueNow?.families.includes(id)?1+2.6*cueNow.strength:1;
+      const residence=id==='spatial'&&room?clamp((sceneAge-20)/35,.15,1):id==='spatial'&&head?1.55:1;
+      return recurrence*remembered*matching*residence*Math.exp(clamp(debt[id]*2.55+fit[id],-2,5))*(overdue.length?deferred[id]:1);
     },random);
     delete openingDue[k];debt[k]=Math.max(-1,debt[k]-1);deferred[k]=0;recent=[k,...recent].slice(0,4);
     const [lo,hi]=spans[k];let length=lo+(hi-lo)*random();
@@ -79,57 +102,82 @@ export function createCompositionDirector(random = Math.random) {
     let choice=null, role='lighting', count=0;
     if(k==='ensemble'){
       const cap=Math.min(8,maxCopies,portrait?2:8);
-      choice=cap>=4?variant(['snake','row','echo'],'full formations',v=>v==='snake'?2.8:.9,'snake',seekFull):
-        variant(cap>=2?['row','echo','snake']:['row','echo'],'small formations');
-      count=cap===1?1:variant(Array.from({length:cap},(_,i)=>i+1),'size-'+cap,n=>.5+n/cap+energy*n/cap);
-      if(choice==='snake'&&cap>=4){count=Math.max(4,count);shownSerpent=true;}
+      choice=cap>=4?variant(pileReady?['snake','row','echo','merge','braid','budding','pile']:['snake','row','echo','merge','braid','budding'],'full formations',v=>(v==='snake'?2.8:v==='pile'?(.45+2*energy+1.8*(story.impact||0)):.9)*(motif?.variant===v?1.5:1),'snake',seekFull):
+        variant([...(cap>=2?['row','echo','snake','merge','budding']:cap===1?['row','echo','merge','budding']:[]),...(pileReady?['pile']:[])],'small formations '+cap+' '+pileReady);
+      count=choice==='pile'?0:cap<=1?cap:variant(Array.from({length:cap},(_,i)=>i+1),'size-'+cap,n=>.5+n/cap+energy*n/cap);
+      if(['snake','braid'].includes(choice)&&cap>=4){count=Math.max(4,count);shownSerpent=true;}
       role='individual color';
     } else if(k==='celestial'){
-      choice=variant(visibleHead?[0,1,2,3]:[0,2,3],visibleHead?'head sky':'room sky',v=>v===1?2.8:v===0?1+harmony:1+texture,visibleHead?1:null);
+      choice=variant(visibleHead?[0,1,2,3,4,5]:[0,2,3,4,5],visibleHead?'head sky':'room sky',v=>(v===1?1.7:v===4||v===5?1.5+(profile.atmospheric||0):v===0?1+harmony:1+texture)*(motif?.variant===v?1.5:1),visibleHead?1:null);
       role='star pulse';
     } else if(k==='spatial'){
       if(head){
         const pulse=grid?.confidence>.64&&!grid.held&&grid.meterConfidence>.55&&grid.bpm>=108;
         const routes=['window','nested','ear','earReverse','eyes','return','direct'];
         if(pulse)routes.push('pulse');
-        choice=variant(routes,'head routes',v=>v==='window'?2.2:v==='earReverse'?1.0:v==='pulse'?2.6:1);
+        choice=variant(routes,'head routes',v=>v==='window'?3.0:v==='earReverse'?1.0:v==='pulse'?2.6:1);
       } else if(room){
-        choice=seekFull?'windowReverse':variant(['windowReverse','tv','floor','table','portrait'],'room routes',
+        choice=seekFull?'windowReverse':variant(['windowReverse','tv','floor','table','rearFurniture','windowWall','portrait'],'room routes',
           v=>v==='windowReverse'?1.4+Math.max(0,owed('portrait')):1);
       } else choice=seekFull?'head':variant(scene==='interior'?['room','head','portrait']:['head','room','interior'],'layout '+scene);
       role='destination light';
-    } else if(k==='peel'){choice=variant(['curl','detach','slices'],'peels');role='under-surface';}
-    else if(k==='geometry'){choice=variant(visibleHead?[0,1,2,3,4,5,6,7,9,10,11,12]:[0,1,2,3,4,5,6,11,12],visibleHead?'face shapes':'room shapes');role='material';}
+    } else if(k==='peel'){choice=variant(['curl','detach','slices','strata','embers'],'peels');role='under-surface';}
+    else if(k==='geometry'){choice=variant(visibleHead?[0,1,2,3,4,5,6,7,9,10,11,12,20,21,22]:[0,1,2,3,4,5,6,11,12,13,14,15,16,17,18,19],visibleHead?'face shapes':'room shapes');role='material';}
     else if(k==='cloud'){choice=variant(['cloud','ring','ribbon'],'clouds');role='rhythm';}
-    else if(k==='optics'){choice=variant(input.effectIds||Array.from({length:43},(_,i)=>i),'optics');role='color';}
+    else if(k==='optics'){choice=variant(input.effectIds||Array.from({length:43},(_,i)=>i),'optics',v=>Math.max(.25,input.effectAffinity?.[v]??1)*(motif?.variant===v?1.4:1));role='color';}
     let side=random()<.5?-1:1;if(side===lastSide&&sideRun>=2)side=-side;
     sideRun=side===lastSide?sideRun+1:1;lastSide=side;
-    return {id:++number,family:k,variant:choice,side,count,length,age:0,progress:0,
-      support:role,target:head||k==='celestial'&&choice===1?'head':room?'room':random()<.58?'head':'room',full:choice!=='curl',
+    if(mk&&!motifs.has(mk)){if(motifs.size>=64)motifs.delete(motifs.keys().next().value);motifs.set(mk,{family:k,variant:choice});}
+    if(cueNow)cue=null;selections[k]++;lastStart=clock;if(k==='spatial')lastSpatial=clock;
+    return {id:++number,family:k,variant:choice,side,count,length,age:0,progress:0,cue:cueNow?.type||'evolution',motif:mk,dominance:0,
+      support:role,target:head||k==='geometry'&&choice>=20||k==='celestial'&&choice===1?'head':room?'room':random()<.58?'head':'room',full:choice!=='curl',
       sign:random()<.5?-1:1,region:variant([0,1,2,3,6,7,8],'regions'),axis:Math.floor(random()*3)};
   }
-  function reset(){current=null;rest=0;recent=[];choices.clear();number=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;firstFullDue=5+Math.floor(random()*4);
+  function reset(){current=null;rest=0;recent=[];choices.clear();motifs.clear();laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;firstFullDue=5+Math.floor(random()*4);
     openingDue={ensemble:3+Math.floor(random()*3),celestial:3+Math.floor(random()*3)};
     for(const k of families)debt[k]=deferred[k]=0;
     for(const k in occupancy)occupancy[k]=0;
   }
   function update(dt,input={}){
-    dt=clamp(dt,0,2);
-    if(!input.enabled){current=null;rest=0;return null;}
+    dt=clamp(dt,0,.2);
+    if(!input.enabled){current=null;rest=0;settling=false;scheduled=null;cue=null;return null;}
+    if(input.track!==undefined&&track!==input.track){track=input.track;motifs.clear();cue=cueKey=scheduled=null;}
+    if(input.jump){cue=cueKey=scheduled=null;}
+    clock+=dt;rememberCue(input);if(!cue)scheduled=null;
+    if(lastScene!==input.scene){lastScene=input.scene;sceneAge=0;}else sceneAge+=dt;
     const seen=input.abstract>.30?'abstract':input.layers>.25||['portrait','interior'].includes(input.scene)?'layered':input.scene==='room'?'architecture':'portrait';
-    occupancy[seen]+=dt;
+    // Use rolling exposure, not lifetime totals. Long previous tracks cannot starve new compositions.
+    const decay=Math.exp(-dt/480);for(const k in occupancy)occupancy[k]*=decay;occupancy[seen]+=dt;
+    for(const k of families)actual[k]*=decay;
     if(current){
-      current.age+=dt;
+      if(input.available||input.busy)current.age=Math.min(current.length,current.age+dt);
       current.progress=clamp(current.age/current.length);
+      current.dominance=ease(current.progress/.16)*ease((1-current.progress)/.23);
+      actual[current.family]+=dt*current.dominance;
+      // A long crossing retains its lease until the arrival completes.
       if(input.busy||current.age<current.length)return current;
-      rest=(current.family==='cloud'||current.family==='celestial'?4:2)+random()*4;
-      current=null;
+      rest=(current.family==='cloud'||current.family==='celestial'?3:2)+random()*2;
+      settling=true;settleAge=0;current=null;
     }
-    if(input.busy||!input.available)return null;
+    if(!input.available||input.busy)return null;
+    if(settling){settleAge+=dt;if(input.settled===false)return null;settling=false;}
+    if(input.settled===false)return null;
     rest-=dt;
-    const cue=input.story?.major||input.story?.drop||input.grid?.confidence>.55&&!input.grid.held&&input.grid.phase<.16;
-    if(rest>0||rest> -1.3&&input.grid?.confidence>.55&&!cue)return null;
-    current=pick(input);return current;
+    const t=input.time,grid=input.grid, trusted=grid?.confidence>.55&&!grid.held;
+    const audibleCue=cue&&Number.isFinite(t)&&cue.t<=t+.025&&cue.t>=t-1.6;
+    const beat=trusted&&grid.phase<.16&&(grid.meterConfidence<.55||grid.beatInBar===1);
+    // Prepare for an imminent structural cue rather than consuming the next slot one beat early.
+    if(rest<=0&&cue&&Number.isFinite(t)&&cue.t>t+.025&&cue.t<t+2.5){scheduled=cue.t;return null;}
+    if(rest>0||rest> -1.3&&trusted&&!beat&&!audibleCue)return null;
+    if(dt===0)return null;
+    scheduled=null;current=pick(input);return current;
   }
-  return {update,reset,occupancy:()=>({...occupancy})};
+  function controls(dt){
+    const family=current?.family||'rest',goal=laneTargets[family]||laneTargets.rest;
+    dt=clamp(dt,0,.2);laneMix=laneMix.map((v,i)=>mix(v,goal[i],1-Math.exp(-dt/(goal[i]<v?1.1:2.4))));
+    const out=Object.fromEntries(lanes.map((k,i)=>[k,laneMix[i]]));
+    return {...out,family,allowPalette:!settling&&!['spatial','ensemble','celestial','cloud','peel','geometry'].includes(family),allowMaterial:!settling&&['portrait','optics','rest'].includes(family),allowLight:!settling&&['portrait','optics','rest'].includes(family),lead:family==='optics'?current.variant:-1};
+  }
+  function reject(id){if(current?.id!==id)return;const k=current.family;debt[k]+=1;deferred[k]++;selections[k]=Math.max(0,selections[k]-1);current=null;rest=2;settling=true;rejected++;}
+  return {update,reset,controls,reject,occupancy:()=>({...occupancy}),diagnostics:()=>({clock,sceneAge,lastStart:Number.isFinite(lastStart)?lastStart:null,settling,settleAge,scheduled,cue:cue?.type||null,motifs:motifs.size,selections:{...selections},exposure:{...actual},rejected,lanes:Object.fromEntries(lanes.map((k,i)=>[k,laneMix[i]]))})};
 }

@@ -77,4 +77,30 @@ export function createEffectBalance(){
 }
 
 // Adapt only on active render windows. Explicit test budgets are never modified.
-export function createQualityGovernor(){let slow=0,fast=0;return {reset(){slow=fast=0;},update({fps,target,active,changing,scale,budget,ceiling,locked,room}){if(!active||changing){slow=fast=0;return {scale,budget};}if(fps<target*.88){slow++;fast=0;}else if(fps>=target*.96){fast++;slow=0;}else slow=fast=0;if(slow>=3){slow=0;if(scale>.63)scale=Math.max(.63,scale*.90);else if(room&&!locked)budget=Math.min(ceiling,Math.max(Math.min(fps<target*.50?260000:500000,ceiling),Math.round(budget*.85)));}else if(fast>=12){fast=0;if(scale<.80)scale=Math.min(.80,scale+.04);else if(room&&!locked)budget=Math.min(ceiling,Math.round(budget*1.05));}return {scale,budget};}};}
+export function createQualityGovernor(){
+ let slow=0,fast=0,lastTarget=0;
+ return {reset(){slow=fast=0;lastTarget=0;},update({fps,target,active,changing,scale,budget,ceiling,locked,room,sortMs=0}){
+  if(!active||changing||!Number.isFinite(fps)||target<=0){slow=fast=0;return {scale,budget};}
+  if(lastTarget!==target){slow=fast=0;lastTarget=target;}
+  const sortLimited=sortMs>Math.max(850,1000/target*25);
+  if(fps<target*.88||sortLimited){slow++;fast=0;}else if(fps>=target*.96&&sortMs<450){fast++;slow=0;}else slow=fast=0;
+  if(slow>=3){slow=0;
+   // Reduce point work first if the sorter itself is overloaded. Never increase
+   // the budget on a slow window, and preserve manually locked point budgets.
+   if(!locked&&(sortLimited||scale<=.630001)){
+    const floor=Math.min(ceiling,room?(fps<target*.50||sortLimited?260000:500000):260000);
+    if(budget>floor)budget=Math.max(floor,Math.floor(budget*.85));
+    else if(scale>.63)scale=Math.max(.63,scale*.90);
+   }else if(scale>.63)scale=Math.max(.63,scale*.90);
+  }else if(fast>=12){fast=0;
+   if(scale<.80)scale=Math.min(.80,scale+.04);else if(!locked)budget=Math.min(ceiling,Math.round(budget*1.05));
+  }
+  return {scale,budget};
+ }};
+}
+// Bound both dimensions and total target storage, including portrait displays.
+export function renderSize(width,height,dpr,scale,maxSize=1600){
+ const w=Math.max(1,Number.isFinite(width)?width:1),h=Math.max(1,Number.isFinite(height)?height:1),cap=Math.max(1,Math.min(1600,maxSize||1600));
+ const factor=Math.min(Math.max(.1,Math.min(dpr||1,1.25)*scale),cap/w,cap/h,Math.sqrt(1800000/(w*h)));
+ return [Math.max(1,Math.round(w*factor)),Math.max(1,Math.round(h*factor))];
+}

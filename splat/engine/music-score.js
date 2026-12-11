@@ -2,8 +2,8 @@
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,Number.isFinite(x)?x:a));
 const smooth=(a,b,dt,t)=>a+(b-a)*(1-Math.exp(-Math.max(0,dt)/t));
 const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
-const semantic=/^(section|harmony|instrument-in|instrument-out|rise|fall|layer-in|layer-out)$/;
-const priority=e=>e.type==='section'?1:e.type==='harmony'?.83:e.type.startsWith('instrument-')?.86:e.type.startsWith('layer-')?.72:.76;
+const semantic=/^(section|harmony|instrument-in|instrument-out|rise|fall|layer-in|layer-out|drop|buildup|resolution)$/;
+const priority=e=>e.type==='drop'?1.18:e.type==='buildup'?.83:e.type==='resolution'?.88:e.type==='section'?1:e.type==='harmony'?.83:e.type.startsWith('instrument-')?.86:e.type.startsWith('layer-')?.72:.76;
 // Only real analyzed events; pre-roll is used for slow visual changes, not for invented beats.
 export function createCueMemory(){
  let cues=[],last=null,serial=null,seen=[];
@@ -19,12 +19,12 @@ export function createCueMemory(){
   // Revised forecasts may disappear. Keep an arrived cue for its release, but expire unconfirmed predictions.
   cues=cues.filter(e=>e.fired||time-e.confirmed<1.2);
   let major=null,planned=null,best=-1,anticipation=0,lift=0,withdraw=0,harmonic=0,texture=0;
-  for(const e of cues){const d=time-e.t,w=clamp(e.strength)*priority(e),attack=e.type==='section'?7:e.type==='harmony'?5:3.2,release=e.type==='section'?9:5;
+  for(const e of cues){const d=time-e.t,w=clamp(e.strength)*priority(e),attack=e.type==='drop'?4:e.type==='buildup'?6:e.type==='section'?7:e.type==='harmony'?5:3.2,release=e.type==='section'?9:5;
    if(d>=0&&!e.fired){e.fired=true;seen.push(e);if(e.t>=lo-.12&&d<=.45&&e.strength>=.62&&(!major||w>priority(major)*major.strength))major=e;}
    if(d<0){const rank=w*(.35+.65*ease(1+d/18));if(rank>best){best=rank;planned=e;}anticipation=Math.max(anticipation,w*ease(1+d/attack));}
    const env=w*(d<0?ease(1+d/attack):1-ease(d/release));
    if(e.type==='fall'||e.type.endsWith('-out'))withdraw=Math.max(withdraw,env);else lift=Math.max(lift,env);
-   if(e.type==='harmony')harmonic=Math.max(harmonic,env);if(e.type.startsWith('instrument-')||e.type.startsWith('layer-'))texture=Math.max(texture,env);
+   if(e.type==='harmony'||e.type==='resolution')harmonic=Math.max(harmonic,env);if(e.type.startsWith('instrument-')||e.type.startsWith('layer-'))texture=Math.max(texture,env);
   }
   cues=cues.filter(e=>time-e.t<10);seen=seen.filter(e=>time-e.t<35);
   return {major,planned,anticipation,lift,withdraw,harmonic,texture};
@@ -40,7 +40,7 @@ export function createMusicScore(random=Math.random){
   dt=clamp(dt,0,.2);gain=active?clamp(gain):0;
   if(trackSerial!==serial||clock!==null&&(time<clock-.08||time-clock>2)){reset();serial=trackSerial;}
   clock=time;const quiet=!!section.silence,run=active&&!quiet,level=run?gain:0;
-  const cue=cueMemory.update(time,events,active,trackSerial);listenAge=active?listenAge+dt:0;
+  const cue=cueMemory.update(time,events,run,trackSerial);listenAge=active?listenAge+dt:0;
   const probs=new Map((model?.instruments||[]).map(x=>[String(x.name).toLowerCase(),clamp(x.p)*(model?.evidence?.instruments??1)]));
   for(const g of section.instrumentPresence||[])probs.set(String(g.name).toLowerCase(),Math.max(probs.get(String(g.name).toLowerCase())||0,clamp(g.p)));
   const p=(...patterns)=>Math.max(0,...[...probs].filter(([name])=>patterns.some(x=>name.includes(x))).map(([,v])=>v));
@@ -68,8 +68,8 @@ export function createMusicScore(random=Math.random){
   const inputLevel=level*clamp(.50*d+.30*loud+.20*(bands[0]||0));
   dropFast=smooth(dropFast,inputLevel,dt,.18);dropSlow=smooth(dropSlow,inputLevel,dt,4.5);
   const novelty=clamp((dropFast-dropSlow-.12)*3.3),impact=clamp(.55*novelty+.25*(onsets[0]||0)+.20*(onsets[1]||0));
-  const structural=hit&&['section','rise','layer-in','instrument-in'].includes(cue.major.type)&&cue.major.strength>.72;
-  const drop=run&&listenAge>2.5&&time-dropAt>9&&((structural&&(novelty>.18||cue.major.type==='rise'))||(novelty>.49&&impact>.42));
+  const structural=hit&&['drop','section','rise','layer-in','instrument-in'].includes(cue.major.type)&&cue.major.strength>.72;
+  const drop=run&&listenAge>2.5&&time-dropAt>9&&((structural&&(novelty>.18||['rise','drop'].includes(cue.major.type)))||(novelty>.49&&impact>.42));
   if(drop){dropAt=time;dropStrength=clamp(Math.max(.65,impact,structural?cue.major.strength:0));dropAge=0;
    const choices=['geometry','optics','light','space'],weights=[1.1+.85*(profile.drum||0)+.7*(profile.mechanical||0),.65+.95*(profile.mechanical||0)+.55*(profile.tension||0),.55+.8*(profile.atmospheric||0)+.45*cue.harmonic,spatialReady?.85+.95*cue.anticipation+.40*novelty:0].map((v,i)=>v*(choices[i]===previousLane?.45:1));let pick=random()*weights.reduce((a,b)=>a+b,0);impactLane=choices[weights.findIndex(v=>(pick-=v)<0)]||'geometry';previousLane=impactLane;
   }else dropAge+=dt;
@@ -87,8 +87,8 @@ export function createMusicScore(random=Math.random){
   // A fast attack and controlled release give strong bass transients a physical response.
   // Beat confidence can support, but never manufacture, a heavy impact in silence.
   const physical=run?level*clamp((.67*accent[0]+.23*beat+.10*accent[1])*(.55+.65*bass+.50*pace)):0;
-  const bodyTarget=physical*(1-.20*clamp(accent[1]*accent[2]));
-  pressure=smooth(pressure,bodyTarget,dt,bodyTarget>pressure?.065:.30+.09*pace);
+  const bodyTarget=physical*(1-.34*clamp(accent[1]*accent[2]));
+  pressure=smooth(pressure,bodyTarget,dt,bodyTarget>pressure?.085:.34+.14*pace);
   const w=k=>(k===mode?ease(blend):0)+(k===previous?1-ease(blend):0),lift=cue.lift*level,withdraw=cue.withdraw*gain;
   const downbeat=gridValid&&grid.meter>0&&grid.meterConfidence>=.55&&grid.beatInBar===1?beat:0;
   return {drop,impact:impactEnvelope,impactLane,impactGeometry:impactEnvelope*(impactLane==='geometry'?1:impactLane==='space'?0:.20),impactOptics:impactEnvelope*(impactLane==='optics'?1:impactLane==='space'?.12:.32),impactLight:impactEnvelope*(impactLane==='light'?1:.30),pressure,pace,energy,voice,bass,texture:clamp(texture+.28*timbreMotion),harmony,chordTension,timbreMotion,anticipation,accent:accent.slice(),beat,downbeat,gridTrust,role:names[mode],major:hit?cue.major:null,planned:cue.planned,lift,withdraw,harmonicCue:cue.harmonic*level,textureCue:cue.texture*level,
