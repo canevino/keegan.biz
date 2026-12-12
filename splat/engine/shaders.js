@@ -1,8 +1,8 @@
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
-import './geometry-kernel.js?v=84.44';
-import {lightUniforms,roomLightGLSL,surfaceLightGLSL} from './lighting.js?v=84.44';
+import './geometry-kernel.js?v=84.45';
+import {lightUniforms,roomLightGLSL,surfaceLightGLSL} from './lighting.js?v=84.45';
 export const vs=`#version 300 es
 precision highp float; precision highp int; precision highp usampler2D;
 layout(location=0) in uint splatId;
@@ -31,11 +31,22 @@ void renderObject(uint id,int k,vec4 pp,uvec4 a){
  float lum=dot(rgb,vec3(.2126,.7152,.0722));vec3 ink=k==1?tintC:tintA;rgb=mix(rgb,rgb*.48+ink*(.25+.55*lum),os.y*colorAmount);vec3 n=normalize(pp.xyz+vec3(.0001));if((a.w&255u)==12u){float capN=smoothstep(.43,.49,abs(pp.z));n=normalize(mix(vec3(pp.xy,.0001),vec3(0,0,sign(pp.z)),capN));}n=normalize(transpose(inverse(M*J))*n);if(relightEnabled){vec3 light=oi.x>.5?roomIrradiance(roomLightPoint(p),n,0.,1.):portraitIrradiance(n,1.);rgb=mix(rgb,lightTone(rgb,light),relightBlend);rgb+=os.z*glowAmount*mix(ink,vec3(1),.35)*(.18+.50*lum);}
  rgb=mix(rgb,mix(ink,vec3(.86,.91,1.),pow(seed,7.))*(.3+.7*seed),h*.8);alpha=mix(alpha,os.x*(.15+.70*pow(seed,3.)),h);color=vec4(clamp(rgb,0.,1.),alpha);
 }
+// Measured front-wall aperture masks, in original scan coordinates. Exclude sash/mullions.
+float edgeBox(float x,float lo,float hi){return smoothstep(lo,lo+.018,x)*(1.-smoothstep(hi-.018,hi,x));}
+float paneMask(vec3 p,int i){float x=p.x,z=p.z;float a,b;if(i==3){a=max(edgeBox(x,-2.29,-2.085),max(edgeBox(x,-2.05,-1.825),edgeBox(x,-1.80,-1.59)));b=max(edgeBox(z,1.12,1.47),max(edgeBox(z,1.51,1.85),edgeBox(z,1.89,2.23)));}else{a=max(edgeBox(x,.13,.35),max(edgeBox(x,.37,.58),edgeBox(x,.61,.79)));b=max(edgeBox(z,1.15,1.49),max(edgeBox(z,1.53,1.89),edgeBox(z,1.93,2.28)));}return a*b*(1.-smoothstep(.10,.23,abs(p.y+2.91)));}
+vec3 windowRadiance(vec3 p,int i){vec4 e=roomLightEnergy[i];float sky=.72+.28*smoothstep(1.12,2.30,p.z);return e.rgb*(1.-exp(-e.w*.30))*sky;}
+vec3 fixtureEmission(vec3 p,vec3 material){vec3 outLight=vec3(0.);float bright=dot(material,vec3(.2126,.7152,.0722));
+ // Chandelier shade cluster, upper pole shade, ribbed shade, and measured TV screen.
+ float radial=length(p.xy-vec2(-.68,-.74));float ch=smoothstep(.11,.19,radial)*(1.-smoothstep(.33,.41,radial))*edgeBox(p.z,2.31,2.73)*smoothstep(.18,.56,bright);
+ float book=(1.-smoothstep(.07,.21,length(p.xy-vec2(-2.53,-1.73))))*edgeBox(p.z,1.73,2.12)*smoothstep(.12,.48,bright);
+ float rib=(1.-smoothstep(.09,.24,length(p.xy-vec2(1.08,-2.58))))*edgeBox(p.z,1.46,1.94)*smoothstep(.12,.46,bright);
+ float tv=edgeBox(p.x,-1.14,-.39)*edgeBox(p.z,1.08,1.56)*(1.-smoothstep(.020,.064,abs(p.y+2.253)))*(1.-smoothstep(.20,.48,bright));
+ float masks[4]=float[4](ch,book,rib,tv);for(int k=0;k<4;k++){int i=k==3?5:k;vec4 e=roomLightEnergy[i];outLight+=e.rgb*(1.-exp(-e.w*(k==3?.20:.47)))*masks[k]*(k==3?.72:1.05);}return outLight;}
 void main(){
- bool piled=(splatId&0x80000000u)!=0u;uint pileIndex=(splatId>>17u)&2047u;bool core=!piled&&(splatId&0x10000000u)!=0u;uint slot=piled?0u:(splatId>>24u)&15u;uint id=piled?uint(pileState.y)+(splatId&131071u):splatId&0x00ffffffu;ivec2 uv=ivec2(int(id)%texWidth,int(id)/texWidth); vec4 pp=texelFetch(posTex,uv,0); uvec4 a=texelFetch(attrTex,uv,0);if((a.w&255u)>=11u){renderObject(id,int(slot)-9,pp,a);return;}bool sourceAdditive=(a.w&256u)!=0u;bool subjectHead=(a.w&512u)!=0u;bool baseLayer=(a.w&1024u)!=0u;headContribution=subjectHead?1.:0.;uint normalBits=a.w;a.w&=255u;float localDissolution=baseLayer?0.:(subjectHead?subjectShapes.x:subjectShapes.y);mat3 deform=subjectHead?headMatrix:roomMatrix;vec2 bend=subjectHead?headField:roomField;float subjectScale=subjectHead?sceneMix.z:sceneMix.x;float subjectOpacity=subjectHead?sceneMix.w:sceneMix.y;vec3 instanceOffset=headOffset;float instanceTint=0.;vec3 instanceStretch=vec3(1.);vec3 instanceMaterial=vec3(0.);if(subjectHead&&slot>0u){int ci=int(slot)-1;vec4 ct=copyTransform[ci];instanceOffset+=ct.xyz;subjectScale*=ct.w;subjectOpacity*=copyStyle[ci].x;instanceTint=copyStyle[ci].y;instanceStretch=vec3(copyStyle[ci].z,1.,copyStyle[ci].w);instanceMaterial=copyTreatment[ci];}
+ bool piled=(splatId&0x80000000u)!=0u;uint pileIndex=(splatId>>17u)&2047u;bool core=!piled&&(splatId&0x10000000u)!=0u;uint slot=piled?0u:(splatId>>24u)&15u;uint id=piled?uint(pileState.y)+(splatId&131071u):splatId&0x00ffffffu;ivec2 uv=ivec2(int(id)%texWidth,int(id)/texWidth); vec4 pp=texelFetch(posTex,uv,0); uvec4 a=texelFetch(attrTex,uv,0);if((a.w&255u)>=11u){renderObject(id,int(slot)-9,pp,a);return;}bool sourceAdditive=(a.w&256u)!=0u;bool subjectHead=(a.w&512u)!=0u;bool baseLayer=(a.w&1024u)!=0u;headContribution=subjectHead?1.:0.;uint normalBits=a.w;bool windowBacking=(normalBits&2048u)!=0u;a.w&=255u;float localDissolution=baseLayer?0.:(subjectHead?subjectShapes.x:subjectShapes.y);mat3 deform=subjectHead?headMatrix:roomMatrix;vec2 bend=subjectHead?headField:roomField;float subjectScale=subjectHead?sceneMix.z:sceneMix.x;float subjectOpacity=subjectHead?sceneMix.w:sceneMix.y;vec3 instanceOffset=headOffset;float instanceTint=0.;vec3 instanceStretch=vec3(1.);vec3 instanceMaterial=vec3(0.);if(subjectHead&&slot>0u){int ci=int(slot)-1;vec4 ct=copyTransform[ci];instanceOffset+=ct.xyz;subjectScale*=ct.w;subjectOpacity*=copyStyle[ci].x;instanceTint=copyStyle[ci].y;instanceStretch=vec3(copyStyle[ci].z,1.,copyStyle[ci].w);instanceMaterial=copyTreatment[ci];}
  if(piled){vec4 pc=pilePose(float(pileIndex),pileState.w);instanceOffset+=pc.xyz*subjectScale;subjectScale*=pc.w;subjectOpacity*=pileState.x*pileVisibility(float(pileIndex),pileState.z);instanceTint=.15+.25*rnd(pileIndex);localDissolution=0.;deform=mat3(1.);bend=vec2(0.);}subjectRaw=subjectHead?0.:rawMix;float subjectRawMix=subjectRaw;vec3 sceneCenter=vec3(-.65,-.55,1.45);vec3 p=pp.xyz; vec3 rgb=clamp(vec3(.5)+(bytes(a.x)/255.0-.5)*(.2820948/.15),0.0,1.0); float alpha=float(a.x>>24u)/255.0;
  vec3 sourceRGB=rgb;vec3 initial=sceneCenter+(subjectHead?headRotation*((p-sceneCenter)*instanceStretch):p-sceneCenter)*subjectScale+(subjectHead?instanceOffset:roomOffset);vec3 dir=normalize(initial-eye);if(subjectHead)dir=transpose(headRotation)*dir; if(useSh&&localDissolution<.35){uvec4 sh=texelFetch(shTex,uv,0); if(sh.w!=0u){vec3 x=(bytes(sh.x)-128.0)/128.0,y=(bytes(sh.y)-128.0)/128.0,z=(bytes(sh.z)-128.0)/128.0; rgb=clamp(rgb+.34*.4886025*(1.-smoothstep(.10,.35,localDissolution))*(-dir.y*x+dir.z*y-dir.x*z),0.,1.);}}
- vec3 orig=pp.xyz;vec3 inspectedRGB=rgb;float inspectedAlpha=alpha;
+ vec3 orig=pp.xyz;if(windowBacking&&(!relightEnabled||sourceInspection||roomLightEnergy[orig.x<-.8?3:4].w<.005)){gl_Position=vec4(2.,2.,2.,1.);coord=vec2(8.);color=vec4(0.);return;}vec3 inspectedRGB=rgb;float inspectedAlpha=alpha;
  // The contribution is premultiplied and uses the original shared draw order.
  // Every untargeted splat still attenuates the selected lane normally.
  if(isolationMask.x==1.)headContribution=subjectHead&&!piled&&slot==uint(isolationMask.y)?1.:0.;
@@ -100,6 +111,7 @@ void main(){
  vec3 innerInk=mix(ceramic,ceramic*mix(tintB,vec3(1.),.58),.35);
  rgb=mix(rgb,innerInk*(.84+.16*shading+.14*lightAudio.y),.88*inner);if(core){vec3 ember=mix(tintA,tintC,seed2);rgb=mix(vec3(.13,.17,.21)+.52*ember,vec3(.92,.96,1.),peelStyle==4.?pow(seed3,5.):.24+.36*l);rgb*=peelStyle==4.?(.75+.25*lightAudio.y):.88;}}else rgb*=1.+.16*peelMask;rgb=mix(rgb,clamp(rgb*.72+tintB*.28,0.,1.),instanceTint);if(starWeight>.0001){vec3 st=mix(mix(tintA,tintC,seed2),vec3(.90,.94,1.),.65+.30*starBright);if(celestial.z==1.&&seed<.67)st=seed<.23?mix(vec3(1.,.85,.66),tintC,.20):mix(vec3(.64,.80,.97),tintA,.15);rgb=mix(rgb,st*((celestial.z==1.&&seed<.67?.66:.38)+.62*starBright+.16*celestialMotion.y),starWeight);}if(slot>0u){float gray=dot(rgb,vec3(.2126,.7152,.0722));rgb=mix(rgb,vec3(gray),instanceMaterial.x*.78);rgb+=instanceMaterial.y*.28*mix(tintA,tintC,seed)*smoothstep(.18,.78,gray);float ink=smoothstep(.36,.88,.55+.20*sin(h.x*3.1+h.z*2.3)+.16*cos(h.y*4.7-h.z*3.7)+.09*sin(h.x*9.3+h.y*6.1));rgb*=1.-instanceMaterial.z*.23*ink;}color=vec4(clamp(rgb,0.,1.)*arrivalExposure,alpha);return;
  }
+ if(windowBacking){int wi=orig.x<-.8?3:4;float fade=(1.-smoothstep(.06,.70,localDissolution))*(1.-smoothstep(.04,.65,celestial.y));color=vec4(windowRadiance(orig,wi),alpha*fade*relightBlend*smoothstep(.005,.18,roomLightEnergy[wi].w));return;}
  if(sourceInspection&&a.w<=3u){color=vec4(inspectedRGB,alpha);return;}
  vec3 roomPrimary=mix(mix(tintA,tintB,smoothstep(0.,.5,roomLook.w)),tintC,smoothstep(.5,1.,roomLook.w));vec3 roomA=mix(tintA,roomPrimary,.62),roomB=mix(tintB,roomPrimary,.20),roomC=tintC;vec3 lp=orig;
  float night=roomDark;
@@ -107,9 +119,11 @@ void main(){
  float pigment=smoothstep(-2.35,1.05,orig.x+.22*(orig.z-1.4));float stain=roomArt.y*(1.-localShape)*(.55+.75*roomLook.z);
  vec3 surfaceTint=mix(vec3(1.),mix(vec3(.72),roomA*1.18,.62),roomRecolor*(.40+.38*roomLook.x));surfaceTint=mix(surfaceTint,mix(roomB,roomC,pigment)*1.40,stain*(.12+.40*wallMask+.20*floorMask));
  vec3 material=clamp(rgb*surfaceTint,0.,1.);vec3 toned=material;
- if(relightEnabled){vec3 light=roomIrradiance(rp,normal,twoSided,normalConfidence);light+=vec3(.42*pow(1.-night,1.8));float interior=roomLightBounds(orig);toned=lightTone(material,mix(vec3(relightAmbient.x+.10*(1.-night)),light,interior));
+ if(relightEnabled){vec3 light=roomIrradiance(rp,normal,twoSided,normalConfidence);light+=vec3(.16*pow(1.-night,1.8));float interior=roomLightBounds(orig);toned=lightTone(material,mix(vec3(relightAmbient.x+.10*(1.-night)),light,interior));
  // Local self-emission only at measured practical fixtures; no decorative floating pool.
- vec3 emitted=vec3(0.);for(int i=0;i<3;i++){vec4 e=roomLightEnergy[i];float r=length(rp-roomLightPos[i].xyz);float mask=1.-smoothstep(.075,.23,r);emitted+=e.rgb*min(.28,e.w*.09)*mask;}toned+=emitted*(1.-localShape);
+ vec3 emitted=fixtureEmission(orig,sourceRGB);toned+=emitted*(1.-localShape);
+ // Recolor only dark captured glass inside the measured panes. Bright frame points keep their scan material.
+ if(a.w<=3u){int wi=orig.x<-.8?3:4;float glass=paneMask(orig,wi)*(1.-smoothstep(.10,.32,dot(sourceRGB,vec3(.2126,.7152,.0722))));float visible=glass*(1.-exp(-roomLightEnergy[wi].w*.45))*(1.-localShape);toned=mix(toned,windowRadiance(orig,wi),visible);}
  toned=mix(material,toned,relightBlend);}else{toned=material;}
  float iridescence=.5+.5*sin(seed*6.28+phase*.36+orig.z*.9);vec3 nebula=mix(mix(roomA,roomB,.5+.5*sin(az*2.+radius*1.8+cloudP.z*2.2+phase*.22)),roomC,pow(knots,7.)*.65);nebula=mix(mix(vec3(.33,.35,.37),vec3(.72,.69,.63),lum),nebula,openingLight);nebula=mix(vec3(dot(nebula,vec3(.2126,.7152,.0722)))*vec3(.86,.92,1.),nebula,clamp(.20+.48*structure+.32*compositionColor.z,0.,1.));toned=mix(toned,rgb,subjectRawMix*.18*(1.-night));rgb=mix(toned,nebula*(.14+1.18*structure+.12*lum+.26*beat),localShape*sqrt(colorAmount));
  rgb=mix(rgb,rgb.brg,tear*.52*colorAmount);

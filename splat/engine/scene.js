@@ -1,25 +1,25 @@
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
-import {unlockTest,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope} from './visual-test.js?v=84.44';
-import {createCompositionDirector,createVisualTransport} from './composition.js?v=84.44';
-import {createEffects} from './effects.js?v=84.44';
-import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=84.44';
-import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.44';
-import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,createFramePacer,createEffectRotation,createEffectBalance,createQualityGovernor,renderSize} from './policy.js?v=84.44';
-import {faces,activeFace,validateSceneManifest} from './face-library.js?v=84.44';
-import {createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './scene-mix.js?v=84.44';
-import {createPassagePlan,openingHeadView} from './routes.js?v=84.44';
-import {createCloudGuard} from './cloud-guard.js?v=84.44';
-import {createGeometryDirector,createMaterialDirector,neutralGeometry,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=84.44';
-import {createMusicScore} from './music-score.js?v=84.44';
-import {createChoreography,effectAffinity,swellPalette} from './choreography.js?v=84.44';
-import {createDirector,smoothScene} from './director.js?v=84.44';
-import {createPaletteTransition,openingProgress,slew,portraitArrival,createEffectTransition,createCelestialDirector,createSubjectEffects,createLightingDirector,subjectEffectIndices} from './continuity.js?v=84.44';
-import {createLightRig,lightFrame} from './lighting.js?v=84.44';
-import {createPaletteDeck,paletteRoles} from './wada.js?v=84.44';
-import {createArtDirection,musicalProfile,choosePalette,gradeRoles,recipeAffinity} from './art-direction.js?v=84.44';
-import {createObjectDirector} from './objects.js?v=84.44';
+import {unlockTest,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope} from './visual-test.js?v=84.45';
+import {createCompositionDirector,createVisualTransport} from './composition.js?v=84.45';
+import {createEffects} from './effects.js?v=84.45';
+import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=84.45';
+import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.45';
+import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,createFramePacer,createEffectRotation,createEffectBalance,createQualityGovernor,renderSize} from './policy.js?v=84.45';
+import {faces,activeFace,validateSceneManifest} from './face-library.js?v=84.45';
+import {createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './scene-mix.js?v=84.45';
+import {createPassagePlan,openingHeadView} from './routes.js?v=84.45';
+import {createCloudGuard} from './cloud-guard.js?v=84.45';
+import {createGeometryDirector,createMaterialDirector,neutralGeometry,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=84.45';
+import {createMusicScore} from './music-score.js?v=84.45';
+import {createChoreography,effectAffinity,swellPalette} from './choreography.js?v=84.45';
+import {createDirector,smoothScene} from './director.js?v=84.45';
+import {createPaletteTransition,openingProgress,slew,portraitArrival,createEffectTransition,createCelestialDirector,createSubjectEffects,createLightingDirector,subjectEffectIndices} from './continuity.js?v=84.45';
+import {createLightRig,lightFrame} from './lighting.js?v=84.45';
+import {createPaletteDeck,paletteRoles} from './wada.js?v=84.45';
+import {createArtDirection,musicalProfile,choosePalette,gradeRoles,recipeAffinity} from './art-direction.js?v=84.45';
+import {createObjectDirector} from './objects.js?v=84.45';
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 const objectDirector=createObjectDirector();let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403};
 const masterDirector=createCompositionDirector(), readTransport=createVisualTransport();
@@ -590,7 +590,7 @@ function initData(m){ total=m.n; texWidth=Math.min(2048,gl.getParameter(gl.MAX_T
 function effectiveMotion(){return clamp(Number($('motion').value)/100*(visual?.name==='Liquid'?1.35+sceneVariation.flow*.65:1)+fxValue('motionLayer')*.75+(musicArc*.25+dynamicLift*.65)*Number($('motion').value)/100,0,1.25);}
 // A restarted sorter decodes the same ordered manifest. Existing GPU data and audio stay resident.
 function startGeometryWorker(epoch,recovering){
- const w=new Worker('worker.js?v=84.44');worker=w;clearTimeout(geometryWatchdog);
+ const w=new Worker('worker.js?v=84.45');worker=w;clearTimeout(geometryWatchdog);
  const current=()=>epoch===sceneEpoch&&worker===w&&!failed;
  const onFailure=error=>{if(!current())return;if(ready){if(recovering){clearTimeout(geometryWatchdog);w.terminate();worker=null;sortRestartDeadline=performance.now()+Math.min(8000,1000*2**sortFailures);}else recoverSorter(performance.now());}else fail(error);};
  const arm=()=>{clearTimeout(geometryWatchdog);geometryWatchdog=setTimeout(()=>onFailure('Geometry download or decoding timed out.'),120000);};arm();
@@ -623,7 +623,7 @@ function requestSort(now,b){
  const wideView=!!audit?.fullSource||celestial.amount>.002||!!passage||sceneState.changing||introActive&&isHead()||(!isHead()&&!introActive&&(!!stunt||(openingAge>=nextStunt-4))&&orbitMix<.35);
  lastSortWide=wideView;const lead=clamp(sortMs/1000*.55,.10,.65);
  const sortingMix=sceneMix.slice();const targetLayout=layouts[sceneState.targetKind]||layouts.head,prewarmLayout=!passage&&sceneState.changing&&targetLayout[1]>.05,prewarmLayoutHead=!passage&&sceneState.changing&&targetLayout[3]>.05;if(passage?.plan.prewarm||prewarmLayout)sortingMix[1]=Math.max(.004,sortingMix[1]);if(passage?.plan.prewarmHead||prewarmLayoutHead)sortingMix[3]=Math.max(.004,sortingMix[3]);if(passage)sortPassageId=passage.id;else sortPassageId=0;
- try{worker.postMessage({type:'sort',objects:objectFrame.slots,objectHeadFade:objectFrame.headFade,sceneMix:sortingMix,headOffset:subjectPose.offset,headRotation:subjectPose.rotation,headCopies:ensemble.slots,pile:ensemble.pile||0,pileFill:ensemble.pileFill||0,pileSpread:ensemble.pileSpread||0,celestial:celestial.values,celestialMotion:celestial.motion,geometry,roomWarpAmount:roomWarpAmount(),wideView,arrival:introActive,roomOffset:passage?.frame?.roomOffset||[0,0,0],surfaceClip:passage?.frame?.surfaceClip||[0,0,0,0],prewarmRoom:!!passage?.plan.prewarm||prewarmLayout,prewarmHead:!!passage?.plan.prewarmHead||prewarmLayoutHead,seq:++sortSeq,eye:camera.eye.map((v,i)=>v+camera.velocity[i]*(passage||introActive?0:lead)),...b,tanX,tanY,budget:requestBudget,auditLayers:!!audit,mask:audit?Array.from({length:10},(_,i)=>audit.layerGroups.includes(i)):[true,$('exterior').checked,$('captured').checked,$('backing').checked,false,false,$('lighting').checked,$('lighting').checked,$('lighting').checked,$('lighting').checked],repair:introActive&&introTime>5.5?Math.max(.015,repairAmount()):repairAmount(),clean:$('clean').checked,shape:visual?.shape||0,spin:visual?.spin||0,ring:visual?.ring||0,ribbon:visual?.ribbon||0,phase});}catch(err){console.warn(err);recoverSorter(now);}
+ try{worker.postMessage({type:'sort',objects:objectFrame.slots,objectHeadFade:objectFrame.headFade,sceneMix:sortingMix,headOffset:subjectPose.offset,headRotation:subjectPose.rotation,headCopies:ensemble.slots,pile:ensemble.pile||0,pileFill:ensemble.pileFill||0,pileSpread:ensemble.pileSpread||0,celestial:celestial.values,celestialMotion:celestial.motion,geometry,roomWarpAmount:roomWarpAmount(),wideView,arrival:introActive,roomOffset:passage?.frame?.roomOffset||[0,0,0],surfaceClip:passage?.frame?.surfaceClip||[0,0,0,0],prewarmRoom:!!passage?.plan.prewarm||prewarmLayout,prewarmHead:!!passage?.plan.prewarmHead||prewarmLayoutHead,seq:++sortSeq,eye:camera.eye.map((v,i)=>v+camera.velocity[i]*(passage||introActive?0:lead)),...b,tanX,tanY,budget:requestBudget,auditLayers:!!audit,windowBacking:!audit&&$('lighting').checked&&fxValue('glow')>.001,mask:audit?Array.from({length:10},(_,i)=>audit.layerGroups.includes(i)):[true,$('exterior').checked,$('captured').checked,$('backing').checked,false,false,$('lighting').checked,$('lighting').checked,$('lighting').checked,$('lighting').checked],repair:introActive&&introTime>5.5?Math.max(.015,repairAmount()):repairAmount(),clean:$('clean').checked,shape:visual?.shape||0,spin:visual?.spin||0,ring:visual?.ring||0,ribbon:visual?.ribbon||0,phase});}catch(err){console.warn(err);recoverSorter(now);}
 }
 function destinationReady(needsHead,needsRoom){
  return (!needsHead||sortedSubjects.head>Math.min(12000,budget*.18))&&
@@ -938,11 +938,11 @@ async function loadScene(kind){
  objectDirector.reset();objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false});masterDirector.reset();masterPlan=null;compositionShot=skyShot=null;lastDirected=0;masterMix=masterDirector.controls(0);masterEffectAffinity=null;passage=null;roomArrivalHold=0;nextPassageAt=38;nextSurfaceAt=45;lastSurface="";lastPulseBeat=-Infinity;eyeGlow=0;lightingDirector.reset();materialDirector.reset();audibleAccent=[0,0,0];accentMix.fill(0);accentScore=-1;effectBalance.reset();subjectDirector.reset();subjectFx={active:false,global:null};musicScore.reset();headHandoff=null;sortedSubjects={head:0,room:0};effectRotation.reset();recipeLead=-1;cloudGuard.reset();celestialDirector.reset();celestial={values:[0,0,0,0],motion:[0,0,0],amount:0,name:""};choreography.reset();artDirector.reset();profileAt=-Infinity;profileActive=null;geometryDirector.reset();ensembleDirector.reset();ensemble={slots:[],strength:0,extent:0,kind:"",fast:0};geometry=neutralGeometry();poseClock=0;poseRelease=null;resetOpening();introActive=!reduce&&!manualMode&&!testRun;introTime=0;introPresented=false;openingAge=0;phaseIndex=0;chapterTime=0;phaseFrom=null;visual=null;repairSmooth=0;orbitAnchor=null;orbitMix=0;returningOrbit=false;roam.leg=null;transition=null;stunt=null;stuntRoll=stuntPitch=0;camera.roll=0;camera.velocity=[0,0,0];headClock=0;portraitShots.reset();headAngle=-Math.PI/2;firstArcSign=Math.random()<.5?-1:1;lastManual=-Infinity;autoResumeAt=0;lastSort=0;lastActualDraw=0;lowViewSorts=0;viewRecoverUntil=0;fxWeights.fill(0);fxTransition.reset();renderCostScale=1;smoothedMotion=0;fxTargets.fill(0);fxEnter.fill(-1);fxQuiet.fill(0);nextFxEnter=glitchClock;accentLayer=null;accentPrevious=null;resetScore();outgoingFx=null;
  const entry=introActive?(isHead()?openingHeadView(0,INTRO_HOLD,INTRO_END,sceneMix[2]).eye:introStart):isHead()?[C[0],C[1]-Math.max(.82,3.05*sceneMix[2]),C[2]+.10*sceneMix[2]]:stations.seat.eye;camera.eye=entry.slice();camera.target=entry.slice();camera.yaw=camera.wantYaw=isHead()?Math.PI:0;camera.pitch=camera.wantPitch=introActive?-.137:0;camera.fov=camera.wantFov=introActive?66:60;camera.station='seat';
  const names=isHead()?['inside','front','left','back','right','low']:['seat','room','doorway','back','kitchen','floor'];['seat','room','door','back','kitchen','floor'].forEach((id,i)=>$(id).textContent=names[i]);
- try{const [roomManifest,headManifest,objectManifest]=await Promise.all(['manifest.json',activeFace.manifest,'object-manifest.json'].map(path=>fetch('assets/'+path+'?v=84.10',{signal:AbortSignal.timeout(30000)}).then(r=>{if(!r.ok)throw Error('Scene manifest missing: '+path);return r.json();})));const manifest={files:[...validateSceneManifest(roomManifest).files,...validateSceneManifest(objectManifest).files,...validateSceneManifest(headManifest).files.map(f=>({...f,head:true}))]};validateSceneManifest(manifest);if(epoch!==sceneEpoch)return;
+ try{const [roomManifest,headManifest,objectManifest]=await Promise.all(['manifest.json',activeFace.manifest,'object-manifest.json'].map(path=>fetch('assets/'+path+'?v=84.45',{signal:AbortSignal.timeout(30000)}).then(r=>{if(!r.ok)throw Error('Scene manifest missing: '+path);return r.json();})));const manifest={files:[...validateSceneManifest(roomManifest).files,...validateSceneManifest(objectManifest).files,...validateSceneManifest(headManifest).files.map(f=>({...f,head:true}))]};validateSceneManifest(manifest);if(epoch!==sceneEpoch)return;
   headPointCount=headManifest.files.reduce((sum,f)=>sum+f.count,0);
   fixturePointCount=roomManifest.files.reduce((sum,f)=>sum+(f.group>=6&&f.group<=9?f.count:0),0);
   roomSourceLayers=roomManifest.source_layers.map((l,i)=>({...l,id:i+1}));roomSourceCount=roomSourceLayers.reduce((s,l)=>s+l.count,0);lastLayerReport=null;
-  geometryFiles=manifest.files.map(f=>({layers:roomSourceLayers.filter(l=>f.file===`v33-part-${l.part}-${l.group}.spz`).map(({id,count})=>({id,count})),file:new URL('assets/'+f.file+'?v='+f.sha256.slice(0,12),location.href).href,group:f.group,count:f.count,head:f.head===true,normalFile:f.head&&f.file==='maverick-head.spz'?new URL('assets/maverick-head-normals.bin?v=1c11638bfd371788',location.href).href:null,additive:f.group===3}));startGeometryWorker(epoch,false);
+  geometryFiles=manifest.files.map(f=>({layers:roomSourceLayers.filter(l=>f.file===`v33-part-${l.part}-${l.group}.spz`).map(({id,count})=>({id,count})),file:new URL('assets/'+f.file+'?v='+f.sha256.slice(0,12),location.href).href,group:f.group,count:f.count,windowBacking:f.synthetic==='window-light-backing',head:f.head===true,normalFile:f.head&&f.file==='maverick-head.spz'?new URL('assets/maverick-head-normals.bin?v=1c11638bfd371788',location.href).href:null,additive:f.group===3}));startGeometryWorker(epoch,false);
  }catch(e){if(epoch===sceneEpoch)fail(e);}
 }
 async function start(){

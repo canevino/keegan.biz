@@ -1,5 +1,5 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-import {createLightRig} from "./lighting.js?v=84.44";
+import {createLightRig} from "./lighting.js?v=84.45";
 const clamp=x=>Math.max(0,Math.min(1,x));
 export function ease(x){x=clamp(x);return x*x*(3-2*x);}
 export function openingProgress(t,hold=2.5,total=15){return ease((t-hold)/(total-hold));}

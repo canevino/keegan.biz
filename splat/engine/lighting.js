@@ -1,5 +1,5 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-// V84.44: one calibrated room frame and a deliberately small library of portrait rigs.
+// V84.45: one calibrated room frame and a deliberately small library of portrait rigs.
 // Coordinates are Blender XYZ, Z up, face forward -Y. The portrait directions are
 // WORLD directions, not attached to the head/camera. Do not interpolate source positions
 // across the subject: crossfade their intensities. Virtual lights are explicitly labeled.
@@ -12,13 +12,13 @@ const C=[-.65,-.55,1.45];
 // from the recovered V33 layers, not from the previous decorative brightness pools.
 export const roomSources=[
  {name:'Chandelier',p:[-.68,-.74,2.40],axis:[0,0,-1],radius:.46,cone:-.27,tint:[1,.81,.59],role:0,physical:true},
- {name:'Bookshelf lamp',p:[-2.53,-1.73,1.96],axis:[.44,.35,.24],radius:.32,cone:-.35,tint:[1,.76,.49],role:1,physical:true},
- {name:'Ribbed lamp',p:[1.08,-2.58,1.66],axis:[-.65,.70,.12],radius:.38,cone:-.35,tint:[1,.84,.68],role:2,physical:true},
- {name:'Left window',p:[-1.98,-2.89,2.02],axis:[.16,1,-.21],radius:.68,cone:.38,tint:[.67,.83,1],role:1,physical:true},
- {name:'Right window',p:[.40,-2.89,2.02],axis:[-.12,1,-.25],radius:.68,cone:.38,tint:[.76,.88,1],role:2,physical:true},
- {name:'TV screen',p:[-.72,-2.28,1.28],axis:[0,1,0],radius:.48,cone:.35,tint:[.66,.83,1],role:2,physical:true},
- {name:'Virtual rear overhead spot',p:[-.65,.45,2.68],axis:[0,-.65,-.76],radius:.62,cone:.73,tint:[.87,.77,1],role:0,physical:false},
- {name:'Virtual low side spot',p:[-1.72,.05,.48],axis:[.61,-.34,.72],radius:.52,cone:.66,tint:[1,.63,.53],role:1,physical:false}
+ {name:'Bookshelf lamp',p:[-2.53,-1.73,1.96],axis:[.22,.16,.96],radius:.57,cone:-.32,tint:[1,.76,.49],role:1,physical:true},
+ {name:'Ribbed lamp',p:[1.08,-2.58,1.66],axis:[-.34,.25,.91],radius:.49,cone:-.35,tint:[1,.84,.68],role:2,physical:true},
+ {name:'Right window (seated)',p:[-1.96,-3.13,1.82],axis:[.24,1,-.28],radius:1.05,cone:.40,tint:[.67,.83,1],role:1,physical:true},
+ {name:'Left window (seated)',p:[.45,-3.13,1.86],axis:[-.24,1,-.28],radius:1.05,cone:.40,tint:[.76,.88,1],role:2,physical:true},
+ {name:'TV screen',p:[-.765,-2.24,1.32],axis:[0,1,0],radius:.77,cone:.35,tint:[.66,.83,1],role:2,physical:true},
+ {name:'Virtual rear overhead spot',p:[-.65,.45,2.68],axis:[0,-.65,-.76],radius:.91,cone:.82,tint:[.46,.54,1],role:0,physical:false},
+ {name:'Virtual low side spot',p:[-1.72,.05,.48],axis:[.61,-.34,.72],radius:.78,cone:.76,tint:[1,.27,.18],role:1,physical:false}
 ].map(x=>({...x,axis:unit(x.axis)}));
 // Directions from the subject towards fixed, effectively distant soft sources.
 export const portraitSources=[
@@ -47,31 +47,36 @@ export const roomLooks=[
  {name:'Window wash',gain:[0,0,0,3.0,1.05,0,0,0],ambient:.025},
  {name:'Side lamps',gain:[0,2.8,3.7,0,0,0,0,0],ambient:.030},
  {name:'Window silhouette',gain:[0,0,0,0,4.5,0,0,0],ambient:.009},
- {name:'Radical relight',gain:[4.9,0,0,0,0,0,3.6,0],ambient:.040},
+ {name:'Radical relight',gain:[0,0,0,0,0,0,8.2,6.2],ambient:.006},
  {name:'Chandelier',gain:[5.2,0,0,0,0,0,0,0],ambient:.020},
  {name:'Ribbed lamp',gain:[0,0,4.7,0,0,0,0,0],ambient:.022},
  {name:'TV spill',gain:[0,0,0,0,0,4.3,0,0],ambient:.014},
- {name:'Rear theatrical spot',gain:[0,0,0,0,0,0,5.8,0],ambient:.014},
- {name:'Low theatrical spot',gain:[0,0,0,0,0,0,0,5.5],ambient:.016},
- {name:'Right window only',gain:[0,0,0,0,3.4,0,0,0],ambient:.024},
- {name:'Left window only',gain:[0,0,0,3.6,0,0,0,0],ambient:.024}
+ {name:'Rear theatrical spot',gain:[0,0,0,0,0,0,9.4,0],ambient:.006},
+ {name:'Low theatrical spot',gain:[0,0,0,0,0,0,0,8.4],ambient:.007},
+ {name:'Left window only (seated)',gain:[0,0,0,0,3.4,0,0,0],ambient:.024},
+ {name:'Right window only (seated)',gain:[0,0,0,3.6,0,0,0,0],ambient:.024},
+ {name:'Moonlight',gain:[0,0,0,3.8,1.4,0,0,0],ambient:.008,windowTint:[.38,.62,1]},
+ {name:'Streetlight',gain:[0,0,0,1.2,4.1,0,0,0],ambient:.012,windowTint:[1,.48,.19]},
+ {name:'Overcast daylight',gain:[0,0,0,6.5,6.5,0,0,0],ambient:.062,windowTint:[.88,.94,1]},
+ {name:'Saturated exterior',gain:[0,0,0,5.6,2.1,0,0,0],ambient:.008,windowTint:[.35,.85,1]},
+ {name:'Blackout',gain:[0,0,0,0,0,0,0,0],ambient:.003}
 ];
 // Reuse the existing lighting director's permission/cue clock. This rig owns only
 // spatial light intensities and does not independently trigger scene changes.
 export function createLightRig(random=Math.random){
- let age=0,next=16,ri=0,hi=0,historyR=[],historyH=[],r=roomLooks[0].gain.slice(),h=portraitLooks[0].gain.slice(),ra=roomLooks[0].ambient,ha=portraitLooks[0].ambient;
+ let age=0,next=16,ri=0,hi=0,historyR=[],historyH=[],r=roomLooks[0].gain.slice(),h=portraitLooks[0].gain.slice(),ra=roomLooks[0].ambient,ha=portraitLooks[0].ambient,wt=[0,0,0,0];
  const choose=(weights,last,history)=>{const w=weights.map((x,i)=>x*(i===last?.035:history.includes(i)?.32:1));let t=random()*w.reduce((a,b)=>a+b,0);const i=w.findIndex(x=>(t-=x)<0);return i<0?w.length-1:i;};
- return {reset(){age=0;next=16;ri=hi=0;historyR=[];historyH=[];r=roomLooks[0].gain.slice();h=portraitLooks[0].gain.slice();ra=roomLooks[0].ambient;ha=portraitLooks[0].ambient;},update(dt,{enabled=true,opening=false,locked=false,cue=false,story={},profile={},roomForced=null,headForced=null}={}){
+ return {reset(){age=0;next=16;ri=hi=0;historyR=[];historyH=[];r=roomLooks[0].gain.slice();h=portraitLooks[0].gain.slice();ra=roomLooks[0].ambient;ha=portraitLooks[0].ambient;wt=[0,0,0,0];},update(dt,{enabled=true,opening=false,locked=false,cue=false,story={},profile={},roomForced=null,headForced=null}={}){
   dt=clamp(dt,0,.2);if(enabled&&!opening&&!locked)age+=dt;
   if(enabled&&!opening&&!locked&&age>=next&&(cue||age>=next+7)){
    const dark=clamp(profile.darkness||0),air=clamp(profile.atmospheric||0),e=clamp(story.energy||0),impact=clamp(story.impactLight||0);
-   ri=choose([2.5+dark,1.4+air,1.6,1.2+dark,.45+impact*2,1.6,1.7,.75+dark,.65+e,.65+e,1,1],ri,historyR);
+   ri=choose([2.5+dark,1.4+air,1.6,1.2+dark,.45+impact*2,1.6,1.7,.75+dark,.65+e,.65+e,1,1,1.1+air,1.0,.48+air,.55+impact,.45+dark],ri,historyR);
    hi=choose([1.5,1.5,1.25,1.1,1.15+dark,1.2+air,1.1+e,.6+e+impact],hi,historyH);
    historyR=[...historyR.slice(-3),ri];historyH=[...historyH.slice(-3),hi];next=age+15+random()*20;
   }
   const R=roomLooks[roomForced??(opening||!enabled?0:ri)]||roomLooks[0],H=portraitLooks[headForced??(opening||!enabled?5:hi)]||portraitLooks[0];
-  const f=1-Math.exp(-dt/1.65);r=blend(r,R.gain,f);h=blend(h,H.gain,f);ra+=(R.ambient-ra)*f;ha+=(H.ambient-ha)*f;
-  return {room:r.slice(),head:h.slice(),ambient:[ra,ha],roomName:R.name,headName:H.name};
+  const f=1-Math.exp(-dt/1.65);r=blend(r,R.gain,f);h=blend(h,H.gain,f);ra+=(R.ambient-ra)*f;ha+=(H.ambient-ha)*f;wt=blend(wt,R.windowTint?[...R.windowTint,1]:[0,0,0,0],f);
+  return {room:r.slice(),head:h.slice(),ambient:[ra,ha],roomName:R.name,headName:H.name,windowTint:wt.slice()};
  }};
 }
 // Compute all light transforms once per rendered frame. Room-space distances stay
@@ -84,7 +89,7 @@ export function lightFrame(rig,palette,{color=.5,level=.58,accent=[0,0,0],impact
  const scale=enabled?clamp(level)*1.9:0;
  const pulse=(i)=>1+.21*clamp(accent[i%3]||0)+.24*clamp(impact||0);
  const rp=[],rd=[],re=[],he=[];
- roomSources.forEach((s,i)=>{const p=at(s.p),q=at(s.p.map((x,j)=>x+s.axis[j]*.30));rp.push(...p,s.radius);rd.push(...unit(q.map((x,j)=>x-p[j])),s.cone);re.push(...rgb(s),scale*rig.room[i]*pulse(i));});
+ roomSources.forEach((s,i)=>{const p=at(s.p),q=at(s.p.map((x,j)=>x+s.axis[j]*.30));rp.push(...p,s.radius);rd.push(...unit(q.map((x,j)=>x-p[j])),s.cone);const t=rig.windowTint||[0,0,0,0],w=i===3||i===4?clamp(t[3]):0;const tint=w>.001?blend(rgb(s),t.slice(0,3).map(x=>x/w),w):rgb(s);re.push(...tint,scale*rig.room[i]*pulse(i));});
  portraitSources.forEach((s,i)=>he.push(...rgb(s),scale*rig.head[i]*pulse(i)));
  return {positions:rp,axes:rd,room:re,head:he,ambient:rig.ambient.map(x=>x),roomName:rig.roomName,headName:rig.headName};
 }
@@ -93,11 +98,11 @@ export const lightUniforms=`uniform bool relightEnabled; uniform float relightBl
 // Shared surface / atmosphere emitter geometry; no independent fog coordinates.
 export const roomLightGLSL=`
 vec3 safeUnitLight(vec3 a){return a/max(length(a),1e-15);}
-float emitterFalloff(vec3 point,int i,out vec3 towards){vec3 d=roomLightPos[i].xyz-point;float r=length(d);towards=safeUnitLight(d);float cone=roomLightAxis[i].w;float c=dot(-towards,roomLightAxis[i].xyz);float angular=smoothstep(cone,min(.999,cone+.24),c);float radius=roomLightPos[i].w;angular=mix(1.,angular,smoothstep(.045,radius*.65,r));return angular/(1.+pow(r/max(radius,.04),2.));}
+float emitterFalloff(vec3 point,int i,out vec3 towards){vec3 d=roomLightPos[i].xyz-point;float r=length(d);towards=safeUnitLight(d);float cone=roomLightAxis[i].w;float c=dot(-towards,roomLightAxis[i].xyz);float angular=smoothstep(cone,min(.999,cone+.24),c);float radius=roomLightPos[i].w;angular=mix(1.,angular,smoothstep(.045,radius*.65,r));if(i==3||i==4){angular*=smoothstep(-.01,.20,point.y-roomLightPos[i].y);return angular/(1.+pow(r/max(radius,.04),1.45));}return angular/(1.+pow(r/max(radius,.04),2.));}
 float roomLightBounds(vec3 p){return smoothstep(-3.24,-2.89,p.x)*(1.-smoothstep(1.40,1.78,p.x))*smoothstep(-3.08,-2.88,p.y)*(1.-smoothstep(.92,1.28,p.y))*smoothstep(.12,.31,p.z)*(1.-smoothstep(2.94,3.15,p.z));}
 vec3 roomLightPoint(vec3 p){return vec3(-.65,-.55,1.45)+(p-vec3(-.65,-.55,1.45)-lightRoomFrame.xyz)/max(.025,lightRoomFrame.w);}
 vec3 roomIrradiance(vec3 p,vec3 n,float twoSided,float confidence){vec3 v=vec3(relightAmbient.x);for(int i=0;i<8;i++){vec4 e=roomLightEnergy[i];if(e.w<.008)continue;vec3 d;float f=emitterFalloff(p,i,d);float facing=dot(n,d);float diffuse=mix(max(0.,facing),abs(facing)*.78,twoSided);diffuse=mix(.30,.045+.955*diffuse,confidence);v+=e.rgb*e.w*f*diffuse;}return v;}
-vec3 roomEmission(vec3 p,int lane){vec3 v=vec3(0.);for(int i=0;i<8;i++){vec4 e=roomLightEnergy[i];if(e.w<.008)continue;vec3 d;float f=emitterFalloff(p,i,d);float w=lane==3?.62:(i%3==lane?1.:.35);v+=e.rgb*e.w*f*w;}return v;}
+vec3 roomEmission(vec3 p,int lane){vec3 v=vec3(0.);for(int i=0;i<8;i++){vec4 e=roomLightEnergy[i];if(e.w<.008)continue;vec3 d;float f=emitterFalloff(p,i,d);float w=lane==3?.50:(i%3==lane?1.:.25);v+=e.rgb*e.w*f*w;}return v;}
 `;
 export const surfaceLightGLSL=`
 const vec3 portraitDirections[7]=vec3[7](${portraitSources.map(s=>vec(s.dir)).join(',')});

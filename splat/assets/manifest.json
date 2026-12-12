@@ -113,6 +113,14 @@
       "group": 9,
       "bytes": 12497,
       "sha256": "ac0c40b881d276672563bd106e5e6dcd3039c6cb3e07d5f9a93e8f8dfe9057af"
+    },
+    {
+      "file": "window-light-backing.spz",
+      "group": 1,
+      "count": 1984,
+      "bytes": 4259,
+      "sha256": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c",
+      "synthetic": "window-light-backing"
     }
   ],
   "source_layers": [
