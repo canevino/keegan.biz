@@ -1,4 +1,5 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
+import {createLightRig} from "./lighting.js?v=84.41";
 const clamp=x=>Math.max(0,Math.min(1,x));
 export function ease(x){x=clamp(x);return x*x*(3-2*x);}
 export function openingProgress(t,hold=2.5,total=15){return ease((t-hold)/(total-hold));}
@@ -111,13 +112,15 @@ export function paletteBlend(a,b,u){u=clamp(u);if(u===0)return a.slice();if(u===
 // Only actual music / guided tests can initiate an eye-light event.
 export const lightingLooks=['Low practical','Window wash','Side pools','Silhouette','Full relight'];
 export function createLightingDirector(random=Math.random){
+ const rig=createLightRig(random);
  const neutral=[1,1,1,0],looks=[[.72,.64,.22,0],[.98,1.45,.62,.08],[1.40,.70,.42,.08],[.58,1.12,.12,.12],[1.40,1.48,1.0,.26]];
  let age=0,chosen=0,next=12+random()*10,history=[],value=neutral.slice(),accent=0,eye=0,eyeUntil=0,eyeNext=15+random()*18,eyeRole=0,role=0,eyeLevel=0;
- function reset(){age=0;chosen=0;next=12+random()*10;history=[];value=neutral.slice();accent=eye=eyeUntil=0;eyeNext=15+random()*18;eyeRole=role=eyeLevel=0;}
- return {reset,update(dt,{enabled=true,active=false,opening=false,locked=false,head=1,story={},profile={},cue=false,forced=null,forceEyes=false}={}){dt=Math.max(0,Math.min(.2,dt));age+=dt;const energy=clamp(story.energy||0),impact=clamp(story.impactLight||0),beat=clamp(story.beat||0),air=clamp(profile.atmospheric||0),dark=clamp(profile.darkness||0);if(enabled&&!opening&&!locked&&forced===null&&age>=next&&(cue||age>=next+6)){const weights=[1+dark*2,1+air*1.4,1+energy,1+dark, .55+energy*1.6+impact*2].map((w,k)=>w*(k===chosen?.18:history.includes(k)?.52:1));let r=random()*weights.reduce((a,b)=>a+b,0);const k=weights.findIndex(w=>(r-=w)<0);chosen=k<0?0:k;history.push(chosen);if(history.length>3)history.shift();next=age+12+random()*23;}
+ function reset(){rig.reset();age=0;chosen=0;next=12+random()*10;history=[];value=neutral.slice();accent=eye=eyeUntil=0;eyeNext=15+random()*18;eyeRole=role=eyeLevel=0;}
+ return {reset,update(dt,{enabled=true,active=false,opening=false,locked=false,head=1,story={},profile={},cue=false,forced=null,forceEyes=false,portraitForced=null,roomForced=null}={}){dt=Math.max(0,Math.min(.2,dt));age+=dt;const energy=clamp(story.energy||0),impact=clamp(story.impactLight||0),beat=clamp(story.beat||0),air=clamp(profile.atmospheric||0),dark=clamp(profile.darkness||0);if(enabled&&!opening&&!locked&&forced===null&&age>=next&&(cue||age>=next+6)){const weights=[1+dark*2,1+air*1.4,1+energy,1+dark, .55+energy*1.6+impact*2].map((w,k)=>w*(k===chosen?.18:history.includes(k)?.52:1));let r=random()*weights.reduce((a,b)=>a+b,0);const k=weights.findIndex(w=>(r-=w)<0);chosen=k<0?0:k;history.push(chosen);if(history.length>3)history.shift();next=age+12+random()*23;}
  const target=enabled&&!opening?looks[forced===null?chosen:Math.max(0,Math.min(4,forced))]:neutral;value=value.map((v,i)=>slew(v,target[i],dt,3.0,.32));
  const a=enabled&&active&&!opening?clamp(.28*beat+.92*impact):0;accent=slew(accent,a,dt,a>accent?.11:.85,5);
  if(enabled&&active&&!opening&&!locked&&head>.55&&age>=eyeNext&&(cue||impact>.38||energy>.62&&beat>.55)){if(random()<.48+.32*impact){eyeUntil=age+10+random()*18;eyeNext=eyeUntil+54+random()*38;eyeRole=Math.floor(random()*3)/2;eyeLevel=.60+.30*energy;}else eyeNext=age+6+random()*9;}
  const e=enabled&&!opening&&head>.05&&(forceEyes||active&&!locked&&age<eyeUntil)?(forceEyes?.85:eyeLevel):0;eye=slew(eye,e,dt,e>eye?3.2:3.5,.20);role=slew(role,eyeRole,dt,2.2,.28);
- return {values:[...value.slice(0,3),Math.min(1,value[3]+accent*.72)],eye,eyeRole:role,name:lightingLooks[forced===null?chosen:forced]||lightingLooks[0],accent};}};
+ const spatial=rig.update(dt,{enabled,opening,locked,cue,story,profile,roomForced:roomForced??forced,headForced:portraitForced});
+ return {spatial,values:[...value.slice(0,3),Math.min(1,value[3]+accent*.72)],eye,eyeRole:role,name:lightingLooks[forced===null?chosen:forced]||lightingLooks[0],accent};}};
 }

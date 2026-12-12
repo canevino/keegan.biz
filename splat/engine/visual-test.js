@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-import {effectProfiles} from './policy.js?v=84.40';
+import {roomLooks,portraitLooks} from './lighting.js?v=84.41';
+import {effectProfiles} from './policy.js?v=84.41';
 export async function unlockTest(params, promptFn=globalThis.prompt){
  if(!params.has('test'))return false;
  try{const text=promptFn.call(globalThis,'Testing password');if(!text)return false;const data=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return Array.from(new Uint8Array(data),x=>x.toString(16).padStart(2,'0')).join('')==='23a1c368f2854df7f37b4276b6442ac1d9d839e2158ec31ab2750bd591aab613';}catch{return false;}
@@ -19,6 +20,7 @@ visualSteps.splice(visualSteps.length-1,0,
  s('Head / persistent temporal feedback','portrait',42,{subjectFx:'head',subjectEffect:12,clean:true}),
  s('Room / persistent block trails','portrait',42,{subjectFx:'room',subjectEffect:17,clean:true}));
 visualSteps.splice(visualSteps.length-1,0,s('FACE J / jaw extension','head',30,{mode:20,clean:true}),s('FACE J / hair expansion','head',30,{mode:21,clean:true}),s('FACE J / counterposed regions','head',34,{mode:22,clean:true}),s('FACE J / eye, lip and hair pigment','head',34,{materialLane:'regions',clean:true}),s('Room / independent practical pools','room',34,{materialLane:'roomPools',clean:true}));
+export const lightingSteps=[...portraitLooks.map((v,i)=>s('FACE J / '+v.name,'head',25,{portraitLook:i,lightOnly:true,clean:true})),...roomLooks.map((v,i)=>s('Room / '+v.name,'room',25,{roomLight:i,lightOnly:true,clean:true})),s('FACE J in room / shared chandelier','portrait',32,{roomLight:5,portraitLook:4,lightOnly:true,clean:true}),s('FACE J in room / shared window','portrait',32,{roomLight:1,portraitLook:0,lightOnly:true,clean:true})];
 export const passageSteps=visualSteps.filter(s=>s.openingDemo||s.passage);
 export const focusSteps=visualSteps.filter(s=>s.openingDemo||['ear','window','windowReverse'].includes(s.passage)||s.mode===8);
 export const formationSteps=visualSteps.filter(s=>s.openingDemo||s.mode===8||!!s.ensemble);

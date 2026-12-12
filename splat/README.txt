@@ -1,4 +1,7 @@
-Splat V84.40 (complete)
+Splat V84.41 (complete)
+Directional lighting overhaul: eight fixed portrait rigs; twelve room looks from eight calibrated or explicitly virtual emitters; one shared room-space radiance model for surfaces, heads inside the room and existing atmospheric splats. Original FACE J SPZ is unchanged; a separately derived 116,112-normal octahedral sidecar is reproducible via tools/derive_face_normals.py. The worker falls back to procedural normals if the sidecar is unavailable. Original scan colors retain baked light. Lighting uses diffuse normal and cone approximations, not full shadow rays. The Lighting only guided sequence holds a stable viewpoint, uses neutral material colors, and suppresses atmospheric and optical overlays. Additive placement and geometry remain for the dedicated later pass.
+
+V84.40 changes (previous baseline)
 Pre-release fixes: bounded spectral-worker recovery before grid startup, PCM-pool reset and retry backoff, capture cancellation and stale-stream cleanup, and consistent first-party cache versions. Hardware audio and full-scene rendering remain unverified.
 
 V84.39 changes (previous baseline)
