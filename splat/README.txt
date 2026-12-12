@@ -1,4 +1,4 @@
-Splat V84.42 (complete)
+Splat V84.43 (complete)
 Directional lighting overhaul: eight fixed portrait rigs; twelve room looks from eight calibrated or explicitly virtual emitters; one shared room-space radiance model for surfaces, heads inside the room and existing atmospheric splats. Original FACE J SPZ is unchanged; a separately derived 116,112-normal octahedral sidecar is reproducible via tools/derive_face_normals.py. The worker falls back to procedural normals if the sidecar is unavailable. Original scan colors retain baked light. Lighting uses diffuse normal and cone approximations, not full shadow rays. The Lighting only guided sequence holds a stable viewpoint, uses neutral material colors, and suppresses atmospheric and optical overlays. Additive placement and geometry remain for the dedicated later pass.
 
 V84.40 changes (previous baseline)
@@ -76,3 +76,5 @@ V84.26: Occasional celestial compositions use the original scan particles, with 
 V84.28: rendering diagnostics live inside Music / Diagnostics; uploaded audio controls remain available in testing mode. Fixed test budgets remain fixed and adaptive quality ignores idle windows. Regression focus is a subset of the full guided checks.
 
 V84.42: Two full-point SPZ objects, independently transformed and lit; scan-derived support positions, pupil substitutions, standalone portraits, object-only optical lane, Objects guided sequence. Original PLY hashes and transforms in assets/object-manifest.json.
+
+V84.43: Test panel grouped by purpose; subject selection for preview, lighting and optical tests; direct guided fixtures bypass opening, individual inspections remain visible, optional auto advance. No automatic composition or asset changes.

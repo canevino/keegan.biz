@@ -1,8 +1,8 @@
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
-import './geometry-kernel.js?v=84.42';
-import {lightUniforms,roomLightGLSL,surfaceLightGLSL} from './lighting.js?v=84.42';
+import './geometry-kernel.js?v=84.43';
+import {lightUniforms,roomLightGLSL,surfaceLightGLSL} from './lighting.js?v=84.43';
 export const vs=`#version 300 es
 precision highp float; precision highp int; precision highp usampler2D;
 layout(location=0) in uint splatId;

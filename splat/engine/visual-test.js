@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-import {roomLooks,portraitLooks} from './lighting.js?v=84.42';
-import {effectProfiles} from './policy.js?v=84.42';
+import {roomLooks,portraitLooks} from './lighting.js?v=84.43';
+import {effectProfiles} from './policy.js?v=84.43';
 export async function unlockTest(params, promptFn=globalThis.prompt){
  if(!params.has('test'))return false;
  try{const text=promptFn.call(globalThis,'Testing password');if(!text)return false;const data=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return Array.from(new Uint8Array(data),x=>x.toString(16).padStart(2,'0')).join('')==='23a1c368f2854df7f37b4276b6442ac1d9d839e2158ec31ab2750bd591aab613';}catch{return false;}
@@ -29,7 +29,31 @@ export const passageSteps=visualSteps.filter(s=>s.openingDemo||s.passage);
 export const focusSteps=visualSteps.filter(s=>s.openingDemo||['ear','window','windowReverse'].includes(s.passage)||s.mode===8);
 export const formationSteps=visualSteps.filter(s=>s.openingDemo||s.mode===8||!!s.ensemble);
 export const effectSteps=effectProfiles.map((fx,i)=>s(fx.name,'head',i===0?36:15,{fx:i,clean:true}));
-export function createVisualTest(steps=visualSteps){let index=0,age=0,running=true,changed=true,finished=false;return {update(dt){if(running&&!finished){age+=Math.max(0,Math.min(.2,dt));if(age>=steps[index].duration){if(index===steps.length-1){age=steps[index].duration;finished=true;running=false;}else{index++;age=0;changed=true;}}}const step=steps[index],entry=changed;changed=false;return {step,index,age,entry,running,finished,count:steps.length};},seek(i){index=Math.max(0,Math.min(steps.length-1,i));age=0;changed=true;finished=false;},toggle(){running=!running;if(finished){index=0;age=0;finished=false;changed=true;}},stop(){running=false;},get index(){return index;},get running(){return running;},get finished(){return finished;}};}
+// Guided tests are selected by purpose, not by competing scene controls.
+export const testSubjects=[['head','FACE J'],['room','Room'],['ball','Soccer ball'],['can','Gira can'],['portrait','FACE J in room'],['interior','Room inside FACE J']];
+export function testSubjectChoices(category){return testSubjects.filter(([id])=>category==='lighting'?id!=='interior':['preview','effects'].includes(category));}
+const subjectStep=(name,subject,duration,extra={})=>s(name,subject==='ball'||subject==='can'?'head':subject,duration,{inspect:true,...(subject==='ball'||subject==='can'?{object:subject+'-portrait'}:{}),...extra});
+const geometrySteps=visualSteps.filter(v=>v.mode!=null||v.ensemble||v.material||v.materialLane);
+const abstractSteps=visualSteps.filter(v=>v.celestial!=null||v.cloud||v.filament||v.ring);
+const combinationSteps=visualSteps.filter(v=>!v.openingDemo&&!v.passage&&!geometrySteps.includes(v)&&!abstractSteps.includes(v)&&v.lightLook==null&&!v.forceEyes&&v.scene!=='auto');
+export function selectTestSteps(category='preview',subject='head'){
+ const label=testSubjects.find(([id])=>id===subject)?.[1]||'FACE J';
+ if(category==='preview')return [subjectStep(label,subject,30,{clean:true,fixedView:true})];
+ if(category==='effects')return effectProfiles.map((fx,i)=>subjectStep(fx.name,subject,22,{fx:i,clean:true,fixedView:true}));
+ if(category==='lighting'){
+   if(subject==='room')return lightingSteps.filter(v=>v.scene==='room').map(v=>({...v,inspect:true}));
+   if(subject==='portrait')return lightingSteps.filter(v=>v.scene==='portrait').map(v=>({...v,inspect:true}));
+   const looks=portraitLooks.map((v,i)=>subjectStep(v.name,subject,25,{portraitLook:i,lightOnly:true,clean:true,fixedView:true}));
+   if(subject==='head')looks.push({...visualSteps.find(v=>v.forceEyes),inspect:true,fixedView:true});
+   return looks;
+ }
+ if(category==='crossings')return passageSteps;
+ if(category==='geometry')return geometrySteps;
+ if(category==='abstraction')return abstractSteps;
+ if(category==='combined')return [...combinationSteps,s('Soccer ball / room floor','room',38,{object:'ball-room',clean:true}),s('Gira can / tabletop','room',38,{object:'can-room',clean:true})];
+ return selectTestSteps('preview','head');
+}
+export function createVisualTest(steps=visualSteps,{autoAdvance=true}={}){let index=0,age=0,running=true,changed=true,finished=false;const seek=i=>{index=Math.max(0,Math.min(steps.length-1,i));age=0;changed=true;finished=false;running=true;};return {update(dt){if(running&&!finished&&!changed){age+=Math.max(0,Math.min(.2,dt));if(age>=steps[index].duration){if(!autoAdvance||index===steps.length-1){age=steps[index].duration;finished=true;running=false;}else seek(index+1);}}const step=steps[index],entry=changed;changed=false;return {step,index,age,entry,running,finished,count:steps.length};},seek,setAutoAdvance(on){autoAdvance=!!on;if(autoAdvance&&finished&&index<steps.length-1)seek(index+1);},toggle(){if(finished){seek(index);}else running=!running;},stop(){running=false;},get index(){return index;},get running(){return running;},get finished(){return finished;}};}
 export const testEnvelope=(age,length,ramp=3)=>{const e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};return e(age/ramp)*e((length-age)/ramp);};
 
 // Focused subset; full exhaustive sequences remain available.
