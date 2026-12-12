@@ -1,4 +1,4 @@
-<!doctype html><!-- Splat visualizer: Copyright (C) 2026 Keegan Andrulis. AGPL-3.0-only. Modified 2026-12-08. See LICENSE.txt. --><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>splat | keegan.biz</title><link rel="stylesheet" href="style.css?v=84.43"></head><body>
+<!doctype html><!-- Splat visualizer: Copyright (C) 2026 Keegan Andrulis. AGPL-3.0-only. Modified 2026-12-08. See LICENSE.txt. --><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>splat | keegan.biz</title><link rel="stylesheet" href="style.css?v=84.44"></head><body>
 <main id="stage" aria-label="Interactive splat scene"><canvas id="view" tabindex="0" aria-label="Drag to look around. Arrow keys turn. W A S D to move, Q and E for height, Shift for faster movement."></canvas><img id="fallback" alt="Living room" hidden></main>
 <header><a href="/">keegan.biz</a></header>
 <div id="loading" role="status"><span id="loadText">Loading…</span><progress id="progress" max="100" value="0"></progress><button id="retry" hidden>reload</button></div>
@@ -46,7 +46,7 @@
       <p id="debugPalette">Palette: scene</p><div id="paletteSwatches" aria-label="Current visual palette"><i></i><i></i><i></i><i></i></div>
       <p id="debugSection">Section: waiting</p><p id="debugGroove">Groove: no signal</p>
       <label class="check"><input id="deepAnalysis" type="checkbox" checked> Essentia</label><label class="range">Visual sync offset (ms) <output id="syncOffsetOut">0</output><input type="range" id="syncOffset" min="-500" max="500" step="5" value="0" oninput="document.getElementById('syncOffsetOut').value=this.value"></label><label class="check"><input id="metronome" type="checkbox"> Beat-check metronome (tab or uploaded audio)</label><p id="debugModelTempo"></p><p id="debugModelErrors"></p><p id="debugNative">Native beat tracker: waiting</p><p id="debugEssentia">Essentia: waiting for audio</p><p id="debugMIR">Structure: waiting</p><p id="debugStrength">Reactive strength: 0%</p><p id="debugEQ">EQ (40 Hz–16 kHz)</p><div id="eqShape" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <p id="fpsReadout">Waiting for rendering</p><p id="lightStatus" class="note">Lighting: preparing</p><p id="buildStatus" class="note">V84.43</p><label>Frame rate <select id="fpsTarget"><option value="30" selected>30 FPS</option><option value="60">60 FPS</option></select></label><p id="renderStatus" class="note"></p>
+      <p id="fpsReadout">Waiting for rendering</p><p id="lightStatus" class="note">Lighting: preparing</p><p id="buildStatus" class="note">V84.44</p><label>Frame rate <select id="fpsTarget"><option value="30" selected>30 FPS</option><option value="60">60 FPS</option></select></label><p id="renderStatus" class="note"></p>
       <p id="debugBuffer">Buffer: idle</p><p id="debugEvents">Timeline: waiting</p><div id="debugLayers"></div>
       <p id="debugEngine">Analyzer: idle</p>
     </details>
@@ -56,13 +56,13 @@
 
 <aside id="testPanel" hidden aria-label="Visual test">
   <div class="panelhead"><h1>TEST</h1><button data-close aria-label="Close test">×</button></div>
-  <label>Test<select id="testSequence"><option value="preview">Subject preview</option><option value="lighting">Lighting</option><option value="effects">Optical effects</option><option value="crossings">Opening and crossings</option><option value="geometry">Geometry and multiple heads</option><option value="abstraction">Clouds and celestial forms</option><option value="combined">Objects and combined scenes</option></select></label>
+  <label>Test<select id="testSequence"><option value="preview">Subject preview</option><option value="lighting">Lighting</option><option value="effects">Optical effects</option><option value="crossings">Opening and crossings</option><option value="geometry">Geometry and multiple heads</option><option value="abstraction">Clouds and celestial forms</option><option value="combined">Objects and combined scenes</option><option value="layers">Room layers</option></select></label>
   <label id="testSubjectLabel">Subject<select id="testSubject"></select></label>
   <label id="testStepLabel">Step<select id="testStep"></select></label>
   <div class="choices" id="testNavigation"><button id="testPrev">previous</button><button id="testReplay">replay</button><button id="testNext">next</button></div>
   <label id="testAdvanceLabel" class="check"><input id="testAdvance" type="checkbox"> Auto advance</label>
   <p id="testProgress" role="status">Preparing</p>
-  <details id="testDetails"><summary>DETAILS</summary><p id="testMetrics"></p></details>
+  <details id="testDetails"><summary>DETAILS</summary><p id="testMetrics"></p><pre id="testLayerMetrics" hidden style="white-space:pre-wrap;font:inherit;max-height:220px;overflow:auto"></pre></details>
   <button id="testExit">free run</button>
 </aside><aside id="effectsPanel" hidden aria-label="Room settings">
   <div class="panelhead"><h1>VISUALS</h1><button data-close aria-label="Close effects">×</button></div>
@@ -90,5 +90,5 @@
 
 </aside>
 
-<script src="mir.js?v=84.43"></script><script src="structure.js?v=84.43"></script><script src="essentia-adapter.js?v=84.43"></script><script src="audio-timeline.js?v=84.43"></script><script src="musical-events.js?v=84.43"></script><script src="music-structure.js?v=84.43"></script><script src="musical-context.js?v=84.43"></script><script src="audible-grid.js?v=84.43"></script><script src="model-client.js?v=84.43"></script><script src="model-timeline.js?v=84.43"></script><script src="music.js?v=84.43"></script><script type="module" src="scene.js?v=84.43"></script>
+<script src="mir.js?v=84.44"></script><script src="structure.js?v=84.44"></script><script src="essentia-adapter.js?v=84.44"></script><script src="audio-timeline.js?v=84.44"></script><script src="musical-events.js?v=84.44"></script><script src="music-structure.js?v=84.44"></script><script src="musical-context.js?v=84.44"></script><script src="audible-grid.js?v=84.44"></script><script src="model-client.js?v=84.44"></script><script src="model-timeline.js?v=84.44"></script><script src="music.js?v=84.44"></script><script type="module" src="scene.js?v=84.44"></script>
 </body></html>

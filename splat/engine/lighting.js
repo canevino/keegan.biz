@@ -1,5 +1,5 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-// V84.43: one calibrated room frame and a deliberately small library of portrait rigs.
+// V84.44: one calibrated room frame and a deliberately small library of portrait rigs.
 // Coordinates are Blender XYZ, Z up, face forward -Y. The portrait directions are
 // WORLD directions, not attached to the head/camera. Do not interpolate source positions
 // across the subject: crossfade their intensities. Virtual lights are explicitly labeled.

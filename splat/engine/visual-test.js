@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-import {roomLooks,portraitLooks} from './lighting.js?v=84.43';
-import {effectProfiles} from './policy.js?v=84.43';
+import {roomLooks,portraitLooks} from './lighting.js?v=84.44';
+import {effectProfiles} from './policy.js?v=84.44';
 export async function unlockTest(params, promptFn=globalThis.prompt){
  if(!params.has('test'))return false;
  try{const text=promptFn.call(globalThis,'Testing password');if(!text)return false;const data=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return Array.from(new Uint8Array(data),x=>x.toString(16).padStart(2,'0')).join('')==='23a1c368f2854df7f37b4276b6442ac1d9d839e2158ec31ab2750bd591aab613';}catch{return false;}
@@ -47,6 +47,9 @@ export function selectTestSteps(category='preview',subject='head'){
    if(subject==='head')looks.push({...visualSteps.find(v=>v.forceEyes),inspect:true,fixedView:true});
    return looks;
  }
+ if(category==='layers')return [
+   ['Combined / normal budget',[0,1,2,3],false],['Combined / full source (slow)',[0,1,2,3],true],['Main captured scans',[0],true],['Recovered surfaces',[2],true],['Additive repairs',[3],true],['Exterior scans',[1],true],['Atmospheric lights',[6,7,8,9],true]
+ ].map(([name,groups,full])=>s(name,'room',60,{inspect:true,fixedView:true,clean:true,layerAudit:true,layerGroups:groups,fullSource:full,sourceInspection:groups[0]<6,roomLight:2}));
  if(category==='crossings')return passageSteps;
  if(category==='geometry')return geometrySteps;
  if(category==='abstraction')return abstractSteps;
