@@ -1,4 +1,4 @@
-Splat V84.45.1 (complete)
+Splat V84.45.2 (complete)
 Directional lighting overhaul: eight fixed portrait rigs; twelve room looks from eight calibrated or explicitly virtual emitters; one shared room-space radiance model for surfaces, heads inside the room and existing atmospheric splats. Original FACE J SPZ is unchanged; a separately derived 116,112-normal octahedral sidecar is reproducible via tools/derive_face_normals.py. The worker falls back to procedural normals if the sidecar is unavailable. Original scan colors retain baked light. Lighting uses diffuse normal and cone approximations, not full shadow rays. The Lighting only guided sequence holds a stable viewpoint, uses neutral material colors, and suppresses atmospheric and optical overlays. Additive placement and geometry remain for the dedicated later pass.
 
 V84.40 changes (previous baseline)
@@ -83,4 +83,4 @@ V84.44: Original V33 layer provenance is retained at decode; balanced stable sam
 
 V84.45: measured window apertures, separately generated exterior light backings, corrected seated-view labels, visible practical emission and five additional room lighting looks. Source assets unchanged.
 
-V84.45.1: restored five passage scheduler declarations accidentally removed in V84.43. No lighting or asset changes.
+V84.45.2: restored five passage scheduler declarations accidentally removed in V84.43. No lighting or asset changes.

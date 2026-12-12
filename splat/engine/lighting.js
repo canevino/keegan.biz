@@ -1,5 +1,5 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-// V84.45.1: one calibrated room frame and a deliberately small library of portrait rigs.
+// V84.45.2: one calibrated room frame and a deliberately small library of portrait rigs.
 // Coordinates are Blender XYZ, Z up, face forward -Y. The portrait directions are
 // WORLD directions, not attached to the head/camera. Do not interpolate source positions
 // across the subject: crossfade their intensities. Virtual lights are explicitly labeled.
@@ -66,7 +66,7 @@ export const roomLooks=[
 export function createLightRig(random=Math.random){
  let age=0,next=16,ri=0,hi=0,historyR=[],historyH=[],r=roomLooks[0].gain.slice(),h=portraitLooks[0].gain.slice(),ra=roomLooks[0].ambient,ha=portraitLooks[0].ambient,wt=[0,0,0,0];
  const choose=(weights,last,history)=>{const w=weights.map((x,i)=>x*(i===last?.035:history.includes(i)?.32:1));let t=random()*w.reduce((a,b)=>a+b,0);const i=w.findIndex(x=>(t-=x)<0);return i<0?w.length-1:i;};
- return {reset(){age=0;next=16;ri=hi=0;historyR=[];historyH=[];r=roomLooks[0].gain.slice();h=portraitLooks[0].gain.slice();ra=roomLooks[0].ambient;ha=portraitLooks[0].ambient;wt=[0,0,0,0];},update(dt,{enabled=true,opening=false,locked=false,cue=false,story={},profile={},roomForced=null,headForced=null}={}){
+ return {reset(){age=0;next=16;ri=hi=0;historyR=[];historyH=[];r=roomLooks[0].gain.slice();h=portraitLooks[0].gain.slice();ra=roomLooks[0].ambient;ha=portraitLooks[0].ambient;wt=[0,0,0,0];},update(dt,{enabled=true,opening=false,locked=false,cue=false,story={},profile={},roomForced=null,headForced=null,snap=false}={}){
   dt=clamp(dt,0,.2);if(enabled&&!opening&&!locked)age+=dt;
   if(enabled&&!opening&&!locked&&age>=next&&(cue||age>=next+7)){
    const dark=clamp(profile.darkness||0),air=clamp(profile.atmospheric||0),e=clamp(story.energy||0),impact=clamp(story.impactLight||0);
@@ -75,7 +75,7 @@ export function createLightRig(random=Math.random){
    historyR=[...historyR.slice(-3),ri];historyH=[...historyH.slice(-3),hi];next=age+15+random()*20;
   }
   const R=roomLooks[roomForced??(opening||!enabled?0:ri)]||roomLooks[0],H=portraitLooks[headForced??(opening||!enabled?5:hi)]||portraitLooks[0];
-  const f=1-Math.exp(-dt/1.65);r=blend(r,R.gain,f);h=blend(h,H.gain,f);ra+=(R.ambient-ra)*f;ha+=(H.ambient-ha)*f;wt=blend(wt,R.windowTint?[...R.windowTint,1]:[0,0,0,0],f);
+  const f=snap?1:1-Math.exp(-dt/1.65);r=blend(r,R.gain,f);h=blend(h,H.gain,f);ra+=(R.ambient-ra)*f;ha+=(H.ambient-ha)*f;wt=blend(wt,R.windowTint?[...R.windowTint,1]:[0,0,0,0],f);
   return {room:r.slice(),head:h.slice(),ambient:[ra,ha],roomName:R.name,headName:H.name,windowTint:wt.slice()};
  }};
 }

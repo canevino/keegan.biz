@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-import {roomLooks,portraitLooks} from './lighting.js?v=84.45.1';
-import {effectProfiles} from './policy.js?v=84.45.1';
+import {roomLooks,portraitLooks} from './lighting.js?v=84.45.2';
+import {effectProfiles} from './policy.js?v=84.45.2';
 export async function unlockTest(params, promptFn=globalThis.prompt){
  if(!params.has('test'))return false;
  try{const text=promptFn.call(globalThis,'Testing password');if(!text)return false;const data=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return Array.from(new Uint8Array(data),x=>x.toString(16).padStart(2,'0')).join('')==='23a1c368f2854df7f37b4276b6442ac1d9d839e2158ec31ab2750bd591aab613';}catch{return false;}
