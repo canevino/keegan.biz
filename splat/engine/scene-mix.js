@@ -1,5 +1,5 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-import {activeFace} from './face-library.js?v=84.45';
+import {activeFace} from './face-library.js?v=84.45.1';
 // Full FACE J v25 height ≈2.036 (1–99%); .14 ≈.285 room units. Room fits within the head at .14.
 export const layouts={head:[1,0,1,1],room:[1,1,1,0],portrait:[1,1,.14,1],interior:[.14,1,1,.64]};
 export const labels={head:activeFace.label,room:'Room',portrait:activeFace.label+' in room',interior:'Room inside '+activeFace.label};
