@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
 // One immutable passage plan owns camera, subject scales, opacity, and gaze. No portal renderer.
-import {activeFace} from './face-library.js?v=84.45.2';
+import {activeFace} from './face-library.js?v=84.46';
 export const center=[-.65,-.55,1.45];
 export const passageKinds=['direct','window','eyes','return','nested','ear','earReverse','windowReverse','pulse','tv','floor','table','rearFurniture','windowWall'];
 const clamp=x=>Math.max(0,Math.min(1,x));
