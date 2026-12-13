@@ -2,7 +2,7 @@
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 // Decoder for the supplied gzip SPZ v2 format and asynchronous view-depth sorter.
-let positions,groups,subjects,headIds,baseHeadIds,cloud,morphSeed,cloudSeed,candidateRank,rankedBase,repairIds,extraIds,layerIds,layerTotals,objectIds,windowIds,N=0,ids,keys,counts,offsets;
+let positions,groups,subjects,headIds,baseHeadIds,headOrder,headSampleIds,cloud,morphSeed,cloudSeed,candidateRank,rankedBase,repairIds,extraIds,layerIds,layerTotals,objectIds,windowIds,N=0,ids,keys,counts,offsets;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function hash32(x){x^=x>>>16;x=Math.imul(x,0x7feb352d);x^=x>>>15;x=Math.imul(x,0x846ca68b);x^=x>>>16;return x>>>0;}
 function rnd(x){return (hash32(x)&0x00ffffff)/16777216;}
@@ -29,4 +29,7 @@ async function decode(files,recovery=false){N=0;let buffers=[];const downloads=[
  for(let i=0;i<N;i++){if(groups[i]>=11||windowFlags[i])continue;if(subjects[i]===2)nb++;else if(subjects[i])nh++;else if(groups[i]===3){repairCounts[binOf(i)]++;na++;}else if(groups[i]<=2){binCounts[binOf(i)]++;nr++;}else ne++;}
  for(let j=1;j<256;j++){binOffsets[j]=binOffsets[j-1]+binCounts[j-1];repairOffsets[j]=repairOffsets[j-1]+repairCounts[j-1];}headIds=new Uint32Array(nh);baseHeadIds=new Uint32Array(nb);rankedBase=new Uint32Array(nr);extraIds=new Uint32Array(ne);repairIds=new Uint32Array(na);nh=nb=ne=0;objectIds={11:[],12:[]};const windowList=[];
  for(let i=0;i<N;i++){if(windowFlags[i]){windowList.push(i);continue;}if(groups[i]>=11){objectIds[groups[i]].push(i);continue;}if(subjects[i]===2)baseHeadIds[nb++]=i;else if(subjects[i])headIds[nh++]=i;else if(groups[i]===3)repairIds[repairOffsets[binOf(i)]++]=i;else if(groups[i]<=2)rankedBase[binOffsets[binOf(i)]++]=i;else extraIds[ne++]=i;}
+ // Stable sampling order shared by the original shell and its exact paired
+ // reveal copy; reducing the budget removes a suffix, not a different pattern.
+ headOrder=Uint32Array.from({length:headIds.length},(_,j)=>j);headOrder.sort((a,b)=>hash32(a^0x4b173)-hash32(b^0x4b173));headSampleIds=Uint32Array.from(headOrder,j=>headIds[j]);
  windowIds=Uint32Array.from(windowList);for(const k of [11,12]){const a=objectIds[k];a.sort((i,j)=>candidateRank[i]-candidateRank[j]);objectIds[k]=Uint32Array.from(a);}ids=new Uint32Array(N);keys=new Uint16Array(N);counts=new Uint32Array(65536);offsets=new Uint32Array(65536);if(recovery){postMessage({type:'data',n:N});}else{const p=positions.slice();postMessage({type:'data',n:N,positions:p,attr,sh},[p.buffer,attr.buffer,sh.buffer]);}}

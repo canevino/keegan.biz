@@ -12,7 +12,7 @@ export function createCueMemory(){
   if(!active||key!==serial||last!==null&&(time<last-.08||time-last>2)){cues=[];seen=[];last=null;serial=key;}
   const previous=last;last=time;if(!active)return {major:null,planned:null,anticipation:0,lift:0,withdraw:0,harmonic:0,texture:0};
   const lo=previous===null?time-.10:previous;
-  for(const e of events){if(!semantic.test(e.type)||!Number.isFinite(e.t)||!(e.strength>=.54)||e.t<time-.35||e.t>time+18)continue;
+  for(const e of events){if(!semantic.test(e.type)||!Number.isFinite(e.t)||!(e.strength>=.54)||Number.isFinite(e.confidence)&&e.confidence<.45||e.t<time-.35||e.t>time+18)continue;
    const same=x=>x.type===e.type&&(x.band??-1)===(e.band??-1)&&(x.instrument??'')===(e.instrument??'')&&Math.abs(x.t-e.t)<.8;
    const old=cues.find(same);if(old){old.confirmed=time;if(e.strength>old.strength)old.strength=e.strength;continue;}if(seen.some(same))continue;cues.push({...e,confirmed:time});
   }
@@ -74,13 +74,13 @@ export function createMusicScore(random=Math.random){
    const choices=['geometry','optics','light','space'],weights=[1.1+.85*(profile.drum||0)+.7*(profile.mechanical||0),.65+.95*(profile.mechanical||0)+.55*(profile.tension||0),.55+.8*(profile.atmospheric||0)+.45*cue.harmonic,spatialReady?.85+.95*cue.anticipation+.40*novelty:0].map((v,i)=>v*(choices[i]===previousLane?.45:1));let pick=random()*weights.reduce((a,b)=>a+b,0);impactLane=choices[weights.findIndex(v=>(pick-=v)<0)]||'geometry';previousLane=impactLane;
   }else dropAge+=dt;
   const impactEnvelope=run?dropStrength*ease(dropAge/.32)*(1-ease((dropAge-1.4)/5.5)):0;
-  const pace=run&&grid?.confidence>.55?clamp(((grid.bpm||0)-100)/65):0;
+  const pace=run&&!grid?.held&&grid?.confidence>.55?clamp(((grid.bpm||0)-100)/65):0;
   if(run&&(lastMode===-Infinity||hit&&time-lastMode>13||time-lastMode>55)){
    previous=mode;const preferences=[.45+bass+.65*(profile.drum||0),.45+voice+.48*(profile.atmospheric||0),.45+texture+.70*(profile.strings||0)+.38*(profile.synth||0),.45+.85*(profile.mechanical||0)+.55*(profile.tension||0)];
    const weights=preferences.map((v,i)=>v*(i===mode?.55:1));let r=random()*weights.reduce((a,b)=>a+b,0);mode=weights.findIndex(v=>(r-=v)<0);if(mode<0)mode=0;blend=0;lastMode=time;
   }blend=Math.min(1,blend+dt/7);
   const confidence=grid?.confidence||0;gridTrust=smooth(gridTrust,run?clamp((confidence-.46)/.29)*(grid?.held?.55:1):0,dt,confidence>.6?.40:.65);
-  const gridValid=run&&confidence>=.46&&Number.isFinite(grid.phase)&&Number.isFinite(grid.period)&&grid.period>0;
+  const gridValid=run&&!grid?.held&&confidence>=.46&&Number.isFinite(grid.phase)&&Number.isFinite(grid.period)&&grid.period>0;
   const pulse=gridValid?Math.exp(-clamp(grid.phase)*grid.period/.090)*gridTrust:0;
   beat=smooth(beat,level*pulse,dt,pulse>beat?.020:.105);
   accent=accent.map((v,i)=>{const a=run?clamp(onsets[i]||0):0;floor[i]=smooth(floor[i],a,dt,2.4);peak[i]=Math.max(.16,a,peak[i]*Math.exp(-dt/5));const hit=clamp((a-.70*floor[i]-.035)/Math.max(.16,peak[i]-.55*floor[i]));return smooth(v,level*hit,dt,hit*level>v?.018:[.14,.11,.085][i]);});

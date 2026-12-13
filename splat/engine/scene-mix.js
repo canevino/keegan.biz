@@ -1,5 +1,5 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-import {activeFace} from './face-library.js?v=84.46';
+import {activeFace} from './face-library.js?v=84.54.3';
 // Full FACE J v25 height ≈2.036 (1–99%); .14 ≈.285 room units. Room fits within the head at .14.
 export const layouts={head:[1,0,1,1],room:[1,1,1,0],portrait:[1,1,.14,1],interior:[.14,1,1,.64]};
 export const labels={head:activeFace.label,room:'Room',portrait:activeFace.label+' in room',interior:'Room inside '+activeFace.label};
@@ -7,6 +7,10 @@ export const center=[-.65,-.55,1.45];
 const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
 export function createSceneMix(initial='auto',random=Math.random){let path=null;let mode=initial,kind=initial==='auto'?'head':initial,cameraKind=kind,from=layouts[kind].slice(),value=from.slice(),age=0,elapsed=18,duration=18,history=[kind],cueAt=-Infinity,motifs=new Map();
  function makePath(a,b){const path=[a.slice()],push=v=>path.push(v.slice());let x=a.slice();
+  // Primary subject transitions use a shared, small portrait as a bridge.
+  // Never turn both subjects off or enlarge an invisible head at full opacity.
+  if(a[0]>.99&&b[0]>.99&&a[1]<.003&&b[3]<.003){push([1,0,.14,1]);push([1,1,.14,1]);push([1,1,.14,0]);push(b);return path;}
+  if(a[0]>.99&&b[0]>.99&&a[3]<.003&&b[1]<.003){push([1,1,.14,0]);push([1,1,.14,1]);push([1,0,.14,1]);push(b);return path;}
   // Room-only and a small portrait can blend directly without needlessly hiding the room.
   if(a[1]>.99&&b[1]>.99&&a[0]>.99&&b[0]>.99&&(a[3]<.003||a[2]<=.20)&&(b[3]<.003||b[2]<=.20)){
     if(a[3]<.003){x[2]=b[2];push(x);}x[3]=b[3];x[2]=b[3]>.003?b[2]:x[2];push(x);push(b);return path.filter((v,i)=>i===0||v.some((n,j)=>Math.abs(n-path[i-1][j])>1e-7));}
@@ -18,7 +22,7 @@ export function createSceneMix(initial='auto',random=Math.random){let path=null;
   x[3]=b[3];push(x);push(b);
   return path.filter((v,i)=>i===0||v.some((n,j)=>Math.abs(n-path[i-1][j])>1e-7));
  }
- function choose(next,options={}){if(next===kind&&value.every((v,i)=>Math.abs(v-layouts[next][i])<1e-6))return;from=value.slice();duration=options.passage?8:24;path=options.passage&&next==='room'? [from.slice(),[1,0,.14,.22],[1,1,.14,0],layouts.room.slice()]:makePath(from,layouts[next]);kind=next;elapsed=0;age=0;history.push(next);if(history.length>3)history.shift();}
+ function choose(next,options={}){if(next===kind&&value.every((v,i)=>Math.abs(v-layouts[next][i])<1e-6))return;from=value.slice();duration=options.passage?12:28;path=options.passage&&next==='room'? [from.slice(),[1,0,.14,.22],[1,1,.14,0],layouts.room.slice()]:makePath(from,layouts[next]);kind=next;elapsed=0;age=0;history.push(next);if(history.length>3)history.shift();}
  return {request(next){if(mode==='auto'&&layouts[next])choose(next);},adopt(next,values=layouts[next],newMode=mode){kind=cameraKind=next;mode=newMode;from=value=values.slice();path=[value.slice(),value.slice()];age=0;elapsed=duration=18;history.push(next);if(history.length>3)history.shift();},setMode(next,options){if(next!=='auto'&&!layouts[next])return;mode=next;if(next!=='auto')choose(next,options);},update(dt,{allow=true,directed=false,advance=allow||mode!=='auto',cue=false,energy=.4,time=0,motif=null,profile={},intent={},onChoice=null}={}){dt=Math.max(0,Math.min(directed?2:.2,dt));if(allow||(directed&&advance))age+=dt;if(mode==='auto'&&allow&&elapsed>=duration&&((age>(kind==='head'?17:23)&&cue&&time-cueAt>17)||age>(kind==='head'?54:70)-18*(intent.drama||0))){const pool=Object.keys(layouts).filter(k=>k!==kind),remembered=motif?motifs.get(motif):null,weights=pool.map(k=>(k==='head'?2.7:k==='portrait'?3.2:k==='interior'?2.0:2.8)*(history.includes(k)?.24:1)*(k==='interior'?1+.7*(profile.atmospheric||0):k==='head'?1+.45*(profile.mechanical||0):1)*(remembered===k?2.4:1));let r=random()*weights.reduce((a,b)=>a+b,0);const next=pool[weights.findIndex(v=>(r-=v)<0)]||pool[0];const choice=onChoice?.(next,kind);if(choice===true){age=0;}else if(choice==='defer'){age=Math.max(18,age-8);}else choose(next);cueAt=time;if(motif&&!motifs.has(motif)){if(motifs.size>64)motifs.delete(motifs.keys().next().value);motifs.set(motif,kind);}}if(advance)elapsed=Math.min(duration,elapsed+dt);const u=ease(elapsed/duration);if(path&&path.length>1){const travel=ease(elapsed/duration)*(path.length-1),k=Math.min(path.length-2,Math.floor(travel)),f=ease(travel-k);value=path[k].map((x,i)=>x+(path[k+1][i]-x)*f);}else value=from.map((x,i)=>x+(layouts[kind][i]-x)*u);if(u>=.5&&((kind==='room'&&value[1]>.45)||(kind!=='room'&&value[3]>.45)))cameraKind=kind;if(elapsed>=duration)cameraKind=kind;return {mode,kind:cameraKind,targetKind:kind,values:value.slice(),progress:u,age,changing:elapsed<duration};}};}
 // Separate head position and orientation. Matrix is column-major and is shared with shader, sorter and camera.
 export function headPose(t,mix,energy=.4,extra=[0,0,0]){const portrait=ease((1-mix[2])/.86)*mix[1]*mix[3];const motion=.70+.30*energy;const sway=.125+.225*portrait;const x=sway*Math.sin(t*.14)*motion,y=(.055+.165*portrait)*Math.sin(t*.151)*motion,z=(.035+.165*portrait)*Math.sin(t*.111)*motion;
@@ -44,14 +48,14 @@ export function createPortraitShots(random=Math.random){
   if(kind==='low'){z=rand(-.95,-.53);rad=rand(3.1,3.8);a=front+sign*rand(.25,.85);}
   if(kind==='wide'){rad=rand(4.1,5.0);fov=rand(55,63);z=rand(.30,1.0);}
   if(kind==='orbit'){a=from[0]+sign*rand(2.5,4.6);rad=rand(3.7,4.3);fov=rand(49,57);}
-  if(kind==='still'){a=from[0]+sign*rand(.03,.15);rad=from[1]+rand(-.10,.16);z=from[2]+rand(-.09,.12);fov=from[3];}
+  if(kind==='still'){a=from[0];rad=from[1];z=from[2];fov=from[3];focus=from[4];}
   if(kind==='diagonal'){a=front+sign*rand(.68,1.2);z=sign*rand(.50,.90);rad=rand(3.0,3.8);}
   if(kind==='profile'){a=front+sign*rand(1.18,1.65);rad=rand(3.0,3.65);z=rand(-.25,.60);fov=rand(43,53);}
   if(kind==='retreat'){a=from[0]+sign*rand(.15,.48);rad=rand(5.2,6.3);z=rand(.30,.95);fov=rand(48,57);}
   if(kind!=='orbit')a=from[0]+Math.atan2(Math.sin(a-from[0]),Math.cos(a-from[0]));
   if(portrait){a=front+Math.max(-.75,Math.min(.75,a-front));rad=Math.max(2.8,Math.min(3.8,rad));z=Math.max(-.35,Math.min(.45,z));}
   if(arrival){a=sign*rand(.30,.56);rad=rand(3.1,3.5);z=rand(.13,.32);fov=rand(47,51);}
-  to=[a,rad,z,fov,focus];duration=Math.max(rand(17,30)*(1-.13*e),Math.abs(a-from[0])*16,Math.abs(rad-from[1])*11,Math.abs(z-from[2])*10,arrival?16:12);age=0;
+  to=[a,rad,z,fov,focus];duration=Math.max(rand(17,30)*(1-.13*e),Math.abs(a-from[0])*16,Math.abs(rad-from[1])*11,Math.abs(z-from[2])*10,arrival?16:12);if(kind==='still')duration=rand(8,23);age=0;
  }
  return {reset(){from=initial.slice();to=initial.slice();age=duration=0;recent=[];kind='arrival';},update(dt,options={}){dt=Math.max(0,Math.min(.2,dt));if(!duration)choose(options);age+=dt;if(age>=duration){age-=duration;from=to.slice();choose({...options,arrival:false});}const u=q(age/duration),v=from.map((x,i)=>lerp(x,to[i],u));return {angle:v[0],radius:v[1],height:v[2],fov:v[3],focus:v[4],kind};}};
 }
@@ -104,8 +108,8 @@ export function createHeadEnsemble(random=Math.random){
  }else if(event.kind==='snake'){
    // The primary head sits at the middle joint of a traveling S curve.
    const wave=u*.20, bend=Math.sin(along*.79+wave)-Math.sin(wave),prop=pulse*Math.sin(along*.9-wave*2);
-   x=sign*along*.84*s*spread;y=(.12*k+.65*bend+.055*prop)*s;
-   z=(1.04*bend+.12*along+.07*prop)*s;scale=Math.max(.56,.95-k*.069+.045*prop);
+   x=sign*along*.63*s*spread;y=(.08*k+.33*bend+.035*prop)*s;
+   z=(.64*bend+.09*along+.045*prop)*s;scale=Math.max(.72,.99-k*.046+.025*prop);
  }else if(event.kind==='braid'){
    const a=k*.76-u*.19,prop=pulse*Math.sin(a*1.7);x=side*(.72*k+.38)*s*spread;y=(.18*k+side*.58*Math.cos(a))*s;z=(side*.78*Math.sin(a)+.12*k+.08*prop)*s;scale=.88-.068*k+.035*prop;
  }else if(event.kind==='budding'){

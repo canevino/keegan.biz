@@ -1,0 +1,21 @@
+/* Splat visualizer — Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
+// Audit 2: route numerics and registry contracts, no browser/GL/audio. Node 22: node --experimental-vm-modules tools/verify-audit2.cjs
+const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=process.argv[2]||path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8'),ctx=vm.createContext({URLSearchParams,console});const cache=new Map();
+function mod(f){f=f.split('?')[0];if(!cache.has(f))cache.set(f,new vm.SourceTextModule(read(f),{context:ctx,identifier:f}));return cache.get(f);}
+async function load(f){const m=mod(f);if(m.status==='unlinked')await m.link((s,r)=>mod(path.posix.normalize(path.posix.join(path.posix.dirname(r.identifier),s))));if(m.status==='linked')await m.evaluate();return m.namespace;}
+(async()=>{const R=await load('engine/routes.js'),P=await load('engine/policy.js'),V=await load('engine/visual-test.js'),W=await load('engine/wada.js'),F=await load('engine/face-library.js'),C=await load('engine/camera-motion.js');
+ const identity=[1,0,0,0,1,0,0,0,1],room=[1,1,1,0],head=[1,0,1,1],delta=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));let variants=0,samples=0,boundaries=0,maxBoundary=0,maxGaze=0,maxVelocity=0;const jumps=[];
+ for(const variant of R.passageKinds)for(const side of [-1,1])for(let j=0;j<3;j++){
+ const inRoom=variant==='windowReverse'||Object.hasOwn(R.roomSurfaces,variant),eye=inRoom?[-.65,.55,1.55]:[-.65+side*.18,-3.7+.5*j,1.53],forward=inRoom?[0,-1,0]:[0,1,0],pose={rotation:identity,offset:[.03*j,0,.015*j]};const p=R.createPassagePlan(variant,side,{eye,forward,velocity:[0,.015,0],pose,mix:inRoom?room:head,geometry:{headShape:0,roomShape:0},fov:55,surfaceStyle:[.12+.36*j,.27+.20*j,.83-.31*j],rhythm:{period:[.4,.5,.6][j],meter:[3,4,6][j],cycles:2+j%2,phase:.2*j}});
+ assert(Number.isFinite(p.duration)&&p.duration>0);assert(delta(p.sample(0).eye,eye)<1e-6);assert(delta(p.sample(p.duration).values,p.finalLayout)<1e-6);let last=null;
+ for(let t=0;t<=p.duration;t+=.025){const f=p.sample(t);assert([...f.eye,...f.forward,...f.values,f.fov,f.headShape,f.roomShape].every(Number.isFinite));assert(Math.abs(Math.hypot(...f.forward)-1)<1e-6);assert(f.values.every(x=>x>=-1e-6&&x<=1.000001));assert(f.fov>=25&&f.fov<=100);if(last)maxVelocity=Math.max(maxVelocity,delta(f.eye,last.eye)/.025);last=f;samples++;}
+ for(const s of p.segments.slice(0,-1)){const a=p.sample(s.t1-1e-5),b=p.sample(s.t1+1e-5),d=delta(a.eye,b.eye),g=delta(a.forward,b.forward);maxBoundary=Math.max(maxBoundary,d);maxGaze=Math.max(maxGaze,g);if(d>.001||g>.01)jumps.push({variant,side,j,stage:s.name,d,g});boundaries++;}
+ variants++;
+ }
+ assert.equal(jumps.length,0);
+ console.log('route numerical fixture',JSON.stringify({variants,samples,boundaries,maxBoundary,maxGaze,maxVelocity,jumps}));
+ // Camera progress must never cross the readiness hold or skip past the end.
+ for(let j=0;j<60;j++){let age=0,rate=0,hold=2+j/40;for(let i=0;i<300;i++){const r=C.passageStep(age,rate,.065,{ready:false,hold,duration:6,pace:1});assert(r.age>=age&&r.age<=hold+1e-9);age=r.age;rate=r.rate;}assert(Math.abs(age-hold)<1e-9&&rate===0);for(let i=0;i<300;i++){const r=C.passageStep(age,rate,.065,{ready:true,hold,duration:6,pace:1});assert(r.age>=age&&r.age<=6+1e-9);age=r.age;rate=r.rate;}assert(Math.abs(age-6)<1e-9&&rate===0);}
+ assert.equal(P.effectProfiles.length,43);assert.equal(new Set(P.effectProfiles.map(p=>p.name)).size,43);for(const p of P.effectProfiles)assert(p.max>0&&p.max<=1&&p.attack>0&&p.release>0);assert.equal(W.wadaPalettes.length,348);assert(W.wadaPalettes.every(a=>a.every(x=>/^#[0-9a-f]{6}$/i.test(x))));for(const [id] of V.testSubjects){const steps=V.selectTestSteps('effects',id);assert.equal(steps.length,52);assert.deepEqual(Array.from(steps.slice(0,43),s=>s.fx),Array.from({length:43},(_,i)=>i));}for(const file of ['manifest.json','head-manifest.json','object-manifest.json'])F.validateSceneManifest(JSON.parse(read('assets/'+file)));console.log('60 readiness-hold/resume routes, 43 unique effect profiles, 312 guided effect steps across 6 subjects, 348 valid palettes, 3 manifest validators PASS');
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -9,7 +9,7 @@ const minus=(a,b)=>a.map((x,i)=>x-b[i]);
 const plus=(a,b)=>a.map((x,i)=>x+b[i]);
 const mul=(a,s)=>a.map(x=>x*s);
 const zero=()=>[0,0,0];
-const profiles={portrait:[.52,.38,1.3,.55,.75],room:[.48,.34,1.35,.38,.60],ensemble:[1.35,.55,.95,.50,.70],celestial:[1.35,.55,.95,.50,.70],recovery:[1.15,.75,1.6,.78,1.35],manual:[1.6,2.4,3.8,2.3,6],station:[1.8,1.8,2.5,1.4,3],hold:[.40,.55,2.0,.45,1.0]};
+const profiles={portrait:[.48,.28,1.25,.46,.56],room:[.42,.26,1.25,.34,.46],object:[.52,.30,1.25,.44,.55],handoff:[.85,.34,1.35,.42,.58],ensemble:[1.35,.55,.95,.50,.70],celestial:[1.35,.55,.95,.50,.70],recovery:[1.15,.75,1.6,.78,1.35],manual:[1.6,2.4,3.8,2.3,6],station:[1.8,1.8,2.5,1.4,3],hold:[.40,.55,2.0,.45,1.0]};
 // Angular channel velocities are in rad/s, except FOV (degrees/s).
 export function createCameraMotion(){
  let owner='initial',angular=[0,0,0,0],last=null,accel=zero(),count=0;
@@ -59,8 +59,8 @@ export function createCameraMotion(){
 // performed in route time, so camera, geometry, opacity and scale stay together.
 export function passageStep(age,rate,dt,{ready=true,hold=Infinity,duration=Infinity,pace=1}={}){
  dt=clamp(dt,0,.065);const remaining=Math.max(0,Math.min(duration,ready?duration:hold)-age);
- const target=ready?pace:Math.min(pace,Math.sqrt(2*.60*remaining));
- const next=rate+clamp(target-rate,-.60*dt,.60*dt);
+ const target=Math.min(pace,Math.sqrt(2*.45*remaining));
+ const next=rate+clamp(target-rate,-.60*dt,.45*dt);
  const advance=Math.min(remaining,Math.max(0,(rate+next)*.5*dt));
  return {age:age+advance,rate:remaining<=advance+1e-8?0:next,waiting:!ready&&remaining<=advance+1e-8};
 }

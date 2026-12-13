@@ -104,3 +104,26 @@ export function renderSize(width,height,dpr,scale,maxSize=1600){
  const factor=Math.min(Math.max(.1,Math.min(dpr||1,1.25)*scale),cap/w,cap/h,Math.sqrt(1800000/(w*h)));
  return [Math.max(1,Math.round(w*factor)),Math.max(1,Math.round(h*factor))];
 }
+
+// One dominant optical idea, with at most two fixed, compatible supports.
+// Drain the previous phrase before changing its discrete hash/grid identity.
+export function createOpticalPhrasing(){
+ let lead=-1,support=[],age=0,missing=0,pending=false,serial=0;
+ const reset=()=>{lead=-1;support=[];age=missing=0;pending=false;serial=0;};
+ return {reset,active(k){return !pending&&(k===lead||support.includes(k));},diagnostics(){return {lead,support:support.slice(),age,pending,serial};},update(values,visible,dt,{preferred=-1,allowChange=true,drama=.4}={}){
+  dt=Math.max(0,Math.min(.2,Number.isFinite(dt)?dt:0));age+=dt;
+  const positive=k=>Number.isFinite(values[k])?Math.max(0,values[k]):0;
+  const ranked=Array.from({length:43},(_,k)=>k).filter(k=>positive(k)>.018).sort((a,b)=>positive(b)/effectProfiles[b].max-positive(a)/effectProfiles[a].max||a-b);
+  const wanted=ranked.includes(preferred)?preferred:(ranked[0]??-1);
+  missing=lead>=0&&positive(lead)<.012?missing+dt:0;
+  if(allowChange&&lead>=0&&!pending&&((wanted!==lead&&wanted>=0&&age>=14)||(missing>3&&age>=6)))pending=true;
+  if(pending){if(allowChange&&Math.max(0,...visible)<.026){lead=-1;support=[];pending=false;age=missing=0;}else{values.fill(0);return values;}}
+  if(lead<0&&allowChange&&wanted>=0){lead=wanted;age=missing=0;serial++;
+   const candidates=ranked.filter(k=>k!==lead&&effectProfiles[k].family!==effectProfiles[lead].family&&compatibility(k,[lead])>=.70);
+   support=[];for(const k of candidates){if(support.length>=(drama>.67?2:1))break;if(support.some(j=>effectProfiles[j].family===effectProfiles[k].family)||compatibility(k,support)<.70)continue;support.push(k);}
+  }
+  const main=lead>=0?positive(lead):0;
+  for(let k=0;k<values.length;k++)values[k]=k===lead?main:support.includes(k)?Math.min(positive(k),main*.42,.24):0;
+  return values;
+ }};
+}
