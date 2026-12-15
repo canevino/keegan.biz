@@ -25,5 +25,56 @@ function create(){let state=null,last=-Infinity,evidence=-Infinity,challenge=nul
  const phase=clamp((t-at)/Math.max(.05,next-at),0,.999999),m=bar?.meter||0;const exactMeter=measured&&valid&&g.meter===m&&Math.abs(g.beatTime-at)<.04;const beatInBar=m?(exactMeter?g.beatInBar:mod(Math.round((at-bar.origin)/state.period),m)+1):0;const barBeat=m?Math.round((at-bar.origin)/state.period):0;
  return {bpm:60/state.period,period:next-at,nominalPeriod:state.period,confidence,phase,beatTime:at,nextBeatTime:next,beat:beatSerial,meter:m,meterConfidence:bar?.confidence||0,beatInBar,phrase:m?(mod(barBeat-(barBeat%m)+(beatInBar-1),m*4)+phase)/(m*4):0,held,measured,native};
  }};}
-root.SplatAudibleGrid={create};if(typeof module!=='undefined')module.exports=root.SplatAudibleGrid;
+// Independent time-domain attack evidence, rather than a fixed shift of an FFT grid.
+// Five millisecond blocks bound localization error; the first crossing refines the edge.
+function attacks(samples,rate){
+ if(!samples?.length||!Number.isFinite(rate)||rate<=0)return [];
+ const hop=Math.max(1,Math.round(rate*.005)),out=[];let avg=0,prev=0,last=-Infinity;
+ for(let i=0;i<samples.length;i+=hop){const end=Math.min(samples.length,i+hop);let sum=0;for(let j=i;j<end;j++)sum+=samples[j]*samples[j];const rms=Math.sqrt(sum/(end-i)),t=i/rate;
+  // Absolute energy prevents normalization of low-level noise into full-scale hits.
+  // Relative rise rejects steady loud material; the long musical features are unaffected.
+  if(t-last>=.09&&rms>=.008&&rms-avg>=.006&&rms>=avg*1.9&&rms>=prev*1.35){
+   const edge=Math.max(.002,avg*2.5,rms*.10);let j=i;while(j<end-1&&Math.abs(samples[j])<edge)j++;
+   const at=j/rate;out.push({t:at,strength:clamp((rms-avg)/.035,.25,1)});last=at;
+  }
+  avg+=(rms-avg)*(1-Math.exp(-hop/rate/.10));prev=rms;
+ }return out;
+}
+function nearestAttack(list,t,radius){if(!list?.length||!Number.isFinite(t))return null;let lo=0,hi=list.length;while(lo<hi){const m=(lo+hi)>>1;if(list[m].t<t)lo=m+1;else hi=m;}let best=null,d=radius+1e-9;for(let i=Math.max(0,lo-1);i<Math.min(list.length,lo+1);i++){const a=list[i],v=Math.abs(a.t-t);if(a.strength>=.25&&v<d){d=v;best=a;}}return best;}
+function recentAttack(list,t,age=.18){if(!list?.length)return null;let lo=0,hi=list.length;while(lo<hi){const m=(lo+hi)>>1;if(list[m].t<=t+1e-7)lo=m+1;else hi=m;}const a=list[lo-1];return a&&a.strength>=.25&&t-a.t<=age?a:null;}
+// Local alignment of observed attacks. Tempo, model ranking and confidence estimation stay intact.
+// Require a supported interval, not a single offbeat. Do not extrapolate the PCM shift.
+function align(g,t,list){
+ if(!g||g.held||g.confidence<.5||!list?.length)return g;
+ const p=g.nominalPeriod||g.period;if(!(p>=.23&&p<=1.65))return g;
+ const raw=[g.beatTime-p,g.beatTime,g.nextBeatTime,g.nextBeatTime+p],radius=Math.min(.095,p*.20),hits=raw.map(x=>nearestAttack(list,x,radius));
+ const supported=hits.map((a,i)=>!!a&&[i-1,i+1].some(j=>hits[j]&&Math.abs(Math.abs(hits[j].t-a.t)-Math.abs(raw[j]-raw[i]))<=p*.18));
+ const times=raw.map((x,i)=>supported[i]?hits[i].t:x);
+ if(times.some((v,i)=>i&&v-times[i-1]<p*.55))return g;
+ let k=0;while(k<times.length-2&&times[k+1]<=t+1e-7)k++;
+ const at=times[k],next=times[k+1],shift=k-1;if(!(next>at)||t<at-.005||t>=next+.005)return g;
+ const m=g.meter||0,beatInBar=m?mod((g.beatInBar||1)-1+shift,m)+1:0,phase=clamp((t-at)/(next-at),0,.999999);
+ return {...g,beatTime:at,nextBeatTime:next,period:next-at,phase,beat:Math.max(0,(g.beat||0)+shift),beatInBar,phrase:m?mod((g.phrase||0)+(shift+phase-g.phase)/(m*4),1):0,phaseRefined:supported[k]||supported[k+1]};
+}
+// Present a fast pulse only if the audible beat is corroborated by a real recent attack.
+// Keep the estimated BPM/phase separately available for diagnostics and future semantic cues.
+function gate(g,t,list){if(!g)return null;const p=g.nominalPeriod||g.period,a=nearestAttack(list,g.beatTime,Math.min(.12,p*.24));
+ const supported=!!a&&a.t<=t+1e-7&&t-a.t<=Math.min(1.8,p*1.15)&&!g.held&&g.confidence>=.50;
+ if(!supported)return {...g,estimatedConfidence:g.confidence,confidence:Math.min(.39,g.confidence),held:true,rhythmicEvidence:false};
+ // Live evidence is causal: its approximate timestamp can anchor this pulse,
+ // not rewrite the estimated future grid or the underlying tempo model.
+ const at=a.t,next=g.nextBeatTime,period=next-at;
+ const phase=period>.05&&t<next?clamp((t-at)/period,0,.999999):g.phase;
+ return {...g,...(period>.05&&t<next?{beatTime:at,period,phase,phrase:g.meter?mod((g.phrase||0)+(phase-g.phase)/(g.meter*4),1):0}:{}),attackTime:at,rhythmicEvidence:true};}
+// The audible lattice can revise its index near a model handoff. Visual events
+// have their own monotonically increasing serial, keyed to confirmed attacks.
+function createPresentation(){let last=null,serial=0,lastAttack=-Infinity,lastBeat=-Infinity;function reset(){last=null;serial=0;lastAttack=lastBeat=-Infinity;}return {reset,update(g,t,list){
+ if(!Number.isFinite(t))return null;if(last!==null&&(t<last-.06||t-last>8))reset();last=last===null?t:Math.max(last,t);
+ const v=gate(g,t,list);if(!v)return null;
+ const span=Math.max(.08,(v.nominalPeriod||v.period)*.38);
+ if(v.rhythmicEvidence&&v.attackTime>lastAttack+span&&v.beatTime>lastBeat+span){serial++;lastAttack=v.attackTime;lastBeat=v.beatTime;}
+ return {...v,beat:serial};
+ }};}
+function hitEnvelope(hit,t){const age=t-(hit?.t??-Infinity);return age>=-1e-7&&age<=.18&&hit.strength>=.25?hit.strength*Math.exp(-Math.max(0,age)/.065):0;}
+root.SplatAudibleGrid={create,attacks,nearestAttack,recentAttack,align,gate,hitEnvelope,createPresentation};if(typeof module!=='undefined')module.exports=root.SplatAudibleGrid;
 })(globalThis);

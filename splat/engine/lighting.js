@@ -82,7 +82,7 @@ export function createLightRig(random=Math.random){
 // Compute all light transforms once per rendered frame. Room-space distances stay
 // in scan metres under miniaturization. Transform the fixture and a point on its
 // emission axis through the same local architectural/bending kernel as geometry.
-export function lightFrame(rig,palette,{color=.5,level=.58,accent=[0,0,0],impact=0,geometry=null,warpAmount=0,phase=0,enabled=true,neutral=false}={}){
+export function lightFrame(rig,palette,{color=.5,level=.58,accent=[0,0,0],impact=0,geometry=null,warpAmount=0,phase=0,enabled=true,neutral=false,screenSpill=0}={}){
  const gp=globalThis.SplatGeometry;
  const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
  const gate=(1-clamp((geometry?.headField?.[1]||0)-(geometry?.roomField?.[1]||0)))*(1-smooth(.02,.25,geometry?.roomShape||0));
@@ -91,7 +91,7 @@ export function lightFrame(rig,palette,{color=.5,level=.58,accent=[0,0,0],impact
  const scale=enabled?clamp(level)*1.9:0;
  const pulse=(i)=>1+.14*clamp(accent[i%3]||0)+.20*clamp(impact||0);
  const rp=[],rd=[],re=[],he=[],planes=[];
- roomSources.forEach((s,i)=>{const p=at(s.p),q=at(s.p.map((x,j)=>x+s.axis[j]*.30));rp.push(...p,s.radius);rd.push(...unit(q.map((x,j)=>x-p[j])),s.cone);const tx=at(s.p.map((x,j)=>x+(j===0?.12:0))).map((x,j)=>x-p[j]),tz=at(s.p.map((x,j)=>x+(j===2?.12:0))).map((x,j)=>x-p[j]),inward=at(s.p.map((x,j)=>x+(j===1?.12:0))).map((x,j)=>x-p[j]);let plane=unit([tz[1]*tx[2]-tz[2]*tx[1],tz[2]*tx[0]-tz[0]*tx[2],tz[0]*tx[1]-tz[1]*tx[0]]);if(Math.hypot(...plane)<.01)plane=unit(inward);if(plane.reduce((sum,x,j)=>sum+x*inward[j],0)<0)plane=plane.map(x=>-x);planes.push(...plane,0);const t=rig.windowTint||[0,0,0,0],w=i===3||i===4?clamp(t[3]):0;const base=rgb(s,s.physical?.38:.84);const tint=w>.001?blend(base,t.slice(0,3).map(x=>x/w),w):base;re.push(...tint,scale*rig.room[i]*pulse(i));});
+ roomSources.forEach((s,i)=>{const p=at(s.p),q=at(s.p.map((x,j)=>x+s.axis[j]*.30));rp.push(...p,s.radius);rd.push(...unit(q.map((x,j)=>x-p[j])),s.cone);const tx=at(s.p.map((x,j)=>x+(j===0?.12:0))).map((x,j)=>x-p[j]),tz=at(s.p.map((x,j)=>x+(j===2?.12:0))).map((x,j)=>x-p[j]),inward=at(s.p.map((x,j)=>x+(j===1?.12:0))).map((x,j)=>x-p[j]);let plane=unit([tz[1]*tx[2]-tz[2]*tx[1],tz[2]*tx[0]-tz[0]*tx[2],tz[0]*tx[1]-tz[1]*tx[0]]);if(Math.hypot(...plane)<.01)plane=unit(inward);if(plane.reduce((sum,x,j)=>sum+x*inward[j],0)<0)plane=plane.map(x=>-x);planes.push(...plane,0);const t=rig.windowTint||[0,0,0,0],w=i===3||i===4?clamp(t[3]):0;const base=rgb(s,s.physical?.38:.84);const tint=w>.001?blend(base,t.slice(0,3).map(x=>x/w),w):base;const baseEnergy=scale*rig.room[i]*pulse(i);const energy=baseEnergy+(enabled&&i===5?Math.max(0,3.2-baseEnergy)*clamp(screenSpill):0);re.push(...tint,energy);});
  portraitSources.forEach((s,i)=>he.push(...rgb(s,.66),scale*rig.head[i]*pulse(i)));
  return {positions:rp,axes:rd,planes,room:re,head:he,ambient:rig.ambient.map(x=>enabled?x:0),roomName:rig.roomName,headName:rig.headName};
 }

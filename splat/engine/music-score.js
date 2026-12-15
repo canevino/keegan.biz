@@ -69,7 +69,7 @@ export function createMusicScore(random=Math.random){
   dropFast=smooth(dropFast,inputLevel,dt,.18);dropSlow=smooth(dropSlow,inputLevel,dt,4.5);
   const novelty=clamp((dropFast-dropSlow-.12)*3.3),impact=clamp(.55*novelty+.25*(onsets[0]||0)+.20*(onsets[1]||0));
   const structural=hit&&['drop','section','rise','layer-in','instrument-in'].includes(cue.major.type)&&cue.major.strength>.72;
-  const drop=run&&listenAge>2.5&&time-dropAt>9&&((structural&&(novelty>.18||['rise','drop'].includes(cue.major.type)))||(novelty>.49&&impact>.42));
+  const drop=run&&listenAge>2.5&&time-dropAt>9&&((structural&&(novelty>.18||['rise','drop'].includes(cue.major.type)))||(novelty>.49&&impact>.42&&Math.max(onsets[0]||0,onsets[1]||0,onsets[2]||0)>=.25));
   if(drop){dropAt=time;dropStrength=clamp(Math.max(.65,impact,structural?cue.major.strength:0));dropAge=0;
    const choices=['geometry','optics','light','space'],weights=[1.1+.85*(profile.drum||0)+.7*(profile.mechanical||0),.65+.95*(profile.mechanical||0)+.55*(profile.tension||0),.55+.8*(profile.atmospheric||0)+.45*cue.harmonic,spatialReady?.85+.95*cue.anticipation+.40*novelty:0].map((v,i)=>v*(choices[i]===previousLane?.45:1));let pick=random()*weights.reduce((a,b)=>a+b,0);impactLane=choices[weights.findIndex(v=>(pick-=v)<0)]||'geometry';previousLane=impactLane;
   }else dropAge+=dt;

@@ -192,3 +192,119 @@ Integration harness retains previous V84.54.1 coverage and three new capture-swi
 
 V84.54.3 — Audit 2 (non-playback)
 Independent fresh V84.54.2 review: retire guided-test sort results without freeing the busy worker slot; cancel obsolete file reads before decode; clear abandoned analysis status on built-in switches; abort pending built-in fetch on queue clear/local selection. Integration, route and production geometry fixtures passed. Current buffer default 90s remains implemented, not established as explicit user preference. See AUDIT2-TRACEABILITY.md for exact scope, evidence and consolidated playback checklist. No live playback, deployment or Work testing.
+
+V84.55.0 — corrective Pass 2: audio only
+========================================
+Baseline: exact manually tested splat-v84.54.3-work1-complete.zip,
+SHA-256 0647086bc7dd03fba08f51a8318057c35ea35dba38b6a70acd0921d236598f86.
+MacBook Chrome reports: startup and opening variety passed; audible glitches,
+beat mismatch, jitter and visual choreography problems reported. Upload tested;
+tab/device/mic not confirmed. This pass does not alter camera architecture,
+composition/openings, fades, portals, TV or lighting. No deployment.
+
+Changes: time-domain PCM attack evidence and local grid alignment (no global
+phase offset); separate confirmed-event presentation and raw tempo diagnostics;
+monotonic output timestamp adapter with bounded recent-lag fallback; evidence-
+gated fast impulses, including unaccented loudness-drop rejection; preserve slow
+energy and structural analysis; skip redundant mapped-track PCM/Essentia traffic;
+exclusive local/capture monitor connections; epoch validation for spectral PCM
+and recycling; clear stale nodes, reset on transport changes and preserve delayed
+history during transient analysis error. Native media element output remains direct.
+Work 1 tempo restart model unchanged. 90s capture default and 15/30/60/90 options
+unchanged. Camera/scene changes are cache references only.
+
+Evidence: actual track-analysis workers, packaged Essentia, optional external
+models off, same decoded 24k mono float PCM. Five matched maps retain identical
+existing eventMap, frames, boundaries, accentBytes, tempo and model outputs.
+Reference WAV 607f1dcb16f15d90e97642be562e73d0a524376999b3299af1e9b9f7e4bd523b;
+CSV 3f0626766c8a827a006669ac62d32797557b81026fd5f0ac703c7207c9ba930d.
+Offline cue-grid signed/median absolute/p95 ms early -29.897/29.897/29.975 ->
+0/0/0; late -34.330/34.330/56.958 -> 0/0/0. Tempo tolerance unchanged
+188/188 and 26/30. Synthetic attacks are exactly measurable; not general music
+accuracy or audible sync. Mock actual presentation API, 60 simulated fps:
+218/218 transient cues both; signed early -50 -> 0, late -41.667 -> +8.333 ms;
+late absolute p95 108.333 -> 8.333 ms. Clock regressions 56 -> 0 over 6720
+frames with 560 missing timestamps. Separate drifting-clock test short-gap p95
+61.7 -> .713 ms; long 2.5s gap p95 73.625 ms in both: fallback cannot recover
+unknown hardware latency during prolonged missing timestamps.
+Silence transient frames 0 -> 0; weak noise 427 -> 0; stronger nonrhythmic
+noise 718 -> 3 (initial signal attack), beat frames 169 -> 0, each of 720.
+Strong musical accents 80/80 both; quiet 4%-amplitude section strong response
+12/16 -> 3/16: quieter real attacks attenuated, artistic acceptance pending.
+Slow band/energy on phrase .788/.352 unchanged; structural drop count unchanged.
+Unaccented loudness rise drop 1 -> 0, corroborated accent drop 1 -> 1.
+Mapped PCM transfer count over 10s 117 -> 0; raw level/pulse/tempo values equal.
+Mock graph: 12 source/duration cases, 5 other routing cases, unsafe/stale capture
+rejected; local direct connection during capture 1 -> 0, monitor path 1; does not
+prove old duplicate audible playback. Pause/seek/restart/end/error, four delay
+alignment cases, old PCM epoch rejection and partial-worklet cleanup passed.
+
+Reproduce with Node and Python/NumPy (BASE and NEW absolute extracted splat dirs,
+OUT temporary dir, WAV and CUES paths from handoff):
+  python "$NEW/tools/prepare-audio-pass2.py" "$WAV" "$OUT"
+  for stem in click silence weak noise phrase; do
+    node "$NEW/tools/verify-audio-pass2.cjs" analyze "$BASE" "$OUT/$stem.raw" "$OUT/base-$stem.json"
+    node "$NEW/tools/verify-audio-pass2.cjs" analyze "$NEW" "$OUT/$stem.raw" "$OUT/new-$stem.json"
+  done
+  node "$NEW/tools/verify-audio-pass2.cjs" "$BASE" "$NEW" "$OUT" "$CUES"
+  node --experimental-vm-modules "$NEW/tools/verify-integration.cjs" "$NEW"
+  node --experimental-vm-modules "$NEW/tools/verify-audit2.cjs" "$NEW"
+No browser playback, real output latency, actual tab/device/mic capture, sustained
+hardware performance or visual quality measured. Administrator-blocked browser
+not retried. Audible glitch root cause unresolved. Subsequent passes must address
+camera, composition/fades, TV and lighting; no TV/mirror recursion or Spotify.
+
+V84.55.1 — corrective Pass 3: camera only
+Input V84.55.0 SHA-256 7180dbb6d7543489193976cb8ea6998933d2d95fdcf7265c85363f5b0fac0e9f.
+Preserve pose/velocity and blend controller limits across automatic ownership changes; short substeps, bounded jerk, angular braking, gaze-dependent travel speed. Manual/station navigation and exact authored camera samples exempt from gaze-dependent positional braking. Settle live pose before starting passage, then author its approach from the settled pose; shared route clock previews anatomical angular rates and brakes for readiness and arrival. Route definitions, landmarks, crossing geometry, subject scales, and authored effects unchanged. Slow camera musical intent; correct initial head and standalone-object framing. No composition/fade, TV-specific route/lighting, audio, scan, or palette changes. Shared passage approach and timing apply to surface routes, but their authored rotation/opacity remain for Pass 5.
+Working-copy matched controller fixtures, identical shot requests at 30/60/144 Hz and dropped frames: 22,838 samples per build, seven ownership changes per mode. At 60 Hz, initial recovered patch had 30 behind-camera and 58 near-depth frames; corrected patch has 0/0 at every rate. V84.55.0 -> corrected: max framing 75.197 -> 41.192 deg; max angular acceleration 109.388 -> 35.802 deg/s^2; max positional jerk 14.357 -> 2.250 scene units/s^3. 144 Hz jerk 34.024 -> 2.250. Dropped-frame controller jerk 14.352 -> 3.375. Near threshold is target depth 0.035 scaled to unit scale (shader convention), not a rendered splat visibility or collision test.
+64 anatomical route fixtures per build (8 variants, 2 sides, 4 timing modes), with readiness holds and resumed exact samples. Maximum angular speed 72.306 -> 30.195 deg/s; acceleration .64861 -> .31161 scene units/s^2; matched authored sample drift <1e-6 (maximum observed angular deviation 3.66e-8 rad). Transformed window-center alignment error <1.1e-13 scene units. Route aim is a forward lookahead proxy, not a measured gap between splats. All five opening scene-loop fixtures under silent/30 Hz and reference cue-driven/drop timing (6,142 pre-render samples per build) have no behind-camera or near-depth focus samples. Initial head framing 6.318 -> .470 deg, first-frame rotation 6.735 -> 0; ball/can initial framing 1.878 -> 0. Room proxy maximum framing slightly increased (36.93 -> 37.17 deg in silent fixture); actual room framing requires visual check. Abstract focus is a proxy. Three actual pre-render scene-loop interruption cases: left window pause/resume/cancel at 30 Hz silent, right eye pause/resume/cancel with reference cues/drop timing, right window readiness timeout at 30 Hz silent. Settling from moving camera 1.57–1.70 s, no pose drift during pause, no cancellation pose jump, exact route samples retained, no stale route and target re-acquired over 14 s follow-up. Timeout returned to origin. These are mocked browser/geometry-readiness events, not rendered recovery.
+Reproduce using extracted V84.55.0 BASE and V84.55.1 NEW splat directories, reference cue CSV CUES, Node 22. Use individual bounded invocations as needed (optional CAMERA_REPORT sets output JSON):
+  OWNERS_ONLY=1 SKIP_SCENE=1 node --experimental-vm-modules "$NEW/tools/verify-camera-pass3.cjs" "$BASE" "$NEW" "$CUES"
+  # repeat for MODE=30,60,144,drop (or additionally ROUTE_VARIANT=window etc.)
+  CAMERA_MODE=$MODE ROUTES_ONLY=1 SKIP_SCENE=1 node --experimental-vm-modules "$NEW/tools/verify-camera-pass3.cjs" "$BASE" "$NEW" "$CUES"
+  # repeat SUBJECT=head,room,ball,can,abstract; default silence/30 and click/drop
+  SCENE_ONLY=1 OPENING_SUBJECT=$SUBJECT node --experimental-vm-modules "$NEW/tools/verify-camera-pass3.cjs" "$BASE" "$NEW" "$CUES"
+  RECOVERY_ONLY=1 CAMERA_MODE=30 INTERRUPT_VARIANT=window node --experimental-vm-modules "$NEW/tools/verify-camera-pass3.cjs" "$BASE" "$NEW" "$CUES"
+  RECOVERY_ONLY=1 CAMERA_MODE=drop OPENING_AUDIO=click INTERRUPT_VARIANT=eyes ROUTE_SIDE=1 node --experimental-vm-modules "$NEW/tools/verify-camera-pass3.cjs" "$BASE" "$NEW" "$CUES"
+  RECOVERY_ONLY=1 CAMERA_MODE=30 INTERRUPT_VARIANT=window INTERRUPT_ACTION=timeout ROUTE_SIDE=1 node --experimental-vm-modules "$NEW/tools/verify-camera-pass3.cjs" "$BASE" "$NEW" "$CUES"
+  node --experimental-vm-modules "$NEW/tools/verify-audit2.cjs" "$NEW"
+  node --experimental-vm-modules "$NEW/tools/verify-integration.cjs" "$NEW"
+Pass 2 focused audio suite retains Work 1 as its comparison baseline, using the commands above in the Pass 2 README section. No live playback attempted; administrator-blocked browser not retried. Actual collision/occlusion, pupil/window framing, perceived naturalness, audible timing and GPU performance remain for authorized manual playback. Pass 4 subject pacing/fades and Pass 5 TV emergence/lighting remain outstanding. No recursive TV/mirror treatment, Spotify integration or deployment.
+
+V84.55.2 — corrective Pass 4: composition and transitions
+Input V84.55.1 SHA-256 dfa89e2af9029d1042e3a0cc06f25e43653d227e2919ebdfe048c17e8ffc4b08. Existing camera controller, route definitions, lighting fixtures, audio implementation, effects registry, Wada deck, glyphs and scan bytes preserved. Non-head openings use zero-age leases, gradual exposure (.34 to 1 over 5.4 s), opening color (12 s) and optical development (after 2 s, 12 s ramp). Standalone ball/can begin at .24 opacity rather than fully opaque; object-specific shader now respects opening exposure. Sort readiness/group guards keep head fallback if replacement unavailable; separately eased face mask restores head on exit. Abstract opening retains prepared geometry but not pre-aged lease. Establishment/hold/exit shared envelope; recovery waits for object, celestial and ensemble releases. Re-establish head/room before subsequent standalone subject selection; favor longer room residence. Auxiliary object selection resides in composition plan (>=45 s from startup, portrait lease, 65 s cooldown, gradual enter .26–.42 and exit .70–.88); every original object mode retained. One structural support director allowed in hold per lease; optical activation restricted to appropriate phases, without changing effect definitions or explicit guided overrides. Musical structure still influences plan choice; no beat-by-beat replacement. No TV/portal rewrite, recursive TV/mirror treatment, Spotify integration or deployment.
+Matched director/layout/object fixtures: six seeds x five openings x two cue conditions x 480 s x 5 updates/s = 144,000 samples per build. V84.55.1 -> candidate: leases 700 -> 781, subject changes 622 -> 597; room-layer alpha > .5 for 38.62 -> 42.67% (silence), 38.84 -> 42.87% (repeating reference cue input); median primary-change intervals 39.6 -> 39.2 s in both modes; shortest 22 -> 17.8 s silence and 19 -> 18 s cues (not a global slowdown). Samples with unplanned auxiliary mode alpha > .05: 4243 -> 0; overlapping chapter/material/light/palette permissions 109402 -> 0. These are permission opportunities, not measured rendered switches. No coverage-proxy failures in either build (max room opacity, remaining head opacity, requested object opacity >= .10), or first-20s auxiliary conflicts/primary changes in either matched run. 34 new explicit auxiliary leases, six targeted auxiliary modes pass entrance/release, all 14 object modes forced and checked. Both opening objects pass valid-slot crossfade/restore and withheld/mismatched group fallback. Not all auxiliary modes happened in the random 8-min runs; targeted tests verify availability. Max observed .2s opacity change .09757 -> .07570, dominance change 1 -> .11069. All ten families and five subjects reached in candidate. Structural permissions reduced intentionally, actual frequency of radical relighting and optical variety still requires playback.
+Actual pre-render scene-loop fixtures: five normal openings x silent 30Hz or reference-cue/drop timing, 40s head/32s others, 13,162 frames per build. Candidate initial ball/can plan age 0 vs 5.51667 s; abstract 0 vs 9.77501 s. No coverage proxy < .10; smallest .24 (deliberately subdued object start). Opening framing windows 30s head/12s others: zero target-behind/near-depth frames; head and ball/can metrics essentially unchanged; abstract max framing improved 26.26 -> 5.11 degrees, room proxy worsened 37.17 -> 42.61 degrees across the two modes. Shared camera code unchanged; changed composition/random timing can affect actual shot framing. No rendered collision, occlusion or pixel coverage evidence. Real audio and visual playback remain unverified; do not retry administrator-blocked browser. Pass 5 should repair TV-specific exit path, restrain full turns, maintain viewer-facing framing, coordinate continuous opacity/clipping and TV light envelope with emergence, without changing anatomical crossing geometry or adding recursion.
+Reproduce with Node 22 and extracted V84.55.1 BASE and V84.55.2 NEW splat directories; CUES is verified reference cue CSV:
+  SCHED_ONLY=1 node --experimental-vm-modules "$NEW/tools/verify-composition-pass4.cjs" "$BASE" "$NEW" "$CUES"
+  # repeat SUBJECT=head,room,ball,can,abstract
+  SCENE_ONLY=1 OPENING_SUBJECT=$SUBJECT node --experimental-vm-modules "$NEW/tools/verify-composition-pass4.cjs" "$BASE" "$NEW" "$CUES"
+  node --experimental-vm-modules "$NEW/tools/verify-audit2.cjs" "$NEW"
+  node --experimental-vm-modules "$NEW/tools/verify-integration.cjs" "$NEW"
+Use Pass 2 and Pass 3 reproduction commands in the previous sections for their regression harnesses. No broad manual retest until remaining passes integrated.
+
+V84.55.3 — corrective Pass 5: TV and spatial transitions
+Input V84.55.2 SHA-256 6da1286105108bf9239ffce86b3a2bb9434f6c4bc94eed974e97aa3e1f3c8ab9.
+Reconstructed from the exact input because the prior temporary working copy was unavailable. Surface emergence now uses viewer-facing orientation, bounded variation, continuous opacity plus the original physical clipping plane, and a soft clip edge. The TV emitter alone receives a shot-local spill envelope. The calibrated anatomical and reverse-window paths are unchanged. Obsolete in-flight sorts are retired on route changes; a partial sort cannot replace a ready destination. Cancellation of a visibly mixed passage retains the presented transform and fades to its origin over six seconds. Automatic room-cloud transitions retire image history once at complete support loss and again on restoration; explicit guided effects and manual control are not reset. No recursive TV or mirror treatment. No Spotify integration.
+Reproduction (Node 22, extracted splat directories BASE=V84.55.2, NEW=V84.55.3, CUES=reference cue CSV):
+  node --check "$NEW/tools/verify-spatial-pass5.cjs"
+  node --check "$NEW/tools/verify-spatial-pass5-scene.cjs"
+  node --experimental-vm-modules "$NEW/tools/verify-spatial-pass5.cjs" "$BASE" "$NEW" "$CUES"
+  CLOUD_ONLY=1 node --experimental-vm-modules "$NEW/tools/verify-spatial-pass5-scene.cjs" "$BASE" "$NEW" "$CUES"
+  SPATIAL_CASE=window ROUTE_SIDE=-1 node --experimental-vm-modules "$NEW/tools/verify-spatial-pass5-scene.cjs" "$BASE" "$NEW" "$CUES"
+  SPATIAL_CASE=window ROUTE_SIDE=1 CAMERA_MODE=drop OPENING_AUDIO=click node --experimental-vm-modules "$NEW/tools/verify-spatial-pass5-scene.cjs" "$BASE" "$NEW" "$CUES"
+  # Repeat for SPATIAL_CASE=eyes, windowReverse, tv; COMPLETE=1 tests arrival rather than interruption.
+  node "$NEW/tools/verify-production.cjs" "$NEW" # includes explicit synthetic window backing counts; PRODUCTION_BUDGET selects one of four original budgets.
+Run the previous Pass 2–4 and audit fixtures as documented above with their original comparison bases and the new candidate. Tests exercise actual source modules, numerical routes, sorter selection, and mocked pre-render scene state; they do not verify visible or audible playback or GPU shader compilation.
+
+V84.55.4 — corrective Pass 6: final integration checkpoint
+Exact input V84.55.3 SHA-256 057eed32f6a37c1226b6c746d0791e82fe20188446af8573dfbdeb5a6852ec53. Narrow reproduced runtime correction: room arrival pose expires on the active camera clock instead of wall time, preserving the 3.2s passage / 2.2s ordinary handoff framing hold through pauses, hidden tabs and source interruptions. Pass 5 baseline fails after a 4.2s pause; updated matched fixture checks pause, hidden, source and active expiry. Existing controller, authored routes, audio, effects, palettes, geometry and lighting unchanged. Version/cache links updated only for entry/scene/source. Existing production test uses the prior direct-Node adapter with the exact same worker source and assertions. Existing spatial scene harness gains optional arrival-hold and bounded pre-render soak fixtures; original assertions retained. See PASS6-HANDOFF.md for traceability, commands and consolidated manual protocol. Actual rendered/audio acceptance remains outstanding; do not retry blocked browser or deploy. Final-extraction evidence is reported separately with the delivered archive checksum.
+
+
+V84.55.5 — narrow audio candidate from exact V84.55.4
+Uploaded-track analysis uses fractional sample overlap and a deterministic strongest-channel fallback when the ordinary mono mix loses more than 93.75% of strongest-channel power. Native playback remains unchanged. Output clock retains the last measured lag across timestamp outages until a new measurement or context reset. Physical latency changes during missing timestamps cannot be measured. No scene, asset, shader, route, lighting, effect or palette changes. See tools/verify-audio-pass7.cjs for isolated regression.
+
+V84.55.6 — capture handoff correction from exact V84.55.5
+Input SHA-256 80672b842a19dc6021c1a8f98df61dabf19ba699f7bb3a8c1ac22b82852644b9. Explicit tab/device/mic capture permission takes precedence over automatic local queue advance. A deferred advance is resumed only after unsuccessful current capture, when the same ended item is still selected; stop, explicit file selection and superseding requests retire stale intent. Stale ended events cannot interrupt active capture. Preserve V84.55.5 downmix/resampling and measured latency. Browser source-ended behavior remains immediate teardown: mocked graph confirms descriptor/monitor discard, but actual audible tail and whether ending sharing should drain are not established. Explicit Stop remains immediate. No visual, route, geometry or asset changes.
+Regression: node tools/verify-capture-pass8.cjs [root]; append --baseline when using exact V84.55.5 root to reproduce the old behavior. Existing integration and Pass 7 regressions remain unchanged. Mock tests do not prove physical capture, output suppression, audible timing or renderer behavior.

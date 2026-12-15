@@ -1,5 +1,5 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-import {roomLooks,portraitLooks} from './lighting.js?v=84.54.3';
+import {roomLooks,portraitLooks} from './lighting.js?v=84.55.3-spatial';
 import {effectProfiles} from './policy.js?v=84.54.3';
 export async function unlockTest(params, promptFn=globalThis.prompt){
  if(!params.has('test'))return false;
