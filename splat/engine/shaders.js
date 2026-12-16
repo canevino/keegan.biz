@@ -2,7 +2,7 @@
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 import './geometry-kernel.js?v=84.54.3';
-import {lightUniforms,roomLightGLSL,surfaceLightGLSL} from './lighting.js?v=84.55.3-spatial';
+import {lightUniforms,roomLightGLSL,surfaceLightGLSL} from './lighting.js?v=84.55.8-i2a';
 export const vs=`#version 300 es
 precision highp float; precision highp int; precision highp usampler2D;
 layout(location=0) in uint splatId;
@@ -40,7 +40,7 @@ vec3 fixtureEmission(vec3 p,vec3 material){vec3 outLight=vec3(0.);float bright=d
  float radial=length(p.xy-vec2(-.68,-.74));float ch=smoothstep(.11,.19,radial)*(1.-smoothstep(.33,.41,radial))*edgeBox(p.z,2.31,2.73)*smoothstep(.18,.56,bright);
  float book=(1.-smoothstep(.07,.21,length(p.xy-vec2(-2.53,-1.73))))*edgeBox(p.z,1.73,2.12)*smoothstep(.12,.48,bright);
  float rib=(1.-smoothstep(.09,.24,length(p.xy-vec2(1.08,-2.58))))*edgeBox(p.z,1.46,1.94)*smoothstep(.12,.46,bright);
- float tv=edgeBox(p.x,-1.14,-.39)*edgeBox(p.z,1.08,1.56)*(1.-smoothstep(.020,.064,abs(p.y+2.253)))*(1.-smoothstep(.20,.48,bright));
+ float tv=edgeBox(p.x,-1.14,-.39)*edgeBox(p.z,1.08,1.56)*(1.-smoothstep(.020,.064,abs(p.y+2.253)))*mix(.48,1.,1.-smoothstep(.20,.48,bright));
  float masks[4]=float[4](ch,book,rib,tv);for(int k=0;k<4;k++){int i=k==3?5:k;vec4 e=roomLightEnergy[i];outLight+=e.rgb*(1.-exp(-e.w*(k==3?.20:.47)))*masks[k]*(k==3?.72:1.05);}return outLight;}
 void main(){
  clipDistance=1.;faceSurface=0.;
@@ -72,7 +72,7 @@ void main(){
  p.x+=tear*(.5*sin(slice*2.17))*(.06+shape*.42+rhythm.y*.12); p.z+=tear*(seed2-.5)*(.025+.10*shape);
 
  float cloudAlpha=.16+.72*pow(seed2,1.3); alpha=mix(alpha,cloudAlpha,(arrival&&subjectHead?smoothstep(.38,.94,localShape):smoothstep(.01,.52,localShape))); if(a.w==5u)alpha*=1.-smoothstep(.16,.72,localDissolution); if(repair>.5){float reveal=min(repairMix,arrivalRepairGate);alpha*=mix(sourceAdditive?.82:0.,1.,smoothstep(seed2*.25,.58+seed2*.42,reveal))*mix(1.-smoothstep(.50,.91,localDissolution),1.-smoothstep(.85,1.,localDissolution),sourceAdditive?1.:0.);}/* Captured group 0 detail participates in cloud morph; repair gate applies only to inferred groups. */ if(a.w==5u)alpha*=1.-smoothstep(.60,.96,localDissolution); alpha*=(1.-min(vanish,(a.w>=6u&&a.w<=9u)?.30:.76))*(1.-.06*sin(3.14159265*localShape));if(a.w==0u&&(orig.x< -2.91||orig.x>1.55||orig.y< -2.93||orig.y>1.15||orig.z<.12||orig.z>3.08))alpha*=1.-isolate*.22;if(a.w==1u)alpha*=mix(1.,1.28,smoothstep(.03,.72,localShape));if(a.w<3u)alpha*=mix(1.,.88,subjectRawMix);
- vec3 cloudP=target-centerWorld;float radius=length(cloudP);float az=atan(cloudP.y,cloudP.x+1e-6);float spiral=.5+.5*cos(az*3.0+radius*2.1-cloudP.z*2.8+phase*.24);float knots=.5+.5*sin(cloudP.z*3.9+az*2.0-phase*.19);float structure=mix(.12+.88*(localShape>.001?nebulaDensity(cloudP):0.),.06+.94*pow(spiral,1.65)*(.16+.84*pow(knots,.8)),arrival?1.:max(ringMix,ribbonMix));float density=mix(.60,1.,structure);float densityCut=mix(1.,density,smoothstep(.55,.99,localShape));if(arrival&&subjectHead)densityCut=1.;alpha*=mix(.08,1.,smoothstep(seed3-.055,seed3+.055,densityCut));
+ vec3 cloudP=target-centerWorld;float radius=length(cloudP);float az=atan(cloudP.y,cloudP.x+1e-6);float spiral=.5+.5*cos(az*3.0+radius*2.1-cloudP.z*2.8+phase*.24);float knots=.5+.5*sin(cloudP.z*3.9+az*2.0-phase*.19);float structure=mix(.12+.88*(localShape>.001?nebulaDensity(cloudP):0.),.06+.94*pow(spiral,1.65)*(.16+.84*pow(knots,.8)),arrival?0.:max(ringMix,ribbonMix));float density=mix(.60,1.,structure);float densityCut=mix(1.,density,smoothstep(.55,.99,localShape));if(arrival&&subjectHead)densityCut=mix(.65,1.,densityCut);alpha*=mix(.08,1.,smoothstep(seed3-.055,seed3+.055,densityCut));
  if(!subjectHead&&a.w<6u){float outside=max(max(max(-3.20-orig.x,orig.x-1.85),max(-3.20-orig.y,orig.y-1.40)),max(-.10-orig.z,orig.z-3.30));subjectOpacity*=mix(1.-smoothstep(-.15,.05,outside),1.,smoothstep(.25,.60,subjectScale));}if(subjectHead){alpha*=1.-objectFaceFade.x;if(!piled&&slot==0u){vec3 p0=orig-sceneCenter;float maskEye=max(1.-smoothstep(.09,.155,length(p0-vec3(-.376,-.590,.078))),1.-smoothstep(.09,.155,length(p0-vec3(.220,-.612,.097))));alpha*=1.-objectFaceFade.y*maskEye;}}vec3 canonical=orig-sceneCenter;float sheetPeel=subjectHead&&!piled?peel:0.;float peelMask=peelWeight(canonical,sheetPeel);vec3 lifted=peelMask>0.?peelPoint(canonical,sheetPeel,peelStyle,peelRelease):canonical;float reveal=peelClearance(lifted-canonical,peelMask,pp.w);float deepReveal=baseLayer&&peelStyle>=3.?innerReveal(canonical,sheetPeel)*reveal:0.;
  // Only an actually cleared part of the scan receives its paired underlayer.
  // No ghost duplicate at the hinge; the detached sheet loses opacity only once clear.

@@ -29,15 +29,15 @@ export function createVisualTransport() {
   };
 }
 
-export const primarySubjects=['head','room','ball','can','abstract'];
+export const primarySubjects=['head','room','ball','can','cheese','abstract'];
 export function subjectWeights({profile={},story={},grid={},exposure={},recent=[],allowed=primarySubjects}={}){
  const v=k=>clamp(profile[k]||0), total=Object.values(exposure).reduce((a,b)=>a+b,0)||1;
  const tempo=grid?.confidence>.55&&!grid.held&&Number.isFinite(grid.bpm)?clamp((grid.bpm-85)/85):0;
- const fit={head:1+.50*v('voice')+.22*v('acoustic'),room:1.45+.50*v('acoustic')+.35*v('strings'),ball:1+.65*v('drum')+.55*tempo,can:1+.60*v('mechanical')+.48*v('synth')+.25*tempo,abstract:1+.68*v('atmospheric')+.42*v('strings')+.35*(story.harmony||0)};
- const target={head:.24,room:.36,ball:.12,can:.12,abstract:.16};
+ const fit={head:1+.50*v('voice')+.22*v('acoustic'),room:1.45+.50*v('acoustic')+.35*v('strings'),ball:1+.65*v('drum')+.55*tempo,can:1+.60*v('mechanical')+.48*v('synth')+.25*tempo,cheese:1,abstract:1+.68*v('atmospheric')+.42*v('strings')+.35*(story.harmony||0)};
+ const target={head:.24,room:.36,ball:.10,can:.09,cheese:.07,abstract:.14};
  return Object.fromEntries(allowed.map(k=>[k,fit[k]*Math.exp(clamp((target[k]-(exposure[k]||0)/total)*5,-2,2))*(recent[0]===k?.20:recent[1]===k?.60:1)]));
 }
-export function chooseOpeningSubject(random=Math.random){return weighted(primarySubjects,k=>({head:1.6,room:1.2,ball:1,can:1,abstract:.8})[k],random);}
+export function chooseOpeningSubject(random=Math.random){return weighted(primarySubjects,k=>({head:1.6,room:1.2,ball:1,can:1,cheese:0,abstract:.8})[k],random);}
 // Shared phase metadata. A plan may keep its geometry after the nominal exit
 // while a crossing is busy; no other primary subject can then acquire the lease.
 export function compositionEnvelope(plan){
@@ -99,11 +99,11 @@ export function createCompositionDirector(random = Math.random) {
       cloud:.26+texture+owed('abstract'), peel:.35+energy, geometry:.45+energy, optics:.4+(profile.mechanical||0)};
     // Fixed camera and unfinished geometry cannot safely start a layout change.
     const retainBase=(head||room)&&baseShotDue&&!input.unsettled;
-    const allowedSubjects=input.unsettled?[room?'room':'head']:retainBase||room&&sceneAge<30?[scene]:input.canNavigate===false?(room?['room','abstract']:head?['head','ball','can','abstract']:['head','abstract']):primarySubjects;
+    const allowedSubjects=input.unsettled?[room?'room':'head']:retainBase||room&&sceneAge<30?[scene]:input.canNavigate===false?(room?['room','abstract']:head?['head','ball','can','cheese','abstract']:['head','abstract']):primarySubjects;
     const sw=subjectWeights({profile,story,grid,exposure:subjectExposure,recent:subjectRecent,allowed:allowedSubjects});if(cueNow?.type==='drop'&&cueNow.families.includes('spatial')){const target=head?'room':'head';if(sw[target])sw[target]*=1.6;}
     const subject=weighted(allowedSubjects,k=>sw[k],random);
     subjectRecent=[subject,...subjectRecent].slice(0,4);subjectSelections[subject]++;baseShotDue=false;
-    if(subject==='ball'||subject==='can'){const unusual=input.canNavigate!==false&&(room||random()<.18)&&random()<(.26+.14*energy+.10*(profile.mechanical||0));const v=unusual?variant(['surreal','multiples'],'room object '+subject,v=>v==='surreal'?1.5+energy:1+texture):variant(['portrait','cloud'],'object '+subject,v=>v==='portrait'?4:1);const p=directPlan(subject,'object',v,story,grid);if(unusual)p.target='room';if(p.variant==='portrait')p.effect=variant(input.effectIds||Array.from({length:43},(_,i)=>i),'optics',v=>Math.max(.25,input.effectAffinity?.[v]??1));return p;}
+    if(subject==='ball'||subject==='can'||subject==='cheese'){const unusual=subject!=='cheese'&&input.canNavigate!==false&&(room||random()<.18)&&random()<(.26+.14*energy+.10*(profile.mechanical||0));const v=unusual?variant(['surreal','multiples'],'room object '+subject,v=>v==='surreal'?1.5+energy:1+texture):variant(['portrait','cloud'],'object '+subject,v=>v==='portrait'?4:1);const p=directPlan(subject,'object',v,story,grid);if(unusual)p.target='room';if(p.variant==='portrait')p.effect=variant(input.effectIds||Array.from({length:43},(_,i)=>i),'optics',v=>Math.max(.25,input.effectAffinity?.[v]??1));return p;}
     if(!input.unsettled&&input.canNavigate!==false&&(subject==='head'&&!head||subject==='room'&&!room))return directPlan(subject,'subject',subject,story,grid);
     if(subject==='abstract'){candidates=candidates.filter(k=>k==='celestial'||k==='cloud');}
     else candidates=candidates.filter(k=>!['celestial','cloud'].includes(k));
@@ -176,7 +176,7 @@ export function createCompositionDirector(random = Math.random) {
     selections[family]++;lastStart=clock;
     return {id:++number,subject,family,variant,side:random()<.5?-1:1,count:0,length,age:0,progress:0,dominance:0,cue:'subject evolution',support:'color',target:subject==='room'?'room':'head',sign:1,region:0,axis:0};
   }
-  function beginOpening(subject){subjectRecent=[subject];subjectSelections[subject]++;baseShotDue=subject==='head';if(subject==='ball'||subject==='can')current=directPlan(subject,'object','portrait');
+  function beginOpening(subject){subjectRecent=[subject];subjectSelections[subject]++;baseShotDue=subject==='head';if(subject==='ball'||subject==='can'||subject==='cheese')current=directPlan(subject,'object','portrait');
     else if(subject==='abstract')current=directPlan(subject,'celestial',4);
     else if(subject==='room')current=directPlan(subject,'subject','room');
     if(current){current.opening=true;current.phase='enter';}return current;}

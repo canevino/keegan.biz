@@ -1,0 +1,449 @@
+{
+  "build": "84.55.8-i2a-ball1",
+  "baseline_sha256": "2ed85f1f8fafbacec5b96704e7c7e01f310f1b15ade903ce5d5af81740767fb2",
+  "probe": [
+    {
+      "path": "assets/head-manifest.json",
+      "url": "assets/head-manifest.json?v=84.54.3",
+      "sha256": "39905769fcf07139d078a422261d9c25b5e3c6f477e143623589fcaef2b0dd19"
+    },
+    {
+      "path": "assets/manifest.json",
+      "url": "assets/manifest.json?v=84.54.3",
+      "sha256": "541eb860fe2be942d9ca39a470d11abb7d840d911856285161f0cf77828ee546"
+    },
+    {
+      "path": "assets/object-manifest.json",
+      "url": "assets/object-manifest.json?v=84.55.8-i2a",
+      "sha256": "7124c1e46961672c73e652329f292df3296194e96dc90fd34e59950923bb0356"
+    },
+    {
+      "path": "audible-grid.js",
+      "url": "audible-grid.js?v=84.55.6-audio2",
+      "sha256": "d033802fb7706d9b89b32aac21aaa18dda3b369e22d3e3e2101a54dcff464b8e"
+    },
+    {
+      "path": "audio-timeline.js",
+      "url": "audio-timeline.js?v=84.55.5-audio",
+      "sha256": "cb645e92c99ecdcabfa3b7fa4408609469422c87a1ea0716db4ac805e913046b"
+    },
+    {
+      "path": "audio-worklet.js",
+      "url": "audio-worklet.js?v=84.55.0-audio",
+      "sha256": "7633cb8b51d4cf455f30648b0e6a77733bdad32f22584552895f630f9e837dd9"
+    },
+    {
+      "path": "build-evidence.js",
+      "url": "build-evidence.js?v=84.55.8-i2a-ball1",
+      "sha256": "4f3fb2af0026898c6755a5e6a5d938bdc48163e87e00ef493226965c438b5f7f"
+    },
+    {
+      "path": "engine/art-direction.js",
+      "url": "engine/art-direction.js?v=84.54.3",
+      "sha256": "903e89b0a32e57578e9cb75f31eda64a3f99d748efcefd420b36ea28543e8262"
+    },
+    {
+      "path": "engine/camera-motion.js",
+      "url": "engine/camera-motion.js?v=84.55.1-camera",
+      "sha256": "c25bb3c139a1a0bf37ea9918d879492bbba5c69778ec95ffbdabe263c83a805c"
+    },
+    {
+      "path": "engine/choreography.js",
+      "url": "engine/choreography.js?v=84.54.3",
+      "sha256": "1eca04d006ec618341966407bfca2cad0dc3ca1797f1008a61d0c4941a163e60"
+    },
+    {
+      "path": "engine/cloud-guard.js",
+      "url": "engine/cloud-guard.js?v=84.54.3",
+      "sha256": "7c07b2fa7d39987b77b0e3d9108f969aff08de02170fd67b14f5916fef4a2fb0"
+    },
+    {
+      "path": "engine/composition.js",
+      "url": "engine/composition.js?v=84.55.8-i2a",
+      "sha256": "b3b378e41c6f58c2cd3fa0ce0445046c2e5cc19899e72bea63a910c33fd699d1"
+    },
+    {
+      "path": "engine/continuity.js",
+      "url": "engine/continuity.js?v=84.54.3",
+      "sha256": "dcab05ce28ae8f42300eb64fd8ee67b78620eb3e6b311c381b185a35de63a203"
+    },
+    {
+      "path": "engine/decoder.js",
+      "url": "engine/decoder.js?v=84.55.8-i2a",
+      "sha256": "446562306e5c23f7ef569d38d8ba7d05ee3dd64c3ad0db9bef4b119eb0b13d6e"
+    },
+    {
+      "path": "engine/director.js",
+      "url": "engine/director.js?v=84.54.3",
+      "sha256": "d1d1a1ac89bae0fca4149a61c4059ce0157797a64850653e76cfdf4b2a3084eb"
+    },
+    {
+      "path": "engine/effects.js",
+      "url": "engine/effects.js?v=84.54.3",
+      "sha256": "84ce475a4a457312a4f118cd4e550d758f506b65afa0af36dc79ad1d75cc154b"
+    },
+    {
+      "path": "engine/face-library.js",
+      "url": "engine/face-library.js?v=84.55.8-i2a",
+      "sha256": "d6309a4216260aaf4ce1d7643a562d82f141bfbd193a468f8a2cde5a262d13c6"
+    },
+    {
+      "path": "engine/geometry-director.js",
+      "url": "engine/geometry-director.js?v=84.54.3",
+      "sha256": "baa3f472f4cbb7a593f209a44680f4b397dec29866269e517fc14f727fe3c0d9"
+    },
+    {
+      "path": "engine/geometry-kernel.js",
+      "url": "engine/geometry-kernel.js?v=84.54.3",
+      "sha256": "af08c89c6c8e126a27c4abcf07423eebf2a4b0741c062d445ee1c774e9f7b3a8"
+    },
+    {
+      "path": "engine/lighting.js",
+      "url": "engine/lighting.js?v=84.55.8-i2a",
+      "sha256": "85159009be45c299e930d994f0f9bbe6adaf6fcb3b0315f407164ebd59e29eb3"
+    },
+    {
+      "path": "engine/music-score.js",
+      "url": "engine/music-score.js?v=84.55.0-audio",
+      "sha256": "7c6e650d4272828be51e69a783e2ae2636d338b6c45765b3067d1bf184ccae86"
+    },
+    {
+      "path": "engine/objects.js",
+      "url": "engine/objects.js?v=84.55.8-i2a-cheese1",
+      "sha256": "b8d4196b1e196d8725bef3b65afa1325caea14a18d397b4ebed1e4459c66497d"
+    },
+    {
+      "path": "engine/opening.js",
+      "url": "engine/opening.js?v=84.54.3",
+      "sha256": "b538a18a892e7cdc7514cf0f7afd17d7cba55640a57c6924c9287b78eafcf616"
+    },
+    {
+      "path": "engine/policy.js",
+      "url": "engine/policy.js?v=84.54.3",
+      "sha256": "a2ce1b52a7e8434cfc628ad8394f3cabeb6265d15ea9eaa2f8df2e0552c8a7f2"
+    },
+    {
+      "path": "engine/routes.js",
+      "url": "engine/routes.js?v=84.55.3-spatial",
+      "sha256": "a315e1638895b6fbf1693eb0ffcbbc1d1bfc866dab98e9b59f316d6b0ddcb640"
+    },
+    {
+      "path": "engine/scene-mix.js",
+      "url": "engine/scene-mix.js?v=84.54.3",
+      "sha256": "4faf3651cd8f06588fe4f3088ede8b6b7909b1787aebc8b67858a3a1103c1bf7"
+    },
+    {
+      "path": "engine/scene.js",
+      "url": "engine/scene.js?v=84.55.8-i2a-ball1",
+      "sha256": "3594b4866e0df0fc93e0e4d9f6fff622d28751abf56f8db55f0f74b9196d8a18"
+    },
+    {
+      "path": "engine/shaders.js",
+      "url": "engine/shaders.js?v=84.55.8-i2a",
+      "sha256": "b3e184aea4f135a8742c55b21015a365f7f1774966b14dd9af77055dbb40e17a"
+    },
+    {
+      "path": "engine/sorter.js",
+      "url": "engine/sorter.js?v=84.54.3",
+      "sha256": "a4d98f64f28da8eeb4bff16531962367ca25052dc7ec9aff4eb58a3b425a147f"
+    },
+    {
+      "path": "engine/visual-test.js",
+      "url": "engine/visual-test.js?v=84.55.8-i2a",
+      "sha256": "cdc6d5fc2b5146c40684f0fa777fba63640fcfe0e0f7d846fc2e0783fa95ac3e"
+    },
+    {
+      "path": "engine/wada.js",
+      "url": "engine/wada.js?v=84.54.3",
+      "sha256": "18b847cc5fb9dbb3972d8a44bd27f7f16ec3fc0c0585fe095a9db3ff4518e235"
+    },
+    {
+      "path": "essentia-adapter.js",
+      "url": "essentia-adapter.js?v=84.54.3",
+      "sha256": "5bec83d8904235acff7030418dbfaa48ed7664c6fce3ffacafdf84101f6f52bb"
+    },
+    {
+      "path": "essentia-worker.js",
+      "url": "essentia-worker.js?v=84.54.3",
+      "sha256": "7135763614e311801a0979b96739390c4b5e86ccf1b7c0f26e470942747f0157"
+    },
+    {
+      "path": "index.html",
+      "url": "index.html",
+      "sha256": "532cf2b2ba4b2527a611cdc7212239758497395540facd33aba313d7291a3374"
+    },
+    {
+      "path": "mir.js",
+      "url": "mir.js?v=84.54.3",
+      "sha256": "a829e29a47a3da24a909c8e29dcf86cfb9eee06fec3da152a14eb886ca2ae077"
+    },
+    {
+      "path": "model-client.js",
+      "url": "model-client.js?v=84.54.3",
+      "sha256": "a328af8f7604cb8a3a1464c5b7f4a11479e815bec8cefe36c356c8985a7f1fcd"
+    },
+    {
+      "path": "model-timeline.js",
+      "url": "model-timeline.js?v=84.54.3",
+      "sha256": "36da517f85976e6ed34fe40cdc9e68018f1c63bb72dba87de0eef76c441fe869"
+    },
+    {
+      "path": "music-structure.js",
+      "url": "music-structure.js?v=84.54.3",
+      "sha256": "d08c4ea56cbc18de43c663d45267c18af97f0f0a02f3f7e4462a1ebbee7bba49"
+    },
+    {
+      "path": "music.js",
+      "url": "music.js?v=84.55.6-audio2",
+      "sha256": "520d6ecd813350327d4286c6f40dccd856cb18f14787972fe93c664cdb9325c6"
+    },
+    {
+      "path": "musical-context.js",
+      "url": "musical-context.js?v=84.54.3",
+      "sha256": "6b3c52c08a861bed2779c104fd13455d0b95aaba391fafa53cf929624e8a4961"
+    },
+    {
+      "path": "musical-events.js",
+      "url": "musical-events.js?v=84.54.3",
+      "sha256": "9c8c1d87e1cd9b50a0360f910aaf735ce163dc52762daf3310ce34a351abf146"
+    },
+    {
+      "path": "native-rhythm-worker.js",
+      "url": "native-rhythm-worker.js?v=84.54.3",
+      "sha256": "2cf6ea90f495ec3337d3952a0b6e28252b0efbbe3720572f803cae7c33f61725"
+    },
+    {
+      "path": "rhythm-worker.js",
+      "url": "rhythm-worker.js?v=84.55.0-audio",
+      "sha256": "eca404b876ef560792e6b91d20bf2eeb64741a5e7a37b06a340e8d39cde865ff"
+    },
+    {
+      "path": "scene.js",
+      "url": "scene.js?v=84.55.8-i2a-ball1",
+      "sha256": "aff656e91e701c35a229f1027f57faed84d8e1a42d3c1f741515416b9bb49274"
+    },
+    {
+      "path": "structure.js",
+      "url": "structure.js?v=84.54.3",
+      "sha256": "20e17d4d276af892d549d8fe1444beb8e2534e6b8c9d8b16c43f5aa2a4d5abd7"
+    },
+    {
+      "path": "track-analysis.js",
+      "url": "track-analysis.js?v=84.55.0-audio",
+      "sha256": "36587c33c7d9b99c6923cd7fbaf42f7a066d7cca9fcda650dc7b2c401d04a9ab"
+    },
+    {
+      "path": "worker.js",
+      "url": "worker.js?v=84.55.8-i2a",
+      "sha256": "f00260c70c45507a22235481e440717acfbfc2505cb601d3f92aa27f6f20f5c2"
+    }
+  ],
+  "assets": {
+    "assets/cheese-v4.spz": "8d7c5d61dd759c49575c1f805a3f12e676d7c52fe030f5fac640622b89f8deb3",
+    "assets/gira-can.spz": "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
+    "assets/hat-light.spz": "3ac8ba47c48708971663ec1ec54300d467fddc32a095d3c4b54d9ed20e7eb2f5",
+    "assets/head-manifest.json": "39905769fcf07139d078a422261d9c25b5e3c6f477e143623589fcaef2b0dd19",
+    "assets/kick-light.spz": "26cbb0e6bc314cbf45ec4ed4be95cd31794b4bbfc2369a7b918b1c739b3f0f6a",
+    "assets/manifest.json": "541eb860fe2be942d9ca39a470d11abb7d840d911856285161f0cf77828ee546",
+    "assets/maverick-head-normals.bin": "1c11638bfd371788a4b0629a85b45d93d90fcaa49497901267fbd597f7b5b350",
+    "assets/maverick-head.spz": "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
+    "assets/object-manifest.json": "7124c1e46961672c73e652329f292df3296194e96dc90fd34e59950923bb0356",
+    "assets/preview.jpg": "b568011a47488a3adaa45f28fec688002b00511d9b4bce3783e2b1a92158568f",
+    "assets/room-haze.spz": "ac0c40b881d276672563bd106e5e6dcd3039c6cb3e07d5f9a93e8f8dfe9057af",
+    "assets/snare-light.spz": "065bcaa0695146b499baefa148a4e337a7a0fd54c9c33588fb264fa4300a389c",
+    "assets/soccer-ball.spz": "560ee57b2f72fe5732efe127ed5f260d118197ec5298ea027cbbf5e4beeeade1",
+    "assets/v33-part-1-0.spz": "9270f983b9578754f7d7eba6f6de82d5e1e0e7df0b3bcf8d498ab69ba87c309c",
+    "assets/v33-part-1-1.spz": "df3f9b2feb7853f4825bd79183467814becd4fe1fb70ed3840fe139e44d4065c",
+    "assets/v33-part-1-2.spz": "5b2fb355f9e8f217092f78c43b9bf529662761740aab523202b6810b60fd8989",
+    "assets/v33-part-1-3.spz": "c9e6560b419f980382c5e78cb3da7822c8ba2c44076e24a007f1dc710534b7d9",
+    "assets/v33-part-2-0.spz": "6d206c4dcbeda955e25ab2b25d513be99c77f0981a6936b8f2c0f2bbd1615b8e",
+    "assets/v33-part-2-1.spz": "1092a10f1adf207770cc22bc26feaec4a7a603bb69333b42c02b2d255f2ea92a",
+    "assets/v33-part-2-2.spz": "4bb40df3aa7358f3c58e504ae67b1f5042879131bbe05569c27d8c8c231f835e",
+    "assets/v33-part-2-3.spz": "27e92eefe6c471188937696a8a867a28475aba0bbc720ec3d8ebd9b3ac0134c1",
+    "assets/v33-part-3-0.spz": "c06c1170cbd69ffb7e40fb906442906be898eef1ecdc9ad15ba1ee9c0481fea6",
+    "assets/v33-part-3-1.spz": "718cafc5255be4e5099f36386c90578939ec3f28abe371fd0f4445bc5b3ff31e",
+    "assets/v33-part-3-2.spz": "1024911f04c7e1b577acc3be1b802857c42a497492785066455ba8c4f4610912",
+    "assets/v33-part-3-3.spz": "f280270704176c5f95378be500eacebfdd27e404894bcf8ace2e97f2207cdcc8",
+    "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c"
+  },
+  "notes": "Reconciled to recovered Iteration 2A and opening bridge correction. Package hashes only. No physical browser, cached-response, audio or pixel proof.",
+  "manifestInventory": {
+    "room": [
+      [
+        "v33-part-1-0.spz",
+        0,
+        400579,
+        "9270f983b9578754f7d7eba6f6de82d5e1e0e7df0b3bcf8d498ab69ba87c309c",
+        null,
+        null
+      ],
+      [
+        "v33-part-1-1.spz",
+        1,
+        19707,
+        "df3f9b2feb7853f4825bd79183467814becd4fe1fb70ed3840fe139e44d4065c",
+        null,
+        null
+      ],
+      [
+        "v33-part-1-2.spz",
+        2,
+        276809,
+        "5b2fb355f9e8f217092f78c43b9bf529662761740aab523202b6810b60fd8989",
+        null,
+        null
+      ],
+      [
+        "v33-part-1-3.spz",
+        3,
+        153373,
+        "c9e6560b419f980382c5e78cb3da7822c8ba2c44076e24a007f1dc710534b7d9",
+        null,
+        null
+      ],
+      [
+        "v33-part-2-0.spz",
+        0,
+        292999,
+        "6d206c4dcbeda955e25ab2b25d513be99c77f0981a6936b8f2c0f2bbd1615b8e",
+        null,
+        null
+      ],
+      [
+        "v33-part-2-1.spz",
+        1,
+        21600,
+        "1092a10f1adf207770cc22bc26feaec4a7a603bb69333b42c02b2d255f2ea92a",
+        null,
+        null
+      ],
+      [
+        "v33-part-2-2.spz",
+        2,
+        540264,
+        "4bb40df3aa7358f3c58e504ae67b1f5042879131bbe05569c27d8c8c231f835e",
+        null,
+        null
+      ],
+      [
+        "v33-part-2-3.spz",
+        3,
+        27182,
+        "27e92eefe6c471188937696a8a867a28475aba0bbc720ec3d8ebd9b3ac0134c1",
+        null,
+        null
+      ],
+      [
+        "v33-part-3-0.spz",
+        0,
+        309360,
+        "c06c1170cbd69ffb7e40fb906442906be898eef1ecdc9ad15ba1ee9c0481fea6",
+        null,
+        null
+      ],
+      [
+        "v33-part-3-1.spz",
+        1,
+        21908,
+        "718cafc5255be4e5099f36386c90578939ec3f28abe371fd0f4445bc5b3ff31e",
+        null,
+        null
+      ],
+      [
+        "v33-part-3-2.spz",
+        2,
+        397653,
+        "1024911f04c7e1b577acc3be1b802857c42a497492785066455ba8c4f4610912",
+        null,
+        null
+      ],
+      [
+        "v33-part-3-3.spz",
+        3,
+        153991,
+        "f280270704176c5f95378be500eacebfdd27e404894bcf8ace2e97f2207cdcc8",
+        null,
+        null
+      ],
+      [
+        "kick-light.spz",
+        6,
+        1900,
+        "26cbb0e6bc314cbf45ec4ed4be95cd31794b4bbfc2369a7b918b1c739b3f0f6a",
+        null,
+        null
+      ],
+      [
+        "snare-light.spz",
+        7,
+        1900,
+        "065bcaa0695146b499baefa148a4e337a7a0fd54c9c33588fb264fa4300a389c",
+        null,
+        null
+      ],
+      [
+        "hat-light.spz",
+        8,
+        2850,
+        "3ac8ba47c48708971663ec1ec54300d467fddc32a095d3c4b54d9ed20e7eb2f5",
+        null,
+        null
+      ],
+      [
+        "room-haze.spz",
+        9,
+        1600,
+        "ac0c40b881d276672563bd106e5e6dcd3039c6cb3e07d5f9a93e8f8dfe9057af",
+        null,
+        null
+      ],
+      [
+        "window-light-backing.spz",
+        1,
+        1984,
+        "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c",
+        null,
+        null
+      ]
+    ],
+    "head": [
+      [
+        "maverick-head.spz",
+        0,
+        116112,
+        "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
+        null,
+        null
+      ]
+    ],
+    "objects": [
+      [
+        "soccer-ball.spz",
+        11,
+        198265,
+        "560ee57b2f72fe5732efe127ed5f260d118197ec5298ea027cbbf5e4beeeade1",
+        "Soccer_Ball_Filled.ply",
+        "3f2ca7d48b5f8106b7482acf6f1499e0618c92505d52feca2afe9718af56b06d"
+      ],
+      [
+        "gira-can.spz",
+        12,
+        134403,
+        "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
+        "Gira_Can_Cylindrical.ply",
+        "8acad7a9709bb393b358c0073cb20301aba822d33259df92396a4bd2803d89f1"
+      ],
+      [
+        "cheese-v4.spz",
+        13,
+        62082,
+        "8d7c5d61dd759c49575c1f805a3f12e676d7c52fe030f5fac640622b89f8deb3",
+        "cheese_final_v4_label_clarity.ply",
+        "f1ac475d1c220893b6b69ccc7057fcf5295c572dbfba83228054b1312166514a"
+      ]
+    ]
+  },
+  "parent_i1_sha256": "d108cbdc7cf10c8487d58f9359a482919065f72d64b91d1a3901b6357f00bd75",
+  "parent_bridge_sha256": "bc9d2f83fc9eef9b1e20c204dd9888d1b8391e34d547f08dee6a3bcaf92fcb2a",
+  "parent_cheese1_sha256": "b711aa42a23f4e7569f913632db17ff487b0646525e1283836a3f202dd047c4e"
+}

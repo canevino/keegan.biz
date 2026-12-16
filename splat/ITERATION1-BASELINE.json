@@ -1,0 +1,297 @@
+{
+  "baseline": "splat-v84.55.6-complete.zip",
+  "sha256": "2ed85f1f8fafbacec5b96704e7c7e01f310f1b15ade903ce5d5af81740767fb2",
+  "member_count": 141,
+  "manifest_payloads": {
+    "room": {
+      "manifest": "assets/manifest.json",
+      "sha256": "541eb860fe2be942d9ca39a470d11abb7d840d911856285161f0cf77828ee546",
+      "source": null,
+      "source_sha256": null,
+      "files": [
+        {
+          "file": "v33-part-1-0.spz",
+          "group": 0,
+          "count": 400579,
+          "bytes": 7432128,
+          "sha256": "9270f983b9578754f7d7eba6f6de82d5e1e0e7df0b3bcf8d498ab69ba87c309c"
+        },
+        {
+          "file": "v33-part-1-1.spz",
+          "group": 1,
+          "count": 19707,
+          "bytes": 397128,
+          "sha256": "df3f9b2feb7853f4825bd79183467814becd4fe1fb70ed3840fe139e44d4065c"
+        },
+        {
+          "file": "v33-part-1-2.spz",
+          "group": 2,
+          "count": 276809,
+          "bytes": 4643671,
+          "sha256": "5b2fb355f9e8f217092f78c43b9bf529662761740aab523202b6810b60fd8989"
+        },
+        {
+          "file": "v33-part-1-3.spz",
+          "group": 3,
+          "count": 153373,
+          "bytes": 2325763,
+          "sha256": "c9e6560b419f980382c5e78cb3da7822c8ba2c44076e24a007f1dc710534b7d9"
+        },
+        {
+          "file": "v33-part-2-0.spz",
+          "group": 0,
+          "count": 292999,
+          "bytes": 5378107,
+          "sha256": "6d206c4dcbeda955e25ab2b25d513be99c77f0981a6936b8f2c0f2bbd1615b8e"
+        },
+        {
+          "file": "v33-part-2-1.spz",
+          "group": 1,
+          "count": 21600,
+          "bytes": 416445,
+          "sha256": "1092a10f1adf207770cc22bc26feaec4a7a603bb69333b42c02b2d255f2ea92a"
+        },
+        {
+          "file": "v33-part-2-2.spz",
+          "group": 2,
+          "count": 540264,
+          "bytes": 7785621,
+          "sha256": "4bb40df3aa7358f3c58e504ae67b1f5042879131bbe05569c27d8c8c231f835e"
+        },
+        {
+          "file": "v33-part-2-3.spz",
+          "group": 3,
+          "count": 27182,
+          "bytes": 248544,
+          "sha256": "27e92eefe6c471188937696a8a867a28475aba0bbc720ec3d8ebd9b3ac0134c1"
+        },
+        {
+          "file": "v33-part-3-0.spz",
+          "group": 0,
+          "count": 309360,
+          "bytes": 5587012,
+          "sha256": "c06c1170cbd69ffb7e40fb906442906be898eef1ecdc9ad15ba1ee9c0481fea6"
+        },
+        {
+          "file": "v33-part-3-1.spz",
+          "group": 1,
+          "count": 21908,
+          "bytes": 415678,
+          "sha256": "718cafc5255be4e5099f36386c90578939ec3f28abe371fd0f4445bc5b3ff31e"
+        },
+        {
+          "file": "v33-part-3-2.spz",
+          "group": 2,
+          "count": 397653,
+          "bytes": 6652019,
+          "sha256": "1024911f04c7e1b577acc3be1b802857c42a497492785066455ba8c4f4610912"
+        },
+        {
+          "file": "v33-part-3-3.spz",
+          "group": 3,
+          "count": 153991,
+          "bytes": 842823,
+          "sha256": "f280270704176c5f95378be500eacebfdd27e404894bcf8ace2e97f2207cdcc8"
+        },
+        {
+          "file": "kick-light.spz",
+          "count": 1900,
+          "group": 6,
+          "bytes": 14868,
+          "sha256": "26cbb0e6bc314cbf45ec4ed4be95cd31794b4bbfc2369a7b918b1c739b3f0f6a"
+        },
+        {
+          "file": "snare-light.spz",
+          "count": 1900,
+          "group": 7,
+          "bytes": 14976,
+          "sha256": "065bcaa0695146b499baefa148a4e337a7a0fd54c9c33588fb264fa4300a389c"
+        },
+        {
+          "file": "hat-light.spz",
+          "count": 2850,
+          "group": 8,
+          "bytes": 22368,
+          "sha256": "3ac8ba47c48708971663ec1ec54300d467fddc32a095d3c4b54d9ed20e7eb2f5"
+        },
+        {
+          "file": "room-haze.spz",
+          "count": 1600,
+          "group": 9,
+          "bytes": 12497,
+          "sha256": "ac0c40b881d276672563bd106e5e6dcd3039c6cb3e07d5f9a93e8f8dfe9057af"
+        },
+        {
+          "file": "window-light-backing.spz",
+          "group": 1,
+          "count": 1984,
+          "bytes": 4259,
+          "sha256": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c",
+          "synthetic": "window-light-backing"
+        }
+      ]
+    },
+    "head": {
+      "manifest": "assets/head-manifest.json",
+      "sha256": "39905769fcf07139d078a422261d9c25b5e3c6f477e143623589fcaef2b0dd19",
+      "source": "Maverick_Head_v25_Skin_Hair_Seam.ply",
+      "source_sha256": "a907c1ea7a308fe375bab8a92b2913e63798cc70f5748bad7fda8218f5d129a0",
+      "files": [
+        {
+          "file": "maverick-head.spz",
+          "group": 0,
+          "count": 116112,
+          "bytes": 2149950,
+          "sha256": "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf"
+        }
+      ]
+    },
+    "objects": {
+      "manifest": "assets/object-manifest.json",
+      "sha256": "70c733a2c1f4f0e49e90e053523a879043595669d438fcca59512b3475b51a5a",
+      "source": null,
+      "source_sha256": null,
+      "files": [
+        {
+          "file": "soccer-ball.spz",
+          "group": 11,
+          "count": 198265,
+          "bytes": 3390275,
+          "sha256": "560ee57b2f72fe5732efe127ed5f260d118197ec5298ea027cbbf5e4beeeade1",
+          "source": "Soccer_Ball_Filled.ply",
+          "source_sha256": "3f2ca7d48b5f8106b7482acf6f1499e0618c92505d52feca2afe9718af56b06d",
+          "transform": {
+            "rotation": [
+              [
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "center": [
+              0.034038200974464417,
+              -0.05151941041648387,
+              0.08558019995689392
+            ],
+            "scale": 4.623024830699774
+          },
+          "bounds": [
+            [
+              -0.5095936794582392,
+              -0.5066121115932077,
+              -0.5124153498871331
+            ],
+            [
+              0.5107223476297968,
+              0.512404645106055,
+              0.510158013544018
+            ]
+          ]
+        },
+        {
+          "file": "gira-can.spz",
+          "group": 12,
+          "count": 134403,
+          "bytes": 2334115,
+          "sha256": "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
+          "source": "Gira_Can_Cylindrical.ply",
+          "source_sha256": "8acad7a9709bb393b358c0073cb20301aba822d33259df92396a4bd2803d89f1",
+          "transform": {
+            "rotation": [
+              [
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0
+              ]
+            ],
+            "center": [
+              2.9165942221878044e-05,
+              5.6498460471628154e-05,
+              0.0008887849152088151
+            ],
+            "scale": 5.365678145427109
+          },
+          "bounds": [
+            [
+              -0.1741103716589654,
+              -0.174382918042441,
+              -0.5128688373464516
+            ],
+            [
+              0.17390180255588078,
+              0.17359577508526597,
+              0.5077381602132015
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "all_asset_hashes": {
+    "assets/gira-can.spz": "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
+    "assets/hat-light.spz": "3ac8ba47c48708971663ec1ec54300d467fddc32a095d3c4b54d9ed20e7eb2f5",
+    "assets/head-manifest.json": "39905769fcf07139d078a422261d9c25b5e3c6f477e143623589fcaef2b0dd19",
+    "assets/kick-light.spz": "26cbb0e6bc314cbf45ec4ed4be95cd31794b4bbfc2369a7b918b1c739b3f0f6a",
+    "assets/manifest.json": "541eb860fe2be942d9ca39a470d11abb7d840d911856285161f0cf77828ee546",
+    "assets/maverick-head-normals.bin": "1c11638bfd371788a4b0629a85b45d93d90fcaa49497901267fbd597f7b5b350",
+    "assets/maverick-head.spz": "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
+    "assets/object-manifest.json": "70c733a2c1f4f0e49e90e053523a879043595669d438fcca59512b3475b51a5a",
+    "assets/preview.jpg": "b568011a47488a3adaa45f28fec688002b00511d9b4bce3783e2b1a92158568f",
+    "assets/room-haze.spz": "ac0c40b881d276672563bd106e5e6dcd3039c6cb3e07d5f9a93e8f8dfe9057af",
+    "assets/snare-light.spz": "065bcaa0695146b499baefa148a4e337a7a0fd54c9c33588fb264fa4300a389c",
+    "assets/soccer-ball.spz": "560ee57b2f72fe5732efe127ed5f260d118197ec5298ea027cbbf5e4beeeade1",
+    "assets/v33-part-1-0.spz": "9270f983b9578754f7d7eba6f6de82d5e1e0e7df0b3bcf8d498ab69ba87c309c",
+    "assets/v33-part-1-1.spz": "df3f9b2feb7853f4825bd79183467814becd4fe1fb70ed3840fe139e44d4065c",
+    "assets/v33-part-1-2.spz": "5b2fb355f9e8f217092f78c43b9bf529662761740aab523202b6810b60fd8989",
+    "assets/v33-part-1-3.spz": "c9e6560b419f980382c5e78cb3da7822c8ba2c44076e24a007f1dc710534b7d9",
+    "assets/v33-part-2-0.spz": "6d206c4dcbeda955e25ab2b25d513be99c77f0981a6936b8f2c0f2bbd1615b8e",
+    "assets/v33-part-2-1.spz": "1092a10f1adf207770cc22bc26feaec4a7a603bb69333b42c02b2d255f2ea92a",
+    "assets/v33-part-2-2.spz": "4bb40df3aa7358f3c58e504ae67b1f5042879131bbe05569c27d8c8c231f835e",
+    "assets/v33-part-2-3.spz": "27e92eefe6c471188937696a8a867a28475aba0bbc720ec3d8ebd9b3ac0134c1",
+    "assets/v33-part-3-0.spz": "c06c1170cbd69ffb7e40fb906442906be898eef1ecdc9ad15ba1ee9c0481fea6",
+    "assets/v33-part-3-1.spz": "718cafc5255be4e5099f36386c90578939ec3f28abe371fd0f4445bc5b3ff31e",
+    "assets/v33-part-3-2.spz": "1024911f04c7e1b577acc3be1b802857c42a497492785066455ba8c4f4610912",
+    "assets/v33-part-3-3.spz": "f280270704176c5f95378be500eacebfdd27e404894bcf8ace2e97f2207cdcc8",
+    "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c"
+  },
+  "stored_gaussians": 3074439,
+  "uninstalled_source_inputs": [
+    {
+      "file": "cheese_final_v4_label_clarity.ply",
+      "bytes": 15397866,
+      "sha256": "f1ac475d1c220893b6b69ccc7057fcf5295c572dbfba83228054b1312166514a",
+      "installed": false
+    },
+    {
+      "file": "Gira_Can_Cylindrical_Lettering_V1.ply",
+      "bytes": 33275195,
+      "sha256": "1e7648cdb0a7746cdf7f4ec1cd2d45d2cb723d19112eea181c5b69d10c4cbe63",
+      "installed": false
+    }
+  ],
+  "baseline_html_build_marker": "V84.55.4",
+  "baseline_scene_module_marker": "84.55.4-integration",
+  "baseline_music_marker": "84.55.6-capture",
+  "baseline_audio_timeline_marker": "84.55.5-audio",
+  "browser_effective_bytes": "not observed"
+}

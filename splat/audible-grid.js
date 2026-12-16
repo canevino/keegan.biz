@@ -9,13 +9,14 @@ function create(){let state=null,last=-Infinity,evidence=-Infinity,challenge=nul
  const nominal=g?.nominalPeriod||g?.period;
  const valid=g&&g.confidence>=.40&&nominal>=.23&&nominal<=1.65&&Number.isFinite(g.beatTime)&&Number.isFinite(g.nextBeatTime)&&g.nextBeatTime>g.beatTime;
  if(valid){let accept=true;if(state&&Math.abs(nominal/state.period-1)>.085){if(!challenge||Math.abs(challenge.period/nominal-1)>.05){challenge={period:nominal};challengeAt=t;}if(t-challengeAt<2.5||g.confidence<.49){const contiguous=!!(g.native||g.measured)&&!g.held&&g.confidence>=.66&&g.beatTime<=t+.004&&g.nextBeatTime>t&&(!interval||g.beatTime>=interval.next-.035||t>=interval.next-.001);accept=contiguous;}else{state=null;interval=null;bar=null;}}else challenge=null;
- if(accept){if(!state)state={period:nominal,origin:g.beatTime,confidence:g.confidence,native:!!g.native};else{const ref=state.origin+Math.round((g.beatTime-state.origin)/state.period)*state.period,error=g.beatTime-ref;state.origin=ref+clamp(error,-.12,.12)*(1-Math.exp(-dt/.6));state.period+=(nominal-state.period)*(1-Math.exp(-dt/1.25));state.confidence=g.confidence;state.native=!!g.native;}
+ if(accept){if(!state)state={period:nominal,origin:g.beatTime,confidence:g.confidence,native:!!g.native,pulseDerived:!!g.pulseDerived};else{const ref=state.origin+Math.round((g.beatTime-state.origin)/state.period)*state.period,error=g.beatTime-ref;state.origin=ref+clamp(error,-.12,.12)*(1-Math.exp(-dt/.6));state.period+=(nominal-state.period)*(1-Math.exp(-dt/1.25));state.confidence=g.confidence;state.native=!!g.native;state.pulseDerived=!!g.pulseDerived;}
  if(!g.held)evidence=Math.min(t,Number.isFinite(g.evidenceEnd)?g.evidenceEnd:t);
  const exact=(g.native||g.measured)&&!g.held&&g.confidence>=.50&&g.beatTime<=t+.004&&g.nextBeatTime>t&&g.nextBeatTime-g.beatTime>=.20&&g.nextBeatTime-g.beatTime<=1.9;
  // Lock a measured interval for its lifetime: a competing overlapping worker window must not restart the beat.
  if(exact&&(!interval||t>=interval.next-.001||g.beatTime>=interval.next-.035||Math.abs(interval.at-g.beatTime)<.02&&Math.abs(interval.next-g.nextBeatTime)<.02)){
   if(!interval||t>=interval.next-.001||g.beatTime>=interval.next-.035){interval={at:g.beatTime,next:g.nextBeatTime,native:!!g.native};state.origin=g.beatTime;}
  }
+ if(g.pulseDerived)bar=null;
  if(g.meter>=2&&g.meter<=12&&g.meterConfidence>=.55&&!g.held){const origin=g.beatTime-(Math.max(1,g.beatInBar||1)-1)*nominal;if(!bar||bar.meter!==g.meter)bar={meter:g.meter,origin,confidence:g.meterConfidence,at:t,votes:0,voteBeat:g.beatTime};else{const expected=mod(Math.round((g.beatTime-bar.origin)/nominal),bar.meter)+1;if(Math.abs(g.beatTime-bar.voteBeat)>.15){bar.voteBeat=g.beatTime;if(expected!==g.beatInBar){bar.votes++;if(bar.votes>=3){bar.origin=origin;bar.votes=0;}}else bar.votes=0;}bar.at=t;bar.confidence=g.meterConfidence;}}
  }}
  if(!state||t-evidence>2.5){state=null;interval=null;bar=null;previousBeat=null;challenge=null;evidence=-Infinity;return null;}if(bar&&t-bar.at>3)bar=null;
@@ -23,7 +24,7 @@ function create(){let state=null,last=-Infinity,evidence=-Infinity,challenge=nul
  if(interval&&t>=interval.at-.004&&t<interval.next){at=interval.at;next=interval.next;measured=true;native=interval.native;}else{if(interval){state.origin=interval.next;interval=null;}const n=Math.floor((t-state.origin)/state.period+1e-8);at=state.origin+n*state.period;next=at+state.period;}
  if(previousBeat===null){previousBeat=at;}else if(at-previousBeat>Math.max(.10,state.period*.38)){beatSerial+=Math.max(1,Math.round((at-previousBeat)/state.period));previousBeat=at;}
  const phase=clamp((t-at)/Math.max(.05,next-at),0,.999999),m=bar?.meter||0;const exactMeter=measured&&valid&&g.meter===m&&Math.abs(g.beatTime-at)<.04;const beatInBar=m?(exactMeter?g.beatInBar:mod(Math.round((at-bar.origin)/state.period),m)+1):0;const barBeat=m?Math.round((at-bar.origin)/state.period):0;
- return {bpm:60/state.period,period:next-at,nominalPeriod:state.period,confidence,phase,beatTime:at,nextBeatTime:next,beat:beatSerial,meter:m,meterConfidence:bar?.confidence||0,beatInBar,phrase:m?(mod(barBeat-(barBeat%m)+(beatInBar-1),m*4)+phase)/(m*4):0,held,measured,native};
+ return {bpm:60/state.period,period:next-at,nominalPeriod:state.period,confidence,phase,beatTime:at,nextBeatTime:next,beat:beatSerial,meter:m,meterConfidence:bar?.confidence||0,beatInBar,phrase:m?(mod(barBeat-(barBeat%m)+(beatInBar-1),m*4)+phase)/(m*4):0,held,measured,native,pulseDerived:!!state.pulseDerived};
  }};}
 // Independent time-domain attack evidence, rather than a fixed shift of an FFT grid.
 // Five millisecond blocks bound localization error; the first crossing refines the edge.
@@ -56,6 +57,26 @@ function align(g,t,list){
  const m=g.meter||0,beatInBar=m?mod((g.beatInBar||1)-1+shift,m)+1:0,phase=clamp((t-at)/(next-at),0,.999999);
  return {...g,beatTime:at,nextBeatTime:next,period:next-at,phase,beat:Math.max(0,(g.beat||0)+shift),beatInBar,phrase:m?mod((g.phrase||0)+(shift+phase-g.phase)/(m*4),1):0,phaseRefined:supported[k]||supported[k+1]};
 }
+// Buffered PCM can corroborate a local pulse on both sides of the audible clock.
+// Require a run of observed intervals, never guess the downbeat or choose a half/double tempo.
+function bufferedPulse(list,t){
+ const hits=[];for(const h of list||[]){if(!Number.isFinite(h.t)||h.strength<.25)continue;if(!hits.length||h.t-hits.at(-1)>.070)hits.push(h.t);}
+ let k=-1;while(k+1<hits.length&&hits[k+1]<=t+1e-7)k++;if(k<0||k+1>=hits.length)return null;
+ const at=hits[k],next=hits[k+1],p=next-at;if(p<.30||p>.90)return null;
+ const tolerance=Math.max(.018,p*.07);let lo=k,hi=k+1;
+ while(lo>0&&Math.abs(hits[lo]-hits[lo-1]-p)<=tolerance)lo--;
+ while(hi+1<hits.length&&Math.abs(hits[hi+1]-hits[hi]-p)<=tolerance)hi++;
+ const n=hi-lo;if(n<5)return null;const gaps=hits.slice(lo+1,hi+1).map((v,i)=>v-hits[lo+i]).sort((a,b)=>a-b),period=gaps[Math.floor(gaps.length/2)],dev=gaps.reduce((sum,v)=>sum+Math.abs(v-period),0)/n;
+ if(dev>period*.045)return null;
+ return {beatTime:at,nextBeatTime:next,period:next-at,nominalPeriod:period,confidence:clamp(.66+.08*(1-dev/tolerance),.66,.74),count:n};
+}
+function preferBufferedPulse(g,pulse,t){
+ if(!pulse)return g;const p=g?.nominalPeriod||g?.period,ratio=p?pulse.nominalPeriod/p:1;
+ if(g&&(Math.abs(ratio-1)<=.085||ratio<.65||ratio>1.5))return g;
+ if(g?.confidence>=.80&&!g.held&&pulse.count<6)return g;
+ // Distinct local tempo, or no reliable model: label pulse-only and leave meter unknown.
+ return {...pulse,bpm:60/pulse.nominalPeriod,phase:clamp((t-pulse.beatTime)/pulse.period,0,.999999),meter:0,meterConfidence:0,beatInBar:0,phrase:0,beat:0,held:false,measured:true,native:false,evidenceEnd:pulse.nextBeatTime,pulseDerived:true};
+}
 // Present a fast pulse only if the audible beat is corroborated by a real recent attack.
 // Keep the estimated BPM/phase separately available for diagnostics and future semantic cues.
 function gate(g,t,list){if(!g)return null;const p=g.nominalPeriod||g.period,a=nearestAttack(list,g.beatTime,Math.min(.12,p*.24));
@@ -72,9 +93,9 @@ function createPresentation(){let last=null,serial=0,lastAttack=-Infinity,lastBe
  if(!Number.isFinite(t))return null;if(last!==null&&(t<last-.06||t-last>8))reset();last=last===null?t:Math.max(last,t);
  const v=gate(g,t,list);if(!v)return null;
  const span=Math.max(.08,(v.nominalPeriod||v.period)*.38);
- if(v.rhythmicEvidence&&v.attackTime>lastAttack+span&&v.beatTime>lastBeat+span){serial++;lastAttack=v.attackTime;lastBeat=v.beatTime;}
+ if(v.rhythmicEvidence&&t-v.attackTime<=.10&&v.attackTime>lastAttack+span&&v.beatTime>lastBeat+span){serial++;lastAttack=v.attackTime;lastBeat=v.beatTime;}
  return {...v,beat:serial};
  }};}
-function hitEnvelope(hit,t){const age=t-(hit?.t??-Infinity);return age>=-1e-7&&age<=.18&&hit.strength>=.25?hit.strength*Math.exp(-Math.max(0,age)/.065):0;}
-root.SplatAudibleGrid={create,attacks,nearestAttack,recentAttack,align,gate,hitEnvelope,createPresentation};if(typeof module!=='undefined')module.exports=root.SplatAudibleGrid;
+function hitEnvelope(hit,t){const age=t-(hit?.t??-Infinity);return age>=-1e-7&&age<=.10&&hit.strength>=.25?hit.strength*Math.exp(-Math.max(0,age)/.045):0;}
+root.SplatAudibleGrid={create,attacks,nearestAttack,recentAttack,align,gate,hitEnvelope,createPresentation,bufferedPulse,preferBufferedPulse};if(typeof module!=='undefined')module.exports=root.SplatAudibleGrid;
 })(globalThis);
