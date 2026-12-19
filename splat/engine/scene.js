@@ -21,7 +21,7 @@ import {createPaletteDeck,paletteRoles} from './wada.js?v=84.54.3';
 import {createArtDirection,musicalProfile,choosePalette,gradeRoles,recipeAffinity,createMusicalPaletteClock} from './art-direction.js?v=84.54.3';
 import {createObjectDirector,presentedObjectFade} from './objects.js?v=84.55.8-i2a-cheese1';
 import {createCameraMotion,createCameraIntent,openingCameraPose,passageStep,routePace,frameVisibility,createVisibilityWatch} from './camera-motion.js?v=84.55.1-camera';
-window.splatBuildEvidence?.scene?.('84.55.8-i2a-ball1');
+window.splatBuildEvidence?.scene?.('84.55.8-i2a-ball1-safe1');
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 const objectDirector=createObjectDirector();let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const masterDirector=createCompositionDirector(), readTransport=createVisualTransport();
@@ -332,7 +332,7 @@ function updateRoam(now,cameraClockDt){
   return 0;
 }
 
-function fail(error){ failed=true;clearTimeout(geometryWatchdog);geometryWatchdog=0;worker?.terminate();worker=null;sortPending=false;sortDiscard=false;sortRestarting=false;sortSnapshot=null;sortSeq++;ready=false;sceneLoading=false;if(probeFence){if(gl&&!gl.isContextLost())gl.deleteSync(probeFence);probeFence=null;} console.error(error); $('loadText').textContent=String(error.message||error); $('loading').hidden=false;$('retry').hidden=false; $('progress').hidden=true;const f=$('fallback');f.src='assets/preview.jpg';f.hidden=false;cv.hidden=true; }
+function fail(error){ if(failed)return;failed=true;sceneEpoch++;window.roomMusic?.haltForRenderer?.();clearTimeout(geometryWatchdog);geometryWatchdog=0;worker?.terminate();worker=null;sortPending=false;sortDiscard=false;sortRestarting=false;sortSnapshot=null;sortSeq++;ready=false;sceneLoading=false;if(probeFence){if(gl&&!gl.isContextLost())gl.deleteSync(probeFence);probeFence=null;} console.error(error); $('loadText').textContent=String(error.message||error); $('loading').hidden=false;$('retry').hidden=false; $('progress').hidden=true;const f=$('fallback');f.src='assets/safe1-fallback.svg';f.hidden=false;cv.hidden=true; }
 let pendingResize=false;
 function resize(immediate=false){if(failed||gl?.isContextLost())return;if(ready&&immediate!==true){pendingResize=true;frameDirty=true;return;}pendingResize=false; const [w,h]=renderSize(innerWidth,innerHeight,devicePixelRatio,resScale,gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):1600);if(cv.width===w&&cv.height===h&&sceneTarget)return;sortDirty=true;cv.width=w;cv.height=h;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';if(gl){gl.viewport(0,0,cv.width,cv.height);if(postProgram)allocateTargets();}frameDirty=true; }
 let roomSourceLayers=[],roomSourceCount=0,lastLayerReport=null,lastLayerMetricsAt=-Infinity;
@@ -344,7 +344,7 @@ function syncSceneBudget(){
  if(usingRoomBudget)roomPointBudget=budget;else headPointBudget=budget;
  usingRoomBudget=room;budget=room?roomPointBudget:headPointBudget;sortDirty=true;
 }const qualityGovernor=createQualityGovernor();const fixedBudget=test&&params.has('budget');
-function quality(){qualityBudget=1600000;budget=1200000;resScale=.80;if(test&&params.has('budget')){budget=clamp(Number(params.get('budget'))||1200000,90000,1600000);qualityBudget=budget;}headPointBudget=roomPointBudget=budget;usingRoomBudget=sceneMix[1]>.02;resize();sortDirty=true;}
+function quality(){qualityBudget=1200000;budget=1200000;resScale=.63;if(test&&params.has('budget')){budget=clamp(Number(params.get('budget'))||1200000,90000,1200000);qualityBudget=budget;}headPointBudget=roomPointBudget=budget;usingRoomBudget=sceneMix[1]>.02;resize();sortDirty=true;}
  ['darkness','recolor','glitchAmount'].forEach(k=>$(k).oninput=()=>{$(k+'Out').value=$(k).value;frameDirty=true;});['roomPalette','dissolveView'].forEach(k=>$(k).onchange=()=>{frameDirty=true;sortDirty=true;}); $('glitchStyle').onchange=()=>{frameDirty=true;};['colorDrift', 'grainLayer', 'motionLayer', 'cameraDrift', 'cameraRoll', 'fxLayer0', 'fxLayer1', 'fxLayer2', 'fxLayer3', 'pixelLayer', 'foldLayer', 'registerLayer', 'ditherLayer', 'asciiLayer', 'warpLayer', 'fxLayer10', 'fxLayer11', 'fxLayer12', 'fxLayer13', 'fractalLayer', 'materialLayer', 'fxLayer16', 'fxLayer17', 'fxLayer18', 'fxLayer19', 'fxLayer20', 'fxLayer21', 'fxLayer22', 'fxLayer23', 'linewarpLayer', 'posterizeLayer', 'blurLayer', 'halftoneLayer', 'noiseDitherLayer', 'bloomLayer', 'contourLayer', 'sharpenLayer', 'vhsLayer', 'scanlineLayer', 'kaleidoLayer', 'embossLayer', 'displaceLayer', 'mosaicLayer', 'solarizeLayer', 'duotoneLayer', 'lensLayer', 'chromaticLayer', 'motionBlurLayer'].forEach(id=>$(id).oninput=()=>{$(id+'Out').value=$(id).value;frameDirty=true;});window.addEventListener('roompalette',()=>{frameDirty=true;});window.addEventListener('roomtrack',()=>{frameDirty=true;}); window.addEventListener('resize',()=>resize()); ['captured','backing','exterior','clean','sh','lighting','trails','gentle'].forEach(k=>$(k).onchange=()=>{sortDirty=true; frameDirty=true;});
 
 
@@ -606,7 +606,7 @@ let activeLightFrame=null,passageScreenSpill=0,roomCloudRetired=false;
 function uploadLightFrame(program){const f=activeLightFrame;if(!f)return;gl.uniform1i(u(program,'sourceInspection'),testState?.step.sourceInspection?1:0);gl.uniform1i(u(program,'relightEnabled'),!testState?.step.sourceInspection&&$('lighting').checked?1:0);gl.uniform1f(u(program,'relightBlend'),$('lighting').checked&&!testState?.step.sourceInspection?1:0);gl.uniform4fv(u(program,'roomLightPos[0]'),f.positions);gl.uniform4fv(u(program,'roomLightAxis[0]'),f.axes);gl.uniform4fv(u(program,'roomLightPlane[0]'),f.planes);gl.uniform4fv(u(program,'roomLightEnergy[0]'),f.room);gl.uniform4fv(u(program,'portraitLightEnergy[0]'),f.head);gl.uniform2fv(u(program,'relightAmbient'),f.ambient);gl.uniform4fv(u(program,'lightRoomFrame'),[...(presentedRoomOffset()),sceneMix[0]]);}
 function uniforms(p,b,focal){ gl.uniform3fv(u(p,'eye'),camera.eye); gl.uniform3fv(u(p,'rightV'),b.right); gl.uniform3fv(u(p,'upV'),b.up); gl.uniform3fv(u(p,'forwardV'),b.forward); gl.uniform2fv(u(p,'focal'),focal); gl.uniform2f(u(p,'viewport'),cv.width,cv.height); }
 function texture(unit,internal,format,type,data){ gl.activeTexture(gl.TEXTURE0+unit); const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE); gl.texStorage2D(gl.TEXTURE_2D,1,internal,texWidth,texHeight); const rows=Math.floor(total/texWidth); if(rows) gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,texWidth,rows,format,type,data.subarray(0,rows*texWidth*4)); const rem=total%texWidth; if(rem) gl.texSubImage2D(gl.TEXTURE_2D,0,0,rows,rem,1,format,type,data.subarray(rows*texWidth*4)); return t; }
-function initData(m){ total=m.n; texWidth=Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE)); texHeight=Math.ceil(total/texWidth); if(texHeight>gl.getParameter(gl.MAX_TEXTURE_SIZE)) throw Error('GPU texture limit is too small.'); texs=[texture(0,gl.RGBA32F,gl.RGBA,gl.FLOAT,m.positions),texture(1,gl.RGBA32UI,gl.RGBA_INTEGER,gl.UNSIGNED_INT,m.attr),texture(2,gl.RGBA32UI,gl.RGBA_INTEGER,gl.UNSIGNED_INT,m.sh)]; if(gl.getError()!==gl.NO_ERROR) throw Error('GPU allocation failed.'); ready=true;sceneLoading=false;$("sceneChoice").disabled=false; $('loadText').textContent='Preparing first view…'; $('progress').value=90; if(!sourceReady())$('loading').hidden=true; sortDirty=true; }
+function initData(m){ total=m.n; texWidth=Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE)); texHeight=Math.ceil(total/texWidth); if(texHeight>gl.getParameter(gl.MAX_TEXTURE_SIZE)) throw Error('GPU texture limit is too small.'); texs=[texture(0,gl.RGBA32F,gl.RGBA,gl.FLOAT,m.positions),texture(1,gl.RGBA32UI,gl.RGBA_INTEGER,gl.UNSIGNED_INT,m.attr),texture(2,gl.RGBA32UI,gl.RGBA_INTEGER,gl.UNSIGNED_INT,m.sh)]; if(gl.getError()!==gl.NO_ERROR) throw Error('GPU allocation failed.'); ready=true;sceneLoading=false;window.roomMusic?.rendererReady?.();$("sceneChoice").disabled=false; $('loadText').textContent='Preparing first view…'; $('progress').value=90; if(!sourceReady())$('loading').hidden=true; sortDirty=true; }
 function effectiveMotion(){return clamp(Number($('motion').value)/100*(visual?.name==='Liquid'?1.35+sceneVariation.flow*.65:1)+fxValue('motionLayer')*.75+(musicArc*.25+dynamicLift*.65)*Number($('motion').value)/100,0,1.25);}
 // A restarted sorter decodes the same ordered manifest. Existing GPU data and audio stay resident.
 function startGeometryWorker(epoch,recovering){
@@ -1114,11 +1114,12 @@ async function start(){
     quality();
     $('sceneChoice').onchange=()=>{if(!test||testRun)return;cancelPassage(true);sceneMixer.setMode($('sceneChoice').value);sortDirty=true;frameDirty=true;};
     await loadScene(sceneKind);
+    if(failed)return;
     gateControls(!test);panel(test?'test':'music'); requestAnimationFrame(loop);
   }catch(e){ fail(e); }
 }
 // Install before initialization so a loss during allocation is also recoverable.
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();sceneEpoch++;fail('Graphics context lost. Waiting for restoration…');});
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('Graphics context lost. Audio stopped. Reload to reconnect.');});
 // A full reload is the safe restoration boundary for GPU objects, workers and audio.
 // Do not automatically reacquire capture permission or replay audio.
 cv.addEventListener('webglcontextrestored',()=>{$('loadText').textContent='Graphics restored. Reload to reconnect audio and rebuild the scene.';$('retry').hidden=false;});

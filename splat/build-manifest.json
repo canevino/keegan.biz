@@ -1,6 +1,6 @@
 {
-  "build": "84.55.8-i2a-ball1",
-  "baseline_sha256": "2ed85f1f8fafbacec5b96704e7c7e01f310f1b15ade903ce5d5af81740767fb2",
+  "build": "84.55.8-i2a-ball1-safe1",
+  "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "probe": [
     {
       "path": "assets/head-manifest.json",
@@ -34,8 +34,8 @@
     },
     {
       "path": "build-evidence.js",
-      "url": "build-evidence.js?v=84.55.8-i2a-ball1",
-      "sha256": "4f3fb2af0026898c6755a5e6a5d938bdc48163e87e00ef493226965c438b5f7f"
+      "url": "build-evidence.js?v=84.55.8-i2a-ball1-safe1",
+      "sha256": "85c9791399e75679e7fe7dcc7cda1de15a3780ed4069aa0a8b37a356fc94d60c"
     },
     {
       "path": "engine/art-direction.js",
@@ -134,8 +134,8 @@
     },
     {
       "path": "engine/scene.js",
-      "url": "engine/scene.js?v=84.55.8-i2a-ball1",
-      "sha256": "3594b4866e0df0fc93e0e4d9f6fff622d28751abf56f8db55f0f74b9196d8a18"
+      "url": "engine/scene.js?v=84.55.8-i2a-ball1-safe1",
+      "sha256": "0f0667e00d7ee7d490a3b51f54b178af25a3e4468e2bb683ece665632a5c1e6b"
     },
     {
       "path": "engine/shaders.js",
@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "index.html",
-      "sha256": "532cf2b2ba4b2527a611cdc7212239758497395540facd33aba313d7291a3374"
+      "sha256": "91bf19d64ff1af593194aafbb2a7c84460bf225eb6d19cfd00d60a8d4f1327a4"
     },
     {
       "path": "mir.js",
@@ -194,8 +194,8 @@
     },
     {
       "path": "music.js",
-      "url": "music.js?v=84.55.6-audio2",
-      "sha256": "520d6ecd813350327d4286c6f40dccd856cb18f14787972fe93c664cdb9325c6"
+      "url": "music.js?v=84.55.8-i2a-ball1-safe1",
+      "sha256": "b1e4f807334c560bb1327eb041939215afea477a93fa106940293dfffe5a31ac"
     },
     {
       "path": "musical-context.js",
@@ -219,8 +219,8 @@
     },
     {
       "path": "scene.js",
-      "url": "scene.js?v=84.55.8-i2a-ball1",
-      "sha256": "aff656e91e701c35a229f1027f57faed84d8e1a42d3c1f741515416b9bb49274"
+      "url": "scene.js?v=84.55.8-i2a-ball1-safe1",
+      "sha256": "37c92232be20e75480ee12bbdc9ed5a4f3ecc749c40f81b50c7dcbe45a4fb292"
     },
     {
       "path": "structure.js",
@@ -266,7 +266,9 @@
     "assets/v33-part-3-3.spz": "f280270704176c5f95378be500eacebfdd27e404894bcf8ace2e97f2207cdcc8",
     "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c"
   },
-  "notes": "Reconciled to recovered Iteration 2A and opening bridge correction. Package hashes only. No physical browser, cached-response, audio or pixel proof.",
+  "notes": [
+    "Safe1 code-only overlay. Retained public assets require independent byte verification before upload. No real GPU acceptance."
+  ],
   "manifestInventory": {
     "room": [
       [

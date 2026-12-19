@@ -1,5 +1,0 @@
-(node:2728) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
-{"isNew":false,"variant":"window","mode":"30","audio":"click","samples":484,"drift":0,"gaze":0.000002091309789151873,"stale":0,"stage":"Through pupil","mixJump":0,"offsetJump":0,"clipJump":0,"recoveryFrames":179,"coverage":1,"opacityStep":0.005769422748553743,"scaleStep":0,"clipDrift":0,"poseDrift":0,"maxRecoveryStep":0.037258935209384975,"maxRecoveryTurn":1.274365113075306}
-{"isNew":true,"variant":"window","mode":"30","audio":"click","samples":484,"drift":0,"gaze":0.000002091309789151873,"stale":3,"stage":"Through pupil","mixJump":0,"offsetJump":0,"clipJump":0,"recoveryFrames":179,"coverage":1,"opacityStep":0.005769422748553743,"scaleStep":0,"clipDrift":0,"poseDrift":0,"maxRecoveryStep":0.037258935209384975,"maxRecoveryTurn":1.274365113075306}
-PASS scene fixtures; no rendered playback
