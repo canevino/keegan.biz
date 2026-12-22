@@ -1,5 +1,5 @@
 {
-  "build": "84.55.8-i2a-ball1-safe1",
+  "build": "84.55.8-i2a-ball1-visual2-beat1-solo1",
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "probe": [
     {
@@ -19,8 +19,8 @@
     },
     {
       "path": "audible-grid.js",
-      "url": "audible-grid.js?v=84.55.6-audio2",
-      "sha256": "d033802fb7706d9b89b32aac21aaa18dda3b369e22d3e3e2101a54dcff464b8e"
+      "url": "audible-grid.js?v=84.55.8-i2a-ball1-visual2-beat1",
+      "sha256": "032481d59d1f5389339e6b0c2fdb4f7a6ba89876f2a770ce4b9adfe8942577d7"
     },
     {
       "path": "audio-timeline.js",
@@ -34,8 +34,8 @@
     },
     {
       "path": "build-evidence.js",
-      "url": "build-evidence.js?v=84.55.8-i2a-ball1-safe1",
-      "sha256": "85c9791399e75679e7fe7dcc7cda1de15a3780ed4069aa0a8b37a356fc94d60c"
+      "url": "build-evidence.js?v=84.55.8-i2a-ball1-visual2-beat1-solo1",
+      "sha256": "b55650247a39a28997bfd69d4434750f8800f229f06d3f8a900c59fabbd122d6"
     },
     {
       "path": "engine/art-direction.js",
@@ -59,13 +59,13 @@
     },
     {
       "path": "engine/composition.js",
-      "url": "engine/composition.js?v=84.55.8-i2a",
-      "sha256": "b3b378e41c6f58c2cd3fa0ce0445046c2e5cc19899e72bea63a910c33fd699d1"
+      "url": "engine/composition.js?v=84.55.8-i2a-ball1-visual2-beat1-solo1",
+      "sha256": "32789b8c10e5f6d6cd0b3bab7965121314958293cc38322be28580f16083da0f"
     },
     {
       "path": "engine/continuity.js",
-      "url": "engine/continuity.js?v=84.54.3",
-      "sha256": "dcab05ce28ae8f42300eb64fd8ee67b78620eb3e6b311c381b185a35de63a203"
+      "url": "engine/continuity.js?v=84.55.8-i2a-ball1-visual2",
+      "sha256": "c749750faa78c42ab25dafeccf96efa9f36610b1fcfbd9ac20fd8603fa552ef6"
     },
     {
       "path": "engine/decoder.js",
@@ -79,8 +79,8 @@
     },
     {
       "path": "engine/effects.js",
-      "url": "engine/effects.js?v=84.54.3",
-      "sha256": "84ce475a4a457312a4f118cd4e550d758f506b65afa0af36dc79ad1d75cc154b"
+      "url": "engine/effects.js?v=84.55.8-i2a-ball1-visual2",
+      "sha256": "84977a7971827e6291922d9b0dea4f34fd4fcf007977196c333a041e657f0409"
     },
     {
       "path": "engine/face-library.js",
@@ -99,8 +99,8 @@
     },
     {
       "path": "engine/lighting.js",
-      "url": "engine/lighting.js?v=84.55.8-i2a",
-      "sha256": "85159009be45c299e930d994f0f9bbe6adaf6fcb3b0315f407164ebd59e29eb3"
+      "url": "engine/lighting.js?v=84.55.8-i2a-ball1-visual2",
+      "sha256": "962c7c122101833ce7af30815711393af27a5a2b1abd00b818db9869330ba0f3"
     },
     {
       "path": "engine/music-score.js",
@@ -119,8 +119,8 @@
     },
     {
       "path": "engine/policy.js",
-      "url": "engine/policy.js?v=84.54.3",
-      "sha256": "a2ce1b52a7e8434cfc628ad8394f3cabeb6265d15ea9eaa2f8df2e0552c8a7f2"
+      "url": "engine/policy.js?v=84.55.8-i2a-ball1-visual2",
+      "sha256": "44a385d6cf4966ae9cdf3546005a2f19582961fe781c085645761dde84df358d"
     },
     {
       "path": "engine/routes.js",
@@ -134,13 +134,13 @@
     },
     {
       "path": "engine/scene.js",
-      "url": "engine/scene.js?v=84.55.8-i2a-ball1-safe1",
-      "sha256": "0f0667e00d7ee7d490a3b51f54b178af25a3e4468e2bb683ece665632a5c1e6b"
+      "url": "engine/scene.js?v=84.55.8-i2a-ball1-visual2-beat1-solo1",
+      "sha256": "b166d66c57c52fdac5fb95e3b5a0b489bfc6f0b19027e4beaa4bb71413841cbd"
     },
     {
       "path": "engine/shaders.js",
-      "url": "engine/shaders.js?v=84.55.8-i2a",
-      "sha256": "b3e184aea4f135a8742c55b21015a365f7f1774966b14dd9af77055dbb40e17a"
+      "url": "engine/shaders.js?v=84.55.8-i2a-ball1-visual2",
+      "sha256": "da5540a69248c078fc4caabd1f7830473640ac1c79973a27662f6d24467c3373"
     },
     {
       "path": "engine/sorter.js",
@@ -149,8 +149,8 @@
     },
     {
       "path": "engine/visual-test.js",
-      "url": "engine/visual-test.js?v=84.55.8-i2a",
-      "sha256": "cdc6d5fc2b5146c40684f0fa777fba63640fcfe0e0f7d846fc2e0783fa95ac3e"
+      "url": "engine/visual-test.js?v=84.55.8-i2a-ball1-visual2",
+      "sha256": "feef1954e49f555f69b01a5c9064e5338b6e5742d4c569c8bab045fd597fda70"
     },
     {
       "path": "engine/wada.js",
@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "index.html",
-      "sha256": "91bf19d64ff1af593194aafbb2a7c84460bf225eb6d19cfd00d60a8d4f1327a4"
+      "sha256": "a721343f4ba667d80ae1fb47a7f5c58380655e0ec6b8c390b6621d8b2697e052"
     },
     {
       "path": "mir.js",
@@ -219,8 +219,8 @@
     },
     {
       "path": "scene.js",
-      "url": "scene.js?v=84.55.8-i2a-ball1-safe1",
-      "sha256": "37c92232be20e75480ee12bbdc9ed5a4f3ecc749c40f81b50c7dcbe45a4fb292"
+      "url": "scene.js?v=84.55.8-i2a-ball1-visual2-beat1-solo1",
+      "sha256": "3de0052266104ce9fa2040811f1c38906a9cfe32da00b2914a413a23c47f4799"
     },
     {
       "path": "structure.js",
@@ -236,6 +236,31 @@
       "path": "worker.js",
       "url": "worker.js?v=84.55.8-i2a",
       "sha256": "f00260c70c45507a22235481e440717acfbfc2505cb601d3f92aa27f6f20f5c2"
+    },
+    {
+      "path": "ball/index.html",
+      "url": "ball/index.html",
+      "sha256": "3e3b1823e1aa0208084e408cd9a5381173a4c6ee79fe1ab2cf3cb97190034616"
+    },
+    {
+      "path": "cheese/index.html",
+      "url": "cheese/index.html",
+      "sha256": "40ceee878fca41b8d8359e845a9c3f905bcf817da637a3bcf6f68aee640a874e"
+    },
+    {
+      "path": "engine/solo-route.js",
+      "url": "engine/solo-route.js?v=84.55.8-i2a-ball1-visual2-beat1-solo1",
+      "sha256": "04bad0e48b3a2a09565fc7531a89f9fd942f5baaf34402f1fb12fd279ae13f5a"
+    },
+    {
+      "path": "facej/index.html",
+      "url": "facej/index.html",
+      "sha256": "dbfd032996b520e33217c547ae7b1b9e626372f59bae7caf482d63d415e24039"
+    },
+    {
+      "path": "gira/index.html",
+      "url": "gira/index.html",
+      "sha256": "9dce91f7ad2fa59406c21d040988dc58ef6d64bb62c65f2c1dd3a2ec9a947d44"
     }
   ],
   "assets": {
@@ -267,7 +292,9 @@
     "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c"
   },
   "notes": [
-    "Safe1 code-only overlay. Retained public assets require independent byte verification before upload. No real GPU acceptance."
+    "Visual2 candidate: natural optical deck and exposure targets, all-head shared mask, guided readiness and clock repair; retained Safe1 startup/context-loss mitigations, glyph reveal continuity separate from unsafe temporal memory, bounded existing grade bass lane and upward window-only lobe. No live GPU proof.",
+    "Beat1 private preview: causal bounded audible attack lookup only. Unaccepted object fade retained unchanged. Not a browser playback or publish clearance.",
+    "Solo1 rebase on verified Visual2 + Beat1. Scoped routes have static/worker candidate checks; do not publish until real acceptance."
   ],
   "manifestInventory": {
     "room": [
@@ -447,5 +474,64 @@
   },
   "parent_i1_sha256": "d108cbdc7cf10c8487d58f9359a482919065f72d64b91d1a3901b6357f00bd75",
   "parent_bridge_sha256": "bc9d2f83fc9eef9b1e20c204dd9888d1b8391e34d547f08dee6a3bcaf92fcb2a",
-  "parent_cheese1_sha256": "b711aa42a23f4e7569f913632db17ff487b0646525e1283836a3f202dd047c4e"
+  "parent_cheese1_sha256": "b711aa42a23f4e7569f913632db17ff487b0646525e1283836a3f202dd047c4e",
+  "parent_safe1_overlay_sha256": "d934bed0609e0626077e557f2ac106de5112991dce00263c3509c86b0ca5c065",
+  "soloInventory": {
+    "facej": {
+      "room": [],
+      "head": [
+        [
+          "maverick-head.spz",
+          0,
+          116112,
+          "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
+          null,
+          null
+        ]
+      ],
+      "objects": []
+    },
+    "ball": {
+      "room": [],
+      "head": [],
+      "objects": [
+        [
+          "soccer-ball.spz",
+          11,
+          198265,
+          "560ee57b2f72fe5732efe127ed5f260d118197ec5298ea027cbbf5e4beeeade1",
+          "Soccer_Ball_Filled.ply",
+          "3f2ca7d48b5f8106b7482acf6f1499e0618c92505d52feca2afe9718af56b06d"
+        ]
+      ]
+    },
+    "gira": {
+      "room": [],
+      "head": [],
+      "objects": [
+        [
+          "gira-can.spz",
+          12,
+          134403,
+          "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
+          "Gira_Can_Cylindrical.ply",
+          "8acad7a9709bb393b358c0073cb20301aba822d33259df92396a4bd2803d89f1"
+        ]
+      ]
+    },
+    "cheese": {
+      "room": [],
+      "head": [],
+      "objects": [
+        [
+          "cheese-v4.spz",
+          13,
+          62082,
+          "8d7c5d61dd759c49575c1f805a3f12e676d7c52fe030f5fac640622b89f8deb3",
+          "cheese_final_v4_label_clarity.ply",
+          "f1ac475d1c220893b6b69ccc7057fcf5295c572dbfba83228054b1312166514a"
+        ]
+      ]
+    }
+  }
 }
