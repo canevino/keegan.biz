@@ -3,7 +3,8 @@ export const soloRoutes=Object.freeze([
   Object.freeze({slug:'facej',subject:'head',label:'Face J',file:'maverick-head.spz',group:0}),
   Object.freeze({slug:'ball',subject:'ball',label:'Soccer ball',file:'soccer-ball.spz',group:11}),
   Object.freeze({slug:'gira',subject:'can',label:'Gira can',file:'gira-can.spz',group:12}),
-  Object.freeze({slug:'cheese',subject:'cheese',label:'Cheese',file:'cheese-v4.spz',group:13})
+  Object.freeze({slug:'cheese',subject:'cheese',label:'Cheese',file:'cheese-v4.spz',group:13}),
+  Object.freeze({slug:'sponge',subject:'sponge',label:'SpongeBob',file:'sponge-v13.spz',group:14})
 ]);
 export function selectSoloRoute(path) {
   const match=/^\/splat\/([a-z]+)(?:\/index\.html|\/)?$/.exec(path);

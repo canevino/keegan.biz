@@ -70,3 +70,5 @@ body:not(.testing) .test-only,body:not(.testing) #modeToggle,body:not(.testing) 
 #testPanel{width:min(300px,100vw);max-width:300px}#testPanel label{margin:0 0 12px}#testPanel .choices{gap:16px;margin:4px 0 12px}#testPanel #testProgress{font-size:12px;color:var(--muted);margin:10px 0}#testPanel #testMetrics{font-size:12px}#testPanel #testDetails{margin:8px 0 12px}#testPanel #testExit{margin-top:5px}#testPanel button:disabled{opacity:.35;cursor:default}body.guided-test nav .editor-nav,body.guided-test #effectsToggle{display:none!important}
 
 #testCameraControls{margin:8px 0 12px}#testCameraHint{font-size:11px;color:var(--muted);margin:0 0 5px;line-height:1.5}
+
+#watchOnly{border:1px solid currentColor;padding:9px 14px;margin:4px 0 14px}#musicPanel:where(:not([hidden])) ~ #sourceGate,body:has(#musicPanel:not([hidden])) #sourceGate{display:none}#editVisuals{margin-right:14px}#liveInput details{margin-top:12px}

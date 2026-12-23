@@ -1,5 +1,5 @@
 {
-  "build": "84.55.8-i2a-ball1-visual2-beat1-solo1",
+  "build": "84.55.9-sponge1",
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "probe": [
     {
@@ -14,8 +14,8 @@
     },
     {
       "path": "assets/object-manifest.json",
-      "url": "assets/object-manifest.json?v=84.55.8-i2a",
-      "sha256": "7124c1e46961672c73e652329f292df3296194e96dc90fd34e59950923bb0356"
+      "url": "assets/object-manifest.json?v=84.55.9-sponge1",
+      "sha256": "bd2b5e173bb7de5866cbbf554333320986f7cfa9b0a76cd685679d6d90210635"
     },
     {
       "path": "audible-grid.js",
@@ -34,8 +34,8 @@
     },
     {
       "path": "build-evidence.js",
-      "url": "build-evidence.js?v=84.55.8-i2a-ball1-visual2-beat1-solo1",
-      "sha256": "b55650247a39a28997bfd69d4434750f8800f229f06d3f8a900c59fabbd122d6"
+      "url": "build-evidence.js?v=84.55.9-sponge1",
+      "sha256": "475055eed9dd6fbb510ff925e50fcb70aff36318499afc01b8c30453796a76b1"
     },
     {
       "path": "engine/art-direction.js",
@@ -59,8 +59,8 @@
     },
     {
       "path": "engine/composition.js",
-      "url": "engine/composition.js?v=84.55.8-i2a-ball1-visual2-beat1-solo1",
-      "sha256": "32789b8c10e5f6d6cd0b3bab7965121314958293cc38322be28580f16083da0f"
+      "url": "engine/composition.js?v=84.55.9-sponge1",
+      "sha256": "bed00d38add5a0d3e8c204f0842c3da580158a92e4024c7285ec4b9fc13e864d"
     },
     {
       "path": "engine/continuity.js",
@@ -69,8 +69,8 @@
     },
     {
       "path": "engine/decoder.js",
-      "url": "engine/decoder.js?v=84.55.8-i2a",
-      "sha256": "446562306e5c23f7ef569d38d8ba7d05ee3dd64c3ad0db9bef4b119eb0b13d6e"
+      "url": "engine/decoder.js?v=84.55.9-sponge1",
+      "sha256": "2ae3d9899810c684f108eed6e104de957cbbe6d84c6b8cc45966714f23ea6417"
     },
     {
       "path": "engine/director.js",
@@ -84,13 +84,13 @@
     },
     {
       "path": "engine/face-library.js",
-      "url": "engine/face-library.js?v=84.55.8-i2a",
-      "sha256": "d6309a4216260aaf4ce1d7643a562d82f141bfbd193a468f8a2cde5a262d13c6"
+      "url": "engine/face-library.js?v=84.55.9-sponge1",
+      "sha256": "ff412574dc94e645122e6aef1d87a7f7008d07f0f7c6480dea7aa49dc23fdbef"
     },
     {
       "path": "engine/geometry-director.js",
-      "url": "engine/geometry-director.js?v=84.54.3",
-      "sha256": "baa3f472f4cbb7a593f209a44680f4b397dec29866269e517fc14f727fe3c0d9"
+      "url": "engine/geometry-director.js?v=84.55.9-sponge1",
+      "sha256": "2fc9f917f1f876294053c416aec272eeba9372cad604b9fc140bc5009d0c8cc4"
     },
     {
       "path": "engine/geometry-kernel.js",
@@ -109,8 +109,8 @@
     },
     {
       "path": "engine/objects.js",
-      "url": "engine/objects.js?v=84.55.8-i2a-cheese1",
-      "sha256": "b8d4196b1e196d8725bef3b65afa1325caea14a18d397b4ebed1e4459c66497d"
+      "url": "engine/objects.js?v=84.55.9-sponge1",
+      "sha256": "e9516b3e84200e8961c6751cb8d3ccb9866099c6a3e749a7b55efac988ca6233"
     },
     {
       "path": "engine/opening.js",
@@ -124,23 +124,23 @@
     },
     {
       "path": "engine/routes.js",
-      "url": "engine/routes.js?v=84.55.3-spatial",
-      "sha256": "a315e1638895b6fbf1693eb0ffcbbc1d1bfc866dab98e9b59f316d6b0ddcb640"
+      "url": "engine/routes.js?v=84.55.9-sponge1",
+      "sha256": "2a82578a02738809bb6d3fe4870c366a8ae2bb1128209e31dd978b46f04fd4ee"
     },
     {
       "path": "engine/scene-mix.js",
-      "url": "engine/scene-mix.js?v=84.54.3",
-      "sha256": "4faf3651cd8f06588fe4f3088ede8b6b7909b1787aebc8b67858a3a1103c1bf7"
+      "url": "engine/scene-mix.js?v=84.55.9-sponge1",
+      "sha256": "b9c4a624be93e0f2e96d3ebf5876f7323956c4b041950473ac1cafa1a9ff0a84"
     },
     {
       "path": "engine/scene.js",
-      "url": "engine/scene.js?v=84.55.8-i2a-ball1-visual2-beat1-solo1",
-      "sha256": "b166d66c57c52fdac5fb95e3b5a0b489bfc6f0b19027e4beaa4bb71413841cbd"
+      "url": "engine/scene.js?v=84.55.9-sponge1",
+      "sha256": "6567dc2354a8a67d9a2ba67462e57415afbf590112a0c8ddb5414aefd72cd63c"
     },
     {
       "path": "engine/shaders.js",
-      "url": "engine/shaders.js?v=84.55.8-i2a-ball1-visual2",
-      "sha256": "da5540a69248c078fc4caabd1f7830473640ac1c79973a27662f6d24467c3373"
+      "url": "engine/shaders.js?v=84.55.9-sponge1",
+      "sha256": "810dc9f61b8487b79650a36ee8d70d404492117989031e909fb3a7efd21f3348"
     },
     {
       "path": "engine/sorter.js",
@@ -149,8 +149,8 @@
     },
     {
       "path": "engine/visual-test.js",
-      "url": "engine/visual-test.js?v=84.55.8-i2a-ball1-visual2",
-      "sha256": "feef1954e49f555f69b01a5c9064e5338b6e5742d4c569c8bab045fd597fda70"
+      "url": "engine/visual-test.js?v=84.55.9-sponge1",
+      "sha256": "90cef453495b55f02318d6bb73e31e30c4fcd214978fb0fd8f4947c255c64d0c"
     },
     {
       "path": "engine/wada.js",
@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "index.html",
-      "sha256": "a721343f4ba667d80ae1fb47a7f5c58380655e0ec6b8c390b6621d8b2697e052"
+      "sha256": "615443254b5d8be6c0702c381d45f8ef087dd1be70d2fee46efa324dfda4035c"
     },
     {
       "path": "mir.js",
@@ -194,8 +194,8 @@
     },
     {
       "path": "music.js",
-      "url": "music.js?v=84.55.8-i2a-ball1-safe1",
-      "sha256": "b1e4f807334c560bb1327eb041939215afea477a93fa106940293dfffe5a31ac"
+      "url": "music.js?v=84.55.9-sponge1",
+      "sha256": "19d27387af6cf6dcada3bcd0d8dc78586001602bd379a8d0be685e8a4cf66feb"
     },
     {
       "path": "musical-context.js",
@@ -219,8 +219,8 @@
     },
     {
       "path": "scene.js",
-      "url": "scene.js?v=84.55.8-i2a-ball1-visual2-beat1-solo1",
-      "sha256": "3de0052266104ce9fa2040811f1c38906a9cfe32da00b2914a413a23c47f4799"
+      "url": "scene.js?v=84.55.9-sponge1",
+      "sha256": "3ddc8066eb3123cf09d18b8de45fa590342a36e5cf2828c07c48e1b26f205d6d"
     },
     {
       "path": "structure.js",
@@ -234,33 +234,53 @@
     },
     {
       "path": "worker.js",
-      "url": "worker.js?v=84.55.8-i2a",
-      "sha256": "f00260c70c45507a22235481e440717acfbfc2505cb601d3f92aa27f6f20f5c2"
+      "url": "worker.js?v=84.55.9-sponge1",
+      "sha256": "5630d6d0c7060dd85fb16440471bea2d29b957aa9ccb1e0fc918e21efe0d6a2c"
     },
     {
       "path": "ball/index.html",
       "url": "ball/index.html",
-      "sha256": "3e3b1823e1aa0208084e408cd9a5381173a4c6ee79fe1ab2cf3cb97190034616"
+      "sha256": "df12fa76c31c751faaee327554026fb1b7a93e55d828494b4fda405d9cbb6121"
     },
     {
       "path": "cheese/index.html",
       "url": "cheese/index.html",
-      "sha256": "40ceee878fca41b8d8359e845a9c3f905bcf817da637a3bcf6f68aee640a874e"
+      "sha256": "29031cfffb210c92d4842234129252b54975e2c58b9464fd60800e0d418d7f51"
     },
     {
       "path": "engine/solo-route.js",
-      "url": "engine/solo-route.js?v=84.55.8-i2a-ball1-visual2-beat1-solo1",
-      "sha256": "04bad0e48b3a2a09565fc7531a89f9fd942f5baaf34402f1fb12fd279ae13f5a"
+      "url": "engine/solo-route.js?v=84.55.9-sponge1",
+      "sha256": "617363935544534deb6ab6f2c6befac90da11ac2e4e59343209fd6bc7431b249"
     },
     {
       "path": "facej/index.html",
       "url": "facej/index.html",
-      "sha256": "dbfd032996b520e33217c547ae7b1b9e626372f59bae7caf482d63d415e24039"
+      "sha256": "f764a7db5a6de3be043507106283d32476966e03809d45746602e38cea0d6cd7"
     },
     {
       "path": "gira/index.html",
       "url": "gira/index.html",
-      "sha256": "9dce91f7ad2fa59406c21d040988dc58ef6d64bb62c65f2c1dd3a2ec9a947d44"
+      "sha256": "b244960be80b067793c3bdc4a9ff1485fb438a5488ece635291a0403853d3f63"
+    },
+    {
+      "path": "sponge/index.html",
+      "url": "sponge/index.html",
+      "sha256": "3924de091fa915959b1ee87779a4f8a2b747cdf8fc6188c9aec38af50e5ec4c1"
+    },
+    {
+      "path": "style.css",
+      "url": "style.css?v=84.55.9-sponge1",
+      "sha256": "78490adae4ab194349f6a21bffd18f0080fea0bcb953b143775e5ff3a369354c"
+    },
+    {
+      "path": "source.html",
+      "url": "source.html",
+      "sha256": "464b3f84e227affebb260ba5931cfc0124077fc86863f15477adc7072484e857"
+    },
+    {
+      "path": "privacy.html",
+      "url": "privacy.html",
+      "sha256": "181f860b9be7a923206a6f7135842e579c877fa72757d45f8fcf1ff94d1a9f90"
     }
   ],
   "assets": {
@@ -272,7 +292,7 @@
     "assets/manifest.json": "541eb860fe2be942d9ca39a470d11abb7d840d911856285161f0cf77828ee546",
     "assets/maverick-head-normals.bin": "1c11638bfd371788a4b0629a85b45d93d90fcaa49497901267fbd597f7b5b350",
     "assets/maverick-head.spz": "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
-    "assets/object-manifest.json": "7124c1e46961672c73e652329f292df3296194e96dc90fd34e59950923bb0356",
+    "assets/object-manifest.json": "bd2b5e173bb7de5866cbbf554333320986f7cfa9b0a76cd685679d6d90210635",
     "assets/preview.jpg": "b568011a47488a3adaa45f28fec688002b00511d9b4bce3783e2b1a92158568f",
     "assets/room-haze.spz": "ac0c40b881d276672563bd106e5e6dcd3039c6cb3e07d5f9a93e8f8dfe9057af",
     "assets/snare-light.spz": "065bcaa0695146b499baefa148a4e337a7a0fd54c9c33588fb264fa4300a389c",
@@ -289,12 +309,11 @@
     "assets/v33-part-3-1.spz": "718cafc5255be4e5099f36386c90578939ec3f28abe371fd0f4445bc5b3ff31e",
     "assets/v33-part-3-2.spz": "1024911f04c7e1b577acc3be1b802857c42a497492785066455ba8c4f4610912",
     "assets/v33-part-3-3.spz": "f280270704176c5f95378be500eacebfdd27e404894bcf8ace2e97f2207cdcc8",
-    "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c"
+    "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c",
+    "assets/sponge-v13.spz": "775cf33855760ae5def7afc5553a17e78df48b772f404316ececac445dc4c0b1"
   },
   "notes": [
-    "Visual2 candidate: natural optical deck and exposure targets, all-head shared mask, guided readiness and clock repair; retained Safe1 startup/context-loss mitigations, glyph reveal continuity separate from unsafe temporal memory, bounded existing grade bass lane and upward window-only lobe. No live GPU proof.",
-    "Beat1 private preview: causal bounded audible attack lookup only. Unaccepted object fade retained unchanged. Not a browser playback or publish clearance.",
-    "Solo1 rebase on verified Visual2 + Beat1. Scoped routes have static/worker candidate checks; do not publish until real acceptance."
+    "Solo1 with V13 independent group 14, visual-only playback, local files and shared audio. No bundled recordings."
   ],
   "manifestInventory": {
     "room": [
@@ -469,6 +488,14 @@
         "8d7c5d61dd759c49575c1f805a3f12e676d7c52fe030f5fac640622b89f8deb3",
         "cheese_final_v4_label_clarity.ply",
         "f1ac475d1c220893b6b69ccc7057fcf5295c572dbfba83228054b1312166514a"
+      ],
+      [
+        "sponge-v13.spz",
+        14,
+        71038,
+        "775cf33855760ae5def7afc5553a17e78df48b772f404316ececac445dc4c0b1",
+        "SpongeBob_V13_Bikini_Bottom_Lettering.ply",
+        "454ae5fde0722c0cb2e1903c981f685f5cba1f32bae23e67700b52a1c458c960"
       ]
     ]
   },
@@ -530,6 +557,20 @@
           "8d7c5d61dd759c49575c1f805a3f12e676d7c52fe030f5fac640622b89f8deb3",
           "cheese_final_v4_label_clarity.ply",
           "f1ac475d1c220893b6b69ccc7057fcf5295c572dbfba83228054b1312166514a"
+        ]
+      ]
+    },
+    "sponge": {
+      "room": [],
+      "head": [],
+      "objects": [
+        [
+          "sponge-v13.spz",
+          14,
+          71038,
+          "775cf33855760ae5def7afc5553a17e78df48b772f404316ececac445dc4c0b1",
+          "SpongeBob_V13_Bikini_Bottom_Lettering.ply",
+          "454ae5fde0722c0cb2e1903c981f685f5cba1f32bae23e67700b52a1c458c960"
         ]
       ]
     }

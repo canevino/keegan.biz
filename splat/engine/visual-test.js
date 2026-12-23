@@ -32,15 +32,15 @@ export const focusSteps=visualSteps.filter(s=>s.openingDemo||['ear','window','wi
 export const formationSteps=visualSteps.filter(s=>s.openingDemo||s.mode===8||!!s.ensemble);
 export const effectSteps=effectProfiles.map((fx,i)=>s(fx.name,'head',i===0?36:15,{fx:i,clean:true}));
 // Guided tests are selected by purpose, not by competing scene controls.
-export const testSubjects=[['head','FACE J'],['room','Room'],['ball','Soccer ball'],['can','Gira can'],['cheese','Cheese V4'],['portrait','FACE J in room'],['interior','Room inside FACE J']];
+export const testSubjects=[['head','FACE J'],['room','Room'],['ball','Soccer ball'],['can','Gira can'],['cheese','Cheese'],['sponge','SpongeBob'],['portrait','FACE J in room'],['interior','Room inside FACE J']];
 export function testSubjectChoices(category){return testSubjects.filter(([id])=>category==='lighting'?id!=='interior':['preview','effects'].includes(category));}
-const subjectStep=(name,subject,duration,extra={})=>s(name,subject==='ball'||subject==='can'||subject==='cheese'?'head':subject,duration,{inspect:true,...(subject==='ball'||subject==='can'||subject==='cheese'?{object:subject+'-portrait'}:{}),...extra});
+const subjectStep=(name,subject,duration,extra={})=>s(name,subject==='ball'||subject==='can'||subject==='cheese'||subject==='sponge'?'head':subject,duration,{inspect:true,...(subject==='ball'||subject==='can'||subject==='cheese'||subject==='sponge'?{object:subject+'-portrait'}:{}),...extra});
 const geometrySteps=visualSteps.filter(v=>v.mode!=null||v.ensemble||v.material||v.materialLane);
 const abstractSteps=visualSteps.filter(v=>v.celestial!=null||v.cloud||v.filament||v.ring);
 const combinationSteps=visualSteps.filter(v=>!v.openingDemo&&!v.passage&&!geometrySteps.includes(v)&&!abstractSteps.includes(v)&&v.lightLook==null&&!v.forceEyes&&v.scene!=='auto');
 export function selectTestSteps(category='preview',subject='head'){
  const label=testSubjects.find(([id])=>id===subject)?.[1]||'FACE J';
- if(category==='preview')return [subjectStep(label,subject,30,{clean:true,fixedView:true,sourceInspection:subject==='cheese'})];
+ if(category==='preview')return [subjectStep(label,subject,30,{clean:true,fixedView:true,sourceInspection:subject==='cheese'||subject==='sponge'})];
  if(category==='effects')return [...effectProfiles.map((fx,i)=>subjectStep(fx.name,subject,22,{fx:i,clean:true,fixedView:true})),...[
  ['Datamosh / RGB / fragments',17,[[20,.38],[22,.32]]],['Directional sorting / linewarp',18,[[24,.38]]],['Recursive folds / refraction',13,[[14,.30]]],['Glyphs / dither',8,[[7,.32]]],['Blur / bloom',26,[[29,.45]]],
  ['Conflict study: threshold / negative',11,[[3,.50]]],['Conflict study: glyph / halftone',8,[[27,.50]]],['Conflict study: datamosh / sorting',17,[[18,.45]]],['Conflict study: folds / lens',13,[[40,.45]]]
@@ -58,6 +58,7 @@ export function selectTestSteps(category='preview',subject='head'){
  if(category==='crossings')return passageSteps;
  if(category==='geometry')return geometrySteps;
  if(category==='abstraction')return abstractSteps;
+ if(category==='objects')return [subjectStep('SpongeBob','sponge',38,{clean:true,fixedView:true}),...objectSteps];
  if(category==='combined')return [...combinationSteps,s('Soccer ball / room floor','room',38,{object:'ball-room',clean:true}),s('Gira can / tabletop','room',38,{object:'can-room',clean:true})];
  return selectTestSteps('preview','head');
 }
