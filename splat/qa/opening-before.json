@@ -1,0 +1,52 @@
+[
+  {
+    "subject": "head",
+    "frames": 2100,
+    "endedAt": 25.06666666666707,
+    "seen": true,
+    "minCoverage": 1,
+    "maxExposureDrop": 0,
+    "maxCameraStep": 0.014610324112438742,
+    "maxRoomShape": 0
+  },
+  {
+    "subject": "room",
+    "frames": 2100,
+    "endedAt": 25.06666666666707,
+    "seen": true,
+    "minCoverage": 1,
+    "maxExposureDrop": 0,
+    "maxCameraStep": 0.02454966842983305,
+    "maxRoomShape": 0.86
+  },
+  {
+    "subject": "ball",
+    "frames": 2100,
+    "endedAt": 25.06666666666707,
+    "seen": true,
+    "minCoverage": 0.501890545474669,
+    "maxExposureDrop": 0,
+    "maxCameraStep": 0.01732535525340599,
+    "maxRoomShape": 0.86
+  },
+  {
+    "subject": "can",
+    "frames": 2100,
+    "endedAt": 25.06666666666707,
+    "seen": true,
+    "minCoverage": 0.501890545474669,
+    "maxExposureDrop": 0,
+    "maxCameraStep": 0.01732535525340599,
+    "maxRoomShape": 0.86
+  },
+  {
+    "subject": "abstract",
+    "frames": 2100,
+    "endedAt": 25.06666666666707,
+    "seen": true,
+    "minCoverage": 1,
+    "maxExposureDrop": 0,
+    "maxCameraStep": 0.044933593540165254,
+    "maxRoomShape": 0.86
+  }
+]

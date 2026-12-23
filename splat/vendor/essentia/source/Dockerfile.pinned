@@ -1,0 +1,33 @@
+ARG EMSCRIPTEN_VERSION=1.39.19
+FROM emscripten/emsdk@sha256:f91edb8fbce65438707a78b5cfe70aa713b44d940b796a9acf571e7513bbc5eb
+
+ENV LANG C.UTF-8
+
+# compile essentia with emscripten and selected third-party dependencies
+RUN printf '%s\n' 'deb [check-valid-until=no] http://archive.debian.org/debian buster main' 'deb [check-valid-until=no] http://archive.debian.org/debian-security buster/updates main' > /etc/apt/sources.list
+COPY splat-compiler-setup.sh /tmp/splat-compiler-setup.sh
+RUN apt-get update \
+    && apt-get install -y cmake curl nano python-dev python-numpy-dev libpython2.7 python-pip libeigen3-dev \
+    && mkdir /essentia && cd /essentia && git clone https://github.com/MTG/essentia.git && git -C /essentia/essentia checkout --detach 90d3814fdea69b2125ec59b5ca8ac10ea2535e3c \
+    && cd /essentia/essentia/packaging/debian_3rdparty \
+    && bash -C "./build_eigen3.sh" && cd ../../  && chmod +x waf \
+    && emmake bash /tmp/splat-compiler-setup.sh \
+    && emmake ./waf && emmake ./waf install \
+    &&  apt-get remove -y python-dev libeigen3-dev \
+    && apt-get autoremove -y \
+    && apt-get clean -y \
+    && rm -rf /var/lib/apt/lists/* \
+    && cd /
+
+# copy and install python dependencies
+ARG EIGEN_VERSION=3.3.7
+RUN wget  -P /usr/local/include/ "https://gitlab.com/libeigen/eigen/-/archive/3.3.7/eigen-${EIGEN_VERSION}.tar.gz" \
+    && cd /usr/local/include/ && tar -xvzf eigen-${EIGEN_VERSION}.tar.gz \
+    && rm -f eigen-${EIGEN_VERSION}.tar.gz && mv eigen-${EIGEN_VERSION} eigen3
+
+ENV EIGEN_PATH /usr/local/include/eigen3
+ENV EMSCRIPTEN /emsdk/upstream/emscripten
+
+COPY splat-archive-setup.sh /tmp/splat-archive-setup.sh
+RUN bash /tmp/splat-archive-setup.sh
+WORKDIR /essentia/

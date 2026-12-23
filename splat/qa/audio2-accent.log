@@ -1,0 +1,7 @@
+{"age":0,"actual":0.17000000178813934,"expected":0.17}
+{"age":0.045,"actual":0.06253950297832489,"expected":0.0625395049991452}
+{"age":0.09,"actual":0.023006998002529144,"expected":0.02300699815022416}
+{"age":0.1,"actual":0.0184225644916296,"expected":0.0184225639477223}
+{"age":0.100001,"actual":0,"expected":0}
+{"age":0.5,"actual":0,"expected":0}
+PASS: actual scene accent block, production hitEnvelope, gain once, guard and stalled frame; no renderer.
