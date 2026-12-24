@@ -34,7 +34,7 @@ const objectDirector={
  }
 };
 const selectScopedTests=(category='preview',subject='head')=>solo?soloTestSteps(solo,category,selectTestSteps):selectTestSteps(category,subject);
-window.splatBuildEvidence?.scene?.('84.55.10-ui1r1',solo?.slug??null);
+window.splatBuildEvidence?.scene?.('84.55.11-mobile1',solo?.slug??null);
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const masterDirector=createCompositionDirector(), readTransport=createVisualTransport();
@@ -231,7 +231,31 @@ $('modeToggle').onclick=()=>setManual(!manualMode);
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>panel(null));
 window.addEventListener('keydown',e=>{if(e.key==='Escape') panel(null)});
 window.addEventListener('openmusic',()=>panel('music'));
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen?.();}catch(e){notice(e.message);}};
+// Keep the controls clear of wrapped navigation and the device safe area.
+{
+ const root=document.documentElement,footer=document.querySelector('footer'),button=$('full');
+ const enter=root.requestFullscreen||root.webkitRequestFullscreen;
+ const exit=document.exitFullscreen||document.webkitExitFullscreen;
+ const active=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+ function layoutControls(){
+  button.hidden=!enter||!exit||(document.fullscreenEnabled??document.webkitFullscreenEnabled)===false;
+  const label=active()?'Exit fullscreen':'Fullscreen';
+  button.textContent=label.toLowerCase();
+  button.setAttribute('aria-label',label);
+  if(footer)root.style.setProperty('--footer',Math.ceil(footer.getBoundingClientRect().height)+'px');
+ }
+ button.onclick=async()=>{
+  try{if(active())await exit.call(document);else await enter.call(root);layoutControls();}
+  catch{notice('Fullscreen unavailable. You can keep watching here.');}
+ };
+ function syncFullscreen(){layoutControls();pendingResize=true;frameDirty=true;}
+ document.addEventListener('fullscreenchange',syncFullscreen);
+ document.addEventListener('webkitfullscreenchange',syncFullscreen);
+ document.addEventListener('webkitfullscreenerror',()=>notice('Fullscreen unavailable. You can keep watching here.'));
+ window.addEventListener('resize',layoutControls);
+ if(footer&&window.ResizeObserver)new ResizeObserver(layoutControls).observe(footer);
+ layoutControls();
+}
 $('retry').onclick=()=>location.reload();
 
 function preset(name){
@@ -1188,7 +1212,7 @@ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('Graphics con
 // A full reload is the safe restoration boundary for GPU objects, workers and audio.
 // Do not automatically reacquire capture permission or replay audio.
 cv.addEventListener('webglcontextrestored',()=>{$('loadText').textContent='Graphics restored. Reload to reconnect audio and rebuild the scene.';$('retry').hidden=false;});
-document.addEventListener('fullscreenchange',()=>{pendingResize=true;frameDirty=true;});
+
 let hiddenAt=null;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=performance.now();keys.clear();pointers.clear();dragging=false;return;}const now=performance.now(),gap=Math.max(0,now-(hiddenAt??lastFrame));hiddenAt=null;if(roam.leg)roam.leg.start+=gap;if(transition)transition.start+=gap;lastFrame=now;lastActualDraw=0;fpsWindowStart=now;fpsWindowDraws=0;fpsWorstGap=0;lastFpsDraw=0;reportTime=lastReport=now;drawCount=0;activeReportMs=0;qualityGovernor.reset();historyValid=false;laneHistoryValid=false;effects?.reset();visibilityWatch.reset();if(probeFence&&!gl?.isContextLost()){gl.deleteSync(probeFence);probeFence=null;}sortDirty=true;frameDirty=true;resize();});
 start();
