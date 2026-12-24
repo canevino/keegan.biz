@@ -34,7 +34,7 @@ const objectDirector={
  }
 };
 const selectScopedTests=(category='preview',subject='head')=>solo?soloTestSteps(solo,category,selectTestSteps):selectTestSteps(category,subject);
-window.splatBuildEvidence?.scene?.('84.55.9-sponge1',solo?.slug??null);
+window.splatBuildEvidence?.scene?.('84.55.10-ui1r1',solo?.slug??null);
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const masterDirector=createCompositionDirector(), readTransport=createVisualTransport();
@@ -68,12 +68,19 @@ const params=new URLSearchParams(location.search);
 const test=await unlockTest(params);let testSteps=selectScopedTests(),testRun=test?createVisualTest(testSteps,{autoAdvance:false}):null,testState=null,eyeRoomDone=false,lastTestStatus=0,testSettle=0,passage=null,passageRecovery=null,nextPassageAt=38,headHandoff=null,sortedSubjects={head:0,room:0},sortPassageId=0;document.body.classList.toggle('testing',test);$('testToggle').hidden=!test;$('modeToggle').hidden=!test;
 if(test){
  const nav=document.createElement('nav'); nav.setAttribute('aria-label','Standalone scenes');
- for(const route of soloRoutes){const a=document.createElement('a');a.href='/splat/'+route.slug+'/';a.textContent=route.label;nav.append(a,document.createTextNode(' '));}
+ for(const route of soloRoutes){
+  const row=document.createElement('div'),a=document.createElement('a'),guided=document.createElement('a');
+  a.href='/splat/'+route.slug+'/';a.textContent=route.label;
+  guided.href=a.href+'?test';guided.textContent='Test';guided.setAttribute('aria-label','Test '+route.label);
+  row.append(a,document.createTextNode(' · '),guided);nav.append(row);
+ }
  if(solo){const a=document.createElement('a');a.href='/splat/?test';a.textContent='All scenes';nav.append(a);}
  $('testPanel').append(nav);
 }
 if(solo){
  document.title=solo.label+' | splat | keegan.biz';
+ // These switches only mask room groups 1–3, absent from every solo manifest.
+ for(const id of ['exterior','captured','backing'])$(id).closest('label').hidden=true;
  const select=$('testSequence'); for(const option of Array.from(select.options))if(!['preview','effects','lighting'].includes(option.value))option.remove();
 }
 // Persistent passage scheduler state (shared by guided and automatic playback).
@@ -365,7 +372,14 @@ function updateRoam(now,cameraClockDt){
   return 0;
 }
 
-function fail(error){ if(failed)return;failed=true;sceneEpoch++;window.roomMusic?.haltForRenderer?.();clearTimeout(geometryWatchdog);geometryWatchdog=0;worker?.terminate();worker=null;sortPending=false;sortDiscard=false;sortRestarting=false;sortSnapshot=null;sortSeq++;ready=false;sceneLoading=false;if(probeFence){if(gl&&!gl.isContextLost())gl.deleteSync(probeFence);probeFence=null;} console.error(error); $('loadText').textContent=String(error.message||error); $('loading').hidden=false;$('retry').hidden=false; $('progress').hidden=true;const f=$('fallback');if(!solo){f.src='assets/safe1-fallback.svg';f.hidden=false;}cv.hidden=true; }
+function fail(error){ if(failed)return;failed=true;sceneEpoch++;window.roomMusic?.haltForRenderer?.();clearTimeout(geometryWatchdog);geometryWatchdog=0;worker?.terminate();worker=null;sortPending=false;sortDiscard=false;sortRestarting=false;sortSnapshot=null;sortSeq++;ready=false;sceneLoading=false;if(probeFence){if(gl&&!gl.isContextLost())gl.deleteSync(probeFence);probeFence=null;} console.error(error); $('loadText').textContent=String(error.message||error); $('loading').hidden=false;$('retry').hidden=false; $('progress').hidden=true;const f=$('fallback');if(!solo){f.src='assets/safe1-fallback.svg';f.hidden=false;}cv.hidden=true;
+ // The renderer is retired until reload. Do not offer a restart or a silent view.
+ panel(null);
+ $('sourceGate').hidden=true;
+ for(const id of ['watchOnly','watchQuick','connectMusic','musicToggle','playToggle','testToggle','modeToggle','effectsToggle'])$(id).disabled=true;
+ $('playToggle').setAttribute('aria-pressed','false');
+ $('retry').focus?.({preventScroll:true});
+}
 let pendingResize=false;
 function resize(immediate=false){if(failed||gl?.isContextLost())return;if(ready&&immediate!==true){pendingResize=true;frameDirty=true;return;}pendingResize=false; const [w,h]=renderSize(innerWidth,innerHeight,devicePixelRatio,resScale,gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):1600);if(cv.width===w&&cv.height===h&&sceneTarget)return;sortDirty=true;cv.width=w;cv.height=h;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';if(gl){gl.viewport(0,0,cv.width,cv.height);if(postProgram)allocateTargets();}frameDirty=true; }
 let roomSourceLayers=[],roomSourceCount=0,lastLayerReport=null,lastLayerMetricsAt=-Infinity;
