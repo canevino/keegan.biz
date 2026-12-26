@@ -147,7 +147,7 @@
           >
             <img
               class="horse horse-main"
-              src="/assets/home/horse.gif"
+              src="/assets/home/horse.webp" fetchpriority="high"
               alt=""
             >
           </div>
