@@ -1046,6 +1046,56 @@ function fringe(side,colors,g){
  }
  g.restore()
 }
+// The atlas stores linear, coverage-weighted coefficients. Decode the
+// pinned RGBA8 PNG directly to avoid canvas premultiplication rounding.
+let reliefBytes, reliefTile, reliefKey;
+async function loadRelief(){
+ const response=await fetch('./fringe-atlas-neutral.png',{signal:AbortSignal.timeout(10000)});
+ if(!response.ok)return;
+ const file=await response.arrayBuffer(),view=new DataView(file);
+ const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',file));
+ if(Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('')!=='11429fca4e4011839d8e29f5b56d0355bdd68e9dd514b413d5d60f8efe07c6d5')return;
+ const chunks=[];
+ for(let p=8;p<file.byteLength;){
+  const len=view.getUint32(p);
+  if(view.getUint32(p+4)===0x49444154)chunks.push(file.slice(p+8,p+8+len));
+  p+=12+len
+ }
+ const stream=new Blob(chunks).stream().pipeThrough(new DecompressionStream('deflate'));
+ const raw=new Uint8Array(await new Response(stream).arrayBuffer());
+ const stride=276*4,out=new Uint8Array(stride*562);
+ let p=0,i=0;
+ for(let y=0;y<562;y++){
+  const filter=raw[p++];
+  for(let x=0;x<stride;x++,i++){
+   const a=x>=4?out[i-4]:0,b=y?out[i-stride]:0,c=y&&x>=4?out[i-stride-4]:0;
+   const da=abs(b-c),db=abs(a-c),dc=abs(a+b-2*c);
+   const paeth=da<=db&&da<=dc?a:db<=dc?b:c;
+   out[i]=raw[p++]+(filter===0?0:filter===1?a:filter===2?b:filter===3?floor((a+b)/2):paeth)
+  }
+ }
+ reliefBytes=out;refresh()
+}
+function reliefFor(colors){
+ const dyes=strands.map(e=>colors[e.selectedIndex]),key=dyes.join('');
+ if(key===reliefKey)return reliefTile;
+ const rgb=dyes.map(hex=>[1,3,5].map(j=>{
+  const v=parseInt(hex.slice(j,j+2),16)/255;
+  return v<=.04045?v/12.92:((v+.055)/1.055)**2.4
+ }));
+ const tile=document.createElement('canvas');tile.width=276;tile.height=562;
+ const ctx=tile.getContext('2d'),image=ctx.createImageData(276,562),src=reliefBytes;
+ for(let i=0;i<src.length;i+=4){
+  const alpha=src[i+3];if(!alpha)continue;
+  image.data[i+3]=alpha;
+  for(let j=0;j<3;j++){
+   const v=1.25*(rgb[0][j]*src[i]+rgb[1][j]*src[i+1]+rgb[2][j]*src[i+2])/alpha;
+   image.data[i+j]=255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055)
+  }
+ }
+ ctx.putImageData(image,0,0);reliefKey=key;reliefTile=tile;return tile
+}
+if(new URLSearchParams(location.search).get('fringe')==='relief')loadRelief().catch(()=>{});
 let fringeKey='';
 const tips=[-1,1].map(side=>{
  const tile=document.createElement('canvas');tile.width=X+6;tile.height=canvas.height;
@@ -1064,7 +1114,7 @@ function draw(){
  last=colors;
  g.clearRect(0,0,canvas.width,canvas.height);
  const key=W+strands.map(e=>colors[e.selectedIndex]).join('');
- for(const {side,tile} of tips){
+ if(!reliefBytes)for(const {side,tile} of tips){
   if(key!==fringeKey){
    const ctx=tile.getContext('2d');ctx.clearRect(0,0,tile.width,tile.height);fringe(side,colors,ctx)
   }
@@ -1076,7 +1126,7 @@ function draw(){
   const i=y*W+x;
   g.drawImage(tiles[chart[i]][floor(3+2.99*sin(i*73.41))],X+dx*x-3,Math.round(Y+dy*(y+.5)-7.5),12,15)
  }
- for(const side of [-1,1]){
+ if(!reliefBytes)for(const side of [-1,1]){
   g.save();g.translate(side===1?X:X+W*dx,Y);g.scale(side,1);
 
   // Continuous wrapped binding covers the embedded strand roots.
@@ -1095,7 +1145,12 @@ function draw(){
  }
  const light=g.createLinearGradient(0,Y,0,Y+542);
  for(const [p,color] of [[0,'#0005'],[.035,'#fff2'],[.11,'#0001'],[.4,'#fff0'],[.94,'#0000'],[1,'#0004']])light.addColorStop(p,color);
- g.fillStyle=light;g.fillRect(X,Y,W*dx,542)
+ g.fillStyle=light;g.fillRect(X,Y,W*dx,542);
+ if(reliefBytes){
+  const tile=reliefFor(colors);
+  g.drawImage(tile,X-258,Y-10);
+  g.save();g.translate(X+W*dx,Y-10);g.scale(-1,1);g.drawImage(tile,-258,0);g.restore()
+ }
 }
 function refresh(){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
 rebuildFontList();
