@@ -1124,6 +1124,16 @@ function dye(h,s,l){
   return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')
  }).join('')
 }
+const simpleEnds=[0,0,0,0,0,1,1,1,9,9,9,2,2,3,6];
+let lastSymbol=0;
+function chooseEnds(quiet){
+ // One shared motif decision, only on plain or simple scarf bodies.
+ if(quiet && random()<.16){
+  lastSymbol=lastSymbol===4?5:lastSymbol===5?4:pick([4,5]);
+  return [lastSymbol,0,true]
+ }
+ return [pick(simpleEnds),random()<.88?0:1+pick(simpleEnds),random()<.92]
+}
 $('shuffle').onclick=()=>{
  $('words').value=nextWord().toUpperCase();$('show').checked=visibility();
  randomType();
@@ -1141,9 +1151,11 @@ $('shuffle').onclick=()=>{
  $('size').value=val('pattern')>=8?pick([12,12,24]):integer(8,34);
  $('edge').selectedIndex=pick([0,0,1,2,3,4,5]);
  $('frame').selectedIndex=pick([0,0,1,1,2,3]);
- $('panels').selectedIndex=pick([0,0,1,1,2,3,4,5,6,7,8,9]);
- $('right').selectedIndex=random()<.75?0:integer(1,endsList.length);
- $('flip').checked=random()<.8;$('zone').value=integer(55,89);$('bands').value=integer(5,14);
+ const [left,right,mirror]=chooseEnds(plain||simple);
+ $('panels').selectedIndex=left;
+ $('right').selectedIndex=right;
+ $('flip').checked=mirror;
+ $('zone').value=integer(55,89);$('bands').value=integer(5,14);
  if(!val('frame')&&!plain){
   $('stroke').value=3;
   if(n===2||!simple)$('frame').selectedIndex=3
@@ -1165,5 +1177,3 @@ $('save').onclick=()=>{
  })
 };
 </script></html>
-
-
