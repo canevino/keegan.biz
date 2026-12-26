@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>scarf | keegan.biz</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px 4vw;color:#171715;background:#faf9f6;font:16px Helvetica,Arial,sans-serif}
+header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+h1{font:inherit;font-weight:bold;margin:0}a{color:inherit}
+button,input,select{font:inherit;color:inherit;background:transparent;padding:8px;border:1px solid #cccac3;border-radius:5px;min-width:0;max-width:100%}
+button,select,input[type=color]{cursor:pointer}
+button:hover,#save{background:#191917;color:white}
+#view{overflow:auto;padding:clamp(34px,10vh,128px) 0 24px}
+canvas{display:block;width:100%;filter:drop-shadow(0 4px 3px #271a0b22)}
+.zoom canvas{width:max(220%,1600px)}
+main{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.1fr;gap:28px;margin:30px 0}
+section{border-top:1px solid;padding-top:14px;min-width:0}
+label{display:grid;gap:6px;margin-bottom:14px}
+label,small,footer{font-size:14px;color:#55534f}
+label>*{color:#171715;font-size:16px}
+input[type=color]{width:38px;height:38px;padding:1px;border:none}
+input[type=range]{accent-color:black;width:100%}
+#ends select{flex:1;padding:7px 3px}
+#notice{color:#922d10}
+@media(max-width:900px){main{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){body{padding:16px}main{grid-template-columns:1fr;gap:12px;margin-top:16px}#view{padding:35px 0 18px}header button{font-size:14px}}
+</style>
+<header><h1>scarf</h1><div class="row"><button id="shuffle">shuffle</button><button id="save">save PNG</button></div></header>
+<div id="view"><canvas width="5144" height="634" aria-label="Knitted scarf preview"></canvas></div>
+<footer><span>772 × 84 stitches</span><span id="notice" role="status"></span><button id="zoom">zoom in</button></footer>
+<main>
+<section><label>text<input id="words" value="AWAY FROM HOME" maxlength="40"></label>
+<label>font<input id="search" type="search" placeholder="search fonts"><select id="font" aria-label="font family"></select></label></section>
+<section><label>design<select id="preset"></select></label><label>body<select id="pattern"></select></label>
+<label>repeat size<input type="range" id="size" min="5" max="42" value="16"></label></section>
+<section><label>border<select id="edge"></select></label><label>text frame<select id="frame"></select></label><label>ends<select id="panels"></select></label></section>
+<section><label>yarns<select id="count"></select></label><div id="colors" class="row"></div><p><small>ground · letters · pattern · border · ends</small></p>
+<label>fringe strands<div id="ends" class="row"></div></label></section></main>
+<footer><a href="/misc/">misc</a><span>single side · preview only</span></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), val=id=>$(id).selectedIndex;
+const fontSelect=$('font'),fontSearch=$('search'),defaults={font:'helvetica'};
+const {sin,cos,abs,floor}=Math;
+// Letters catalog and loader, scoped to this standalone page.
+const fontChoices = {
+    helvetica: { family: 'Helvetica, Arial, sans-serif', weight: 700, label: 'Helvetica' },
+    georgia: { family: 'Georgia, "Times New Roman", serif', weight: 700, label: 'Georgia' },
+    baskerville: { family: 'Baskerville, "Palatino Linotype", Georgia, serif', weight: 700, label: 'Baskerville' },
+    impact: { family: 'Impact, "Arial Narrow", sans-serif', weight: 400, label: 'Impact' },
+    trebuchet: { family: '"Trebuchet MS", "Lucida Grande", Arial, sans-serif', weight: 700, label: 'Trebuchet' },
+    bodoni: { family: '"Bodoni 72", "Bodoni MT", "Times New Roman", serif', weight: 700, label: 'Bodoni' }
+  };
+  const starterFonts = [
+    'Alegreya', 'Archivo', 'Archivo Black', 'Arimo', 'Barlow', 'Bebas Neue',
+    'Bitter', 'Bodoni Moda', 'Cabin', 'Cardo', 'Caveat', 'Cinzel', 'Cormorant Garamond',
+    'DM Sans', 'DM Serif Display', 'Dosis', 'EB Garamond', 'Exo 2', 'Figtree',
+    'Fira Sans', 'Fraunces', 'Gabarito', 'Gelasio', 'Great Vibes', 'IBM Plex Mono',
+    'IBM Plex Sans', 'IBM Plex Serif', 'Inconsolata', 'Inter', 'Josefin Sans',
+    'Karla', 'Lato', 'Libre Baskerville', 'Libre Franklin', 'Lobster', 'Lora',
+    'Manrope', 'Merriweather', 'Montserrat', 'Mulish', 'Nanum Gothic',
+    'Noto Sans', 'Noto Serif', 'Nunito Sans', 'Old Standard TT', 'Oswald',
+    'Outfit', 'Overpass', 'Pacifico', 'Permanent Marker', 'Playfair Display',
+    'Plus Jakarta Sans', 'Poppins', 'PT Sans', 'PT Serif', 'Quicksand',
+    'Raleway', 'Roboto', 'Roboto Condensed', 'Roboto Slab', 'Rubik',
+    'Satisfy', 'Source Sans 3', 'Space Grotesk', 'Space Mono', 'Spectral',
+    'Syne', 'Teko', 'Ubuntu', 'Urbanist', 'Work Sans', 'Zilla Slab'
+  ];
+  function fontId(name) {
+    return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+  for (const name of starterFonts) {
+    const id = fontId(name);
+    fontChoices['web:' + id] = { web: true, id, label: name, weight: 700, category: 'sans-serif' };
+  }
+  // No unsupported or awkward typefaces get introduced into the letterpress tool.
+  const excludedFontIds = new Set(['instrument-serif']);
+  const excludedFontPattern = /\bguide(?:s)?\b|\bunderline\b/i;
+  function isExcludedFont(faceLike) {
+    if (!faceLike) return true;
+    const id = String(faceLike.id || '');
+    const label = String(faceLike.label || faceLike.family || '');
+    return excludedFontIds.has(id) || excludedFontPattern.test(id) || excludedFontPattern.test(label);
+  }
+  let fontCatalogPromise = null;
+  function rebuildFontList() {
+    const selected = fontSelect.value || defaults.font;
+    const term = fontSearch.value.trim().toLocaleLowerCase();
+    const systemGroup = document.createElement('optgroup');
+    systemGroup.label = 'System';
+    const libraryGroup = document.createElement('optgroup');
+    libraryGroup.label = 'Font library';
+    for (const [key, face] of Object.entries(fontChoices)) {
+      if (face.web && isExcludedFont(face)) continue;
+      if (term && !face.label.toLocaleLowerCase().includes(term) && key !== selected) continue;
+      const option = document.createElement('option');
+      option.value = key;
+      option.textContent = face.label;
+      (face.web ? libraryGroup : systemGroup).append(option);
+    }
+    const sorter = (a,b) => a.label.localeCompare(b.label, 'en', {sensitivity:'base'});
+    // Recreate in alphabetical order for efficient browser type-to-jump.
+    for (const group of [systemGroup, libraryGroup]) {
+      const options = Array.from(group.children).sort((a,b) => sorter({label:a.textContent},{label:b.textContent}));
+      group.replaceChildren(...options);
+    }
+    fontSelect.replaceChildren(systemGroup, libraryGroup);
+    fontSelect.value = selected;
+    if (!fontSelect.value) fontSelect.value = defaults.font;
+  }
+  async function loadFontCatalog() {
+    if (fontCatalogPromise) return fontCatalogPromise;
+    fontCatalogPromise = (async () => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      try {
+        const response = await fetch('https://api.fontsource.org/v1/fonts?subsets=latin',
+          { signal: controller.signal, mode:'cors', cache:'force-cache' });
+        if (!response.ok) throw Error('Font catalogue unavailable');
+        const catalog = await response.json();
+        if (!Array.isArray(catalog)) throw Error('Invalid font catalogue');
+        for (const record of catalog) {
+          if (!record || !/^[a-z0-9-]+$/.test(record.id || '') ||
+              !record.family || isExcludedFont({ id: record.id, label: record.family })) continue;
+          if (!record.subsets?.includes('latin')) continue;
+          const key = 'web:' + record.id;
+          const weights = Array.isArray(record.weights) ? record.weights.map(Number) : [];
+          const preferredWeight = weights.length
+            ? weights.slice().sort((a,b) => Math.abs(a-700)-Math.abs(b-700))[0] : 400;
+          if (fontChoices[key]) continue;
+          fontChoices[key] = {
+            ...fontChoices[key], web:true, id: record.id, label: record.family,
+            weight:preferredWeight, category:record.category || 'sans-serif'
+          };
+        }
+        rebuildFontList();
+      } catch (error) {
+        // A readable, usable font picker is still present offline.
+        console.info('Using the available font list:', error);
+      } finally { clearTimeout(timeout); }
+    })();
+    return fontCatalogPromise;
+  }
+
+  const fontPromises = new Map();
+  function chosenFont() { return fontChoices[fontSelect.value] || fontChoices.helvetica; }
+  function renderedFont() {
+    const face = chosenFont();
+    if (face.web) return face.loaded
+      ? { family: '"' + face.alias + '", Arial, sans-serif', weight: face.weight }
+      : { family: 'Helvetica, Arial, sans-serif', weight: 700 };
+    return face;
+  }
+  function closestVariant(details, wanted) {
+    const variants = details.variants || {};
+    const weights = Object.keys(variants).map(Number).filter(Number.isFinite)
+      .sort((a,b) => Math.abs(a-wanted)-Math.abs(b-wanted));
+    for (const weight of weights) {
+      const styles = variants[String(weight)] || {};
+      const normal = styles.normal || Object.values(styles)[0] || {};
+      const section = normal.latin || normal['latin-ext'] || Object.values(normal)[0];
+      const url = section?.url?.woff2 || section?.url?.woff;
+      if (url && /^https:\/\//.test(url)) return {url, weight, format: section?.url?.woff2 ? 'woff2' : 'woff', woffUrl: section?.url?.woff || null};
+    }
+    throw Error('Font has no compatible web file');
+  }
+  async function ensureFont(face) {
+    if (!face?.web) return;
+    if (face.loaded) return;
+    if (fontPromises.has(face.id)) return fontPromises.get(face.id);
+    const pending = (async () => {
+      const response = await fetch('https://api.fontsource.org/v1/fonts/' + face.id,
+        {mode: 'cors', cache: 'force-cache'});
+      if (!response.ok) throw Error('Font metadata unavailable');
+      const details = await response.json();
+      const {url, weight, format, woffUrl} = closestVariant(details, face.weight);
+      const getFile=src=>fetch(src,{mode:'cors',cache:'force-cache',signal:AbortSignal.timeout(9000)});
+      let fontResponse=await getFile(url).catch(()=>null);
+      if(!fontResponse?.ok)fontResponse=await getFile('https://cdn.jsdelivr.net/npm/@fontsource/'+face.id+'/files/'+face.id+'-latin-'+weight+'-normal.woff2');
+      if (!fontResponse.ok) throw Error('Font file unavailable');
+      const binary = await fontResponse.arrayBuffer();
+      if (!binary.byteLength || binary.byteLength > 4000000) throw Error('Unexpected font file size');
+      const alias = 'letterpress-web-' + face.id;
+      const fontFace = new FontFace(alias, binary, {style:'normal', weight:String(weight)});
+      await fontFace.load();
+      document.fonts.add(fontFace);
+      face.alias = alias;
+      face.weight = weight;
+      face.binary = binary;
+      face.format = format;
+      face.woffUrl = woffUrl;
+      face.loaded = true;
+
+    })();
+    fontPromises.set(face.id, pending);
+    try { await pending; }
+    catch (error) { fontPromises.delete(face.id); throw error; }
+  }
+
+// Stitch relief and tint routines.
+function yarn(purl, variant, size) {
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = size;
+    const g = tile.getContext('2d');
+    g.translate(size / 2, size / 2);
+    g.scale(size / 2, size / 2);
+    let seed = 1771 + variant * 383;
+    const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const tau = 2 * Math.PI;
+    for (const side of [-1, 1]) {
+      const phase = rand() * tau, lean = rand() * .06;
+      const qEdge = q => 1 - Math.sqrt(1-q*q);
+      function line(offset, fuzz, angle = 0) {
+        g.beginPath();
+        let visible = false;
+        const count = fuzz ? 32 : 16;
+        for (let k = 0; k <= count; k++) {
+          const progress = k/count;
+          const end = .105 * qEdge(offset);
+          const t = end + (1 - 2*end)*progress;
+          const theta = angle + t * 5.6 + .15*sin(12*t+phase);
+          if (fuzz && cos(theta) < -.1) { visible = false; continue; }
+          const radius = .114 + .136 * sin(Math.PI * t) ** .58;
+          const q = fuzz ? sin(theta) * fuzz + .045 * sin(14*t + angle) + .012 * sin(t*52 + angle*9) : offset;
+          const d = radius * q;
+          let x = side * (.049 + (.345 + lean) * t + .016 * sin(7*t + phase)) + d;
+          let y = .64 - 1.21*t + side * d * (.35 - .94*(1-t)**5);
+          if (purl) {
+            x = t * 1.18 - .59;
+            y = side * .19 + .086 * cos(tau*t + lean) + d * .91;
+          }
+          if (visible) g.lineTo(x,y);
+          else g.moveTo(x,y);
+          visible = true;
+        }
+        g.stroke();
+      }
+      g.lineCap = "butt";
+      for (const [width, alpha] of [[.47,.05],[.35,.13],[.28,.26]]) {
+        g.strokeStyle = 'rgba(0,0,0,' + alpha + ')';
+        g.lineWidth = width;
+        line(0,0);
+      }
+      // Shade across the bundle as well as along its tucked ends.
+      g.lineCap = "round";
+      const steps = Math.min(100, size);
+      g.lineWidth = 1.65 / steps;
+      for (let i = 0; i <= steps; i++) {
+        const q = 2*i/steps - 1;
+        const light = Math.sqrt(1-q*q) * .70 + .32 - .16*q;
+        const ramp = purl ? g.createLinearGradient(-.59,0,.59,0) : g.createLinearGradient(0,.58,0,-.57);
+        for (const [t,v] of [[0,.42],[.19,.82],[.48,1],[.71,.92],[1,.28]]) {
+          const ply = .92 + .08 * cos(q*7 + phase + t*16);
+          const value = floor(268 * light * ply * v * (purl ? .71 : 1));
+          ramp.addColorStop(t,'rgb('+[value,value,value]+')');
+        }
+        g.strokeStyle = ramp;
+        line(q,0);
+      }
+      for (let i=0; i<200; i++) {
+        const flyaway = i < 16;
+        g.lineWidth = flyaway ? .007 : .005 + rand()*.01;
+        g.strokeStyle = rand() < .54 ? 'rgba(255,255,255,.16)' : 'rgba(0,0,0,.086)';
+        line(0, flyaway ? 1.05 + rand()*.62 : .35 + rand()*.72, rand()*tau);
+      }
+    }
+    return tile;
+  }
+
+  
+  function tintTile(source, color, width) {
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = width;
+    const g = tile.getContext('2d');
+    g.drawImage(source,0,0,width,width);
+    g.globalCompositeOperation = 'multiply';
+    g.fillStyle = '#' + color;
+    g.fillRect(0,0,tile.width,tile.height);
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(source,0,0,width,width);
+    return tile;
+  }
+const canvas=document.querySelector('canvas'), g=canvas.getContext('2d');
+const W=772,H=84,X=256,Y=46,dx=6,dy=542/H;
+const chart=new Uint8Array(W*H);
+const relief=Array.from({length:6},(_,i)=>yarn(false,i,96));
+const mask=document.createElement('canvas');
+mask.width=W*4; mask.height=H*4;
+const m=mask.getContext('2d',{willReadFrequently:true});
+const designs=[
+ ['away','173d33 fff1c8 eb602a',1,2,1,2,17],
+ ['terrace','932039 fcf0db 212748 e8ab37',2,1,0,1,26],
+ ['night train','21233f d9ddff 8288df ffa672 fff1bd',3,2,2,3,12],
+ ['derby','2149ad fff9e2',4,3,1,0,10]];
+function options(el,list){el.replaceChildren(...list.map(s=>new Option(s)))}
+options($('preset'),[...designs.map(d=>d[0]),'custom']);
+options($('pattern'),['solid','bars','stripes','chevrons','checks','diagonal','diamonds']);
+options($('edge'),['none','band','double','checks']);
+options($('frame'),['none','line','double']);
+options($('panels'),['body','bands','checks','diamonds']);
+options($('count'),[2,3,4,5]);
+const inks=['173d33','fff1c8','eb602a','81b7de','db8fad'].map((v,i)=>{
+ const e=document.createElement('input');e.type='color';e.value='#'+v;
+ e.title='yarn '+(i+1);e.setAttribute('aria-label',e.title);$('colors').append(e);return e
+});
+const strands=[1,2,3].map(i=>{
+ const e=document.createElement('select');e.setAttribute('aria-label','strand '+i);$('ends').append(e);return e
+});
+function palette(reset){
+ const n=+$('count').value;
+ inks.forEach((e,i)=>e.hidden=i>=n);
+ strands.forEach((e,i)=>{
+  const old=e.selectedIndex;
+  options(e,inks.slice(0,n).map((_,j)=>j+1));
+  e.selectedIndex=reset||old>=n?i%n:old;
+ });
+}
+function preset(i){
+ const [,colors,...params]=designs[i], set=colors.split(' ');
+ set.forEach((c,j)=>inks[j].value='#'+c);
+ $('count').value=set.length;palette(true);
+ ['pattern','edge','frame','panels'].forEach((id,j)=>$(id).selectedIndex=params[j]);
+ $('size').value=params[4];$('preset').selectedIndex=i;
+}
+function chartFace(n){
+ const [body,edge,frame,end]=['pattern','edge','frame','panels'].map(val);
+ const s=+$('size').value, a=n>2?2:1,b=n>3?3:1,c=n>4?4:a;
+ const t=$('words').value.trim(), face=renderedFont();
+ m.resetTransform();m.clearRect(0,0,W*4,H*4);
+ let half=0, warning='';
+ if(t){
+  const ratio=dy/dx;
+  let lo=1,hi=400;
+  function measure(size){
+   m.font=face.weight+' '+size+'px '+face.family;
+   const z=m.measureText(t);
+   return [z.actualBoundingBoxLeft,z.actualBoundingBoxRight,z.actualBoundingBoxAscent,z.actualBoundingBoxDescent]
+  }
+  while(hi-lo>1){
+   const mid=(hi+lo)>>1,[l,r,u,d]=measure(mid);
+   if((l+r)*ratio<=552*4 && u+d<=46*4)lo=mid;else hi=mid;
+  }
+  const [l,r,u,d]=measure(lo);
+  half=Math.ceil((l+r)*ratio/8)+15;
+  m.translate(W*2,H*2);m.scale(ratio,1);m.fillText(t,(l-r)/2,(u-d)/2);
+  if(u+d<96)warning='shorten the text for larger letters';
+  if(face.web&&/[^\u0000-\u00ff]/.test(t))warning='some characters may use a fallback font';
+ }
+ const pixels=m.getImageData(0,0,W*4,H*4).data;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const i=y*W+x,h=Math.min(x,W-1-x),v=Math.min(y,H-1-y),q=abs(x-385.5),r=abs(y-41.5);
+  let k=0;
+  switch(body){
+   case 1:k=floor(h/s)%2?a:0;break;
+   case 2:k=floor(v/s)%2?a:0;break;
+   case 3:k=floor((h+r)/s)%2?a:0;break;
+   case 4:k=(floor(h/s)+floor(v/s))%2?a:0;break;
+   case 5:k=floor((x+y)/s)%2?a:0;break;
+   case 6:k=abs(h%(2*s)-s)+abs(v%(2*s)-s)<s?a:0;
+  }
+  if(end&&h<60){
+   k=0;
+   if(end===1)k=h<10||h>49?1:h>21&&h<38?c:0;
+   if(end===2)k=(floor(h/10)+floor(y/10.5))%2?c:0;
+   if(end===3)k=abs(h-30)+r<30?c:0;
+  }
+  if(edge&&v<8)k=edge===1?b:edge===2?(v<4?b:v===4||v===5?0:a):((floor(h/6)+floor(v/4))%2?b:0);
+  if(q<half&&r<32){
+   const dist=Math.min(half-q,32-r);
+   k=frame&&dist<2?1:frame===2&&dist>3&&dist<6?a:0;
+   let sum=0;
+   for(let j=0;j<4;j++)for(let p=0;p<4;p++)sum+=pixels[((4*y+j)*4*W+4*x+p)*4+3];
+   if(sum>=1900)k=1;
+  }
+  chart[i]=k;
+ }
+ return warning
+}
+function fringe(side,colors,g){
+ let seed=291+side;
+ const random=()=> (seed=seed*16807%2147483647)/2147483647;
+ g.save();g.translate(side===1?6:X,Y);g.scale(side,1);g.lineCap='round';
+ for(let j=0;j<28;j++){
+  const base=(j+.5)*3*dy,phase=random()*6,drift=random()*19-9,twist=11+random()*7;
+  const ropes=strands.map((e,i)=>({
+   color:colors[e.selectedIndex],angle:phase+i*2*Math.PI/3,len:224+random()*13,
+   tip:random()*15-7
+  }));
+  for(let layer=0;layer<2;layer++)for(const rope of ropes){
+   for(let f=-1;f<19;f++){
+    const angle=random()*6,rad=f<0?0:random()*4.1,fly=f>14;
+    const extra=fly?random()*8:0;
+    g.beginPath();let visible=false;
+    for(let i=0;i<=110;i++){
+     const t=i/110,a=rope.angle+twist*t;
+     const show=(cos(a)>0?1:0)===layer;
+     const x=-2+t*(rope.len+extra);
+     const y=base+t*drift+sin(t*7+phase)*t*4+sin(a)*(4+2*t)+rope.tip*t**3+
+      rad*sin(angle+40*t)+extra*t*t*sin(18*t+angle)+random()*.65;
+     if(visible||show)g.lineTo(x,y);else g.moveTo(x,y);
+     visible=show
+    }
+    g.strokeStyle=rope.color;g.lineWidth=f<0?8:fly?.55:1.1;
+    g.globalAlpha=fly?.52:1;g.stroke();
+    g.strokeStyle=f%3===0?'#fff':'#080503';g.globalAlpha=f<0?.3:.16;g.stroke();
+   }
+  }
+ }
+ g.restore();
+}
+let fringeKey='';
+const tips=[-1,1].map(side=>{
+ const tile=document.createElement('canvas');tile.width=X+6;tile.height=canvas.height;
+ return {side,tile}
+});
+let tiles=[],last=[],pending=false,failed=false,raf;
+function draw(){
+ cancelAnimationFrame(raf);
+ const colors=inks.filter(e=>!e.hidden).map(e=>e.value);
+ const warning=chartFace(colors.length);
+ $('notice').textContent=pending?'loading font…':failed?'font unavailable · using Helvetica':colors[0]===colors[1]?'choose contrasting letters':warning;
+ strands.forEach(e=>e.style.borderBottom='6px solid '+colors[e.selectedIndex]);
+ colors.forEach((color,i)=>{
+  if(last[i]!==color)tiles[i]=relief.map(t=>tintTile(t,color.slice(1),20))
+ });
+ last=colors;
+ g.clearRect(0,0,canvas.width,canvas.height);
+ const key=strands.map(e=>colors[e.selectedIndex]).join('');
+ for(const {side,tile} of tips){
+  if(key!==fringeKey){
+   const ctx=tile.getContext('2d');ctx.clearRect(0,0,tile.width,tile.height);fringe(side,colors,ctx)
+  }
+  g.drawImage(tile,side===1?X+W*dx-6:0,0)
+ }
+ fringeKey=key;
+ g.fillStyle=colors[0];g.fillRect(X,Y,W*dx,H*dy);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const i=y*W+x;
+  g.drawImage(tiles[chart[i]][floor(3+2.99*sin(i*73.41))],X+dx*x-3,Math.round(Y+dy*(y+.5)-8.5),12,17)
+ }
+ for(const x of [X,X+W*dx-5]){
+  g.fillStyle='#130a0638';g.fillRect(x,Y,5,542)
+ }
+}
+function refresh(){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
+rebuildFontList();preset(0);draw();
+fontSearch.onfocus=loadFontCatalog;
+fontSearch.oninput=rebuildFontList;
+fontSelect.onfocus=loadFontCatalog;
+let serial=0;
+fontSelect.onchange=async()=>{
+ const id=++serial;
+ pending=$('save').disabled=true;failed=false;refresh();
+ try{await ensureFont(chosenFont())}catch{if(id===serial)failed=true}
+ if(id===serial){pending=$('save').disabled=false;refresh()}
+};
+document.querySelector('main').oninput=({target:e})=>{
+ if([fontSearch,fontSelect].includes(e))return;
+ if(e===$('preset')){
+  if(val('preset')<designs.length)preset(val('preset'))
+ }else if(e!==$('words')){
+  $('preset').selectedIndex=designs.length;
+  if(e===$('count'))palette(false)
+ }
+ refresh()
+};
+$('shuffle').onclick=()=>{
+ preset(floor(Math.random()*designs.length));
+ $('pattern').selectedIndex=floor(Math.random()*7);
+ $('panels').selectedIndex=floor(Math.random()*4);
+ $('preset').selectedIndex=designs.length;refresh()
+};
+$('zoom').onclick=()=>{
+ const view=$('view'),zoom=view.classList.toggle('zoom');
+ view.scrollLeft=(view.scrollWidth-view.clientWidth)/2;
+ $('zoom').textContent=zoom?'fit scarf':'zoom in'
+};
+$('save').onclick=()=>{
+ draw();canvas.toBlob(blob=>{
+ const link=document.createElement('a');link.href=URL.createObjectURL(blob);
+ link.download='scarf.png';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ })
+};
+</script></html>
