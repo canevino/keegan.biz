@@ -735,11 +735,11 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   lock.innerHTML='<input type="checkbox">keep texture';
   lock.hidden=true;
   control('cycle').after(lock);
-  let alarm, transition;
+  let alarm, transition, pausedAt=null;
   function schedule() {
     clearTimeout(alarm);
     lock.hidden=!auto.checked;
-    if (!auto.checked || !moving || photo || video || panel.hidden || document.hidden) return;
+    if (pausedAt!==null || !auto.checked || !moving || photo || video || panel.hidden || document.hidden) return;
     alarm=setTimeout(()=>{
       different(pattern);
       if (!lock.firstChild.checked) different(texture);
@@ -754,7 +754,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   function changeDesign() {
     // Snapshot the actual yarn at each cell, including a partially completed
     // change. The wave replaces individual loops without translating the grid.
-    const before=moving && !video && !photo ? stitches.map(s=>s.shown) : null;
+    const before=moving && pausedAt===null && !video && !photo ? stitches.map(s=>s.shown) : null;
     const full=fullGrid?.cells.map(s=>s.shown);
     build();
     if (before && before.length===stitches.length) {
@@ -769,9 +769,27 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   const viewer=document.createElement('dialog');
   viewer.id='stitch-view';
   viewer.setAttribute('aria-label','Stitch');
-  viewer.innerHTML='<div><button type="button">exit full screen</button></div>';
+  viewer.innerHTML=`<div><div role="group" aria-label="Full screen controls">
+    <button type="button">randomize</button>
+    <button type="button">pause</button>
+    <button type="button">export png</button>
+    <button type="button" aria-label="Exit full screen">exit</button>
+  </div></div>`;
   document.body.append(viewer);
-  const screen=viewer.firstChild, exit=screen.firstChild;
+  const screen=viewer.firstChild;
+  const [shuffle,pause,png,exit]=screen.querySelectorAll('button');
+  shuffle.onclick=()=>control('random').click();
+  png.onclick=()=>control('save').click();
+  function resumeClock() {
+    if (pausedAt!==null && transition) transition.start+=performance.now()-pausedAt;
+    pausedAt=null;
+  }
+  pause.onclick=()=>{
+    if (!moving) return play.click();
+    if (pausedAt===null) pausedAt=performance.now();
+    else resumeClock();
+    animate();
+  };
 
   let native=false, restoreFocus=false;
   function leave() {
@@ -892,7 +910,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     context.fillStyle='#1c1017';
     context.fillRect(0,0,grid.width,grid.height);
     const width=Math.ceil(pitch*2);
-    const progress=transition ? (performance.now()-transition.start)/1800 : 1;
+    const progress=transition ? ((pausedAt ?? performance.now())-transition.start)/1800 : 1;
     if (progress>=1 || !moving || data) transition=null;
     let i=0;
     for (const s of grid.cells) {
@@ -904,17 +922,21 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   }
   function animate() {
     clearTimeout(timer);
+    if (!moving || panel.hidden || photo) resumeClock();
+    const playing=moving && pausedAt===null;
+    pause.hidden=!!photo;
+    pause.textContent=playing?'pause':'resume';
     if (!moving || photo || video || panel.hidden) auto.checked=false;
     auto.disabled=!moving || !!photo || !!video;
     control('cycle').hidden=!!photo || !!video;
     if (panel.hidden || !moving || photo || video) transition=null;
     schedule();
     if (!moving && recorder) finish();
-    play.textContent = moving ? 'motion on' : 'motion off';
-    play.setAttribute('aria-pressed',String(moving));
+    play.textContent = pausedAt!==null ? 'resume' : moving ? 'motion on' : 'motion off';
+    play.setAttribute('aria-pressed',String(playing));
     last = performance.now();
     if (!moving && !panel.hidden && !photo && !video) draw();
-    if (photo || !moving || panel.hidden || document.hidden) {
+    if (photo || !playing || panel.hidden || document.hidden) {
       video?.pause();
       return;
     }
@@ -966,7 +988,8 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   });
   reduced.onchange = () => { if (reduced.matches) {moving=false; animate();} };
   play.onclick = () => {
-    moving = !moving;
+    if (pausedAt!==null) resumeClock();
+    else moving = !moving;
     try { localStorage.setItem('stitch-motion',moving?'on':'off'); } catch {}
     animate();
   };
@@ -999,7 +1022,12 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
   }
-  control('save').onclick = () => canvas.toBlob(blob => download(blob,'png'));
+  control('save').onclick = () => {
+    // The full-screen preview has a different aspect ratio. Refresh the
+    // fixed export grid at the current playback time before taking a PNG.
+    if (fullGrid) paint(art,ctx,transition?.before);
+    canvas.toBlob(blob => download(blob,'png'));
+  };
 
   // Capture only the preview canvas. No audio or source file is included.
   const record=control('record');
@@ -1040,6 +1068,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
       capture.start(1000);
       status.textContent='';
       play.disabled=control('photo').disabled=control('upload').disabled=control('remove').disabled=true;
+      resumeClock();
       moving=true;
       animate();
       draw();
