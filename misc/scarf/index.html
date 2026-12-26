@@ -29,7 +29,7 @@ details{margin:12px 0}summary{cursor:pointer;margin-bottom:12px} .row button,sum
 @media(max-width:560px){header{gap:6px}header .row{gap:4px}header button{padding:8px 6px;font-size:13px}#view{padding-top:20px}main{gap:8px}section{padding-top:10px}label{margin-bottom:10px}}
 </style>
 <header><h1>scarf</h1><div class="row"><button id="shuffle">randomize all</button><button id="reset">reset</button><button id="save">save PNG</button></div></header>
-<div id="view"><canvas width="3216" height="634" aria-label="Knitted scarf preview"></canvas></div>
+<div id="view"><canvas width="3352" height="634" aria-label="Knitted scarf preview"></canvas></div>
 <footer><span><span id="dims"></span></span><span id="notice" role="status"></span><button id="zoom">zoom in</button></footer>
 <main>
 <section><label>text<input id="words" value="KEEGAN.BIZ" maxlength="40"></label>
@@ -298,7 +298,7 @@ function yarn(purl, variant, size) {
   }
 const canvas=document.querySelector('canvas'), g=canvas.getContext('2d');
 let W=464;
-const H=84,X=216,Y=46,dx=6,dy=542/H;
+const H=84,X=284,Y=46,dx=6,dy=542/H;
 let chart=new Uint8Array(W*H);
 const relief=Array.from({length:6},(_,i)=>yarn(false,i,96));
 const mask=document.createElement('canvas');
@@ -1005,48 +1005,43 @@ function chartFace(n){
  return face.web&&/[^\u0000-\u00ff]/.test(t)?'some characters may use a fallback font':''
 }
 
+// Three plies per bundle. All fibres follow the same drape field so
+// neighbouring plies stay close at the binding and drift apart at the cut.
 function fringe(side,colors,g){
- let seed=9037+side;
+ let seed=8311+side*719;
  const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+ const step=542/102;
  g.save();g.translate(side===1?6:X,Y);g.scale(side,1);g.lineCap='round';
- for(let j=0;j<42;j++){
-  const base=(j+.5)*2*dy,phase=rand()*6,drift=rand()*11-2.5+(j-20.5)*.29;
-  const len=174*(.92+.12*rand()+.025*cos(j*1.4));
-  const ropes=strands.map((e,k)=>{
-   const angle=phase+k*2*Math.PI/3,length=len*(.95+.08*rand()),tip=rand()*14-7;
-   const points=Array.from({length:85},(_,i)=>{
-    const t=i/84,x=-6+t*length,loose=Math.max(0,(t-.76)/.24);
-    const a=angle+Math.min(1,t*7)*2.6+8*t;
-    const pinch=1-.36*Math.exp(-((x-10)**2)/24);
-    return [x,base+t*drift+sin(t*8+phase)*t*2+sin(a)*4.1*pinch+tip*loose**2,cos(a),pinch*(1-.46*loose)]
-   });
-   return {points,color:colors[e.selectedIndex]}
-  });
-  for(let layer=0;layer<2;layer++)for(const rope of ropes){
-   for(let f=0;f<22;f++){
-    const angle=f*2.4,rad=f<3?0:1+rand()*1.85,fly=f>17;
-    const extra=fly?rand()*6:0,path=new Path2D();
-    let prev=false;
-    rope.points.forEach(([x,y,z,pinch],i)=>{
-     const visible=(z>0?1:0)===layer;
-     const yy=y+pinch*(rad*sin(i*.85+angle)+extra*sin(i*.24+angle)+rand()*.45+(f===2?-1:0));
-     const xx=x+(extra*2+(f>2?sin(angle)*4:0))*(i/84)**6;
-     if(prev||visible)path.lineTo(xx,yy);else path.moveTo(xx,yy);
-     prev=visible
-    });
-    g.strokeStyle=f===0?'#180e09':rope.color;
-    g.lineWidth=f===0?6.1:f===1?5.3:f===2?2.7:fly?.45:.85;
-    g.globalAlpha=f===0?.53:fly?.46:1;g.stroke(path);
-    if(f){
-     g.strokeStyle=f===2||f%3===0?'#fff':'#130c08';
-     g.globalAlpha=f===1?.32:f===2?.12:.19;g.stroke(path)
+ for(let j=0;j<34;j++){
+  const phase=rand()*6.28,root=(rand()-.5)*1.5,lean=rand()*4-2;
+  for(let k=0;k<3;k++){
+   const u=(j*3+k+.5)/102,base=u*542+root;
+   const length=228-15*cos(4*Math.PI*u)+6*sin(17*u+side)+rand()*23-11;
+   const a=phase+k*2.094,drift=rand()*6-3;
+   const path=(radius,angle,end,fuzz)=>{
+    g.beginPath();
+    for(let i=0;i<=54;i++){
+     const t=i/54,x=-6+t*(length+end+6),v=Math.max(0,x/230);
+     const bow=v*(5+12*(u-.5))+sin(v*2.8)*(5*sin(10*u+side)+4);
+     const bend=lean*v+drift*v*v+sin(a+v*7)*(.45+v*.9);
+     const twist=radius*sin(angle+v*15+.35*sin(v*13+a));
+     const y=base+bow+bend+twist*(1-.4*t**8)+fuzz*(sin(v*21+angle)+.55*sin(v*43+a));
+     if(i)g.lineTo(x,y);else g.moveTo(x,y)
     }
+    g.stroke()
+   };
+   const color=colors[strands[k].selectedIndex];
+   // A soft underlayer closes the gaps between adjacent yarns.
+   g.strokeStyle=color;g.lineWidth=9;path(0,0,-12,0);
+   g.strokeStyle='rgba(24,14,6,.26)';g.lineWidth=8.8;path(0,0,-12,0);
+   g.strokeStyle=color;g.lineWidth=5.7;path(0,0,-5,0);
+   for(let f=0;f<26;f++){
+    const fly=f>=22,angle=rand()*6.28,radius=fly?4+rand()*2:1.2+rand()*2.8;
+    const end=rand()*14-7,fuzz=fly?.75:.18;
+    g.strokeStyle=color;g.lineWidth=fly?.45:.96;path(radius,angle,end,fuzz);
+    g.strokeStyle=f%3?'rgba(16,9,5,.18)':'rgba(255,251,235,.16)';
+    g.lineWidth=fly?.35:.7;g.stroke()
    }
-  }
-  g.globalAlpha=1;
-  for(let k=0;k<4;k++){
-   g.strokeStyle=k===0?'#17120dbb':ropes[k-1].color;
-   g.lineWidth=k===0?6:1.6;g.beginPath();g.moveTo(8+k,base-4);g.quadraticCurveTo(12+k,base,9+k,base+4);g.stroke()
   }
  }
  g.restore()
@@ -1084,23 +1079,18 @@ function draw(){
  for(const side of [-1,1]){
   g.save();g.translate(side===1?X:X+W*dx,Y);g.scale(side,1);
 
-  for(let y=0;y<H;y++)for(let x=0;x<2;x++){
-   const i=y*W+(side===1?x:W-1-x);
-   g.drawImage(tiles[chart[i]][y%6],x*6-2,y*dy-2,11,12)
+  // Continuous wrapped binding covers the embedded strand roots.
+  g.fillStyle=colors[strands[0].selectedIndex];g.fillRect(-7,0,21,542);
+  for(let x=-7;x<14;x+=3){
+   g.fillStyle='rgba(0,0,0,.19)';g.fillRect(x,0,1.3,542);
+   g.fillStyle='rgba(255,255,255,.12)';g.fillRect(x+1.3,0,.75,542)
   }
-  // A pair of rows shares a tucked loop at the first rib.
-  g.lineCap='round';
-  for(let j=0;j<42;j++){
-   const y=(j*2+1)*dy;
-   for(let k=-1;k<3;k++){
-    const color=k<0?'#10090077':colors[strands[k].selectedIndex];
-    g.strokeStyle=color;g.lineWidth=k<0?5:1.8;
-    g.beginPath();g.moveTo(-10,y-2+k);g.bezierCurveTo(-3,y-6+k,6,y-5+k,6,y+k);
-    g.bezierCurveTo(6,y+4+k,-3,y+5+k,-10,y+1+k);g.stroke();
-    if(k===0){g.strokeStyle='#ffffff40';g.lineWidth=.8;g.stroke()}
-   }
-   g.drawImage(tiles[chart[j*2*W+(side===1?1:W-2)]][j%6],3,y-6,10,12)
+  for(let y=0;y<542;y+=2){
+   g.fillStyle='rgba(0,0,0,'+(.06+.04*sin(y*73))+')';g.fillRect(-7,y,21,1)
   }
+  const roll=g.createLinearGradient(-14,0,18,0);
+  for(const [t,c] of [[0,'#0000'],[.21,'#120b064f'],[.41,'#fff1'],[.78,'#0001'],[.87,'#170b074f'],[1,'#0000']])roll.addColorStop(t,c);
+  g.fillStyle=roll;g.fillRect(-14,0,32,542);
   g.restore()
  }
  const light=g.createLinearGradient(0,Y,0,Y+542);
