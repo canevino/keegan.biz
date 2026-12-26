@@ -60,12 +60,6 @@
       href: "/misc/",
       image: "/assets/home/scarf-misc.png",
       live: true
-    },
-    {
-      label: "Gastronomy",
-      href: "#",
-      image: "/assets/home/scarf-gastronomy.png",
-      live: false
     }
   ];
 
