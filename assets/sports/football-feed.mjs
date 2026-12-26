@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { ukrainianTable } from "./ukrainian-league.mjs";
 
 const dataPath = new URL("./sports-data.json", import.meta.url);
 const day = 86400000;
@@ -51,6 +52,7 @@ function fixtures(payload, id) {
 }
 
 async function table(league, title, id) {
+  if (league === "ua.upl" && id === 493) return ukrainianTable();
   if (!/^[a-z0-9.]+$/.test(league)) throw new Error("Invalid competition");
   const payload = await get("v2/sports/soccer/" + league + "/standings");
   const group = payload.children.find(g => g.standings.entries.some(e => Number(e.team.id) === id));

@@ -860,7 +860,123 @@
           "competition": "UEFA Champions League"
         }
       ],
-      "standings": null
+      "standings": {
+        "title": "Ukrainian Premier League",
+        "rows": [
+          {
+            "rank": 1,
+            "team": "Polissya Zhytomyr",
+            "points": 39,
+            "played": 16,
+            "highlight": false
+          },
+          {
+            "rank": 2,
+            "team": "Shakhtar Donetsk",
+            "points": 32,
+            "played": 15,
+            "highlight": true
+          },
+          {
+            "rank": 3,
+            "team": "Dynamo Kyiv",
+            "points": 32,
+            "played": 15,
+            "highlight": false
+          },
+          {
+            "rank": 4,
+            "team": "Karpaty Lviv",
+            "points": 30,
+            "played": 16,
+            "highlight": false
+          },
+          {
+            "rank": 5,
+            "team": "LNZ Cherkasy",
+            "points": 28,
+            "played": 15,
+            "highlight": false
+          },
+          {
+            "rank": 6,
+            "team": "Kharkiv Kharkiv",
+            "points": 25,
+            "played": 15,
+            "highlight": false
+          },
+          {
+            "rank": 7,
+            "team": "Zorya Luhansk",
+            "points": 25,
+            "played": 16,
+            "highlight": false
+          },
+          {
+            "rank": 8,
+            "team": "Bukovyna Chernivtsi",
+            "points": 20,
+            "played": 16,
+            "highlight": false
+          },
+          {
+            "rank": 9,
+            "team": "Kolos Kovalivka",
+            "points": 15,
+            "played": 15,
+            "highlight": false
+          },
+          {
+            "rank": 10,
+            "team": "Obolon Kyiv",
+            "points": 15,
+            "played": 16,
+            "highlight": false
+          },
+          {
+            "rank": 11,
+            "team": "Veres Rivne",
+            "points": 15,
+            "played": 16,
+            "highlight": false
+          },
+          {
+            "rank": 12,
+            "team": "Livyi Bereh Kyiv",
+            "points": 13,
+            "played": 15,
+            "highlight": false
+          },
+          {
+            "rank": 13,
+            "team": "Epicentr Kamianets-Podilskyi",
+            "points": 13,
+            "played": 16,
+            "highlight": false
+          },
+          {
+            "rank": 14,
+            "team": "Chornomorets Odesa",
+            "points": 12,
+            "played": 15,
+            "highlight": false
+          },
+          {
+            "rank": 15,
+            "team": "Kryvbas Kryvyi Rih",
+            "points": 12,
+            "played": 15,
+            "highlight": false
+          },
+          {
+            "rank": 16,
+            "team": "Kudrivka Kudrivka",
+            "points": 9,
+            "played": 14,
+            "highlight": false
+          }
+        ]
+      }
     },
     "lithuania": {
       "active": false,
