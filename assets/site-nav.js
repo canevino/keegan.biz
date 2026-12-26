@@ -165,8 +165,6 @@
     stage = document.getElementById("collage-stage");
   }
 
-  let revealTimer = null;
-
   function openWip() {
     if (!overlay) {
       return;
@@ -176,18 +174,8 @@
     overlay.setAttribute("aria-hidden", "false");
 
     if (stage) {
-      stage.classList.remove("is-revealed");
+      stage.classList.add("is-revealed");
     }
-
-    if (revealTimer) {
-      window.clearTimeout(revealTimer);
-    }
-
-    revealTimer = window.setTimeout(() => {
-      if (stage) {
-        stage.classList.add("is-revealed");
-      }
-    }, 12000);
 
     if (audio) {
       audio.pause();
@@ -204,11 +192,6 @@
   function closeWip() {
     if (!overlay) {
       return;
-    }
-
-    if (revealTimer) {
-      window.clearTimeout(revealTimer);
-      revealTimer = null;
     }
 
     if (audio) {

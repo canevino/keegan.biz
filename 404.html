@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>404 — Page not found | keegan.biz</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    .wip-close { display: grid; place-items: center; }
+    #sound { position: absolute; top: 100%; left: 0; padding: 8px 12px; background: var(--paper); color: var(--ink); border: 1px solid; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main class="wip-overlay is-visible">
+    <div class="wip-inner">
+      <div class="wip-header">
+        <h1 class="wip-text">404 — sorry, i couldn’t find this page.</h1>
+        <a class="wip-close" href="/" aria-label="Return home">×</a>
+        <button id="sound" type="button" hidden>Play sound</button>
+      </div>
+      <div class="collage-stage is-revealed" aria-hidden="true">
+        <img class="horse horse-main" src="/assets/home/horse.gif" alt="">
+      </div>
+    </div>
+  </main>
+  <audio id="crickets" src="/assets/home/crickets.mp3"></audio>
+  <script>
+    const audio = document.getElementById("crickets");
+    const sound = document.getElementById("sound");
+
+    function playSound() {
+      sound.hidden = true;
+      audio.play().catch(() => {
+        sound.hidden = false;
+      });
+    }
+
+    sound.addEventListener("click", playSound);
+    playSound();
+  </script>
+</body>
+</html>

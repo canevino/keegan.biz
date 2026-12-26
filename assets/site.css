@@ -241,10 +241,6 @@ button {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-
-  transition:
-    opacity 160ms ease,
-    visibility 160ms ease;
 }
 
 .wip-overlay.is-visible {
@@ -338,11 +334,6 @@ button {
   overflow: hidden;
 
   opacity: 0;
-
-  transition:
-    opacity
-    900ms
-    ease;
 }
 
 .collage-stage.is-revealed {
