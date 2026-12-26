@@ -149,6 +149,147 @@ import { wadaPalettes } from '/splat/engine/wada.js';
       const stripe=fold(a+floor(2*t),6)<2;
       return u+v<0 ? (stripe?1:2) : (stripe?3:0);
     },
+    // Further studies in the same construction families cited above.
+    // Strip weaving, stepped panels, counted stitches and border repeats.
+    'reed mat'(x,y,t) {
+      const u=fold(x,14),v=fold(y+floor(2*t),18);
+      if (u===7 || v===9) return 1;
+      if (u===0 || u===4) return v<4 ? 3 : 2;
+      return v===4 && u<4 ? 1 : 0;
+    },
+    'stair border'(x,y,t) {
+      const v=fold(y,24),u=fold(x+floor(2*t),24);
+      const a=floor(u/3),b=floor(v/3);
+      if (v===12) return 1;
+      if (a===b) return (u%3===1 && v%3===1) ? 0 : 1;
+      return a>b ? 2 : v===0 || u===0 ? 3 : 0;
+    },
+    'barley'(x,y,t) {
+      const u=fold(x,12),v=fold(y+floor(t*2),10);
+      if (!u) return 1;
+      if (u>4) return 0;
+      return v===u ? 3 : v===u+1 ? 1 : v===0 ? 2 : 0;
+    },
+    'pinwheel quilt'(x,y,t) {
+      const a=fold(x,32)-8,b=fold(y,32)-8;
+      const edge=abs(a)-abs(b);
+      if (!a || !b) return 2;
+      if (abs(edge)<=1+1.5*sin(t)) return 1;
+      return (a*b>0)===(edge>0) ? 3 : 0;
+    },
+    'nine patch'(x,y,t) {
+      const u=fold(x,18),v=fold(y,18);
+      if (u===9 || v===9) return 1;
+      if (u<3 && v<3) return 3;
+      if (u<3 || v<3) return 0;
+      return fold(u+v+floor(t*2),6)<2 ? 1 : 2;
+    },
+    'sawtooth quilt'(x,y,t) {
+      const u=fold(x,24),v=fold(y,24);
+      const a=Math.max(u,v),b=Math.min(u,v);
+      if (a<=4) return a===4 ? 2 : 0;
+      if (b<=4) return a-4<=2*b+Math.round(sin(t)) ? 1 : 0;
+      return a+b<17 ? 3 : 0;
+    },
+    'darning grid'(x,y,t) {
+      const u=fold(x,10),v=fold(y,10);
+      if (u===5 || v===5) return 0;
+      if (u===v) return 1;
+      return fold(x+y+floor(t*2),4)===0 ? 2 : u+v===5 ? 3 : 0;
+    },
+    'block vines'(x,y,t) {
+      const v=fold(y,16),u=fold(x+floor(2*t),24);
+      if (abs(v-2-floor(u/3))===0) return 1;
+      if ((u-3)**2+(v-5)**2<=4) return 3;
+      return u>=6 && u<=10 && v===u-6 ? 2 : 0;
+    },
+    'trellis print'(x,y,t) {
+      const u=fold(x,20),v=fold(y,20);
+      if (abs(u+v-10)<2) return 1;
+      if (u*v===0 && u+v<5) return 3;
+      return abs(u-v)<2 && u+v<7+sin(t)*2 ? 2 : 0;
+    },
+    'plaited chevron'(x,y,t) {
+      const a=fold(x,16),b=fold(y+floor(t*2)-a,16);
+      if (a===0 || a===8) return 3;
+      return b<=2 ? 1 : b>=6 ? 2 : 0;
+    },
+    'window checks'(x,y,t) {
+      const a=fold(x,18),b=fold(y+floor(t*2),18);
+      if (a<=1 && b<=1) return 3;
+      if (a<=1 || b<=1) return 1;
+      return a===4 || b===4 ? 2 : 0;
+    },
+    'chain band'(x,y,t) {
+      const a=fold(x+floor(t*2),18),b=fold(y,20);
+      if (b>=9) return 2;
+      if (b===0 && a>=4) return 3;
+      return abs(a*a+b*b-36)<=10 ? 1 : 0;
+    },
+    'eclipse'(x,y,t) {
+      const a=fold(x,30),b=fold(y,30);
+      if (Math.hypot(a-5-3*sin(t),b)<8) return 0;
+      const r=Math.hypot(a,b);
+      return r<10 ? 1 : r<12 ? 3 : r<13 ? 2 : 0;
+    },
+    'interference'(x,y,t) {
+      const a=fold(x,40),b=fold(y,32);
+      const p=sin(Math.hypot(a,b)*.8+t)+cos(Math.hypot(20-a,16-b)*.8-t);
+      return p>1 ? 1 : p< -1 ? 3 : p>0 ? 2 : 0;
+    },
+    'orbits'(x,y,t) {
+      const a=fold(x,36),b=fold(y,36);
+      if (Math.hypot(a-13*abs(cos(t)),b-13*abs(sin(t)))<3) return 3;
+      if (abs(Math.hypot(a,b)-13)<1) return 1;
+      return a*a+b*b<30 ? 2 : 0;
+    },
+    'halftone'(x,y,t) {
+      const r=2.6+1.8*cos(Math.PI*fold(x,60)/30+t);
+      const d=Math.hypot(fold(x,10),fold(y,10));
+      return d<r*.5 ? 3 : d<r ? 1 : d<r+.65 ? 2 : 0;
+    },
+    'ribbons'(x,y,t) {
+      const a=fold(x,40)*Math.PI/20;
+      const d=fold(y+Math.round(6*cos(a+t)),24),e=fold(y-Math.round(6*cos(a-t)),24);
+      return d<3 && e<3 ? 3 : d<3 ? 1 : e<3 ? 2 : 0;
+    },
+    'echoes'(x,y,t) {
+      const a=fold(x,36),b=fold(y,36);
+      const r=fold(Math.max(a,b)+.4*Math.min(a,b)-t*2,9);
+      return r<1 ? 1 : r<2 ? 2 : r>4 ? 3 : 0;
+    },
+    'lava'(x,y,t) {
+      const a=fold(x,48)*Math.PI/24,b=fold(y,36)*Math.PI/18;
+      const p=cos(a+t)+sin(b-t)+cos(2*a+b+.5*t);
+      return p>1 ? 1 : p>0 ? 2 : p>-.45 ? 3 : 0;
+    },
+    'lens'(x,y,t) {
+      const a=fold(x,32),b=fold(y,24);
+      const r=fold(a*(1+.6*cos(b*.25+t)),6);
+      return r<1 ? 1 : r<2 ? 0 : b<6 ? 2 : 3;
+    },
+    'spectrum'(x,y,t) {
+      const a=fold(x,48),b=fold(y,24);
+      const h=6+4*sin(floor(a/3)*1.7+t);
+      if (a%3===0 || b>h) return 0;
+      return b>h-2 ? 3 : b<3 ? 2 : 1;
+    },
+    'facets'(x,y,t) {
+      const a=fold(x,28),b=fold(y,28);
+      if (a+b<4+2*sin(t)) return 1;
+      if (a+b>17) return 0;
+      return a>b ? 2 : 3;
+    },
+    'tunnel'(x,y,t) {
+      const r=Math.hypot(fold(x,48),fold(y,48));
+      const p=fold(Math.sqrt(r)*6-2*t,7);
+      return p<1 ? 1 : p<2 ? 2 : p<3 ? 0 : 3;
+    },
+    'static'(x,y,t) {
+      const a=fold(x,32),b=fold(y,32);
+      const v=fold((a^b)+floor(t*3),16);
+      return v<2 ? 1 : v<5 ? 0 : v<7 ? 2 : 3;
+    },
     'soundings'(x,y,t) {
       const d=!moving ? Math.hypot(fold(x,40),fold(y,40)) : Math.hypot(x+16*cos(t),y+10*sin(t*.8)) + 3*sin(y*.2+t);
       return fold(d-t*4,10)<1 ? 1 : fold(d-t*4,20)<4 ? 3 : fold(d,30)<5 ? 2 : 0;
@@ -192,8 +333,15 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   };
 
   const pattern = control('pattern'), palette = control('palette');
-  for (const name of Object.keys(designs)) {
-    if (![...pattern.options].some(o=>o.value===name)) pattern.add(new Option(name,name));
+  const abstract = new Set(['tide','contour','soundings','eclipse','interference','orbits','halftone','ribbons','echoes','lava','lens','spectrum','facets','tunnel','static']);
+  pattern.replaceChildren();
+  for (const label of ['textiles','abstract']) {
+    const group=document.createElement('optgroup');
+    group.label=label;
+    for (const name of Object.keys(designs).sort()) {
+      if (abstract.has(name)===(label==='abstract')) group.append(new Option(name,name));
+    }
+    pattern.append(group);
   }
   pattern.value = 'fair isle';
   const channels = hex => [0,2,4].map(i => parseInt(hex.slice(i,i+2),16));
@@ -338,7 +486,11 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     g.drawImage(source,0,0,width,width);
     return tile;
   }
-  const actions = panel.querySelector('.letterpress-actions');
+  const actions=control('tools'), files=control('files');
+  files.onclick=()=>{
+    actions.hidden=!actions.hidden;
+    files.setAttribute('aria-expanded',String(!actions.hidden));
+  };
   actions.insertAdjacentHTML('beforeend', `
     <button id="knit-photo">open image</button>
     <input type="file" hidden accept="image/*" id="knit-image">
@@ -351,7 +503,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
       <select id="knit-fit" aria-label="Framing"><option>fit</option><option>crop</option></select>
       <select id="knit-speed" aria-label="Video speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
       <label><input id="knit-loop" type="checkbox" checked>loop</label>
-      <button id="knit-remove">remove</button>
+      <button id="knit-remove">back to patterns</button>
     </div>`);
   const film=control('film'), file=control('file'), seek=control('seek'), status=control('status');
   const sample=document.createElement('canvas');
@@ -500,7 +652,70 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   try { preference=localStorage.getItem('stitch-motion'); } catch {}
   let moving = preference==='off' ? false : !reduced.matches;
 
+  const auto=control('auto'), texture=control('stitch');
+  let alarm, transition;
+  function schedule() {
+    clearTimeout(alarm);
+    if (!auto.checked || !moving || photo || video || panel.hidden || document.hidden) return;
+    alarm=setTimeout(()=>{
+      different(pattern);
+      different(texture);
+      changeDesign();
+    },30000);
+  }
+  function different(select) {
+    const n=select.length;
+    select.selectedIndex=(select.selectedIndex+1+floor(Math.random()*(n-1)))%n;
+  }
+  auto.onchange=schedule;
+  function changeDesign() {
+    // Snapshot the actual yarn at each cell, including a partially completed
+    // change. The wave replaces individual loops without translating the grid.
+    const before=moving && !video && !photo ? stitches.map(s=>s.shown) : null;
+    build();
+    if (before && before.length===stitches.length) {
+      transition={before,start:performance.now()};
+    }
+    draw();
+    schedule();
+  }
+
+  // A modal fills the viewport even when native fullscreen is unavailable.
+  const expand=control('expand');
+  const viewer=document.createElement('dialog');
+  viewer.id='stitch-view';
+  viewer.setAttribute('aria-label','Stitch');
+  viewer.innerHTML='<div><button type="button">exit full screen</button></div>';
+  document.body.append(viewer);
+  const screen=viewer.firstChild, exit=screen.firstChild;
+  const slot=document.createComment('swatch');
+  canvas.before(slot);
+  let native=false;
+  function leave() {
+    if (!viewer.open) return;
+    native=false;
+    if (document.fullscreenElement===screen) document.exitFullscreen().catch(()=>{});
+    slot.after(canvas);
+    viewer.close();
+    expand.focus({preventScroll:true});
+  }
+  expand.onclick=()=>{
+    screen.prepend(canvas);
+    viewer.showModal();
+    exit.focus();
+    if (screen.requestFullscreen && document.fullscreenEnabled) {
+      try { screen.requestFullscreen().catch(()=>{}); } catch {}
+    }
+  };
+  exit.onclick=leave;
+  viewer.oncancel=e=>{e.preventDefault();leave();};
+  document.addEventListener('fullscreenchange',()=>{
+    if (document.fullscreenElement===screen) native=true;
+    else if (native) leave();
+  });
+
   function build() {
+    transition=null;
     pitch = canvas.width / Math.max(56,+control('density').value);
     const size = Math.min(320, Math.max(80, 40 * Math.ceil(pitch / 20)));
     if (size !== gauge) {
@@ -523,6 +738,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
         const purl = style === 'rib' ? x % 2 : style === 'seed' && (x + y) % 2;
         stitches.push({
           x, y, index:(y+rows)*sample.width+x+cols, delay: .36 * (r - .5),
+          reveal: .5 + .27*sin(.067*x+.08*y) + .1*cos(.21*y-.09*x) + .22*(r-.5),
           variant: (purl ? 6 : 0) + floor(6 * ((r * 13) % 1)),
           left: Math.round(720 + pitch * (x - 1 + .03 * sin(noise))),
           top: Math.round(450 + pitch * (.75 * y - 1 + .025 * cos(noise)))
@@ -537,13 +753,23 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     ctx.fillStyle = '#1c1017';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     const width = Math.ceil(pitch * 2);
+    const progress=transition ? (performance.now()-transition.start)/1800 : 1;
+    if (progress>=1 || !moving || data) transition=null;
+    let i=0;
     for (const s of stitches) {
       const color = data ? quantize(data,s) : design(s.x, s.y, moving ? time + s.delay : 0);
-      ctx.drawImage(tiles[color][s.variant], s.left, s.top, width, width);
+      s.shown=transition && progress<s.reveal ? transition.before[i] : tiles[color][s.variant];
+      i++;
+      ctx.drawImage(s.shown, s.left, s.top, width, width);
     }
   }
   function animate() {
     clearTimeout(timer);
+    if (!moving || photo || video || panel.hidden) auto.checked=false;
+    auto.disabled=!moving || !!photo || !!video;
+    control('cycle').hidden=!!photo || !!video;
+    if (panel.hidden || !moving || photo || video) transition=null;
+    schedule();
     if (!moving && recorder) finish();
     play.textContent = moving ? 'motion on' : 'motion off';
     play.setAttribute('aria-pressed',String(moving));
@@ -589,6 +815,10 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     launcher.focus();
   };
   document.addEventListener('keydown', event => {
+    if (viewer.open) {
+      if (event.key==='Escape') {event.preventDefault();leave();}
+      return;
+    }
     if (event.key === 'Escape' && !panel.hidden && !document.querySelector('.how-overlay.is-visible')) close.click();
   },true);
   document.addEventListener('visibilitychange', () => {
@@ -605,15 +835,13 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   panel.querySelector('.knit-controls').oninput = event => {
     if (event.target===palette) rotation=0;
     cancelAnimationFrame(update);
-    update=requestAnimationFrame(()=>{build();draw();});
+    if (event.target===pattern || event.target===texture) changeDesign();
+    else update=requestAnimationFrame(()=>{build();draw();});
   };
   control('random').onclick = () => {
     rotation=0;
-    for (const select of panel.querySelectorAll('.knit-controls select:enabled')) {
-      select.selectedIndex = (select.selectedIndex + 1 + floor(Math.random() * (select.length - 1))) % select.length;
-    }
-    build();
-    draw();
+    for (const item of [pattern,texture,palette]) if (!item.disabled) different(item);
+    changeDesign();
   };
   function download(blob, extension) {
     const link = document.createElement('a');
@@ -640,6 +868,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
       clearInterval(countdown);
       stream?.getTracks().forEach(track=>track.stop());
       recorder=null;
+      files.disabled=false;
       record.textContent='save video';
       play.disabled=control('photo').disabled=control('upload').disabled=control('remove').disabled=false;
       moving=previous && !video?.ended && moving;
@@ -666,6 +895,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
       animate();
       draw();
       let seconds=30;
+      files.disabled=true;
       record.textContent='stop & save · 30';
       countdown=setInterval(()=>{
         record.textContent='stop & save · '+(--seconds);

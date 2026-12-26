@@ -2169,8 +2169,8 @@
     }
 
   </style>
-  <link rel="stylesheet" href="/misc/knit.css?v=stitch-1">
-  <script type="module" src="/misc/knit.js?v=stitch-2"></script>
+  <link rel="stylesheet" href="/misc/knit.css?v=stitch-3">
+  <script type="module" src="/misc/knit.js?v=stitch-3"></script>
 </head>
 
 
@@ -2976,6 +2976,11 @@
             <button id="knit-rotate" title="Change yarn order"><span id="knit-colors" aria-hidden="true"></span>swap colors</button>
             <button id="knit-play" aria-pressed="false">motion off</button>
             <button id="knit-random">randomize</button>
+            <label id="knit-cycle"><input type="checkbox" id="knit-auto"> auto · 30s</label>
+            <button id="knit-expand">full screen</button>
+            <button id="knit-files" aria-expanded="false" aria-controls="knit-tools">files</button>
+          </div>
+          <div class="letterpress-actions" id="knit-tools" hidden>
             <button id="knit-save">save png</button>
             <button id="knit-record">save video</button>
           </div>
@@ -3044,8 +3049,8 @@
         "The site keeps a lightweight saved copy of the data too, so normal browsing does not need to constantly call the feeds."
       ],
       stitch: [
-        "Pick a pattern or open a photo or video. Your files stay on this device.",
-        "Density sets the number of stitches across. Turn motion off for a regular repeat or to pause a video.",
+        "Pick a pattern or use files to open a photo or video. Your files stay on this device.",
+        "Density sets the stitches across. Auto switches patterns and textures every 30 seconds. Turn motion off for a still repeat.",
         "Colors come from Sanzo Wada’s A Dictionary of Color Combinations. Swap colors to change the order.",
         "Save a PNG or record up to 30 seconds of silent video."
       ],
