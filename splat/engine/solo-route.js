@@ -1,8 +1,12 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
 export const soloRoutes=Object.freeze([
   Object.freeze({slug:'facej',subject:'head',label:'Face J',file:'maverick-head.spz',group:0}),
+  Object.freeze({slug:'facek',placeholderFor:'facej',subject:'head',label:'Face K',file:'maverick-head.spz',group:0}),
+  Object.freeze({slug:'facei',placeholderFor:'facej',subject:'head',label:'Face I',file:'maverick-head.spz',group:0}),
   Object.freeze({slug:'ball',subject:'ball',label:'Soccer ball',file:'soccer-ball.spz',group:11}),
   Object.freeze({slug:'gira',subject:'can',label:'Gira can',file:'gira-can.spz',group:12}),
+  Object.freeze({slug:'guinness',placeholderFor:'gira',subject:'can',label:'Guinness',file:'gira-can.spz',group:12}),
+  Object.freeze({slug:'gansett',placeholderFor:'gira',subject:'can',label:'Gansett',file:'gira-can.spz',group:12}),
   Object.freeze({slug:'cheese',subject:'cheese',label:'Cheese',file:'cheese-v4.spz',group:13}),
   Object.freeze({slug:'sponge',subject:'sponge',label:'SpongeBob',file:'sponge-v13.spz',group:14})
 ]);
@@ -26,7 +30,7 @@ export function soloObjectOptions(route,o) {
   if(route.group===0)return {...o,auto:false,allowed:false,forced:null,plan:null};
   // A single continuously held prop, including any manual/free-run state.
   // Object-shape abstraction can recede to this same intact scan, never another asset.
-  return {...o,auto:false,allowed:true,forced:route.subject+'-portrait',progress:.5,prime:true,pose:o.pose||{offset:[0,0,0]}};
+  return {...o,slotId:route.slug,auto:false,allowed:true,forced:route.subject+'-portrait',progress:.5,prime:true,pose:o.pose||{offset:[0,0,0]}};
 }
 export function soloObjectFrame(route,frame,o) {
   if(!route||!route.group||o.inspect||o.reduced)return frame;

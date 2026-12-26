@@ -1,5 +1,5 @@
 {
-  "build": "84.55.11-mobile1",
+  "build": "84.55.12-cast1",
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "probe": [
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "build-evidence.js",
-      "url": "build-evidence.js?v=84.55.11-mobile1",
-      "sha256": "bd25223296ef315d3083fccfe43131cb3406646c04b9820e7d837b19fd106dc0"
+      "url": "build-evidence.js?v=84.55.12-cast1",
+      "sha256": "d7a393e44d607df3e2f43cd47744ef9eac6a7055e5d69e06124a7f76bf250694"
     },
     {
       "path": "engine/art-direction.js",
@@ -59,8 +59,8 @@
     },
     {
       "path": "engine/composition.js",
-      "url": "engine/composition.js?v=84.55.9-sponge1",
-      "sha256": "bed00d38add5a0d3e8c204f0842c3da580158a92e4024c7285ec4b9fc13e864d"
+      "url": "engine/composition.js?v=84.55.12-cast1",
+      "sha256": "45512040228a01f54bd52034d92304c053fababdeb1579a6d67ef53d536a741e"
     },
     {
       "path": "engine/continuity.js",
@@ -109,8 +109,8 @@
     },
     {
       "path": "engine/objects.js",
-      "url": "engine/objects.js?v=84.55.9-sponge1",
-      "sha256": "e9516b3e84200e8961c6751cb8d3ccb9866099c6a3e749a7b55efac988ca6233"
+      "url": "engine/objects.js?v=84.55.12-cast1",
+      "sha256": "d1cf87d50ac7472f49632107458df58afab3a2b01bd9b31706748b322e569942"
     },
     {
       "path": "engine/opening.js",
@@ -129,13 +129,13 @@
     },
     {
       "path": "engine/scene-mix.js",
-      "url": "engine/scene-mix.js?v=84.55.9-sponge1",
-      "sha256": "b9c4a624be93e0f2e96d3ebf5876f7323956c4b041950473ac1cafa1a9ff0a84"
+      "url": "engine/scene-mix.js?v=84.55.12-cast1",
+      "sha256": "955fda9a0a6ec301bd9f4664f2c39dd7ac3a4cb1b762641e460d2ae71c690ea4"
     },
     {
       "path": "engine/scene.js",
-      "url": "engine/scene.js?v=84.55.11-mobile1",
-      "sha256": "37c16c43585ea8b52bd0023acaac747f6dd851431637735ca139d6bbf883245d"
+      "url": "engine/scene.js?v=84.55.12-cast1",
+      "sha256": "df16b4f92d75307558fa00d793fd06d8ab3ce693e30f1e6183337f7e405ed75f"
     },
     {
       "path": "engine/shaders.js",
@@ -149,8 +149,8 @@
     },
     {
       "path": "engine/visual-test.js",
-      "url": "engine/visual-test.js?v=84.55.9-sponge1",
-      "sha256": "90cef453495b55f02318d6bb73e31e30c4fcd214978fb0fd8f4947c255c64d0c"
+      "url": "engine/visual-test.js?v=84.55.12-cast1",
+      "sha256": "b369bc52737ab004e68f2f05b3ef2a8710fbf04baeb73449b6ab23500e26413c"
     },
     {
       "path": "engine/wada.js",
@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "index.html",
-      "sha256": "d5b3ee0bca48a0921734f6c53f793599a3600388e8a466c6faf536120df6d4be"
+      "sha256": "11a606dd68438d1dc489240433190a6ad17c5187e7939bb144b742d6c2937410"
     },
     {
       "path": "mir.js",
@@ -219,8 +219,8 @@
     },
     {
       "path": "scene.js",
-      "url": "scene.js?v=84.55.11-mobile1",
-      "sha256": "dfe3023c4fdcc53ef65fdcb6270d8011674b3aedbffd03c60c1be60d3c3187e1"
+      "url": "scene.js?v=84.55.12-cast1",
+      "sha256": "ad5227048294916fe10dc1415fd2418fb88118a5351b16ef8009a9b21ada0342"
     },
     {
       "path": "structure.js",
@@ -240,47 +240,67 @@
     {
       "path": "ball/index.html",
       "url": "ball/index.html",
-      "sha256": "c7b1d3b034801a01f2e5b51b2b06a436b6f75fb27325252beb6fde30ff63aea6"
+      "sha256": "bb9e860076c726d443b7fdafbdfe2fddb6a1eb40d00406dd5243dfa5d4a9ba78"
     },
     {
       "path": "cheese/index.html",
       "url": "cheese/index.html",
-      "sha256": "74b2d390bbcdcfaf5002283bf6ccfd821e2f45ec37f632c44dd247ca6819f4d3"
+      "sha256": "678273622fa5b7e778628a6e9314268e64a2a6cde397dec3fce1889f308a5b23"
     },
     {
       "path": "engine/solo-route.js",
-      "url": "engine/solo-route.js?v=84.55.9-sponge1",
-      "sha256": "617363935544534deb6ab6f2c6befac90da11ac2e4e59343209fd6bc7431b249"
+      "url": "engine/solo-route.js?v=84.55.12-cast1",
+      "sha256": "dd20d5c5005cf5b1c8fdac5f21058e3c4773906880d2c071dab51257c9c2a18b"
     },
     {
       "path": "facej/index.html",
       "url": "facej/index.html",
-      "sha256": "ae8e53d76e07ccb8b0e95f8b60caf23e9c6aec78f322e850eb5e692d5da41811"
+      "sha256": "4eca998321a632ca5490bc625368e05b4794c88c140ef1769e5357ac49411b0b"
     },
     {
       "path": "gira/index.html",
       "url": "gira/index.html",
-      "sha256": "2698df3b217d89ecef3906d64e6003013f459ca267137831479afe0eec0db965"
+      "sha256": "c5966def74d40245d076e95804170094344dd7fd5465898088f736224e19355d"
     },
     {
       "path": "sponge/index.html",
       "url": "sponge/index.html",
-      "sha256": "d3af093c7ad5d03c425e999bc2264783899760b2332347bfaf67684a40e278b4"
+      "sha256": "a9d733426a6af7a205ef91a66787956e68662493cb4b197cf76f85cf3dc6bf16"
     },
     {
       "path": "style.css",
-      "url": "style.css?v=84.55.11-mobile1",
+      "url": "style.css?v=84.55.12-cast1",
       "sha256": "7d19d95c0c320bde75314400c82f998c4ad1c73b36ba0c22ce81c8251ef97eba"
     },
     {
       "path": "source.html",
       "url": "source.html",
-      "sha256": "57c2939b95e63783c6c2939b6bb368e3c0f623915b06169a0ca6ac42339b545d"
+      "sha256": "702c0d1bc0c0d920fb60ecb33efddbe05d106ea43fe4be65aabfdd8b125ce685"
     },
     {
       "path": "privacy.html",
       "url": "privacy.html",
-      "sha256": "773693f7d9b00db61e2dba8b7ec3a3105eccb6f60b010da9af57011531d9ec05"
+      "sha256": "abd3e506972ef7115286b8127df1c3fb6dd02fad3a00bd0aed3c280efd4024a9"
+    },
+    {
+      "path": "facei/index.html",
+      "url": "facei/index.html",
+      "sha256": "cb39db76cdc14fc6871e868217c29e99b3f562bc11996f83361f953c905bc794"
+    },
+    {
+      "path": "facek/index.html",
+      "url": "facek/index.html",
+      "sha256": "159e4a92263cf83a6205504e3bb107bdcad82fddcbf7b035508875a9c2eae239"
+    },
+    {
+      "path": "gansett/index.html",
+      "url": "gansett/index.html",
+      "sha256": "b46be43ecfff52272048b8cf5babf41d1578d8c3d19d8af071afd52ccdf05aa7"
+    },
+    {
+      "path": "guinness/index.html",
+      "url": "guinness/index.html",
+      "sha256": "3cfc8ba492cee326e00b37e22afb1c0130015e7125cb2780fe7f7becf079b279"
     }
   ],
   "assets": {
@@ -571,6 +591,62 @@
           "775cf33855760ae5def7afc5553a17e78df48b772f404316ececac445dc4c0b1",
           "SpongeBob_V13_Bikini_Bottom_Lettering.ply",
           "454ae5fde0722c0cb2e1903c981f685f5cba1f32bae23e67700b52a1c458c960"
+        ]
+      ]
+    },
+    "facei": {
+      "room": [],
+      "head": [
+        [
+          "maverick-head.spz",
+          0,
+          116112,
+          "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
+          null,
+          null
+        ]
+      ],
+      "objects": []
+    },
+    "facek": {
+      "room": [],
+      "head": [
+        [
+          "maverick-head.spz",
+          0,
+          116112,
+          "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
+          null,
+          null
+        ]
+      ],
+      "objects": []
+    },
+    "gansett": {
+      "room": [],
+      "head": [],
+      "objects": [
+        [
+          "gira-can.spz",
+          12,
+          134403,
+          "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
+          "Gira_Can_Cylindrical.ply",
+          "8acad7a9709bb393b358c0073cb20301aba822d33259df92396a4bd2803d89f1"
+        ]
+      ]
+    },
+    "guinness": {
+      "room": [],
+      "head": [],
+      "objects": [
+        [
+          "gira-can.spz",
+          12,
+          134403,
+          "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
+          "Gira_Can_Cylindrical.ply",
+          "8acad7a9709bb393b358c0073cb20301aba822d33259df92396a4bd2803d89f1"
         ]
       ]
     }

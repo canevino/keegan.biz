@@ -100,7 +100,13 @@ export function createHeadEnsemble(random=Math.random){
  pile+=( (isPile?env:0)-pile)*(1-Math.exp(-dt/1.2));pileFill+=(fill-pileFill)*(1-Math.exp(-dt/.65));pileSpread+=(spread-pileSpread)*(1-Math.exp(-dt/.85));if(pile<.002&&!isPile)pileSpread=0;
  const targets=empty();if(event&&event.kind!=='pile'){const s=headScale,sign=event.sign;for(let i=0;i<Math.min(event.count,maxCopies,8);i++){const j=i+1,side=i%2?-1:1,k=Math.ceil(j/2);let x=0,y=0,z=0,scale=1,reveal=1;
  const along=side*k,spread=.80+.20*ease(u/5);
- if(event.kind==='row'){
+ if(event.kind==='trio'){
+   if(i>=2||maxCopies<2)continue;
+   const phase=clamp(u/event.length);
+   reveal=ease((phase-.045*i)/.16)*ease((1-phase-.045*(1-i))/.17);
+   x=side*(1.35+.21*spread+.055*pulse)*s;
+   y=.12*s*Math.sin(u*.32+side);z=.15*s*Math.cos(u*.32+side);scale=.74+.035*pulse;
+ }else if(event.kind==='row'){
    x=along*1.64*s*spread;y=.15*k*k*s;z=.12*Math.sin(along*1.1)*s;scale=.76;
  }else if(event.kind==='merge'){
    const progress=Math.max(0,Math.min(1,u/event.length)),join=ease((progress-.20)/.25)*ease((.83-progress)/.22),a=j*2.399963+sign*u*.075;
@@ -122,7 +128,7 @@ export function createHeadEnsemble(random=Math.random){
  targets[i]={offset:[x,y,z],scale,opacity:env*reveal*(event.kind==='merge'?1-.30*ease((u/event.length-.24)/.22)*ease((.79-u/event.length)/.18):1),tint:event.independent?(.5+.5*Math.sin(j*2.1+u*.19))*.65:0,stretchX:event.independent?1+env*.28*Math.sin(j*1.8+u*.29)*( .45+.55*texture):1,stretchZ:event.independent?1+env*.36*Math.cos(j*1.5+u*.21)*(.45+.55*harmony):1,treatment:event.independent?[env*(.20+.65*(.5+.5*Math.sin(j*2.4+u*.13))),env*(.15+.65*(.5+.5*Math.cos(j*1.7-u*.19)))*(.45+.55*energy),env*(.12+.72*(.5+.5*Math.sin(j*3.2+u*.11)))*(.45+.55*texture)]:[0,0,0]};}}
  // Fixed slot identity means the sorter and shader agree even during a fade.
  const a=1-Math.exp(-dt/1.15);slots=slots.map((v,i)=>{const t=targets[i],hidden=v.opacity<.003,retiring=t.opacity<.002&&!hidden;return {offset:retiring?v.offset.slice():hidden?t.offset.slice():v.offset.map((x,k)=>x+(t.offset[k]-x)*a),scale:retiring?v.scale:hidden?t.scale:v.scale+(t.scale-v.scale)*a,opacity:v.opacity+(t.opacity-v.opacity)*a,tint:v.tint+(t.tint-v.tint)*a,stretchX:v.stretchX+(t.stretchX-v.stretchX)*a,stretchZ:v.stretchZ+(t.stretchZ-v.stretchZ)*a,treatment:v.treatment.map((x,k)=>x+(t.treatment[k]-x)*a)};});
- return {slots:slots.map(s=>({...s,offset:s.offset.slice()})),kind:event?.kind||'',strength:Math.max(pile,...slots.map(s=>s.opacity)),extent:Math.max(pile*4,0,...slots.map(s=>Math.hypot(...s.offset)*s.opacity)),pile,pileFill,pileSpread,fast,serial};
+ return {slots:slots.map((s,i)=>({...s,slotId:event?.kind==='trio'?['facek','facei'][i]:undefined,offset:s.offset.slice()})),kind:event?.kind||'',strength:Math.max(pile,...slots.map(s=>s.opacity)),extent:Math.max(pile*4,0,...slots.map(s=>Math.hypot(...s.offset)*s.opacity)),pile,pileFill,pileSpread,fast,serial};
  }};
 }
 

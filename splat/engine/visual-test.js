@@ -29,16 +29,22 @@ export const canEffectSteps=effectProfiles.map((fx,i)=>s('Gira can / '+fx.name,'
 visualSteps.splice(visualSteps.length-1,0,...objectSteps);
 export const passageSteps=visualSteps.filter(s=>s.openingDemo||s.passage);
 export const focusSteps=visualSteps.filter(s=>s.openingDemo||['ear','window','windowReverse'].includes(s.passage)||s.mode===8);
+visualSteps.splice(1,0,s('Face I · Face J · Face K','head',36,{ensemble:'trio',clean:true}));
 export const formationSteps=visualSteps.filter(s=>s.openingDemo||s.mode===8||!!s.ensemble);
 export const effectSteps=effectProfiles.map((fx,i)=>s(fx.name,'head',i===0?36:15,{fx:i,clean:true}));
 // Guided tests are selected by purpose, not by competing scene controls.
-export const testSubjects=[['head','FACE J'],['room','Room'],['ball','Soccer ball'],['can','Gira can'],['cheese','Cheese'],['sponge','SpongeBob'],['portrait','FACE J in room'],['interior','Room inside FACE J']];
+export const testSubjects=[['facei','Face I'],['head','FACE J'],['facek','Face K'],['gansett','Gansett'],['guinness','Guinness'],['room','Room'],['ball','Soccer ball'],['can','Gira can'],['cheese','Cheese'],['sponge','SpongeBob'],['portrait','FACE J in room'],['interior','Room inside FACE J']];
 export function testSubjectChoices(category){return testSubjects.filter(([id])=>category==='lighting'?id!=='interior':['preview','effects'].includes(category));}
 const subjectStep=(name,subject,duration,extra={})=>s(name,subject==='ball'||subject==='can'||subject==='cheese'||subject==='sponge'?'head':subject,duration,{inspect:true,...(subject==='ball'||subject==='can'||subject==='cheese'||subject==='sponge'?{object:subject+'-portrait'}:{}),...extra});
 const geometrySteps=visualSteps.filter(v=>v.mode!=null||v.ensemble||v.material||v.materialLane);
 const abstractSteps=visualSteps.filter(v=>v.celestial!=null||v.cloud||v.filament||v.ring);
 const combinationSteps=visualSteps.filter(v=>!v.openingDemo&&!v.passage&&!geometrySteps.includes(v)&&!abstractSteps.includes(v)&&v.lightLook==null&&!v.forceEyes&&v.scene!=='auto');
 export function selectTestSteps(category='preview',subject='head'){
+ const alias={facei:'head',facek:'head',gansett:'can',guinness:'can'}[subject];
+ if(alias&&['preview','effects','lighting'].includes(category)){
+  const title=testSubjects.find(([id])=>id===subject)[1];
+  return selectTestSteps(category,alias).map(step=>({...step,slotId:subject,name:title+' / '+(category==='preview'?'Preview':step.name)}));
+ }
  const label=testSubjects.find(([id])=>id===subject)?.[1]||'FACE J';
  if(category==='preview')return [subjectStep(label,subject,30,{clean:true,fixedView:true,sourceInspection:subject==='cheese'||subject==='sponge'})];
  if(category==='effects')return [...effectProfiles.map((fx,i)=>subjectStep(fx.name,subject,22,{fx:i,clean:true,fixedView:true})),...[

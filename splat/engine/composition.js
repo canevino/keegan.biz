@@ -73,7 +73,7 @@ export function createCompositionDirector(random = Math.random) {
   let opticalTurn=0;
   const choices = new Map(), subjectExposure=register(primarySubjects), subjectSelections=register(primarySubjects);let subjectRecent=[];
   let number=0, current=null, rest=0, recent=[], lastSide=1, sideRun=0,lastAuxiliary=-Infinity,baseShotDue=false;
-  let fullWait=0,firstFullDue=5+Math.floor(random()*4),shownSerpent=false;
+  let trioTurn=0,fullWait=0,firstFullDue=5+Math.floor(random()*4),shownSerpent=false;
   let openingDue={ensemble:3+Math.floor(random()*3),celestial:3+Math.floor(random()*3),peel:5};
   // Shuffle without replacement within each eligible family. A rare variant
   // earns its turn even with a steady track. A changed scene has its own pool.
@@ -144,6 +144,7 @@ export function createCompositionDirector(random = Math.random) {
       choice=cap>=4?variant(pileReady?['snake','row','echo','merge','braid','budding','pile']:['snake','row','echo','merge','braid','budding'],'full formations',v=>(v==='snake'?2.8:v==='pile'?(.45+2*energy+1.8*(story.impact||0)):.9)*(motif?.variant===v?1.5:1),'snake',seekFull):
         variant([...(cap>=2?['row','echo','snake','merge','budding']:cap===1?['row','echo','merge','budding']:[]),...(pileReady?['pile']:[])],'small formations '+cap+' '+pileReady);
       count=choice==='pile'?0:cap<=1?cap:variant(Array.from({length:cap},(_,i)=>i+1),'size-'+cap,n=>.5+n/cap+energy*n/cap);
+      if(!input.soloSubject&&head&&cap>=2&&!seekFull&&trioTurn++%4===0){choice='trio';count=2;}
       if(['snake','braid'].includes(choice)&&cap>=4){count=Math.max(4,count);shownSerpent=true;}
       role='individual color';
     } else if(k==='celestial'){
@@ -188,7 +189,7 @@ export function createCompositionDirector(random = Math.random) {
     else if(subject==='abstract')current=directPlan(subject,'celestial',4);
     else if(subject==='room')current=directPlan(subject,'subject','room');
     if(current){current.opening=true;current.phase='enter';}return current;}
-  function reset(){current=null;opticalTurn=0;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
+  function reset(){trioTurn=0;current=null;opticalTurn=0;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
     openingDue={ensemble:3+Math.floor(random()*3),celestial:3+Math.floor(random()*3),peel:5};
     for(const k of families)debt[k]=deferred[k]=0;
     for(const k in occupancy)occupancy[k]=0;
