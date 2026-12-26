@@ -1,5 +1,5 @@
 {
-  "build": "84.55.13-lights1",
+  "build": "84.55.14-ink1",
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "probe": [
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "build-evidence.js",
-      "url": "build-evidence.js?v=84.55.13-lights1",
-      "sha256": "f8682af66908ed1e18b0bd52405d93819fe8eb212070f4f91b252aeff43e6084"
+      "url": "build-evidence.js?v=84.55.14-ink1",
+      "sha256": "b0a500a40a22a3c172baf30219e571363da3e86b7a4a51435fd64e40eaf709af"
     },
     {
       "path": "engine/art-direction.js",
@@ -59,7 +59,7 @@
     },
     {
       "path": "engine/composition.js",
-      "url": "engine/composition.js?v=84.55.13-lights1",
+      "url": "engine/composition.js?v=84.55.14-ink1",
       "sha256": "45512040228a01f54bd52034d92304c053fababdeb1579a6d67ef53d536a741e"
     },
     {
@@ -109,7 +109,7 @@
     },
     {
       "path": "engine/objects.js",
-      "url": "engine/objects.js?v=84.55.13-lights1",
+      "url": "engine/objects.js?v=84.55.14-ink1",
       "sha256": "d1cf87d50ac7472f49632107458df58afab3a2b01bd9b31706748b322e569942"
     },
     {
@@ -129,17 +129,17 @@
     },
     {
       "path": "engine/scene-mix.js",
-      "url": "engine/scene-mix.js?v=84.55.13-lights1",
+      "url": "engine/scene-mix.js?v=84.55.14-ink1",
       "sha256": "2e7be62b4aa3bfd5dd6d733acef58f5cefef7fbb175c4088bc2b63af94e9020b"
     },
     {
       "path": "engine/scene.js",
-      "url": "engine/scene.js?v=84.55.13-lights1",
-      "sha256": "3fb8f8ca028b35e6c0da9109a69795526ea17ae73e34d0b6d2b0dea67e4a2f93"
+      "url": "engine/scene.js?v=84.55.14-ink1",
+      "sha256": "6ee1067dab94b4e56b04b1926fcd52a427fa239cad15a1dc77569b30ef7f3f10"
     },
     {
       "path": "engine/shaders.js",
-      "url": "engine/shaders.js?v=84.55.13-lights1",
+      "url": "engine/shaders.js?v=84.55.14-ink1",
       "sha256": "d4460b8942fe066161c91cb8923bc7d97c8b947ab6ad4ea4cab71e64c0c33341"
     },
     {
@@ -149,7 +149,7 @@
     },
     {
       "path": "engine/visual-test.js",
-      "url": "engine/visual-test.js?v=84.55.13-lights1",
+      "url": "engine/visual-test.js?v=84.55.14-ink1",
       "sha256": "b369bc52737ab004e68f2f05b3ef2a8710fbf04baeb73449b6ab23500e26413c"
     },
     {
@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "index.html",
-      "sha256": "a61f65cd15b96afdec5c58d68fe834c0fe869dd047a5ae7ae817b6909f7cb555"
+      "sha256": "f95eb6e1cc643389696d16df3f8cb4c2f75db881dbd4c81211c56f7f59b220b3"
     },
     {
       "path": "mir.js",
@@ -219,8 +219,8 @@
     },
     {
       "path": "scene.js",
-      "url": "scene.js?v=84.55.13-lights1",
-      "sha256": "c77dbdc637d8094d81e5e78d7021c4185dc8a9e27e7d76e9fe8cc0e859849bc3"
+      "url": "scene.js?v=84.55.14-ink1",
+      "sha256": "732ca956b09f4bb7b00ccb7bf0d99cfe2987a6b171d4c18bbe3cf856d8ce7286"
     },
     {
       "path": "structure.js",
@@ -240,67 +240,72 @@
     {
       "path": "ball/index.html",
       "url": "ball/index.html",
-      "sha256": "c3b4f1146e522e16a70342e6cd478b8016a12c2e1f992d4edf0fa8f622086f8f"
+      "sha256": "22bb99d44fb236b8917012fd5c43677ab1e391ae9005a71c655e86b8057633b3"
     },
     {
       "path": "cheese/index.html",
       "url": "cheese/index.html",
-      "sha256": "06b23196c51fde3fd6e151f48f2013460217c43bc345ae9dfe96eb88914ee3ab"
+      "sha256": "d64914adcbd784a6b8358d6b59508f3098c3647b33d2ec588637794af47e126a"
     },
     {
       "path": "engine/solo-route.js",
-      "url": "engine/solo-route.js?v=84.55.13-lights1",
+      "url": "engine/solo-route.js?v=84.55.14-ink1",
       "sha256": "dd20d5c5005cf5b1c8fdac5f21058e3c4773906880d2c071dab51257c9c2a18b"
     },
     {
       "path": "facej/index.html",
       "url": "facej/index.html",
-      "sha256": "4f5ad623070d1783196ffa7b0caac4f570c0852bf64b1b0e4f6d2ad50368400e"
+      "sha256": "62d86b6f62cdec4e1f19560ed52a0014d28bebadc4aed4d2565ed04bad92d28a"
     },
     {
       "path": "gira/index.html",
       "url": "gira/index.html",
-      "sha256": "d02546a4024b2c1567c2742d6a1781269f6e546d3a9eccdd34a2c81ef760c980"
+      "sha256": "df9287df30ea3f19bb6196cc656f5aa9a24f3ec3f817c4160c64830f3525a710"
     },
     {
       "path": "sponge/index.html",
       "url": "sponge/index.html",
-      "sha256": "369a235ac4c55569469483d91827b8d824efa58ca6c64053dea84c2c3f4e9bed"
+      "sha256": "3e73c1262178685a40bcdec121c7b9d0f920143635fec479034fd260e97bb769"
     },
     {
       "path": "style.css",
-      "url": "style.css?v=84.55.13-lights1",
+      "url": "style.css?v=84.55.14-ink1",
       "sha256": "7d19d95c0c320bde75314400c82f998c4ad1c73b36ba0c22ce81c8251ef97eba"
     },
     {
       "path": "source.html",
       "url": "source.html",
-      "sha256": "acb3afa92e90db4a15c637afea3a6bb393be8abcf208110e5b985a650d3e6c88"
+      "sha256": "8e14c92cc3e3473144d52eaec23775a0f95d502f5e30d6699d7c1b1a87dfeead"
     },
     {
       "path": "privacy.html",
       "url": "privacy.html",
-      "sha256": "2e81b8fe013889932a3617a801afc4abfa83c9fa059e4be53b29f9a41b490b27"
+      "sha256": "0958669a9eeba4318e9c31b35aded53296881d62bc99535853a082715c9f1038"
     },
     {
       "path": "facei/index.html",
       "url": "facei/index.html",
-      "sha256": "d95e2cc9af52e6b4cc8b4006a297fc9ff7d4aac75c99328679adc8d8b0176260"
+      "sha256": "6fbb0d0e70b0c42d4ab7500955e7fb88d79e6cf6d685efc0163e7a59187993f2"
     },
     {
       "path": "facek/index.html",
       "url": "facek/index.html",
-      "sha256": "cc26305a0585d809e6b89e8b0a1110f2f7b721403912dcbb2514a959f830f49f"
+      "sha256": "59bf2421c43735f6e726bcf37e17dcbe0cb2ce17b4912d09dd75c8179a92cf7e"
     },
     {
       "path": "gansett/index.html",
       "url": "gansett/index.html",
-      "sha256": "1bd7134d6226f30638649832ea010c4158983f17f482d2b1eb5f3087b5bb791f"
+      "sha256": "13e7c82cad732ae6ed8057ccc513cb5268bc292adb123c1bbef40dd01f7b0363"
     },
     {
       "path": "guinness/index.html",
       "url": "guinness/index.html",
-      "sha256": "988f8287a0900e1cceb8ba4d2e998b1ec904d3744581659445b8687fb9e4c854"
+      "sha256": "a2d57132ed2d0a67c7aea6fff5a09ee69fec89da1cdd639944d873440e89ed65"
+    },
+    {
+      "path": "engine/studies.js",
+      "url": "engine/studies.js?v=84.55.14-ink1",
+      "sha256": "d1ef55b12fbee9e48fe195e1194e0940b20a81a7ce821dcd519938ddb5fac16e"
     }
   ],
   "assets": {

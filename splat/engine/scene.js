@@ -1,14 +1,15 @@
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
-import {unlockTest,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope} from './visual-test.js?v=84.55.13-lights1';
-import {createCompositionDirector,createVisualTransport,chooseOpeningSubject} from './composition.js?v=84.55.13-lights1';
+import {unlockTest,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope} from './visual-test.js?v=84.55.14-ink1';
+import {createCompositionDirector,createVisualTransport,chooseOpeningSubject} from './composition.js?v=84.55.14-ink1';
 import {createEffects} from './effects.js?v=84.55.8-i2a-ball1-visual2';
-import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=84.55.13-lights1';
+import {preview} from './studies.js?v=84.55.14-ink1';
+import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=84.55.14-ink1';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
 import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './policy.js?v=84.55.8-i2a-ball1-visual2';
 import {faces,activeFace,validateSceneManifest} from './face-library.js?v=84.55.9-sponge1';
-import {createBandLights,trioLights,createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './scene-mix.js?v=84.55.13-lights1';
+import {createBandLights,trioLights,createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './scene-mix.js?v=84.55.14-ink1';
 import {createPassagePlan,openingHeadView} from './routes.js?v=84.55.9-sponge1';
 import {createCloudGuard} from './cloud-guard.js?v=84.54.3';
 import {createGeometryDirector,createMaterialDirector,neutralGeometry,presentedPeelStep,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=84.55.9-sponge1';
@@ -19,9 +20,9 @@ import {createPaletteTransition,openingProgress,slew,portraitArrival,createEffec
 import {createLightRig,lightFrame} from './lighting.js?v=84.55.8-i2a-ball1-visual2';
 import {createPaletteDeck,paletteRoles} from './wada.js?v=84.54.3';
 import {createArtDirection,musicalProfile,choosePalette,gradeRoles,recipeAffinity,createMusicalPaletteClock} from './art-direction.js?v=84.54.3';
-import {createObjectDirector,presentedObjectFade} from './objects.js?v=84.55.13-lights1';
+import {createObjectDirector,presentedObjectFade} from './objects.js?v=84.55.14-ink1';
 import {createCameraMotion,createCameraIntent,openingCameraPose,passageStep,routePace,frameVisibility,createVisibilityWatch} from './camera-motion.js?v=84.55.1-camera';
-import {soloRoutes,selectSoloRoute,soloFiles,soloTestSteps,soloObjectOptions,soloObjectFrame} from './solo-route.js?v=84.55.13-lights1';
+import {soloRoutes,selectSoloRoute,soloFiles,soloTestSteps,soloObjectOptions,soloObjectFrame} from './solo-route.js?v=84.55.14-ink1';
 const solo=selectSoloRoute(location.pathname);
 const baseObjects=createObjectDirector();
 let soloEntryAge=0;
@@ -34,7 +35,7 @@ const objectDirector={
  }
 };
 const selectScopedTests=(category='preview',subject='head')=>solo?soloTestSteps(solo,category,selectTestSteps):selectTestSteps(category,subject);
-window.splatBuildEvidence?.scene?.('84.55.13-lights1',solo?.slug??null);
+window.splatBuildEvidence?.scene?.('84.55.14-ink1',solo?.slug??null);
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const masterDirector=createCompositionDirector(), readTransport=createVisualTransport();
@@ -650,6 +651,7 @@ function glitchFrame(dt,transport){
 
 
 
+let studyPreview,studyFrame;
 let copyProgram, subjectProgram, headContributionTarget, isolatedTarget, effects;
 let laneHistory=null,laneHistoryValid=false,laneHistoryIndex=0,lastLaneScope=null;
 function target(width=cv.width,height=cv.height){const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Visual buffer allocation failed');return {tex,fb};}
@@ -670,6 +672,7 @@ function isolateSubjects(pal){
  const samples=[sceneTarget.tex,headContributionTarget.tex,laneHistory?.[laneHistoryIndex][0].tex||headContributionTarget.tex,laneHistory?.[laneHistoryIndex][1].tex||sceneTarget.tex];
  ['combinedTex','headTex','previousHead','previousRoom'].forEach((name,i)=>{gl.activeTexture(gl.TEXTURE3+i);gl.bindTexture(gl.TEXTURE_2D,samples[i]);gl.uniform1i(u(subjectProgram,name),3+i);});
  for(const key of ['head','room'])gl.uniform1fv(u(subjectProgram,key+'Fx[0]'),subjectFx[key]);
+ if(studyPreview)gl.uniform2f(u(subjectProgram,'study'),studyFrame?.amount||0,studyFrame?.age||0);
  gl.uniform1f(u(subjectProgram,'hasHistory'),temporal&&laneHistoryValid?1:0);
  gl.uniform1f(u(subjectProgram,'clock'),phase);gl.uniform1f(u(subjectProgram,'seed'),subjectFx.seed||0);gl.uniform2f(u(subjectProgram,'pixel'),1/cv.width,1/cv.height);
  gl.uniform3fv(u(subjectProgram,'paletteA'),pal.tintA);gl.uniform3fv(u(subjectProgram,'paletteC'),pal.tintC);
@@ -768,7 +771,9 @@ function draw(now,b,bands,travelPulse){
   gl.enable(gl.BLEND);const pal=paletteNow(phase,Number($('color').value)/100); const bg=pal.bg; gl.bindFramebuffer(gl.FRAMEBUFFER,sceneTarget.fb);gl.drawBuffers(subjectFx.active?[gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]:[gl.COLOR_ATTACHMENT0]);gl.clearBufferfv(gl.COLOR,0,new Float32Array([bg[0],bg[1],bg[2],1]));if(subjectFx.active)gl.clearBufferfv(gl.COLOR,1,new Float32Array([0,0,0,0])); if(!visible){gl.bindFramebuffer(gl.FRAMEBUFFER,null);return;}
   const focal=[cv.height/(2*Math.tan(camera.fov*Math.PI/360)),cv.height/(2*Math.tan(camera.fov*Math.PI/360))];
   activeLightFrame=lightFrame(lightingLook.spatial,pal,{color:fxValue('color'),level:fxValue('glow'),accent:paused||reduce||introActive?[0,0,0]:lightAudio,impact:paused||reduce||introActive?0:lightingLook.accent,geometry,warpAmount:roomWarpAmount(),phase,enabled:$('lighting').checked,screenSpill:passageScreenSpill,neutral:introActive||!!testState?.step.inspect||!!testState?.step.lightOnly});
-  gl.useProgram(program); uniforms(program,b,focal);uploadLightFrame(program);gl.uniform1f(u(program,'rawMix'),rawAmount());gl.uniform1f(u(program,'repairMix'),repairAmount());
+  gl.useProgram(program);
+  if(studyPreview)gl.uniform2f(u(program,'study'),studyFrame?.amount||0,studyFrame?.age||0);
+  uniforms(program,b,focal);uploadLightFrame(program);gl.uniform1f(u(program,'rawMix'),rawAmount());gl.uniform1f(u(program,'repairMix'),repairAmount());
   gl.uniform1f(u(program,'peelStyle'),geometry.peelStyle||0);
   const renderedPeel=presentedPeel;gl.uniform1f(u(program,'peelRelease'),geometry.peelRelease||0);
   gl.uniform4f(u(program,'fixtureHits'),musicStory.accent[0],musicStory.accent[1],musicStory.accent[2],musicStory.harmony*.50+musicStory.voice*.25);gl.uniform1f(u(program,'arrivalRepairGate'),arrivalRepairGate());gl.uniform1f(u(program,'filamentAmount'),introActive||testState?.step.openingDemo?0:filamentMix);gl.uniform1f(u(program,'filamentBeat'),musicStory.strand);gl.uniform1f(u(program,'isolate'),isolateAmount());gl.uniform1f(u(program,'roomDark'),testState?.step.lightOnly?.86:roomDarkness());gl.uniform1f(u(program,'roomRecolor'),testState?.step.lightOnly?0:manualMode?Number($('recolor').value)/100:clamp(Math.max(Number($('recolor').value)/100,.25+.65*intent.room+.22*(visual.arch?.[1]||0)))*openingColor());gl.uniform4fv(u(program,'roomArt'),testState?.step.lightOnly?[0,0,0,0]:visual.arch||[0,0,0,0]);gl.uniform2fv(u(program,'architecture'),geometry.architecture);gl.uniform1f(u(program,'roomWarpAmount'),roomWarpAmount());
@@ -920,6 +925,14 @@ function loop(now){
   presentedFade=presentedObjectFade(objectFrame,sortedSubjects.objectSlots,budget,presentedFade,compositionDt,nonHeadOpening()&&nonHeadOpeningAge()<.20||!!sampleStep?.inspect,sortedSubjects.objectSlotGroups);
   const autoFilaments=!manualMode&&!introActive&&$('autoPhases').checked?openingBuild()*Math.max((phaseIndex===7||phaseIndex===6? .85: .0)*Math.sin(Math.PI*clamp(scoreProgress)),responseWeight(2)*(.18+.67*smoothstep(.08,.55,visual.shape))+.20*musicStory.texture+.22*artProfile.strings+.13*musicStory.harmony+.15*intent.texture*intent.particles):0;const filamentTarget=paused||reduce||passage?0:sampleStep&&sampleStep.scene!=='auto'&&!introActive?(sampleStep.filament?sampleEnvelope*.95:0):Math.max(Number($('filaments').value)/100,masterGain('texture')*autoFilaments*(.28+.72*smoothstep(.20,.65,visual.shape)));filamentMix=mix(filamentMix,filamentTarget,1-Math.exp(-dt/3.2));
   repairSmooth=mix(repairSmooth,repairTarget(),1-Math.exp(-dt*(introActive?3.0:1.45)));geometryAudio=geometryAudio.map((v,i)=>mix(v,audioFrame.b[i]*(protectedArrival()?arrivalEnvelope().material:1),1-Math.exp(-dt*2.6)));smoothedMotion=slew(smoothedMotion,effectiveMotion()*(protectedArrival()?arrivalEnvelope().geometry:1),dt,3,.28);geometryRhythm=geometryRhythm.map((v,i)=>mix(v,(manualMode?Math.max(audioFrame.r[i],i===0?beatAccent:0):i===0?musicStory.space*.32:i===1?musicStory.register*.28:i===2?musicStory.strand*.40:0)*(!manualMode?Math.max(.15,openingBuild()):1),1-Math.exp(-dt*(audioFrame.r[i]>v?7:4))));visual.spin=!introActive&&visual.shape>.001?phase*.028:0; lightingLook=lightingDirector.update(paused?0:compositionDt,{enabled:!manualMode&&!reduce&&!paused&&$('lighting').checked&&$('autoPhases').checked&&(!testState||sampleStep?.scene==='auto'||sampleStep?.lightLook!=null||sampleStep?.portraitLook!=null||sampleStep?.roomLight!=null||!!sampleStep?.forceEyes),active:musicPresence>.10,opening:introActive||nonHeadOpening()&&nonHeadOpeningAge()<12,locked:!!passage||sceneState.changing||!masterPermission('allowLight'),head:sceneMix[3],story:{...musicStory,impactLight:musicStory.impactLight*masterGain('light'),beat:musicStory.beat*masterGain('light')},profile:artProfile,cue:!!musicStory.major||intent.phraseChanged,forced:sampleStep?.lightLook??null,portraitForced:sampleStep?.portraitLook??null,roomForced:sampleStep?.roomLight??null,forceEyes:!!sampleStep?.forceEyes,snap:!!sampleStep?.inspect&&!!sampleStep?.lightOnly});eyeGlow=paused||reduce||!$('lighting').checked?0:lightingLook.eye;const priorColorDrift=glitchColorDrift;visual.glitch=glitchFrame(compositionDt,measured);if(sampleStep&&!sampleStep.openingDemo&&sampleStep.scene!=='auto'&&!introActive){glitchColorDrift=0;visual.glitch=0;}if(!manualMode&&!paused&&!reduce)glitchColorDrift=slew(priorColorDrift,glitchColorDrift,dt,4,.08);renderedDarkness=slew(renderedDarkness,darknessTarget(),dt,manualMode?.25:6,manualMode?2:.10);if(paused||reduce||visual.name==='Still')visual.glitch=0;subjectFx=subjectDirector.update(paused?0:compositionDt,{allowed:!introActive&&!paused&&!reduce&&!manualMode&&$('autoPhases').checked&&$('glitchStyle').value==='auto'&&!passage&&!sceneState.changing&&(sceneMix[1]>.85||sceneMix[3]>.85)&&celestial.amount<.02&&(!testState||sampleStep?.scene==='auto'||!!sampleStep?.subjectFx),weights:fxWeights,story:musicStory,cue:!!musicStory.major||intent.phraseChanged,forced:sampleStep?.subjectFx,forcedEffect:sampleStep?.subjectEffect??null,directed:masterAuto&&masterPlan?.family==='optics'&&subjectEffectIndices.includes(masterPlan.variant)?masterPlan:masterAuto&&masterPlan?.family==='ensemble'&&ensemble.slots.some(c=>c.opacity>.25)?{...masterPlan,variant:[6,9,29,30,39,41,26,14][masterPlan.id%8]}:null,master:masterAuto,head:sceneMix[3]>.40,room:sceneMix[1]>.65,copies:ensemble.slots.filter(c=>c.opacity>.25).length,progress:masterPlan?.progress??(sampleStep?Math.min(1,testState.age/sampleStep.duration):.5),performance:Math.max(frameMean,gpuFrameMs)});if(subjectFx.active&&(ensemble.pile>.10||ensemble.slots.some(c=>c.opacity>.10))&&['copy','region'].includes(subjectFx.scope))subjectFx={...subjectFx,scope:'head',slot:0};if(objectFrame.slots.some(s=>s.opacity>.04)&&!passage&&!paused&&!reduce&&!manualMode&&(sampleStep?.objectEffect!=null||masterAuto&&masterPlan?.family==='optics'&&subjectEffectIndices.includes(masterPlan.variant))){const k=sampleStep?.objectEffect??masterPlan.variant,amount=(sampleStep?.objectEffect!=null?.8:fxWeights[k]||0)*Math.max(...objectFrame.slots.map(s=>s.opacity));if(amount>.003){const h=new Float32Array(43),r=new Float32Array(43),g=Float32Array.from(fxWeights);h[k]=amount;g[k]*=1-Math.max(...objectFrame.slots.map(s=>s.opacity));if(sampleStep?.objectEffect!=null)g.fill(0);subjectFx={active:true,scope:'object',objectSlot:sampleStep?.objectSlot??(masterPlan?.id%2?activeObjectSlot(objectFrame,0):activeObjectSlot(objectFrame,1)),key:'object:'+objectFrame.mode+':'+k+':'+(sampleStep?.objectSlot??(masterPlan?.id%2?activeObjectSlot(objectFrame,0):activeObjectSlot(objectFrame,1))),seed:17,head:h,room:r,global:g,temporal:[12,16,17,42].includes(k)};}}
+  if(studyPreview&&!paused){
+    const supported=studyPreview.room?sceneMix[1]>.3:sceneMix[3]>.6;
+    const safe=supported&&!introActive&&!manualMode&&!passage&&!sourceWaiting&&visible>0&&
+      !subjectFx.active&&!sceneState.changing&&!audibleFrame.jump&&$('glitchStyle').value==='auto'&&
+      !objectFrame.slots.some(s=>s.opacity>.01)&&ensemble.strength<.01;
+    studyFrame=studyPreview.step(masterPlan,safe,fxWeights);
+    if(studyFrame?.temporal)subjectFx=studyFrame;
+  }
   if(paused||reduce||manualMode||$('glitchStyle').value!=='auto'||testState&&sampleStep?.scene!=='auto'&&!sampleStep?.subjectFx&&sampleStep?.objectEffect==null){subjectFx.active=false;}if(!subjectFx.active){subjectFx.global=null;laneHistoryValid=false;}const autoOrbit=ready&&!testCameraOverride&&!introActive&&now>=autoResumeAt&&$('autoMove').checked&&!dragging&&!keys.size&&!transition&&now-lastManual>12000&&!paused&&!reduce;
   const viewMode=$('dissolveView').value;
   if(passage||!autoOrbit||manualMode||viewMode!=='auto'){returningOrbit=false;if(!autoOrbit&&now>=viewRecoverUntil)viewRecoverUntil=0;}else if(!isHead()&&orbitAnchor&&geometry.roomShape<.27&&celestial.values[1]<.025&&!cloudGuard.active()){returningOrbit=true;}
@@ -1211,7 +1224,9 @@ async function loadScene(kind){
 async function start(){
   try{
     gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:true}); if(!gl) throw Error('WebGL2 is unavailable.');
-    program=link(vs,fs);postProgram=link(postVS,postFS);copyProgram=link(postVS,copyFS);subjectProgram=link(postVS,subjectFS);postVao=gl.createVertexArray();effects=createEffects(gl,link,postVS,postVao,$);
+    const studyName=params.get('study');
+    studyPreview=!reduce&&!test&&!solo?.group&&!(solo&&studyName==='bleed')&&preview(gl,studyName,vs,subjectFS);
+    program=link(studyPreview?.vs||vs,fs);postProgram=link(postVS,postFS);copyProgram=link(postVS,copyFS);subjectProgram=link(postVS,studyPreview?.subjectFS||subjectFS);postVao=gl.createVertexArray();effects=createEffects(gl,link,postVS,postVao,$);
     vao=gl.createVertexArray(); gl.bindVertexArray(vao); idBuffer=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,idBuffer); gl.enableVertexAttribArray(0); gl.vertexAttribIPointer(0,1,gl.UNSIGNED_INT,4,0); gl.vertexAttribDivisor(0,1);
 
 
