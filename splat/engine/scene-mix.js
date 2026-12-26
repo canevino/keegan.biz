@@ -128,7 +128,7 @@ export function createHeadEnsemble(random=Math.random){
  targets[i]={offset:[x,y,z],scale,opacity:env*reveal*(event.kind==='merge'?1-.30*ease((u/event.length-.24)/.22)*ease((.79-u/event.length)/.18):1),tint:event.independent?(.5+.5*Math.sin(j*2.1+u*.19))*.65:0,stretchX:event.independent?1+env*.28*Math.sin(j*1.8+u*.29)*( .45+.55*texture):1,stretchZ:event.independent?1+env*.36*Math.cos(j*1.5+u*.21)*(.45+.55*harmony):1,treatment:event.independent?[env*(.20+.65*(.5+.5*Math.sin(j*2.4+u*.13))),env*(.15+.65*(.5+.5*Math.cos(j*1.7-u*.19)))*(.45+.55*energy),env*(.12+.72*(.5+.5*Math.sin(j*3.2+u*.11)))*(.45+.55*texture)]:[0,0,0]};}}
  // Fixed slot identity means the sorter and shader agree even during a fade.
  const a=1-Math.exp(-dt/1.15);slots=slots.map((v,i)=>{const t=targets[i],hidden=v.opacity<.003,retiring=t.opacity<.002&&!hidden;return {offset:retiring?v.offset.slice():hidden?t.offset.slice():v.offset.map((x,k)=>x+(t.offset[k]-x)*a),scale:retiring?v.scale:hidden?t.scale:v.scale+(t.scale-v.scale)*a,opacity:v.opacity+(t.opacity-v.opacity)*a,tint:v.tint+(t.tint-v.tint)*a,stretchX:v.stretchX+(t.stretchX-v.stretchX)*a,stretchZ:v.stretchZ+(t.stretchZ-v.stretchZ)*a,treatment:v.treatment.map((x,k)=>x+(t.treatment[k]-x)*a)};});
- return {slots:slots.map((s,i)=>({...s,slotId:event?.kind==='trio'?['facek','facei'][i]:undefined,offset:s.offset.slice()})),kind:event?.kind||'',strength:Math.max(pile,...slots.map(s=>s.opacity)),extent:Math.max(pile*4,0,...slots.map(s=>Math.hypot(...s.offset)*s.opacity)),pile,pileFill,pileSpread,fast,serial};
+ return {slots:slots.map((s,i)=>({...s,slotId:event?.kind==='trio'?['facek','facei'][i]:undefined,offset:s.offset.slice()})),trioPhase:event?.kind==='trio'?progress:-1,kind:event?.kind||'',strength:Math.max(pile,...slots.map(s=>s.opacity)),extent:Math.max(pile*4,0,...slots.map(s=>Math.hypot(...s.offset)*s.opacity)),pile,pileFill,pileSpread,fast,serial};
  }};
 }
 
@@ -140,4 +140,27 @@ export function celestialFlight({progress,amount,mode,origin,center:focus,scale=
  const n=[Math.cos(a)*Math.cos(e),Math.sin(a)*Math.cos(e),Math.sin(e)],side=[-Math.sin(a),Math.cos(a),0],eye=focus.map((v,i)=>v+rad*n[i]+scale*.32*dive*side[i]);
  const aim=focus.map((v,i)=>v-scale*.65*dive*n[i]+scale*.15*dive*side[i]);
  return {eye,aim,fov:54+12*dive,weight:w,dive};
+}
+
+// Measured spectral bands and their transient envelopes, never isolated stems.
+export function createBandLights(){
+ const level=new Float32Array(3),attack=[.14,.11,.085],release=[.63,.48,.36];
+ return (dt,b,r,gain)=>{
+  const t=Math.min(.1,Math.max(0,dt));
+  for(let i=0;i<3;i++){
+   const target=Math.min(1,Math.max(0,(.78*b[i]+.60*r[i])*gain||0));
+   level[i]+= (target-level[i])*(1-Math.exp(-t/(target>level[i]?attack[i]:release[i])));
+  }
+  return level;
+ };
+}
+export function trioLights(level,phase,slug){
+ const [low,mid,high]=level;
+ if(phase==null||phase<0||slug)return [slug==='facei'?low:slug==='facek'?high:mid,0,0];
+ // Slot zero is J. K enters on the right, I on the left.
+ const together=ease((phase-.66)/.16),mean=(low+mid+high)/3;
+ const key=(v,peak)=>v*(.42+.58*ease(1-Math.abs(phase-peak)/.21));
+ const blend=ease(phase/.16)*ease((1-phase)/.13);
+ return [key(mid,.43),key(high,.61),key(low,.25)].map((v,i)=>
+  blend*(v*(1-together)+mean*together)+(i===0?mid*(1-blend):0));
 }
