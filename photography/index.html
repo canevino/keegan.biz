@@ -4,6 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>photography — keegan.biz</title>
+  <meta name="description" content="Browse film photographs and explore an interactive landscape of rural Ireland with layers of drawing and sound by Keegan Andrulis.">
+  <link rel="canonical" href="https://keegan.biz/photography/">
+  <link rel="icon" href="/favicon.ico">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="photography — keegan.biz">
+  <meta property="og:description" content="Browse film photographs and explore an interactive landscape of rural Ireland with layers of drawing and sound by Keegan Andrulis.">
+  <meta property="og:url" content="https://keegan.biz/photography/">
+  <meta property="og:image" content="https://keegan.biz/photography/assets/film3.jpg">
+  <meta property="og:image:alt" content="Black-and-white photograph of sunlight over a rocky headland">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" as="image" href="assets/Fuji400-web.png">
   <link rel="stylesheet" href="/assets/site.css">
   <link rel="stylesheet" href="style.css">
@@ -200,7 +210,7 @@
 
     <section class="photo-canvas" aria-label="Photography">
       <figure class="fuji-interactive" id="fuji-interactive" tabindex="0" aria-label="Interactive landscape photograph with architectural drawing and generative sound">
-        <img class="fuji-base" id="fuji-base" src="assets/Fuji400-web.png" alt="Landscape photograph" draggable="false" fetchpriority="high">
+        <img class="fuji-base" id="fuji-base" src="assets/Fuji400-web.png" alt="A utility pole overlooking the hills of Garraun and Benchoona in rural Ireland" draggable="false" fetchpriority="high">
         <div class="fuji-photo-tint" id="fuji-photo-tint" aria-hidden="true"></div>
 
         <div class="fuji-building-stack" aria-hidden="true">
@@ -286,7 +296,7 @@
       <img
         class="horse horse-main"
         id="horse-main"
-        src="../assets/home/horse.gif"
+        src="/assets/home/horse.webp"
         alt=""
       >
     </div>
@@ -308,12 +318,26 @@
   }
 
 
-  const films =
-    Array.from(
-      { length: 18 },
-      (_, index) =>
-        `assets/film${index + 1}.jpg`
-    );
+  const films = [
+    "Person in a red top looking out between two trees",
+    "Candlelight reflected on a dark tabletop",
+    "Sun breaking over a rocky headland in black and white",
+    "Islands off a misty coast in black and white",
+    "A dark hillside below low clouds in black and white",
+    "Red barn and silo in snow, seen from a car",
+    "Utility poles and wires outside a white house in winter",
+    "A snow-covered opening in a wooded hillside across the water",
+    "A gabled roof rising above a dark fence",
+    "Diagonal shadow crossing the sunlit side of a house",
+    "Evening light on rooftops and overhead wires",
+    "Two people walking along a sandy beach",
+    "A long-legged bird perched by misty water",
+    "Two people sitting beside a stone wall, one holding a phone",
+    "A thin white spire against blue sky and clouds",
+    "Red freight cars on curving tracks beneath a bridge",
+    "Sunlit brown mountain beneath a bank of clouds",
+    "Two small figures below a green mountain in low cloud"
+  ].map((alt, index) => ({ src: `assets/film${index + 1}.jpg`, alt }));
 
 
   /*
@@ -350,7 +374,7 @@
 
 
   films.forEach(
-    (src, index) => {
+    ({ src, alt }, index) => {
 
       const image =
         document.createElement(
@@ -366,8 +390,7 @@
         src;
 
 
-      image.alt =
-        "";
+      image.alt = alt;
 
 
       /*
@@ -401,6 +424,9 @@
         "error",
         () => {
           image.remove();
+          if (!gallery.querySelector("img")) {
+            gallery.textContent = "couldn’t load the film photographs";
+          }
         },
         {
           once: true
@@ -2799,358 +2825,13 @@
 
 <script>
 (() => {
-
-  const clamp = (value, min, max) =>
-    Math.min(
-      Math.max(value, min),
-      max
-    );
-
-
-  function smoothStep(value) {
-
-    const t =
-      clamp(
-        value,
-        0,
-        1
-      );
-
-
-    return (
-      t *
-      t *
-      (
-        3 -
-        (2 * t)
-      )
-    );
-
-  }
-
-
-  const pageShell =
-    document.getElementById(
-      "page-shell"
-    );
-
-
-  const overlay =
-    document.getElementById(
-      "wip-overlay"
-    );
-
-
-  const audio =
-    document.getElementById(
-      "wip-audio"
-    );
-
-
-  const closeButton =
-    document.getElementById(
-      "wip-close"
-    );
-
-
-  const stage =
-    document.getElementById(
-      "collage-stage"
-    );
-
-
-  const HORSE_START =
-    12;
-
-
-  const HORSE_FULL =
-    20;
-
-
-  let overlayOpen =
-    false;
-
-
-  let raf =
-    null;
-
-
-  let openedAt =
-    0;
-
-
-  function horseRevealAt(time) {
-
-    if (
-      time < HORSE_START
-    ) {
-
-      return 0;
-
-    }
-
-
-    return smoothStep(
-      (
-        time -
-        HORSE_START
-      )
-      /
-      (
-        HORSE_FULL -
-        HORSE_START
-      )
-    );
-
-  }
-
-
-  function visualLoop(now) {
-
-    if (
-      !overlayOpen
-    ) {
-
-      return;
-
-    }
-
-
-    /*
-      Follow the cricket track when it is playing.
-
-      The elapsed-time fallback keeps the horse fade working
-      even if a browser refuses audio playback.
-    */
-
-    const elapsed =
-      Math.max(
-        0,
-        (now - openedAt) / 1000
-      );
-
-
-    const time =
-      audio.currentTime > 0
-        ? audio.currentTime
-        : elapsed;
-
-
-    stage.style.setProperty(
-      "--visual-reveal",
-      horseRevealAt(
-        time
-      ).toFixed(4)
-    );
-
-
-    raf =
-      requestAnimationFrame(
-        visualLoop
-      );
-
-  }
-
-
-  async function openWip() {
-
-    if (
-      overlayOpen
-    ) {
-
-      return;
-
-    }
-
-
-    overlayOpen =
-      true;
-
-
-    openedAt =
-      performance.now();
-
-
-    stage.style.setProperty(
-      "--visual-reveal",
-      "0"
-    );
-
-
-    /*
-      Silence the photography composition while the
-      unfinished-page overlay/crickets are active.
-    */
-
-    window.fujiAudio
-      ?.setOverlayMuted(
-        true
-      );
-
-
-    pageShell.classList.add(
-      "is-hidden"
-    );
-
-
-    overlay.classList.add(
-      "is-visible"
-    );
-
-
-    overlay.setAttribute(
-      "aria-hidden",
-      "false"
-    );
-
-
-    audio.pause();
-
-
-    audio.currentTime =
-      0;
-
-
-    audio.volume =
-      0.72;
-
-
-    try {
-
-      await audio.play();
-
-    }
-
-    catch (error) {
-
-      console.log(
-        "Audio could not start:",
-        error
-      );
-
-    }
-
-
-    cancelAnimationFrame(
-      raf
-    );
-
-
-    raf =
-      requestAnimationFrame(
-        visualLoop
-      );
-
-  }
-
-
-  function closeWip() {
-
-    overlayOpen =
-      false;
-
-
-    cancelAnimationFrame(
-      raf
-    );
-
-
-    audio.pause();
-
-
-    audio.currentTime =
-      0;
-
-
-    stage.style.setProperty(
-      "--visual-reveal",
-      "0"
-    );
-
-
-    overlay.classList.remove(
-      "is-visible"
-    );
-
-
-    overlay.setAttribute(
-      "aria-hidden",
-      "true"
-    );
-
-
-    pageShell.classList.remove(
-      "is-hidden"
-    );
-
-
-    /*
-      Restore the photography composition to its previous
-      user-controlled sound state.
-    */
-
-    window.fujiAudio
-      ?.setOverlayMuted(
-        false
-      );
-
-  }
-
-
-  document.addEventListener(
-    "click",
-    event => {
-
-      const link =
-        event.target.closest(
-          "a"
-        );
-
-
-      if (
-        !link ||
-        link.hasAttribute(
-          "data-live-link"
-        )
-      ) {
-
-        return;
-
-      }
-
-
-      event.preventDefault();
-
-
-      openWip();
-
-    }
-  );
-
-
-  closeButton.addEventListener(
-    "click",
-    closeWip
-  );
-
-
-  document.addEventListener(
-    "keydown",
-    event => {
-
-      if (
-        event.key ===
-          "Escape" &&
-        overlayOpen
-      ) {
-
-        closeWip();
-
-      }
-
-    }
-  );
-
+  // Shared navigation owns the popup. Keep the photograph quiet while it is open.
+  const popup = document.getElementById("wip-overlay");
+  new MutationObserver(() => {
+    const open = popup.classList.contains("is-visible");
+    document.getElementById("page-shell").classList.toggle("is-hidden", open);
+    window.fujiAudio?.setOverlayMuted(open);
+  }).observe(popup, { attributes: true, attributeFilter: ["class"] });
 })();
 </script>
 

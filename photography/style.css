@@ -326,7 +326,6 @@
   opacity:0;
   visibility:hidden;
   pointer-events:none;
-  transition:opacity 160ms ease,visibility 160ms ease;
 }
 .wip-overlay.is-visible{opacity:1;visibility:visible;pointer-events:auto}
 .wip-inner{
@@ -381,7 +380,6 @@
   box-shadow:none;
   background:transparent;
   opacity:var(--visual-reveal);
-  transition:opacity 90ms linear;
 }
 
 .horse{
@@ -402,11 +400,7 @@
 }
 
 
-@media (min-width:701px) and (max-width:1240px){
-  .photo-page{
-    padding-top:160px;
-  }
-}
+
 
 /* =========================================================
    MEDIUM / WEIRD DESKTOPS
@@ -613,6 +607,12 @@
   .fuji-splash{display:none}
 }
 
+
+@media (min-width:701px) and (max-width:1240px){
+  .photo-page{
+    padding-top:160px;
+  }
+}
 
 /* Photography below-image controls */
 .fuji-action-row .fuji-control,
