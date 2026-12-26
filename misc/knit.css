@@ -30,3 +30,31 @@
   .knit-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .knit-controls select { font-size: 16px; }
 }
+#knit-panel .letterpress-actions { gap: 4px 18px; }
+#knit-film:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+#knit-film, #knit-status { color: var(--green, #006a44); font: bold 14px Helvetica, Arial, sans-serif; }
+#knit-film :is(button, select) {
+  color: var(--red, #c1272d);
+  background: transparent;
+  font: inherit;
+  border: none;
+  cursor: pointer;
+  min-height: 40px;
+  padding: 0;
+}
+#knit-film button { text-decoration: underline; text-underline-offset: 3px; }
+#knit-film input { accent-color: var(--red, #c1272d); }
+#knit-seek { min-width: 150px; flex: 1; height: 36px; }
+#knit-panel .knit-controls { grid-template-columns: 1.35fr 1.6fr 1fr 1fr 1fr; }
+#knit-panel .knit-controls label { min-width: 0; }
+@media(max-width:700px) {
+  #knit-panel .knit-controls { grid-template-columns: repeat(6, minmax(0,1fr)); }
+  #knit-panel .knit-controls label { grid-column: span 2; }
+  #knit-panel .knit-controls label:nth-child(-n+2) { grid-column: span 3; }
+  #knit-seek { flex-basis: 100%; }
+}
