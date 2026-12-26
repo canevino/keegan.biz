@@ -10,6 +10,16 @@
   >
 
   <title>motion — keegan.biz</title>
+  <meta name="description" content="Four looping motion pieces by Keegan Andrulis, shown side by side in a silent gallery.">
+  <link rel="canonical" href="https://keegan.biz/motion/">
+  <link rel="icon" href="/favicon.ico">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="motion — keegan.biz">
+  <meta property="og:description" content="Four looping motion pieces by Keegan Andrulis, shown side by side in a silent gallery.">
+  <meta property="og:url" content="https://keegan.biz/motion/">
+  <meta property="og:image" content="https://keegan.biz/assets/home/scarf-motion.png">
+  <meta property="og:image:alt" content="Knitted Motion scarf">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link
     rel="stylesheet"
@@ -76,6 +86,7 @@
         <figure class="motion-item">
           <video
             class="motion-video"
+            aria-label="Bike loop"
             src="assets/bike_web.mp4"
             autoplay
             muted
@@ -89,6 +100,7 @@
         <figure class="motion-item">
           <video
             class="motion-video"
+            aria-label="House loop"
             src="assets/house_web.mp4"
             autoplay
             muted
@@ -102,6 +114,7 @@
         <figure class="motion-item">
           <video
             class="motion-video"
+            aria-label="Rocky loop"
             src="assets/rocky_web.mp4"
             autoplay
             muted
@@ -115,6 +128,7 @@
         <figure class="motion-item">
           <video
             class="motion-video"
+            aria-label="Snow loop"
             src="assets/snow_web.mp4"
             autoplay
             muted
@@ -241,7 +255,7 @@
           */
 
           if (
-            video.readyState >=
+            video.error || video.readyState >=
             3
           ) {
 
@@ -389,6 +403,7 @@
         videos.map(
           video => {
 
+            if (video.error) return;
             const promise =
               video.play();
 
@@ -413,7 +428,7 @@
                       video
                         .play()
                         .catch(
-                          () => {}
+                          () => { video.controls = true; }
                         );
 
                     },
@@ -442,9 +457,16 @@
         a playable state.
       */
 
-      loading.classList.add(
-        "is-hidden"
-      );
+      const failed = videos.filter(video => video.error);
+      if (failed.length) {
+        failed.forEach(video => { video.closest("figure").hidden = true; });
+        loading.textContent = failed.length === videos.length
+          ? "couldn’t load the videos. refresh to try again."
+          : "some videos couldn’t load. refresh to try again.";
+        loading.style.minHeight = "0";
+      } else {
+        loading.classList.add("is-hidden");
+      }
 
 
       grid.classList.remove(

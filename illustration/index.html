@@ -10,6 +10,16 @@
   >
 
   <title>illustration — keegan.biz</title>
+  <meta name="description" content="Explore a zoomable sketchbook of drawings by Keegan Andrulis, from city streets and portraits to animals and everyday objects.">
+  <link rel="canonical" href="https://keegan.biz/illustration/">
+  <link rel="icon" href="/favicon.ico">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="illustration — keegan.biz">
+  <meta property="og:description" content="Explore a zoomable sketchbook of drawings by Keegan Andrulis, from city streets and portraits to animals and everyday objects.">
+  <meta property="og:url" content="https://keegan.biz/illustration/">
+  <meta property="og:image" content="https://keegan.biz/assets/home/scarf-illustration.png">
+  <meta property="og:image:alt" content="Knitted Illustration scarf">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link
     rel="stylesheet"
@@ -169,119 +179,101 @@
        FILES
        ===================================================== */
 
-    const files = [
-
-      "animal-01.webp",
-      "animal-02.webp",
-      "animal-03.webp",
-      "animal-04.webp",
-      "animal-05.webp",
-      "animals-06.webp",
-
-      "city-01.webp",
-      "city-02.webp",
-      "city-03.webp",
-
-      "face-01.webp",
-      "face-02.webp",
-      "face-03.webp",
-      "face-04.webp",
-      "face-05.webp",
-      "face-06.webp",
-
-      "figure-01.webp",
-      "figure-02.webp",
-      "figure-03.webp",
-      "figure-04.webp",
-      "figure-05.webp",
-      "figure-06.webp",
-      "figure-07.webp",
-      "figure-08.webp",
-      "figure-09.webp",
-      "figure-10.webp",
-      "figure-11.webp",
-      "figure-12.webp",
-      "figure-13.webp",
-      "figure-14.webp",
-      "figure-15.webp",
-      "figure-16.webp",
-      "figure-17.webp",
-      "figure-18.webp",
-      "figure-19.webp",
-      "figure-20.webp",
-
-      "fishing-01.webp",
-      "fishing-02.webp",
-      "fishing-03.webp",
-      "fishing-04.webp",
-      "fishing-05.webp",
-      "fishing-06.webp",
-
-      "food-01.webp",
-      "food-02.webp",
-      "food-03.webp",
-      "food-04.webp",
-      "food-05.webp",
-      "food-06.webp",
-      "food-07.webp",
-      "food-08.webp",
-      "food-09.webp",
-      "food-10.webp",
-
-      "ghost-1.webp",
-      "ghost-02.webp",
-
-      "group-01.webp",
-      "group-02.webp",
-      "group-03.webp",
-
-      "house-1.webp",
-      "house-2.webp",
-      "house-03.webp",
-      "house-04.webp",
-      "house-5.webp",
-      "house-6.webp",
-      "house-07.webp",
-      "house-08.webp",
-
-      "insect-01.webp",
-      "insect-02.webp",
-
-      "kitchen-01.webp",
-      "kitchen-02.webp",
-      "kitchen-03.webp",
-      "kitchen-04.webp",
-      "kitchen-05.webp",
-      "kitchen-06.webp",
-
-      "misc-01.webp",
-
-      "multiple-01.webp",
-      "multiple-02.webp",
-      "multiple-03.webp",
-      "multiple-04.webp",
-      "multiple-05.webp",
-
-      "music-01.webp",
-      "music-02.webp",
-      "music-03.webp",
-      "music-04.webp",
-
-      "nature-01.webp",
-
-      "object-1.webp",
-      "object-2.webp",
-      "object-03.webp",
-      "object-04.webp",
-      "object-05.webp",
-
-      "perspective-01.webp",
-
-      "vehicle-01.webp",
-      "vehicle-02.webp",
-      "vehicle-03.webp"
-
-    ];
+    const descriptions = {
+      "animal-01.webp": "Three birds in red, green and blue perched on a line",
+      "animal-02.webp": "A dark, spotted snake curling back and forth",
+      "animal-03.webp": "A frog peering over a ledge with a smoking pipe",
+      "animal-04.webp": "Two frogs side by side, one wearing a tie",
+      "animal-05.webp": "A spotted giraffe with a long upright neck",
+      "animals-06.webp": "A row of colorful birds perched on a person’s very long nose",
+      "city-01.webp": "A colorful row of tall buildings facing a square",
+      "city-02.webp": "Restaurant sign glowing against a dark blue building",
+      "city-03.webp": "City skyline with a small red circle between towers",
+      "face-01.webp": "A bald head with a wide-open mouth",
+      "face-02.webp": "Pencil portrait of a man with a long beard",
+      "face-03.webp": "A long face with closed eyes against a shaded square",
+      "face-04.webp": "Faint blue portrait of a bearded man",
+      "face-05.webp": "A curly-haired man in a collared shirt",
+      "face-06.webp": "A mustached man in profile wearing a cap",
+      "figure-01.webp": "A standing figure in a blue shirt and rust-colored pants",
+      "figure-02.webp": "A bearded gnome wearing a tall pointed hat",
+      "figure-03.webp": "A man in a dark suit carrying a bag",
+      "figure-04.webp": "A standing figure wrapped in a striped garment",
+      "figure-05.webp": "A seated figure leaning forward",
+      "figure-06.webp": "A person leaning on one knee in a chair",
+      "figure-07.webp": "A bearded man in a peaked cap and coat",
+      "figure-08.webp": "A man wearing dark glasses and a flat cap",
+      "figure-09.webp": "A person reclining in an armchair",
+      "figure-10.webp": "Profile of a person in a soft cap",
+      "figure-11.webp": "A man looking over a spread newspaper",
+      "figure-12.webp": "A rider facing forward with knees raised on a small motorbike",
+      "figure-13.webp": "A person in green smoking a pipe",
+      "figure-14.webp": "A person in a plaid cap and dark glasses",
+      "figure-15.webp": "A standing figure in a red uniform and cap",
+      "figure-16.webp": "A seated person looking down at a book",
+      "figure-17.webp": "A reclining figure in dark blue with a hand across the face",
+      "figure-18.webp": "A person tipping a baseball cap low over their face",
+      "figure-19.webp": "A person in a checkered jacket walking with head bowed",
+      "figure-20.webp": "Small studies of people walking and standing",
+      "fishing-01.webp": "A pink worm curving around a fishing hook",
+      "fishing-02.webp": "A slender fish hanging from a line",
+      "fishing-03.webp": "A red-orange fishing lure with two hooks",
+      "fishing-04.webp": "A sketched fishing lure with hook details below",
+      "fishing-05.webp": "An angler holding a long rod over the water",
+      "fishing-06.webp": "A red fish among smaller blue and gray fish",
+      "food-01.webp": "Light pencil study of a strawberry",
+      "food-02.webp": "An egg cracked above a fried egg",
+      "food-03.webp": "A collection of sweets and colorful wrappers",
+      "food-04.webp": "A slice of pepperoni pizza",
+      "food-05.webp": "A bright yolk surrounded by egg white",
+      "food-06.webp": "Red strawberries against a yellow rectangle",
+      "food-07.webp": "A fried egg with crisp brown edges",
+      "food-08.webp": "Three green olives on a pick",
+      "food-09.webp": "A bunch of carrots with leafy tops",
+      "food-10.webp": "A round red tomato with a green stem",
+      "ghost-1.webp": "A sheet ghost eating a baguette",
+      "ghost-02.webp": "A small upright ghost with two dark eyes",
+      "group-01.webp": "Baseball players at home plate",
+      "group-02.webp": "A group of runners wearing numbered bibs",
+      "group-03.webp": "Black-ink drawing of a crowded pub with people talking and drinking",
+      "house-1.webp": "A pink gabled house peeking above a hedge",
+      "house-2.webp": "A small white building in a field of tall grass",
+      "house-03.webp": "A cluster of houses around a steep red roof",
+      "house-04.webp": "A snowy road winding toward a red house",
+      "house-5.webp": "A narrow building with a tall pointed roof",
+      "house-6.webp": "A large gabled house with a smaller wing",
+      "house-07.webp": "A grid of small studies of house fronts",
+      "house-08.webp": "Tiny doorway cut into a tree stump beside a town hall sign",
+      "insect-01.webp": "A pale blue butterfly with wings spread",
+      "insect-02.webp": "A patterned moth with antennae extended",
+      "kitchen-01.webp": "A broad kitchen cleaver with a hole in the blade",
+      "kitchen-02.webp": "A person wearing an apron in a kitchen",
+      "kitchen-03.webp": "A chef bending over a cutting board",
+      "kitchen-04.webp": "A pointed kitchen knife with a dark handle",
+      "kitchen-05.webp": "A mouse seated at a table with a plate",
+      "kitchen-06.webp": "A wooden spoon and three pieces of cutlery",
+      "misc-01.webp": "A utility pole crossed by overhead wires",
+      "multiple-01.webp": "A garden path leading to a red building above a pencil study",
+      "multiple-02.webp": "A fish hanging over a table",
+      "multiple-03.webp": "A figure beside a red-roofed building and trees",
+      "multiple-04.webp": "A fish, faces and geometric forms on one page",
+      "multiple-05.webp": "A seated figure beside a tall winding line",
+      "music-01.webp": "A double bass player reading from a music stand",
+      "music-02.webp": "A violinist holding a bow",
+      "music-03.webp": "A musician playing a trumpet",
+      "music-04.webp": "A seated musician playing a large round-bodied instrument",
+      "nature-01.webp": "A fiery orange sun low on the horizon",
+      "object-1.webp": "A book titled Grimm’s Fairy Tales",
+      "object-2.webp": "An open book standing on its page edges",
+      "object-03.webp": "A lit candle in a handled holder",
+      "object-04.webp": "A key ring with a tag numbered 12",
+      "object-05.webp": "Colored lines converging at a single point",
+      "perspective-01.webp": "A tall tapered tower viewed from below",
+      "vehicle-01.webp": "A red tractor with large black tires",
+      "vehicle-02.webp": "A rocket lifting off on streaks of red and yellow",
+      "vehicle-03.webp": "A blue pickup truck against green hills"
+    };
+    const files = Object.keys(descriptions);
 
 
 
@@ -3118,8 +3110,7 @@
         item.filename;
 
 
-      image.alt =
-        "";
+      image.alt = descriptions[item.filename];
 
 
       image.loading =

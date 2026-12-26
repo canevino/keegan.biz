@@ -160,6 +160,10 @@
   -webkit-user-drag: none;
 }
 
+.motion-item video[controls] {
+  pointer-events: auto;
+}
+
 @media (
   min-width: 1001px
 )
