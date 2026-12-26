@@ -33,6 +33,7 @@
 
 .welcome-word {
   display: block;
+  color: var(--green);
 
   width: max-content;
 
@@ -112,12 +113,6 @@
   visibility: hidden;
 
   pointer-events: none;
-
-  transition:
-    opacity
-    160ms ease,
-    visibility
-    160ms ease;
 }
 
 
@@ -262,8 +257,6 @@
 
 
 .collage-stage {
-  --visual-reveal: 0;
-
   position: relative;
 
   width:
@@ -282,14 +275,6 @@
   box-shadow: none;
 
   background: transparent;
-
-  opacity:
-    var(--visual-reveal);
-
-  transition:
-    opacity
-    90ms
-    linear;
 }
 
 
