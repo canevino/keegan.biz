@@ -500,6 +500,7 @@
 
     .autoplay-player {
       display: none;
+      overflow-wrap: anywhere;
       width: calc(100% - var(--capture-column, 132px) - 12px);
       margin: 0;
       font-size: 13px;
@@ -891,6 +892,10 @@
 
       display: none;
       place-items: center;
+      /* Only the gaps above and below the result flex with the artwork. */
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, var(--win-space, .5fr)) auto auto minmax(0, 1fr);
+      overflow-wrap: anywhere;
 
       overflow: hidden;
 
@@ -924,10 +929,9 @@
     }
 
     .home-chess .win-art-title {
-      position: absolute;
-
-      top: 10px;
-      left: 10px;
+      grid-row: 1;
+      justify-self: start;
+      margin: 10px;
 
       z-index: 3;
 
@@ -954,7 +958,7 @@
 
 
     .home-chess .win-title {
-      position: relative;
+      grid-row: 3;
       z-index: 2;
       width: fit-content;
       max-width: 62%;
@@ -968,21 +972,14 @@
       letter-spacing: -.055em;
       font-weight: 700;
       box-shadow: 6px 6px 0 rgba(193, 39, 45, .72);
-
-      transform:
-        translateY(
-          var(--win-title-y, -72px)
-        );
     }
 
     .home-chess .win-condition {
-      position: absolute;
-      left: 50%;
-      top: 50%;
+      grid-row: 4;
       z-index: 3;
       width: max-content;
       max-width: 70%;
-      margin: 0;
+      margin: 10px 0;
       padding: 3px 5px 4px;
       background: var(--board-paper);
       color: var(--board-red);
@@ -990,16 +987,6 @@
       line-height: 1;
       font-weight: 700;
       text-align: center;
-
-      transform:
-        translate(
-          -50%,
-          calc(
-            -50% +
-            var(--win-title-y, -72px) +
-            64px
-          )
-        );
     }
 
 
@@ -1447,31 +1434,15 @@
         font-size: clamp(20px, 6.2vw, 28px);
         line-height: .92;
         box-shadow: 3px 3px 0 rgba(193, 39, 45, .72);
-
-        transform:
-          translateY(
-            var(--win-title-y-mobile, -42px)
-          );
       }
 
 
       .home-chess .win-condition {
         font-size: 9px;
-
-        transform:
-          translate(
-            -50%,
-            calc(
-              -50% +
-              var(--win-title-y-mobile, -42px) +
-              39px
-            )
-          );
       }
 
       .home-chess .win-art-title {
-        top: 7px;
-        left: 7px;
+        margin: 7px;
         max-width: calc(100% - 14px);
         font-size: 9px;
       }
@@ -1935,9 +1906,9 @@
       grid-column: 3;
       grid-row: 1;
 
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.15;
     }
 
     .home-chess .review-controls > :nth-child(4) {
@@ -9770,7 +9741,7 @@
         autoplayMoves.length
       ) {
 
-        window.setTimeout(
+        autoplayTimer = window.setTimeout(
           () => {
 
             if (
@@ -10759,12 +10730,6 @@
         info:
           "Lucas van Leyden, c. 1508. Netherlands.",
 
-        winTitleY:
-          -72,
-
-        winTitleYMobile:
-          -42,
-
         src:
           "https://upload.wikimedia.org/wikipedia/commons/a/a4/Luca_di_leida%2C_partita_a_scacchi%2C_1518_ca._02.JPG"
       },
@@ -10776,12 +10741,7 @@
         info:
           "Ludwig Deutsch, 1896.",
 
-        winTitleY:
-          -154,
-
-        winTitleYMobile:
-          -98,
-
+        winSpace: ".1fr",
         src:
           "https://upload.wikimedia.org/wikipedia/commons/b/b2/The_Chess_Game.jpg"
       },
@@ -10792,12 +10752,6 @@
 
         info:
           "Historic photo. Golestan Palace, Iran.",
-
-        winTitleY:
-          -72,
-
-        winTitleYMobile:
-          -42,
 
         src:
           "https://upload.wikimedia.org/wikipedia/commons/7/73/Golestan_Palace_Album_No._108-7.jpg"
@@ -10810,12 +10764,7 @@
         info:
           "Paris, c. 1300. Carved ivory.",
 
-        winTitleY:
-          122,
-
-        winTitleYMobile:
-          82,
-
+        winSpace: "4fr",
         src:
           "https://upload.wikimedia.org/wikipedia/commons/9/91/Chess_playing_Louvre_OA117.jpg"
       },
@@ -10826,12 +10775,6 @@
 
         info:
           "12th c. Isle of Lewis, Outer Hebrides.",
-
-        winTitleY:
-          -72,
-
-        winTitleYMobile:
-          -42,
 
         src:
           "https://upload.wikimedia.org/wikipedia/commons/1/1c/NMSLewisChessmen28.jpg"
@@ -10844,12 +10787,6 @@
         info:
           "Jacob Lawrence, 1970. Lithograph. Harvard Art Museums/Fogg Museum.",
 
-        winTitleY:
-          -72,
-
-        winTitleYMobile:
-          -42,
-
         src:
           "https://images.harvardartmuseums.org/urn-3:HUAM:807534:IMAGE/full/!3000,3000/0/default.jpg"
       },
@@ -10861,12 +10798,6 @@
         info:
           "Josef Hartwig, 1922. Wood and felt. Harvard Art Museums/Busch-Reisinger Museum.",
 
-        winTitleY:
-          -72,
-
-        winTitleYMobile:
-          -42,
-
         src:
           "https://images.harvardartmuseums.org/urn-3:HUAM:DDC107927_dynmc:IMAGE/full/!3000,3000/0/default.jpg"
       },
@@ -10877,12 +10808,6 @@
 
         info:
           "Boardman Robinson, 1920. Lithograph. Harvard Art Museums/Fogg Museum.",
-
-        winTitleY:
-          -72,
-
-        winTitleYMobile:
-          -42,
 
         src:
           "https://images.harvardartmuseums.org/urn-3:HUAM:INV159891_dynmc:IMAGE/full/!3000,3000/0/default.jpg"
@@ -10943,6 +10868,8 @@
     }
 
 
+    let resultVersion = 0;
+
     async function showWin(
       winner,
       condition =
@@ -10963,34 +10890,12 @@
         "b";
 
 
-      if (
-        !currentWinImage
-      ) {
-        currentWinImage =
-          await chooseWinImage();
+      const version = ++resultVersion;
+      if (!currentWinImage) {
+        winImage.hidden = true;
+        winArtTitle.hidden = true;
+        winOverlay.style.removeProperty("--win-space");
       }
-
-      winImage.src =
-        currentWinImage.src;
-
-      winImage.alt =
-        `${currentWinImage.title}. ${currentWinImage.info}`;
-
-      winArtTitle.innerHTML =
-        `<strong>${currentWinImage.title}</strong><br>${currentWinImage.info}`;
-
-
-      winOverlay.style.setProperty(
-        "--win-title-y",
-        `${currentWinImage.winTitleY ?? -72}px`
-      );
-
-
-      winOverlay.style.setProperty(
-        "--win-title-y-mobile",
-        `${currentWinImage.winTitleYMobile ?? -42}px`
-      );
-
 
       winTitle.textContent =
         isDraw
@@ -11003,6 +10908,9 @@
       winCondition.textContent =
         condition;
 
+      if (gameMode === "autoplay") {
+        statusElement.textContent = `autoplay · move ${matchHistory.length - 1} / ${autoplayMoves.length}`;
+      }
 
       winOverlay.style.setProperty(
         "--winner-color",
@@ -11049,12 +10957,24 @@
         "aria-hidden",
         "true"
       );
+      // Never block the controls on remote artwork or reopen a reset game.
+      if (!currentWinImage) {
+        const image = await chooseWinImage();
+        if (version !== resultVersion) return;
+        currentWinImage = image;
+      }
 
+      winOverlay.style.setProperty("--win-space", currentWinImage.winSpace ?? ".5fr");
+      winImage.src = currentWinImage.src;
+      winImage.alt = `${currentWinImage.title}. ${currentWinImage.info}`;
+      winArtTitle.innerHTML = `<strong>${currentWinImage.title}</strong><br>${currentWinImage.info}`;
+      winImage.hidden = false;
+      winArtTitle.hidden = false;
     }
 
 
     function hideResultUI() {
-
+      resultVersion++;
       winCondition.textContent =
         "";
 
@@ -12302,7 +12222,8 @@
       ) {
 
         showWin(
-          matchWinner
+          matchWinner,
+          winCondition.textContent
         );
 
       }
