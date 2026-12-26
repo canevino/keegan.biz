@@ -22,14 +22,14 @@ import { wadaPalettes } from '/splat/engine/wada.js';
       const a = Math.max(u,v), b = Math.min(u,v);
       if (v >= 8) return v === 9 ? 1 : fold(x+floor(2*t),4) < 1 ? 3 : 2;
       if (a === 0 || (a === 2 && b === 0)) return 3;
-      if (a + Math.min(b, a-b)*2 <= 6 + 1.7*sin(t + .12*y)) return 1;
+      if (a + Math.min(b, a-b)*2 <= 6 + (moving ? 1.7*sin(t + .12*y) : 0)) return 1;
       return u+v === 8 || (u===9 && v<2) ? 2 : 0;
     },
     'welsh cross'(x,y,t) {
       const u = fold(x,24), v = fold(y,24);
       const d = Math.max(Math.min(u,v),Math.max(u,v)-5);
       if (d <= 1) return 3;
-      if (d < 4 + sin(t + y*.13)) return 1;
+      if (d < 4 + (moving ? sin(t + y*.13) : 0)) return 1;
       if (Math.min(u,v) >= 8) return (u+v)%2 ? 1 : 2;
       return d === 6 ? 2 : 0;
     },
@@ -60,8 +60,97 @@ import { wadaPalettes } from '/splat/engine/wada.js';
       if (v>=4) return v===5 ? 1 : fold(x+floor(t*2),4)===0 ? 2 : 0;
       return u+v===3 ? 1 : u+v<2 ? 3 : 0;
     },
+    // Original studies of textile construction, not reproductions of named motifs.
+    // Ghanaian strip weaving · Met 894795
+    'strip cloth'(x,y,t) {
+      const u=fold(x,12), v=fold(y+12*Math.round(x/12)+floor(3*t),24);
+      if (u>=5) return u===6 ? 3 : 0;
+      if (v<5) return (u+v)%2 ? 2 : 1;
+      return v===6 || v===9 ? 1 : u<2 ? 3 : 0;
+    },
+    'warp bars'(x,y,t) {
+      const u=fold(x,18), v=fold(y+floor(2*t),16);
+      if (u===9 || v===8) return 1;
+      if (u>5) return v%3 ? 0 : 2;
+      return v<=2 ? 3 : u===0 || u===4 ? 1 : 0;
+    },
+    // Andean tunic panels · Met, The Andean Tunic exhibition
+    'andean checks'(x,y,t) {
+      const u=fold(x,20), v=fold(y+floor(2*t),20);
+      const split=(u<5)!==(v<5);
+      if (abs(u-5)+abs(v-5)<=2) return 3;
+      if (u===5 || v===5) return 2;
+      return split ? 1 : 0;
+    },
+    'terraces'(x,y,t) {
+      const a=floor(fold(x,24)/3), b=fold(y+floor(t*2),24);
+      const d=abs(b-3*a);
+      return d===0 ? 1 : d<=2 ? 2 : d>=9 ? 3 : 0;
+    },
+    // Japanese counted stitching · LACMA 218796
+    'kogin rows'(x,y,t) {
+      const v=fold(y,16), u=fold(x+8*Math.round(y/16),16);
+      if (v===8) return 0;
+      if (v%2) return u===v ? 2 : 0;
+      if (u===0 && v===0) return 3;
+      return u<=6-v+Math.round(sin(t)) ? 1 : 0;
+    },
+    'running lines'(x,y,t) {
+      const u=fold(x,12), v=fold(y,12);
+      if (u+v===6) return 3;
+      if (!u && fold(y+floor(3*t),6)<2) return 1;
+      if (!v && fold(x-floor(3*t),6)<2) return 1;
+      return u===3 && v===1 ? 2 : 0;
+    },
+    // Gujarat and Sindh block printing · Ashmolean Newberry collection
+    'block flowers'(x,y,t) {
+      const u=fold(x,22), v=fold(y,22);
+      const a=Math.max(u,v), b=Math.min(u,v);
+      if (a===11) return b%3 ? 2 : 1;
+      if (a+b<=2) return 3;
+      if ((a-6)**2+b*b<=7+2*sin(t)) return 1;
+      if ((a-5)**2+(b-5)**2<=5) return 2;
+      return a+b===17 ? 3 : 0;
+    },
+    'printed tile'(x,y,t) {
+      const u=fold(x,16),v=fold(y,16);
+      const d=abs(Math.hypot(u,v)-6);
+      if (u+v<=2) return 3;
+      if (d<1+.5*sin(t)) return 1;
+      return u===v || Math.min(u,v)===0 ? 2 : 0;
+    },
+    // Diagonal plaiting · Te Papa topic 3647
+    'plait'(x,y,t) {
+      const a=x+y+floor(t*2), b=x-y;
+      const over=(Math.round(a/8)+Math.round(b/8))%2===0;
+      const d=fold(over?a:b,8);
+      return d===4 ? 0 : d===3 ? 3 : over ? 1 : 2;
+    },
+    'basket twill'(x,y,t) {
+      const u=fold(x,8),v=fold(y,8);
+      if (u===4 || v===4) return 0;
+      const over=fold(Math.round(x/8)-Math.round(y/8)+floor(t),4)<2;
+      return (over?u:v)===2 ? 3 : over?1:2;
+    },
+    // Anatolian flatweave borders · Met 455276
+    'kilim teeth'(x,y,t) {
+      const v=fold(y,24), u=fold(x+floor(t*2),12);
+      if (v===12 || v===0) return 1;
+      if (v<=u) return 2;
+      if (v>=u+6) return 3;
+      return v===u+3 ? 1 : 0;
+    },
+    // American strip piecing · Met 18361
+    'log cabin'(x,y,t) {
+      const u=fold(x,40)-10,v=fold(y,40)-10;
+      const a=Math.max(abs(u),abs(v));
+      if (a<2) return 3;
+      if (a===10) return 0;
+      const stripe=fold(a+floor(2*t),6)<2;
+      return u+v<0 ? (stripe?1:2) : (stripe?3:0);
+    },
     'soundings'(x,y,t) {
-      const d=Math.hypot(x+16*cos(t),y+10*sin(t*.8)) + 3*sin(y*.2+t);
+      const d=!moving ? Math.hypot(fold(x,40),fold(y,40)) : Math.hypot(x+16*cos(t),y+10*sin(t*.8)) + 3*sin(y*.2+t);
       return fold(d-t*4,10)<1 ? 1 : fold(d-t*4,20)<4 ? 3 : fold(d,30)<5 ? 2 : 0;
     },
     'mirror band'(x,y,t) {
@@ -78,7 +167,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     rosette(x, y, t) {
       const v = fold(y, 24);
       const u = fold(x + 12 * Math.round(y / 24), 24);
-      const pulse = 1.6 * sin(t + .18 * y);
+      const pulse = moving ? 1.6 * sin(t + .18 * y) : 0;
       const a = Math.max(u, v), b = Math.min(u, v);
       if (v >= 10) return v === 11 ? 2 : fold(x + floor(t * 2), 4) === 0 ? 3 : 1;
       if (u + v < 2.6 + pulse) return 3;
@@ -87,11 +176,11 @@ import { wadaPalettes } from '/splat/engine/wada.js';
       return u >= 10 && v <= 12 - u ? 3 : 0;
     },
     tide(x, y, t) {
-      const d = fold(y + 4 * sin(x * .19 + t) + 2 * sin(.31 * x - t + y * .13), 17);
+      const d = !moving ? fold(y+Math.round(4*cos(fold(x,32)*Math.PI/16)),17) : fold(y + 4 * sin(x * .19 + t) + 2 * sin(.31 * x - t + y * .13), 17);
       return d < 1 ? 3 : d < 3 ? 1 : d < 5 ? 2 : 0;
     },
     contour(x, y, t) {
-      const d = fold(6 * sin(.11 * x + t) + 5 * cos(.14 * y - t * .7)
+      const d = !moving ? fold(fold(x,30)+Math.round(4*cos(fold(y,24)*Math.PI/12)),9) : fold(6 * sin(.11 * x + t) + 5 * cos(.14 * y - t * .7)
         + 3 * sin(.17 * (x + y)) + y * .35, 9);
       return d < .65 ? 1 : d < 1.4 ? 2 : d > 4 ? 3 : 0;
     },
@@ -251,13 +340,15 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   }
   const actions = panel.querySelector('.letterpress-actions');
   actions.insertAdjacentHTML('beforeend', `
+    <button id="knit-photo">open image</button>
+    <input type="file" hidden accept="image/*" id="knit-image">
     <button id="knit-upload">open video</button>
     <input type="file" hidden accept="video/*" id="knit-file">
     <span role="status" id="knit-status"></span>`);
   actions.insertAdjacentHTML('afterend', `
     <div id="knit-film" hidden>
       <input type="range" aria-label="Seek video" id="knit-seek" min="0" step=".01">
-      <select id="knit-fit" aria-label="Video framing"><option>fit</option><option>crop</option></select>
+      <select id="knit-fit" aria-label="Framing"><option>fit</option><option>crop</option></select>
       <select id="knit-speed" aria-label="Video speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
       <label><input id="knit-loop" type="checkbox" checked>loop</label>
       <button id="knit-remove">remove</button>
@@ -265,27 +356,82 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   const film=control('film'), file=control('file'), seek=control('seek'), status=control('status');
   const sample=document.createElement('canvas');
   const pixels=sample.getContext('2d',{willReadFrequently:true});
-  let video, pending, tones;
+  let video, pending, tones, photo;
+  const imageFile=control('image');
+  function showMedia(still) {
+    film.hidden=false;
+    pattern.disabled=true;
+    for (const item of [seek,control('speed'),control('loop').parentElement,play,record]) {
+      item.style.display=still?'none':'';
+    }
+    status.textContent='';
+    stitches.forEach(s=>s.tone=undefined);
+  }
+  function clearPhoto() {
+    photo=null;
+    showMedia(false);
+  }
+  control('photo').onclick=()=>imageFile.click();
+  imageFile.onchange=()=>{
+    const source=imageFile.files[0];
+    imageFile.value='';
+    if (!source) return;
+    dispose(pending);
+    const img=pending=new Image();
+    status.textContent='loading…';
+    img.onerror=()=>{
+      if (pending!==img) return;
+      dispose(img);
+      pending=null;
+      status.textContent='can’t open image';
+    };
+    img.onload=()=>{
+      if (pending!==img) return;
+      if (!img.naturalWidth || !img.naturalHeight) return img.onerror();
+      // Snapshot one frame, including for animated image files.
+      const still=document.createElement('canvas');
+      const scale=Math.min(1,2048/Math.max(img.naturalWidth,img.naturalHeight));
+      still.width=Math.max(1,Math.round(img.naturalWidth*scale));
+      still.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      still.getContext('2d').drawImage(img,0,0,still.width,still.height);
+      dispose(img);
+      pending=null;
+      dispose(video);
+      video=null;
+      photo=still;
+      showMedia(true);
+      draw();
+      animate();
+    };
+    img.src=URL.createObjectURL(source);
+  };
   function dispose(v) {
     if (!v) return;
+    if (v instanceof HTMLImageElement) {
+      v.onload=v.onerror=null;
+      URL.revokeObjectURL(v.src);
+      v.removeAttribute('src');
+      return;
+    }
     v.onloadeddata=v.onerror=v.onseeked=v.onended=null;
     v.pause();
     URL.revokeObjectURL(v.src);
     v.removeAttribute('src');
     v.load();
   }
-  function removeVideo() {
+  function removeMedia() {
     dispose(pending);
     pending=null;
     dispose(video);
     video=null;
+    clearPhoto();
     film.hidden=true;
     pattern.disabled=false;
     status.textContent='';
     draw();
     animate();
   }
-  control('remove').onclick=removeVideo;
+  control('remove').onclick=removeMedia;
   control('upload').onclick=()=>file.click();
   file.onchange=()=>{
     const source=file.files[0];
@@ -298,24 +444,22 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     v.preload="auto";
     v.defaultMuted=true;
     v.onerror=()=>{
-      if (v===video) removeVideo();
+      if (v===video) removeMedia();
       else if (v===pending) { dispose(v); pending=null; }
-      status.textContent='can’t read video';
+      status.textContent='can’t open video';
     };
     v.onloadeddata=()=>{
       if (!v.videoWidth || !Number.isFinite(v.duration) || !v.duration) return v.onerror();
       dispose(video);
+      photo=null;
       video=v;
       pending=null;
-      status.textContent='';
-      film.hidden=false;
-      pattern.disabled=true;
+      showMedia(false);
       seek.max=v.duration;
       v.loop=control('loop').checked;
       v.playbackRate=+control('speed').value;
       v.onseeked=()=>{ draw(); };
       v.onended=()=>{ moving=false; draw(); finish(); animate(); };
-      stitches.forEach(s=>s.tone=undefined);
       draw();
       animate();
     };
@@ -330,22 +474,25 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   // Decode at one sample per stitch. Use the same central crop as the
   // pattern lens, with a small dead band to suppress quantization chatter.
   function frame() {
-    if (video.readyState<2) return;
+    if (video && video.readyState<2) return;
+    const source=photo || video;
+    const width=photo ? photo.width : video.videoWidth;
+    const height=photo ? photo.height : video.videoHeight;
     const w=sample.width,h=sample.height;
-    const sx=1440/video.videoWidth, sy=900/video.videoHeight;
+    const sx=1440/width, sy=900/height;
     const scale=(control('fit').value==='fit'?Math.min:Math.max)(sx,sy);
-    const dw=video.videoWidth*scale/pitch, dh=video.videoHeight*scale/(.75*pitch);
+    const dw=width*scale/pitch, dh=height*scale/(.75*pitch);
     pixels.fillStyle='#000';
     pixels.fillRect(0,0,w,h);
-    pixels.drawImage(video,(w-dw)/2,(h-dh)/2,dw,dh);
-    seek.value=video.currentTime;
+    pixels.drawImage(source,(w-dw)/2,(h-dh)/2,dw,dh);
+    if (video) seek.value=video.currentTime;
     return pixels.getImageData(0,0,w,h).data;
   }
   function quantize(data,s) {
     const i=s.index*4;
     const value=(data[i]*.299+data[i+1]*.587+data[i+2]*.114)/255;
     const next=Math.round(value*(tones.length-1));
-    if (s.tone===undefined || abs(value*(tones.length-1)-s.tone)>.56) s.tone=next;
+    if (photo || s.tone===undefined || abs(value*(tones.length-1)-s.tone)>.56) s.tone=next;
     return tones[s.tone];
   }
   let stitches, tiles, pitch, time = 0, last = 0, timer;
@@ -384,14 +531,14 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     }
   }
   function draw() {
-    const data=video && frame();
+    const data=(photo || video) && frame();
     if (video && !data) return;
     const design = designs[control('pattern').value];
     ctx.fillStyle = '#1c1017';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     const width = Math.ceil(pitch * 2);
     for (const s of stitches) {
-      const color = data ? quantize(data,s) : design(s.x, s.y, time + s.delay);
+      const color = data ? quantize(data,s) : design(s.x, s.y, moving ? time + s.delay : 0);
       ctx.drawImage(tiles[color][s.variant], s.left, s.top, width, width);
     }
   }
@@ -401,7 +548,8 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     play.textContent = moving ? 'motion on' : 'motion off';
     play.setAttribute('aria-pressed',String(moving));
     last = performance.now();
-    if (!moving || panel.hidden || document.hidden) {
+    if (!moving && !panel.hidden && !photo && !video) draw();
+    if (photo || !moving || panel.hidden || document.hidden) {
       video?.pause();
       return;
     }
@@ -433,7 +581,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   close.onclick = () => {
     finish();
     panel.hidden = true;
-    if (video || pending) removeVideo();
+    if (photo || video || pending) removeMedia();
     panel.classList.remove('is-open');
     home.classList.remove('knit-open');
     launcher.setAttribute('aria-expanded', 'false');
@@ -484,6 +632,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   }
   record.onclick=()=>{
     if (recorder) return finish();
+    if (pending || photo) return;
     let stream;
     const previous=moving;
     const parts=[];
@@ -492,7 +641,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
       stream?.getTracks().forEach(track=>track.stop());
       recorder=null;
       record.textContent='save video';
-      play.disabled=control('upload').disabled=control('remove').disabled=false;
+      play.disabled=control('photo').disabled=control('upload').disabled=control('remove').disabled=false;
       moving=previous && !video?.ended && moving;
       animate();
     }
@@ -512,7 +661,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
       };
       capture.start(1000);
       status.textContent='';
-      play.disabled=control('upload').disabled=control('remove').disabled=true;
+      play.disabled=control('photo').disabled=control('upload').disabled=control('remove').disabled=true;
       moving=true;
       animate();
       draw();
@@ -524,7 +673,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
       },1000);
     } catch {
       reset();
-      status.textContent='video recording unavailable in this browser';
+      status.textContent='can’t record here';
     }
   };
 })();
