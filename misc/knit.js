@@ -15,28 +15,26 @@ import { wadaPalettes } from '/splat/engine/wada.js';
 
   // Coordinates are in stitches, with the repeat centered in the swatch.
   const wrap=(v,n)=>((v%n)+n)%n;
-  // Half chart mirrored at the middle of the crown and heart. Hands meet
-  // under the point, with open stitches between the thumb and fingers.
+  // Read each counted row from the heart centre out to the cuff.
   const ring=[
     '1','11','1','11111','1..111','1...11','1...11',
     '111111','122221','111111','',
     '..3333',
-    '..33333...11',
-    '33333333.1111',
-    '33333333.11111',
-    '33333333..11111',
-    '33333333....1111..1111',
-    '3333333......111111221',
-    '333333.....11111111221',
-    '33333....1111111111221',
-    '3333....11111111111221',
-    '333...111..11111111221',
-    '33...111.111.111111221',
-    '3..111..111.1111111221',
-    '..111.111..111111.1111',
-    '.....111.111..111',
-    '...111..111.111',
-    '..111.111..111',
+    '.333333',
+    '33333333111',
+    '3333333311111',
+    '33333333..11111...11111',
+    '33333333...111111112121',
+    '3333333..11111111112121',
+    '333333.1111111111112121',
+    '33333.1111..11111112121',
+    '3333.111..1111111112121',
+    '333.111.111111111112121',
+    '33.111.111..11111112121',
+    '3.111.111.1111111111111',
+    '..11.111.111.1111',
+    '....111.111.111',
+    '.......111.111',
     '..........11',
   ];
   // Original five-bit rows. Lowercase descenders use the final two rows.
@@ -96,7 +94,98 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     '......111',
     '.......1'
   ];
+  // Original studies after the motif list at aon-celtic.com/pages/free-cross-stitch.
+  // Paint stepped ribbons once. A cleared edge lets the top strand cross
+  // the lower one even when both strands use the same yarn.
+  function ribbonChart(w,h,draw) {
+    const grid=new Uint8Array(w*h);
+    function line(ink,r,...points) {
+      let [x,y]=points;
+      for(let i=2;i<points.length;i+=2) {
+        const dx=points[i]-x,dy=points[i+1]-y,n=Math.max(abs(dx),abs(dy),1);
+        for(let j=0;j<=n;j++) {
+          const u=Math.round(x+j*dx/n),v=Math.round(y+j*dy/n);
+          for(let a=-r;a<=r;a++) for(let b=-r;b<=r;b++)
+            if(a*a+b*b<=r*r+(r===1 ? 1 : 0)) grid[wrap(v+b,h)*w+wrap(u+a,w)]=ink;
+        }
+        x+=dx; y+=dy;
+      }
+    }
+    function over(ink,...p) {
+      const gap=p.slice();
+      for(const i of [0,1,p.length-2,p.length-1])
+        gap[i]+=Math.sign(p[i<2?i+2:i-2]-p[i]);
+      line(0,2,...gap);
+      line(ink,1,...p);
+    }
+    draw(line,over);
+    return (x,y,t)=>{
+      const c=grid[wrap(y+floor(h/2),h)*w+wrap(x+floor(w/2),w)];
+      return c===3 && moving && sin(t+x*.12+y*.08)>.8 ? 1 : c;
+    };
+  }
   const designs = {
+    'celtic cross':ribbonChart(37,37,(line,over)=>{
+      for(let i=0;i<4;i++) {
+        const turn=(...points)=>{
+          for(let j=0;j<i;j++) for(let k=0;k<points.length;k+=2)
+            [points[k],points[k+1]]=[36-points[k+1],points[k]];
+          return points;
+        };
+        line(i%2?3:1,1,...turn(13,14,13,6,16,3,20,3,23,6,23,14));
+        line(2,0,...turn(5,6,6,5,7,6,6,7,5,6));
+      }
+      line(3,1,18,9,27,18,18,27,9,18,18,9);
+      over(1,13,9,13,15); over(1,23,21,23,27);
+      over(1,21,13,27,13); over(1,9,23,15,23);
+      line(1,1,18,17,19,18,18,19,17,18,18,17);
+    }),
+    'trefoil knot':ribbonChart(35,64,(line,over)=>{
+      for(const flip of [false,true]) {
+        const path=(...p)=>p.map((v,i)=>flip && i%2 ? 63-v : v);
+        line(1,1,...path(17,3,24,11,24,19,20,24,13,27,3,27,6,18,12,14,22,14,28,18,31,27,21,27,14,24,10,19,10,11,17,3));
+        over(3,...path(6,18,12,14,14,14));
+        over(3,...path(24,11,24,19));
+        over(3,...path(14,24,21,27,23,27));
+      }
+    }),
+    'kells bird':ribbonChart(40,36,(line,over)=>{
+      line(3,1,22,21,30,18,34,12,33,7,29,5,25,8,26,12,29,12);
+      line(1,2,11,9,11,19,16,25,23,26,34,21);
+      line(1,3,10,9,13,9,14,19,19,22);
+      line(3,1,3,13,4,9,8,9);
+      line(0,1,11,9,11,9); line(2,0,11,9,11,9);
+      line(0,1,14,15,19,20,25,20);
+      over(3,14,16,18,14,27,16,21,21,17,21,14,16);
+      line(2,0,16,16,22,17);
+      line(1,1,25,23,30,22);
+      line(3,0,15,27,15,31,11,31,20,31,20,28);
+    }),
+    'spiral border':ribbonChart(48,28,(line)=>{
+      for(let i=0;i<2;i++) {
+        const p=[0,14,0,8,4,4,18,4,22,8,22,17,17,22,9,22,5,18,5,12,8,9,15,9,17,11,17,15,15,17,11,17,10,15,11,14];
+        line(i?3:1,1,...p.map((v,j)=>j%2 ? i?28-v:v : 24*i+v));
+        line(2,0,24*i,26,24*i+23,26);
+        line(1,1,22+24*i,14,24+24*i,14);
+      }
+    }),
+    'eternity knot':ribbonChart(40,24,(line,over)=>{
+      line(1,1,0,12,7,5,13,5,27,19,33,19,40,12);
+      line(3,1,0,12,7,19,13,19,27,5,33,5,40,12);
+      over(1,16,8,24,16); over(3,-4,8,4,16);
+      line(2,1,10,12,10,12); line(2,1,30,12,30,12);
+    }),
+    'triangle knot':ribbonChart(32,34,(line,over)=>{
+      for(const [x,y] of [[0,0],[16,17]]) {
+        line(1,1,x,y+18,x+16,y+2,x+32,y+18);
+        line(3,1,x,y+13,x+32,y+13);
+        line(2,0,x+12,y+11,x+16,y+7,x+20,y+11);
+      }
+      for(const [x,y] of [[0,0],[16,17]]) {
+        over(1,x+24,y+10,x+30,y+16);
+        over(3,x+2,y+13,x+8,y+13);
+      }
+    }),
     Claddagh(x,y,t) {
       const u=fold(x,48),v=wrap(y+15,32);
       const mark=ring[v]?.[u];
@@ -1039,6 +1128,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     // Holly reverses the ground. On small palettes keep berries distinct
     // from the pale background, even when accent slots share a yarn.
     const berries=!data && pattern.value==='Holly' && tones.length<4;
+    const heart=!data && pattern.value==='Claddagh' && tones.length===3;
     context.fillStyle='#1c1017';
     context.fillRect(0,0,grid.width,grid.height);
     const width=Math.ceil(pitch*2);
@@ -1046,7 +1136,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     if (progress>=1 || !moving || data) transition=null;
     let i=0;
     for (const s of grid.cells) {
-      const color=berries && chart[i]===3 ? (tones.length===2 ? 0 : 2) : chart[i];
+      const color=(berries || heart) && chart[i]===3 ? (tones.length===2 ? 0 : 2) : chart[i];
       s.shown=(transition && progress<s.reveal && before?.[i]) || tiles[color][s.variant];
       i++;
       context.drawImage(s.shown,s.left,s.top,width,width);
