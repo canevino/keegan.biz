@@ -50,11 +50,13 @@
 #knit-film button { text-decoration: underline; text-underline-offset: 3px; }
 #knit-film input { accent-color: var(--red, #c1272d); }
 #knit-seek { min-width: 150px; flex: 1; height: 36px; }
-#knit-panel .knit-controls { grid-template-columns: 1.35fr 1.6fr 1fr 1fr 1fr; }
+#knit-panel .knit-controls { grid-template-columns: 1.35fr 1.8fr 1fr 1fr; }
 #knit-panel .knit-controls label { min-width: 0; }
 @media(max-width:700px) {
-  #knit-panel .knit-controls { grid-template-columns: repeat(6, minmax(0,1fr)); }
-  #knit-panel .knit-controls label { grid-column: span 2; }
-  #knit-panel .knit-controls label:nth-child(-n+2) { grid-column: span 3; }
+  #knit-panel .knit-controls { grid-template-columns: repeat(2, minmax(0,1fr)); }
   #knit-seek { flex-basis: 100%; }
 }
+#knit-rotate { display: inline-flex; align-items: center; gap: 8px; }
+#knit-colors { display: flex; }
+#knit-colors i { width: 16px; height: 20px; }
+#knit-record { color: var(--green, #006a44); }

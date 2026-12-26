@@ -1,3 +1,5 @@
+import { wadaPalettes } from '/splat/engine/wada.js';
+
 (() => {
   const launcher = document.getElementById('knit');
   const home = launcher.closest('.home');
@@ -8,16 +10,10 @@
   const control = name => document.getElementById('knit-' + name);
   const play = control('play');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const palettes = {
-    madder: ['a52d30', 'ffe6b9', '402537', 'f49752'],
-    lichen: ['154b41', 'eee6bf', '87a77b', 'e6b647'],
-    indigo: ['202e58', 'f2eedc', '708ec1', 'dc5435'],
-    plum: ['482549', 'fbbeb8', '9a5073', 'c4d999']
-  };
   const { sin, cos, abs, floor } = Math;
   const fold = (x, n) => abs(x - n * Math.round(x / n));
 
-  // Coordinates are in stitches, with the repeat centered under the zoom lens.
+  // Coordinates are in stitches, with the repeat centered in the swatch.
   const designs = {
     // Original chart repeats, named for their visual influences.
     'fair isle'(x,y,t) {
@@ -68,6 +64,17 @@
       const d=Math.hypot(x+16*cos(t),y+10*sin(t*.8)) + 3*sin(y*.2+t);
       return fold(d-t*4,10)<1 ? 1 : fold(d-t*4,20)<4 ? 3 : fold(d,30)<5 ? 2 : 0;
     },
+    'mirror band'(x,y,t) {
+      const row = Math.round(y/28);
+      const v = fold(y,28), u = fold(x + row*12,24);
+      if (v>=11) return v===11 || v===14 ? 1 : fold(x+floor(2*t),6)===v-12 ? 3 : 0;
+      const edge = abs(u + v - 9);
+      if (edge < 1.5) return 1;
+      if (edge === 3) return 2;
+      if (u+v<6 && (u===v || Math.min(u,v)===0)) return 3;
+      if (u>=10 && v<4+sin(t)) return 1;
+      return 0;
+    },
     rosette(x, y, t) {
       const v = fold(y, 24);
       const u = fold(x + 12 * Math.round(y / 24), 24);
@@ -117,20 +124,47 @@
       : 'scarlet amber gold leaf fern jade turquoise azure cobalt iris orchid berry'.split(' ');
     return names[Math.round(h*2)%12];
   }
-  launcher.addEventListener('click', async () => {
-    try {
-      const {wadaPalettes} = await import('/splat/engine/wada.js');
-      const group = document.createElement('optgroup');
-      group.label = 'sanzo wada';
-      wadaPalettes.forEach((swatches,i) => {
-        const sorted = swatches.map(s=>s.slice(1)).sort((a,b)=>brightness(a)-brightness(b));
-        const n=sorted.length, key='wada-'+(i+1);
-        palettes[key]=[sorted[0],sorted[n-1],sorted[n===2 ? 0 : 1],sorted[n===4 ? 2 : n-1]];
-        group.append(new Option(colorName(sorted[0])+' & '+colorName(sorted[n-1])+' · '+(i+1),key));
-      });
-      palette.append(group);
-    } catch { /* The original four yarn sets work offline. */ }
-  }, {once:true});
+  const catalog = wadaPalettes.map((colors,i) => {
+    const yarns = colors.map(s=>s.slice(1)).sort((a,b)=>brightness(a)-brightness(b));
+    const name = colorName(yarns[0]) + ' & ' + colorName(yarns.at(-1));
+    return {yarns, name, id:i+1};
+  });
+  for (const count of [4,3,2]) {
+    const group = document.createElement('optgroup');
+    group.label = count + ' colors';
+    const choices = catalog.filter(c=>c.yarns.length===count);
+    choices.sort((a,b)=>a.name.localeCompare(b.name));
+    for (const {name,id} of choices) group.append(new Option(id+' · '+name,id));
+    palette.append(group);
+  }
+  palette.value='284';
+  // Enumerate assignments within a single combination. No colors are mixed
+  // across catalog entries. Advance the ground color before the accents.
+  function assignments(items) {
+    if (!items.length) return [[]];
+    const lists=items.map((item,i)=>assignments(items.filter((_,j)=>j!==i))
+      .map(rest=>[item,...rest]));
+    return lists[0].flatMap((_,i)=>lists.map(list=>list[i]));
+  }
+  const orders = [2,3,4].map(n=>assignments(Array.from({length:n},(_,i)=>i)));
+  let rotation=0;
+  function yarnOrder() {
+    const {yarns} = catalog[+palette.value-1];
+    const order = orders[yarns.length-2][rotation].map(i=>yarns[i]);
+    const colors = control('colors');
+    colors.replaceChildren();
+    for (const color of order) {
+      const swatch=document.createElement('i');
+      swatch.style.backgroundColor='#'+color;
+      colors.append(swatch);
+    }
+    return [order[0],order.at(-1),order.length===2 ? order[0] : order[1],order[2] || order[1]];
+  }
+  control('rotate').onclick=()=>{
+    rotation=(rotation+1)%orders[catalog[+palette.value-1].yarns.length-2].length;
+    build();
+    draw();
+  };
   // One monochrome relief atlas per gauge. Fibre paths follow a rotating
   // cross-section along each leg. Back-facing fibres disappear into the yarn.
   function yarn(purl, variant, size) {
@@ -231,7 +265,7 @@
   const film=control('film'), file=control('file'), seek=control('seek'), status=control('status');
   const sample=document.createElement('canvas');
   const pixels=sample.getContext('2d',{willReadFrequently:true});
-  let video, pending, resumeMotion, tones;
+  let video, pending, tones;
   function dispose(v) {
     if (!v) return;
     v.onloadeddata=v.onerror=v.onseeked=v.onended=null;
@@ -243,7 +277,6 @@
   function removeVideo() {
     dispose(pending);
     pending=null;
-    if (video) moving=resumeMotion;
     dispose(video);
     video=null;
     film.hidden=true;
@@ -271,7 +304,6 @@
     };
     v.onloadeddata=()=>{
       if (!v.videoWidth || !Number.isFinite(v.duration) || !v.duration) return v.onerror();
-      if (!video) resumeMotion=moving;
       dispose(video);
       video=v;
       pending=null;
@@ -282,8 +314,7 @@
       v.loop=control('loop').checked;
       v.playbackRate=+control('speed').value;
       v.onseeked=()=>{ draw(); };
-      v.onended=()=>{ moving=false; draw(); animate(); };
-      moving=!reduced.matches;
+      v.onended=()=>{ moving=false; draw(); finish(); animate(); };
       stitches.forEach(s=>s.tone=undefined);
       draw();
       animate();
@@ -318,17 +349,20 @@
     return tones[s.tone];
   }
   let stitches, tiles, pitch, time = 0, last = 0, timer;
-  let moving = !reduced.matches;
+  let preference;
+  try { preference=localStorage.getItem('stitch-motion'); } catch {}
+  let moving = preference==='off' ? false : !reduced.matches;
+
   function build() {
-    pitch = canvas.width * control('zoom').value / control('density').value;
+    pitch = canvas.width / Math.max(56,+control('density').value);
     const size = Math.min(320, Math.max(80, 40 * Math.ceil(pitch / 20)));
     if (size !== gauge) {
       gauge=size;
       atlas=Array.from({length:12},(_,i)=>yarn(i>=6,i%6,size));
     }
-    const palette = palettes[control('palette').value];
+    const palette = yarnOrder();
     tiles = palette.map(color => atlas.map(tile=>tint(tile,color,Math.min(size,Math.ceil(2*pitch)))));
-    tones = [...new Set(palette)].sort((a,b)=>brightness(a)-brightness(b)).map(c=>palette.indexOf(c));
+    tones = [...new Set([0,2,3,1].map(i=>palette[i]))].map(c=>palette.indexOf(c));
     stitches = [];
     const cols = Math.ceil(canvas.width / pitch / 2) + 1;
     const rows = Math.ceil(canvas.height / pitch / 1.5) + 1;
@@ -363,7 +397,9 @@
   }
   function animate() {
     clearTimeout(timer);
-    play.textContent = moving ? 'pause' : 'play';
+    if (!moving && recorder) finish();
+    play.textContent = moving ? 'motion on' : 'motion off';
+    play.setAttribute('aria-pressed',String(moving));
     last = performance.now();
     if (!moving || panel.hidden || document.hidden) {
       video?.pause();
@@ -395,6 +431,7 @@
     close.focus({ preventScroll: true });
   };
   close.onclick = () => {
+    finish();
     panel.hidden = true;
     if (video || pending) removeVideo();
     panel.classList.remove('is-open');
@@ -404,28 +441,90 @@
     launcher.focus();
   };
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !panel.hidden) close.click();
+    if (event.key === 'Escape' && !panel.hidden && !document.querySelector('.how-overlay.is-visible')) close.click();
+  },true);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) finish();
+    animate();
   });
-  document.addEventListener('visibilitychange', animate);
-  reduced.onchange = () => { moving = !reduced.matches; animate(); };
-  play.onclick = () => { moving = !moving; animate(); };
+  reduced.onchange = () => { if (reduced.matches) {moving=false; animate();} };
+  play.onclick = () => {
+    moving = !moving;
+    try { localStorage.setItem('stitch-motion',moving?'on':'off'); } catch {}
+    animate();
+  };
   let update;
-  panel.querySelector('.knit-controls').oninput = () => {
+  panel.querySelector('.knit-controls').oninput = event => {
+    if (event.target===palette) rotation=0;
     cancelAnimationFrame(update);
     update=requestAnimationFrame(()=>{build();draw();});
   };
   control('random').onclick = () => {
+    rotation=0;
     for (const select of panel.querySelectorAll('.knit-controls select:enabled')) {
       select.selectedIndex = (select.selectedIndex + 1 + floor(Math.random() * (select.length - 1))) % select.length;
     }
     build();
     draw();
   };
-  control('save').onclick = () => canvas.toBlob(blob => {
+  function download(blob, extension) {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = 'knit.png';
+    link.download = 'stitch.'+extension;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-  });
+  }
+  control('save').onclick = () => canvas.toBlob(blob => download(blob,'png'));
+
+  // Capture only the preview canvas. No audio or source file is included.
+  const record=control('record');
+  let recorder, countdown;
+  function finish() {
+    if (recorder?.state==='recording') recorder.stop();
+  }
+  record.onclick=()=>{
+    if (recorder) return finish();
+    let stream;
+    const previous=moving;
+    const parts=[];
+    function reset() {
+      clearInterval(countdown);
+      stream?.getTracks().forEach(track=>track.stop());
+      recorder=null;
+      record.textContent='save video';
+      play.disabled=control('upload').disabled=control('remove').disabled=false;
+      moving=previous && !video?.ended && moving;
+      animate();
+    }
+    try {
+      const mimeType=['video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
+      stream=canvas.captureStream(15);
+      const capture=new MediaRecorder(stream,{...(mimeType ? {mimeType} : {}),videoBitsPerSecond:6000000});
+      recorder=capture;
+      capture.ondataavailable=e=>{ if (e.data.size) parts.push(e.data); };
+      capture.onerror=()=>{status.textContent='recording failed'; reset();};
+      capture.onstop=()=>{
+        if (capture!==recorder) return;
+        reset();
+        if (!parts.length) {status.textContent='no frames recorded';return;}
+        const type=parts[0].type || capture.mimeType;
+        download(new Blob(parts,{type}),type.includes('mp4')?'mp4':'webm');
+      };
+      capture.start(1000);
+      status.textContent='';
+      play.disabled=control('upload').disabled=control('remove').disabled=true;
+      moving=true;
+      animate();
+      draw();
+      let seconds=30;
+      record.textContent='stop & save · 30';
+      countdown=setInterval(()=>{
+        record.textContent='stop & save · '+(--seconds);
+        if (!seconds) finish();
+      },1000);
+    } catch {
+      reset();
+      status.textContent='video recording unavailable in this browser';
+    }
+  };
 })();

@@ -2169,8 +2169,8 @@
     }
 
   </style>
-  <link rel="stylesheet" href="/misc/knit.css">
-  <script src="/misc/knit.js" defer></script>
+  <link rel="stylesheet" href="/misc/knit.css?v=stitch-1">
+  <script type="module" src="/misc/knit.js?v=stitch-1"></script>
 </head>
 
 
@@ -2959,25 +2959,27 @@
 
         </div>
 
-        <button class="letterpress-launcher" id="knit" aria-expanded="false" aria-controls="knit-panel">knit?</button>
+        <button class="letterpress-launcher" id="knit" aria-expanded="false" aria-controls="knit-panel">stitch?</button>
         <div class="letterpress-panel" id="knit-panel" hidden>
           <div class="letterpress-panel-head">
-            <h2 class="letterpress-title">knit</h2>
-            <button class="letterpress-close" aria-label="Close knit">×</button>
+            <h2 class="letterpress-title">stitch</h2>
+            <button class="letterpress-close" aria-label="Close stitch">×</button>
           </div>
           <canvas width="1440" height="900" aria-label="Knitted swatch"></canvas>
           <div class="knit-controls">
             <label>pattern<select id="knit-pattern"><option>rosette</option><option>tide</option><option>contour</option><option>fir</option></select></label>
-            <label>palette<select id="knit-palette"><option>madder</option><option>lichen</option><option>indigo</option><option>plum</option></select></label>
-            <label>stitch<select id="knit-stitch"><option>jersey</option><option>rib</option><option>seed</option></select></label>
-            <label>density<input id="knit-density" type="range" min="32" max="144" step="4" value="88"></label>
-            <label>zoom<input id="knit-zoom" type="range" min="1" max="8" step=".25" value="1"></label>
+            <label>palette<select id="knit-palette"></select></label>
+            <label>texture<select id="knit-stitch"><option>jersey</option><option>rib</option><option>seed</option></select></label>
+            <label>density<input id="knit-density" type="range" min="56" max="144" step="4" value="100"></label>
           </div>
           <div class="letterpress-actions">
-            <button id="knit-play">pause</button>
+            <button id="knit-rotate" title="Change yarn order"><span id="knit-colors" aria-hidden="true"></span>swap colors</button>
+            <button id="knit-play" aria-pressed="false">motion off</button>
             <button id="knit-random">randomize</button>
             <button id="knit-save">save png</button>
+            <button id="knit-record">save video</button>
           </div>
+          <button class="how-link" type="button" data-how="stitch">how it works</button>
         </div>
       </section>
 
@@ -3040,6 +3042,12 @@
         "Football schedules, results and tables come from FotMob match data and are refreshed automatically in the background.",
         "Yankees scores and postseason information come from MLB’s public StatsAPI. During a live game, the page checks MLB directly while the Sports panel is open.",
         "The site keeps a lightweight saved copy of the data too, so normal browsing does not need to constantly call the feeds."
+      ],
+      stitch: [
+        "Each stitch stays in place. Its yarn changes color a little before or after its neighbors. Choose a texture and adjust density to change how many stitches fit across the swatch.",
+        "The palettes come from Sanzo Wada’s A Dictionary of Color Combinations. They’re grouped by color count and numbered by combination. Use swap colors to rearrange the yarns without changing the palette. Turn motion off to freeze the design.",
+        "Open video turns light and dark areas of a clip into yarn colors. Your file stays on this device. Fit keeps the whole frame, and crop fills the swatch.",
+        "Save PNG captures one frame. Save video plays the swatch and records it without sound. Choose stop & save to download up to 30 seconds as WebM or MP4, depending on your browser."
       ],
       letters: [
         "The word is split into individual spans so each letter can be moved, resized, and inked on its own. CSS handles the stacked color layers, while Canvas is used to measure spacing and help keep the word fitted inside the preview.",
