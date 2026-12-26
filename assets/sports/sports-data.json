@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T16:27:27.284Z",
+  "updatedAt": "2026-12-26T20:45:58.820Z",
   "baseball": {
     "yankees": {
       "active": true,
@@ -48,51 +48,52 @@
       "active": true,
       "team": "Liverpool",
       "shortName": "Liverpool",
+      "updatedAt": "2026-12-26T20:45:58.348Z",
       "upcoming": [
         {
-          "id": "5795541",
-          "date": "2026-12-02T19:30:00.000Z",
-          "when": "Wed, Dec 2 · 2:30 PM ET",
+          "id": "401879194",
+          "date": "2026-12-30T20:15:00.000Z",
+          "when": "Wed, Dec 30 · 3:15 PM ET",
           "status": "scheduled",
-          "home": "Liverpool",
-          "away": "Sunderland",
-          "competition": "Premier League"
-        },
-        {
-          "id": "5795548",
-          "date": "2026-12-05T12:30:00.000Z",
-          "when": "Sat, Dec 5 · 7:30 AM ET",
-          "status": "scheduled",
-          "home": "Chelsea",
+          "home": "Aston Villa",
           "away": "Liverpool",
           "competition": "Premier League"
         },
         {
-          "id": "6106247",
-          "date": "2026-12-09T20:00:00.000Z",
-          "when": "Wed, Dec 9 · 3:00 PM ET",
+          "id": "401879181",
+          "date": "2027-01-02T15:00:00.000Z",
+          "when": "Sat, Jan 2 · 10:00 AM ET",
           "status": "scheduled",
           "home": "Liverpool",
-          "away": "FC Porto",
-          "competition": "Champions League"
-        },
-        {
-          "id": "5795562",
-          "date": "2026-12-12T15:00:00.000Z",
-          "when": "Sat, Dec 12 · 10:00 AM ET",
-          "status": "scheduled",
-          "home": "Liverpool",
-          "away": "Leeds",
+          "away": "Coventry City",
           "competition": "Premier League"
         },
         {
-          "id": "6532340",
-          "date": "2026-12-16T20:00:00.000Z",
-          "when": "Wed, Dec 16 · 3:00 PM ET",
+          "id": "401878727",
+          "date": "2027-01-05T20:15:00.000Z",
+          "when": "Tue, Jan 5 · 3:15 PM ET",
+          "status": "scheduled",
+          "home": "Sunderland",
+          "away": "Liverpool",
+          "competition": "Premier League"
+        },
+        {
+          "id": "401939112",
+          "date": "2027-01-09T17:15:00.000Z",
+          "when": "Sat, Jan 9 · 12:15 PM ET",
+          "status": "scheduled",
+          "home": "Nottingham Forest",
+          "away": "Liverpool",
+          "competition": "English FA Cup"
+        },
+        {
+          "id": "401945378",
+          "date": "2027-01-13T20:00:00.000Z",
+          "when": "Wed, Jan 13 · 3:00 PM ET",
           "status": "scheduled",
           "home": "Liverpool",
-          "away": "Bournemouth",
-          "competition": "EFL Cup"
+          "away": "Crystal Palace",
+          "competition": "Carabao Cup"
         }
       ],
       "standings": {
@@ -101,141 +102,141 @@
           {
             "rank": 1,
             "team": "Arsenal",
-            "points": 29,
-            "played": 12,
+            "points": 37,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 2,
-            "team": "Man City",
-            "points": 23,
-            "played": 12,
+            "team": "Brighton",
+            "points": 33,
+            "played": 17,
             "highlight": false
           },
           {
             "rank": 3,
-            "team": "Brighton",
-            "points": 22,
-            "played": 12,
+            "team": "Man City",
+            "points": 31,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 4,
             "team": "Liverpool",
-            "points": 22,
-            "played": 12,
+            "points": 30,
+            "played": 17,
             "highlight": true
           },
           {
             "rank": 5,
-            "team": "Bournemouth",
-            "points": 21,
-            "played": 12,
+            "team": "Aston Villa",
+            "points": 28,
+            "played": 17,
             "highlight": false
           },
           {
             "rank": 6,
-            "team": "Brentford",
-            "points": 20,
-            "played": 12,
+            "team": "Leeds",
+            "points": 27,
+            "played": 17,
             "highlight": false
           },
           {
             "rank": 7,
-            "team": "Leeds",
-            "points": 20,
-            "played": 12,
+            "team": "Brentford",
+            "points": 26,
+            "played": 17,
             "highlight": false
           },
           {
             "rank": 8,
-            "team": "Tottenham",
-            "points": 18,
-            "played": 12,
+            "team": "Hull",
+            "points": 25,
+            "played": 17,
             "highlight": false
           },
           {
             "rank": 9,
-            "team": "Hull",
-            "points": 17,
-            "played": 12,
+            "team": "Newcastle",
+            "points": 25,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 10,
-            "team": "Everton",
-            "points": 17,
-            "played": 12,
+            "team": "Chelsea",
+            "points": 23,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 11,
-            "team": "Chelsea",
-            "points": 16,
-            "played": 12,
+            "team": "Spurs",
+            "points": 23,
+            "played": 17,
             "highlight": false
           },
           {
             "rank": 12,
-            "team": "Newcastle",
-            "points": 16,
-            "played": 12,
+            "team": "Bournemouth",
+            "points": 23,
+            "played": 17,
             "highlight": false
           },
           {
             "rank": 13,
-            "team": "Aston Villa",
-            "points": 15,
-            "played": 12,
+            "team": "Nottm Forest",
+            "points": 18,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 14,
-            "team": "Nottm Forest",
-            "points": 12,
-            "played": 12,
+            "team": "Everton",
+            "points": 18,
+            "played": 17,
             "highlight": false
           },
           {
             "rank": 15,
-            "team": "Ipswich",
-            "points": 12,
-            "played": 12,
+            "team": "Sunderland",
+            "points": 17,
+            "played": 17,
             "highlight": false
           },
           {
             "rank": 16,
             "team": "Coventry",
-            "points": 12,
-            "played": 12,
+            "points": 16,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 17,
             "team": "Fulham",
-            "points": 11,
-            "played": 12,
+            "points": 13,
+            "played": 17,
             "highlight": false
           },
           {
             "rank": 18,
-            "team": "Sunderland",
-            "points": 9,
-            "played": 12,
+            "team": "Ipswich",
+            "points": 13,
+            "played": 17,
             "highlight": false
           },
           {
             "rank": 19,
-            "team": "Man United",
-            "points": 8,
-            "played": 12,
+            "team": "C Palace",
+            "points": 12,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 20,
-            "team": "Crystal Palace",
-            "points": 7,
-            "played": 12,
+            "team": "Man Utd",
+            "points": 11,
+            "played": 16,
             "highlight": false
           }
         ]
@@ -245,51 +246,52 @@
       "active": true,
       "team": "Hearts",
       "shortName": "Hearts",
+      "updatedAt": "2026-12-26T20:45:58.359Z",
       "upcoming": [
         {
-          "id": "5793990",
-          "date": "2026-12-02T19:45:00.000Z",
-          "when": "Wed, Dec 2 · 2:45 PM ET",
+          "id": "401878299",
+          "date": "2026-12-27T12:00:00.000Z",
+          "when": "Sun, Dec 27 · 7:00 AM ET",
           "status": "scheduled",
-          "home": "Hearts",
-          "away": "Aberdeen",
-          "competition": "Premiership"
+          "home": "Heart of Midlothian",
+          "away": "Hibernian",
+          "competition": "SPFL Premiership"
         },
         {
-          "id": "5793999",
-          "date": "2026-12-05T17:30:00.000Z",
-          "when": "Sat, Dec 5 · 12:30 PM ET",
+          "id": "401878291",
+          "date": "2026-12-30T19:45:00.000Z",
+          "when": "Wed, Dec 30 · 2:45 PM ET",
           "status": "scheduled",
-          "home": "St. Mirren",
-          "away": "Hearts",
-          "competition": "Premiership"
+          "home": "St Johnstone",
+          "away": "Heart of Midlothian",
+          "competition": "SPFL Premiership"
         },
         {
-          "id": "6112496",
-          "date": "2026-12-10T20:00:00.000Z",
-          "when": "Thu, Dec 10 · 3:00 PM ET",
+          "id": "401878288",
+          "date": "2027-01-02T15:00:00.000Z",
+          "when": "Sat, Jan 2 · 10:00 AM ET",
           "status": "scheduled",
-          "home": "Hearts",
-          "away": "Borac Banja Luka",
-          "competition": "Conference League"
+          "home": "Heart of Midlothian",
+          "away": "Kilmarnock",
+          "competition": "SPFL Premiership"
         },
         {
-          "id": "5794003",
-          "date": "2026-12-13T15:00:00.000Z",
-          "when": "Sun, Dec 13 · 10:00 AM ET",
+          "id": "401878284",
+          "date": "2027-01-09T15:00:00.000Z",
+          "when": "Sat, Jan 9 · 10:00 AM ET",
           "status": "scheduled",
-          "home": "Hearts",
-          "away": "Motherwell",
-          "competition": "Premiership"
+          "home": "Aberdeen",
+          "away": "Heart of Midlothian",
+          "competition": "SPFL Premiership"
         },
         {
-          "id": "6112418",
-          "date": "2026-12-17T20:00:00.000Z",
-          "when": "Thu, Dec 17 · 3:00 PM ET",
+          "id": "401878350",
+          "date": "2027-01-12T19:45:00.000Z",
+          "when": "Tue, Jan 12 · 2:45 PM ET",
           "status": "scheduled",
-          "home": "Pafos FC",
-          "away": "Hearts",
-          "competition": "Conference League"
+          "home": "Dundee United",
+          "away": "Heart of Midlothian",
+          "competition": "SPFL Premiership"
         }
       ],
       "standings": {
@@ -298,85 +300,85 @@
           {
             "rank": 1,
             "team": "Rangers",
-            "points": 36,
-            "played": 15,
+            "points": 48,
+            "played": 19,
             "highlight": false
           },
           {
             "rank": 2,
             "team": "Celtic",
-            "points": 34,
-            "played": 15,
+            "points": 44,
+            "played": 19,
             "highlight": false
           },
           {
             "rank": 3,
             "team": "Hearts",
-            "points": 26,
-            "played": 14,
+            "points": 35,
+            "played": 18,
             "highlight": true
           },
           {
             "rank": 4,
-            "team": "Falkirk",
-            "points": 24,
-            "played": 15,
+            "team": "Dundee Utd",
+            "points": 29,
+            "played": 19,
             "highlight": false
           },
           {
             "rank": 5,
-            "team": "St. Johnstone",
-            "points": 20,
-            "played": 15,
+            "team": "Falkirk",
+            "points": 27,
+            "played": 20,
             "highlight": false
           },
           {
             "rank": 6,
-            "team": "Dundee United",
-            "points": 20,
-            "played": 14,
+            "team": "Dundee",
+            "points": 23,
+            "played": 20,
             "highlight": false
           },
           {
             "rank": 7,
-            "team": "Aberdeen",
-            "points": 17,
-            "played": 15,
+            "team": "Motherwell",
+            "points": 21,
+            "played": 20,
             "highlight": false
           },
           {
             "rank": 8,
-            "team": "Dundee FC",
-            "points": 17,
-            "played": 15,
+            "team": "St Johnstone",
+            "points": 21,
+            "played": 19,
             "highlight": false
           },
           {
             "rank": 9,
-            "team": "Motherwell",
-            "points": 16,
-            "played": 15,
+            "team": "Aberdeen",
+            "points": 21,
+            "played": 20,
             "highlight": false
           },
           {
             "rank": 10,
-            "team": "Hibernian",
-            "points": 14,
-            "played": 15,
+            "team": "St Mirren",
+            "points": 21,
+            "played": 20,
             "highlight": false
           },
           {
             "rank": 11,
-            "team": "St. Mirren",
-            "points": 14,
-            "played": 15,
+            "team": "Hibernian",
+            "points": 18,
+            "played": 18,
             "highlight": false
           },
           {
             "rank": 12,
             "team": "Kilmarnock",
-            "points": 12,
-            "played": 15,
+            "points": 18,
+            "played": 20,
             "highlight": false
           }
         ]
@@ -386,51 +388,52 @@
       "active": true,
       "team": "Preston",
       "shortName": "Preston",
+      "updatedAt": "2026-12-26T20:45:58.368Z",
       "upcoming": [
         {
-          "id": "5836972",
-          "date": "2026-12-06T12:00:00.000Z",
-          "when": "Sun, Dec 6 · 7:00 AM ET",
+          "id": "401879667",
+          "date": "2026-12-29T19:45:00.000Z",
+          "when": "Tue, Dec 29 · 2:45 PM ET",
           "status": "scheduled",
-          "home": "Burnley",
-          "away": "Preston",
-          "competition": "Championship"
+          "home": "West Bromwich Albion",
+          "away": "Preston North End",
+          "competition": "EFL Championship"
         },
         {
-          "id": "5836992",
-          "date": "2026-12-09T19:45:00.000Z",
-          "when": "Wed, Dec 9 · 2:45 PM ET",
+          "id": "401879661",
+          "date": "2027-01-01T15:00:00.000Z",
+          "when": "Fri, Jan 1 · 10:00 AM ET",
           "status": "scheduled",
-          "home": "Preston",
-          "away": "Portsmouth",
-          "competition": "Championship"
+          "home": "Middlesbrough",
+          "away": "Preston North End",
+          "competition": "EFL Championship"
         },
         {
-          "id": "5837000",
-          "date": "2026-12-12T12:30:00.000Z",
-          "when": "Sat, Dec 12 · 7:30 AM ET",
+          "id": "401939109",
+          "date": "2027-01-10T14:30:00.000Z",
+          "when": "Sun, Jan 10 · 9:30 AM ET",
           "status": "scheduled",
-          "home": "Preston",
-          "away": "Middlesbrough",
-          "competition": "Championship"
+          "home": "Preston North End",
+          "away": "West Ham United",
+          "competition": "English FA Cup"
         },
         {
-          "id": "5837014",
-          "date": "2026-12-19T12:30:00.000Z",
-          "when": "Sat, Dec 19 · 7:30 AM ET",
+          "id": "401880571",
+          "date": "2027-01-16T15:00:00.000Z",
+          "when": "Sat, Jan 16 · 10:00 AM ET",
           "status": "scheduled",
-          "home": "Swansea",
-          "away": "Preston",
-          "competition": "Championship"
+          "home": "Preston North End",
+          "away": "Wrexham",
+          "competition": "EFL Championship"
         },
         {
-          "id": "5837024",
-          "date": "2026-12-26T15:00:00.000Z",
-          "when": "Sat, Dec 26 · 10:00 AM ET",
+          "id": "401880584",
+          "date": "2027-01-22T20:00:00.000Z",
+          "when": "Fri, Jan 22 · 3:00 PM ET",
           "status": "scheduled",
-          "home": "Preston",
-          "away": "Derby",
-          "competition": "Championship"
+          "home": "Preston North End",
+          "away": "Stoke City",
+          "competition": "EFL Championship"
         }
       ],
       "standings": {
@@ -438,171 +441,171 @@
         "rows": [
           {
             "rank": 1,
-            "team": "Middlesbrough",
-            "points": 35,
-            "played": 18,
+            "team": "Boro",
+            "points": 45,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 2,
             "team": "Wolves",
-            "points": 35,
-            "played": 18,
+            "points": 43,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 3,
             "team": "West Brom",
-            "points": 35,
-            "played": 18,
+            "points": 43,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 4,
             "team": "Stoke",
-            "points": 35,
-            "played": 18,
+            "points": 42,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 5,
             "team": "Birmingham",
-            "points": 32,
-            "played": 18,
+            "points": 39,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 6,
-            "team": "Southampton",
-            "points": 31,
-            "played": 18,
+            "team": "Swansea",
+            "points": 36,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 7,
-            "team": "Swansea",
-            "points": 30,
-            "played": 18,
+            "team": "West Ham",
+            "points": 35,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 8,
-            "team": "QPR",
-            "points": 29,
-            "played": 18,
+            "team": "Southampton",
+            "points": 35,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 9,
-            "team": "Blackburn",
-            "points": 28,
-            "played": 18,
+            "team": "Sheffield Utd",
+            "points": 35,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 10,
-            "team": "West Ham",
-            "points": 27,
-            "played": 18,
+            "team": "Wrexham",
+            "points": 35,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 11,
-            "team": "Sheff Utd",
-            "points": 27,
-            "played": 18,
+            "team": "Norwich City",
+            "points": 33,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 12,
-            "team": "Norwich",
-            "points": 26,
-            "played": 18,
+            "team": "QPR",
+            "points": 33,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 13,
-            "team": "Portsmouth",
-            "points": 26,
-            "played": 18,
+            "team": "Bolton",
+            "points": 33,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 14,
-            "team": "Wrexham",
-            "points": 25,
-            "played": 18,
+            "team": "Portsmouth",
+            "points": 30,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 15,
-            "team": "Bolton",
-            "points": 21,
-            "played": 18,
+            "team": "Blackburn",
+            "points": 29,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 16,
-            "team": "Charlton",
-            "points": 20,
-            "played": 18,
+            "team": "Cardiff",
+            "points": 28,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 17,
-            "team": "Bristol City",
-            "points": 19,
-            "played": 18,
+            "team": "Charlton",
+            "points": 28,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 18,
             "team": "Millwall",
-            "points": 18,
-            "played": 18,
+            "points": 27,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 19,
-            "team": "Cardiff",
-            "points": 18,
-            "played": 18,
+            "team": "Lincoln City",
+            "points": 22,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 20,
             "team": "Watford",
-            "points": 16,
-            "played": 18,
+            "points": 21,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 21,
-            "team": "Lincoln",
-            "points": 16,
-            "played": 18,
+            "team": "Derby",
+            "points": 20,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 22,
-            "team": "Burnley",
-            "points": 14,
-            "played": 18,
+            "team": "Bristol City",
+            "points": 20,
+            "played": 23,
             "highlight": false
           },
           {
             "rank": 23,
-            "team": "Preston",
-            "points": 13,
-            "played": 18,
-            "highlight": true
+            "team": "Burnley",
+            "points": 17,
+            "played": 23,
+            "highlight": false
           },
           {
             "rank": 24,
-            "team": "Derby",
-            "points": 11,
-            "played": 18,
-            "highlight": false
+            "team": "Preston",
+            "points": 16,
+            "played": 23,
+            "highlight": true
           }
         ]
       }
@@ -611,50 +614,51 @@
       "active": true,
       "team": "Fiorentina",
       "shortName": "Fiorentina",
+      "updatedAt": "2026-12-26T20:45:58.378Z",
       "upcoming": [
         {
-          "id": "5749772",
-          "date": "2026-12-07T19:45:00.000Z",
-          "when": "Mon, Dec 7 · 2:45 PM ET",
-          "status": "scheduled",
-          "home": "Fiorentina",
-          "away": "Cagliari",
-          "competition": "Serie A"
-        },
-        {
-          "id": "5749788",
-          "date": "2026-12-13T17:00:00.000Z",
-          "when": "Sun, Dec 13 · 12:00 PM ET",
-          "status": "scheduled",
-          "home": "Parma",
-          "away": "Fiorentina",
-          "competition": "Serie A"
-        },
-        {
-          "id": "6003682",
-          "date": "2026-12-16T20:00:00.000Z",
-          "when": "Wed, Dec 16 · 3:00 PM ET",
-          "status": "scheduled",
-          "home": "Napoli",
-          "away": "Fiorentina",
-          "competition": "Coppa Italia"
-        },
-        {
-          "id": "5749793",
-          "date": "2026-12-20T11:30:00.000Z",
-          "when": "Sun, Dec 20 · 6:30 AM ET",
-          "status": "scheduled",
-          "home": "Fiorentina",
-          "away": "Bologna",
-          "competition": "Serie A"
-        },
-        {
-          "id": "5749804",
+          "id": "401875014",
           "date": "2027-01-02T14:00:00.000Z",
           "when": "Sat, Jan 2 · 9:00 AM ET",
           "status": "scheduled",
           "home": "Fiorentina",
           "away": "Lazio",
+          "competition": "Serie A"
+        },
+        {
+          "id": "401875034",
+          "date": "2027-01-05T19:45:00.000Z",
+          "when": "Tue, Jan 5 · 2:45 PM ET",
+          "status": "scheduled",
+          "home": "AC Milan",
+          "away": "Fiorentina",
+          "competition": "Serie A"
+        },
+        {
+          "id": "401875046",
+          "date": "2027-01-10T14:00:00.000Z",
+          "when": "Sun, Jan 10 · 9:00 AM ET",
+          "status": "scheduled",
+          "home": "Fiorentina",
+          "away": "Lecce",
+          "competition": "Serie A"
+        },
+        {
+          "id": "401875092",
+          "date": "2027-01-16T19:45:00.000Z",
+          "when": "Sat, Jan 16 · 2:45 PM ET",
+          "status": "scheduled",
+          "home": "Napoli",
+          "away": "Fiorentina",
+          "competition": "Serie A"
+        },
+        {
+          "id": "401875022",
+          "date": "2027-01-23T14:00:00.000Z",
+          "when": "Sat, Jan 23 · 9:00 AM ET",
+          "status": "scheduled",
+          "home": "Fiorentina",
+          "away": "Sassuolo",
           "competition": "Serie A"
         }
       ],
@@ -664,141 +668,141 @@
           {
             "rank": 1,
             "team": "Lazio",
-            "points": 35,
-            "played": 13,
+            "points": 42,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 2,
-            "team": "Roma",
-            "points": 33,
-            "played": 13,
+            "team": "Inter Milan",
+            "points": 37,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 3,
-            "team": "Inter",
-            "points": 32,
-            "played": 13,
+            "team": "Milan",
+            "points": 35,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 4,
-            "team": "Milan",
-            "points": 30,
-            "played": 13,
+            "team": "AS Roma",
+            "points": 33,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 5,
             "team": "Como",
-            "points": 29,
-            "played": 13,
+            "points": 33,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 6,
-            "team": "Frosinone",
-            "points": 23,
-            "played": 13,
+            "team": "Juventus",
+            "points": 27,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 7,
-            "team": "Juventus",
-            "points": 21,
-            "played": 13,
+            "team": "Frosinone",
+            "points": 27,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 8,
-            "team": "Napoli",
-            "points": 19,
-            "played": 13,
+            "team": "Bologna",
+            "points": 25,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 9,
-            "team": "Bologna",
-            "points": 19,
-            "played": 13,
+            "team": "Atalanta",
+            "points": 23,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 10,
-            "team": "Atalanta",
-            "points": 18,
-            "played": 13,
+            "team": "Napoli",
+            "points": 21,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 11,
-            "team": "Genoa",
-            "points": 16,
-            "played": 13,
+            "team": "Torino",
+            "points": 19,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 12,
-            "team": "Cagliari",
-            "points": 16,
-            "played": 13,
+            "team": "Monza",
+            "points": 19,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 13,
-            "team": "Torino",
-            "points": 14,
-            "played": 13,
+            "team": "Cagliari",
+            "points": 17,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 14,
-            "team": "Monza",
-            "points": 10,
-            "played": 13,
+            "team": "Genoa",
+            "points": 17,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 15,
-            "team": "Lecce",
-            "points": 10,
-            "played": 13,
+            "team": "Sassuolo",
+            "points": 15,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 16,
-            "team": "Fiorentina",
-            "points": 9,
-            "played": 13,
-            "highlight": true
-          },
-          {
-            "rank": 17,
-            "team": "Udinese",
-            "points": 9,
-            "played": 13,
+            "team": "Lecce",
+            "points": 13,
+            "played": 16,
             "highlight": false
           },
           {
+            "rank": 17,
+            "team": "Fiorentina",
+            "points": 12,
+            "played": 16,
+            "highlight": true
+          },
+          {
             "rank": 18,
-            "team": "Sassuolo",
-            "points": 9,
-            "played": 13,
+            "team": "Udinese",
+            "points": 12,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 19,
-            "team": "Parma",
-            "points": 8,
-            "played": 13,
+            "team": "Venezia",
+            "points": 11,
+            "played": 16,
             "highlight": false
           },
           {
             "rank": 20,
-            "team": "Venezia",
-            "points": 7,
-            "played": 13,
+            "team": "Parma",
+            "points": 11,
+            "played": 16,
             "highlight": false
           }
         ]
@@ -808,210 +812,87 @@
       "active": true,
       "team": "Shakhtar",
       "shortName": "Shakhtar",
+      "updatedAt": "2026-12-26T20:45:58.382Z",
       "upcoming": [
         {
-          "id": "5909231",
-          "date": "2026-12-04T16:00:00.000Z",
-          "when": "Fri, Dec 4 · 11:00 AM ET",
+          "id": "401945284",
+          "date": "2027-01-06T20:00:00.000Z",
+          "when": "Wed, Jan 6",
           "status": "scheduled",
           "home": "Shakhtar Donetsk",
-          "away": "Kryvbas",
-          "competition": "Premier League"
+          "away": "FC Aarau",
+          "competition": "Club Friendly"
         },
         {
-          "id": "6106395",
-          "date": "2026-12-09T17:45:00.000Z",
-          "when": "Wed, Dec 9 · 12:45 PM ET",
+          "id": "401945270",
+          "date": "2027-01-09T20:00:00.000Z",
+          "when": "Sat, Jan 9",
           "status": "scheduled",
-          "home": "Slovan Bratislava",
-          "away": "Shakhtar Donetsk",
-          "competition": "Champions League"
+          "home": "Shakhtar Donetsk",
+          "away": "KVC Westerlo",
+          "competition": "Club Friendly"
         },
         {
-          "id": "5909239",
-          "date": "2026-12-12T16:00:00.000Z",
-          "when": "Sat, Dec 12 · 11:00 AM ET",
+          "id": "401945283",
+          "date": "2027-01-13T20:00:00.000Z",
+          "when": "Wed, Jan 13",
           "status": "scheduled",
-          "home": "Kudrivka",
-          "away": "Shakhtar Donetsk",
-          "competition": "Premier League"
+          "home": "Shakhtar Donetsk",
+          "away": "Slovan Bratislava",
+          "competition": "Club Friendly"
         },
         {
-          "id": "6106324",
+          "id": "401915276",
           "date": "2027-01-20T20:00:00.000Z",
           "when": "Wed, Jan 20 · 3:00 PM ET",
           "status": "scheduled",
           "home": "RB Leipzig",
           "away": "Shakhtar Donetsk",
-          "competition": "Champions League"
+          "competition": "UEFA Champions League"
         },
         {
-          "id": "6106334",
+          "id": "401915270",
           "date": "2027-01-27T20:00:00.000Z",
           "when": "Wed, Jan 27 · 3:00 PM ET",
           "status": "scheduled",
           "home": "Shakhtar Donetsk",
           "away": "Real Madrid",
-          "competition": "Champions League"
+          "competition": "UEFA Champions League"
         }
       ],
-      "standings": {
-        "title": "Premier League",
-        "rows": [
-          {
-            "rank": 1,
-            "team": "Shakhtar Donetsk",
-            "points": 31,
-            "played": 14,
-            "highlight": true
-          },
-          {
-            "rank": 2,
-            "team": "Polissya Zhytomyr",
-            "points": 30,
-            "played": 13,
-            "highlight": false
-          },
-          {
-            "rank": 3,
-            "team": "Dynamo Kyiv",
-            "points": 26,
-            "played": 13,
-            "highlight": false
-          },
-          {
-            "rank": 4,
-            "team": "FC Kharkiv",
-            "points": 25,
-            "played": 12,
-            "highlight": false
-          },
-          {
-            "rank": 5,
-            "team": "Karpaty",
-            "points": 23,
-            "played": 13,
-            "highlight": false
-          },
-          {
-            "rank": 6,
-            "team": "LNZ Cherkasy",
-            "points": 22,
-            "played": 13,
-            "highlight": false
-          },
-          {
-            "rank": 7,
-            "team": "Zorya",
-            "points": 19,
-            "played": 14,
-            "highlight": false
-          },
-          {
-            "rank": 8,
-            "team": "Bukovyna Chernivtsi",
-            "points": 17,
-            "played": 14,
-            "highlight": false
-          },
-          {
-            "rank": 9,
-            "team": "FC Kolos Kovalivka",
-            "points": 15,
-            "played": 12,
-            "highlight": false
-          },
-          {
-            "rank": 10,
-            "team": "Liviy Bereh",
-            "points": 13,
-            "played": 13,
-            "highlight": false
-          },
-          {
-            "rank": 11,
-            "team": "Epitsentr Kamianets-Podilskyi",
-            "points": 13,
-            "played": 14,
-            "highlight": false
-          },
-          {
-            "rank": 12,
-            "team": "Chornomorets Odesa",
-            "points": 12,
-            "played": 13,
-            "highlight": false
-          },
-          {
-            "rank": 13,
-            "team": "Kryvbas",
-            "points": 10,
-            "played": 12,
-            "highlight": false
-          },
-          {
-            "rank": 14,
-            "team": "Obolon Kyiv",
-            "points": 9,
-            "played": 13,
-            "highlight": false
-          },
-          {
-            "rank": 15,
-            "team": "Veres Rivne",
-            "points": 9,
-            "played": 14,
-            "highlight": false
-          },
-          {
-            "rank": 16,
-            "team": "Kudrivka",
-            "points": 9,
-            "played": 13,
-            "highlight": false
-          }
-        ]
-      }
+      "standings": null
     },
     "lithuania": {
       "active": false,
       "team": "Lithuania",
       "shortName": "Lithuania",
+      "updatedAt": "2026-12-26T20:45:58.790Z",
       "upcoming": [],
-      "standings": {
-        "title": "",
-        "rows": []
-      }
+      "standings": null
     },
     "ukraine": {
       "active": false,
       "team": "Ukraine",
       "shortName": "Ukraine",
+      "updatedAt": "2026-12-26T20:45:58.813Z",
       "upcoming": [],
-      "standings": {
-        "title": "",
-        "rows": []
-      }
+      "standings": null
     },
     "england": {
       "active": false,
       "team": "England",
       "shortName": "England",
+      "updatedAt": "2026-12-26T20:45:58.815Z",
       "upcoming": [],
-      "standings": {
-        "title": "",
-        "rows": []
-      }
+      "standings": null
     },
     "ireland": {
       "active": false,
       "team": "Ireland",
       "shortName": "Ireland",
+      "updatedAt": "2026-12-26T20:45:58.820Z",
       "upcoming": [],
-      "standings": {
-        "title": "",
-        "rows": []
-      }
+      "standings": null
     }
   }
 }

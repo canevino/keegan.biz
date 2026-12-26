@@ -3044,9 +3044,8 @@
         "Autoplay replays selected games from The Mammoth Book of The World’s Greatest Chess Games using a local game library."
       ],
       sports: [
-        "Football schedules, results and tables come from FotMob match data and are refreshed automatically in the background.",
-        "Yankees scores and postseason information come from MLB’s public StatsAPI. During a live game, the page checks MLB directly while the Sports panel is open.",
-        "The site keeps a lightweight saved copy of the data too, so normal browsing does not need to constantly call the feeds."
+        "Choose a team to see upcoming matches and standings. ESPN supplies football data. Times are Eastern.",
+        "Yankees scores come from MLB. Live games update every 30 seconds while Sports is open."
       ],
       stitch: [
         "Pick a pattern or use files to open a photo or video. Your files stay on this device.",
@@ -5854,6 +5853,13 @@
     }
 
 
+    // Only use this for text between tags. Classes and tab IDs stay local.
+    function sportsText(value) {
+      const span = document.createElement("span");
+      span.textContent = value ?? "";
+      return span.innerHTML;
+    }
+
     function sportsTableMarkup(
       standings
     ) {
@@ -5874,9 +5880,9 @@
           .map(
             row => `
               <tr class="${row.highlight ? "is-highlighted" : ""}">
-                <td>${row.rank ?? ""}</td>
-                <td>${row.team ?? ""}</td>
-                <td>${row.record ?? row.points ?? ""}</td>
+                <td>${sportsText(row.rank ?? "")}</td>
+                <td>${sportsText(row.team ?? "")}</td>
+                <td>${sportsText(row.record ?? row.points ?? "")}</td>
               </tr>
             `
           )
@@ -5885,7 +5891,7 @@
 
       return `
         <p class="sports-table-title">
-          ${standings.title ?? ""}
+          ${sportsText(standings.title ?? "")}
         </p>
 
         <table class="sports-table">
@@ -5931,7 +5937,7 @@
         innings
           .map(
             inning =>
-              `<td>${inning.away ?? ""}</td>`
+              `<td>${sportsText(inning.away ?? "")}</td>`
           )
           .join("");
 
@@ -5940,7 +5946,7 @@
         innings
           .map(
             inning =>
-              `<td>${inning.home ?? ""}</td>`
+              `<td>${sportsText(inning.home ?? "")}</td>`
           )
           .join("");
 
@@ -5960,19 +5966,19 @@
 
             <tbody>
               <tr>
-                <th>${game.awayFull ?? game.away ?? ""}</th>
+                <th>${sportsText(game.awayFull ?? game.away ?? "")}</th>
                 ${awayInnings}
-                <td>${game.awayScore ?? ""}</td>
-                <td>${game.awayHits ?? ""}</td>
-                <td>${game.awayErrors ?? ""}</td>
+                <td>${sportsText(game.awayScore ?? "")}</td>
+                <td>${sportsText(game.awayHits ?? "")}</td>
+                <td>${sportsText(game.awayErrors ?? "")}</td>
               </tr>
 
               <tr>
-                <th>${game.homeFull ?? game.home ?? ""}</th>
+                <th>${sportsText(game.homeFull ?? game.home ?? "")}</th>
                 ${homeInnings}
-                <td>${game.homeScore ?? ""}</td>
-                <td>${game.homeHits ?? ""}</td>
-                <td>${game.homeErrors ?? ""}</td>
+                <td>${sportsText(game.homeScore ?? "")}</td>
+                <td>${sportsText(game.homeHits ?? "")}</td>
+                <td>${sportsText(game.homeErrors ?? "")}</td>
               </tr>
             </tbody>
           </table>
@@ -6008,8 +6014,8 @@
             event => `
               <div class="football-event ${event.side === "away" ? "is-away" : "is-home"}">
                 <span class="football-event-mark">${event.type === "red" ? "■" : "●"}</span>
-                <span>${event.player ?? ""}</span>
-                <strong>${event.minute ?? ""}</strong>
+                <span>${sportsText(event.player ?? "")}</span>
+                <strong>${sportsText(event.minute ?? "")}</strong>
               </div>
             `
           ).join("")}
@@ -6095,27 +6101,28 @@
             type="button"
             aria-current="true"
           >
-            ${data.shortName ?? data.team ?? "Yankees"}
+            ${sportsText(data.shortName ?? data.team ?? "Yankees")}
           </button>
 
+          ${!data.game ? '<p class="sports-detail">no Yankees games scheduled in the next two weeks</p>' : `
           <div class="sports-score">
-  <span>${game.away ?? ""}</span>
+  <span>${sportsText(game.away ?? "")}</span>
 
   <span>
     ${
       game.status === "live" ||
       game.status === "final"
-        ? `${game.awayScore ?? ""}–${game.homeScore ?? ""}`
+        ? `${sportsText(game.awayScore ?? "")}–${sportsText(game.homeScore ?? "")}`
         : "vs"
     }
   </span>
 
-  <span>${game.home ?? ""}</span>
-</div>
+  <span>${sportsText(game.home ?? "")}</span>
+</div>`}
 
           ${
             game.status === "live"
-              ? `<p class="sports-detail">${game.detail ?? ""}</p>`
+              ? `<p class="sports-detail">${sportsText(game.detail ?? "")}</p>`
               : game.status === "final"
                 ? `<p class="sports-detail">final</p>`
                 : ""
@@ -6123,21 +6130,21 @@
 
           ${
             game.competition
-              ? `<p class="sports-competition">${game.competition}</p>`
+              ? `<p class="sports-competition">${sportsText(game.competition)}</p>`
               : ""
           }
 
        ${
   game.series
-    ? `<p class="sports-series-record">${game.series}</p>`
+    ? `<p class="sports-series-record">${sportsText(game.series)}</p>`
     : game.seriesRecord
-      ? `<p class="sports-series-record">${game.seriesRecord}</p>`
+      ? `<p class="sports-series-record">${sportsText(game.seriesRecord)}</p>`
       : ""
 }
 
           ${
             game.upcomingTime
-              ? `<p class="sports-upcoming-time">${game.upcomingTime}</p>`
+              ? `<p class="sports-upcoming-time">${sportsText(game.upcomingTime)}</p>`
               : ""
           }
 
@@ -6371,17 +6378,17 @@
             fixture => `
               <div class="football-upcoming-row">
                 <div class="football-upcoming-date">
-                  ${fixture.when ?? ""}
+                  ${sportsText(fixture.when ?? "")}
                 </div>
 
                 <div class="football-upcoming-match">
-                  <strong>${fixture.home ?? ""}</strong>
+                  <strong>${sportsText(fixture.home ?? "")}</strong>
                   <span>vs</span>
-                  <strong>${fixture.away ?? ""}</strong>
+                  <strong>${sportsText(fixture.away ?? "")}</strong>
                 </div>
 
                 <div class="football-upcoming-comp">
-                  ${fixture.competition ?? ""}
+                  ${sportsText(fixture.competition ?? "")}
                 </div>
               </div>
             `
@@ -6429,14 +6436,15 @@
       return `
         <div class="football-team-content">
 
-          ${footballUpcomingMarkup(
-            selectedData.upcoming
-          )}
+          ${selectedData.unavailable
+            ? '<p class="football-empty">schedule unavailable</p>'
+            : footballUpcomingMarkup(selectedData.upcoming)}
 
-          ${sportsTableMarkup(
-            selectedData.standings
-          )}
-
+          ${selectedData.standings?.rows?.length
+            ? sportsTableMarkup(selectedData.standings)
+            : selectedFootballTeam === "shakhtar"
+              ? '<p class="football-empty">Ukrainian Premier League standings unavailable</p>'
+              : '<p class="football-empty">standings unavailable</p>'}
         </div>
       `;
 
@@ -7554,22 +7562,9 @@
 
         }
 
-        const schedule =
-          await response.json();
+        const games = window.keeganSports.parseYankeesSchedule(await response.json());
 
-        const games =
-          (
-            schedule.dates
-            ||
-            []
-          )
-            .flatMap(
-              day =>
-                day.games
-                ||
-                []
-            );
-
+        sportsBox.querySelector(".sports-refresh-error")?.remove();
         const game =
           chooseCurrentYankeesGame(
             games
@@ -7659,6 +7654,14 @@
           error
         );
 
+        const section = sportsBox.querySelector(".sports-baseball");
+        if (section && !section.querySelector(".sports-refresh-error")) {
+          const notice = document.createElement("p");
+          notice.className = "sports-detail sports-refresh-error";
+          notice.textContent = "live updates unavailable";
+          section.append(notice);
+        }
+
         if (
           !sportsPanel.hidden
         ) {
@@ -7683,7 +7686,7 @@
       try {
 
         const data =
-          await window.keeganSports.loadSportsData();
+          await window.keeganSports.loadSportsData(footballTeams);
 
 
         currentSportsData =
@@ -12492,7 +12495,7 @@
 
   </script>
 
-  <script src="/assets/sports/sports.js" defer></script>
+  <script src="/assets/sports/sports.js?v=football-2" defer></script>
   <script src="/assets/site-nav.js" defer></script>
   <script src="/misc/letterpress.js?v=20261118-underline-twoink3" defer></script>
 
