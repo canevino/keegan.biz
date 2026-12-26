@@ -1,0 +1,32 @@
+.home #knit { top: calc(50% + 138px); }
+.home.knit-open :is(.chess-launcher, .sports-launcher, .letterpress-launcher) { display: none; }
+#knit-panel { padding-bottom: 36px; }
+#knit-panel canvas { display: block; width: 100%; height: auto; }
+.knit-controls {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px 16px;
+  margin: 18px 0 8px;
+  color: var(--green, #006a44);
+  font: bold 14px Helvetica, Arial, sans-serif;
+}
+.knit-controls :is(select, input) {
+  display: block;
+  margin: 0;
+  width: 100%;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--red, #c1272d);
+  accent-color: currentColor;
+  font: inherit;
+  cursor: pointer;
+}
+#knit-panel .letterpress-actions button { min-height: 40px; }
+#knit-save { color: var(--green, #006a44); }
+@media (max-width: 700px) {
+  .home #knit { top: calc(50% + 126px); }
+  .knit-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .knit-controls select { font-size: 16px; }
+}

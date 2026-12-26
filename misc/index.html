@@ -2159,6 +2159,8 @@
     }
 
   </style>
+  <link rel="stylesheet" href="/misc/knit.css">
+  <script src="/misc/knit.js" defer></script>
 </head>
 
 
@@ -2945,6 +2947,27 @@
             how it works
           </button>
 
+        </div>
+
+        <button class="letterpress-launcher" id="knit" aria-expanded="false" aria-controls="knit-panel">knit?</button>
+        <div class="letterpress-panel" id="knit-panel" hidden>
+          <div class="letterpress-panel-head">
+            <h2 class="letterpress-title">knit</h2>
+            <button class="letterpress-close" aria-label="Close knit">×</button>
+          </div>
+          <canvas width="1440" height="900" aria-label="Knitted swatch"></canvas>
+          <div class="knit-controls">
+            <label>pattern<select id="knit-pattern"><option>rosette</option><option>tide</option><option>contour</option><option>fir</option></select></label>
+            <label>palette<select id="knit-palette"><option>madder</option><option>lichen</option><option>indigo</option><option>plum</option></select></label>
+            <label>stitch<select id="knit-stitch"><option>jersey</option><option>rib</option><option>seed</option></select></label>
+            <label>density<input id="knit-density" type="range" min="32" max="144" step="4" value="88"></label>
+            <label>zoom<input id="knit-zoom" type="range" min="1" max="8" step=".25" value="1"></label>
+          </div>
+          <div class="letterpress-actions">
+            <button id="knit-play">pause</button>
+            <button id="knit-random">randomize</button>
+            <button id="knit-save">save png</button>
+          </div>
         </div>
       </section>
 
