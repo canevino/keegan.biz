@@ -385,20 +385,95 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   }
   const orders = [2,3,4].map(n=>assignments(Array.from({length:n},(_,i)=>i)));
   let rotation=0;
+  palette.prepend(new Option('custom','custom'));
+  const isCustom=()=>palette.value==='custom';
+  let custom;
+  const editor=document.createElement('div');
+  editor.id='stitch-custom';
+  editor.hidden=true;
+  panel.querySelector('.knit-controls').after(editor);
+  const swap=control('rotate');
+  function activeYarns() {
+    if (isCustom()) return custom;
+    const {yarns}=catalog[+palette.value-1];
+    return orders[yarns.length-2][rotation].map(i=>yarns[i]);
+  }
+  let repaint;
+  function refreshColor() {
+    cancelAnimationFrame(repaint);
+    repaint=requestAnimationFrame(()=>{build();draw();});
+  }
+  function editYarns(focus) {
+    editor.replaceChildren();
+    custom.forEach((color,i)=>{
+      const row=document.createElement('div');
+      const picker=document.createElement('input'), hex=document.createElement('input');
+      picker.type='color';
+      picker.setAttribute('aria-label','Yarn '+(i+1));
+      hex.setAttribute('aria-label','Yarn '+(i+1)+' hex');
+      hex.maxLength=7;
+      hex.spellcheck=false;
+      hex.autocomplete='off';
+      hex.autocapitalize='off';
+      hex.value=picker.value='#'+color;
+      function commit(value) {
+        custom[i]=value;
+        picker.value='#'+value;
+        refreshColor();
+      }
+      picker.oninput=()=>{
+        hex.value=picker.value;
+        commit(picker.value.slice(1));
+      };
+      hex.oninput=()=>{
+        const value=hex.value.trim().replace(/^#/,'');
+        if (/^[a-f0-9]{6}$/i.test(value)) commit(value.toLowerCase());
+      };
+      hex.onblur=()=>{
+        const value=hex.value.trim().replace(/^#/,'');
+        if (/^[a-f0-9]{3}$/i.test(value)) commit([...value.toLowerCase()].map(c=>c+c).join(''));
+        hex.value='#'+custom[i];
+      };
+      hex.onkeydown=e=>{if (e.key==='Enter') hex.blur();};
+      row.append(picker,hex);
+      editor.append(row);
+    });
+    const sizes=document.createElement('div');
+    editor.append(sizes);
+    for (const delta of [1,-1]) {
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=delta>0?'add':'remove';
+      button.disabled=custom.length===(delta>0?4:2);
+      button.onclick=()=>{
+        if (delta>0) custom.push(['ffffff','000000','d94c32','266d85'].find(c=>!custom.includes(c)));
+        else custom.pop();
+        editYarns(true);
+        refreshColor();
+      };
+      sizes.append(button);
+    }
+    if (focus) editor.querySelector('div:nth-last-child(2) input').focus();
+  }
   function yarnOrder() {
-    const {yarns} = catalog[+palette.value-1];
-    const order = orders[yarns.length-2][rotation].map(i=>yarns[i]);
+    const order=activeYarns();
+    editor.hidden=!isCustom();
+    swap.lastChild.textContent=isCustom()?'rotate':'swap colors';
     const colors = control('colors');
     colors.replaceChildren();
     for (const color of order) {
       const swatch=document.createElement('i');
+      swatch.dataset.hex=color;
       swatch.style.backgroundColor='#'+color;
       colors.append(swatch);
     }
     return [order[0],order.at(-1),order.length===2 ? order[0] : order[1],order[2] || order[1]];
   }
-  control('rotate').onclick=()=>{
-    rotation=(rotation+1)%orders[catalog[+palette.value-1].yarns.length-2].length;
+  swap.onclick=()=>{
+    if (isCustom()) {
+      custom.push(custom.shift());
+      editYarns();
+    } else rotation=(rotation+1)%orders[activeYarns().length-2].length;
     build();
     draw();
   };
@@ -474,7 +549,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   }
 
   let atlas, gauge;
-  function tint(source, color, width) {
+  function tintTile(source, color, width) {
     const tile = document.createElement('canvas');
     tile.width = tile.height = width;
     const g = tile.getContext('2d');
@@ -625,13 +700,15 @@ import { wadaPalettes } from '/splat/engine/wada.js';
 
   // Decode at one sample per stitch. Use the same central crop as the
   // pattern lens, with a small dead band to suppress quantization chatter.
-  function frame() {
+  function frame(grid) {
     if (video && video.readyState<2) return;
     const source=photo || video;
     const width=photo ? photo.width : video.videoWidth;
     const height=photo ? photo.height : video.videoHeight;
-    const w=sample.width,h=sample.height;
-    const sx=1440/width, sy=900/height;
+    const w=grid.across,h=grid.down;
+    if (sample.width!==w) sample.width=w;
+    if (sample.height!==h) sample.height=h;
+    const sx=grid.width/width, sy=grid.height/height;
     const scale=(control('fit').value==='fit'?Math.min:Math.max)(sx,sy);
     const dw=width*scale/pitch, dh=height*scale/(.75*pitch);
     pixels.fillStyle='#000';
@@ -653,13 +730,19 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   let moving = preference==='off' ? false : !reduced.matches;
 
   const auto=control('auto'), texture=control('stitch');
+  const lock=document.createElement('label');
+  lock.id='stitch-lock';
+  lock.innerHTML='<input type="checkbox">keep texture';
+  lock.hidden=true;
+  control('cycle').after(lock);
   let alarm, transition;
   function schedule() {
     clearTimeout(alarm);
+    lock.hidden=!auto.checked;
     if (!auto.checked || !moving || photo || video || panel.hidden || document.hidden) return;
     alarm=setTimeout(()=>{
       different(pattern);
-      different(texture);
+      if (!lock.firstChild.checked) different(texture);
       changeDesign();
     },30000);
   }
@@ -672,9 +755,10 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     // Snapshot the actual yarn at each cell, including a partially completed
     // change. The wave replaces individual loops without translating the grid.
     const before=moving && !video && !photo ? stitches.map(s=>s.shown) : null;
+    const full=fullGrid?.cells.map(s=>s.shown);
     build();
     if (before && before.length===stitches.length) {
-      transition={before,start:performance.now()};
+      transition={before,full,start:performance.now()};
     }
     draw();
     schedule();
@@ -688,20 +772,24 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   viewer.innerHTML='<div><button type="button">exit full screen</button></div>';
   document.body.append(viewer);
   const screen=viewer.firstChild, exit=screen.firstChild;
-  const slot=document.createComment('swatch');
-  canvas.before(slot);
-  let native=false;
+
+  let native=false, restoreFocus=false;
   function leave() {
     if (!viewer.open) return;
     native=false;
-    if (document.fullscreenElement===screen) document.exitFullscreen().catch(()=>{});
-    slot.after(canvas);
+    if (document.fullscreenElement===screen) {
+      restoreFocus=true;
+      document.exitFullscreen().catch(()=>{restoreFocus=false;});
+    }
+    fullGrid=null;
+    preview.width=preview.height=1;
+    draw();
     viewer.close();
     expand.focus({preventScroll:true});
   }
   expand.onclick=()=>{
-    screen.prepend(canvas);
     viewer.showModal();
+    fitScreen();
     exit.focus();
     if (screen.requestFullscreen && document.fullscreenEnabled) {
       try { screen.requestFullscreen().catch(()=>{}); } catch {}
@@ -712,8 +800,52 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   document.addEventListener('fullscreenchange',()=>{
     if (document.fullscreenElement===screen) native=true;
     else if (native) leave();
+    if (restoreFocus && !viewer.open) {
+      restoreFocus=false;
+      if (!panel.hidden) expand.focus({preventScroll:true});
+    }
   });
 
+  // A second, bounded grid follows the viewport. The export grid never resizes.
+  const preview=document.createElement('canvas');
+  preview.setAttribute('aria-label','Full screen swatch');
+  const previewCtx=preview.getContext('2d',{alpha:false});
+  screen.prepend(preview);
+  let fullGrid, layoutKey, tintKey;
+  function fitScreen() {
+    if (!viewer.open || !screen.clientWidth || !screen.clientHeight) return;
+    const w=screen.clientWidth,h=screen.clientHeight;
+    const scale=Math.min(1440/Math.max(w,h),Math.sqrt(1296000/(w*h)));
+    const width=Math.round(w*scale),height=Math.round(h*scale);
+    if (fullGrid && preview.width===width && preview.height===height) return;
+    preview.width=width;
+    preview.height=height;
+    fullGrid=layout(width,height);
+    draw();
+  }
+  new ResizeObserver(fitScreen).observe(screen);
+  function layout(width,height) {
+    const cells=[];
+    const cols = Math.ceil(width / pitch / 2) + 1;
+    const rows = Math.ceil(height / pitch / 1.5) + 1;
+    const style = texture.value;
+    for (let y = rows; y >= -rows; y--) {
+      for (let x = -cols; x <= cols; x++) {
+        const noise = sin(x * 37.3 + y * 83.7) * 43758.5453;
+        const r = noise - floor(noise);
+        const purl = style === 'rib' ? x % 2 : style === 'seed' && (x + y) % 2;
+        cells.push({
+          x,y,index:(y+rows)*(2*cols+1)+x+cols,delay:.36*(r-.5),
+          reveal: .5 + .27*sin(.067*x+.08*y) + .1*cos(.21*y-.09*x) + .22*(r-.5),
+          variant: (purl ? 6 : 0) + floor(6 * ((r * 13) % 1)),
+          left: Math.round(width/2 + pitch * (x - 1 + .03 * sin(noise))),
+          top: Math.round(height/2 + pitch * (.75 * y - 1 + .025 * cos(noise)))
+        });
+      }
+    }
+    return {width,height,cells,chart:new Uint8Array(cells.length),across:2*cols+1,down:2*rows+1};
+  }
+  let art;
   function build() {
     transition=null;
     pitch = canvas.width / Math.max(56,+control('density').value);
@@ -722,45 +854,52 @@ import { wadaPalettes } from '/splat/engine/wada.js';
       gauge=size;
       atlas=Array.from({length:12},(_,i)=>yarn(i>=6,i%6,size));
     }
-    const palette = yarnOrder();
-    tiles = palette.map(color => atlas.map(tile=>tint(tile,color,Math.min(size,Math.ceil(2*pitch)))));
-    tones = [...new Set([0,2,3,1].map(i=>palette[i]))].map(c=>palette.indexOf(c));
-    stitches = [];
-    const cols = Math.ceil(canvas.width / pitch / 2) + 1;
-    const rows = Math.ceil(canvas.height / pitch / 1.5) + 1;
-    sample.width=cols*2+1;
-    sample.height=rows*2+1;
-    const style = control('stitch').value;
-    for (let y = rows; y >= -rows; y--) {
-      for (let x = -cols; x <= cols; x++) {
-        const noise = sin(x * 37.3 + y * 83.7) * 43758.5453;
-        const r = noise - floor(noise);
-        const purl = style === 'rib' ? x % 2 : style === 'seed' && (x + y) % 2;
-        stitches.push({
-          x, y, index:(y+rows)*sample.width+x+cols, delay: .36 * (r - .5),
-          reveal: .5 + .27*sin(.067*x+.08*y) + .1*cos(.21*y-.09*x) + .22*(r-.5),
-          variant: (purl ? 6 : 0) + floor(6 * ((r * 13) % 1)),
-          left: Math.round(720 + pitch * (x - 1 + .03 * sin(noise))),
-          top: Math.round(450 + pitch * (.75 * y - 1 + .025 * cos(noise)))
-        });
-      }
+    const key=pitch+'-'+texture.value;
+    if (layoutKey!==key) {
+      layoutKey=key;
+      art=layout(canvas.width,canvas.height);
+      if (fullGrid) fullGrid=layout(preview.width,preview.height);
     }
+    const colors=yarnOrder();
+    const tint=pitch+'-'+colors.join();
+    if (tint!==tintKey) {
+      tintKey=tint;
+      tiles=colors.map(color=>atlas.map(tile=>tintTile(tile,color,Math.min(size,Math.ceil(2*pitch)))));
+      tones=[...new Set([0,2,3,1].map(i=>colors[i]))].map(c=>colors.indexOf(c));
+      art.cells.forEach(s=>s.tone=undefined);
+      fullGrid?.cells.forEach(s=>s.tone=undefined);
+    }
+    stitches=art.cells;
   }
   function draw() {
-    const data=(photo || video) && frame();
+    if (fullGrid) paint(fullGrid,previewCtx,transition?.full);
+    if (!fullGrid || recorder) paint(art,ctx,transition?.before);
+  }
+  // Chart indices are independent of the yarn colors and loop texture.
+  function chartFor(grid,design,data) {
+    if (!data && !moving && grid.still===design) return grid.chart;
+    grid.still=!data && !moving ? design : null;
+    let i=0;
+    for (const s of grid.cells) {
+      grid.chart[i++]=data ? quantize(data,s) : design(s.x,s.y,moving ? time+s.delay : 0);
+    }
+    return grid.chart;
+  }
+  function paint(grid,context,before) {
+    const data=(photo || video) && frame(grid);
     if (video && !data) return;
-    const design = designs[control('pattern').value];
-    ctx.fillStyle = '#1c1017';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    const width = Math.ceil(pitch * 2);
+    const chart=chartFor(grid,designs[pattern.value],data);
+    context.fillStyle='#1c1017';
+    context.fillRect(0,0,grid.width,grid.height);
+    const width=Math.ceil(pitch*2);
     const progress=transition ? (performance.now()-transition.start)/1800 : 1;
     if (progress>=1 || !moving || data) transition=null;
     let i=0;
-    for (const s of stitches) {
-      const color = data ? quantize(data,s) : design(s.x, s.y, moving ? time + s.delay : 0);
-      s.shown=transition && progress<s.reveal ? transition.before[i] : tiles[color][s.variant];
+    for (const s of grid.cells) {
+      const color=chart[i];
+      s.shown=(transition && progress<s.reveal && before?.[i]) || tiles[color][s.variant];
       i++;
-      ctx.drawImage(s.shown, s.left, s.top, width, width);
+      context.drawImage(s.shown,s.left,s.top,width,width);
     }
   }
   function animate() {
@@ -833,14 +972,24 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   };
   let update;
   panel.querySelector('.knit-controls').oninput = event => {
-    if (event.target===palette) rotation=0;
+    if (event.target===palette) {
+      if (isCustom()) {
+        custom ??= [...control('colors').children].map(el=>el.dataset.hex);
+        editYarns();
+      }
+      rotation=0;
+    }
     cancelAnimationFrame(update);
     if (event.target===pattern || event.target===texture) changeDesign();
     else update=requestAnimationFrame(()=>{build();draw();});
   };
   control('random').onclick = () => {
     rotation=0;
-    for (const item of [pattern,texture,palette]) if (!item.disabled) different(item);
+    for (const item of [pattern,texture]) if (!item.disabled) different(item);
+    if (!isCustom()) {
+      const index=+palette.value-1;
+      palette.value=String(1+(index+1+floor(Math.random()*(catalog.length-1)))%catalog.length);
+    }
     changeDesign();
   };
   function download(blob, extension) {
