@@ -24,16 +24,30 @@ input[type=range]{accent-color:black;width:100%}
 #notice{color:#922d10}
 @media(max-width:900px){main{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){body{padding:16px}main{grid-template-columns:1fr;gap:12px;margin-top:16px}#view{padding:35px 0 18px}header button{font-size:14px}}
+details{margin:12px 0}summary{cursor:pointer;margin-bottom:12px} .row button,summary{font-size:14px}label.row{margin-top:12px}section select{width:100%}#view{padding-top:5vh}#ends select{width:30%} .row input{accent-color:#181818}
 </style>
 <header><h1>scarf</h1><div class="row"><button id="shuffle">shuffle</button><button id="save">save PNG</button></div></header>
 <div id="view"><canvas width="5144" height="634" aria-label="Knitted scarf preview"></canvas></div>
-<footer><span>772 × 84 stitches</span><span id="notice" role="status"></span><button id="zoom">zoom in</button></footer>
+<footer><span><span id="dims"></span></span><span id="notice" role="status"></span><button id="zoom">zoom in</button></footer>
 <main>
-<section><label>text<input id="words" value="AWAY FROM HOME" maxlength="40"></label>
-<label>font<input id="search" type="search" placeholder="search fonts"><select id="font" aria-label="font family"></select></label></section>
-<section><label>design<select id="preset"></select></label><label>body<select id="pattern"></select></label>
-<label>repeat size<input type="range" id="size" min="5" max="42" value="16"></label></section>
-<section><label>border<select id="edge"></select></label><label>text frame<select id="frame"></select></label><label>ends<select id="panels"></select></label></section>
+<section><label>text<input id="words" value="KEEGAN.BIZ" maxlength="40"></label>
+<div class="row"><button id="word">random word</button><button id="type">random type</button></div><label class="row"><input type="checkbox" id="show" checked>show text</label><label>font<input id="search" type="search" placeholder="search fonts"><select id="font" aria-label="font family"></select></label>
+<details><summary>lettering</summary>
+<label>width<input id="widthPct" type="range" min="40" max="100" value="95"></label>
+<label>height<input id="heightPct" type="range" min="25" max="100" value="95"></label>
+<label>spacing<input id="track" type="range" min="0" max="10" value="2"></label>
+<label>extra weight<input id="weight" type="range" min="0" max="2" value="0"></label>
+<label>horizontal<input id="offset" type="range" min="-20" max="20" value="0"></label>
+<label>vertical<input id="rise" type="range" min="-8" max="8" value="0"></label>
+<label>distortion<input id="wave" type="range" min="-5" max="5" value="0"></label>
+<label>outline<input id="stroke" type="range" min="0" max="3" value="0"></label>
+<label>shadow<input id="shade" type="range" min="-3" max="3" value="2"></label>
+<label>outline yarn<select id="lineColor"></select></label><label>shadow yarn<select id="shadowColor"></select></label></details></section>
+<section><label>design<select id="preset"></select></label><label>length<select id="length"><option>regular</option><option>long</option></select></label><label>body<select id="pattern"></select></label>
+<label>repeat size<input type="range" id="size" min="1" max="42" value="16"></label></section>
+<section><label>border<select id="edge"></select></label><label>text frame<select id="frame"></select></label><label>ends<select id="panels"></select></label>
+<details><summary>end layout</summary><label>right end<select id="right"></select></label><label>panel width<input id="zone" type="range" min="36" max="108" value="72"></label>
+<label>band width<input id="bands" type="range" min="3" max="18" value="8"></label><label class="row"><input type="checkbox" id="flip" checked>mirror right</label></details></section>
 <section><label>yarns<select id="count"></select></label><div id="colors" class="row"></div><p><small>ground · letters · pattern · border · ends</small></p>
 <label>fringe strands<div id="ends" class="row"></div></label></section></main>
 <footer><a href="/misc/">misc</a><span>single side · preview only</span></footer>
@@ -281,23 +295,451 @@ function yarn(purl, variant, size) {
     return tile;
   }
 const canvas=document.querySelector('canvas'), g=canvas.getContext('2d');
-const W=772,H=84,X=256,Y=46,dx=6,dy=542/H;
-const chart=new Uint8Array(W*H);
+let W=464;
+const H=84,X=390,Y=46,dx=6,dy=542/H;
+let chart=new Uint8Array(W*H);
 const relief=Array.from({length:6},(_,i)=>yarn(false,i,96));
 const mask=document.createElement('canvas');
-mask.width=W*4; mask.height=H*4;
+mask.width=772*4; mask.height=H*4;
 const m=mask.getContext('2d',{willReadFrequently:true});
+const stitch = (()=>{
+ const moving=false;
+  const fold = (x, n) => abs(x - n * Math.round(x / n));
+
+  // Coordinates are in stitches, with the repeat centered in the swatch.
+  const wrap=(v,n)=>((v%n)+n)%n;
+  // Right half of the ring, from the centre out. Blank stitches separate
+  // the fingers, cuffs, crown and stone even with only two yarns.
+  const ring=[
+    '1','11','11...1','111.11','111111','11111','11111',
+    '',
+    '..333','333333','3333333','3333333..11','3333333..111..11',
+    '333333..1111..11','33333..11111..11','3333..111111..11',
+    '333..1111111..11','33..1111..11..11','3..111..1111..11',
+    '.111..11111...11','...11111......11','..1111........11'
+  ];
+  // Five columns per glyph. Each integer encodes one row, high bit first.
+  const letters=[
+    [14,17,17,31,17,17,17], [30,17,17,30,17,17,30],
+    [15,16,16,16,16,16,15], [30,17,17,17,17,17,30],
+    [31,16,16,30,16,16,31], [31,16,16,30,16,16,16],
+    [15,16,16,23,17,17,15], [17,17,17,31,17,17,17],
+    [31,4,4,4,4,4,31], [7,2,2,2,2,18,12],
+    [17,18,20,24,20,18,17], [16,16,16,16,16,16,31],
+    [17,27,21,21,17,17,17], [17,25,21,21,19,17,17],
+    [14,17,17,17,17,17,14], [30,17,17,30,16,16,16],
+    [14,17,17,17,21,18,13], [30,17,17,30,20,18,17],
+    [15,16,16,14,1,1,30], [31,4,4,4,4,4,4],
+    [17,17,17,17,17,17,14], [17,17,17,17,17,10,4],
+    [17,17,17,21,21,27,17], [17,17,10,4,10,17,17],
+    [17,17,10,4,4,4,4], [31,1,2,4,8,16,31]
+  ];
+  // Paired five-lobed leaves. The dots inside the silhouette are veins.
+  const ivyLeaf=[
+    '..1.........1',
+    '..111.....111',
+    '..11111.11111',
+    '...111111111',
+    '...111111111',
+    '..111.111.111',
+    '.11111.1.11111',
+    '111111111111111',
+    '...1111.1111',
+    '....111.111',
+    '.....11.11',
+    '.....11.11',
+    '......111',
+    '.......1'
+  ];
+  const designs = {
+    Claddagh(x,y,t) {
+      const v=wrap(y+20,42), u=fold(x,40);
+      const mark=ring[v]?.[u];
+      if (mark==='3') return u===4 && v===10 && sin(t)>0 ? 1 : 3;
+      if (mark==='1') return 1;
+      if (v>=14 && v<=17 && u>=12 && u<=18) return 1;
+      const radius=Math.hypot(u,(v-20)*.81);
+      if (v>=16 && radius>=11.8 && radius<14) return 1;
+      if (v>=37 && v<=39 && fold(x+floor(t*2),8)===abs(v-38)) return 2;
+      return 0;
+    },
+    Holly(x,y,t) {
+      const v=wrap(y+15,32)-15, u=fold(x+20*Math.round((y-v)/32),40);
+      // Three round berries below a pair of saw-edged leaves.
+      if ((u-3)**2+(v-3)**2*.64<=6 || u*u+(v-9)**2*.64<=6)
+        return u===4 && v===2 && sin(t)>.4 ? 1 : 3;
+      const a=u-2, b=-v, along=a+b, across=a-b;
+      if (along>=0 && along<=28) {
+        const edge=[1,2,3,4,5,6,9,8,7,6,7,8,11,9,8,7,6,7,10,7,6,5,4,3,2,2,1,1,0][along];
+        if (abs(across)<=edge) return across===0 && along<24 ? 2 : 0;
+      }
+      return v===0 && u<4 ? 0 : 1;
+    },
+    Ivy(x,y,t) {
+      const b=wrap(y+10,20)-10;
+      const a=fold(x,38);
+      const stem=Math.round(2*sin(b*Math.PI/10));
+      const branch=a<=10 && abs(b-floor(a/2)+10)<=1;
+      if (fold(x-stem,38)<=1 || branch || (a===10 && b>=-6 && b<=-2)) return 1;
+      const u=a-3, v=b+5;
+      if (ivyLeaf[v]?.[u]==='1') {
+        return v===7 && u===7+Math.round(3*sin(t)) ? 3 : 1;
+      }
+      return 0;
+    },
+    Alphabet(x,y,t) {
+      const u=wrap(x+24,49),v=wrap(y+21,44);
+      const col=floor(u/7),row=floor(v/11),n=7*row+col;
+      const i=u%7-1,j=v%11-1;
+      if (n>=26) return abs(i-2)+abs(j-3)<=2 ? 3 : 0;
+      if (i<0 || i>=5 || j<0 || j>=7) return 0;
+      return letters[n][j] & (16>>i) ? (n===wrap(floor(t*3),26) ? 3 : 1) : 0;
+    },
+
+    // Original chart repeats, named for their visual influences.
+    'fair isle'(x,y,t) {
+      const band = Math.round(y/20), v = fold(y,20);
+      const u = fold(x + band*9,18);
+      const a = Math.max(u,v), b = Math.min(u,v);
+      if (v >= 8) return v === 9 ? 1 : fold(x+floor(2*t),4) < 1 ? 3 : 2;
+      if (a === 0 || (a === 2 && b === 0)) return 3;
+      if (a + Math.min(b, a-b)*2 <= 6 + (moving ? 1.7*sin(t + .12*y) : 0)) return 1;
+      return u+v === 8 || (u===9 && v<2) ? 2 : 0;
+    },
+    'welsh cross'(x,y,t) {
+      const u = fold(x,24), v = fold(y,24);
+      const d = Math.max(Math.min(u,v),Math.max(u,v)-5);
+      if (d <= 1) return 3;
+      if (d < 4 + (moving ? sin(t + y*.13) : 0)) return 1;
+      if (Math.min(u,v) >= 8) return (u+v)%2 ? 1 : 2;
+      return d === 6 ? 2 : 0;
+    },
+    'hutsul bands'(x,y,t) {
+      const v = fold(y,26), u = fold(x + Math.round(y/26)*8,16);
+      if (v>9) return v===10 || v===13 ? 1 : fold(x+floor(t*2),6)===v-11 ? 3 : 2;
+      const d = fold(u+v,8);
+      return d===0 ? 1 : d===1 ? 2 : d===2 ? 0 : (u+v<8+sin(t)) ? 3 : 1;
+    },
+    'baltic star'(x,y,t) {
+      const u=fold(x+10*Math.round(y/20),20), v=fold(y,20);
+      const a=Math.max(u,v), b=Math.min(u,v);
+      if (a+b<=2) return 2;
+      if (a-b<=2 && b>0 && a+b<=12+1.8*sin(t)) return 1;
+      if (a<=7 && b<=fold(a,4)) return 3;
+      return a+b===10 || (a===9 && b===9) ? 1 : 0;
+    },
+    'carpathian hooks'(x,y,t) {
+      const u=fold(x,20), v=fold(y,20);
+      const d=abs(u+v-10);
+      if (d<2) return 1;
+      const a=Math.min(u,10-v), b=Math.min(v,10-u);
+      if (a===3 && b<=4 || b===4 && a<=3 || b===2 && a<=1) return 3;
+      return d===3+Math.round(sin(t)) ? 2 : 0;
+    },
+    'shetland peerie'(x,y,t) {
+      const v=fold(y,12), u=fold(x + 4*Math.round(y/12),8);
+      if (v>=4) return v===5 ? 1 : fold(x+floor(t*2),4)===0 ? 2 : 0;
+      return u+v===3 ? 1 : u+v<2 ? 3 : 0;
+    },
+    // Original studies of textile construction, not reproductions of named motifs.
+    // Ghanaian strip weaving · Met 894795
+    'strip cloth'(x,y,t) {
+      const u=fold(x,12), v=fold(y+12*Math.round(x/12)+floor(3*t),24);
+      if (u>=5) return u===6 ? 3 : 0;
+      if (v<5) return (u+v)%2 ? 2 : 1;
+      return v===6 || v===9 ? 1 : u<2 ? 3 : 0;
+    },
+    'warp bars'(x,y,t) {
+      const u=fold(x,18), v=fold(y+floor(2*t),16);
+      if (u===9 || v===8) return 1;
+      if (u>5) return v%3 ? 0 : 2;
+      return v<=2 ? 3 : u===0 || u===4 ? 1 : 0;
+    },
+    // Andean tunic panels · Met, The Andean Tunic exhibition
+    'andean checks'(x,y,t) {
+      const u=fold(x,20), v=fold(y+floor(2*t),20);
+      const split=(u<5)!==(v<5);
+      if (abs(u-5)+abs(v-5)<=2) return 3;
+      if (u===5 || v===5) return 2;
+      return split ? 1 : 0;
+    },
+    'terraces'(x,y,t) {
+      const a=floor(fold(x,24)/3), b=fold(y+floor(t*2),24);
+      const d=abs(b-3*a);
+      return d===0 ? 1 : d<=2 ? 2 : d>=9 ? 3 : 0;
+    },
+    // Japanese counted stitching · LACMA 218796
+    'kogin rows'(x,y,t) {
+      const v=fold(y,16), u=fold(x+8*Math.round(y/16),16);
+      if (v===8) return 0;
+      if (v%2) return u===v ? 2 : 0;
+      if (u===0 && v===0) return 3;
+      return u<=6-v+Math.round(sin(t)) ? 1 : 0;
+    },
+    'running lines'(x,y,t) {
+      const u=fold(x,12), v=fold(y,12);
+      if (u+v===6) return 3;
+      if (!u && fold(y+floor(3*t),6)<2) return 1;
+      if (!v && fold(x-floor(3*t),6)<2) return 1;
+      return u===3 && v===1 ? 2 : 0;
+    },
+    // Gujarat and Sindh block printing · Ashmolean Newberry collection
+    'block flowers'(x,y,t) {
+      const u=fold(x,22), v=fold(y,22);
+      const a=Math.max(u,v), b=Math.min(u,v);
+      if (a===11) return b%3 ? 2 : 1;
+      if (a+b<=2) return 3;
+      if ((a-6)**2+b*b<=7+2*sin(t)) return 1;
+      if ((a-5)**2+(b-5)**2<=5) return 2;
+      return a+b===17 ? 3 : 0;
+    },
+    'printed tile'(x,y,t) {
+      const u=fold(x,16),v=fold(y,16);
+      const d=abs(Math.hypot(u,v)-6);
+      if (u+v<=2) return 3;
+      if (d<1+.5*sin(t)) return 1;
+      return u===v || Math.min(u,v)===0 ? 2 : 0;
+    },
+    // Diagonal plaiting · Te Papa topic 3647
+    'plait'(x,y,t) {
+      const a=x+y+floor(t*2), b=x-y;
+      const over=(Math.round(a/8)+Math.round(b/8))%2===0;
+      const d=fold(over?a:b,8);
+      return d===4 ? 0 : d===3 ? 3 : over ? 1 : 2;
+    },
+    'basket twill'(x,y,t) {
+      const u=fold(x,8),v=fold(y,8);
+      if (u===4 || v===4) return 0;
+      const over=fold(Math.round(x/8)-Math.round(y/8)+floor(t),4)<2;
+      return (over?u:v)===2 ? 3 : over?1:2;
+    },
+    // Anatolian flatweave borders · Met 455276
+    'kilim teeth'(x,y,t) {
+      const v=fold(y,24), u=fold(x+floor(t*2),12);
+      if (v===12 || v===0) return 1;
+      if (v<=u) return 2;
+      if (v>=u+6) return 3;
+      return v===u+3 ? 1 : 0;
+    },
+    // American strip piecing · Met 18361
+    'log cabin'(x,y,t) {
+      const u=fold(x,40)-10,v=fold(y,40)-10;
+      const a=Math.max(abs(u),abs(v));
+      if (a<2) return 3;
+      if (a===10) return 0;
+      const stripe=fold(a+floor(2*t),6)<2;
+      return u+v<0 ? (stripe?1:2) : (stripe?3:0);
+    },
+    // Further studies in the same construction families cited above.
+    // Strip weaving, stepped panels, counted stitches and border repeats.
+    'reed mat'(x,y,t) {
+      const u=fold(x,14),v=fold(y+floor(2*t),18);
+      if (u===7 || v===9) return 1;
+      if (u===0 || u===4) return v<4 ? 3 : 2;
+      return v===4 && u<4 ? 1 : 0;
+    },
+    'stair border'(x,y,t) {
+      const v=fold(y,24),u=fold(x+floor(2*t),24);
+      const a=floor(u/3),b=floor(v/3);
+      if (v===12) return 1;
+      if (a===b) return (u%3===1 && v%3===1) ? 0 : 1;
+      return a>b ? 2 : v===0 || u===0 ? 3 : 0;
+    },
+    'barley'(x,y,t) {
+      const u=fold(x,12),v=fold(y+floor(t*2),10);
+      if (!u) return 1;
+      if (u>4) return 0;
+      return v===u ? 3 : v===u+1 ? 1 : v===0 ? 2 : 0;
+    },
+    'pinwheel quilt'(x,y,t) {
+      const a=fold(x,32)-8,b=fold(y,32)-8;
+      const edge=abs(a)-abs(b);
+      if (!a || !b) return 2;
+      if (abs(edge)<=1+1.5*sin(t)) return 1;
+      return (a*b>0)===(edge>0) ? 3 : 0;
+    },
+    'nine patch'(x,y,t) {
+      const u=fold(x,18),v=fold(y,18);
+      if (u===9 || v===9) return 1;
+      if (u<3 && v<3) return 3;
+      if (u<3 || v<3) return 0;
+      return fold(u+v+floor(t*2),6)<2 ? 1 : 2;
+    },
+    'sawtooth quilt'(x,y,t) {
+      const u=fold(x,24),v=fold(y,24);
+      const a=Math.max(u,v),b=Math.min(u,v);
+      if (a<=4) return a===4 ? 2 : 0;
+      if (b<=4) return a-4<=2*b+Math.round(sin(t)) ? 1 : 0;
+      return a+b<17 ? 3 : 0;
+    },
+    'darning grid'(x,y,t) {
+      const u=fold(x,10),v=fold(y,10);
+      if (u===5 || v===5) return 0;
+      if (u===v) return 1;
+      return fold(x+y+floor(t*2),4)===0 ? 2 : u+v===5 ? 3 : 0;
+    },
+    'block vines'(x,y,t) {
+      const v=fold(y,16),u=fold(x+floor(2*t),24);
+      if (abs(v-2-floor(u/3))===0) return 1;
+      if ((u-3)**2+(v-5)**2<=4) return 3;
+      return u>=6 && u<=10 && v===u-6 ? 2 : 0;
+    },
+    'trellis print'(x,y,t) {
+      const u=fold(x,20),v=fold(y,20);
+      if (abs(u+v-10)<2) return 1;
+      if (u*v===0 && u+v<5) return 3;
+      return abs(u-v)<2 && u+v<7+sin(t)*2 ? 2 : 0;
+    },
+    'plaited chevron'(x,y,t) {
+      const a=fold(x,16),b=fold(y+floor(t*2)-a,16);
+      if (a===0 || a===8) return 3;
+      return b<=2 ? 1 : b>=6 ? 2 : 0;
+    },
+    'window checks'(x,y,t) {
+      const a=fold(x,18),b=fold(y+floor(t*2),18);
+      if (a<=1 && b<=1) return 3;
+      if (a<=1 || b<=1) return 1;
+      return a===4 || b===4 ? 2 : 0;
+    },
+    'chain band'(x,y,t) {
+      const a=fold(x+floor(t*2),18),b=fold(y,20);
+      if (b>=9) return 2;
+      if (b===0 && a>=4) return 3;
+      return abs(a*a+b*b-36)<=10 ? 1 : 0;
+    },
+    'eclipse'(x,y,t) {
+      const a=fold(x,30),b=fold(y,30);
+      if (Math.hypot(a-5-3*sin(t),b)<8) return 0;
+      const r=Math.hypot(a,b);
+      return r<10 ? 1 : r<12 ? 3 : r<13 ? 2 : 0;
+    },
+    'interference'(x,y,t) {
+      const a=fold(x,40),b=fold(y,32);
+      const p=sin(Math.hypot(a,b)*.8+t)+cos(Math.hypot(20-a,16-b)*.8-t);
+      return p>1 ? 1 : p< -1 ? 3 : p>0 ? 2 : 0;
+    },
+    'orbits'(x,y,t) {
+      const a=fold(x,36),b=fold(y,36);
+      if (Math.hypot(a-13*abs(cos(t)),b-13*abs(sin(t)))<3) return 3;
+      if (abs(Math.hypot(a,b)-13)<1) return 1;
+      return a*a+b*b<30 ? 2 : 0;
+    },
+    'halftone'(x,y,t) {
+      const r=2.6+1.8*cos(Math.PI*fold(x,60)/30+t);
+      const d=Math.hypot(fold(x,10),fold(y,10));
+      return d<r*.5 ? 3 : d<r ? 1 : d<r+.65 ? 2 : 0;
+    },
+    'ribbons'(x,y,t) {
+      const a=fold(x,40)*Math.PI/20;
+      const d=fold(y+Math.round(6*cos(a+t)),24),e=fold(y-Math.round(6*cos(a-t)),24);
+      return d<3 && e<3 ? 3 : d<3 ? 1 : e<3 ? 2 : 0;
+    },
+    'echoes'(x,y,t) {
+      const a=fold(x,36),b=fold(y,36);
+      const r=fold(Math.max(a,b)+.4*Math.min(a,b)-t*2,9);
+      return r<1 ? 1 : r<2 ? 2 : r>4 ? 3 : 0;
+    },
+    'lava'(x,y,t) {
+      const a=fold(x,48)*Math.PI/24,b=fold(y,36)*Math.PI/18;
+      const p=cos(a+t)+sin(b-t)+cos(2*a+b+.5*t);
+      return p>1 ? 1 : p>0 ? 2 : p>-.45 ? 3 : 0;
+    },
+    'lens'(x,y,t) {
+      const a=fold(x,32),b=fold(y,24);
+      const r=fold(a*(1+.6*cos(b*.25+t)),6);
+      return r<1 ? 1 : r<2 ? 0 : b<6 ? 2 : 3;
+    },
+    'spectrum'(x,y,t) {
+      const a=fold(x,48),b=fold(y,24);
+      const h=6+4*sin(floor(a/3)*1.7+t);
+      if (a%3===0 || b>h) return 0;
+      return b>h-2 ? 3 : b<3 ? 2 : 1;
+    },
+    'facets'(x,y,t) {
+      const a=fold(x,28),b=fold(y,28);
+      if (a+b<4+2*sin(t)) return 1;
+      if (a+b>17) return 0;
+      return a>b ? 2 : 3;
+    },
+    'tunnel'(x,y,t) {
+      const r=Math.hypot(fold(x,48),fold(y,48));
+      const p=fold(Math.sqrt(r)*6-2*t,7);
+      return p<1 ? 1 : p<2 ? 2 : p<3 ? 0 : 3;
+    },
+    'static'(x,y,t) {
+      const a=fold(x,32),b=fold(y,32);
+      const v=fold((a^b)+floor(t*3),16);
+      return v<2 ? 1 : v<5 ? 0 : v<7 ? 2 : 3;
+    },
+    'soundings'(x,y,t) {
+      const d=!moving ? Math.hypot(fold(x,40),fold(y,40)) : Math.hypot(x+16*cos(t),y+10*sin(t*.8)) + 3*sin(y*.2+t);
+      return fold(d-t*4,10)<1 ? 1 : fold(d-t*4,20)<4 ? 3 : fold(d,30)<5 ? 2 : 0;
+    },
+    'mirror band'(x,y,t) {
+      const row = Math.round(y/28);
+      const v = fold(y,28), u = fold(x + row*12,24);
+      if (v>=11) return v===11 || v===14 ? 1 : fold(x+floor(2*t),6)===v-12 ? 3 : 0;
+      const edge = abs(u + v - 9);
+      if (edge < 1.5) return 1;
+      if (edge === 3) return 2;
+      if (u+v<6 && (u===v || Math.min(u,v)===0)) return 3;
+      if (u>=10 && v<4+sin(t)) return 1;
+      return 0;
+    },
+    rosette(x, y, t) {
+      const v = fold(y, 24);
+      const u = fold(x + 12 * Math.round(y / 24), 24);
+      const pulse = moving ? 1.6 * sin(t + .18 * y) : 0;
+      const a = Math.max(u, v), b = Math.min(u, v);
+      if (v >= 10) return v === 11 ? 2 : fold(x + floor(t * 2), 4) === 0 ? 3 : 1;
+      if (u + v < 2.6 + pulse) return 3;
+      if (a + abs(b - 3) < 8 + pulse) return a + b < 5 + pulse ? 2 : 1;
+      if (abs(u + v - 10 - pulse) < .8) return 2;
+      return u >= 10 && v <= 12 - u ? 3 : 0;
+    },
+    tide(x, y, t) {
+      const d = !moving ? fold(y+Math.round(4*cos(fold(x,32)*Math.PI/16)),17) : fold(y + 4 * sin(x * .19 + t) + 2 * sin(.31 * x - t + y * .13), 17);
+      return d < 1 ? 3 : d < 3 ? 1 : d < 5 ? 2 : 0;
+    },
+    contour(x, y, t) {
+      const d = !moving ? fold(fold(x,30)+Math.round(4*cos(fold(y,24)*Math.PI/12)),9) : fold(6 * sin(.11 * x + t) + 5 * cos(.14 * y - t * .7)
+        + 3 * sin(.17 * (x + y)) + y * .35, 9);
+      return d < .65 ? 1 : d < 1.4 ? 2 : d > 4 ? 3 : 0;
+    },
+    fir(x, y, t) {
+      const u = fold(x, 16);
+      const d = fold(y - u - t * 3, 18);
+      return d < 1 ? 3 : d < 4 ? 1 : d < 6 ? 2 : u === 0 ? 1 : 0;
+    }
+  };
+return designs})();
+  const abstract = new Set(['tide','contour','soundings','eclipse','interference','orbits','halftone','ribbons','echoes','lava','lens','spectrum','facets','tunnel','static']);
+
+// Presets use only yarn indices. Body, trim, ends, word, face, fringe, repeat.
 const designs=[
- ['away','173d33 fff1c8 eb602a',1,2,1,2,17],
- ['terrace','932039 fcf0db 212748 e8ab37',2,1,0,1,26],
- ['night train','21233f d9ddff 8288df ffa672 fff1bd',3,2,2,3,12],
- ['derby','2149ad fff9e2',4,3,1,0,10]];
+ ['home','006A44 FDB913 C1272D',7,0,0,1,'KEEGAN.BIZ','helvetica',0,15],
+ ['gastronomy','142953 FFF2D4 208361 24429A',0,4,0,8,'GASTRONOMY','georgia',1,16],
+ ['graphic design','871631 FFF2D6 C42E38',0,0,0,5,'GRAPHIC DESIGN','georgia',1,16],
+ ['illustration','233755 FFF1CD 418CCC',0,0,0,7,'ILLUSTRATION','helvetica',2,10],
+ ['misc','55227D FFF0D6 4375C9 D12F40',0,5,0,3,'misc','baskerville',1,12],
+ ['motion','173DB1 FFCA45 46CEEC',0,0,1,6,'MOTION','bodoni',1,17],
+ ['music','791331 FFF2D5 FAB92B',0,0,0,4,'MUSIC','helvetica',1,9],
+ ['photography','00573A FFF7D6',1,0,0,0,'PHOTOGRAPHY','helvetica',0,36],
+ ['plain','152E4A FFF4D9',0,0,0,0,'','helvetica',0,16]
+];
 function options(el,list){el.replaceChildren(...list.map(s=>new Option(s)))}
 options($('preset'),[...designs.map(d=>d[0]),'custom']);
-options($('pattern'),['solid','bars','stripes','chevrons','checks','diagonal','diamonds']);
-options($('edge'),['none','band','double','checks']);
-options($('frame'),['none','line','double']);
-options($('panels'),['body','bands','checks','diamonds']);
+
+options($('pattern'),['plain','bars','stripes','chevrons','checks','diagonal','diamonds','dots']);
+for(const label of ['textiles','abstract']){
+ const group=document.createElement('optgroup');group.label='Stitch · '+label;
+ for(const key of Object.keys(stitch).sort())if(abstract.has(key)===(label==='abstract'))group.append(new Option(key==='Claddagh'?'ring':key.toLowerCase(),key));
+ $('pattern').append(group)
+}
+options($('edge'),['none','band','double','checks','ladder','fine']);
+options($('frame'),['none','line','double','solid panel']);
+const endsList=['body','bands','checks','diamonds','heart','knot','racing','nibs','cutlery'];
+options($('panels'),endsList);options($('right'),['same',...endsList]);
 options($('count'),[2,3,4,5]);
 const inks=['173d33','fff1c8','eb602a','81b7de','db8fad'].map((v,i)=>{
  const e=document.createElement('input');e.type='color';e.value='#'+v;
@@ -309,104 +751,196 @@ const strands=[1,2,3].map(i=>{
 function palette(reset){
  const n=+$('count').value;
  inks.forEach((e,i)=>e.hidden=i>=n);
- strands.forEach((e,i)=>{
+ [...strands,$('lineColor'),$('shadowColor')].forEach((e,i)=>{
   const old=e.selectedIndex;
   options(e,inks.slice(0,n).map((_,j)=>j+1));
-  e.selectedIndex=reset||old>=n?i%n:old;
+  e.selectedIndex=reset||old>=n?(i===3?0:i===4?Math.min(2,n-1):i%n):old;
  });
 }
+
+const num=id=>+$(id).value;
+function setFont(key){
+ fontSearch.value='';rebuildFontList();fontSelect.value=key;fontSelect.onchange()
+}
 function preset(i){
- const [,colors,...params]=designs[i], set=colors.split(' ');
+ const [,colors,body,edge,frame,panel,word,font,tip,size]=designs[i], set=colors.split(' ');
  set.forEach((c,j)=>inks[j].value='#'+c);
  $('count').value=set.length;palette(true);
- ['pattern','edge','frame','panels'].forEach((id,j)=>$(id).selectedIndex=params[j]);
- $('size').value=params[4];$('preset').selectedIndex=i;
+ strands.forEach(e=>e.selectedIndex=tip);
+ for(const [id,v] of Object.entries({pattern:body,edge,frame,panels:panel,right:i===5?2:0,preset:i,length:0}))$(id).selectedIndex=v;
+ for(const [id,v] of Object.entries({size,words:word,zone:i===0?65:72,bands:8,widthPct:i===4?74:96,heightPct:97,track:2,weight:i===6?1:0,offset:0,rise:0,wave:0,stroke:i===7?3:i===0?1:0,shade:i===0?2:0}))$(id).value=v;
+ $('flip').checked=true;$('show').checked=!!word;setFont(font)
 }
-function chartFace(n){
- const [body,edge,frame,end]=['pattern','edge','frame','panels'].map(val);
- const s=+$('size').value, a=n>2?2:1,b=n>3?3:1,c=n>4?4:a;
- const t=$('words').value.trim(), face=renderedFont();
- m.resetTransform();m.clearRect(0,0,W*4,H*4);
- let half=0, warning='';
- if(t){
-  const ratio=dy/dx;
-  let lo=1,hi=400;
-  function measure(size){
-   m.font=face.weight+' '+size+'px '+face.family;
-   const z=m.measureText(t);
-   return [z.actualBoundingBoxLeft,z.actualBoundingBoxRight,z.actualBoundingBoxAscent,z.actualBoundingBoxDescent]
-  }
-  while(hi-lo>1){
-   const mid=(hi+lo)>>1,[l,r,u,d]=measure(mid);
-   if((l+r)*ratio<=552*4 && u+d<=46*4)lo=mid;else hi=mid;
-  }
-  const [l,r,u,d]=measure(lo);
-  half=Math.ceil((l+r)*ratio/8)+15;
-  m.translate(W*2,H*2);m.scale(ratio,1);m.fillText(t,(l-r)/2,(u-d)/2);
-  if(u+d<96)warning='shorten the text for larger letters';
-  if(face.web&&/[^\u0000-\u00ff]/.test(t))warning='some characters may use a fallback font';
+// Local panel coordinates preserve whole stitches and reverse at the far end.
+function panelAt(mode,u,y,w,b,a,c){
+ const x=u*72/w,r=abs(y-41.5),v=y-41.5;
+ switch(mode){
+ case 1:return [0,a,0,1,0,a,1,0][floor(u/b)%8];
+ case 2:return (floor(u/b)+floor(y/b))%2?a:0;
+ case 3:{
+  const d=abs(x-36)+r*.85;
+  return d<10?c:d<15?1:d<21?a:d<26?0:d<29||d>33&&d<36?1:0
  }
- const pixels=m.getImageData(0,0,W*4,H*4).data;
+ case 4:{
+  if(x>52)return (floor((u+4)/b)+floor(y/b))%2;
+  const p=(41-x)/17,q=v/19;
+  const heart=(p,q)=>(p*p+q*q-1)**3-q*q*p**3<0;
+  return heart(p,q)?a:heart(p*.82,q*.82)?1:0
+ }
+ case 5:{
+  const t=y%28,d=abs(x-36),l=abs(t-14);
+  const line=Math.min(abs(d-l),abs(d+l-28));
+  return d>31?a:d>28?1:line<2.6&&!(abs(t-7)<3&&d<7)?1:0
+ }
+ case 6:return [1,0,a,0,1,0][Math.abs(floor((u+v*.45)/b)+12)%6];
+ case 7:{
+  if(x>40)return (floor(u/b)+floor(y/b))%2?a:1;
+  const q=abs(x-20),t=y%28;
+  return t>2&&t<25&&q<Math.min(t*.62,10,29-t)&&!(q<1.6&&t<15)?0:1
+ }
+ case 8:{
+  if(x>44)return (floor(u/b)+floor(y/b))%2?a:0;
+  const p=x-22,l=p+.65*v,k=p-.65*v;
+  return r<24&&(abs(l)<2||abs(k)<2||v< -10&&(abs(l)<6&&(v> -15||floor(abs(l))%4<2)||k*k+(v+16)**2<35))?1:0
+ }
+ }
+}
+
+function chartFace(n){
+ const width=val('length')?772:464;
+ if(W!==width){W=width;chart=new Uint8Array(W*H)}
+ if(canvas.width!==2*X+W*dx)canvas.width=2*X+W*dx;
+ $('dims').textContent=W+' × 84 stitches';
+ const [body,edge,frame,end]=['pattern','edge','frame','panels'].map(val);
+ const right=val('right')?val('right')-1:end;
+ const s=num('size'),a=n>2?2:1,b=n>3?3:1,c=n>4?4:n>3?3:a;
+ const zone=num('zone'),bands=num('bands'),flip=$('flip').checked;
+ const name=$('pattern').value, sample=stitch[name],scale=Math.max(1,Math.round(s/12));
+ const map=[0,1,a,n>3?3:name==='Holly'?(n===2?0:2):1];
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-  const i=y*W+x,h=Math.min(x,W-1-x),v=Math.min(y,H-1-y),q=abs(x-385.5),r=abs(y-41.5);
+  const i=y*W+x,h=Math.min(x,W-1-x),v=Math.min(y,H-1-y),r=abs(y-41.5);
   let k=0;
   switch(body){
+   case 0:break;
    case 1:k=floor(h/s)%2?a:0;break;
    case 2:k=floor(v/s)%2?a:0;break;
    case 3:k=floor((h+r)/s)%2?a:0;break;
    case 4:k=(floor(h/s)+floor(v/s))%2?a:0;break;
    case 5:k=floor((x+y)/s)%2?a:0;break;
-   case 6:k=abs(h%(2*s)-s)+abs(v%(2*s)-s)<s?a:0;
+   case 6:k=abs(h%(2*s)-s)+abs(v%(2*s)-s)<s?a:0;break;
+   case 7:{
+    const p=Math.max(6,s);
+    k=(h%p-p/2)**2+(v%p-p/2)**2<Math.max(3,p*.17)**2?a:0;break
+   }
+   default:k=map[sample(floor((x-W/2)/scale),floor((y-42)/scale),0)]
   }
-  if(end&&h<60){
-   k=0;
-   if(end===1)k=h<10||h>49?1:h>21&&h<38?c:0;
-   if(end===2)k=(floor(h/10)+floor(y/10.5))%2?c:0;
-   if(end===3)k=abs(h-30)+r<30?c:0;
+  const mode=x<W/2?end:right;
+  if(mode&&h<zone)k=panelAt(mode,x<W/2||flip?h:zone-1-h,y,zone,bands,a,c);
+  if(edge&&v<8){
+   if(edge===1)k=b;
+   if(edge===2)k=v<4?b:v<6?0:a;
+   if(edge===3)k=(floor(h/6)+floor(v/4))%2?b:0;
+   if(edge===4)k=v<2||v>=6||h%7<3?a:c;
+   if(edge===5&&v<3)k=v===1?1:a
   }
-  if(edge&&v<8)k=edge===1?b:edge===2?(v<4?b:v===4||v===5?0:a):((floor(h/6)+floor(v/4))%2?b:0);
-  if(q<half&&r<32){
-   const dist=Math.min(half-q,32-r);
-   k=frame&&dist<2?1:frame===2&&dist>3&&dist<6?a:0;
-   let sum=0;
-   for(let j=0;j<4;j++)for(let p=0;p<4;p++)sum+=pixels[((4*y+j)*4*W+4*x+p)*4+3];
-   if(sum>=1900)k=1;
-  }
-  chart[i]=k;
+  chart[i]=k
  }
- return warning
+ const t=$('show').checked?$('words').value.trim():'';
+ if(!t)return '';
+ const face=renderedFont(),ox=num('offset'),oy=num('rise'),wave=num('wave'),thick=num('weight'),outline=num('stroke'),shadow=num('shade');
+ const gap=thick+outline+abs(shadow)+2;
+ const half=W/2-(end||right?zone:0)-abs(ox)-3,high=42-(edge?8:0)-abs(oy)-1;
+ const pad=frame===2?8:frame?5:0;
+ const tw=2*(half-gap-pad)*num('widthPct')/100,th=2*Math.max(4,high-gap-pad-abs(wave))*num('heightPct')/100;
+ const cx=W/2+ox,cy=42+oy;
+ m.resetTransform();m.clearRect(0,0,W*4,H*4);
+ m.font=face.weight+' 300px '+face.family;
+ m.letterSpacing=num('track')*4+'px';
+ const z=m.measureText(t),l=z.actualBoundingBoxLeft,r=z.actualBoundingBoxRight,u=z.actualBoundingBoxAscent,d=z.actualBoundingBoxDescent;
+ if(!(l+r&&u+d))return 'check lettering';
+ const w=Math.min(tw,th*(l+r)/(u+d)*1.85);
+ m.translate(cx*4,cy*4);m.scale(w*4/(l+r),th*4/(u+d));m.fillText(t,(l-r)/2,(u-d)/2);
+ const pixels=m.getImageData(0,0,W*4,H*4).data,ink=new Uint8Array(chart.length);
+ let thin=0,count=0,conflict=0;
+ for(let x=0;x<W;x++){
+  const bend=Math.round(wave*sin((x-cx)*.055));
+  for(let y=0;y<H;y++){
+   const i=y*W+x;
+   if(frame){
+    const dist=Math.min(w/2+gap+pad-abs(x+.5-cx),th/2+gap+pad+abs(wave)-abs(y+.5-cy));
+    if(dist>=0)chart[i]=frame!==3&&dist<2?1:frame===2&&dist>=4&&dist<6?a:0
+   }
+   if(abs(x+.5-cx)>w/2+1||abs(y+.5-cy-bend)>th/2+1)continue;
+   let sum=0;
+   for(let j=0;j<4;j++)for(let p=0;p<4;p++)sum+=pixels[((4*(y-bend)+j)*W*4+4*x+p)*4+3];
+   if(sum>=1900){ink[i]=1;count++;if(chart[i]===1)conflict++}
+  }
+ }
+ function grow(input){
+  const out=input.slice();
+  for(let i=0;i<input.length;i++)if(input[i])out[i-1]=out[i+1]=out[i-W]=out[i+W]=1;
+  return out
+ }
+ let fill=ink;
+ for(let j=0;j<thick;j++)fill=grow(fill);
+ let rim=fill;
+ for(let j=0;j<outline;j++)rim=grow(rim);
+ for(let i=0;i<ink.length;i++){
+  if(fill[i]&&((!fill[i-1]&&!fill[i+1])||(!fill[i-W]&&!fill[i+W])))thin++;
+  if(shadow&&rim[i-shadow*(W+1)])chart[i]=val('shadowColor');
+  if(rim[i])chart[i]=fill[i]?1:val('lineColor')
+ }
+ const lum=i=>inks[i].value.slice(1).match(/../g).reduce((v,h,j)=>v+parseInt(h,16)*[.299,.587,.114][j],0);
+ if(abs(lum(1)-lum(outline?val('lineColor'):0))<48||!outline&&conflict>count*.12)return 'try a contrasting outline';
+ if(!count||thin>count*.085||th<18)return 'thin letters · add weight or shorten text';
+ return face.web&&/[^\u0000-\u00ff]/.test(t)?'some characters may use a fallback font':''
 }
+
 function fringe(side,colors,g){
- let seed=291+side;
- const random=()=> (seed=seed*16807%2147483647)/2147483647;
+ let seed=9037+side;
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647;
  g.save();g.translate(side===1?6:X,Y);g.scale(side,1);g.lineCap='round';
- for(let j=0;j<28;j++){
-  const base=(j+.5)*3*dy,phase=random()*6,drift=random()*19-9,twist=11+random()*7;
-  const ropes=strands.map((e,i)=>({
-   color:colors[e.selectedIndex],angle:phase+i*2*Math.PI/3,len:224+random()*13,
-   tip:random()*15-7
-  }));
+ for(let j=0;j<40;j++){
+  const base=(j+.5)*542/40,phase=rand()*6,drift=rand()*22-11+(j-19.5)*.55;
+  const len=(W===464?326:224)*(.92+.12*rand()+.025*cos(j*1.4));
+  const ropes=strands.map((e,k)=>{
+   const angle=phase+k*2*Math.PI/3,length=len*(.95+.08*rand()),tip=rand()*19-9;
+   const points=Array.from({length:85},(_,i)=>{
+    const t=i/84,x=-5+t*length,loose=Math.max(0,(t-.76)/.24);
+    const a=angle+Math.min(1,t*10)*3+6*t;
+    const pinch=1-.65*Math.exp(-((x-13)**2)/40);
+    return [x,base+t*drift+sin(t*8+phase)*t*4+sin(a)*4.6*pinch+tip*loose**2,cos(a),pinch*(1-.32*loose)]
+   });
+   return {points,color:colors[e.selectedIndex]}
+  });
   for(let layer=0;layer<2;layer++)for(const rope of ropes){
-   for(let f=-1;f<19;f++){
-    const angle=random()*6,rad=f<0?0:random()*4.1,fly=f>14;
-    const extra=fly?random()*8:0;
-    g.beginPath();let visible=false;
-    for(let i=0;i<=110;i++){
-     const t=i/110,a=rope.angle+twist*t;
-     const show=(cos(a)>0?1:0)===layer;
-     const x=-2+t*(rope.len+extra);
-     const y=base+t*drift+sin(t*7+phase)*t*4+sin(a)*(4+2*t)+rope.tip*t**3+
-      rad*sin(angle+40*t)+extra*t*t*sin(18*t+angle)+random()*.65;
-     if(visible||show)g.lineTo(x,y);else g.moveTo(x,y);
-     visible=show
+   for(let f=0;f<22;f++){
+    const angle=f*2.4,rad=f<3?0:1+rand()*2.3,fly=f>17;
+    const extra=fly?rand()*6:0,path=new Path2D();
+    let prev=false;
+    rope.points.forEach(([x,y,z,pinch],i)=>{
+     const visible=(z>0?1:0)===layer;
+     const yy=y+pinch*(rad*sin(i*.85+angle)+extra*sin(i*.24+angle)+rand()*.45+(f===2?-1:0));
+     const xx=x+(extra*2+(f>2?sin(angle)*4:0))*(i/84)**6;
+     if(prev||visible)path.lineTo(xx,yy);else path.moveTo(xx,yy);
+     prev=visible
+    });
+    g.strokeStyle=f===0?'#180e09':rope.color;
+    g.lineWidth=f===0?6.9:f===1?5.9:f===2?3.6:fly?.45:.85;
+    g.globalAlpha=f===0?.53:fly?.46:1;g.stroke(path);
+    if(f){
+     g.strokeStyle=f===2||f%3===0?'#fff':'#130c08';
+     g.globalAlpha=f===1?.32:f===2?.12:.19;g.stroke(path)
     }
-    g.strokeStyle=rope.color;g.lineWidth=f<0?8:fly?.55:1.1;
-    g.globalAlpha=fly?.52:1;g.stroke();
-    g.strokeStyle=f%3===0?'#fff':'#080503';g.globalAlpha=f<0?.3:.16;g.stroke();
    }
   }
+  g.globalAlpha=1;
+  for(let k=0;k<4;k++){
+   g.strokeStyle=k===0?'#17120dbb':ropes[k-1].color;
+   g.lineWidth=k===0?6:1.6;g.beginPath();g.moveTo(10+k,base-4);g.lineTo(12+k,base+4);g.stroke()
+  }
  }
- g.restore();
+ g.restore()
 }
 let fringeKey='';
 const tips=[-1,1].map(side=>{
@@ -425,7 +959,7 @@ function draw(){
  });
  last=colors;
  g.clearRect(0,0,canvas.width,canvas.height);
- const key=strands.map(e=>colors[e.selectedIndex]).join('');
+ const key=W+strands.map(e=>colors[e.selectedIndex]).join('');
  for(const {side,tile} of tips){
   if(key!==fringeKey){
    const ctx=tile.getContext('2d');ctx.clearRect(0,0,tile.width,tile.height);fringe(side,colors,ctx)
@@ -433,17 +967,26 @@ function draw(){
   g.drawImage(tile,side===1?X+W*dx-6:0,0)
  }
  fringeKey=key;
- g.fillStyle=colors[0];g.fillRect(X,Y,W*dx,H*dy);
+ g.fillStyle="#271b1b";g.fillRect(X,Y,W*dx,H*dy);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const i=y*W+x;
-  g.drawImage(tiles[chart[i]][floor(3+2.99*sin(i*73.41))],X+dx*x-3,Math.round(Y+dy*(y+.5)-8.5),12,17)
+  g.drawImage(tiles[chart[i]][floor(3+2.99*sin(i*73.41))],X+dx*x-3,Math.round(Y+dy*(y+.5)-7.5),12,15)
  }
- for(const x of [X,X+W*dx-5]){
-  g.fillStyle='#130a0638';g.fillRect(x,Y,5,542)
+ for(const side of [-1,1]){
+  g.save();g.translate(side===1?X:X+W*dx,Y);g.scale(side,1);
+  g.fillStyle='#140e0b66';g.fillRect(-2,0,17,542);
+  for(let y=0;y<H;y++)for(let x=0;x<2;x++){
+   const i=y*W+(side===1?x:W-1-x);
+   g.drawImage(tiles[chart[i]][y%6],x*6-2,y*dy-2,11,12)
+  }
+  g.restore()
  }
+ const light=g.createLinearGradient(0,Y,0,Y+542);
+ for(const [p,color] of [[0,'#0005'],[.035,'#fff2'],[.11,'#0001'],[.4,'#fff0'],[.94,'#0000'],[1,'#0004']])light.addColorStop(p,color);
+ g.fillStyle=light;g.fillRect(X,Y,W*dx,542)
 }
 function refresh(){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
-rebuildFontList();preset(0);draw();
+rebuildFontList();
 fontSearch.onfocus=loadFontCatalog;
 fontSearch.oninput=rebuildFontList;
 fontSelect.onfocus=loadFontCatalog;
@@ -460,16 +1003,44 @@ document.querySelector('main').oninput=({target:e})=>{
   if(val('preset')<designs.length)preset(val('preset'))
  }else if(e!==$('words')){
   $('preset').selectedIndex=designs.length;
-  if(e===$('count'))palette(false)
+  if(e===$('count'))palette(false);
+  if(e===$('pattern')&&stitch[e.value])$('size').value=12;
  }
+ if(e===$('words'))$('show').checked=true;
  refresh()
 };
+
+const random=Math.random,pick=list=>list[floor(random()*list.length)];
+const pool='AWAY|VILNIUS|NIGHT TRAIN|TERRACE|KAUNAS|SUNDAY|FOOTBALL|SOUND SYSTEM|LITHUANIA|HALF TIME|EXTRA TIME|KEEGAN.BIZ|ŽALGIRIS|GOOD LUCK|RADIO|FIELD NOTES|STUDIO|CITY LIGHTS|HOME|TOGETHER'.split('|');
+$('word').onclick=()=>{
+ $('words').value=pick(pool.filter(t=>t!==$('words').value));$('show').checked=true;refresh()
+};
+$('type').onclick=()=>{
+ const small=n=>Math.round(random()**2.6*n),signed=n=>pick([-1,1])*small(n);
+ for(const [id,v] of Object.entries({widthPct:98-small(27),heightPct:96-small(26),track:small(8),weight:small(2),offset:signed(14),rise:signed(6),wave:signed(5),stroke:small(3),shade:signed(3)}))$(id).value=v;
+ setFont(pick(['helvetica','georgia','bodoni','trebuchet','baskerville','web:oswald','web:archivo-black','web:roboto-slab','web:barlow'].filter(k=>k!==fontSelect.value)))
+};
 $('shuffle').onclick=()=>{
- preset(floor(Math.random()*designs.length));
- $('pattern').selectedIndex=floor(Math.random()*7);
- $('panels').selectedIndex=floor(Math.random()*4);
+ const r=random(),p=random(),q=random(),n=p<.3?2:p<.8?3:p<.95?4:5;
+ const set=pick(designs).at(1).split(' ');
+ for(let i=0;i<n;i++)inks[i].value='#'+(set[i]||['','','EF7246','559ABD','C1D978'][i]);
+ $('count').value=n;palette(true);
+ const key=pick(Object.keys(stitch).filter(k=>abstract.has(k)===(r>=.85)));
+ if(r<.4)$('pattern').selectedIndex=pick([0,0,1,2]);
+ else if(r<.85&&random()<.55)$('pattern').selectedIndex=pick([3,4,5,6,7]);
+ else $('pattern').value=key;
+ $('size').value=val('pattern')>=8?pick([12,12,24]):pick([10,16,24,32]);
+ $('edge').selectedIndex=pick([0,0,0,1,2,3,4,5]);
+ $('frame').selectedIndex=q<.45?0:q<.8?1:2;
+ $('panels').selectedIndex=pick([0,0,1,1,2,3,4,5,6,7,8]);$('right').selectedIndex=0;
+ if(!$('frame').selectedIndex&&val('pattern')){$('stroke').value=2;$('lineColor').selectedIndex=0}
+ if(!locked)$('show').checked=random()>.2;
  $('preset').selectedIndex=designs.length;refresh()
 };
+let locked=false;
+$('show').onchange=$('words').oninput=()=>locked=true;
+$('preset').onchange=()=>locked=false;
+preset(0);
 $('zoom').onclick=()=>{
  const view=$('view'),zoom=view.classList.toggle('zoom');
  view.scrollLeft=(view.scrollWidth-view.clientWidth)/2;
@@ -482,3 +1053,4 @@ $('save').onclick=()=>{
  })
 };
 </script></html>
+
