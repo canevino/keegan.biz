@@ -3039,24 +3039,21 @@
 
     const content = {
       chess: [
-        "The board and legal moves are handled with chess.js, while computer games run through Stockfish in your browser.",
-        "Captured pieces use Matter.js physics, which is why they fall and pile up beside the board.",
-        "Autoplay replays selected games from The Mammoth Book of The World’s Greatest Chess Games using a local game library."
+        "Play a friend or Stockfish. Chess.js checks moves. Matter.js moves the captured pieces.",
+        "Autoplay replays games from The Mammoth Book of The World’s Greatest Chess Games."
       ],
       sports: [
-        "Choose a team to see upcoming matches and standings. ESPN supplies football data. Times are Eastern.",
-        "Yankees scores come from MLB. Live games update every 30 seconds while Sports is open."
+        "Choose a team for fixtures and standings from ESPN. Times are Eastern.",
+        "Yankees scores update from MLB every 30 seconds during live games."
       ],
       stitch: [
-        "Pick a pattern or use files to open a photo or video. Your files stay on this device.",
-        "Density sets the stitches across. Auto switches patterns and textures every 30 seconds. Turn motion off for a still repeat.",
-        "Colors come from Sanzo Wada’s A Dictionary of Color Combinations. Swap colors to change the order.",
-        "Save a PNG or record up to 30 seconds of silent video."
+        "Choose a pattern, texture and density. Auto changes the pattern and texture every 30 seconds.",
+        "Swap colors to reorder a palette from Sanzo Wada’s A Dictionary of Color Combinations.",
+        "Open Files to use a photo or video. It stays on your device. Save a PNG or up to 30 seconds of silent video."
       ],
       letters: [
-        "The word is split into individual spans so each letter can be moved, resized, and inked on its own. CSS handles the stacked color layers, while Canvas is used to measure spacing and help keep the word fitted inside the preview.",
-        "Fonts come from two places: a built-in system list and Fontsource’s open-source catalogue. Random words come from Random Word API, with a small local word list used as a fallback if that request fails.",
-        "Randomize chooses the word, typeface, ink colors, underline, and slider values in the browser. The underline is drawn independently in the second ink color, and the finished print is saved as a PNG."
+        "Type a word, choose a font and adjust the inks. Try randomize or save a PNG.",
+        "Fonts come from your device and Fontsource. Random words come from Random Word API or a local list."
       ]
     };
 
@@ -11034,7 +11031,7 @@
             "w"
               ? "green"
               : "yellow"
-          } wins — checkmate`;
+          } wins by checkmate`;
 
       }
 
@@ -11043,7 +11040,7 @@
       ) {
 
         status =
-          "draw — stalemate";
+          "draw by stalemate";
 
       }
 
@@ -11052,7 +11049,7 @@
       ) {
 
         status =
-          "draw — repetition";
+          "draw by repetition";
 
       }
 
@@ -11061,7 +11058,7 @@
       ) {
 
         status =
-          "draw — insufficient material";
+          "draw by insufficient material";
 
       }
 
@@ -11070,7 +11067,7 @@
       ) {
 
         status =
-          "draw — fifty-move rule";
+          "draw by fifty-move rule";
 
       }
 
@@ -11098,7 +11095,7 @@
         ) {
 
           status +=
-            " — check";
+            ", check";
 
         }
 
@@ -11217,7 +11214,7 @@
           colorName(
             winner
           )
-        } wins — time`;
+        } wins by time`;
 
 
       cancelSelection();
@@ -11463,7 +11460,7 @@
           colorName(
             winner
           )
-        } wins — resignation`;
+        } wins by resignation`;
 
 
       showWin(
