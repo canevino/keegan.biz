@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T20:45:58.820Z",
+  "updatedAt": "2026-12-26T22:06:11.477Z",
   "baseball": {
     "yankees": {
       "active": true,
@@ -48,7 +48,7 @@
       "active": true,
       "team": "Liverpool",
       "shortName": "Liverpool",
-      "updatedAt": "2026-12-26T20:45:58.348Z",
+      "updatedAt": "2026-12-26T22:06:09.554Z",
       "upcoming": [
         {
           "id": "401879194",
@@ -108,16 +108,16 @@
           },
           {
             "rank": 2,
-            "team": "Brighton",
-            "points": 33,
+            "team": "Man City",
+            "points": 34,
             "played": 17,
             "highlight": false
           },
           {
             "rank": 3,
-            "team": "Man City",
-            "points": 31,
-            "played": 16,
+            "team": "Brighton",
+            "points": 33,
+            "played": 17,
             "highlight": false
           },
           {
@@ -159,7 +159,7 @@
             "rank": 9,
             "team": "Newcastle",
             "points": 25,
-            "played": 16,
+            "played": 17,
             "highlight": false
           },
           {
@@ -246,7 +246,7 @@
       "active": true,
       "team": "Hearts",
       "shortName": "Hearts",
-      "updatedAt": "2026-12-26T20:45:58.359Z",
+      "updatedAt": "2026-12-26T22:06:09.715Z",
       "upcoming": [
         {
           "id": "401878299",
@@ -388,7 +388,7 @@
       "active": true,
       "team": "Preston",
       "shortName": "Preston",
-      "updatedAt": "2026-12-26T20:45:58.368Z",
+      "updatedAt": "2026-12-26T22:06:09.848Z",
       "upcoming": [
         {
           "id": "401879667",
@@ -614,7 +614,7 @@
       "active": true,
       "team": "Fiorentina",
       "shortName": "Fiorentina",
-      "updatedAt": "2026-12-26T20:45:58.378Z",
+      "updatedAt": "2026-12-26T22:06:09.920Z",
       "upcoming": [
         {
           "id": "401875014",
@@ -812,7 +812,7 @@
       "active": true,
       "team": "Shakhtar",
       "shortName": "Shakhtar",
-      "updatedAt": "2026-12-26T20:45:58.382Z",
+      "updatedAt": "2026-12-26T22:06:11.022Z",
       "upcoming": [
         {
           "id": "401945284",
@@ -982,7 +982,7 @@
       "active": false,
       "team": "Lithuania",
       "shortName": "Lithuania",
-      "updatedAt": "2026-12-26T20:45:58.790Z",
+      "updatedAt": "2026-12-26T22:06:11.219Z",
       "upcoming": [],
       "standings": null
     },
@@ -990,7 +990,7 @@
       "active": false,
       "team": "Ukraine",
       "shortName": "Ukraine",
-      "updatedAt": "2026-12-26T20:45:58.813Z",
+      "updatedAt": "2026-12-26T22:06:11.284Z",
       "upcoming": [],
       "standings": null
     },
@@ -998,7 +998,7 @@
       "active": false,
       "team": "England",
       "shortName": "England",
-      "updatedAt": "2026-12-26T20:45:58.815Z",
+      "updatedAt": "2026-12-26T22:06:11.403Z",
       "upcoming": [],
       "standings": null
     },
@@ -1006,7 +1006,7 @@
       "active": false,
       "team": "Ireland",
       "shortName": "Ireland",
-      "updatedAt": "2026-12-26T20:45:58.820Z",
+      "updatedAt": "2026-12-26T22:06:11.477Z",
       "upcoming": [],
       "standings": null
     }
