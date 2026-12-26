@@ -14,7 +14,95 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   const fold = (x, n) => abs(x - n * Math.round(x / n));
 
   // Coordinates are in stitches, with the repeat centered in the swatch.
+  const wrap=(v,n)=>((v%n)+n)%n;
+  // Right half of the ring, from the centre out. Blank stitches separate
+  // the fingers, cuffs, crown and stone even with only two yarns.
+  const ring=[
+    '1','11','11...1','111.11','111111','11111','11111',
+    '',
+    '..333','333333','3333333','3333333..11','3333333..111..11',
+    '333333..1111..11','33333..11111..11','3333..111111..11',
+    '333..1111111..11','33..1111..11..11','3..111..1111..11',
+    '.111..11111...11','...11111......11','..1111........11'
+  ];
+  // Five columns per glyph. Each integer encodes one row, high bit first.
+  const letters=[
+    [14,17,17,31,17,17,17], [30,17,17,30,17,17,30],
+    [15,16,16,16,16,16,15], [30,17,17,17,17,17,30],
+    [31,16,16,30,16,16,31], [31,16,16,30,16,16,16],
+    [15,16,16,23,17,17,15], [17,17,17,31,17,17,17],
+    [31,4,4,4,4,4,31], [7,2,2,2,2,18,12],
+    [17,18,20,24,20,18,17], [16,16,16,16,16,16,31],
+    [17,27,21,21,17,17,17], [17,25,21,21,19,17,17],
+    [14,17,17,17,17,17,14], [30,17,17,30,16,16,16],
+    [14,17,17,17,21,18,13], [30,17,17,30,20,18,17],
+    [15,16,16,14,1,1,30], [31,4,4,4,4,4,4],
+    [17,17,17,17,17,17,14], [17,17,17,17,17,10,4],
+    [17,17,17,21,21,27,17], [17,17,10,4,10,17,17],
+    [17,17,10,4,4,4,4], [31,1,2,4,8,16,31]
+  ];
+  // Paired five-lobed leaves. The dots inside the silhouette are veins.
+  const ivyLeaf=[
+    '..1.........1',
+    '..111.....111',
+    '..11111.11111',
+    '...111111111',
+    '...111111111',
+    '..111.111.111',
+    '.11111.1.11111',
+    '111111111111111',
+    '...1111.1111',
+    '....111.111',
+    '.....11.11',
+    '.....11.11',
+    '......111',
+    '.......1'
+  ];
   const designs = {
+    Claddagh(x,y,t) {
+      const v=wrap(y+20,42), u=fold(x,40);
+      const mark=ring[v]?.[u];
+      if (mark==='3') return u===4 && v===10 && sin(t)>0 ? 1 : 3;
+      if (mark==='1') return 1;
+      if (v>=14 && v<=17 && u>=12 && u<=18) return 1;
+      const radius=Math.hypot(u,(v-20)*.81);
+      if (v>=16 && radius>=11.8 && radius<14) return 1;
+      if (v>=37 && v<=39 && fold(x+floor(t*2),8)===abs(v-38)) return 2;
+      return 0;
+    },
+    Holly(x,y,t) {
+      const v=wrap(y+15,32)-15, u=fold(x+20*Math.round((y-v)/32),40);
+      // Three round berries below a pair of saw-edged leaves.
+      if ((u-3)**2+(v-3)**2*.64<=6 || u*u+(v-9)**2*.64<=6)
+        return u===4 && v===2 && sin(t)>.4 ? 1 : 3;
+      const a=u-2, b=-v, along=a+b, across=a-b;
+      if (along>=0 && along<=28) {
+        const edge=[1,2,3,4,5,6,9,8,7,6,7,8,11,9,8,7,6,7,10,7,6,5,4,3,2,2,1,1,0][along];
+        if (abs(across)<=edge) return across===0 && along<24 ? 2 : 0;
+      }
+      return v===0 && u<4 ? 0 : 1;
+    },
+    Ivy(x,y,t) {
+      const b=wrap(y+10,20)-10;
+      const a=fold(x,38);
+      const stem=Math.round(2*sin(b*Math.PI/10));
+      const branch=a<=10 && abs(b-floor(a/2)+10)<=1;
+      if (fold(x-stem,38)<=1 || branch || (a===10 && b>=-6 && b<=-2)) return 1;
+      const u=a-3, v=b+5;
+      if (ivyLeaf[v]?.[u]==='1') {
+        return v===7 && u===7+Math.round(3*sin(t)) ? 3 : 1;
+      }
+      return 0;
+    },
+    Alphabet(x,y,t) {
+      const u=wrap(x+24,49),v=wrap(y+21,44);
+      const col=floor(u/7),row=floor(v/11),n=7*row+col;
+      const i=u%7-1,j=v%11-1;
+      if (n>=26) return abs(i-2)+abs(j-3)<=2 ? 3 : 0;
+      if (i<0 || i>=5 || j<0 || j>=7) return 0;
+      return letters[n][j] & (16>>i) ? (n===wrap(floor(t*3),26) ? 3 : 1) : 0;
+    },
+
     // Original chart repeats, named for their visual influences.
     'fair isle'(x,y,t) {
       const band = Math.round(y/20), v = fold(y,20);
@@ -907,6 +995,9 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     const data=(photo || video) && frame(grid);
     if (video && !data) return;
     const chart=chartFor(grid,designs[pattern.value],data);
+    // Holly reverses the ground. On small palettes keep berries distinct
+    // from the pale background, even when accent slots share a yarn.
+    const berries=!data && pattern.value==='Holly' && tones.length<4;
     context.fillStyle='#1c1017';
     context.fillRect(0,0,grid.width,grid.height);
     const width=Math.ceil(pitch*2);
@@ -914,7 +1005,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     if (progress>=1 || !moving || data) transition=null;
     let i=0;
     for (const s of grid.cells) {
-      const color=chart[i];
+      const color=berries && chart[i]===3 ? (tones.length===2 ? 0 : 2) : chart[i];
       s.shown=(transition && progress<s.reveal && before?.[i]) || tiles[color][s.variant];
       i++;
       context.drawImage(s.shown,s.left,s.top,width,width);
