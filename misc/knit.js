@@ -15,32 +15,59 @@ import { wadaPalettes } from '/splat/engine/wada.js';
 
   // Coordinates are in stitches, with the repeat centered in the swatch.
   const wrap=(v,n)=>((v%n)+n)%n;
-  // Right half of the ring, from the centre out. Blank stitches separate
-  // the fingers, cuffs, crown and stone even with only two yarns.
+  // Half chart mirrored at the middle of the crown and heart. Hands meet
+  // under the point, with open stitches between the thumb and fingers.
   const ring=[
-    '1','11','11...1','111.11','111111','11111','11111',
-    '',
-    '..333','333333','3333333','3333333..11','3333333..111..11',
-    '333333..1111..11','33333..11111..11','3333..111111..11',
-    '333..1111111..11','33..1111..11..11','3..111..1111..11',
-    '.111..11111...11','...11111......11','..1111........11'
+    '1','11','1','11111','1..111','1...11','1...11',
+    '111111','122221','111111','',
+    '..3333','..33333','33333333....11','33333333...1111',
+    '33333333..111111..11','33333333..11.1111.1111',
+    '3333333.....11111.1221','333333..111111111.1221',
+    '33333..11111.1111.1111','3333..11..1111111.1221',
+    '333..1..1111.1111.1221','33....111..111111.1111',
+    '3...111..1111111..11','..111..11111111',
+    '....11111111','..1111111'
   ];
-  // Five columns per glyph. Each integer encodes one row, high bit first.
+  // Original five-bit rows. Lowercase descenders use the final two rows.
   const letters=[
-    [14,17,17,31,17,17,17], [30,17,17,30,17,17,30],
-    [15,16,16,16,16,16,15], [30,17,17,17,17,17,30],
-    [31,16,16,30,16,16,31], [31,16,16,30,16,16,16],
-    [15,16,16,23,17,17,15], [17,17,17,31,17,17,17],
-    [31,4,4,4,4,4,31], [7,2,2,2,2,18,12],
-    [17,18,20,24,20,18,17], [16,16,16,16,16,16,31],
-    [17,27,21,21,17,17,17], [17,25,21,21,19,17,17],
-    [14,17,17,17,17,17,14], [30,17,17,30,16,16,16],
-    [14,17,17,17,21,18,13], [30,17,17,30,20,18,17],
-    [15,16,16,14,1,1,30], [31,4,4,4,4,4,4],
-    [17,17,17,17,17,17,14], [17,17,17,17,17,10,4],
-    [17,17,17,21,21,27,17], [17,17,10,4,10,17,17],
-    [17,17,10,4,4,4,4], [31,1,2,4,8,16,31]
+    [0,0,14,1,15,17,15], [16,16,30,17,17,17,30],
+    [0,0,15,16,16,16,15], [1,1,15,17,17,17,15],
+    [0,0,14,17,31,16,14], [6,9,8,30,8,8,8],
+    [0,0,15,17,17,17,15,1,14], [16,16,30,17,17,17,17],
+    [4,0,12,4,4,4,14], [2,0,6,2,2,2,2,18,12],
+    [16,16,18,20,24,20,18], [12,4,4,4,4,4,6],
+    [0,0,26,21,21,21,21], [0,0,30,17,17,17,17],
+    [0,0,14,17,17,17,14], [0,0,30,17,17,17,30,16,16],
+    [0,0,15,17,17,17,15,1,1], [0,0,22,25,16,16,16],
+    [0,0,15,16,14,1,30], [8,8,30,8,8,9,6],
+    [0,0,17,17,17,17,15], [0,0,17,17,17,10,4],
+    [0,0,17,17,21,21,10], [0,0,17,10,4,10,17],
+    [0,0,17,17,17,17,15,1,14], [0,0,31,2,4,8,31]
   ];
+  const digits=[
+    [14,17,19,21,25,17,14], [4,12,4,4,4,4,14],
+    [14,17,1,2,4,8,31], [30,1,1,14,1,1,30],
+    [2,6,10,18,31,2,2], [31,16,16,30,1,17,14],
+    [6,8,16,30,17,17,14], [31,1,2,4,8,8,8],
+    [14,17,17,14,17,17,14], [14,17,17,15,1,2,12]
+  ];
+  // Seven-bit rows for $, €, £, ¥, ₴, ₹.
+  const money=[
+    [8,62,73,72,62,9,73,62,8],
+    [14,17,32,126,32,126,32,17,14],
+    [28,34,32,32,124,32,32,66,126],
+    [65,65,34,20,127,8,127,8,8],
+    [60,66,2,127,24,127,32,66,60],
+    [127,4,2,127,2,28,16,8,4]
+  ];
+  function typeChart(glyphs,bits,x,y,t,cols) {
+    const step=bits+2, col=floor(x/step), row=floor(y/11);
+    const i=wrap(x,step)-1,j=wrap(y,11)-1;
+    if (i<0 || i>=bits || j<0 || j>=9) return 0;
+    const n=wrap(row*cols+col,glyphs.length);
+    if (!(glyphs[n][j] & (1<<(bits-1-i)))) return 0;
+    return moving && n===wrap(floor(t*3),glyphs.length) ? 3 : 1;
+  }
   // Paired five-lobed leaves. The dots inside the silhouette are veins.
   const ivyLeaf=[
     '..1.........1',
@@ -60,15 +87,10 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   ];
   const designs = {
     Claddagh(x,y,t) {
-      const v=wrap(y+20,42), u=fold(x,40);
+      const u=fold(x,48),v=wrap(y+15,32);
       const mark=ring[v]?.[u];
-      if (mark==='3') return u===4 && v===10 && sin(t)>0 ? 1 : 3;
-      if (mark==='1') return 1;
-      if (v>=14 && v<=17 && u>=12 && u<=18) return 1;
-      const radius=Math.hypot(u,(v-20)*.81);
-      if (v>=16 && radius>=11.8 && radius<14) return 1;
-      if (v>=37 && v<=39 && fold(x+floor(t*2),8)===abs(v-38)) return 2;
-      return 0;
+      if (mark==='3' && wrap(x,48)<24 && u===5 && v===14 && sin(t)>.45) return 1;
+      return mark==='3' ? 3 : mark==='2' ? 2 : mark==='1' ? 1 : 0;
     },
     Holly(x,y,t) {
       const v=wrap(y+15,32)-15, u=fold(x+20*Math.round((y-v)/32),40);
@@ -94,14 +116,9 @@ import { wadaPalettes } from '/splat/engine/wada.js';
       }
       return 0;
     },
-    Alphabet(x,y,t) {
-      const u=wrap(x+24,49),v=wrap(y+21,44);
-      const col=floor(u/7),row=floor(v/11),n=7*row+col;
-      const i=u%7-1,j=v%11-1;
-      if (n>=26) return abs(i-2)+abs(j-3)<=2 ? 3 : 0;
-      if (i<0 || i>=5 || j<0 || j>=7) return 0;
-      return letters[n][j] & (16>>i) ? (n===wrap(floor(t*3),26) ? 3 : 1) : 0;
-    },
+    Alphabet(x,y,t,cols=13) { return typeChart(letters,5,x,y,t,cols); },
+    numbers(x,y,t,cols=10) { return typeChart(digits,5,x,y,t,cols); },
+    currency(x,y,t,cols=6) { return typeChart(money,7,x,y,t,cols); },
 
     // Original chart repeats, named for their visual influences.
     'fair isle'(x,y,t) {
@@ -422,12 +439,13 @@ import { wadaPalettes } from '/splat/engine/wada.js';
 
   const pattern = control('pattern'), palette = control('palette');
   const abstract = new Set(['tide','contour','soundings','eclipse','interference','orbits','halftone','ribbons','echoes','lava','lens','spectrum','facets','tunnel','static']);
+  const labelFor=key=>key==='Claddagh' ? 'ring' : key.toLowerCase();
   pattern.replaceChildren();
   for (const label of ['textiles','abstract']) {
     const group=document.createElement('optgroup');
     group.label=label;
-    for (const name of Object.keys(designs).sort()) {
-      if (abstract.has(name)===(label==='abstract')) group.append(new Option(name,name));
+    for (const name of Object.keys(designs).sort((a,b)=>labelFor(a).localeCompare(labelFor(b)))) {
+      if (abstract.has(name)===(label==='abstract')) group.append(new Option(labelFor(name),name));
     }
     pattern.append(group);
   }
@@ -985,9 +1003,21 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   function chartFor(grid,design,data) {
     if (!data && !moving && grid.still===design) return grid.chart;
     grid.still=!data && !moving ? design : null;
+    // Wrap at the last complete glyph in this viewport. Every row starts
+    // with the next character, independent of animation time and density.
+    const step=design===designs.currency ? 9 :
+      design===designs.Alphabet || design===designs.numbers ? 7 : 0;
+    const cols=step ? Math.max(1,floor(grid.width/pitch/step)) : 0;
+    const rows=step ? Math.max(1,floor(grid.height/(.75*pitch*11))) : 0;
+    const left=floor(cols*step/2), top=floor(rows*11/2);
     let i=0;
     for (const s of grid.cells) {
-      grid.chart[i++]=data ? quantize(data,s) : design(s.x,s.y,moving ? time+s.delay : 0);
+      const t=moving ? time+s.delay : 0;
+      if (data) grid.chart[i++]=quantize(data,s);
+      else if (step) {
+        const x=s.x+left,y=s.y+top;
+        grid.chart[i++]=x<0 || x>=cols*step || y<0 || y>=rows*11 ? 0 : design(x,y,t,cols);
+      } else grid.chart[i++]=design(s.x,s.y,t);
     }
     return grid.chart;
   }
