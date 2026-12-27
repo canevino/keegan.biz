@@ -302,20 +302,25 @@ vec3 stitchOptic(vec2 point,vec3 source){
  float edge=smoothstep(.002,.038,max(source.r,max(source.g,source.b)));
  return mix(source,yarn*relief,clamp(stitchAmount,0.,1.)*edge);
 }
-// Cross-stitch reconstruction: occupied source-sampled cells, two intersecting yarns, black ground.
+// Stockinette reconstruction: source-sampled yarn color, fixed V-loop cells, black ground.
+// Relief follows the existing Misc yarn renderer's tucked ends, round cross-section and ply.
 float stitchSupport(vec3 c){return smoothstep(.003,.038,max(c.r,max(c.g,c.b)));}
-vec2 crossThread(vec2 q,vec2 a,vec2 b,float seed,float pitch){
- vec2 d=b-a;float k=clamp(dot(q-a,d)/dot(d,d),0.,1.);vec2 v=q-a-d*k;
- float radius=.078+.022*sin(k*3.14159265),dist=length(v),aa=.48/pitch;
- float cover=1.-smoothstep(radius-aa,radius+aa,dist);
- float curve=sqrt(max(0.,1.-(dist/radius)*(dist/radius)));
- float crossPly=dot(v,vec2(-d.y,d.x))/length(d)/radius;
- float fibre=.96+.04*sin(k*28.+crossPly*7.+seed*6.2831853);
- return vec2(cover,(.57+.50*curve+.035*crossPly)*fibre);
+vec2 knitThread(vec2 q,float side,float seed,float pitch){
+ float u=clamp((q.y+.42)/.84,0.,1.),phase=6.2831853*seed;
+ float center=side*(.049+(.345+.035*seed)*u+.016*sin(7.*u+phase));
+ float radius=.74*(.114+.136*pow(max(0.,sin(3.14159265*u)),.58));
+ float crossPly=(q.x-center)/radius,cap=max(abs(q.y)-.42,0.)/.09;
+ float shape=length(vec2(crossPly,cap)),aa=clamp(.48/(pitch*radius),.06,.27);
+ float cover=1.-smoothstep(1.-aa,1.+aa,shape),d=clamp(crossPly,-1.,1.);
+ float light=sqrt(max(0.,1.-d*d))*.70+.32-.16*d;
+ float tuck=u<.19?mix(.42,.82,u/.19):u<.48?mix(.82,1.,(u-.19)/.29):u<.71?mix(1.,.92,(u-.48)/.23):mix(.92,.28,(u-.71)/.29);
+ float ply=.92+.08*cos(d*7.+phase+u*16.),fiber=.97+.03*sin(d*25.+u*41.+phase);
+ return vec2(cover,clamp(1.05*light*tuck*ply*fiber,0.,1.12));
 }
-vec3 crossStitchOptic(vec3 source){
- float pitch=clamp(viewport.y/82.,10.,16.);vec2 cell=floor(gl_FragCoord.xy/pitch),q=fract(gl_FragCoord.xy/pitch)-.5;
- vec2 center=(cell+.5)*pitch/viewport,off=.27*pitch/viewport;
+vec3 knitReconstructionOptic(vec3 source){
+ float pitch=clamp(viewport.y/62.,12.,18.);vec2 size=vec2(pitch,.75*pitch);
+ vec2 cell=floor(gl_FragCoord.xy/size),q=fract(gl_FragCoord.xy/size)-.5;
+ vec2 center=(cell+.5)*size/viewport,off=.27*size/viewport;
  vec3 a=texture(frameTex,clamp(center,vec2(0.),vec2(1.))).rgb;
  vec3 b=texture(frameTex,clamp(center+vec2(-off.x,-off.y),vec2(0.),vec2(1.))).rgb;
  vec3 c=texture(frameTex,clamp(center+vec2(off.x,-off.y),vec2(0.),vec2(1.))).rgb;
@@ -324,17 +329,18 @@ vec3 crossStitchOptic(vec3 source){
  vec4 w=vec4(stitchSupport(b),stitchSupport(c),stitchSupport(d),stitchSupport(e));float wa=2.*stitchSupport(a);
  float weight=wa+dot(w,vec4(1.));vec3 sewn=vec3(0.);
  if(weight>=1.5){
-  vec3 yarn=(a*wa+b*w.x+c*w.y+d*w.z+e*w.w)/weight;
   float seed=hash21(cell+vec2(53.,19.));
-  vec2 lower=crossThread(q,vec2(-.345,-.345),vec2(.345,.345),seed,pitch);
-  vec2 upper=crossThread(q,vec2(-.345,.345),vec2(.345,-.345),seed+.41,pitch);
-  float shaded=lower.x*lower.y*(1.-upper.x)+upper.x*upper.y;
-  sewn=yarn*shaded*(.94+.06*weight/6.)*(.99+.01*sin(t*.4+seed*6.2831853));
+  q-=vec2(.03*sin(seed*6.2831853),.025*cos(seed*6.2831853));
+  vec3 yarn=(a*wa+b*w.x+c*w.y+d*w.z+e*w.w)/weight;
+  vec2 left=knitThread(q,-1.,seed,pitch),right=knitThread(q,1.,fract(seed+.41),pitch);
+  float relief=left.x*left.y*(1.-right.x)+right.x*right.y;
+  float tone=1.+.025*sin(t*.78539816+cell.x*.119+cell.y*.077+.52*sin(cell.y*.15)+seed);
+  sewn=yarn*relief*(.94+.06*weight/6.)*tone;
  }
  return mix(source,sewn,clamp(crossStitchAmount,0.,1.));
 }
 void main(){
- if(crossStitchAmount>.001){outColor=vec4(clamp(crossStitchOptic(texture(frameTex,uv).rgb),0.,1.),1.);return;}
+ if(crossStitchAmount>.001){outColor=vec4(clamp(knitReconstructionOptic(texture(frameTex,uv).rgb),0.,1.),1.);return;}
  if(stitchAmount>.001){outColor=vec4(clamp(stitchOptic(uv,texture(frameTex,uv).rgb),0.,1.),1.);return;}
  vec2 p=.5+(uv-.5)*(1.-.065*beatPush);float seed=fxSeed;float energy=clamp(drive,0.,1.);float m=clamp(colorDrift,0.,1.);
  
