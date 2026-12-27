@@ -699,21 +699,67 @@ const stitch = (()=>{
       return wrap(wrap(x+y,2)?x:y,12)<6 ? 1 : 0;
     },
     'buffalo check':sett([[0,12],[1,12]],false),
-    'celtic cross':ribbonChart(37,37,(line,over)=>{
-      for(let i=0;i<4;i++) {
-        const turn=(...points)=>{
-          for(let j=0;j<i;j++) for(let k=0;k<points.length;k+=2)
-            [points[k],points[k+1]]=[36-points[k+1],points[k]];
-          return points;
-        };
-        line(i%2?3:1,1,...turn(13,14,13,6,16,3,20,3,23,6,23,14));
-        line(2,0,...turn(5,6,6,5,7,6,6,7,5,6));
+    // Ring and arms share one silhouette. Compensate for shorter knit rows.
+    'celtic cross'(x,y,t) {
+      const u=fold(x,34),v=wrap(y+23,46)-18;
+      const h=abs(v)*.75,r=u*u+h*h;
+      const shaft=v>=-15 && v<=24 && u<=(v>=21 || v<=-12 ? 4 : 2);
+      const arm=u<=13 && abs(v)<=(u>=10 ? 5 : 3);
+      if(shaft || arm) {
+        if(u+h<2.5) return moving && sin(t)>.5 ? 1 : 3;
+        if((u===0 && h>4 && v<21 && v>-12) || (!v && u>4 && u<11)) return 2;
+        return 1;
       }
-      line(3,1,18,9,27,18,18,27,9,18,18,9);
-      over(1,13,9,13,15); over(1,23,21,23,27);
-      over(1,21,13,27,13); over(1,9,23,15,23);
-      line(1,1,18,17,19,18,18,19,17,18,18,17);
-    }),
+      return r>=56 && r<=105 ? 3 : 0;
+    },
+    // Independent studies. Met collection IDs identify the source objects.
+    // Japanese hemp leaf, Met 53215 (37.14.41). Triangles with radial veins.
+    'asanoha'(x,y,t) {
+      const row=floor(y/16),v=wrap(y,16),u=fold(x+row*7,14);
+      const a=16*u-7*v;
+      if(v===0 || abs(a)<=8) return 1;
+      const p=a>0 ? 7-u : u,q=a>0 ? v : 16-v;
+      return (q>=5 && !p) || (q<=5 && abs(5*p+7*q-35)<=4) ? 3 : 0;
+    },
+    // Palestinian embroidery, Met 82693. Stepped lozenges in offset rows.
+    'stepped lozenges'(x,y,t) {
+      const u=fold(x,28),v=fold(y,28);
+      const d=abs(floor((u+1)/2)+floor((v+1)/2)-7);
+      if(!d) return 1;
+      if(d===3 || d===4) return 3;
+      return d>=6 ? 1 : 0;
+    },
+    // Hungarian embroidery, Met 221376. Winding stem with alternating flowers.
+    'rosette vine'(x,y,t) {
+      const row=floor((x+8)/16),u=fold(x,16);
+      const v=(wrap(y+12,24)-12)*(row%2?-1:1);
+      const stem=Math.round(5*cos(u*Math.PI/16));
+      if(abs(v-stem)<=1 || (!u && v>=-5 && v<=5)) return 1;
+      const b=abs(v+5);
+      if(u*u+b*b<=3) return 1;
+      if((u-3)**2+b*b<=3 || (b-3)**2+u*u<=3 || (u-2)**2+(b-2)**2<=1)
+        return moving && sin(t+row)>.7 ? 1 : 3;
+      return abs(u-4)+abs(v-u-1)<=2 ? 2 : 0;
+    },
+    // Wari stepped geometry, Cleveland Museum of Art 1956.84.
+    'step frets'(x,y,t) {
+      const row=floor(y/16),v=wrap(y,16);
+      const u=wrap(row%2?-x:x,20);
+      if(v>=14) return 1;
+      if(u<8) return v>=10-3*floor(u/2) ? 1 : 0;
+      if(v<2 || u>=18) return 0;
+      if(v<4 || u>=16 || (v>=10 && u>=10)) return 3;
+      return u>=10 && u<14 && v>=6 && v<10 ? 1 : 0;
+    },
+    // Kente strip organisation, Met 85576. Original alternating block sequence.
+    'striped blocks'(x,y,t) {
+      const col=floor(x/14),u=wrap(x,14),v=wrap(y+col*12,48);
+      if(u===0 || u===13) return 1;
+      if(v<12) return v%4<2 ? 1 : 0;
+      if(v<24) return u%4<2 ? 3 : 0;
+      if(v<36) return (floor(u/3)+floor(v/3))%2 ? 1 : 2;
+      return u===6 || u===7 || v===41 || v===42 ? 1 : 3;
+    },
     'trefoil knot':ribbonChart(35,64,(line,over)=>{
       for(const flip of [false,true]) {
         const path=(...p)=>p.map((v,i)=>flip && i%2 ? 63-v : v);
@@ -1128,20 +1174,22 @@ const basics=document.createElement('optgroup');
 basics.label='basics';
 basics.append(...Array.from($('pattern').options));
 $('pattern').append(basics);
-function patternGroup(key){
- if(abstract.has(key))return 'abstract';
- if(['Alphabet','numbers','currency','hearts','clubs','spades','diamonds','stars','dots'].includes(key))return 'symbols & type';
- if(/plaid|check|gingham|windowpane|argyle|tartan|houndstooth|pinstripe/.test(key))return 'checks & stripes';
- if(/knot|celtic|Claddagh|kells|plait|spiral/.test(key))return 'knots & interlace';
- if(/Holly|Ivy|sprig|garden|bud|floret|flower|vine|rose|spray|fir$|grove|leaf/.test(key))return 'plants & flowers';
- if(/border|band|rows|bars|lines|chevron|steps|teeth/.test(key))return 'bands & borders';
- if(/quilt|patch|lattice|tile|grid|cabin|trellis|sunburst|terraces/.test(key))return 'tiles & quilts';
- return 'woven & knitted';
-}
-const patternKeys=Object.keys(stitch).sort();
-for(const label of [...new Set(patternKeys.map(patternGroup))].sort()){
+  const categories = {
+    "symbols": ["Alphabet", "clubs", "currency", "diamonds", "dots", "hearts", "numbers", "spades", "stars"],
+    "celtic motifs": ["celtic cross", "eternity knot", "kells bird", "Claddagh", "spiral border", "trefoil knot", "triangle knot"],
+    "checks & plaids": ["argyle", "buffalo check", "flannel plaid", "gingham", "glen check", "offset plaid", "shepherd's check", "tartan", "window checks", "windowpane"],
+    "woven textures": ["barleycorn", "basket twill", "basketweave", "birdseye", "herringbone", "houndstooth", "pinstripe", "plait", "plaited chevron", "reed mat"],
+    "flowers & foliage": ["barley", "block flowers", "block vines", "fir", "Holly", "Ivy", "rosette", "rosette vine", "suzani sprays", "trellis print"],
+    "britain & ireland": ["fair isle", "fair isle grove", "portcullis", "sanquhar rose", "shetland peerie", "welsh cross"],
+    "european embroidery": ["baltic star", "bud arcade", "carpathian hooks", "crossed beads", "garden pair", "hutsul bands", "linen cones", "linen sprigs", "sunburst tiles"],
+    "asian textiles": ["anatolian border", "asanoha", "kilim teeth", "kogin rows", "phulkari lattice", "printed tile", "running lines", "stepped lozenges", "sumatran brocade"],
+    "african & andean textiles": ["andean checks", "step frets", "strip cloth", "striped blocks", "terraces", "warp bars"],
+    "quilts & geometry": ["chain band", "darning grid", "log cabin", "mirror band", "nine patch", "octagon florets", "pinwheel quilt", "sawtooth quilt", "stair border"],
+    "abstract": ["contour", "echoes", "eclipse", "facets", "halftone", "interference", "lava", "lens", "orbits", "ribbons", "soundings", "spectrum", "static", "tide", "tunnel"],
+  };
+for(const [label,keys] of Object.entries(categories)){
  const group=document.createElement('optgroup');group.label=label;
- for(const key of patternKeys)if(patternGroup(key)===label)group.append(new Option(key==='Claddagh'?'ring':key.toLowerCase(),key));
+ for(const key of keys)group.append(new Option(key==='Claddagh'?'ring':key.toLowerCase(),key));
  $('pattern').append(group)
 }
 options($('edge'),['none','band','double','checks','ladder','fine']);
