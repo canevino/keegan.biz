@@ -709,18 +709,27 @@ function draw(){
  if(!reliefBytes)for(const side of [-1,1]){
   g.save();g.translate(side===1?X:X+W*dx,Y);g.scale(side,1);
 
-  // Continuous wrapped binding covers the embedded strand roots.
-  g.fillStyle=colors[strands[0].selectedIndex];g.fillRect(-7,0,21,542);
-  for(let x=-7;x<14;x+=3){
-   g.fillStyle='rgba(0,0,0,.19)';g.fillRect(x,0,1.3,542);
-   g.fillStyle='rgba(255,255,255,.12)';g.fillRect(x+1.3,0,.75,542)
+  // Six dense columns form a bound edge. The outer column catches
+  // each of the 102 plies, while the inner ribs reverse in pairs.
+  const base=strands[0].selectedIndex,pitch=542/102;
+  g.fillStyle=colors[base];g.fillRect(-14,0,32,542);
+  g.save();g.beginPath();g.rect(-14,0,32,542);g.clip();
+  g.fillStyle='#130a0944';g.fillRect(-14,0,32,542);
+  for(let col=0;col<6;col++){
+   g.save();g.translate(-11+col*5.2,0);
+   const reverse=col===2||col===3;
+   if(reverse){g.translate(0,542);g.scale(1,-1)}
+   for(let row=-1;row<=102;row++){
+    const yarn=col===0?strands[(row+3)%3].selectedIndex:base;
+    const stitch=tiles[yarn][(row*5+col+6)%6];
+    g.drawImage(stitch,-5,(row+.5)*pitch-6.25,10,12.5)
+   }
+   g.restore()
   }
-  for(let y=0;y<542;y+=2){
-   g.fillStyle='rgba(0,0,0,'+(.06+.04*sin(y*73))+')';g.fillRect(-7,y,21,1)
-  }
-  const roll=g.createLinearGradient(-14,0,18,0);
-  for(const [t,c] of [[0,'#0000'],[.21,'#120b064f'],[.41,'#fff1'],[.78,'#0001'],[.87,'#170b074f'],[1,'#0000']])roll.addColorStop(t,c);
-  g.fillStyle=roll;g.fillRect(-14,0,32,542);
+  g.restore();
+  const roll=g.createLinearGradient(-18,0,21,0);
+  for(const [t,c] of [[0,'#0000'],[.10,'#130b0955'],[.16,'#fff2'],[.26,'#0003'],[.49,'#fff1'],[.75,'#0002'],[.86,'#fff1'],[.92,'#130b0955'],[1,'#0000']])roll.addColorStop(t,c);
+  g.fillStyle=roll;g.fillRect(-18,0,39,542);
   g.restore()
  }
  const light=g.createLinearGradient(0,Y,0,Y+542);
