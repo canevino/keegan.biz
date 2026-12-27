@@ -6,6 +6,8 @@ export function createPatterns(isMoving = () => false) {
 
   // Coordinates are in stitches, with the repeat centered in the swatch.
   const wrap=(v,n)=>((v%n)+n)%n;
+  const mod = wrap;
+  const { round, hypot, atan2, min, max } = Math;
   // Read each counted row from the heart centre out to the cuff.
   const ring=[
     '1','11','1','11111','1..111','1...11','1...11',
@@ -945,6 +947,271 @@ export function createPatterns(isMoving = () => false) {
       const u = fold(x, 16);
       const d = fold(y - u - t * 3, 18);
       return d < 1 ? 3 : d < 4 ? 1 : d < 6 ? 2 : u === 0 ? 1 : 0;
+    },
+
+    // Original studies after M. F. Sumtsov Kharkiv Historical Museum photos (CC BY 4.0).
+    // Тк-1879, image 5. Alternating open and dotted triangular fills.
+    'mesh peaks'(x,y,t=0){
+      const v=mod(y,20),u=fold(x,24);
+      if(v===1 || v===17) return 1;
+      if(v<3 || v>15) return 0;
+      const d=v-u-3;
+      if(abs(d)<=1) return 1;
+      if(abs(d)<4) return 0;
+      return d>0 ? (mod(x+v,3)===0 ? 3 : 0) : (u%3===0 && v%3===0 ? 1 : 0);
+    },
+    // Тк-3359, image 6. Staggered sprays of round, capped berries.
+    'berry boughs'(x,y,t=0){
+      const row=floor((y+12)/24),v=y-row*24;
+      const u=mod(x+row*10+10,20)-10;
+      if(!u && v>=-8 && v<=10) return 1;
+      for(const [a,b] of [[0,-8],[-5,-4],[5,-1],[-5,3],[5,6]]){
+        const dx=u-a,dy=v-b;
+        if(dx*dx+dy*dy<=5) return dy<0 ? 1 : 3;
+        if(a && u*a>0 && abs(u)<5 && abs(dy+abs(u)-4)<=1) return 1;
+      }
+      return 0;
+    },
+    // Тк-3381, image 5. Pointed edge and radiating openwork ribs.
+    'lace fans'(x,y,t=0){
+      const u=fold(x,24),v=mod(y,22);
+      if(v===1 || v===4) return 1;
+      if(v<4) return v===3 && u%3===0 ? 3 : 0;
+      if(v+u>18) return 0;
+      if(v+u>=17) return 1;
+      if(v<=7) return u%3===0 ? 1 : 0;
+      const a=16-v;
+      return u===0 || abs(2*u-a)<=1 || abs(u-a)<=1 ? 3 : 0;
+    },
+    // Тк-4030, image 6. Circular arrangement with alternating leaf pairs.
+    'leaf wreaths'(x,y,t=0){
+      const u=mod(x+16,32)-16,v=mod(y+20,40)-20;
+      const h=v*.8,r=hypot(u,h),angle=atan2(h,u);
+      if(abs(r-10)<.72) return 1;
+      if(abs(r-12)<2.1 && cos(12*angle+(r-13)*.7)>.32) return 3;
+      if(abs(r-8)<2.1 && cos(12*angle-(r-7)*.7)<-.3) return 1;
+      return 0;
+    },
+    // Тк-5252, image 4. Alternating pierced crosses and small four-petal squares.
+    'cross lock'(x,y,t=0){
+      const u=fold(x,20),v=fold(y,16);
+      if(v===7) return 1;
+      if(v>4) return 0;
+      if(u<=4 && (u<=2 || v<=2)) return u<=1 && v<=1 ? 0 : 1;
+      if(u>=7 && u<=9 && v>=1 && v<=3 && (u!==7 || v!==3)) return 3;
+      return 0;
+    },
+
+    // Kharkiv continued. Inventory and image numbers at museum.kh.ua/en/collection/tk-{number}/
+    // 1982, placket. A branching diagonal with alternating leaves and blooms.
+    'diagonal blooms'(x,y,t=0){
+      const u=mod(x+14,28)-14,v=mod(y+14,28)-14;
+      if(fold(u+v,28)<=1) return 1;
+      const a=abs(u-6),b=abs(v-6);
+      if(a*a+b*b<=4) return 2;
+      if((a-4)**2+b*b<=8 || (b-4)**2+a*a<=8) return 3;
+      if(abs(u-v)<=1 && u>=0 && u<6) return 1;
+      if(abs(u+7)+abs(v+5)<=3 || abs(u+5)+abs(v+9)<=2) return 1;
+      return u===-5 && v>=-7 && v<=5 ? 1 : 0;
+    },
+    // 2597, hem. A colour interpretation of pierced cloth and open ovals.
+    'eyelet windows'(x,y,t=0){
+      const u=fold(x,18),v=fold(y,20);
+      if(v===8) return 1;
+      if(v>=7) return 0;
+      if(u>=6) return u%2 && v%2 ? 0 : 1;
+      const r=2*u*u+v*v;
+      if(r>=21 && r<=40) return 3;
+      return v===0 && u<2 ? 1 : 0;
+    },
+    // 4096, hem. Narrow alternating negative-space leaves.
+    'ink vine'(x,y,t=0){
+      const n=floor((x+6)/12),u=x-12*n,v=(mod(y+9,18)-9)*(n%2?-1:1);
+      if(abs(v)===7) return 1;
+      const stem=round(4*cos(u*Math.PI/12));
+      if(abs(v-stem)<=1) return 1;
+      const d=abs(v-u+2);
+      if(abs(u)<=3 && d<=Math.min(2,3-abs(u))) return d===0 && abs(u)<2 ? 0 : 1;
+      return u===3 && v===2 ? 1 : 0;
+    },
+    // 4285, radial flower. Alternate offset rows of split-petal roundels.
+    'petal discs'(x,y,t=0){
+      const row=floor((y+13)/26),u=mod(x+row*13+13,26)-13,v=(y-row*26)*.8;
+      const r=hypot(u,v);
+      if(r<2) return 1;
+      if(r<3) return 0;
+      if(r<5) return 3;
+      const petal=cos(10*atan2(v,u));
+      return r>=5.6 && r<10+petal && petal>-.72 ? 1 : 0;
+    },
+
+    // Lithuanian sashes, Livonian mittens (National Museum of Finland, CC BY 4.0 photos), and Met public domain objects.
+    // Lithuanian sashes, LIMIS 50000016563244
+    'sash arrows'(x,y,t=0){
+      const u=fold(x,28),v=fold(y,22);
+      if(v>=8) return v===9 || (v===10 && u%2===0) ? 1 : 0;
+      const k=u-2*floor(v/2);
+      if(k>=1 && k<=3) return 1;
+      if(k>=5 && k<=7) return 3;
+      return u+abs(v-6)<=2 ? 1 : 0;
+    },
+    // Livonian mittens, National Museum of Finland SU4106:375ab
+    'lantern diamonds'(x,y,t=0){
+      const row=floor((y+12)/24),u=fold(x+10*row,20),v=fold(y,24);
+      if(v>=9) return u<=2 && (v===9 || !u) ? 1 : 0;
+      const d=u+max(0,v-3);
+      if(d===7 || d===8) return 1;
+      if(d>8) return u===10 && v<=1 ? 3 : 0;
+      if(max(u,v)===3) return 3;
+      return u+v<=1 ? 1 : 0;
+    },
+    // English blackwork, Met 239343
+    pomegranates(x,y,t=0){
+      const row=floor((y+14)/28),u=fold(x+12*row,24),v=mod(y+14,28)-14;
+      if(v< -5) return v>=-10 && (u===0 || u===floor((-v-4)/2)+1 || v===-6 && u<=2) ? 1 : 0;
+      const r=hypot(u,v-2);
+      if(r<=8) {
+        if(r>=6.5 || !u) return 1;
+        return u%3===2 && mod(v+floor(u/3),3)===0 ? 3 : 0;
+      }
+      return u>=6 && u<=10 && abs(v+u-2)<=min(u-6,10-u) ? 3 : 0;
+    },
+    // Sampler animals, Met 228287
+    'antlered stags'(x,y,t=0){
+      const u=mod(x+16,32),v=mod(y+15,30);
+      if(v===27) return 3;
+      if(v>=2 && v<=9 && (u===10 || u===17-v || u===v+4 && v<6 || u===8 && v<=5)) return 1;
+      if(v>=9 && v<=12 && u>=3 && u<=11 && (u>=7 || v>=10)) return u===8 && v===10 ? 0 : 1;
+      if(v>=11 && v<=19 && u>=v-3 && u<=v) return 1;
+      if(v>=15 && v<=20 && u>=11 && u<=24 && u>=max(12,29-v) && u+v<=43)
+        return v===17 && u%3===0 ? 3 : 1;
+      if(v>=12 && v<=16 && u+v>=39 && u+v<=40) return 1;
+      if(v>=20 && v<=26){
+        const d=v-20;
+        if(u===13 || u===21 || u===15+floor(d/2) || u===23+floor(d/2)) return 1;
+      }
+      return 0;
+    },
+    // Stepped flower compartments, Met 228211
+    'garden windows'(x,y,t=0){
+      const u=fold(x,22),v=mod(y+14,28);
+      if(v===24 || v===26) return 1;
+      if(v>=24) return 0;
+      const edge=2+2*floor(u/3);
+      if(v===edge || v===edge+1 || (u>=10 && v>edge)) return 1;
+      if(v>=14 && (u===0 || u<=5 && abs(v+u-21)<=1)) return 1;
+      const h=abs(v-12);
+      if(u+h<=1) return 1;
+      return max(u,h)<=4 && min(u,h)<=1 || u+h===4 ? 3 : 0;
+    },
+    // Irish crochet, Met 214772. Outline only, no changes to knit structure.
+    'loop net'(x,y,t=0){
+      const a=hypot(fold(x,16),fold(y,20)*.8);
+      const b=hypot(fold(x-8,16),fold(y-10,20)*.8);
+      if(abs(a-6.4)<.85) return 1;
+      if(abs(b-6.4)<.85) return 3;
+      return 0;
+    },
+    // Irish collar, Met 212544
+    'leaf links'(x,y,t=0){
+      const u=fold(x,24),v=fold(y,24);
+      if(abs(hypot(u,v)-4)<1) return 1;
+      if(u+v>=5 && u+v<=19 && abs(u-v)<=min(3,u+v-5,19-u-v))
+        return u===v ? 0 : 3;
+      return abs(hypot(12-u,12-v)-3)<1 ? 1 : 0;
+    },
+    // Linlithgow sampler, Met 228316
+    'urn border'(x,y,t=0){
+      const u=fold(x,28),v=mod(y+15,30);
+      if(v===27) return 1;
+      if(v===25 && u<=5 || v>=21 && v<25 && u<=2) return 1;
+      if(v>=12 && v<=21){
+        if(v===12 && u<=7 || v===18 && u<=6) return 1;
+        if(v>=13 && u<=min(6,24-v)) return 3;
+        return u>=6 && abs(u-8)+abs(v-15)===3 ? 1 : 0;
+      }
+      if(v<=11 && v>=4 && (u===0 || u+v===11)) return 1;
+      return u+abs(v-4)<=2 || abs(u-7)+abs(v-5)<=2 ? 3 : 0;
+    },
+
+    // Independent studies of period plates via Antique Pattern Library and Smithsonian. No scan or chart data.
+    // Toni Teschendorff, 1884, H-RM002 PDF p.3. Two alternating silhouettes.
+    'palmette row'(x,y,t=0){
+      const u=fold(x,14),v=mod(y+10,20);
+      if(v===16 || v===18) return 1;
+      if(v<3 || v>14) return 0;
+      if(v===14 && u<=3 || !u && v>9) return 1;
+      if(fold(x,28)<=7){
+        if(v<=11 && u<=min(v-3,5,13-v)) return u===0 && v>=7 ? 0 : 3;
+      }else{
+        if(!u && v<=12 || abs(2*u+v-13)<=1 && u<=4) return 1;
+        if(abs(u-4)+abs(v-5)<=1) return 3;
+      }
+      return 0;
+    },
+    // H-RM002 PDF p.6. Floral cutouts in an uninterrupted coloured band.
+    'cutout blooms'(x,y,t=0){
+      const u=fold(x,22),v=fold(y,26);
+      if(v===11) return u%4<2 ? 1 : 0;
+      if(v>9) return 0;
+      const a=max(u,v),b=min(u,v);
+      if(a<=1) return 3;
+      if((a-5)**2+b*b<=5 || (u-4)**2+(v-4)**2<=1) return 0;
+      if(u>=8 && u+v===14) return 0;
+      return 1;
+    },
+    // Stickerei-Muster No.27, C-YS003 PDF p.2. Four-way alternating tiles.
+    'split checks'(x,y,t=0){
+      const i=floor(x/8),j=floor(y/8),u=mod(x,8),v=mod(y,8);
+      if(!u || !v) return 1;
+      if(mod(i+j,2)) return max(abs(u-4),abs(v-4))===3 ? 0 : 3;
+      return abs(u-4)===abs(v-4) ? 1 : 0;
+    },
+    // C-YS003 PDF p.7. Opposed corner frets enclosing a central diamond.
+    'fret corners'(x,y,t=0){
+      const u=fold(x,28),v=fold(y,28),a=max(u,v),b=min(u,v);
+      if(a===14) return 1;
+      if(u+v<=7) return u+v>=6 || u+v<2 ? 3 : 0;
+      if(a===11 && b>=4 || b===5 && a>=8 && a<=11) return 1;
+      if(b===8 && a<=10) return 1;
+      return 0;
+    },
+    // Thérèse de Dillmont, Motifs for Embroideries VI, plate 1.
+    'pennant peaks'(x,y,t=0){
+      const u=fold(x,20),v=mod(y+12,24);
+      if(v===20 || v===22) return 1;
+      if(v<2 || v>18) return 0;
+      if(v>=8+u) return v>=12+u ? 0 : 1;
+      const d=abs(v-7);
+      if(10-u+d<=5) return u===10 ? 1 : 3;
+      return 0;
+    },
+    // Plate 5. Rays fanning from alternating corners.
+    'corner fans'(x,y,t=0){
+      const flip=mod(floor(x/16)+floor(y/16),2);
+      const u=mod(x,16),v=flip ? mod(y,16) : 15-mod(y,16);
+      if(u===0 || v===0) return 1;
+      const r=u*u+v*v;
+      if(r<=16) return 3;
+      if(r<=170 && (u===v || min(u,v)===2 || abs(2*min(u,v)-max(u,v))<=1)) return 1;
+      return abs(u-12)+abs(v-12)<=1 ? 3 : 0;
+    },
+    // Plate 9. Upright flower spikes and paired chevron leaves.
+    'plume stems'(x,y,t=0){
+      const u=fold(x,16),v=mod(y+13,26);
+      if(v<2 || v>23) return 0;
+      if(!u && v>6) return 1;
+      if(v<=9 && u<=min(v-1,10-v)) return u%2 && v<6 ? 0 : 3;
+      if(u>0 && u<=5 && v+u>=14 && v+u<=22) return (v+u)%3===0 ? 0 : 1;
+      return 0;
+    },
+    // Plate 13. Staggered stepped compartments and diagonal fillings.
+    'notched frames'(x,y,t=0){
+      const row=floor((y+10)/20),u=mod(x+14*row+14,28)-14,v=mod(y+10,20)-10;
+      const a=abs(u),b=abs(v);
+      if(b===9 && a<=6 || a===6 && b>=6 || b===6 && a>=6 && a<=12 || a===12 && b<=6) return 1;
+      if(b<=3 && abs(2*u+v)<=9 && fold(2*u+v,8)<=1) return 3;
+      return 0;
     }
   };
 
@@ -952,19 +1219,19 @@ export function createPatterns(isMoving = () => false) {
 }
 
 export const categories = {
-    "letters & symbols": ["Alphabet", "clubs", "currency", "diamonds", "dots", "hearts", "numbers", "Claddagh", "spades", "stars"],
+    "letters & symbols": ["Alphabet", "antlered stags", "clubs", "currency", "diamonds", "dots", "hearts", "numbers", "Claddagh", "spades", "stars"],
     "birds": ["garden pair", "kells bird", "perched birds"],
     "knots & interlace": ["celtic cross", "eternity knot", "plait", "plaited chevron", "trefoil knot", "triangle knot"],
-    "checks & plaids": ["andean checks", "argyle", "buffalo check", "flannel plaid", "gingham", "glen check", "offset plaid", "shepherd's check", "tartan", "window checks", "windowpane"],
+    "checks & plaids": ["andean checks", "argyle", "buffalo check", "flannel plaid", "gingham", "glen check", "offset plaid", "shepherd's check", "split checks", "tartan", "window checks", "windowpane"],
     "woven textures": ["barleycorn", "basket twill", "basketweave", "birdseye", "darning grid", "herringbone", "houndstooth", "reed mat"],
     "stripes & bars": ["pinstripe", "running lines", "strip cloth", "striped blocks", "sumatran brocade", "warp bars"],
-    "flowers": ["block flowers", "collar roses", "flower trios", "octagon florets", "rosette", "sanquhar rose", "suzani sprays", "tulip cups"],
-    "leaves & vines": ["barley", "block vines", "curling fronds", "fir", "Holly", "Ivy", "leaf joints", "linen cones", "linen sprigs", "oak & acorns", "rosette vine", "trellis print"],
-    "borders & bands": ["anatolian border", "bud arcade", "chain band", "crossed beads", "fair isle grove", "hutsul bands", "mirror band", "scallop fringe", "spiral border", "stair border", "wheel chain"],
-    "stars & crosses": ["baltic star", "cross stitch rows", "fair isle", "shetland peerie", "sunburst tiles", "welsh cross"],
-    "diamonds & lattices": ["asanoha", "kogin rows", "openwork diamonds", "phulkari lattice", "portcullis", "stepped lozenges"],
-    "steps & zigzags": ["carpathian hooks", "folded rails", "kilim teeth", "step frets", "terraces"],
-    "tiles & patchwork": ["log cabin", "nine patch", "pinwheel quilt", "printed tile", "sawtooth quilt"],
+    "flowers": ["block flowers", "collar roses", "cutout blooms", "diagonal blooms", "flower trios", "garden windows", "octagon florets", "petal discs", "rosette", "sanquhar rose", "suzani sprays", "tulip cups"],
+    "leaves & vines": ["barley", "berry boughs", "block vines", "curling fronds", "fir", "Holly", "ink vine", "Ivy", "leaf joints", "leaf links", "leaf wreaths", "linen cones", "linen sprigs", "oak & acorns", "plume stems", "pomegranates", "rosette vine", "trellis print"],
+    "borders & bands": ["anatolian border", "bud arcade", "chain band", "crossed beads", "eyelet windows", "fair isle grove", "hutsul bands", "lace fans", "mirror band", "palmette row", "scallop fringe", "spiral border", "stair border", "urn border", "wheel chain"],
+    "stars & crosses": ["baltic star", "cross lock", "cross stitch rows", "fair isle", "shetland peerie", "sunburst tiles", "welsh cross"],
+    "diamonds & lattices": ["asanoha", "kogin rows", "lantern diamonds", "loop net", "openwork diamonds", "phulkari lattice", "portcullis", "stepped lozenges"],
+    "steps & zigzags": ["carpathian hooks", "folded rails", "kilim teeth", "mesh peaks", "pennant peaks", "sash arrows", "step frets", "terraces"],
+    "tiles & patchwork": ["corner fans", "fret corners", "log cabin", "nine patch", "notched frames", "pinwheel quilt", "printed tile", "sawtooth quilt"],
     "abstract": ["contour", "echoes", "eclipse", "facets", "halftone", "interference", "lava", "lens", "orbits", "ribbons", "soundings", "spectrum", "static", "tide", "tunnel"],
   };
 export const labelFor=key=>key==='Claddagh' ? 'ring' : key.toLowerCase();
