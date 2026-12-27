@@ -2171,6 +2171,13 @@
   </style>
   <link rel="stylesheet" href="/misc/knit.css?v=stitch-3">
   <script type="module" src="/misc/knit.js?v=stitch-3"></script>
+<style>
+.home #scarf { top: calc(50% + 184px); }
+@media(max-width:700px){ .home #scarf { top: calc(50% + 168px); } }
+.home.scarf-open :is(.chess-launcher,.sports-launcher,.letterpress-launcher) { display:none }
+#scarf-frame { display:block; width:100%; border:0; visibility:hidden }
+#scarf-panel { padding-bottom:36px }
+</style>
 </head>
 
 
@@ -2986,6 +2993,15 @@
           </div>
           <button class="how-link" type="button" data-how="stitch">how it works</button>
         </div>
+        <button class="letterpress-launcher" id="scarf" aria-expanded="false" aria-controls="scarf-panel">scarf?</button>
+        <div class="letterpress-panel" id="scarf-panel" hidden>
+          <div class="letterpress-panel-head">
+            <h2 class="letterpress-title">scarf</h2>
+            <button class="letterpress-close" aria-label="Close scarf">×</button>
+          </div>
+          <iframe id="scarf-frame" title="Scarf designer"></iframe>
+          <button class="how-link" type="button" data-how="scarf">how it works</button>
+        </div>
       </section>
 
     </main>
@@ -2993,6 +3009,58 @@
   </div>
 
 
+  <script>
+  (() => {
+    const launch=document.getElementById('scarf'), home=launch.closest('.home');
+    const panel=document.getElementById('scarf-panel'), close=panel.querySelector('button');
+    const frame=document.getElementById('scarf-frame');
+    function escape(e){
+      if(e.key==='Escape' && !panel.hidden && !document.querySelector('.how-overlay.is-visible')) close.click();
+    }
+    document.addEventListener('keydown',escape);
+    let observer;
+    frame.onload=()=>{
+      const doc=frame.contentDocument;
+      if(!doc?.getElementById('view'))return;
+      const style=doc.createElement('style');
+      style.textContent=`
+        html { overflow:hidden }
+        body { display:flow-root; padding:0; background:transparent; color:#006a44 }
+        h1,body>footer:last-of-type { display:none }
+        #view { padding:26px 0 16px }
+        main { margin:20px 0 0 }
+        button,#shuffle,#save { background:none; border:0; color:#c1272d; font-weight:bold; padding:6px 0 }
+        button:hover { text-decoration:underline }
+        .row,header .row { gap:8px 16px }
+        select,input,label,footer,small,summary { color:#006a44 }
+        label>select,label>input { color:#c1272d }
+        input[type=range],.row input { accent-color:#006a44; margin:0 }
+      `;
+      doc.head.append(style);
+      doc.addEventListener('keydown',escape);
+      observer?.disconnect();
+      observer=new ResizeObserver(()=>{
+        if(panel.hidden)return;
+        frame.style.height=Math.ceil(doc.body.getBoundingClientRect().height)+'px';
+        frame.style.visibility='visible';
+      });
+      observer.observe(doc.body);
+    };
+    launch.onclick=()=>{
+      home.classList.add('scarf-open');
+      panel.hidden=false;panel.classList.add('is-open');
+      launch.setAttribute('aria-expanded','true');
+      if(!frame.hasAttribute('src'))frame.src='/misc/scarf/';
+      close.focus({preventScroll:true});
+    };
+    close.onclick=()=>{
+      panel.hidden=true;panel.classList.remove('is-open');
+      home.classList.remove('scarf-open');
+      launch.setAttribute('aria-expanded','false');
+      launch.focus();
+    };
+  })();
+  </script>
   <div
     class="how-overlay"
     id="how-overlay"
@@ -3039,22 +3107,13 @@
 
     const content = {
       chess: [
-        "Play a friend or Stockfish. Chess.js checks moves. Matter.js moves the captured pieces.",
-        "Autoplay replays games from The Mammoth Book of The World’s Greatest Chess Games."
+        "Chess.js checks moves, Stockfish calculates replies and Matter.js simulates captured pieces.",
+        "Autoplay replays games from The Mammoth Book of the World’s Greatest Chess Games."
       ],
-      sports: [
-        "Choose a team for fixtures and standings from ESPN. Times are Eastern.",
-        "Yankees scores update from MLB every 30 seconds during live games."
-      ],
-      stitch: [
-        "Choose a pattern, texture and density. Auto changes the pattern and texture every 30 seconds.",
-        "Swap colors to reorder a palette from Sanzo Wada’s A Dictionary of Color Combinations.",
-        "Open Files to use a photo or video. It stays on your device. Save a PNG or up to 30 seconds of silent video."
-      ],
-      letters: [
-        "Type a word, choose a font and adjust the inks. Try randomize or save a PNG.",
-        "Fonts come from your device and Fontsource. Random words come from Random Word API or a local list."
-      ]
+      sports: ["ESPN supplies fixtures and standings. Live Yankees scores refresh every 30 seconds from MLB."],
+      letters: ["Canvas layers ink textures over type from system fonts or Fontsource. Words come from Random Word API or a local list."],
+      stitch: ["Each stitch gets a color from a pattern, image or video frame. The palettes come from Sanzo Wada’s A Dictionary of Color Combinations."],
+      scarf: ["A stitch grid maps patterns and type to yarn colors. Canvas draws the knit loops and fringe."]
     };
 
     function openHow(
