@@ -1,5 +1,5 @@
 {
-  "build": "84.55.14-ink1-review-next1-ui2",
+  "build": "84.55.14-ink1-review-next1-ui2-object1",
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "probe": [
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "build-evidence.js",
-      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2",
-      "sha256": "c9fdc3efcd8f2d68ca4d73d2283766305106c77d0dddf29fc594c6e9089e9978"
+      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-object1",
+      "sha256": "0330ea6146c678dbee56f40ac561ee67402944e4a7b9da4716cca52dfabf9385"
     },
     {
       "path": "engine/art-direction.js",
@@ -134,8 +134,8 @@
     },
     {
       "path": "engine/scene.js",
-      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2",
-      "sha256": "b9408adc9bba598dd9e0e86164bdd35c7d85b11f9c4d84a89620370e288381f4"
+      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-object1",
+      "sha256": "25a86ea6fbfc5804bd3a487c1e1a75b1daed32a0392060bf071630a7565b20b8"
     },
     {
       "path": "engine/shaders.js",
@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "review-next1/index.html",
-      "sha256": "3ba0d08ed1bdc4377266b3e70e5357908335aa160ebeb201005542b97fdd8e9d"
+      "sha256": "7d78f9b58cf9d8d9331052eec2a0e99c58e99ac309cfee6348983d04e0650d04"
     },
     {
       "path": "mir.js",
@@ -219,8 +219,8 @@
     },
     {
       "path": "scene.js",
-      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2",
-      "sha256": "1074202c2b35bc3c5961004d479bdc2fbd8dd0d5659c4fbabd4d6dd19e6cfd12"
+      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-object1",
+      "sha256": "728b2f1283e360f85dce98955a85d3bcc40b2947c6520b128e238f0f180b9cf3"
     },
     {
       "path": "structure.js",
@@ -240,12 +240,12 @@
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "a7085be96581bf8bc9f9fdd30c9bfc10fa3e78b063e3def34af81c20409971ef"
+      "sha256": "d81dc7a1ff49290955cc6d89a3e2b70aaa9e7b7c2a9e759e6c5e3eceb896abab"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "50766ea98a1fb8207d64fb7d1337df7bdb4bb8da002456d80e05a68dbc6ee77a"
+      "sha256": "8b16de4f4723265da687123f7f46b6976d2784acf207b70c8b5649bbce5ae902"
     },
     {
       "path": "engine/solo-route.js",
@@ -255,17 +255,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "c36550eeeb4158e15bdfdaed2b6d55598c1d438e5507a9becb49f2e261f9ad6f"
+      "sha256": "5b2f232763433b22e566cb4800963883b3a24c991516962d5f3b47887217f97d"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "2346c37a31001493c5a8f0020b924de9272875d71799ce0bef3a49958b16888f"
+      "sha256": "dbab3b5d9cabb65a14138a86c20eb20b5743e6e4a0fc7842dee51a053d6f9f02"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "c044f7413732a80493c5e69e5a7c087858ae13af74186d6702c8cde62ce5a63d"
+      "sha256": "3185554fac269a0151a6e6e840001d4f96c8188f130780765628eee2e5c15b7c"
     },
     {
       "path": "style.css",
@@ -275,7 +275,7 @@
     {
       "path": "source.html",
       "url": "review-next1-source.html",
-      "sha256": "a4c7eedada2e2902a95a7ab3663e3fd99c32f3eb67b9646a0e9829dcaca23e7d"
+      "sha256": "0154415afd0ee8333e91196991babb4b6375cc9df75292c7ec2e0747fdc7e039"
     },
     {
       "path": "privacy.html",
@@ -285,22 +285,22 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "99c4915f66d7a585697a1ffdd5c1db6193440bcd057f4af544471679c8b1c699"
+      "sha256": "5f265f592045223c450ec00499a0f8626e4b2ba76917e4596027eb94bd3872f2"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "086d54b5f896e4023271e296dd4ce3170880b26ae9813536122604c8a4a7deb9"
+      "sha256": "3de4e8a66172fb2f909b4d7b2b37f0d47fd60c0796670e3f9a4658b66d1c4fc6"
     },
     {
       "path": "gansett/index.html",
       "url": "review-next1/gansett/index.html",
-      "sha256": "5be9b1fbc68eda87935258ee20babe53c91666c598827dc02ac57a96c3c4fe64"
+      "sha256": "85868adf72bb1412940728e75ff1e157b993f7dc33ba8ded223c3d681c17de8c"
     },
     {
       "path": "guinness/index.html",
       "url": "review-next1/guinness/index.html",
-      "sha256": "f8436d88f03e5f3ce8be66dce3ee1388559e217ced0aebc54470ef50b3d84b92"
+      "sha256": "0c3aa66c58c8a2f2c4dbf29f3717cdff598fb4a7d1a71fe6060a2bb93915b8ff"
     },
     {
       "path": "engine/studies.js",
@@ -358,7 +358,8 @@
     "Corresponding source archive metadata only: new downloadable Review7 preview source; current public preview code, ordinary playback, and all asset pins unchanged. Archive checksum is in the external release receipt.",
     "Separate advanced Testing preview source candidate: early shared trio optical lane, guided TV temporal monochrome illumination, guided Stitch ID43. Existing Testing preview and normal playback remain untouched. Review7 is the native-safe fallback. No new assets or native acceptance.",
     "Advanced Testing mobile UI only: subject and test type first, named test search, Try Stitch shortcut, replay/navigation, collapsed Advanced controls and mobile CSS. Existing 53 guided optical cases, 43 automatic effects, original auth, shader and underlying scene behavior unchanged. 174 extracted DOM checks; physical browser/mobile layout, audio and native visuals unverified. Existing normal and older Testing preview remain unchanged.",
-    "Advanced UI2: stable named preview and isolated cross-stitch/ASCII reconstruction, software/source tests only. Baseline and original Review7 unchanged."
+    "Advanced UI2: stable named preview and isolated cross-stitch/ASCII reconstruction, software/source tests only. Baseline and original Review7 unchanged.",
+    "Simple prop selection shows only the selected group; source/fixture verification, native device acceptance pending."
   ],
   "manifestInventory": {
     "room": [
