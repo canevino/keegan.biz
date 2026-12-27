@@ -538,12 +538,16 @@ import { wadaPalettes } from '/splat/engine/wada.js';
       line(1,1,25,23,30,22);
       line(3,0,15,27,15,31,11,31,20,31,20,28);
     }),
-    'spiral border':ribbonChart(48,28,(line)=>{
-      for(let i=0;i<2;i++) {
-        const p=[0,14,0,8,4,4,18,4,22,8,22,17,17,22,9,22,5,18,5,12,8,9,15,9,17,11,17,15,15,17,11,17,10,15,11,14];
-        line(i?3:1,1,...p.map((v,j)=>j%2 ? i?28-v:v : 24*i+v));
-        line(2,0,24*i,26,24*i+23,26);
-        line(1,1,22+24*i,14,24+24*i,14);
+    // Two arms of a single scroll meet at the centre. Shared endpoints
+    // at the sides of each cell keep the alternating curls connected.
+    'spiral border':ribbonChart(64,40,(line)=>{
+      for(const turn of [-1,1]) for(const side of [-1,1]) {
+        const points=[];
+        for(let j=0;j<=64;j++) {
+          const r=side*(16-j/4),theta=turn*j*Math.PI/26;
+          points.push(Math.round(32+16*turn+r*cos(theta)),Math.round(20+1.16*r*sin(theta)));
+        }
+        line(turn<0?1:3,1,...points);
       }
     }),
     'eternity knot':ribbonChart(40,24,(line,over)=>{
@@ -552,17 +556,56 @@ import { wadaPalettes } from '/splat/engine/wada.js';
       over(1,16,8,24,16); over(3,-4,8,4,16);
       line(2,1,10,12,10,12); line(2,1,30,12,30,12);
     }),
-    'triangle knot':ribbonChart(32,34,(line,over)=>{
-      for(const [x,y] of [[0,0],[16,17]]) {
-        line(1,1,x,y+18,x+16,y+2,x+32,y+18);
-        line(3,1,x,y+13,x+32,y+13);
-        line(2,0,x+12,y+11,x+16,y+7,x+20,y+11);
+    // Stagger two chains of upright triangles. At each link the sloping
+    // edges pass over one another in the opposite order to the base.
+    'triangle knot'(x,y,t) {
+      const u=fold(x,44),v=wrap(y+25,54)-25;
+      const edge=(a,h)=>{
+        if(h>12) return Math.hypot(Math.max(0,a-20),h-12);
+        const side=abs(1.5*a-h-18)/1.8;
+        return a<=20 ? Math.min(side,abs(h-12)) : side;
+      };
+      const front=edge(u,v),back=edge(22-u,v-10);
+      const upper=v<8 ? back : front,lower=v<8 ? front : back;
+      if(upper<=1.45) return v<8 ? 3 : 1;
+      if(upper<=2.5) return 0;
+      return lower<=1.45 ? (v<8 ? 1 : 3) : 0;
+    },
+    // Original Ukrainian studies. M. F. Sumtsov Kharkiv Historical Museum,
+    // museum.kh.ua/en/collection/ (CC BY 4.0 reference photos only).
+    // tk-4263/ photo 6. Open tulips with folded petals.
+    'tulip cups'(x,y,t) {
+      const u=fold(x,20),v=wrap(y+12,24);
+      if(!u && v>=10 && v<=21) return 1;
+      if(v>=3 && v<=11 && u<=5 && u<=12-v) {
+        if(u>=abs(v-9) || u<=1 && v>=5) return 3;
+        if(u>=4 && v<=6) return 1;
       }
-      for(const [x,y] of [[0,0],[16,17]]) {
-        over(1,x+24,y+10,x+30,y+16);
-        over(3,x+2,y+13,x+8,y+13);
+      if(v>=10 && v<=18 && abs(u+v-18)<=Math.min(2,u-1,8-u)) return 1;
+      return 0;
+    },
+    // tk-4939/ photo 4. Lobed leaves and paired acorns.
+    'oak & acorns'(x,y,t) {
+      const row=floor((y+12)/24),u=fold(x+10*row,20),v=y-24*row;
+      if(u===0 && v>=-10 && v<=10) return 1;
+      if(v<=2 && v>=-10) {
+        const lobe=Math.min((u-3)**2+(v+7)**2,(u-4)**2+(v+3)**2,(u-3)**2+(v-1)**2);
+        if(lobe<=3 || (u<=2 && v>=-9)) return u===1 ? 3 : 1;
       }
-    }),
+      if(v===8-u && u<=5) return 1;
+      if(v===4 && abs(u-5)<=2) return 1;
+      return v>=5 && v<=8 && abs(u-5)<=Math.min(2,8-v) ? 3 : 0;
+    },
+    // tk-5267/ photo 6. Alternating stepped braces in a double rail.
+    'folded rails'(x,y,t) {
+      const u=wrap(x,24),v=fold(y,18);
+      if(v===7) return 1;
+      if(v>5) return 0;
+      const h=abs(u-12)-6,s=wrap(y+9,18)-9;
+      if(abs(s-h)<=1) return 3;
+      if(u%12===0) return 1;
+      return abs(s+h)<=1 && v>=3 ? 1 : 0;
+    },
     Claddagh(x,y,t) {
       const u=fold(x,48),v=wrap(y+15,32);
       const mark=ring[v]?.[u];
@@ -916,16 +959,19 @@ import { wadaPalettes } from '/splat/engine/wada.js';
 
   const pattern = control('pattern'), palette = control('palette');
   const categories = {
-    "symbols": ["Alphabet", "clubs", "currency", "diamonds", "dots", "hearts", "numbers", "spades", "stars"],
-    "celtic motifs": ["celtic cross", "eternity knot", "kells bird", "Claddagh", "spiral border", "trefoil knot", "triangle knot"],
-    "checks & plaids": ["argyle", "buffalo check", "flannel plaid", "gingham", "glen check", "offset plaid", "shepherd's check", "tartan", "window checks", "windowpane"],
-    "woven textures": ["barleycorn", "basket twill", "basketweave", "birdseye", "herringbone", "houndstooth", "pinstripe", "plait", "plaited chevron", "reed mat"],
-    "flowers & foliage": ["barley", "block flowers", "block vines", "fir", "Holly", "Ivy", "rosette", "rosette vine", "suzani sprays", "trellis print"],
-    "britain & ireland": ["fair isle", "fair isle grove", "portcullis", "sanquhar rose", "shetland peerie", "welsh cross"],
-    "european embroidery": ["baltic star", "bud arcade", "carpathian hooks", "collar roses", "cross stitch rows", "crossed beads", "curling fronds", "flower trios", "garden pair", "hutsul bands", "leaf joints", "linen cones", "linen sprigs", "openwork diamonds", "perched birds", "scallop fringe", "sunburst tiles", "wheel chain"],
-    "asian textiles": ["anatolian border", "asanoha", "kilim teeth", "kogin rows", "phulkari lattice", "printed tile", "running lines", "stepped lozenges", "sumatran brocade"],
-    "african & andean textiles": ["andean checks", "step frets", "strip cloth", "striped blocks", "terraces", "warp bars"],
-    "quilts & geometry": ["chain band", "darning grid", "log cabin", "mirror band", "nine patch", "octagon florets", "pinwheel quilt", "sawtooth quilt", "stair border"],
+    "letters & symbols": ["Alphabet", "clubs", "currency", "diamonds", "dots", "hearts", "numbers", "Claddagh", "spades", "stars"],
+    "birds": ["garden pair", "kells bird", "perched birds"],
+    "knots & interlace": ["celtic cross", "eternity knot", "plait", "plaited chevron", "trefoil knot", "triangle knot"],
+    "checks & plaids": ["andean checks", "argyle", "buffalo check", "flannel plaid", "gingham", "glen check", "offset plaid", "shepherd's check", "tartan", "window checks", "windowpane"],
+    "woven textures": ["barleycorn", "basket twill", "basketweave", "birdseye", "darning grid", "herringbone", "houndstooth", "reed mat"],
+    "stripes & bars": ["pinstripe", "running lines", "strip cloth", "striped blocks", "sumatran brocade", "warp bars"],
+    "flowers": ["block flowers", "collar roses", "flower trios", "octagon florets", "rosette", "sanquhar rose", "suzani sprays", "tulip cups"],
+    "leaves & vines": ["barley", "block vines", "curling fronds", "fir", "Holly", "Ivy", "leaf joints", "linen cones", "linen sprigs", "oak & acorns", "rosette vine", "trellis print"],
+    "borders & bands": ["anatolian border", "bud arcade", "chain band", "crossed beads", "fair isle grove", "hutsul bands", "mirror band", "scallop fringe", "spiral border", "stair border", "wheel chain"],
+    "stars & crosses": ["baltic star", "cross stitch rows", "fair isle", "shetland peerie", "sunburst tiles", "welsh cross"],
+    "diamonds & lattices": ["asanoha", "kogin rows", "openwork diamonds", "phulkari lattice", "portcullis", "stepped lozenges"],
+    "steps & zigzags": ["carpathian hooks", "folded rails", "kilim teeth", "step frets", "terraces"],
+    "tiles & patchwork": ["log cabin", "nine patch", "pinwheel quilt", "printed tile", "sawtooth quilt"],
     "abstract": ["contour", "echoes", "eclipse", "facets", "halftone", "interference", "lava", "lens", "orbits", "ribbons", "soundings", "spectrum", "static", "tide", "tunnel"],
   };
   const labelFor=key=>key==='Claddagh' ? 'ring' : key.toLowerCase();
