@@ -1212,6 +1212,64 @@ export function createPatterns(isMoving = () => false) {
       if(b===9 && a<=6 || a===6 && b>=6 || b===6 && a>=6 && a<=12 || a===12 && b<=6) return 1;
       if(b<=3 && abs(2*u+v)<=9 && fold(2*u+v,8)<=1) return 3;
       return 0;
+    },
+
+    // Original flat colourwork after fishermen's ganseys (Wick Museum,
+    // Highland Threads) and Irish sweater motifs (National Museum of Ireland).
+    'gansey ladders'(x,y) {
+      const u=fold(x,22),v=fold(y,20);
+      if (u>=9) return u===9 || v%4===0 ? 1 : 0;
+      if (abs(5*u+4*v-36)<=4) return 1;
+      return u+v<=2 ? 3 : 0;
+    },
+    'honeycomb'(x,y) {
+      const u=fold(x,18),v=fold(y,10);
+      if (v===5) return +(u<=3);
+      if (!v) return +(u>=6);
+      return +(abs(u-6+v*.6)<=.5);
+    },
+    'braid rows'(x,y) {
+      const v=wrap(y,16),u=wrap(x,16);
+      const a=fold(u-v,16),b=fold(u+v,16);
+      const over=wrap(u+4,16)<8;
+      const top=over ? a : b, under=over ? b : a;
+      if (top<=1) return top===0 ? 3 : 1;
+      return top>2 && under<=1 ? 1 : 0;
+    },
+    // Sanquhar glove traditions, Future Museum. New two-tone grids
+    // inspired by Duke and Midge & Flea, without tracing the gloves.
+    'duke checks'(x,y) {
+      const u=fold(x,10),v=fold(y,10);
+      const dark=wrap(floor((x+5)/10)+floor((y+5)/10),2);
+      return u===5 || v===5 ? 1 : dark ^ +(u+v===3 || u+v===0);
+    },
+    'midge & flea'(x,y) {
+      const u=fold(x,8),v=fold(y,8);
+      return u+v===1 || u===4 && v===4 || u===2 && v===2 ? 1 : 0;
+    },
+    // Geometric yoke bands after Shetland Museum's Fair Isle collection.
+    'fair isle yoke'(x,y) {
+      const v=fold(y,32),u=fold(x,16);
+      if (v===9 || v===14) return 1;
+      if (v===12 || v===11) return fold(x+v,4)<=1 ? 3 : 0;
+      if (v>=8) return 0;
+      if (u+v===7) return 1;
+      if (u+v>7) return u-v===2 ? 2 : 0;
+      if (u===v && v<=2) return 3;
+      return min(u,v)<=1 && u+v<=5 ? 1 : 0;
+    },
+    'cricket stripe'(x,y) {
+      const d=fold(y,30);
+      return d<=2 || d===7 ? 1 : d===5 ? 3 : 0;
+    },
+    // Open scallops and eyelets inspired by Irish crochet (Met 214772).
+    'lace scallops'(x,y) {
+      const v=wrap(y,16),u=fold(x+8*floor(y/16),16);
+      if (v===0 || v===2 && x%2===0) return 1;
+      if (v<4) return 0;
+      const d=u*u+(v-4)**2;
+      if (d>=56 && d<=72 || d>=24 && d<=32) return 1;
+      return u+abs(v-6)===2 || u+abs(v-14)===1 ? 3 : 0;
     }
   };
 
@@ -1221,15 +1279,15 @@ export function createPatterns(isMoving = () => false) {
 export const categories = {
     "letters & symbols": ["Alphabet", "antlered stags", "clubs", "currency", "diamonds", "dots", "hearts", "numbers", "Claddagh", "spades", "stars"],
     "birds": ["garden pair", "kells bird", "perched birds"],
-    "knots & interlace": ["celtic cross", "eternity knot", "plait", "plaited chevron", "trefoil knot", "triangle knot"],
-    "checks & plaids": ["andean checks", "argyle", "buffalo check", "flannel plaid", "gingham", "glen check", "offset plaid", "shepherd's check", "split checks", "tartan", "window checks", "windowpane"],
+    "knots & interlace": ["braid rows", "celtic cross", "eternity knot", "plait", "plaited chevron", "trefoil knot", "triangle knot"],
+    "checks & plaids": ["andean checks", "argyle", "buffalo check", "duke checks", "flannel plaid", "gingham", "glen check", "offset plaid", "shepherd's check", "split checks", "tartan", "window checks", "windowpane"],
     "woven textures": ["barleycorn", "basket twill", "basketweave", "birdseye", "darning grid", "herringbone", "houndstooth", "reed mat"],
-    "stripes & bars": ["pinstripe", "running lines", "strip cloth", "striped blocks", "sumatran brocade", "warp bars"],
+    "stripes & bars": ["cricket stripe", "pinstripe", "running lines", "strip cloth", "striped blocks", "sumatran brocade", "warp bars"],
     "flowers": ["block flowers", "collar roses", "cutout blooms", "diagonal blooms", "flower trios", "garden windows", "octagon florets", "petal discs", "rosette", "sanquhar rose", "suzani sprays", "tulip cups"],
     "leaves & vines": ["barley", "berry boughs", "block vines", "curling fronds", "fir", "Holly", "ink vine", "Ivy", "leaf joints", "leaf links", "leaf wreaths", "linen cones", "linen sprigs", "oak & acorns", "plume stems", "pomegranates", "rosette vine", "trellis print"],
-    "borders & bands": ["anatolian border", "bud arcade", "chain band", "crossed beads", "eyelet windows", "fair isle grove", "hutsul bands", "lace fans", "mirror band", "palmette row", "scallop fringe", "spiral border", "stair border", "urn border", "wheel chain"],
-    "stars & crosses": ["baltic star", "cross lock", "cross stitch rows", "fair isle", "shetland peerie", "sunburst tiles", "welsh cross"],
-    "diamonds & lattices": ["asanoha", "kogin rows", "lantern diamonds", "loop net", "openwork diamonds", "phulkari lattice", "portcullis", "stepped lozenges"],
+    "borders & bands": ["anatolian border", "bud arcade", "chain band", "crossed beads", "eyelet windows", "fair isle grove", "fair isle yoke", "hutsul bands", "lace fans", "lace scallops", "mirror band", "palmette row", "scallop fringe", "spiral border", "stair border", "urn border", "wheel chain"],
+    "stars & crosses": ["baltic star", "cross lock", "cross stitch rows", "fair isle", "midge & flea", "shetland peerie", "sunburst tiles", "welsh cross"],
+    "diamonds & lattices": ["asanoha", "gansey ladders", "honeycomb", "kogin rows", "lantern diamonds", "loop net", "openwork diamonds", "phulkari lattice", "portcullis", "stepped lozenges"],
     "steps & zigzags": ["carpathian hooks", "folded rails", "kilim teeth", "mesh peaks", "pennant peaks", "sash arrows", "step frets", "terraces"],
     "tiles & patchwork": ["corner fans", "fret corners", "log cabin", "nine patch", "notched frames", "pinwheel quilt", "printed tile", "sawtooth quilt"],
     "abstract": ["contour", "echoes", "eclipse", "facets", "halftone", "interference", "lava", "lens", "orbits", "ribbons", "soundings", "spectrum", "static", "tide", "tunnel"],
