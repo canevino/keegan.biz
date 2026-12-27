@@ -489,6 +489,56 @@ const stitch = (()=>{
     };
   }
   const designs = {
+    // Original repeats informed by Ukrainian textiles in the M. F. Sumtsov
+    // Kharkiv Historical Museum. Photo references (CC BY 4.0) at
+    // https://museum.kh.ua/en/collection/ under the inventory IDs below.
+    // tk-144/ photo 5. Alternating flower wheels on a stepped chain.
+    'wheel chain'(x,y,t) {
+      const u=fold(x,22),v=fold(y,24),a=Math.max(u,v),b=Math.min(u,v);
+      if(a<=5 && (b===0 || a===b && a<4 || a+b<=3))
+        return a<=1 ? 3 : 1;
+      if(u>=9 && v<=2) return 3;
+      if(v<=8 && abs(Math.max(0,u-2)+v-9)<=1) return 1;
+      return v===10 && u%3===0 ? 2 : 0;
+    },
+    // tk-2057/ photo 6. Cupped roses and a double picot edge.
+    'collar roses'(x,y,t) {
+      const u=fold(x,24),v=wrap(y+11,22)-11;
+      if(abs(v)>=8) return abs(v)===9 ? 1 : u%4===0 ? 3 : 0;
+      if(u>=8 && abs(abs(v)-3)+abs(u-10)<=3) return 1;
+      if(u*u+v*v>43) return 0;
+      if(v< -1 && u<=2) return v===-6 ? 0 : 3;
+      if(v<0) return u>=3 && u<=5 ? 1 : 0;
+      const cup=v+Math.round(u*u/8);
+      if(cup<=2) return 3;
+      if(cup>=4 && cup<=6) return 1;
+      return 0;
+    },
+    // tk-4649/ photo 6. Long-tailed birds on twin rails.
+    'perched birds'(x,y,t) {
+      const u=wrap(x+10,26),v=wrap(y+12,26);
+      if(v===19 || v===22) return 1;
+      if(v===5 && u>=1 && u<=3) return 3;
+      if((u-6)**2+(v-5)**2<=7) return u===5 && v===4 ? 0 : 1;
+      if(u>=5 && u<=8 && v>=6 && v<=10) return 1;
+      if((u-10)**2+2*(v-11)**2<=26)
+        return v<=11 && u>=9 && u-v<=3 ? 3 : 1;
+      if(u>=14 && u<=22 && abs(v-10-floor((u-14)*.8))<=1) return 3;
+      if(v>=14 && v<=18 && (u===8 || u===12)) return 1;
+      return 0;
+    },
+    // tk-6156/ photo 5. Paired curls and buds off a horizontal stem.
+    'curling fronds'(x,y,t) {
+      const u=wrap(x,18),v=fold(y,22);
+      if(v===0 || (u<=8 && abs(2*v-u)<=1)) return 1;
+      if(abs(u-10)+abs(v-5)<=2) return 3;
+      if(u>=12 && u<=17 && v>=2 && v<=8) {
+        const d=(u-14)**2+(v-5)**2;
+        if(d>=4 && d<=11 && (u>=14 || v>5)) return 1;
+      }
+      if(u<=5 && abs(v-7)+abs(u-3)<=2) return 3;
+      return 0;
+    },
     // Original colour studies of Ukrainian rushnyky. Object references:
     // M. F. Sumtsov Kharkiv Historical Museum, museum.kh.ua/en/collection/
     // Photo references CC BY 4.0. No photo, chart or textile design reproduced.
@@ -1233,7 +1283,7 @@ $('pattern').append(basics);
     "woven textures": ["barleycorn", "basket twill", "basketweave", "birdseye", "herringbone", "houndstooth", "pinstripe", "plait", "plaited chevron", "reed mat"],
     "flowers & foliage": ["barley", "block flowers", "block vines", "fir", "Holly", "Ivy", "rosette", "rosette vine", "suzani sprays", "trellis print"],
     "britain & ireland": ["fair isle", "fair isle grove", "portcullis", "sanquhar rose", "shetland peerie", "welsh cross"],
-    "european embroidery": ["baltic star", "bud arcade", "carpathian hooks", "cross stitch rows", "crossed beads", "flower trios", "garden pair", "hutsul bands", "leaf joints", "linen cones", "linen sprigs", "openwork diamonds", "scallop fringe", "sunburst tiles"],
+    "european embroidery": ["baltic star", "bud arcade", "carpathian hooks", "collar roses", "cross stitch rows", "crossed beads", "curling fronds", "flower trios", "garden pair", "hutsul bands", "leaf joints", "linen cones", "linen sprigs", "openwork diamonds", "perched birds", "scallop fringe", "sunburst tiles", "wheel chain"],
     "asian textiles": ["anatolian border", "asanoha", "kilim teeth", "kogin rows", "phulkari lattice", "printed tile", "running lines", "stepped lozenges", "sumatran brocade"],
     "african & andean textiles": ["andean checks", "step frets", "strip cloth", "striped blocks", "terraces", "warp bars"],
     "quilts & geometry": ["chain band", "darning grid", "log cabin", "mirror band", "nine patch", "octagon florets", "pinwheel quilt", "sawtooth quilt", "stair border"],
