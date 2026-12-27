@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<meta name=robots content="noindex,nofollow">
+<title>Penny Farthing • Menu studio</title>
+<style>
+@font-face{font-family:Heading;src:url(heading.ttf)}
+*{box-sizing:border-box}
+body{margin:0;color:#232640;background:#f5f4f1;font:14px system-ui}
+header,nav,.bar,.row{display:flex;align-items:center;gap:7px}
+header{background:white;padding:16px 3vw;border-bottom:1px solid #ddd;justify-content:space-between;flex-wrap:wrap}
+a{color:#91193c;text-decoration:none;font-weight:650}
+h1{font:30px Heading,serif;margin:3px 0 0}
+button,input{font:inherit;border:1px solid #dcdad6;background:white;color:inherit;border-radius:6px;padding:9px;min-width:0}
+button{cursor:pointer;font-weight:550}
+button:hover{border-color:#91193c;color:#91193c}
+#print{background:#91193c;color:white;padding-inline:16px}
+main{display:grid;grid-template-columns:minmax(365px,34%) 1fr;gap:3vw;padding:24px 3vw}
+section{background:white;border:1px solid #deddd8;border-radius:10px;margin:12px 0;padding:14px}
+input{width:100%}
+.bar input{font:22px Heading,serif;border:0;border-bottom:1px solid #ddd;border-radius:0}
+.bar button,.row button{border:none;padding:6px;min-width:26px;font-size:17px}
+button:disabled{opacity:.22;cursor:default}
+article{padding:12px 0;border-bottom:1px solid #eee;margin-bottom:8px}
+article>input{margin-top:5px;color:#575764}
+.row input:nth-child(2){width:29%;flex:none}
+aside{position:sticky;top:14px;align-self:start;max-height:96vh;overflow:auto;padding:0 8px 16px}
+svg{display:block;width:100%;height:auto;background:white;box-shadow:0 2px 8px #24202f18}
+figure{margin:12px 0 22px}
+figcaption{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+small,figcaption{color:#585963;font-size:13px}
+#jump{display:none}
+@media(max-width:820px){main{display:block;padding:14px 3vw}aside{position:static;max-height:none;padding:24px 0}#jump{display:inline}section{padding:9px}.row,.bar{gap:2px}input{font-size:16px}nav{flex-wrap:wrap}}
+@page{size:letter landscape;margin:0}
+@media print{header,#editor,figcaption,aside>small{display:none}main,aside,figure{display:block;position:static;margin:0;padding:0;overflow:visible;max-height:none}body{background:white;print-color-adjust:exact}figure+figure{break-before:page}svg{width:11in;height:8.5in;box-shadow:none}}
+</style>
+<header><div><a href="/">Keegan.biz</a><h1>Penny Farthing Menu Studio</h1></div>
+<nav><a id=jump href="#preview">Preview ↓</a><button id=txt>Export text</button><button id=print disabled>Print / Save PDF</button></nav></header>
+<main>
+<div id=editor><small id=status>Sample menu · Edits stay in this browser</small><div id=forms></div><button id=add>+ Add section</button></div>
+<aside id=preview><small><b id=count></b> · US Letter, landscape · Print at 100% with headers and footers off</small><div id=pages></div></aside>
+</main>
+<script>
+const $=id=>document.getElementById(id), key='penny-menu-v1'
+let data=[
+ ['Breakfast',[['Baked croissant','$6.50','Warm butter croissant with strawberry preserves.'],['Garden omelette','$11.95','Fresh herbs, cheddar and spinach with toasted sourdough.'],['Belgian waffle','$9.50','Whipped cream, maple syrup and berries.']]],
+ ['Lunch',[['Soup of the day','$5–$8','Served with a warm roll.'],['Cucumber sandwiches','$8.95','Dill cream cheese and thinly sliced cucumber.'],['Quiche Lorraine','$12.50','With mixed greens and lemon vinaigrette.']]],
+ ['Afternoon Tea',[['Cream tea','$14.00','Two warm scones, clotted cream, preserves and a pot of tea.'],['Traditional tea','$28.00','A selection of finger sandwiches, scones and miniature cakes.']]],
+ ['From the Bakery',[['Lemon tart','$5.50',''],['Victoria sponge','$6.00','Vanilla sponge with raspberry jam and cream.']]],
+ ['Drinks',[['Pot of tea','$4.50','English Breakfast, Earl Grey or Darjeeling.'],['London Fog','$5.00','Earl Grey, vanilla and steamed milk.'],['Lemonade','$3.50','']]]]
+try{const saved=JSON.parse(localStorage.getItem(key));if(saved){data=saved;$('status').textContent='Saved on this browser'}}catch{}
+function node(tag,parent,label=''){
+ const el=document.createElement(tag);el.textContent=label;parent.append(el);return el
+}
+function action(parent,label,run,title=label){
+ const b=node('button',parent,label);b.onclick=run;b.title=title;b.setAttribute('aria-label',title);return b
+}
+function field(parent,array,index,label){
+ const el=node('input',parent);el.placeholder=label;el.setAttribute('aria-label',label);el.value=array[index]
+ el.oninput=()=>{array[index]=el.value;update()}
+}
+function controls(parent,list,i,kind){
+ for(const d of [-1,1])action(parent,d<0?'↑':'↓',()=>{
+  list.splice(i+d,0,list.splice(i,1)[0]);refresh()
+ },'Move '+kind+(d<0?' up':' down')).disabled=!list[i+d]
+ action(parent,'×',()=>{if(kind==='item'||confirm('Remove this section and its items?')){list.splice(i,1);refresh()}},'Remove '+kind)
+}
+function edit(){
+ $('forms').replaceChildren()
+ data.forEach((s,i)=>{
+  const box=node('section',$('forms')),bar=node('div',box);bar.className='bar'
+  field(bar,s,0,'Section title');controls(bar,data,i,'section')
+  s[1].forEach((item,j)=>{
+   const a=node('article',box),r=node('div',a);r.className='row'
+   field(r,item,0,'Item');field(r,item,1,'Price');controls(r,s[1],j,'item')
+   field(a,item,2,'Description (optional)')
+  })
+  action(box,'+ Add item',()=>{s[1].push(['','','']);refresh();$('forms').children[i].querySelector('article:last-of-type input').focus()})
+ })
+}
+function update(){
+ try{localStorage.setItem(key,JSON.stringify(data));$('status').textContent='Saved on this browser'}catch{$('status').textContent='Storage unavailable · Export before leaving'}
+ draw()
+}
+function refresh(){edit();update()}
+$('add').onclick=()=>{data.push(['',[['','','']]]);refresh();$('forms').lastChild.querySelector('input').focus()}
+function download(name,type,content){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+$('txt').onclick=()=>download('penny-farthing.txt','text/plain;charset=utf-8',data.map(([title,items])=>[title,...items.map(([name,price,desc])=>name+(price?'\t'+price:'')+(desc?'\n  '+desc:''))].join('\n')).join('\n\n'))
+$('print').onclick=()=>window.print()
+const ctx=document.createElement('canvas').getContext('2d'),serif='Georgia, "Times New Roman", serif'
+const styles={heading:[25,'Heading, serif','normal','#22266b'],name:[14,serif,'bold','#9d0634'],body:[13,serif,'normal','#242124']}
+function width(str,type){
+ const [size,font,weight]=styles[type];ctx.font=weight+' '+size+'px '+font;return ctx.measureText(str).width
+}
+function wrap(str,type,max){
+ let lines=[],line=''
+ for(const word of str.trim().split(/\s+/)){
+  if(!word)continue
+  if(line&&width(line+' '+word,type)>max){lines.push(line);line=''}
+  if(line)line+=' '
+  for(const ch of word){
+   if(width(line+ch,type)>max){lines.push(line);line=''}
+   line+=ch
+  }
+ }
+ if(line)lines.push(line)
+ return lines
+}
+// Normalized cubic path from the original page-one price leader.
+const rule='M1 .5C1 .592 1 .596 .9998 .659C.9997 .701 .9996 .723 .9995 .727C.9993 .729 .6845 .975 .5199 .987C.3458 1 .0007 .782 .0007 .779C.0005 .751 .0003 .747 .0002 .697C.0002 .695 0 .499 0 .499C.0002 .296 .0002 .233 .0007 .221C.0008 .219 .3458 0 .5199 .013C.6846 .025 .9994 .270 .9995 .273C.9996 .295 .9997 .300 .9998 .340C1 .404 1 .409 1 .500'
+let logo='logo.png'
+function draw(){
+ const root=$('pages');root.replaceChildren()
+ let sheet,x,y,col=-1
+ function shape(tag,attrs){
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag)
+  for(const k in attrs)el.setAttribute(k,attrs[k])
+  sheet.append(el);return el
+ }
+ function label(str,type,left,base,anchor='start'){
+  const [size,font,weight,fill]=styles[type]
+  shape('text',{x:left,y:base,'font-family':font,'font-size':size,'font-weight':weight,fill,'text-anchor':anchor}).textContent=str
+ }
+ function next(){
+  col++;x=col%2?420:36;y=36
+  if(col%2)return
+  const fig=node('figure',root),num=root.children.length
+  fig.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 792 612" width="792pt" height="612pt"></svg>'
+  sheet=fig.firstChild
+  const page=sheet,cap=node('figcaption',fig,'Page '+num)
+  action(cap,'Export SVG',()=>download('menu-'+num+'.svg','image/svg+xml',exportPage(page)))
+  function exportPage(source){
+   const copy=source.cloneNode(true)
+   for(const el of copy.querySelectorAll('[font-family^="Heading"]')){
+    el.setAttribute('font-family','Cormorant Garamond, Georgia, serif')
+    el.setAttribute('font-style','italic')
+    el.setAttribute('font-weight','bold')
+   }
+   return new XMLSerializer().serializeToString(copy)
+  }
+  shape('path',{d:'M396 36V576',stroke:'#a29a91','stroke-dasharray':'2 3','stroke-width':.7})
+  if(!col){shape('image',{href:logo,x:74,y:36,width:260,height:60});y=104}
+ }
+ next()
+ for(const [title,items] of data){
+  const heads=wrap(title,'heading',330)
+  const rows=items.filter(a=>a.some(v=>v.trim())).map(([name,price,desc])=>{
+   const pw=price.trim()?Math.min(135,width(price.trim(),'name')+3):0
+   const names=wrap(name,'name',330-(pw?pw+12:0)),prices=wrap(price,'name',135)
+   const lines=Array.from({length:Math.max(names.length,prices.length)},(_,i)=>[names[i],prices[i]])
+   for(const line of wrap(desc,'body',308))lines.push([null,null,line])
+   return lines
+  })
+  if(!heads.length&&!rows.length)continue
+  const total=heads.length*29+7+rows.reduce((h,r)=>h+17*r.length+9,0)
+  if(total<=240&&y+total>576)next()
+  const first=rows.length?Math.min(rows[0].length*17,Math.max(17,540-heads.length*29-8)):0
+  if(y>36&&y+heads.length*29+8+first>576)next()
+  for(const line of heads){if(y+29>576)next();label(line,'heading',x+168,y+23,'middle');y+=29}
+  y+=7
+  for(const lines of rows){
+   if(y+lines.length*17>576&&lines.length*17<=540&&y>43+heads.length*29)next()
+   for(const [name,price,desc] of lines){
+    if(y+17>576)next()
+    if(name)label(name,'name',x,y+13)
+    if(price)label(price,'name',x+336,y+13,'end')
+    if(name&&price){
+     const start=width(name,'name')+6,len=330-start-width(price,'name')
+     if(len>5)shape('path',{d:rule,fill:'#9d0634',transform:'translate('+(x+start)+' '+(y+10)+') scale('+len+' .7)'})
+    }
+    if(desc)label(desc,'body',x+18,y+13)
+    y+=17
+   }
+   y+=9
+  }
+  y+=7
+ }
+ $('count').textContent=root.children.length+(root.children.length===1?' page':' pages')
+}
+edit()
+async function asset(path){
+ const blob=await (await fetch(path)).blob()
+ return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)})
+}
+Promise.all([asset('logo.png'),document.fonts.load('25px Heading')]).then(([src])=>{
+ logo=src;draw();$('print').disabled=false
+}).catch(()=>{$('status').textContent='Could not load artwork. Reload to print.';draw()})
+</script>
+</html>
