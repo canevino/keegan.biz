@@ -1316,11 +1316,15 @@ const strands=[1,2,3].map(i=>{
  const e=document.createElement('select');e.setAttribute('aria-label','strand '+i);const label=document.createElement('label');
  label.append('strand '+i,e);$('ends').append(label);return e
 });
+// Manual fringe choices may intentionally use a contrasting yarn.
+const manualDyes=new Set();
+for(const strand of strands)strand.addEventListener('input',()=>manualDyes.add(strand));
 function palette(reset){
  const n=+$('count').value;
  inks.forEach((e,i)=>{e.parentElement.hidden=e.hidden=i>=n});
  [...strands,$('lineColor'),$('shadowColor')].forEach((e,i)=>{
   const old=e.selectedIndex;
+  if(reset||old>=n)manualDyes.delete(e);
   options(e,yarnNames.slice(0,n));
   e.selectedIndex=reset||old>=n?(i===3?0:i===4?Math.min(2,n-1):i%n):old;
  });
@@ -1574,6 +1578,14 @@ function draw(){
  cancelAnimationFrame(raf);
  const colors=inks.filter(e=>!e.hidden).map(e=>e.value);
  const warning=chartFace(colors.length);
+ // A palette slot can be enabled without appearing anywhere on this chart.
+ // Resolve automatic picks before either renderer looks up its cache key.
+ const used=new Set(chart);
+ const available=colors.map((_,i)=>i).filter(i=>used.has(i));
+ for(const strand of strands){
+  const index=strand.selectedIndex;
+  if(!manualDyes.has(strand)&&!used.has(index))strand.selectedIndex=available[index%available.length];
+ }
  $('notice').textContent=pending?'loading font…':failed?'font unavailable · using Helvetica':colors[0]===colors[1]?'choose contrasting letters':warning;
  strands.forEach(e=>e.style.borderBottom='6px solid '+colors[e.selectedIndex]);
  colors.forEach((color,i)=>{
