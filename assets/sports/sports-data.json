@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T16:58:38.749Z",
+  "updatedAt": "2026-12-27T22:29:04.739Z",
   "baseball": {
     "yankees": {
       "active": true,
@@ -48,7 +48,7 @@
       "active": true,
       "team": "Liverpool",
       "shortName": "Liverpool",
-      "updatedAt": "2026-12-27T13:40:20.417Z",
+      "updatedAt": "2026-12-27T22:29:02.607Z",
       "upcoming": [
         {
           "id": "401879194",
@@ -102,8 +102,8 @@
           {
             "rank": 1,
             "team": "Arsenal",
-            "points": 37,
-            "played": 16,
+            "points": 38,
+            "played": 17,
             "highlight": false
           },
           {
@@ -150,23 +150,23 @@
           },
           {
             "rank": 8,
+            "team": "Chelsea",
+            "points": 26,
+            "played": 17,
+            "highlight": false
+          },
+          {
+            "rank": 9,
             "team": "Hull",
             "points": 25,
             "played": 17,
             "highlight": false
           },
           {
-            "rank": 9,
+            "rank": 10,
             "team": "Newcastle",
             "points": 25,
             "played": 17,
-            "highlight": false
-          },
-          {
-            "rank": 10,
-            "team": "Chelsea",
-            "points": 23,
-            "played": 16,
             "highlight": false
           },
           {
@@ -187,7 +187,7 @@
             "rank": 13,
             "team": "Nottm Forest",
             "points": 18,
-            "played": 16,
+            "played": 17,
             "highlight": false
           },
           {
@@ -208,19 +208,19 @@
             "rank": 16,
             "team": "Coventry",
             "points": 16,
-            "played": 16,
+            "played": 17,
             "highlight": false
           },
           {
             "rank": 17,
-            "team": "Fulham",
-            "points": 13,
+            "team": "Man Utd",
+            "points": 14,
             "played": 17,
             "highlight": false
           },
           {
             "rank": 18,
-            "team": "Ipswich",
+            "team": "Fulham",
             "points": 13,
             "played": 17,
             "highlight": false
@@ -228,15 +228,15 @@
           {
             "rank": 19,
             "team": "C Palace",
-            "points": 12,
-            "played": 16,
+            "points": 13,
+            "played": 17,
             "highlight": false
           },
           {
             "rank": 20,
-            "team": "Man Utd",
-            "points": 11,
-            "played": 16,
+            "team": "Ipswich",
+            "points": 13,
+            "played": 17,
             "highlight": false
           }
         ]
@@ -246,17 +246,8 @@
       "active": true,
       "team": "Hearts",
       "shortName": "Hearts",
-      "updatedAt": "2026-12-27T13:40:20.597Z",
+      "updatedAt": "2026-12-27T22:29:02.888Z",
       "upcoming": [
-        {
-          "id": "401878299",
-          "date": "2026-12-27T12:00:00.000Z",
-          "when": "live",
-          "status": "live",
-          "home": "Heart of Midlothian",
-          "away": "Hibernian",
-          "competition": "SPFL Premiership"
-        },
         {
           "id": "401878291",
           "date": "2026-12-30T19:45:00.000Z",
@@ -292,6 +283,15 @@
           "home": "Dundee United",
           "away": "Heart of Midlothian",
           "competition": "SPFL Premiership"
+        },
+        {
+          "id": "401937480",
+          "date": "2027-01-16T15:00:00.000Z",
+          "when": "Sat, Jan 16 · 10:00 AM ET",
+          "status": "scheduled",
+          "home": "Heart of Midlothian",
+          "away": "Cumbernauld Colts",
+          "competition": "Scottish Cup"
         }
       ],
       "standings": {
@@ -314,8 +314,8 @@
           {
             "rank": 3,
             "team": "Hearts",
-            "points": 35,
-            "played": 18,
+            "points": 38,
+            "played": 19,
             "highlight": true
           },
           {
@@ -371,7 +371,7 @@
             "rank": 11,
             "team": "Hibernian",
             "points": 18,
-            "played": 18,
+            "played": 19,
             "highlight": false
           },
           {
@@ -388,7 +388,7 @@
       "active": true,
       "team": "Preston",
       "shortName": "Preston",
-      "updatedAt": "2026-12-27T13:40:20.760Z",
+      "updatedAt": "2026-12-27T22:29:03.051Z",
       "upcoming": [
         {
           "id": "401879667",
@@ -614,7 +614,7 @@
       "active": true,
       "team": "Fiorentina",
       "shortName": "Fiorentina",
-      "updatedAt": "2026-12-27T13:40:20.867Z",
+      "updatedAt": "2026-12-27T22:29:03.176Z",
       "upcoming": [
         {
           "id": "401875014",
@@ -812,7 +812,7 @@
       "active": true,
       "team": "Shakhtar",
       "shortName": "Shakhtar",
-      "updatedAt": "2026-12-27T13:40:21.823Z",
+      "updatedAt": "2026-12-27T22:29:04.230Z",
       "upcoming": [
         {
           "id": "401945284",
@@ -982,7 +982,7 @@
       "active": false,
       "team": "Lithuania",
       "shortName": "Lithuania",
-      "updatedAt": "2026-12-27T13:40:22.076Z",
+      "updatedAt": "2026-12-27T22:29:04.498Z",
       "upcoming": [],
       "standings": null
     },
@@ -990,7 +990,7 @@
       "active": false,
       "team": "Ukraine",
       "shortName": "Ukraine",
-      "updatedAt": "2026-12-27T13:40:22.139Z",
+      "updatedAt": "2026-12-27T22:29:04.582Z",
       "upcoming": [],
       "standings": null
     },
@@ -998,7 +998,7 @@
       "active": false,
       "team": "England",
       "shortName": "England",
-      "updatedAt": "2026-12-27T13:40:22.223Z",
+      "updatedAt": "2026-12-27T22:29:04.664Z",
       "upcoming": [],
       "standings": null
     },
@@ -1006,7 +1006,7 @@
       "active": false,
       "team": "Ireland",
       "shortName": "Ireland",
-      "updatedAt": "2026-12-27T13:40:22.286Z",
+      "updatedAt": "2026-12-27T22:29:04.739Z",
       "upcoming": [],
       "standings": null
     }
