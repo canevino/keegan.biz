@@ -144,6 +144,58 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     };
   }
   const designs = {
+    // Original colour studies of Ukrainian rushnyky. Object references:
+    // M. F. Sumtsov Kharkiv Historical Museum, museum.kh.ua/en/collection/
+    // Photo references CC BY 4.0. No photo, chart or textile design reproduced.
+    // tk-5243/ photo 5. Opposing leaf pairs joined at diamond nodes.
+    'leaf joints'(x,y,t) {
+      const u=wrap(x+8,16)-8,v=fold(y,22),d=abs(u)+v;
+      if(d<=3) return d===3 ? 1 : d===1 ? 3 : 0;
+      if(v===0) return 1;
+      if(v===9) return wrap(x,4)<2 ? 3 : 0;
+      const a=abs(u-v);
+      if(v<=7 && u>=1 && a<=Math.min(2,v-1,7-v))
+        return a===0 && v>2 && v<7 ? 2 : 1;
+      return 0;
+    },
+    // tk-5254/ photo 4. Offset crosses between diagonal stitch pairs.
+    'cross stitch rows'(x,y,t) {
+      const row=floor((y+5)/10),u=wrap(x+row*7+7,14)-7,v=y-row*10;
+      if(abs(u)+abs(v)<=3 && (!u || !v || abs(u)+abs(v)===2)) return 1;
+      const slash=wrap(u+(row%2?v:-v),14);
+      return abs(v)<=2 && (slash===5 || slash===8) ? 3 : 0;
+    },
+    // tk-2080/ Rubizhne. Negative-space lattice on an intact knit ground.
+    'openwork diamonds'(x,y,t) {
+      const u=fold(x,16),v=fold(y,20);
+      const d=abs(u+Math.round(v*.8)-8);
+      if(d===0) return 0;
+      if(d<=2) return 1;
+      if(d===3) return (u+v)%2 ? 2 : 0;
+      return d>=7 ? 3 : 0;
+    },
+    // tk-4111/ Dmytrivka. Upright and inverted clusters on a common stem.
+    'flower trios'(x,y,t) {
+      const col=floor((x+9)/18),u=fold(x,18),v=(wrap(y+12,24)-12)*(col%2?-1:1);
+      if(v===0 || (!u && v>0 && v<=8) || (u<=5 && v===u)) return 1;
+      const d=Math.min(u+abs(v-8),abs(u-5)+abs(v-5));
+      if(d<=3) return d===0 ? 1 : d===3 && (u%5) ? 0 : 3;
+      if(v<0 && u>=2 && u<=7 && abs(v+u-1)<=1) return 2;
+      return 0;
+    },
+    // tk-3651/ Scalloped edging with alternating drop lengths.
+    'scallop fringe'(x,y,t) {
+      const u=fold(x,16),v=wrap(y+10,22),arc=10-Math.round(u*u/9);
+      if(v===1 || v===3) return 1;
+      if(v===2) return u%2 ? 2 : 0;
+      if(v<4) return 0;
+      if(v===arc || v===arc+1) return 1;
+      if(v<arc) return v===5 && u<=3 ? 3 : 0;
+      const tip=fold(x,32)<8 ? 17 : 14;
+      if(!u && v<tip) return 1;
+      if(u+abs(v-tip)<=2) return 3;
+      return u===8 && v<=8 ? 1 : 0;
+    },
     // Independently drawn repeats. Page numbers refer to the APL PDFs.
     // T. Teschendorff, Kreuzstich-Muster (1884), H-RM002 p.4.
     'linen cones'(x,y,t) {
@@ -820,7 +872,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     "woven textures": ["barleycorn", "basket twill", "basketweave", "birdseye", "herringbone", "houndstooth", "pinstripe", "plait", "plaited chevron", "reed mat"],
     "flowers & foliage": ["barley", "block flowers", "block vines", "fir", "Holly", "Ivy", "rosette", "rosette vine", "suzani sprays", "trellis print"],
     "britain & ireland": ["fair isle", "fair isle grove", "portcullis", "sanquhar rose", "shetland peerie", "welsh cross"],
-    "european embroidery": ["baltic star", "bud arcade", "carpathian hooks", "crossed beads", "garden pair", "hutsul bands", "linen cones", "linen sprigs", "sunburst tiles"],
+    "european embroidery": ["baltic star", "bud arcade", "carpathian hooks", "cross stitch rows", "crossed beads", "flower trios", "garden pair", "hutsul bands", "leaf joints", "linen cones", "linen sprigs", "openwork diamonds", "scallop fringe", "sunburst tiles"],
     "asian textiles": ["anatolian border", "asanoha", "kilim teeth", "kogin rows", "phulkari lattice", "printed tile", "running lines", "stepped lozenges", "sumatran brocade"],
     "african & andean textiles": ["andean checks", "step frets", "strip cloth", "striped blocks", "terraces", "warp bars"],
     "quilts & geometry": ["chain band", "darning grid", "log cabin", "mirror band", "nine patch", "octagon florets", "pinwheel quilt", "sawtooth quilt", "stair border"],
