@@ -1,4 +1,4 @@
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
-import './engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui1';
+import './engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2';

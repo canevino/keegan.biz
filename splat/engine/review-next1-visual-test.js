@@ -50,7 +50,7 @@ export function selectTestSteps(category='preview',subject='head'){
  if(category==='effects')return [...effectProfiles.map((fx,i)=>subjectStep(fx.name,subject,22,{fx:i,clean:true,fixedView:true})),...[
  ['Datamosh / RGB / fragments',17,[[20,.38],[22,.32]]],['Directional sorting / linewarp',18,[[24,.38]]],['Recursive folds / refraction',13,[[14,.30]]],['Glyphs / dither',8,[[7,.32]]],['Blur / bloom',26,[[29,.45]]],
  ['Conflict study: threshold / negative',11,[[3,.50]]],['Conflict study: glyph / halftone',8,[[27,.50]]],['Conflict study: datamosh / sorting',17,[[18,.45]]],['Conflict study: folds / lens',13,[[40,.45]]]
- ].map(([name,fx,fxCombo])=>subjectStep(name,subject,28,{fx,fxCombo,clean:true,fixedView:true})),subjectStep('Stitch',subject,32,{stitchEffect:stitchEffectId,clean:true,fixedView:true})];
+ ].map(([name,fx,fxCombo])=>subjectStep(name,subject,28,{fx,fxCombo,clean:true,fixedView:true})),subjectStep('Stitch',subject,32,{stitchEffect:stitchEffectId,clean:true,fixedView:true}),subjectStep('Cross-stitch',subject,32,{stitchEffect:crossStitchEffectId,clean:true,fixedView:true}),...(['head','ball','can','cheese','sponge'].includes(subject)?[subjectStep('ASCII reconstruction',subject,32,{asciiStudy:asciiStudyId,clean:true,fixedView:true})]:[])];
  if(category==='lighting'){
    if(subject==='room')return lightingSteps.filter(v=>v.scene==='room').map(v=>({...v,inspect:true}));
    if(subject==='portrait')return lightingSteps.filter(v=>v.scene==='portrait').map(v=>({...v,inspect:true}));
@@ -94,12 +94,21 @@ export function nodalStudyAmplitude(age){
  return .34*Math.cos(Math.PI*t/3)*(1-e(t/16));
 }
 // New guided-only effect ID 43. The original automatic 43-slot deck remains unchanged.
+export const asciiStudyId=45;
+export function asciiStudyFrame(age){
+ if(!Number.isFinite(age)||age<0)return {id:asciiStudyId,age:0,amount:0};
+ const a=Math.max(0,Math.min(32,age)),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+ return {id:asciiStudyId,age:a,amount:e((a-4)/5)*e((27-a)/6)};
+}
 export const stitchEffectId=43;
 export function stitchEffectFrame(age){
  if(!Number.isFinite(age)||age<0)return {id:stitchEffectId,age:0,amount:0};
  const a=Math.min(32,age),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
  return {id:stitchEffectId,age:a,amount:e((a-4)/5)*e((27-a)/6)};
 }
+// Separate guided-only reconstruction ID 44; original Stitch 43 remains A/B.
+export const crossStitchEffectId=44;
+export function crossStitchEffectFrame(age){return {...stitchEffectFrame(age),id:crossStitchEffectId};}
 export const testEnvelope=(age,length,ramp=3)=>{const e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};return e(age/ramp)*e((length-age)/ramp);};
 
 // Guided-only monochrome TV signal. Spatial mask and practical light remain the real scan.

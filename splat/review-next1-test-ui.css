@@ -20,3 +20,9 @@ body.testing #testAdvanced{margin-top:4px;border-top:1px solid var(--line)}
 body.testing #testAdvanced>summary{padding:12px 0}
 body.testing #testPanel summary{text-transform:none;font-size:14px}
 @media(max-width:720px){body.testing #testPanel{width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));max-width:none;padding:12px 14px 16px;max-height:calc(100dvh - var(--footer,56px) - max(58px,env(safe-area-inset-top)))}body.testing #testPanel .panelhead{top:-12px}body.testing #testPanel .test-help{margin-bottom:8px}}
+
+/* UI2: default preview uses only two selects; guided details keep the old tools. */
+body.testing #testGuided{margin:4px 0 0;border-top:1px solid var(--line)}
+body.testing #testGuided>summary,body.testing #testAdvanced>summary{padding:10px 0}
+body.testing #testSimple .test-help{margin:2px 0 4px}
+body.testing #testPanel #testGuided:not([open]) #testNavigation{position:static}

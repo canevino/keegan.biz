@@ -1,4 +1,4 @@
-<!doctype html><!-- Splat visualizer: Copyright (C) 2026 Keegan Andrulis. AGPL-3.0-only. Modified 2026-12-08. See LICENSE.txt. --><html lang="en"><head><meta charset="utf-8"><base href="/splat/"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Gansett | splat | keegan.biz</title><link rel="stylesheet" href="review7-style.css?v=84.55.14-ink1-review7-preview1"><link rel="stylesheet" href="review-next1-test-ui.css?v=review-next1-ui1"></head><body>
+<!doctype html><!-- Splat visualizer: Copyright (C) 2026 Keegan Andrulis. AGPL-3.0-only. Modified 2026-12-08. See LICENSE.txt. --><html lang="en"><head><meta charset="utf-8"><base href="/splat/"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Gansett | splat | keegan.biz</title><link rel="stylesheet" href="review7-style.css?v=84.55.14-ink1-review7-preview1"><link rel="stylesheet" href="review-next1-test-ui.css?v=review-next1-ui2"></head><body>
 <main id="stage" aria-label="Interactive splat scene"><canvas id="view" tabindex="0" aria-label="Drag to look around. Arrow keys turn. W A S D to move, Q and E for height, Shift for faster movement."></canvas><img id="fallback" alt="Graphics unavailable" hidden></main>
 <header><a href="/">keegan.biz</a> </header>
 <div id="loading" role="status"><span id="loadText">Loading…</span><progress id="progress" max="100" value="0"></progress><button id="retry" hidden>reload</button></div>
@@ -55,19 +55,21 @@
 
 <aside id="testPanel" hidden aria-label="Visual test">
   <div class="panelhead"><h1>Testing</h1><button data-close aria-label="Close test">×</button></div>
-  <p class="test-help">Choose a subject and test. Changes run immediately.</p>
   <label id="testSubjectLabel">Scene or object<select id="testSubject"></select></label>
+  <div id="testSimple"><label>Effect<select id="testSimpleEffect"><option value="none">No effect</option></select></label><p id="testSimpleHint" class="test-help" role="status">The effect stays on.</p></div>
+  <details id="testGuided"><summary>Guided tests</summary>
   <label>Test type<select id="testSequence"><option value="preview">Preview</option><option value="effects">Effects</option><option value="lighting">Lighting</option><option value="combined">Mixed scenes</option><option value="crossings">Opening and crossings</option><option value="geometry">Geometry and heads</option><option value="abstraction">Clouds and stars</option><option value="objects">Objects</option><option value="layers">Room layers</option></select></label>
   <p id="testSequenceNote" class="test-help" hidden>These sequences choose their own scene.</p>
-  <button id="testStitch" type="button">Try Stitch</button>
+  <button id="testStitch" type="button" hidden>Try Stitch</button>
   <label id="testStepLabel">Choose test<select id="testStep"></select></label>
   <div id="testFindWrap" hidden><label>Find a test<input id="testFind" type="search" autocomplete="off" placeholder="e.g. Stitch, grain, blur" aria-describedby="testFindStatus"></label><p id="testFindStatus" class="test-help" role="status"></p><div id="testFindResults" role="group" aria-label="Matching tests" hidden></div></div>
   <p id="testCurrent" aria-live="polite"></p>
   <div class="choices" id="testNavigation"><button id="testPrev" type="button">Previous</button><button id="testReplay" type="button">Replay</button><button id="testNext" type="button">Next</button></div>
   <p id="testProgress" role="status">Preparing</p>
-  <button id="testExit" type="button">Watch automatically</button>
+  <label id="testAdvanceLabel" class="check"><input id="testAdvance" type="checkbox"> Auto advance</label>
+  </details>
   <details id="testAdvanced"><summary>Advanced</summary>
-    <label id="testAdvanceLabel" class="check"><input id="testAdvance" type="checkbox"> Auto advance</label>
+    <button id="testExit" type="button">Watch automatically</button>
     <div id="testCameraControls"><p id="testCameraHint">Drag to look · WASD move · Q/E height · scroll zoom</p><button id="testResetView" type="button">Reset view</button></div>
     <details id="testDetails"><summary>Diagnostics</summary><p id="testMetrics"></p><pre id="testLayerMetrics" hidden style="white-space:pre-wrap;font:inherit;max-height:220px;overflow:auto"></pre></details>
     <button id="editVisuals" type="button">Edit effects</button>
@@ -98,5 +100,5 @@
 
 </aside>
 
-<script src="mir.js?v=84.54.3"></script><script src="structure.js?v=84.54.3"></script><script src="essentia-adapter.js?v=84.54.3"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="musical-events.js?v=84.54.3"></script><script src="music-structure.js?v=84.54.3"></script><script src="musical-context.js?v=84.54.3"></script><script src="review7-audible-grid.js?v=84.55.14-ink1-review7-preview1"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="review7-music.js?v=84.55.14-ink1-review7-preview1"></script><script src="review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui1"></script><script type="module" src="review-next1-scene.js?v=84.55.14-ink1-review-next1-ui1"></script>
+<script src="mir.js?v=84.54.3"></script><script src="structure.js?v=84.54.3"></script><script src="essentia-adapter.js?v=84.54.3"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="musical-events.js?v=84.54.3"></script><script src="music-structure.js?v=84.54.3"></script><script src="musical-context.js?v=84.54.3"></script><script src="review7-audible-grid.js?v=84.55.14-ink1-review7-preview1"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="review7-music.js?v=84.55.14-ink1-review7-preview1"></script><script src="review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2"></script><script type="module" src="review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2"></script>
 </body></html>

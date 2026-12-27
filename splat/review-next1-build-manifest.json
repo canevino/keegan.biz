@@ -1,5 +1,5 @@
 {
-  "build": "84.55.14-ink1-review-next1-ui1",
+  "build": "84.55.14-ink1-review-next1-ui2",
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "probe": [
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "build-evidence.js",
-      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui1",
-      "sha256": "af25b6efe8fe1b082cfb133b086934117fd75122ad0012889178b91dec4af331"
+      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2",
+      "sha256": "c9fdc3efcd8f2d68ca4d73d2283766305106c77d0dddf29fc594c6e9089e9978"
     },
     {
       "path": "engine/art-direction.js",
@@ -79,8 +79,8 @@
     },
     {
       "path": "engine/effects.js",
-      "url": "engine/review7-effects.js?v=84.55.14-ink1-review7-preview1",
-      "sha256": "57279fc9cf401d1320d9623cfca8d84f26927e80f9dfefb6c0d7ced645065d89"
+      "url": "engine/review-next1-ui2-effects.js?v=84.55.14-ink1-review-next1-ui2",
+      "sha256": "6ab002d65ee247b5475f591ba533427428e8243151297d7ba7113570df151441"
     },
     {
       "path": "engine/face-library.js",
@@ -134,13 +134,13 @@
     },
     {
       "path": "engine/scene.js",
-      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui1",
-      "sha256": "0f2865a8d6ed88576e54827b172038ac5c0db2b0fa84c270dad1a4dfec54f0ec"
+      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2",
+      "sha256": "b9408adc9bba598dd9e0e86164bdd35c7d85b11f9c4d84a89620370e288381f4"
     },
     {
       "path": "engine/shaders.js",
-      "url": "engine/review-next1-shaders.js?v=84.55.14-ink1-review-next1-preview1",
-      "sha256": "4d3850e18f3c1e0f42631ae3e58e46009f9940b98ea6ff244b12fb05b5c3334d"
+      "url": "engine/review-next1-shaders.js?v=84.55.14-ink1-review-next1-ui2",
+      "sha256": "183b756555db5ce5e35e782cb71e7df23854ed6079cb6ad405ce8f9b5811ff2c"
     },
     {
       "path": "engine/sorter.js",
@@ -149,8 +149,8 @@
     },
     {
       "path": "engine/visual-test.js",
-      "url": "engine/review-next1-visual-test.js?v=84.55.14-ink1-review-next1-preview1",
-      "sha256": "2948619cc5f1ad2405ff73deefb9616119750c97dee7ef985cc6f5ff248c423a"
+      "url": "engine/review-next1-visual-test.js?v=84.55.14-ink1-review-next1-ui2",
+      "sha256": "fb6ec31293928853a2391f1a6ea09fa96aadf924f64765bfab95768c5d754cdb"
     },
     {
       "path": "engine/wada.js",
@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "review-next1/index.html",
-      "sha256": "53f44ecd676eb24add560ef17a023818d12c1e103991e303f1eef8b34607c387"
+      "sha256": "3ba0d08ed1bdc4377266b3e70e5357908335aa160ebeb201005542b97fdd8e9d"
     },
     {
       "path": "mir.js",
@@ -219,8 +219,8 @@
     },
     {
       "path": "scene.js",
-      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui1",
-      "sha256": "87407d2885d6a2cd760494223a61a9ea4ba9543c2ec2cf8d3a7f0d598031adb7"
+      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2",
+      "sha256": "1074202c2b35bc3c5961004d479bdc2fbd8dd0d5659c4fbabd4d6dd19e6cfd12"
     },
     {
       "path": "structure.js",
@@ -240,12 +240,12 @@
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "4cd5431a544c484a4b08fe1ab65595f5a84b288f8d67856dfd422675a9987378"
+      "sha256": "a7085be96581bf8bc9f9fdd30c9bfc10fa3e78b063e3def34af81c20409971ef"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "7707d1aa302fcf43f4e7530b763530ade233be180b39f4818c51e516ae4cddba"
+      "sha256": "50766ea98a1fb8207d64fb7d1337df7bdb4bb8da002456d80e05a68dbc6ee77a"
     },
     {
       "path": "engine/solo-route.js",
@@ -255,17 +255,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "f4c42f61cd02e9247dff166a700e9c625be89c5582b5e543697a3233de1620a0"
+      "sha256": "c36550eeeb4158e15bdfdaed2b6d55598c1d438e5507a9becb49f2e261f9ad6f"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "61f0f219531863a17e4e01e980a1d481252f1b075cfb0006f0e117a1bf00d9fd"
+      "sha256": "2346c37a31001493c5a8f0020b924de9272875d71799ce0bef3a49958b16888f"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "9423babddf1108cafc74567866d89c58aa6226f5fea06f7111252ae8f92b7f52"
+      "sha256": "c044f7413732a80493c5e69e5a7c087858ae13af74186d6702c8cde62ce5a63d"
     },
     {
       "path": "style.css",
@@ -275,7 +275,7 @@
     {
       "path": "source.html",
       "url": "review-next1-source.html",
-      "sha256": "3a1ace91cad122412a5db5c1511b389ce26b09925bfffeb1772932f746ed0970"
+      "sha256": "a4c7eedada2e2902a95a7ab3663e3fd99c32f3eb67b9646a0e9829dcaca23e7d"
     },
     {
       "path": "privacy.html",
@@ -285,22 +285,22 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "09d6ae7961f846a941c93da03d989fa3b4ad34bcceb0be99d00ec036a5c3cf8e"
+      "sha256": "99c4915f66d7a585697a1ffdd5c1db6193440bcd057f4af544471679c8b1c699"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "58b67fd6f07844e6034783f20e900f20f18054512492c91d4ce383046e96bbe0"
+      "sha256": "086d54b5f896e4023271e296dd4ce3170880b26ae9813536122604c8a4a7deb9"
     },
     {
       "path": "gansett/index.html",
       "url": "review-next1/gansett/index.html",
-      "sha256": "c9570f53af7ff3c402098d5621fd4c56771d4b5d9e69d40995bafe9dbef8d8d6"
+      "sha256": "5be9b1fbc68eda87935258ee20babe53c91666c598827dc02ac57a96c3c4fe64"
     },
     {
       "path": "guinness/index.html",
       "url": "review-next1/guinness/index.html",
-      "sha256": "a03fd2c4d1efd23105f2320409136ee4e87cdb36109b1a3e89a42fd1bac19dbe"
+      "sha256": "f8436d88f03e5f3ce8be66dce3ee1388559e217ced0aebc54470ef50b3d84b92"
     },
     {
       "path": "engine/studies.js",
@@ -314,8 +314,8 @@
     },
     {
       "path": "review-next1-test-ui.css",
-      "url": "review-next1-test-ui.css?v=review-next1-ui1",
-      "sha256": "3bcf26284df792ecb097b4b5f40ae3c2ed79f6402d199ed7c09f35985b53e612"
+      "url": "review-next1-test-ui.css?v=review-next1-ui2",
+      "sha256": "d3ad48a91e88b16105e0298dd928d21c8bf64593c502b0b383e4648bceeab7db"
     }
   ],
   "assets": {
@@ -357,7 +357,8 @@
     "Public Testing-only preview adapter for exact source Review7. Review7-prefixed code and preview HTML use separate paths; original public playback and shared asset files remain unchanged. Subsequent response checks only; no native certification.",
     "Corresponding source archive metadata only: new downloadable Review7 preview source; current public preview code, ordinary playback, and all asset pins unchanged. Archive checksum is in the external release receipt.",
     "Separate advanced Testing preview source candidate: early shared trio optical lane, guided TV temporal monochrome illumination, guided Stitch ID43. Existing Testing preview and normal playback remain untouched. Review7 is the native-safe fallback. No new assets or native acceptance.",
-    "Advanced Testing mobile UI only: subject and test type first, named test search, Try Stitch shortcut, replay/navigation, collapsed Advanced controls and mobile CSS. Existing 53 guided optical cases, 43 automatic effects, original auth, shader and underlying scene behavior unchanged. 174 extracted DOM checks; physical browser/mobile layout, audio and native visuals unverified. Existing normal and older Testing preview remain unchanged."
+    "Advanced Testing mobile UI only: subject and test type first, named test search, Try Stitch shortcut, replay/navigation, collapsed Advanced controls and mobile CSS. Existing 53 guided optical cases, 43 automatic effects, original auth, shader and underlying scene behavior unchanged. 174 extracted DOM checks; physical browser/mobile layout, audio and native visuals unverified. Existing normal and older Testing preview remain unchanged.",
+    "Advanced UI2: stable named preview and isolated cross-stitch/ASCII reconstruction, software/source tests only. Baseline and original Review7 unchanged."
   ],
   "manifestInventory": {
     "room": [

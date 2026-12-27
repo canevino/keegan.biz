@@ -253,7 +253,7 @@ void main(){vec3 h=treatment(uv,true,headFx),r=treatment(uv,false,roomFx);outCol
 export const postVS=`#version 300 es
 precision highp float;out vec2 uv;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
 export const postFS=`#version 300 es
-precision highp float;in vec2 uv;out vec4 outColor;uniform sampler2D frameTex,historyTex;uniform vec2 pixel;uniform float t,echo,glow,vanish,kick,snare,hats,enabled,historyReady,aspect,colorDrift,drive,grainAmount;uniform float fx[43];uniform float beatPush;uniform float fxSeed,foldSeed,foldZoom,foldDepth,foldSymmetry,stitchAmount;uniform vec3 eye,rightV,upV,forwardV,tintA,tintB,tintC;uniform vec2 focal,viewport;uniform float fogLevel,fogRoom;uniform vec4 beatBands;
+precision highp float;in vec2 uv;out vec4 outColor;uniform sampler2D frameTex,historyTex;uniform vec2 pixel;uniform float t,echo,glow,vanish,kick,snare,hats,enabled,historyReady,aspect,colorDrift,drive,grainAmount;uniform float fx[43];uniform float beatPush;uniform float fxSeed,foldSeed,foldZoom,foldDepth,foldSymmetry,stitchAmount,crossStitchAmount;uniform vec3 eye,rightV,upV,forwardV,tintA,tintB,tintC;uniform vec2 focal,viewport;uniform float fogLevel,fogRoom;uniform vec4 beatBands;
 ${lightUniforms}
 ${roomLightGLSL}
 float hash(float x){return fract(sin(x*127.1+71.7)*43758.5453);} 
@@ -302,7 +302,39 @@ vec3 stitchOptic(vec2 point,vec3 source){
  float edge=smoothstep(.002,.038,max(source.r,max(source.g,source.b)));
  return mix(source,yarn*relief,clamp(stitchAmount,0.,1.)*edge);
 }
+// Cross-stitch reconstruction: occupied source-sampled cells, two intersecting yarns, black ground.
+float stitchSupport(vec3 c){return smoothstep(.003,.038,max(c.r,max(c.g,c.b)));}
+vec2 crossThread(vec2 q,vec2 a,vec2 b,float seed,float pitch){
+ vec2 d=b-a;float k=clamp(dot(q-a,d)/dot(d,d),0.,1.);vec2 v=q-a-d*k;
+ float radius=.078+.022*sin(k*3.14159265),dist=length(v),aa=.48/pitch;
+ float cover=1.-smoothstep(radius-aa,radius+aa,dist);
+ float curve=sqrt(max(0.,1.-(dist/radius)*(dist/radius)));
+ float crossPly=dot(v,vec2(-d.y,d.x))/length(d)/radius;
+ float fibre=.96+.04*sin(k*28.+crossPly*7.+seed*6.2831853);
+ return vec2(cover,(.57+.50*curve+.035*crossPly)*fibre);
+}
+vec3 crossStitchOptic(vec3 source){
+ float pitch=clamp(viewport.y/82.,10.,16.);vec2 cell=floor(gl_FragCoord.xy/pitch),q=fract(gl_FragCoord.xy/pitch)-.5;
+ vec2 center=(cell+.5)*pitch/viewport,off=.27*pitch/viewport;
+ vec3 a=texture(frameTex,clamp(center,vec2(0.),vec2(1.))).rgb;
+ vec3 b=texture(frameTex,clamp(center+vec2(-off.x,-off.y),vec2(0.),vec2(1.))).rgb;
+ vec3 c=texture(frameTex,clamp(center+vec2(off.x,-off.y),vec2(0.),vec2(1.))).rgb;
+ vec3 d=texture(frameTex,clamp(center+vec2(-off.x,off.y),vec2(0.),vec2(1.))).rgb;
+ vec3 e=texture(frameTex,clamp(center+off,vec2(0.),vec2(1.))).rgb;
+ vec4 w=vec4(stitchSupport(b),stitchSupport(c),stitchSupport(d),stitchSupport(e));float wa=2.*stitchSupport(a);
+ float weight=wa+dot(w,vec4(1.));vec3 sewn=vec3(0.);
+ if(weight>=1.5){
+  vec3 yarn=(a*wa+b*w.x+c*w.y+d*w.z+e*w.w)/weight;
+  float seed=hash21(cell+vec2(53.,19.));
+  vec2 lower=crossThread(q,vec2(-.345,-.345),vec2(.345,.345),seed,pitch);
+  vec2 upper=crossThread(q,vec2(-.345,.345),vec2(.345,-.345),seed+.41,pitch);
+  float shaded=lower.x*lower.y*(1.-upper.x)+upper.x*upper.y;
+  sewn=yarn*shaded*(.94+.06*weight/6.)*(.99+.01*sin(t*.4+seed*6.2831853));
+ }
+ return mix(source,sewn,clamp(crossStitchAmount,0.,1.));
+}
 void main(){
+ if(crossStitchAmount>.001){outColor=vec4(clamp(crossStitchOptic(texture(frameTex,uv).rgb),0.,1.),1.);return;}
  if(stitchAmount>.001){outColor=vec4(clamp(stitchOptic(uv,texture(frameTex,uv).rgb),0.,1.),1.);return;}
  vec2 p=.5+(uv-.5)*(1.-.065*beatPush);float seed=fxSeed;float energy=clamp(drive,0.,1.);float m=clamp(colorDrift,0.,1.);
  
