@@ -560,7 +560,13 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     const tint=pitch+'-'+colors.join();
     if (tint!==tintKey) {
       tintKey=tint;
-      tiles=colors.map(color=>atlas.map(tile=>tintTile(tile,color,Math.min(size,Math.ceil(2*pitch)))));
+      testedDesign=null;
+      shades=colors.map(color=>[color]);
+      const bank=new Map();
+      tiles=colors.map(color=>{
+        if (!bank.has(color)) bank.set(color,atlas.map(tile=>tintTile(tile,color,Math.min(size,Math.ceil(2*pitch)))));
+        return bank.get(color);
+      });
       tones=[...new Set([0,2,3,1].map(i=>colors[i]))].map(c=>colors.indexOf(c));
       art.cells.forEach(s=>s.tone=undefined);
       fullGrid?.cells.forEach(s=>s.tone=undefined);
@@ -593,12 +599,38 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     }
     return grid.chart;
   }
+  // Check visible yarn changes once per design and palette. Several charts
+  // animate accent slots that resolve to the same yarn in two-colour sets.
+  let testedDesign, wave, shades;
+  function needsWave(design) {
+    if (testedDesign===design) return wave;
+    testedDesign=design;
+    let changes=0;
+    for (let y=-16;y<16;y+=2) {
+      for (let x=-24;x<24;x+=2) {
+        const u=x+((y+16)>>1)%2;
+        if (tiles[design(u,y,0,8)]!==tiles[design(u,y,2,8)]) changes++;
+      }
+    }
+    return wave=changes<48;
+  }
+  function shadeTile(color,variant,level) {
+    const bank=shades[color];
+    if (!bank[level]) {
+      const rgb=bank[0].match(/../g).map(h=>parseInt(h,16));
+      const target=Math.max(...rgb)<100 ? 255 : 0;
+      const hex=rgb.map(v=>Math.round(v+(target-v)*level*.026).toString(16).padStart(2,'0')).join('');
+      bank[level]=atlas.map(tile=>tintTile(tile,hex,tiles[color][0].width));
+    }
+    return bank[level][variant];
+  }
   function paint(grid,context,before) {
     const data=(photo || video) && frame(grid);
     if (video && !data) return;
     const chart=chartFor(grid,designs[pattern.value],data);
     // Holly reverses the ground. On small palettes keep berries distinct
     // from the pale background, even when accent slots share a yarn.
+    const evolve=moving && !data && needsWave(designs[pattern.value]);
     const berries=!data && pattern.value==='Holly' && tones.length<4;
     const heart=!data && pattern.value==='Claddagh' && tones.length===3;
     context.fillStyle='#1c1017';
@@ -609,7 +641,10 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     let i=0;
     for (const s of grid.cells) {
       const color=(berries || heart) && chart[i]===3 ? (tones.length===2 ? 0 : 2) : chart[i];
-      s.shown=(transition && progress<s.reveal && before?.[i]) || tiles[color][s.variant];
+      // A broad eight-second wash follows fixed stitch coordinates.
+      const level=evolve ? Math.round(4+4*sin(time*Math.PI/4+s.x*.119+s.y*.077+.52*sin(s.y*.15)+s.delay*.25)) : 0;
+      s.shown=(transition && progress<s.reveal && before?.[i]) ||
+        (level ? shadeTile(color,s.variant,level) : tiles[color][s.variant]);
       i++;
       context.drawImage(s.shown,s.left,s.top,width,width);
     }
