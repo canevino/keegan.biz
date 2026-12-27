@@ -3,55 +3,105 @@
 <meta name="robots" content="noindex"><title>scarf | keegan.biz</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:24px 4vw;color:#171715;background:#faf9f6;font:16px Helvetica,Arial,sans-serif}
-header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-header,footer{justify-content:space-between}
-h1{font:inherit;font-weight:bold;margin:0}a{color:inherit}
-button,input,select{font:inherit;color:inherit;background:transparent;padding:8px;border:1px solid #cccac3;border-radius:5px;min-width:0;max-width:100%}
-button,select,input[type=color]{cursor:pointer}
-button:hover,#shuffle{background:#191917;color:white}
-#view{overflow:auto;padding:clamp(34px,10vh,128px) 0 24px}
+[hidden]{display:none!important}
+body{margin:0;padding:24px clamp(14px,4vw,64px);background:#faf9f6;color:#006a44;font:16px Helvetica,Arial,sans-serif}
+header,footer,.row,nav,#colors,#ends,summary{display:flex;align-items:center;gap:12px}
+header,footer,summary{justify-content:space-between}
+h1{font-size:20px;margin:0}a{color:inherit}
+button,select,input{font:inherit;color:#c1272d;background:transparent;border:0;border-radius:0;min-width:0;max-width:100%;padding:0;accent-color:#006a44}
+button,summary,select,input[type=color]{cursor:pointer}
+button,summary{font-size:15px;font-weight:700;min-height:40px}
+button:hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
+#view{overflow:auto;padding:clamp(24px,4vw,54px) 0 12px}
 canvas{display:block;width:100%;filter:drop-shadow(0 4px 3px #271a0b22)}
 .zoom canvas{width:max(220%,1600px)}
-main{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.1fr;gap:28px;margin:30px 0}
-section{border-top:1px solid;padding-top:14px;min-width:0}
-label{display:grid;gap:6px;margin-bottom:14px}
-label,small,footer{font-size:14px;color:#55534f}
-label>*{color:#171715;font-size:16px}
-input[type=color]{width:38px;height:38px;padding:1px;border:none}
-input[type=range]{accent-color:black;width:100%}
-#ends select{flex:1;padding:7px 3px}
-#notice{color:#922d10}
-@media(max-width:900px){main{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){body{padding:16px}main{grid-template-columns:1fr;gap:12px;margin-top:16px}#view{padding:35px 0 18px}header button{font-size:14px}}
-details{margin:12px 0}summary{cursor:pointer;margin-bottom:12px} .row button,summary{font-size:14px}label.row{margin-top:12px}section select{width:100%}#view{padding-top:5vh}#ends select{width:30%} .row input{accent-color:#181818}
-#colors{gap:5px}#colors input{width:min(38px,17%)}#ends{gap:6px}#view{padding-top:4vh}
-@media(max-width:560px){header{gap:6px}header .row{gap:4px}header button{padding:8px 6px;font-size:13px}#view{padding-top:20px}main{gap:8px}section{padding-top:10px}label{margin-bottom:10px}}
+footer{font-size:13px;flex-wrap:wrap;gap:0 10px}
+#notice{color:#922d10;order:3;flex-basis:100%}
+body>main,body>footer:last-of-type{max-width:760px;margin:16px auto}
+body>main{margin-inline:auto}
+details[open] summary{margin-bottom:4px}
+main .wording{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
+nav{border-bottom:1px solid #006a4450;gap:0;margin:12px 0 18px}
+main nav button{flex:1;min-height:44px;border-bottom:3px solid transparent;font-size:16px}
+main nav button[aria-pressed=true]{color:#006a44;border-color:currentColor}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;align-items:end}
+.full{grid-column:1/-1}
+label,.caption{display:grid;min-width:0;gap:3px;font-size:14px;font-weight:bold}
+label.row{min-height:40px;gap:6px}
+input[type=checkbox]{width:17px;height:17px;margin:0}
+select,input:not([type=checkbox],[type=color]){width:100%;margin:0;height:38px;font-size:16px;font-weight:400}
+select,input[type=search],#words{border-bottom:1px solid #006a4445}
+#words{font-weight:bold;font-size:18px}
+details{border-top:1px solid #006a4433}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font-size:20px}
+details[open]>summary::after{content:'−'}
+details .grid{padding:6px 0 12px}
+#colors,#ends{gap:10px}
+#colors label,#ends label{flex:1;font-size:13px;min-width:0}
+input[type=color]{width:100%;height:38px}
+#ends select{width:100%;font-size:14px}
+#type,#word{justify-self:start}
+@media(max-width:520px){
+ header{flex-wrap:wrap;gap:0}
+ header .row{width:100%;justify-content:space-between}
+ .grid{gap:12px}
+ #colors{gap:5px}
+ #colors label{font-size:12px}
+ nav button{font-size:15px}
+}
 </style>
 <header><h1>scarf</h1><div class="row"><button id="shuffle">randomize all</button><button id="reset">reset</button><button id="save">save PNG</button></div></header>
 <div id="view"><canvas width="3352" height="634" aria-label="Knitted scarf preview"></canvas></div>
 <footer><span><span id="dims"></span></span><span id="notice" role="status"></span><button id="zoom">zoom in</button></footer>
 <main>
-<section><label>text<input id="words" value="KEEGAN.BIZ" maxlength="40"></label>
-<div class="row"><button id="word">random word</button><button id="type">random type</button></div><label class="row"><input type="checkbox" id="show" checked>show text</label><label>font<input id="search" type="search" placeholder="search fonts"><select id="font" aria-label="font family"></select></label>
-<details><summary>type settings</summary>
+<div class="wording"><label>text<input id="words" value="KEEGAN.BIZ" maxlength="40"></label><label class="row"><input type="checkbox" id="show" checked>show text</label></div>
+<nav aria-label="scarf settings">
+<button type="button" aria-controls="settings-design" aria-pressed="true">design</button>
+<button type="button" aria-controls="settings-type" aria-pressed="false">type</button>
+<button type="button" aria-controls="settings-ends" aria-pressed="false">ends</button>
+<button type="button" aria-controls="settings-colors" aria-pressed="false">colors</button>
+</nav>
+<section id="settings-design" class="grid">
+<label class="full">pattern<select id="pattern"></select></label>
+<label>length<select id="length"><option>regular</option><option>long</option></select></label>
+<label>border<select id="edge"></select></label>
+<label class="full">repeat size<input type="range" id="size" min="1" max="42" value="16"></label>
+</section>
+<section id="settings-type" class="grid" hidden>
+<label>find a font<input id="search" type="search" placeholder="search fonts"></label>
+<label>font<select id="font"></select></label>
+<button id="word">random word</button><button id="type">random type</button>
+<label class="full">text frame<select id="frame"></select></label>
+<details name="scarf-fine" class="full"><summary>size &amp; spacing</summary><div class="grid">
 <label>width<input id="widthPct" type="range" min="40" max="100" value="95"></label>
 <label>height<input id="heightPct" type="range" min="25" max="100" value="95"></label>
 <label>spacing<input id="track" type="range" min="0" max="10" value="2"></label>
 <label>extra weight<input id="weight" type="range" min="0" max="2" value="0"></label>
-<label>horizontal<input id="offset" type="range" min="-20" max="20" value="0"></label>
-<label>vertical<input id="rise" type="range" min="-8" max="8" value="0"></label>
-<label>distortion<input id="wave" type="range" min="-5" max="5" value="0"></label>
+<label>move across<input id="offset" type="range" min="-20" max="20" value="0"></label>
+<label>move up / down<input id="rise" type="range" min="-8" max="8" value="0"></label>
+</div></details>
+<details name="scarf-fine" class="full"><summary>outline, shadow &amp; distortion</summary><div class="grid">
 <label>outline<input id="stroke" type="range" min="0" max="3" value="0"></label>
+<label>outline yarn<select id="lineColor"></select></label>
 <label>shadow<input id="shade" type="range" min="-3" max="3" value="2"></label>
-<label>outline yarn<select id="lineColor"></select></label><label>shadow yarn<select id="shadowColor"></select></label></details></section>
-<section><label>length<select id="length"><option>regular</option><option>long</option></select></label><label>pattern<select id="pattern"></select></label>
-<label>repeat size<input type="range" id="size" min="1" max="42" value="16"></label></section>
-<section><label>border<select id="edge"></select></label><label>text frame<select id="frame"></select></label><label>end panels<select id="panels"></select></label>
-<details><summary>panel settings</summary><label>right end<select id="right"></select></label><label>panel width<input id="zone" type="range" min="36" max="108" value="72"></label>
-<label>band width<input id="bands" type="range" min="3" max="18" value="8"></label><label class="row"><input type="checkbox" id="flip" checked>mirror right</label></details></section>
-<section><label>yarn colors<select id="count"></select></label><div id="colors" class="row"></div><p><small>ground · letters · pattern · border · ends</small></p>
-<label>fringe yarns<div id="ends" class="row"></div></label></section></main>
+<label>shadow yarn<select id="shadowColor"></select></label>
+<label>distortion<input id="wave" type="range" min="-5" max="5" value="0"></label>
+</div></details>
+</section>
+<section id="settings-ends" class="grid" hidden>
+<label>left end<select id="panels"></select></label><label>right end<select id="right"></select></label>
+<label class="row full"><input type="checkbox" id="flip" checked>mirror right end</label>
+<label>panel width<input id="zone" type="range" min="36" max="108" value="72"></label>
+<label>band width<input id="bands" type="range" min="3" max="18" value="8"></label>
+</section>
+<section id="settings-colors" class="grid" hidden>
+<label>number of yarns<select id="count"></select></label>
+<div id="colors" class="full"></div>
+<details name="scarf-fine" class="full"><summary>fringe colors</summary><div id="ends"></div></details>
+</section>
+</main>
 <footer><a href="/misc/">misc</a><span>single side · preview only</span></footer>
 <script>
 'use strict';
@@ -1073,9 +1123,25 @@ for(const option of $('pattern').options)if(Object.hasOwn(stitch,option.value)){
  option.value='scarf:'+option.value;
  option.text+=' (scarf)';
 }
-for(const label of ['textiles','abstract']){
- const group=document.createElement('optgroup');group.label='Stitch · '+label;
- for(const key of Object.keys(stitch).sort())if(abstract.has(key)===(label==='abstract'))group.append(new Option(key==='Claddagh'?'ring':key.toLowerCase(),key));
+// Keep the first eight Scarf indices stable. Stitch patterns use their keys.
+const basics=document.createElement('optgroup');
+basics.label='basics';
+basics.append(...Array.from($('pattern').options));
+$('pattern').append(basics);
+function patternGroup(key){
+ if(abstract.has(key))return 'abstract';
+ if(['Alphabet','numbers','currency','hearts','clubs','spades','diamonds','stars','dots'].includes(key))return 'symbols & type';
+ if(/plaid|check|gingham|windowpane|argyle|tartan|houndstooth|pinstripe/.test(key))return 'checks & stripes';
+ if(/knot|celtic|Claddagh|kells|plait|spiral/.test(key))return 'knots & interlace';
+ if(/Holly|Ivy|sprig|garden|bud|floret|flower|vine|rose|spray|fir$|grove|leaf/.test(key))return 'plants & flowers';
+ if(/border|band|rows|bars|lines|chevron|steps|teeth/.test(key))return 'bands & borders';
+ if(/quilt|patch|lattice|tile|grid|cabin|trellis|sunburst|terraces/.test(key))return 'tiles & quilts';
+ return 'woven & knitted';
+}
+const patternKeys=Object.keys(stitch).sort();
+for(const label of [...new Set(patternKeys.map(patternGroup))].sort()){
+ const group=document.createElement('optgroup');group.label=label;
+ for(const key of patternKeys)if(patternGroup(key)===label)group.append(new Option(key==='Claddagh'?'ring':key.toLowerCase(),key));
  $('pattern').append(group)
 }
 options($('edge'),['none','band','double','checks','ladder','fine']);
@@ -1083,19 +1149,29 @@ options($('frame'),['none','line','double','solid panel']);
 const endsList=['body','bands','checks','diamonds','heart','knot','racing','star','flower','three bands','shamrock'];
 options($('panels'),endsList);options($('right'),['same',...endsList]);
 options($('count'),[2,3,4,5]);
+const switches=document.querySelectorAll('nav button[aria-controls]');
+for(const button of switches)button.onclick=()=>{
+ for(const item of switches){
+  item.setAttribute('aria-pressed',String(item===button));
+  $(item.getAttribute('aria-controls')).hidden=item!==button;
+ }
+};
+const yarnNames=['base','text','pattern','border','ends'];
 const inks=['173d33','fff1c8','eb602a','81b7de','db8fad'].map((v,i)=>{
  const e=document.createElement('input');e.type='color';e.value='#'+v;
- e.title='yarn '+(i+1);e.setAttribute('aria-label',e.title);$('colors').append(e);return e
+ const label=document.createElement('label');
+ label.append(yarnNames[i],e);$('colors').append(label);return e
 });
 const strands=[1,2,3].map(i=>{
- const e=document.createElement('select');e.setAttribute('aria-label','strand '+i);$('ends').append(e);return e
+ const e=document.createElement('select');e.setAttribute('aria-label','strand '+i);const label=document.createElement('label');
+ label.append('strand '+i,e);$('ends').append(label);return e
 });
 function palette(reset){
  const n=+$('count').value;
- inks.forEach((e,i)=>e.hidden=i>=n);
+ inks.forEach((e,i)=>{e.parentElement.hidden=e.hidden=i>=n});
  [...strands,$('lineColor'),$('shadowColor')].forEach((e,i)=>{
   const old=e.selectedIndex;
-  options(e,inks.slice(0,n).map((_,j)=>j+1));
+  options(e,yarnNames.slice(0,n));
   e.selectedIndex=reset||old>=n?(i===3?0:i===4?Math.min(2,n-1):i%n):old;
  });
 }
