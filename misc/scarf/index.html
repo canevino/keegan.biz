@@ -105,6 +105,7 @@ input[type=color]{width:100%;height:38px}
 </main>
 <footer><a href="/misc/">misc</a><span>single side · preview only</span></footer>
 <script type="module">
+import { wadaPalettes } from '/splat/engine/wada.js';
 import { createPatterns, categories, labelFor } from '/misc/stitch-patterns.js';
 'use strict';
 const $=id=>document.getElementById(id), val=id=>$(id).selectedIndex;
@@ -571,7 +572,7 @@ function chartFace(n){
   if(shadow&&rim[i-shadow*(W+1)])chart[i]=val('shadowColor');
   if(rim[i])chart[i]=fill[i]?1:val('lineColor')
  }
- const lum=i=>inks[i].value.slice(1).match(/../g).reduce((v,h,j)=>v+parseInt(h,16)*[.299,.587,.114][j],0);
+ const lum=i=>brightness(inks[i].value);
  if(abs(lum(1)-lum(outline?val('lineColor'):0))<48||!outline&&conflict>count*.12)return 'try a contrasting outline';
  if(!count||thin>count*.085||th<18)return 'thin letters · add weight or shorten text';
  return face.web&&/[^\u0000-\u00ff]/.test(t)?'some characters may use a fallback font':''
@@ -839,13 +840,10 @@ function deck(values){
  let bag=[];
  return ()=>{if(!bag.length)bag=values.slice();return bag.splice(integer(0,bag.length-1),1)[0]}
 }
-const yarnCount=deck([2,2,3,3,3,4,4,5]),lengthChoice=deck([0,0,0,1]),visibility=deck([true,true,true,true,false]),styleChoice=deck(['plain','simple','simple','woven','woven','woven','woven','abstract']);
-function dye(h,s,l){
- const a=s*Math.min(l,1-l);
- return '#'+[0,8,4].map(n=>{
-  const k=(n+h/30)%12;
-  return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')
- }).join('')
+const yarnCount=deck([2,2,3,3,3,4,4]),lengthChoice=deck([0,0,0,1]),visibility=deck([true,true,true,true,false]),styleChoice=deck(['plain','simple','simple','woven','woven','woven','woven','abstract']);
+const bookColors=new Map([2,3,4].map(n=>[n,deck(wadaPalettes.filter(colors=>colors.length===n))]));
+function brightness(hex){
+ return hex.slice(1).match(/../g).reduce((v,h,j)=>v+parseInt(h,16)*[.299,.587,.114][j],0)
 }
 const simpleEnds=[0,0,0,0,0,1,1,1,9,9,9,2,2,3,6];
 let lastSymbol=0;
@@ -867,12 +865,13 @@ $('shuffle').onclick=()=>{
  refresh()
 };
 function randomColors(n,all){
- const h=integer(0,359),accent=h+integer(80,230);
- const set=[dye(h,.5+random()*.4,.13+random()*.08),dye(h+integer(120,220),.65,.88+random()*.09),dye(accent,.78,.54),dye(h+34,.66,.63),dye(accent+55,.76,.73)];
+ // Reserve the darkest and lightest yarns for ground and lettering.
+ const set=bookColors.get(n)().slice().sort((a,b)=>brightness(a)-brightness(b));
+ set.splice(1,0,set.pop());
  if(random()<.25)[set[0],set[1]]=[set[1],set[0]];
  inks.slice(0,n).forEach((e,i)=>e.value=set[i]);
+ $('count').value=n;palette(all);
  if(all){
-  $('count').value=n;palette(true);
   $('lineColor').selectedIndex=0;$('shadowColor').selectedIndex=pick(n>2?[0,2,n-1]:[0,1]);
  }else manualDyes.clear();
  const solid=random()<.48,first=integer(0,n-1);
@@ -897,7 +896,7 @@ function randomDesign(all){
  }
 }
 $('random-design').onclick=()=>{randomDesign(false);refresh()};
-$('random-colors').onclick=()=>{randomColors(num('count'),false);refresh()};
+$('random-colors').onclick=()=>{randomColors(yarnCount(),false);refresh()};
 $('reset').onclick=resetScarf;
 resetScarf();
 $('zoom').onclick=()=>{
