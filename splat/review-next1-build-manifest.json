@@ -1,0 +1,672 @@
+{
+  "build": "84.55.14-ink1-review-next1-preview1",
+  "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
+  "probe": [
+    {
+      "path": "assets/head-manifest.json",
+      "url": "assets/head-manifest.json?v=84.54.3",
+      "sha256": "39905769fcf07139d078a422261d9c25b5e3c6f477e143623589fcaef2b0dd19"
+    },
+    {
+      "path": "assets/manifest.json",
+      "url": "assets/manifest.json?v=84.54.3",
+      "sha256": "541eb860fe2be942d9ca39a470d11abb7d840d911856285161f0cf77828ee546"
+    },
+    {
+      "path": "assets/object-manifest.json",
+      "url": "assets/object-manifest.json?v=84.55.9-sponge1",
+      "sha256": "bd2b5e173bb7de5866cbbf554333320986f7cfa9b0a76cd685679d6d90210635"
+    },
+    {
+      "path": "audible-grid.js",
+      "url": "review7-audible-grid.js?v=84.55.14-ink1-review7-preview1",
+      "sha256": "ab456ac6443e0982a8ad74cd47704154b4092bcc7ba2b1113dad9859aa1bfc39"
+    },
+    {
+      "path": "audio-timeline.js",
+      "url": "audio-timeline.js?v=84.55.5-audio",
+      "sha256": "cb645e92c99ecdcabfa3b7fa4408609469422c87a1ea0716db4ac805e913046b"
+    },
+    {
+      "path": "audio-worklet.js",
+      "url": "audio-worklet.js?v=84.55.0-audio",
+      "sha256": "7633cb8b51d4cf455f30648b0e6a77733bdad32f22584552895f630f9e837dd9"
+    },
+    {
+      "path": "build-evidence.js",
+      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-preview1",
+      "sha256": "4df5a393fed4d4c3c730d738dd6290bfb622a51c16bad5eb95ebf33fe3f3ad09"
+    },
+    {
+      "path": "engine/art-direction.js",
+      "url": "engine/art-direction.js?v=84.54.3",
+      "sha256": "903e89b0a32e57578e9cb75f31eda64a3f99d748efcefd420b36ea28543e8262"
+    },
+    {
+      "path": "engine/camera-motion.js",
+      "url": "engine/camera-motion.js?v=84.55.1-camera",
+      "sha256": "c25bb3c139a1a0bf37ea9918d879492bbba5c69778ec95ffbdabe263c83a805c"
+    },
+    {
+      "path": "engine/choreography.js",
+      "url": "engine/review7-choreography.js?v=84.55.14-ink1-review7-preview1",
+      "sha256": "7f4825c83f06e7f143a28ba66b2c337366fd550612bff62e1a77302c6e1415e3"
+    },
+    {
+      "path": "engine/cloud-guard.js",
+      "url": "engine/cloud-guard.js?v=84.54.3",
+      "sha256": "7c07b2fa7d39987b77b0e3d9108f969aff08de02170fd67b14f5916fef4a2fb0"
+    },
+    {
+      "path": "engine/composition.js",
+      "url": "engine/review7-composition.js?v=84.55.14-ink1-review7-preview1",
+      "sha256": "a914050e90bbce5bae6b9a4f5edd11dea7a54f74a71200d6ee3378a9a4811f24"
+    },
+    {
+      "path": "engine/continuity.js",
+      "url": "engine/continuity.js?v=84.55.8-i2a-ball1-visual2",
+      "sha256": "c749750faa78c42ab25dafeccf96efa9f36610b1fcfbd9ac20fd8603fa552ef6"
+    },
+    {
+      "path": "engine/decoder.js",
+      "url": "engine/decoder.js?v=84.55.9-sponge1",
+      "sha256": "2ae3d9899810c684f108eed6e104de957cbbe6d84c6b8cc45966714f23ea6417"
+    },
+    {
+      "path": "engine/director.js",
+      "url": "engine/director.js?v=84.54.3",
+      "sha256": "d1d1a1ac89bae0fca4149a61c4059ce0157797a64850653e76cfdf4b2a3084eb"
+    },
+    {
+      "path": "engine/effects.js",
+      "url": "engine/review7-effects.js?v=84.55.14-ink1-review7-preview1",
+      "sha256": "57279fc9cf401d1320d9623cfca8d84f26927e80f9dfefb6c0d7ced645065d89"
+    },
+    {
+      "path": "engine/face-library.js",
+      "url": "engine/face-library.js?v=84.55.9-sponge1",
+      "sha256": "ff412574dc94e645122e6aef1d87a7f7008d07f0f7c6480dea7aa49dc23fdbef"
+    },
+    {
+      "path": "engine/geometry-director.js",
+      "url": "engine/geometry-director.js?v=84.55.9-sponge1",
+      "sha256": "2fc9f917f1f876294053c416aec272eeba9372cad604b9fc140bc5009d0c8cc4"
+    },
+    {
+      "path": "engine/geometry-kernel.js",
+      "url": "engine/geometry-kernel.js?v=84.54.3",
+      "sha256": "af08c89c6c8e126a27c4abcf07423eebf2a4b0741c062d445ee1c774e9f7b3a8"
+    },
+    {
+      "path": "engine/lighting.js",
+      "url": "engine/lighting.js?v=84.55.8-i2a-ball1-visual2",
+      "sha256": "962c7c122101833ce7af30815711393af27a5a2b1abd00b818db9869330ba0f3"
+    },
+    {
+      "path": "engine/music-score.js",
+      "url": "engine/music-score.js?v=84.55.0-audio",
+      "sha256": "7c6e650d4272828be51e69a783e2ae2636d338b6c45765b3067d1bf184ccae86"
+    },
+    {
+      "path": "engine/objects.js",
+      "url": "engine/review7-objects.js?v=84.55.14-ink1-review7-preview1",
+      "sha256": "d1cf87d50ac7472f49632107458df58afab3a2b01bd9b31706748b322e569942"
+    },
+    {
+      "path": "engine/opening.js",
+      "url": "engine/opening.js?v=84.54.3",
+      "sha256": "b538a18a892e7cdc7514cf0f7afd17d7cba55640a57c6924c9287b78eafcf616"
+    },
+    {
+      "path": "engine/policy.js",
+      "url": "engine/review7-policy.js?v=84.55.14-ink1-review7-preview1",
+      "sha256": "7bd37202f4556f9eded4dea0be23352efc87dee2fe67f0df67f337d7ac2be145"
+    },
+    {
+      "path": "engine/routes.js",
+      "url": "engine/routes.js?v=84.55.9-sponge1",
+      "sha256": "2a82578a02738809bb6d3fe4870c366a8ae2bb1128209e31dd978b46f04fd4ee"
+    },
+    {
+      "path": "engine/scene-mix.js",
+      "url": "engine/review7-scene-mix.js?v=84.55.14-ink1-review7-preview1",
+      "sha256": "7bb9ac5b778616cdbe2b275023089b0a6228875d365ac53a6a85996e26d8500c"
+    },
+    {
+      "path": "engine/scene.js",
+      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-preview1",
+      "sha256": "d53ccee32194913c22e52e21d8d150a32f63febb019003a9ae2e082233b12052"
+    },
+    {
+      "path": "engine/shaders.js",
+      "url": "engine/review-next1-shaders.js?v=84.55.14-ink1-review-next1-preview1",
+      "sha256": "4d3850e18f3c1e0f42631ae3e58e46009f9940b98ea6ff244b12fb05b5c3334d"
+    },
+    {
+      "path": "engine/sorter.js",
+      "url": "engine/sorter.js?v=84.54.3",
+      "sha256": "a4d98f64f28da8eeb4bff16531962367ca25052dc7ec9aff4eb58a3b425a147f"
+    },
+    {
+      "path": "engine/visual-test.js",
+      "url": "engine/review-next1-visual-test.js?v=84.55.14-ink1-review-next1-preview1",
+      "sha256": "2948619cc5f1ad2405ff73deefb9616119750c97dee7ef985cc6f5ff248c423a"
+    },
+    {
+      "path": "engine/wada.js",
+      "url": "engine/wada.js?v=84.54.3",
+      "sha256": "18b847cc5fb9dbb3972d8a44bd27f7f16ec3fc0c0585fe095a9db3ff4518e235"
+    },
+    {
+      "path": "essentia-adapter.js",
+      "url": "essentia-adapter.js?v=84.54.3",
+      "sha256": "5bec83d8904235acff7030418dbfaa48ed7664c6fce3ffacafdf84101f6f52bb"
+    },
+    {
+      "path": "essentia-worker.js",
+      "url": "essentia-worker.js?v=84.54.3",
+      "sha256": "7135763614e311801a0979b96739390c4b5e86ccf1b7c0f26e470942747f0157"
+    },
+    {
+      "path": "index.html",
+      "url": "review-next1/index.html",
+      "sha256": "10bbd5b2eb41786d6cfcb01a8e99f352648f30c9d92fcc622e46cb43cd840c11"
+    },
+    {
+      "path": "mir.js",
+      "url": "mir.js?v=84.54.3",
+      "sha256": "a829e29a47a3da24a909c8e29dcf86cfb9eee06fec3da152a14eb886ca2ae077"
+    },
+    {
+      "path": "model-client.js",
+      "url": "model-client.js?v=84.54.3",
+      "sha256": "a328af8f7604cb8a3a1464c5b7f4a11479e815bec8cefe36c356c8985a7f1fcd"
+    },
+    {
+      "path": "model-timeline.js",
+      "url": "model-timeline.js?v=84.54.3",
+      "sha256": "36da517f85976e6ed34fe40cdc9e68018f1c63bb72dba87de0eef76c441fe869"
+    },
+    {
+      "path": "music-structure.js",
+      "url": "music-structure.js?v=84.54.3",
+      "sha256": "d08c4ea56cbc18de43c663d45267c18af97f0f0a02f3f7e4462a1ebbee7bba49"
+    },
+    {
+      "path": "music.js",
+      "url": "review7-music.js?v=84.55.14-ink1-review7-preview1",
+      "sha256": "f3f4337a3d4c4c75f9c22647022ba0b0ab4007ed8c1ba8dc6253622acd8d3610"
+    },
+    {
+      "path": "musical-context.js",
+      "url": "musical-context.js?v=84.54.3",
+      "sha256": "6b3c52c08a861bed2779c104fd13455d0b95aaba391fafa53cf929624e8a4961"
+    },
+    {
+      "path": "musical-events.js",
+      "url": "musical-events.js?v=84.54.3",
+      "sha256": "9c8c1d87e1cd9b50a0360f910aaf735ce163dc52762daf3310ce34a351abf146"
+    },
+    {
+      "path": "native-rhythm-worker.js",
+      "url": "native-rhythm-worker.js?v=84.54.3",
+      "sha256": "2cf6ea90f495ec3337d3952a0b6e28252b0efbbe3720572f803cae7c33f61725"
+    },
+    {
+      "path": "rhythm-worker.js",
+      "url": "rhythm-worker.js?v=84.55.0-audio",
+      "sha256": "eca404b876ef560792e6b91d20bf2eeb64741a5e7a37b06a340e8d39cde865ff"
+    },
+    {
+      "path": "scene.js",
+      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-preview1",
+      "sha256": "e54ff2481e426c1741a96e99d2f5e7a1ecb3a0b2ee9ed3bba004886fdef69e6a"
+    },
+    {
+      "path": "structure.js",
+      "url": "structure.js?v=84.54.3",
+      "sha256": "20e17d4d276af892d549d8fe1444beb8e2534e6b8c9d8b16c43f5aa2a4d5abd7"
+    },
+    {
+      "path": "track-analysis.js",
+      "url": "review7-track-analysis.js?v=84.55.14-ink1-review7-preview1",
+      "sha256": "0d18b7f0952dd58e18b85b69020a1cfa08b953794a3bbeafc5b54e8dc87f32cd"
+    },
+    {
+      "path": "worker.js",
+      "url": "worker.js?v=84.55.9-sponge1",
+      "sha256": "5630d6d0c7060dd85fb16440471bea2d29b957aa9ccb1e0fc918e21efe0d6a2c"
+    },
+    {
+      "path": "ball/index.html",
+      "url": "review-next1/ball/index.html",
+      "sha256": "156ea6af21189d5104ce06643622b05782fb204db9721862c3a96c174a8eb4a4"
+    },
+    {
+      "path": "cheese/index.html",
+      "url": "review-next1/cheese/index.html",
+      "sha256": "125654785eec397bd7fff2943985b024e72a0bb445f8ee6c5447a86d895d4f95"
+    },
+    {
+      "path": "engine/solo-route.js",
+      "url": "engine/review7-solo-route.js?v=84.55.14-ink1-review7-preview1",
+      "sha256": "b654b51eebaf8bd1d84f433bfa317cbd6df4d9313867b8f8d3f0d5048080c835"
+    },
+    {
+      "path": "facej/index.html",
+      "url": "review-next1/facej/index.html",
+      "sha256": "052aceba365e717e85d3075f3779bb52b878c4c42fab64c14bfa30fe50688694"
+    },
+    {
+      "path": "gira/index.html",
+      "url": "review-next1/gira/index.html",
+      "sha256": "849962777fbb4ab20a0b0a437b08237cbbe784a3cc08fd57e497ea233878e0cc"
+    },
+    {
+      "path": "sponge/index.html",
+      "url": "review-next1/sponge/index.html",
+      "sha256": "e5e501da71f9fd05536378e6d2cfa9b43b2b076b8818913c0edbf6fbd52c0f87"
+    },
+    {
+      "path": "style.css",
+      "url": "review7-style.css?v=84.55.14-ink1-review7-preview1",
+      "sha256": "7d19d95c0c320bde75314400c82f998c4ad1c73b36ba0c22ce81c8251ef97eba"
+    },
+    {
+      "path": "source.html",
+      "url": "review-next1-source.html",
+      "sha256": "707e936fec323734a164604fa04d56feddef7902f8d77083259461a49d45f048"
+    },
+    {
+      "path": "privacy.html",
+      "url": "review-next1-privacy.html",
+      "sha256": "91f113161b2d2b7f7aad7d47921f4d5301ef5534847c4fb89bacc2c9ff0f7e5a"
+    },
+    {
+      "path": "facei/index.html",
+      "url": "review-next1/facei/index.html",
+      "sha256": "842f4af3de00fbe791e5ae3d3a8e5c9c48dceff1c73bdfb902f2e220fd09fac0"
+    },
+    {
+      "path": "facek/index.html",
+      "url": "review-next1/facek/index.html",
+      "sha256": "4024c6e3653f8eef95d2a9ae7b70a422677ce6c038ed29251d730837cd4309e1"
+    },
+    {
+      "path": "gansett/index.html",
+      "url": "review-next1/gansett/index.html",
+      "sha256": "5f9fa99096a07ee3d1e14a06f26e5163d02d62fc6a04ba54ea1c535fdef91e3d"
+    },
+    {
+      "path": "guinness/index.html",
+      "url": "review-next1/guinness/index.html",
+      "sha256": "86d4c5fc95ab3ad31bf80f1e087a03f8a269f07b553aeb8a8bfd2d2253214bc6"
+    },
+    {
+      "path": "engine/studies.js",
+      "url": "engine/review7-studies.js?v=84.55.14-ink1-review7-preview1",
+      "sha256": "d1ef55b12fbee9e48fe195e1194e0940b20a81a7ce821dcd519938ddb5fac16e"
+    },
+    {
+      "path": "native-rhythm.js",
+      "url": "native-rhythm.js?v=84.54.3",
+      "sha256": "259a96ef885bb6d5003da31e8de5fc4157e7730e055ded60e4da1ad5fd64f60f"
+    }
+  ],
+  "assets": {
+    "assets/cheese-v4.spz": "8d7c5d61dd759c49575c1f805a3f12e676d7c52fe030f5fac640622b89f8deb3",
+    "assets/gira-can.spz": "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
+    "assets/hat-light.spz": "3ac8ba47c48708971663ec1ec54300d467fddc32a095d3c4b54d9ed20e7eb2f5",
+    "assets/head-manifest.json": "39905769fcf07139d078a422261d9c25b5e3c6f477e143623589fcaef2b0dd19",
+    "assets/kick-light.spz": "26cbb0e6bc314cbf45ec4ed4be95cd31794b4bbfc2369a7b918b1c739b3f0f6a",
+    "assets/manifest.json": "541eb860fe2be942d9ca39a470d11abb7d840d911856285161f0cf77828ee546",
+    "assets/maverick-head-normals.bin": "1c11638bfd371788a4b0629a85b45d93d90fcaa49497901267fbd597f7b5b350",
+    "assets/maverick-head.spz": "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
+    "assets/object-manifest.json": "bd2b5e173bb7de5866cbbf554333320986f7cfa9b0a76cd685679d6d90210635",
+    "assets/preview.jpg": "b568011a47488a3adaa45f28fec688002b00511d9b4bce3783e2b1a92158568f",
+    "assets/room-haze.spz": "ac0c40b881d276672563bd106e5e6dcd3039c6cb3e07d5f9a93e8f8dfe9057af",
+    "assets/snare-light.spz": "065bcaa0695146b499baefa148a4e337a7a0fd54c9c33588fb264fa4300a389c",
+    "assets/soccer-ball.spz": "560ee57b2f72fe5732efe127ed5f260d118197ec5298ea027cbbf5e4beeeade1",
+    "assets/v33-part-1-0.spz": "9270f983b9578754f7d7eba6f6de82d5e1e0e7df0b3bcf8d498ab69ba87c309c",
+    "assets/v33-part-1-1.spz": "df3f9b2feb7853f4825bd79183467814becd4fe1fb70ed3840fe139e44d4065c",
+    "assets/v33-part-1-2.spz": "5b2fb355f9e8f217092f78c43b9bf529662761740aab523202b6810b60fd8989",
+    "assets/v33-part-1-3.spz": "c9e6560b419f980382c5e78cb3da7822c8ba2c44076e24a007f1dc710534b7d9",
+    "assets/v33-part-2-0.spz": "6d206c4dcbeda955e25ab2b25d513be99c77f0981a6936b8f2c0f2bbd1615b8e",
+    "assets/v33-part-2-1.spz": "1092a10f1adf207770cc22bc26feaec4a7a603bb69333b42c02b2d255f2ea92a",
+    "assets/v33-part-2-2.spz": "4bb40df3aa7358f3c58e504ae67b1f5042879131bbe05569c27d8c8c231f835e",
+    "assets/v33-part-2-3.spz": "27e92eefe6c471188937696a8a867a28475aba0bbc720ec3d8ebd9b3ac0134c1",
+    "assets/v33-part-3-0.spz": "c06c1170cbd69ffb7e40fb906442906be898eef1ecdc9ad15ba1ee9c0481fea6",
+    "assets/v33-part-3-1.spz": "718cafc5255be4e5099f36386c90578939ec3f28abe371fd0f4445bc5b3ff31e",
+    "assets/v33-part-3-2.spz": "1024911f04c7e1b577acc3be1b802857c42a497492785066455ba8c4f4610912",
+    "assets/v33-part-3-3.spz": "f280270704176c5f95378be500eacebfdd27e404894bcf8ace2e97f2207cdcc8",
+    "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c",
+    "assets/sponge-v13.spz": "775cf33855760ae5def7afc5553a17e78df48b772f404316ececac445dc4c0b1"
+  },
+  "notes": [
+    "Solo1 with V13 independent group 14, visual-only playback, local files and shared audio. No bundled recordings.",
+    "Private review2 source candidate: 19-file cumulative review plus cache/probe identity alignment; no release or executed-byte, rendered, native or audio acceptance. Original asset and inventory pins retained. Optional model/vendor dependency chain remains outside response probes.",
+    "Private review4-focus-audio: exact review2 plus two alias display labels, keyboard focus recovery, and audio source-switch race guard. Source coherence only; no rendered or native acceptance.",
+    "Private review5-passage-layer: exact review4 plus fresh native passage destination gate and late confirmed live spectral-layer cue timing. Source coherence only; no rendered or native acceptance.",
+    "Private review6-portrait-study: exact review5 plus one guided-only Portrait / material sequence using existing effects. Source coherence only; no rendered or native acceptance.",
+    "Private review7-scenes-floor: exact review6 plus Testing Scenes disclosure and one guided-only Room / standing pattern using the existing shared geometry kernel. Source coherence only; no rendered or native acceptance.",
+    "Public Testing-only preview adapter for exact source Review7. Review7-prefixed code and preview HTML use separate paths; original public playback and shared asset files remain unchanged. Subsequent response checks only; no native certification.",
+    "Corresponding source archive metadata only: new downloadable Review7 preview source; current public preview code, ordinary playback, and all asset pins unchanged. Archive checksum is in the external release receipt.",
+    "Separate advanced Testing preview source candidate: early shared trio optical lane, guided TV temporal monochrome illumination, guided Stitch ID43. Existing Testing preview and normal playback remain untouched. Review7 is the native-safe fallback. No new assets or native acceptance."
+  ],
+  "manifestInventory": {
+    "room": [
+      [
+        "v33-part-1-0.spz",
+        0,
+        400579,
+        "9270f983b9578754f7d7eba6f6de82d5e1e0e7df0b3bcf8d498ab69ba87c309c",
+        null,
+        null
+      ],
+      [
+        "v33-part-1-1.spz",
+        1,
+        19707,
+        "df3f9b2feb7853f4825bd79183467814becd4fe1fb70ed3840fe139e44d4065c",
+        null,
+        null
+      ],
+      [
+        "v33-part-1-2.spz",
+        2,
+        276809,
+        "5b2fb355f9e8f217092f78c43b9bf529662761740aab523202b6810b60fd8989",
+        null,
+        null
+      ],
+      [
+        "v33-part-1-3.spz",
+        3,
+        153373,
+        "c9e6560b419f980382c5e78cb3da7822c8ba2c44076e24a007f1dc710534b7d9",
+        null,
+        null
+      ],
+      [
+        "v33-part-2-0.spz",
+        0,
+        292999,
+        "6d206c4dcbeda955e25ab2b25d513be99c77f0981a6936b8f2c0f2bbd1615b8e",
+        null,
+        null
+      ],
+      [
+        "v33-part-2-1.spz",
+        1,
+        21600,
+        "1092a10f1adf207770cc22bc26feaec4a7a603bb69333b42c02b2d255f2ea92a",
+        null,
+        null
+      ],
+      [
+        "v33-part-2-2.spz",
+        2,
+        540264,
+        "4bb40df3aa7358f3c58e504ae67b1f5042879131bbe05569c27d8c8c231f835e",
+        null,
+        null
+      ],
+      [
+        "v33-part-2-3.spz",
+        3,
+        27182,
+        "27e92eefe6c471188937696a8a867a28475aba0bbc720ec3d8ebd9b3ac0134c1",
+        null,
+        null
+      ],
+      [
+        "v33-part-3-0.spz",
+        0,
+        309360,
+        "c06c1170cbd69ffb7e40fb906442906be898eef1ecdc9ad15ba1ee9c0481fea6",
+        null,
+        null
+      ],
+      [
+        "v33-part-3-1.spz",
+        1,
+        21908,
+        "718cafc5255be4e5099f36386c90578939ec3f28abe371fd0f4445bc5b3ff31e",
+        null,
+        null
+      ],
+      [
+        "v33-part-3-2.spz",
+        2,
+        397653,
+        "1024911f04c7e1b577acc3be1b802857c42a497492785066455ba8c4f4610912",
+        null,
+        null
+      ],
+      [
+        "v33-part-3-3.spz",
+        3,
+        153991,
+        "f280270704176c5f95378be500eacebfdd27e404894bcf8ace2e97f2207cdcc8",
+        null,
+        null
+      ],
+      [
+        "kick-light.spz",
+        6,
+        1900,
+        "26cbb0e6bc314cbf45ec4ed4be95cd31794b4bbfc2369a7b918b1c739b3f0f6a",
+        null,
+        null
+      ],
+      [
+        "snare-light.spz",
+        7,
+        1900,
+        "065bcaa0695146b499baefa148a4e337a7a0fd54c9c33588fb264fa4300a389c",
+        null,
+        null
+      ],
+      [
+        "hat-light.spz",
+        8,
+        2850,
+        "3ac8ba47c48708971663ec1ec54300d467fddc32a095d3c4b54d9ed20e7eb2f5",
+        null,
+        null
+      ],
+      [
+        "room-haze.spz",
+        9,
+        1600,
+        "ac0c40b881d276672563bd106e5e6dcd3039c6cb3e07d5f9a93e8f8dfe9057af",
+        null,
+        null
+      ],
+      [
+        "window-light-backing.spz",
+        1,
+        1984,
+        "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c",
+        null,
+        null
+      ]
+    ],
+    "head": [
+      [
+        "maverick-head.spz",
+        0,
+        116112,
+        "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
+        null,
+        null
+      ]
+    ],
+    "objects": [
+      [
+        "soccer-ball.spz",
+        11,
+        198265,
+        "560ee57b2f72fe5732efe127ed5f260d118197ec5298ea027cbbf5e4beeeade1",
+        "Soccer_Ball_Filled.ply",
+        "3f2ca7d48b5f8106b7482acf6f1499e0618c92505d52feca2afe9718af56b06d"
+      ],
+      [
+        "gira-can.spz",
+        12,
+        134403,
+        "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
+        "Gira_Can_Cylindrical.ply",
+        "8acad7a9709bb393b358c0073cb20301aba822d33259df92396a4bd2803d89f1"
+      ],
+      [
+        "cheese-v4.spz",
+        13,
+        62082,
+        "8d7c5d61dd759c49575c1f805a3f12e676d7c52fe030f5fac640622b89f8deb3",
+        "cheese_final_v4_label_clarity.ply",
+        "f1ac475d1c220893b6b69ccc7057fcf5295c572dbfba83228054b1312166514a"
+      ],
+      [
+        "sponge-v13.spz",
+        14,
+        71038,
+        "775cf33855760ae5def7afc5553a17e78df48b772f404316ececac445dc4c0b1",
+        "SpongeBob_V13_Bikini_Bottom_Lettering.ply",
+        "454ae5fde0722c0cb2e1903c981f685f5cba1f32bae23e67700b52a1c458c960"
+      ]
+    ]
+  },
+  "parent_i1_sha256": "d108cbdc7cf10c8487d58f9359a482919065f72d64b91d1a3901b6357f00bd75",
+  "parent_bridge_sha256": "bc9d2f83fc9eef9b1e20c204dd9888d1b8391e34d547f08dee6a3bcaf92fcb2a",
+  "parent_cheese1_sha256": "b711aa42a23f4e7569f913632db17ff487b0646525e1283836a3f202dd047c4e",
+  "parent_safe1_overlay_sha256": "d934bed0609e0626077e557f2ac106de5112991dce00263c3509c86b0ca5c065",
+  "soloInventory": {
+    "facej": {
+      "room": [],
+      "head": [
+        [
+          "maverick-head.spz",
+          0,
+          116112,
+          "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
+          null,
+          null
+        ]
+      ],
+      "objects": []
+    },
+    "ball": {
+      "room": [],
+      "head": [],
+      "objects": [
+        [
+          "soccer-ball.spz",
+          11,
+          198265,
+          "560ee57b2f72fe5732efe127ed5f260d118197ec5298ea027cbbf5e4beeeade1",
+          "Soccer_Ball_Filled.ply",
+          "3f2ca7d48b5f8106b7482acf6f1499e0618c92505d52feca2afe9718af56b06d"
+        ]
+      ]
+    },
+    "gira": {
+      "room": [],
+      "head": [],
+      "objects": [
+        [
+          "gira-can.spz",
+          12,
+          134403,
+          "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
+          "Gira_Can_Cylindrical.ply",
+          "8acad7a9709bb393b358c0073cb20301aba822d33259df92396a4bd2803d89f1"
+        ]
+      ]
+    },
+    "cheese": {
+      "room": [],
+      "head": [],
+      "objects": [
+        [
+          "cheese-v4.spz",
+          13,
+          62082,
+          "8d7c5d61dd759c49575c1f805a3f12e676d7c52fe030f5fac640622b89f8deb3",
+          "cheese_final_v4_label_clarity.ply",
+          "f1ac475d1c220893b6b69ccc7057fcf5295c572dbfba83228054b1312166514a"
+        ]
+      ]
+    },
+    "sponge": {
+      "room": [],
+      "head": [],
+      "objects": [
+        [
+          "sponge-v13.spz",
+          14,
+          71038,
+          "775cf33855760ae5def7afc5553a17e78df48b772f404316ececac445dc4c0b1",
+          "SpongeBob_V13_Bikini_Bottom_Lettering.ply",
+          "454ae5fde0722c0cb2e1903c981f685f5cba1f32bae23e67700b52a1c458c960"
+        ]
+      ]
+    },
+    "facei": {
+      "room": [],
+      "head": [
+        [
+          "maverick-head.spz",
+          0,
+          116112,
+          "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
+          null,
+          null
+        ]
+      ],
+      "objects": []
+    },
+    "facek": {
+      "room": [],
+      "head": [
+        [
+          "maverick-head.spz",
+          0,
+          116112,
+          "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
+          null,
+          null
+        ]
+      ],
+      "objects": []
+    },
+    "gansett": {
+      "room": [],
+      "head": [],
+      "objects": [
+        [
+          "gira-can.spz",
+          12,
+          134403,
+          "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
+          "Gira_Can_Cylindrical.ply",
+          "8acad7a9709bb393b358c0073cb20301aba822d33259df92396a4bd2803d89f1"
+        ]
+      ]
+    },
+    "guinness": {
+      "room": [],
+      "head": [],
+      "objects": [
+        [
+          "gira-can.spz",
+          12,
+          134403,
+          "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
+          "Gira_Can_Cylindrical.ply",
+          "8acad7a9709bb393b358c0073cb20301aba822d33259df92396a4bd2803d89f1"
+        ]
+      ]
+    }
+  }
+}
