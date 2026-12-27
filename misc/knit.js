@@ -144,6 +144,80 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     };
   }
   const designs = {
+    // Independently drawn repeats. Page numbers refer to the APL PDFs.
+    // T. Teschendorff, Kreuzstich-Muster (1884), H-RM002 p.4.
+    'linen cones'(x,y,t) {
+      const u=fold(x,18),v=wrap(y+11,24);
+      if(v===0 || v===21) return 1;
+      if(v===22) return u%3===0 ? 3 : 0;
+      if(v<3 || v>19) return 0;
+      if(u===0 && v<6) return 1;
+      if(v<=14) {
+        const width=Math.min(v-4,6,19-v);
+        if(u<=width) return u===width || wrap(v+u,4)===0 || wrap(v-u,4)===0 ? 1 : 2;
+      }
+      if(v===15 && u<=4) return 1;
+      if(v>=16 && (u===0 || u===v-15 || u===v-14)) return 3;
+      return u>=7 && abs(v-9)+9-u<3 ? 1 : 0;
+    },
+    // H-RM002 p.7, scattered three-leaf filling. Alternate the stem direction.
+    'linen sprigs'(x,y,t) {
+      const row=floor((y+6)/12),v=y-12*row;
+      const u=wrap(x+7*row+7,14)-7;
+      const a=row%2 ? -u : u;
+      if(a===v && v>=0 && v<5) return 1;
+      if(a===0 || v===0 || (a>0 && v>0)) return 0;
+      const d=abs(a)+abs(v);
+      if(d<3 || d>7 || Math.max(abs(a),abs(v))>4) return 0;
+      return abs(a)===abs(v) && d===4 ? 2 : 1;
+    },
+    // Stickerei-Muster No. 27 (undated, ca. 1900), C-YS003 p.3.
+    'garden pair'(x,y,t) {
+      const u=fold(x,36),v=wrap(y+9,20);
+      if(v===16) return 1;
+      if(v===18) return u%4<2 ? 3 : 0;
+      if(u===0 && v>=7 && v<16) return 1;
+      if(u+abs(v-5)<=2) return 3;
+      if(u<=2 && v===10+u) return 1;
+      if(u===4 && v===6) return 1;
+      if((u-7)**2+(v-6)**2<=6) return u===6 && v===5 ? 0 : 1;
+      if(v>=8 && v<=12 && u>=5+Math.max(0,v-10) && u<=12-abs(v-10))
+        return u>=8 && v<=10 ? 3 : 1;
+      if(u>=11 && u<=16 && abs(v+u-21)<=1) return 1;
+      return (u===8 || u===10) && v>=13 && v<=15 ? 1 : 0;
+    },
+    // C-YS003 p.9, scalloped arch edging with pendant buds.
+    'bud arcade'(x,y,t) {
+      const u=fold(x,16),v=wrap(y+8,18);
+      if(v===1 || v===15) return 1;
+      if(v===0) return u%4===0 ? 1 : 0;
+      const arch=3+floor(u*u/8);
+      if(v===arch || v===arch+1 || (u===8 && v>10 && v<15)) return 1;
+      if(!u && v>=5 && v<=8) return 1;
+      if(u+abs(v-10)<=3) return u+abs(v-10)===1 ? 2 : 3;
+      return v===13 && u>=5 && u<=6 ? 1 : 0;
+    },
+    // Dillmont, Motifs for Embroideries, sixth series, plate 2.
+    'crossed beads'(x,y,t) {
+      const u=fold(x,20),v=fold(y,12);
+      if(v===6) return u%2 ? 1 : 0;
+      if(u<=4 && v<=3 && u+v<=5) return u===2 && v===1 ? 2 : 3;
+      return v<4 && abs(u-8)===v ? 1 : 0;
+    },
+    // Plate 14, alternating radial and corner fillings.
+    'sunburst tiles'(x,y,t) {
+      const i=floor((x+10)/20),j=floor((y+10)/20);
+      const u=x-20*i,v=y-20*j,r=u*u+v*v;
+      if(r>90) return abs(u)===10 || abs(v)===10 ? 1 : 2;
+      if((i+j)%2) {
+        if(Math.max(u,v)===4 || Math.max(u,v)===5) return 1;
+        if(u>2 || v>2) return 0;
+        return (u===v || u===1 || v===1 || u===2*v || v===2*u) ? 3 : 0;
+      }
+      if(r<=5) return 1;
+      const angle=Math.atan2(v,u)*8;
+      return r<=56 && abs(sin(angle))<.52 ? (cos(angle)>0 ? 1 : 3) : 0;
+    },
     // Original counted studies of CC0 textiles, Cleveland Museum of Art.
     // 1961.388, Anatolia. Side borders only, with a jagged dividing line.
     'anatolian border'(x,y,t) {
