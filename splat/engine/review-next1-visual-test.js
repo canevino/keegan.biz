@@ -30,6 +30,7 @@ visualSteps.splice(visualSteps.length-1,0,...objectSteps);
 export const passageSteps=visualSteps.filter(s=>s.openingDemo||s.passage);
 export const focusSteps=visualSteps.filter(s=>s.openingDemo||['ear','window','windowReverse'].includes(s.passage)||s.mode===8);
 visualSteps.splice(1,0,s('Face I · Face J · Face K','head',36,{ensemble:'trio',clean:true}));
+visualSteps.splice(visualSteps.length-1,0,s('Serpent / five to nine heads / recovery','head',56,{ensemble:'serpentStudy',clean:true,inspect:true}));
 export const formationSteps=visualSteps.filter(s=>s.openingDemo||s.mode===8||!!s.ensemble);
 export const effectSteps=effectProfiles.map((fx,i)=>s(fx.name,'head',i===0?36:15,{fx:i,clean:true}));
 // Guided tests are selected by purpose, not by competing scene controls.
@@ -50,7 +51,7 @@ export function selectTestSteps(category='preview',subject='head'){
  if(category==='effects')return [...effectProfiles.map((fx,i)=>subjectStep(fx.name,subject,22,{fx:i,clean:true,fixedView:true})),...[
  ['Datamosh / RGB / fragments',17,[[20,.38],[22,.32]]],['Directional sorting / linewarp',18,[[24,.38]]],['Recursive folds / refraction',13,[[14,.30]]],['Glyphs / dither',8,[[7,.32]]],['Blur / bloom',26,[[29,.45]]],
  ['Conflict study: threshold / negative',11,[[3,.50]]],['Conflict study: glyph / halftone',8,[[27,.50]]],['Conflict study: datamosh / sorting',17,[[18,.45]]],['Conflict study: folds / lens',13,[[40,.45]]]
- ].map(([name,fx,fxCombo])=>subjectStep(name,subject,28,{fx,fxCombo,clean:true,fixedView:true})),subjectStep('Stitch',subject,32,{stitchEffect:stitchEffectId,clean:true,fixedView:true}),subjectStep('Cross-stitch',subject,32,{stitchEffect:crossStitchEffectId,clean:true,fixedView:true}),...(['head','ball','can','cheese','sponge'].includes(subject)?[subjectStep('ASCII reconstruction',subject,32,{asciiStudy:asciiStudyId,clean:true,fixedView:true})]:[])];
+ ].map(([name,fx,fxCombo])=>subjectStep(name,subject,28,{fx,fxCombo,clean:true,fixedView:true})),subjectStep('Stitch',subject,32,{stitchEffect:stitchEffectId,clean:true,fixedView:true}),subjectStep('Knit reconstruction',subject,32,{stitchEffect:crossStitchEffectId,clean:true,fixedView:true}),...(['head','ball','can','cheese','sponge'].includes(subject)?[subjectStep('ASCII reconstruction',subject,32,{asciiStudy:asciiStudyId,clean:true,fixedView:true})]:[])];
  if(category==='lighting'){
    if(subject==='room')return lightingSteps.filter(v=>v.scene==='room').map(v=>({...v,inspect:true}));
    if(subject==='portrait')return lightingSteps.filter(v=>v.scene==='portrait').map(v=>({...v,inspect:true}));
@@ -65,7 +66,7 @@ export function selectTestSteps(category='preview',subject='head'){
  if(category==='geometry')return geometrySteps;
  if(category==='abstraction')return abstractSteps;
  if(category==='objects')return [subjectStep('SpongeBob','sponge',38,{clean:true,fixedView:true}),...objectSteps];
- if(category==='combined')return [...combinationSteps,s('Soccer ball / room floor','room',38,{object:'ball-room',clean:true}),s('Gira can / tabletop','room',38,{object:'can-room',clean:true}),s('Portrait / material sequence','head',72,{printStudy:true,inspect:true,clean:true}),s('Room / standing pattern','room',42,{nodalStudy:true,inspect:true,fixedView:true,clean:true})];
+ if(category==='combined')return [...combinationSteps,s('Soccer ball / room floor','room',38,{object:'ball-room',clean:true}),s('Gira can / tabletop','room',38,{object:'can-room',clean:true}),s('Portrait / material sequence','head',72,{printStudy:true,inspect:true,clean:true}),s('Room / standing pattern','room',42,{nodalStudy:true,inspect:true,fixedView:true,clean:true}),s('Glyph / shape transition','head',36,{glyphMorphStudy:true,fx:8,inspect:true,fixedView:true,clean:true})];
  return selectTestSteps('preview','head');
 }
 export function createVisualTest(steps=visualSteps,{autoAdvance=true}={}){let index=0,age=0,running=true,changed=true,finished=false;const seek=i=>{index=Math.max(0,Math.min(steps.length-1,i));age=0;changed=true;finished=false;running=true;};return {update(dt,{holdFinish=false}={}){if(running&&!finished&&!changed){age+=Math.max(0,Math.min(.2,dt));if(age>=steps[index].duration&&!holdFinish){if(!autoAdvance||index===steps.length-1){age=steps[index].duration;finished=true;running=false;}else seek(index+1);}}const step=steps[index],entry=changed;changed=false;return {step,index,age,entry,running,finished,count:steps.length};},seek,setAutoAdvance(on){autoAdvance=!!on;if(autoAdvance&&finished&&index<steps.length-1)seek(index+1);},toggle(){if(finished){seek(index);}else running=!running;},stop(){running=false;},get index(){return index;},get running(){return running;},get finished(){return finished;}};}
@@ -109,6 +110,12 @@ export function stitchEffectFrame(age){
 // Separate guided-only reconstruction ID 44; original Stitch 43 remains A/B.
 export const crossStitchEffectId=44;
 export function crossStitchEffectFrame(age){return {...stitchEffectFrame(age),id:crossStitchEffectId};}
+// Guided study of true SDF glyph interpolation; ordinary glyph effect keeps its original nearest-ID path.
+export function glyphMorphStudyFrame(age){
+ if(!Number.isFinite(age)||age<0)return {amount:0,morph:0};
+ const a=Math.min(36,age),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+ return {amount:e((a-3)/5)*e((32-a)/6),morph:e((a-11)/6)*e((26-a)/6)};
+}
 export const testEnvelope=(age,length,ramp=3)=>{const e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};return e(age/ramp)*e((length-age)/ramp);};
 
 // Guided-only monochrome TV signal. Spatial mask and practical light remain the real scan.
