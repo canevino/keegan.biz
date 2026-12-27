@@ -124,7 +124,109 @@ import { wadaPalettes } from '/splat/engine/wada.js';
       return c===3 && moving && sin(t+x*.12+y*.08)>.8 ? 1 : c;
     };
   }
+  // Original counted suit symbols. A single repeat includes the blank margin.
+  function suit(rows) {
+    return (x,y,t)=>{
+      const row=rows[wrap(y+6,16)];
+      if(row?.[fold(x,14)]!=='1') return 0;
+      return moving && sin(t+x*.18+y*.12)>.8 ? 3 : 1;
+    };
+  }
+  // Original thread counts. Pick the visible yarn with a two-over-two twill.
+  function sett(counts,mirror) {
+    const threads=[];
+    for(const [ink,n] of counts) threads.push(...Array(n).fill(ink));
+    if(mirror) threads.push(...threads.slice().reverse());
+    return (x,y,t)=>{
+      const a=threads[wrap(x,threads.length)],b=threads[wrap(y,threads.length)];
+      const c=wrap(x-y,4)<2 ? a : b;
+      return moving && c===3 && sin(t)>.7 ? 1 : c;
+    };
+  }
   const designs = {
+    // Colour studies on the knit grid. The twill changes direction at
+    // each herringbone break, with the two halves offset by one pick.
+    herringbone(x,y) {
+      const u=wrap(x,12);
+      return wrap(y+(u<6 ? u : 13-u),4)<2 ? 1 : 0;
+    },
+    houndstooth:sett([[0,4],[1,4]],false),
+    'glen check':sett([[0,4],[1,4],[0,4],[1,4],[0,2],[1,2],[0,2],[1,2],
+      [3,2],[1,2],[0,2],[1,2]],false),
+    windowpane(x,y) {
+      return !wrap(x,16) || !wrap(y,24) ? 1 : 0;
+    },
+    pinstripe(x,y) {
+      return !wrap(x,10) && wrap(y,6)!==5 ? 1 : 0;
+    },
+    birdseye(x,y) {
+      const u=fold(x+4*floor(y/5),8),v=abs(wrap(y,5)-2);
+      return u+v===2 ? 1 : u+v===0 ? 3 : 0;
+    },
+    barleycorn(x,y) {
+      const v=wrap(y,8),u=fold(x+3*floor(y/8),6);
+      return v===0 || v===6 ? (u===0 ? 1 : 0) :
+        v===7 ? 0 : u===1 || (v===3 && u===2) ? 1 : 0;
+    },
+    basketweave(x,y) {
+      const horizontal=wrap(floor(x/6)+floor(y/6),2);
+      const strand=wrap(horizontal?y:x,6);
+      return strand%2 ? 0 : strand===2 ? 3 : 1;
+    },
+    "shepherd's check"(x,y) {
+      const a=wrap(x,16)<8,b=wrap(y,16)<8;
+      return (a===b ? a : wrap(x+y,4)<2) ? 1 : 0;
+    },
+    'flannel plaid':sett([[0,8],[3,2],[0,2],[1,1],[0,3],[2,6],[1,2]],true),
+    // Shetland Museum, 1913 pullover. Alternate trees and petal crosses.
+    'fair isle grove'(x,y,t) {
+      const v=wrap(y,20),u=fold(x,14);
+      if(v===0 || v===16) return 1;
+      if(v>16) return fold(x,6)+abs(v-18)===1 ? 3 : 0;
+      if(fold(x,28)<=7) {
+        if(v<2 || v>14) return 0;
+        if(v>12) return u===0 ? 1 : 0;
+        return u<=floor((v-2)/4)+wrap(v-2,4) ? 1 : 0;
+      }
+      const d=abs(v-8);
+      if(u+d===0) return moving && sin(t)>.5 ? 1 : 3;
+      return abs(u-3)+d<=2 || abs(d-3)+u<=2 ? 1 : 0;
+    },
+    // Original two-tone rose lattice after the Sanquhar traditions
+    // documented by Future Museum. Stagger the flower centres.
+    'sanquhar rose'(x,y) {
+      const u=fold(x+8*floor((y+4)/8),16),v=fold(y,8);
+      return u+v===8 || u+v===0 || (u+v===3 && u && v) ||
+        (u===2 && v===2) || (u===4 && !v) ? 1 : 0;
+    },
+    portcullis(x,y) {
+      const u=fold(x,20),v=fold(y,24);
+      if(v>=10) return v===11 ? 1 : wrap(x,4)<2 ? 3 : 0;
+      if(u===9 || v===9) return 0;
+      if(u===8 || v===8) return 1;
+      return u%4<2 && v%4<2 ? 0 : (u<6 && v<6 ? 3 : 1);
+    },
+    argyle(x,y) {
+      const u=fold(x,20),v=fold(y,28);
+      if(abs(7*u-5*v)<4) return 1;
+      if(7*u+5*v>=70) return 0;
+      return fold(x,40)<=10 ? 3 : 2;
+    },
+    hearts:suit(['..111','.11111','111111','111111','111111','111111','11111','1111','111','11','1']),
+    clubs:suit(['11','111','111','111','11','1.111','111111','111111','111111','1.111','11','111']),
+    spades:suit(['1','11','111','1111','11111','111111','111111','111111','11.11','1','11','111']),
+    diamonds:suit(['1','11','11','111','1111','11111','11111','1111','111','11','11','1']),
+    stars:suit(['1','1','11','11','111111','11111','1111','111','1111','1111','1.111','....1']),
+    dots(x,y,t) {
+      const u=fold(x+8*floor(y/10),16),v=fold(y-5,10);
+      return u*u+v*v<=10 ? (moving && sin(t+y*.2)>.8 ? 3 : 1) : 0;
+    },
+    tartan:sett([[0,6],[1,2],[0,2],[3,4],[2,2],[1,2]],true),
+    'offset plaid':sett([[0,9],[1,1],[0,2],[1,1],[0,3],[2,6],[3,2],[2,4]],false),
+    gingham(x,y) {
+      return wrap(wrap(x+y,2)?x:y,12)<6 ? 1 : 0;
+    },
+    'buffalo check':sett([[0,12],[1,12]],false),
     'celtic cross':ribbonChart(37,37,(line,over)=>{
       for(let i=0;i<4;i++) {
         const turn=(...points)=>{
