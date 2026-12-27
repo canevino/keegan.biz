@@ -275,7 +275,7 @@
     {
       "path": "source.html",
       "url": "review7-source.html",
-      "sha256": "57a7c223f678b5a25126da138d222e7f2b3333703f3f23a35321dc7925022e58"
+      "sha256": "d43f54d0f15f5c685fa390ea7ced160fc1fa5786949d58bc058ae78077eee207"
     },
     {
       "path": "privacy.html",
@@ -349,7 +349,8 @@
     "Private review5-passage-layer: exact review4 plus fresh native passage destination gate and late confirmed live spectral-layer cue timing. Source coherence only; no rendered or native acceptance.",
     "Private review6-portrait-study: exact review5 plus one guided-only Portrait / material sequence using existing effects. Source coherence only; no rendered or native acceptance.",
     "Private review7-scenes-floor: exact review6 plus Testing Scenes disclosure and one guided-only Room / standing pattern using the existing shared geometry kernel. Source coherence only; no rendered or native acceptance.",
-    "Public Testing-only preview adapter for exact source Review7. Review7-prefixed code and preview HTML use separate paths; original public playback and shared asset files remain unchanged. Subsequent response checks only; no native certification."
+    "Public Testing-only preview adapter for exact source Review7. Review7-prefixed code and preview HTML use separate paths; original public playback and shared asset files remain unchanged. Subsequent response checks only; no native certification.",
+    "Corresponding source archive metadata only: new downloadable Review7 preview source; current public preview code, ordinary playback, and all asset pins unchanged. Archive checksum is in the external release receipt."
   ],
   "manifestInventory": {
     "room": [
