@@ -22,7 +22,7 @@ visualSteps.splice(visualSteps.length-1,0,
 visualSteps.splice(visualSteps.length-1,0,s('FACE J / jaw extension','head',30,{mode:20,clean:true}),s('FACE J / hair expansion','head',30,{mode:21,clean:true}),s('FACE J / counterposed regions','head',34,{mode:22,clean:true}),s('FACE J / eye, lip and hair pigment','head',34,{materialLane:'regions',clean:true}),s('Room / independent practical pools','room',34,{materialLane:'roomPools',clean:true}));
 // Fixed phase studies support manual camera inspection from any angle.
  visualSteps.splice(visualSteps.length-1,0,...[['Intact',0],['Lifting',.16],['Curling',.34],['Revealing',.51],['Detaching',.63],['Drifting',.745],['Reconstruction',.91]].map(([name,peelProgress])=>s('FACE J peel / '+name,'head',24,{mode:8,fullPeel:true,peelStyle:2,vanishPeel:true,peelProgress,fixedView:true,clean:true})));
-export const lightingSteps=[...portraitLooks.map((v,i)=>s('FACE J / '+v.name,'head',25,{portraitLook:i,lightOnly:true,clean:true})),...roomLooks.map((v,i)=>s('Room / '+v.name,'room',25,{roomLight:i,lightOnly:true,clean:true})),s('Room / TV monochrome signal / dark recovery','room',30,{roomLight:7,lightOnly:true,clean:true,tvSignalStudy:true}),s('FACE J in room / shared chandelier','portrait',32,{roomLight:5,portraitLook:4,lightOnly:true,clean:true}),s('FACE J in room / shared window','portrait',32,{roomLight:1,portraitLook:0,lightOnly:true,clean:true})];
+export const lightingSteps=[...portraitLooks.map((v,i)=>s('FACE J / '+v.name,'head',25,{portraitLook:i,lightOnly:true,clean:true})),...roomLooks.map((v,i)=>s('Room / '+v.name,'room',25,{roomLight:i,lightOnly:true,clean:true})),s('Room / TV monochrome signal / dark recovery','room',30,{roomLight:7,lightOnly:true,clean:true,tvSignalStudy:true}),s('FACE J in room / shared chandelier','portrait',32,{roomLight:5,portraitLook:4,lightOnly:true,clean:true}),s('FACE J in room / shared window','portrait',32,{roomLight:1,portraitLook:0,lightOnly:true,clean:true}),s('Room / window light leak / recovery','room',36,{roomLight:1,lightOnly:true,inspect:true,fixedView:true,clean:true,windowLeakStudy:true})];
 export const objectSteps=[s('Cheese V4 / source inspection','head',38,{object:'cheese-portrait',inspect:true,sourceInspection:true,clean:true}),s('Soccer ball / enormous floating room form','room',52,{object:'ball-surreal',roomLight:2,clean:true}),s('Gira can / enormous tilted room form','room',52,{object:'can-surreal',roomLight:2,clean:true}),s('Soccer balls / overlapping room multiples','room',52,{object:'ball-multiples',roomLight:2,clean:true}),s('Gira cans / overlapping room multiples','room',52,{object:'can-multiples',roomLight:2,clean:true}),s('Soccer ball / standalone','head',38,{object:'ball-portrait',clean:true}),s('Gira can / standalone','head',38,{object:'can-portrait',clean:true}),s('Ball and can / room placement','room',52,{object:'both-room',roomLight:2,clean:true}),s('Soccer balls / both pupils','head',38,{object:'ball-eyes',portraitLook:5,clean:true}),s('Ball / particle dispersal','head',42,{object:'ball-cloud',clean:true}),s('Can / particle dispersal','head',42,{object:'can-cloud',clean:true}),s('Ball / orbit around FACE J','head',40,{object:'ball-orbit',clean:true}),s('Can / orbit around FACE J','head',40,{object:'can-orbit',clean:true}),s('Room objects / isolated refraction','room',52,{object:'both-room',objectEffect:14,objectSlot:2,roomLight:5,clean:true}),s('Gira can / isolated feedback','head',42,{object:'can-portrait',objectEffect:12,clean:true}),s('Soccer ball / isolated registration','head',42,{object:'ball-portrait',objectEffect:6,clean:true})];
 export const ballEffectSteps=effectProfiles.map((fx,i)=>s('Soccer ball / '+fx.name,'head',22,{object:'ball-portrait',fx:i,clean:true}));
 export const canEffectSteps=effectProfiles.map((fx,i)=>s('Gira can / '+fx.name,'head',22,{object:'can-portrait',fx:i,clean:true}));
@@ -51,7 +51,7 @@ export function selectTestSteps(category='preview',subject='head'){
  if(category==='effects')return [...effectProfiles.map((fx,i)=>subjectStep(fx.name,subject,22,{fx:i,clean:true,fixedView:true})),...[
  ['Datamosh / RGB / fragments',17,[[20,.38],[22,.32]]],['Directional sorting / linewarp',18,[[24,.38]]],['Recursive folds / refraction',13,[[14,.30]]],['Glyphs / dither',8,[[7,.32]]],['Blur / bloom',26,[[29,.45]]],
  ['Conflict study: threshold / negative',11,[[3,.50]]],['Conflict study: glyph / halftone',8,[[27,.50]]],['Conflict study: datamosh / sorting',17,[[18,.45]]],['Conflict study: folds / lens',13,[[40,.45]]]
- ].map(([name,fx,fxCombo])=>subjectStep(name,subject,28,{fx,fxCombo,clean:true,fixedView:true})),subjectStep('Stitch',subject,32,{stitchEffect:stitchEffectId,clean:true,fixedView:true}),subjectStep('Knit reconstruction',subject,32,{stitchEffect:crossStitchEffectId,clean:true,fixedView:true}),...(['head','ball','can','cheese','sponge'].includes(subject)?[subjectStep('ASCII reconstruction',subject,32,{asciiStudy:asciiStudyId,clean:true,fixedView:true}),subjectStep('Ragged ink / paper cutout',subject,36,{inkCutoutStudy:inkCutoutStudyId,clean:true,fixedView:true})]:[])];
+ ].map(([name,fx,fxCombo])=>subjectStep(name,subject,28,{fx,fxCombo,clean:true,fixedView:true})),subjectStep('Stitch',subject,32,{stitchEffect:stitchEffectId,clean:true,fixedView:true}),subjectStep('Knit reconstruction',subject,32,{stitchEffect:crossStitchEffectId,clean:true,fixedView:true}),...(['head','ball','can','cheese','sponge'].includes(subject)?[subjectStep('ASCII reconstruction',subject,32,{asciiStudy:asciiStudyId,clean:true,fixedView:true}),subjectStep('Ragged ink / paper cutout',subject,36,{inkCutoutStudy:inkCutoutStudyId,clean:true,fixedView:true}),subjectStep('Falling glyphs / source-cell rain',subject,56,{glyphRainStudy:glyphRainStudyId,clean:true,fixedView:true})]:[])];
  if(category==='lighting'){
    if(subject==='room')return lightingSteps.filter(v=>v.scene==='room').map(v=>({...v,inspect:true}));
    if(subject==='portrait')return lightingSteps.filter(v=>v.scene==='portrait').map(v=>({...v,inspect:true}));
@@ -106,6 +106,12 @@ export function inkCutoutStudyFrame(age){
  const a=Math.min(36,age),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
  return {id:inkCutoutStudyId,age:a,amount:e((a-3)/5)*e((31-a)/6)};
 }
+export const glyphRainStudyId=47;
+export function glyphRainStudyFrame(age){
+ if(!Number.isFinite(age)||age<0)return {id:glyphRainStudyId,age:0,amount:0};
+ const a=Math.min(56,age),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+ return {id:glyphRainStudyId,age:a,amount:e((a-1)/4)*e((51-a)/6)};
+}
 export const asciiStudyId=45;
 export function asciiStudyFrame(age){
  if(!Number.isFinite(age)||age<0)return {id:asciiStudyId,age:0,amount:0};
@@ -132,6 +138,18 @@ export function paperFiberStudyFrame(age){if(!Number.isFinite(age)||age<0)return
 export const testEnvelope=(age,length,ramp=3)=>{const e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};return e(age/ramp)*e((length-age)/ramp);};
 
 // Guided-only monochrome TV signal. Spatial mask and practical light remain the real scan.
+// Guided-only color accent on existing physical window emitters, not a fullscreen film overlay.
+export function windowLeakStudyFrame(frame,age,enabled=true,reduced=false){
+ if(!enabled||reduced||!frame?.room||frame.room.length!==32||!Number.isFinite(age)||age<0||age>=36)return frame;
+ const e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+ const warm=e((age-3)/3)*e((14-age)/4),cool=e((age-17)/3)*e((28-age)/4);
+ const a=warm>0?warm:cool,slot=warm>0?4:3;if(a<=0)return frame;
+ const k=slot*4,original=frame.room.slice(k,k+4);if(!original.every(Number.isFinite)||original[3]<=0||original.slice(0,3).some(x=>x<0||x>1))return frame;
+ const room=frame.room.slice(),tint=warm>0?[1,.20,.045]:[.20,.57,1],mix=.82*a;
+ for(let i=0;i<3;i++)room[k+i]=original[i]+(tint[i]-original[i])*mix;
+ room[k+3]=original[3]*(1+(warm>0?.35:.15)*a);
+ return {...frame,room};
+}
 export function tvSignalStudyFrame(frame,age,enabled=true,reduced=false){
  if(!enabled||!frame?.room||frame.room.length!==32||!Number.isFinite(age))return frame;
  const t=Math.max(0,Math.min(30,age)),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
