@@ -12,6 +12,41 @@ vec2 bound(vec2 p){return clamp(p,.5/size,1.-.5/size);}
 vec3 sampleAt(vec2 p){return texture(image,bound(p)).rgb;}
 `;
 // Source-aware ragged ink cutout. True coverage, never luminance-key.
+// Guided reconstructed print plate: stable source-tone cells, no scan under the open paper.
+const printPlateFS=header+`
+uniform sampler2D coverageTex;
+uniform float inkAmount,inkAge;
+void main(){
+ ivec2 px=ivec2(gl_FragCoord.xy);vec3 original=texelFetch(image,px,0).rgb;
+ float support=texelFetch(coverageTex,px,0).a,amount=clamp(inkAmount,0.,1.);
+ if(amount<=0.){outColor=vec4(original,1.);return;}
+ if(support<=0.){outColor=vec4(original*(1.-amount),1.);return;}
+ float pitch=clamp(size.y/96.,4.,9.);vec2 q=gl_FragCoord.xy/pitch;
+ vec2 cell=floor(q),f=fract(q)-.5,center=(cell+.5)*pitch/size;
+ vec3 sum=vec3(0.);float a=0.;
+ for(int i=0;i<5;i++){
+  vec2 o=i==0?vec2(0.):i==1?vec2(-.28,0.):i==2?vec2(.28,0.):i==3?vec2(0.,-.28):vec2(0.,.28);
+  vec2 p=bound(center+o*pitch/size);sum+=texture(image,p).rgb;a+=texture(coverageTex,p).a;
+ }
+ vec3 source=a>.001?clamp(sum/a,0.,1.):vec3(0.);
+ float tone=lum(source),coverage=clamp(a*.2,0.,1.);
+ float threshold=.12+.018*sin(inkAge*.55+cell.y*.10);
+ float density=sqrt(smoothstep(threshold,.74,tone))*sqrt(coverage);
+ float h=hash(cell),angle=.67+(h-.5)*.20;
+ vec2 r=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*f;
+ float dist=abs(r.y+.04*sin(r.x*7.+h*6.28));
+ float dotMark=1.-smoothstep(.10+.17*density,.15+.17*density,length(f));
+ float lineMark=1.-smoothstep(.025+.30*density,.065+.30*density,dist);
+ float mark=mix(dotMark,lineMark,smoothstep(.16,.45,density));
+ mark=mix(mark,1.,smoothstep(.68,.94,density))*smoothstep(.02,.10,density);
+ float sat=(max(source.r,max(source.g,source.b))-min(source.r,min(source.g,source.b)))/max(.01,max(source.r,max(source.g,source.b)));
+ float accent=smoothstep(.28,.62,sat)*smoothstep(.17,.29,tone)*(1.-smoothstep(.48,.67,tone))*smoothstep(.39,.74,hash(floor(cell/vec2(9.,7.))));
+ vec3 pigment=mix(vec3(.85,.89,.91),vec3(.16,.35,1.),accent*.90);
+ // Stable charcoal-to-silver density; no random per-frame pixel grain or tan outline.
+ pigment*=mix(.40,1.,smoothstep(.12,.80,tone))*(.93+.07*hash(cell+vec2(81.,13.)));
+ vec3 result=pigment*mark*support*smoothstep(.03,.18,coverage);
+ outColor=vec4(mix(original,result,amount),1.);
+}`;
 const inkCutoutFS=header+`
 uniform sampler2D coverageTex;
 uniform float inkAmount,inkAge;
@@ -130,6 +165,23 @@ void main(){vec2 block=floor(uv*fieldSize);vec3 mv=texture(flow,uv).rgb;vec2 d=(
  float retention=pow(mix(.94,.998,hold)*(1.-decay*.045),frameStep);retention*=mix(.72,1.,mv.z);retention*=mix(.95,1.,motion);float refresh=smoothstep(.985,1.,hash(block+vec2(floor(age*.35),seed)))*.8;
  float weight=selected*retention*(1.-refresh)*fade;weight=min(weight,historyLimit);if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.))))weight=0.;outColor=vec4(mix(fresh,old,weight),1.);}
 `;
+// Deliberately lossy macroblock prediction: hard stale blocks, bounded integer displacements, cyclic intra refresh.
+const codecStudyFS=header+`
+uniform sampler2D memory,flow;uniform float amount,age,reach;uniform vec2 fieldSize;
+void main(){
+ vec2 block=floor(uv*fieldSize),center=(block+.5)/fieldSize;
+ vec3 fresh=sampleAt(uv),mv=texture(flow,center).rgb;
+ // Actual preceding-source block motion, quantized to full pixels. No fabricated RGB displacement.
+ vec2 d=round((mv.xy-.5)*4.*reach*1.45)*step(.08,mv.z);
+ vec2 q=uv+d/size;
+ float core=length((center-vec2(.5,.5))/vec2(.19,.26));
+ bool refresh=mod(block.x+3.*block.y,8.)==mod(floor(age*2.),8.);
+ bool valid=all(greaterThanEqual(q,.5/size))&&all(lessThanEqual(q,1.-.5/size));
+ bool predict=core>1.&&hash(block+vec2(19.,7.))<.84&&!refresh&&valid;
+ // A predicted block is entirely old at peak, not translucent fresh/old overlay.
+ vec3 predicted=predict?texture(memory,bound(q)).rgb:fresh;
+ outColor=vec4(mix(fresh,predicted,clamp(amount,0.,1.)),1.);
+}`;
 // Sort contiguous eligible pixels inside bounded runs. Actual discrete samples,
 // no randomly offset neighbours and no translucent overlay. At half resolution.
 const sortFS=header+`
@@ -206,7 +258,7 @@ void main(){vec2 px=1./size;vec3 src=baseAt(uv),processed=sampleAt(uv);float l=l
  float cellH=mix(4.,48.,glyphSize);vec2 grid=max(vec2(1.),floor(size/vec2(cellH*.58,cellH)));vec2 center=(floor(uv*grid)+.5)/grid;float dist=length((center-glyphOrigin)*vec2(size.x/size.y,1.));float farthest=length(max(glyphOrigin,1.-glyphOrigin)*vec2(size.x/size.y,1.));float radius=glyphSpread*(farthest+.20);float glyphGate=smoothstep(.02,.90,glyphSpread)*smoothstep(.018,.38,glyphStrength);float keep=clamp(anchor*(.36+.32*islands+.26*edge),0.,.88)*(1.-max(glyphGate,smoothstep(0.,.36,halftoneStrength)));vec3 result=mix(processed,graded,keep);result=mix(vec3(lum(result)),result,1.+.65*beatSaturation)*(1.+.22*beatIllumination);outColor=vec4(result,1.);}
 `;
 export function createEffects(gl,link,vs,vao,$){const programs=Object.fromEntries(Object.entries({flow:flowFS,dense:denseFS,mosh:moshFS,sort:sortFS,autoSort:autoSortFS,sortApply:sortApplyFS,blend:blendFS,blur:blurFS,finish:finishFS,copy:copyFS,memory:memoryFS,room:roomFS}).map(([k,v])=>[k,link(vs,v)]));const {glyphs,glyphSdf}=atlas(gl),blueNoise=makeNoise(gl);let w=1,h=1,buf={},valid=false,mi=0,lastSection=-1,lastRenderClock=null,moshAge=0,gi=0,glyphValid=false,glyphGrid="",lastGlyphTime=0,glyphSpread=0,glyphOrigin=[.5,.5],glyphActive=false,glyphPaper=0;const loc=new Map();const U=(p,k)=>{let m=loc.get(p);if(!m){m=new Map();loc.set(p,m);}if(!m.has(k))m.set(k,gl.getUniformLocation(p,k));return m.get(k);};function target(w,h,nearest=false){let tex=gl.createTexture();gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,nearest?gl.NEAREST:gl.LINEAR);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);let fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Effect framebuffer incomplete');return {tex,fb,w,h};}
- function resize(W,H){for(const a of Object.values(buf)){gl.deleteTexture(a.tex);gl.deleteFramebuffer(a.fb);}w=W;h=H;const sw=Math.max(1,Math.round(w*.5)),sh=Math.max(1,Math.round(h*.5)),sortScale=Math.min(.5,480/w,320/h),sortW=Math.max(1,Math.round(w*sortScale)),sortH=Math.max(1,Math.round(h*sortScale));buf={previous:target(w,h),m0:target(w,h),m1:target(w,h),flow:target(Math.max(1,Math.ceil(w/16)),Math.max(1,Math.ceil(h/16))),dense:target(Math.max(1,Math.ceil(w/4)),Math.max(1,Math.ceil(h/4))),small:target(sortW,sortH,true),sorted:target(sortW,sortH,true),autoSmall:target(Math.max(1,Math.round(sortW*.60)),Math.max(1,Math.round(sortH*.60)),true),autoSorted:target(Math.max(1,Math.round(sortW*.60)),Math.max(1,Math.round(sortH*.60)),true),sortedFull:target(w,h),autoBlurA:target(sw,sh),autoBlurB:target(sw,sh),blurMix:target(w,h),finish:target(w,h),finalStage:target(w,h),roomComposite:target(w,h),diffusion:target(Math.max(1,Math.round(w*Math.min(1,320/w,240/h))),Math.max(1,Math.round(h*Math.min(1,320/w,240/h))),true)};glyphValid=false;glyphGrid="";valid=false;mi=0;gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
+ function resize(W,H){codecReset();for(const a of Object.values(buf)){gl.deleteTexture(a.tex);gl.deleteFramebuffer(a.fb);}w=W;h=H;const sw=Math.max(1,Math.round(w*.5)),sh=Math.max(1,Math.round(h*.5)),sortScale=Math.min(.5,480/w,320/h),sortW=Math.max(1,Math.round(w*sortScale)),sortH=Math.max(1,Math.round(h*sortScale));buf={previous:target(w,h),m0:target(w,h),m1:target(w,h),flow:target(Math.max(1,Math.ceil(w/16)),Math.max(1,Math.ceil(h/16))),dense:target(Math.max(1,Math.ceil(w/4)),Math.max(1,Math.ceil(h/4))),small:target(sortW,sortH,true),sorted:target(sortW,sortH,true),autoSmall:target(Math.max(1,Math.round(sortW*.60)),Math.max(1,Math.round(sortH*.60)),true),autoSorted:target(Math.max(1,Math.round(sortW*.60)),Math.max(1,Math.round(sortH*.60)),true),sortedFull:target(w,h),autoBlurA:target(sw,sh),autoBlurB:target(sw,sh),blurMix:target(w,h),finish:target(w,h),finalStage:target(w,h),roomComposite:target(w,h),diffusion:target(Math.max(1,Math.round(w*Math.min(1,320/w,240/h))),Math.max(1,Math.round(h*Math.min(1,320/w,240/h))),true)};glyphValid=false;glyphGrid="";valid=false;mi=0;gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
  function run(name,tex,out,sz,values={},textures={}){const p=programs[name];if(name==='copy')values={beatSaturation:0,beatIllumination:0,...values};gl.bindFramebuffer(gl.FRAMEBUFFER,out?.fb||null);gl.viewport(0,0,out?.w||w,out?.h||h);gl.useProgram(p);gl.bindVertexArray(vao);let unit=5;for(const [k,t] of Object.entries({image:tex,...textures})){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(U(p,k),unit++);}gl.uniform2f(U(p,'size'),...sz);for(const [k,v] of Object.entries(values)){let l=U(p,k);if(k==='fx[0]')gl.uniform1fv(l,v);else if(Array.isArray(v)){if(v.length===2)gl.uniform2fv(l,v);else gl.uniform3fv(l,v);}else if(['vertical','order','metric','runLength','glyphRow','ditherMode'].includes(k))gl.uniform1i(l,v);else gl.uniform1f(l,v);}gl.drawArrays(gl.TRIANGLES,0,3);}
 let asciiStudyFailed=false;
 function asciiStudyAvailable(){return !asciiStudyFailed;}
@@ -218,8 +270,10 @@ function renderAsciiStudy(tex,coverage,amount,style='ascii',previewBg=[0,0,0]){
  return true;
 }
 let inkCutoutFailed=false;
-function inkCutoutAvailable(){return !inkCutoutFailed;}
-function renderInkCutout(tex,coverage,amount,age){
+let printPlateFailed=false;
+function inkCutoutAvailable(plate=false){return plate?!printPlateFailed:!inkCutoutFailed;}
+function renderInkCutout(tex,coverage,amount,age,plate=false){
+ if(plate){if(printPlateFailed||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age))return false;if(!programs.printPlate){try{programs.printPlate=link(vs,printPlateFS);}catch(error){printPlateFailed=true;console.warn('Print plate shader unavailable',error);return false;}}run('printPlate',tex,null,[w,h],{inkAmount:Math.min(1,amount),inkAge:Math.max(0,Math.min(36,age))},{coverageTex:coverage});return true;}
  if(inkCutoutFailed||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age))return false;
  if(!programs.inkCutout){try{programs.inkCutout=link(vs,inkCutoutFS);}catch(error){inkCutoutFailed=true;console.warn('Ink cutout shader unavailable',error);return false;}}
  run('inkCutout',tex,null,[w,h],{inkAmount:Math.min(1,amount),inkAge:Math.max(0,Math.min(36,age))},{coverageTex:coverage});
@@ -233,8 +287,26 @@ function renderGlyphRain(tex,coverage,amount,age){
  run('glyphRain',tex,null,[w,h],{rainAmount:Math.min(1,amount),rainAge:Math.max(0,Math.min(56,age)),cellPx:Math.max(8,Math.min(18,h/48))},{glyphs,coverageTex:coverage});
  return true;
 }
+let codecFailed=false,codecActive=false,codecIndex=0,codecClock=null,codecAge=-1;
+function codecReset(){codecActive=false;codecIndex=0;codecClock=null;codecAge=-1;}
+function codecAvailable(){return !codecFailed;}
+function renderCodecStudy(tex,amount,age,clock){
+ if(codecFailed||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age)||!Number.isFinite(clock)){codecReset();return false;}
+ if(!programs.codecStudy){try{programs.codecStudy=link(vs,codecStudyFS);}catch(error){codecFailed=true;codecReset();console.warn('Codec study unavailable',error);return false;}}
+ // Existing FX17 allocation is reused exclusively; no new frame targets.
+ const delta=codecClock===null?Infinity:clock-codecClock;
+ const discontinuity=!codecActive||delta<0||delta>.25||age<codecAge||age-codecAge>.25;
+ if(discontinuity){codecReset();run('copy',tex,buf.m0,[w,h]);run('copy',tex,buf.m1,[w,h]);run('copy',tex,buf.previous,[w,h]);run('copy',tex,null,[w,h]);codecActive=true;}
+ else{
+  const reach=8.,prev=buf['m'+codecIndex],next=buf['m'+(1-codecIndex)];
+  run('flow',tex,buf.flow,[w,h],{fieldSize:[buf.flow.w,buf.flow.h],reach},{previous:buf.previous.tex});
+  run('codecStudy',tex,next,[w,h],{fieldSize:[buf.flow.w,buf.flow.h],reach,amount:Math.min(1,amount),age:Math.max(0,age)},{memory:prev.tex,flow:buf.flow.tex});
+  run('copy',tex,buf.previous,[w,h]);run('copy',next.tex,null,[w,h]);codecIndex=1-codecIndex;
+ }
+ codecClock=clock;codecAge=age;return true;
+}
  const value=id=>Number($(id).value)/100;const blur=(tex,r,manual)=>{const a=manual?(buf.blurA??=target(w,h)):buf.autoBlurA,b=manual?(buf.blurB??=target(w,h)):buf.autoBlurB;run('blur',tex,a,[w,h],{direction:[1,0],radius:r});run('blur',a.tex,b,[a.w,a.h],{direction:[0,1],radius:r*a.h/h});return b.tex;};
- function render(tex,fx,ctx){const clock=Number.isFinite(ctx.renderClock)?ctx.renderClock:ctx.time;const delta=lastRenderClock===null?1/30:clock-lastRenderClock;lastRenderClock=clock;if(!ctx.history||delta<0||delta>.25){valid=false;glyphValid=false;moshAge=0;}if(delta<0||delta>.25||!(ctx.glyphContinuity??ctx.history)){glyphActive=false;glyphSpread=0;glyphValid=false;}let src=tex;const anchor=Math.max(0,Math.min(1,ctx.anchor||0)),anchored=anchor>.002&&!!ctx.room&&!ctx.manual;const destination=buf.roomComposite;const m=fx[17];if(m>.025){const prev=buf['m'+mi],next=buf['m'+(1-mi)],reach=1+value('moshSmear')*14;if(!valid||!ctx.history){moshAge=0;run('copy',src,prev,[w,h]);run('copy',src,next,[w,h]);}else{run('flow',src,buf.flow,[w,h],{fieldSize:[buf.flow.w,buf.flow.h],reach},{previous:buf.previous.tex});run('dense',src,buf.dense,[w,h],{reach},{previous:buf.previous.tex,coarse:buf.flow.tex});run('mosh',src,next,[w,h],{fieldSize:[buf.flow.w,buf.flow.h],reach,amount:m,hold:value('moshHold'),smear:value('moshSmear'),decay:value('moshDecay'),seed:ctx.seed,age:moshAge,frameStep:Math.max(.2,Math.min(3,delta*30)),historyLimit:ctx.manual?.975:.90,fade:ctx.manual?1:Math.max(0,Math.min(1,(m-.025)/.19))},{memory:prev.tex,flow:buf.dense.tex});}run('copy',src,buf.previous,[w,h]);mi=1-mi;src=next.tex;valid=true;moshAge+=Math.max(0,Math.min(.25,delta));lastSection=ctx.section;}else{valid=false;moshAge=0;}
+ function render(tex,fx,ctx){if(codecActive){codecReset();valid=false;moshAge=0;}const clock=Number.isFinite(ctx.renderClock)?ctx.renderClock:ctx.time;const delta=lastRenderClock===null?1/30:clock-lastRenderClock;lastRenderClock=clock;if(!ctx.history||delta<0||delta>.25){valid=false;glyphValid=false;moshAge=0;}if(delta<0||delta>.25||!(ctx.glyphContinuity??ctx.history)){glyphActive=false;glyphSpread=0;glyphValid=false;}let src=tex;const anchor=Math.max(0,Math.min(1,ctx.anchor||0)),anchored=anchor>.002&&!!ctx.room&&!ctx.manual;const destination=buf.roomComposite;const m=fx[17];if(m>.025){const prev=buf['m'+mi],next=buf['m'+(1-mi)],reach=1+value('moshSmear')*14;if(!valid||!ctx.history){moshAge=0;run('copy',src,prev,[w,h]);run('copy',src,next,[w,h]);}else{run('flow',src,buf.flow,[w,h],{fieldSize:[buf.flow.w,buf.flow.h],reach},{previous:buf.previous.tex});run('dense',src,buf.dense,[w,h],{reach},{previous:buf.previous.tex,coarse:buf.flow.tex});run('mosh',src,next,[w,h],{fieldSize:[buf.flow.w,buf.flow.h],reach,amount:m,hold:value('moshHold'),smear:value('moshSmear'),decay:value('moshDecay'),seed:ctx.seed,age:moshAge,frameStep:Math.max(.2,Math.min(3,delta*30)),historyLimit:ctx.manual?.975:.90,fade:ctx.manual?1:Math.max(0,Math.min(1,(m-.025)/.19))},{memory:prev.tex,flow:buf.dense.tex});}run('copy',src,buf.previous,[w,h]);mi=1-mi;src=next.tex;valid=true;moshAge+=Math.max(0,Math.min(.25,delta));lastSection=ctx.section;}else{valid=false;moshAge=0;}
  if(fx[18]>.025){const small=ctx.manual?buf.small:buf.autoSmall,sorted=ctx.manual?buf.sorted:buf.autoSorted;run('copy',src,small,[w,h]);const ax=$('sortAxis').value,vertical=ax==='v'||ax==='auto'&&Math.floor(ctx.seed)%2===0?1:0,ord=$('sortOrder').value,metric=$('sortMetric').value;const maxRun=ctx.manual?128:32;const runLength=Math.max(2,Math.min(maxRun,Math.round(2+(maxRun-2)*value('sortLength')*(ctx.manual?Math.sqrt(fx[18]):.8))));run(ctx.manual?'sort':'autoSort',small.tex,sorted,[small.w,small.h],{amount:fx[18],threshold:value('sortThreshold'),seed:Math.floor(ctx.seed),vertical,order:ord==='desc'?1:ord==='alternate'?2:ord==='asc'?0:Math.floor(ctx.seed)%3,metric:metric==='sat'?1:metric==='edge'?2:0,runLength});run('sortApply',src,buf.sortedFull,[w,h],{vertical,mapSize:[sorted.w,sorted.h],amount:ctx.manual?1:Math.min(1,Math.max(0,(fx[18]-.025)/.40))},{mapping:sorted.tex});src=buf.sortedFull.tex;}
  const blurStrength=ctx.manual?fx[26]:Math.max(0,(fx[26]-.012)/.988),bloom=ctx.manual?fx[29]:Math.max(0,(fx[29]-.012)/.988),after=$('blurOrder').value==='after';let blurTex=src;if(blurStrength>.002||bloom>.002){const r=(.5+value('blurRadius')*15)*Math.max(blurStrength,bloom);blurTex=blur(src,r,ctx.manual);if(!after&&blurStrength>.002){run('blend',src,buf.blurMix,[w,h],{amount:blurStrength},{other:blurTex});src=buf.blurMix.tex;}}
  const morphStudy=Number.isFinite(ctx.glyphMorph)&&ctx.glyphMorph>=0;const selected=morphStudy?'ukrainian':ctx.printStudy?'symbols':$('glyphSet').value,glyphRow=selected==='auto'?Math.floor(ctx.seed*1.7)%charsets.length:Math.max(0,charsets.findIndex(x=>x[0]===selected));const dm=$('ditherMode').value,ditherMode=dm==='auto'?[2,4,8,0,-1][Math.floor(ctx.seed)%5]:dm==='blue'?-1:dm==='noise'?0:Number(dm);const diffuse=ctx.manual&&['fs','atkinson','sierra'].includes(dm)&&fx[7]>.001;
@@ -243,5 +315,5 @@ function renderGlyphRain(tex,coverage,amount,age){
  if(diffuse){const d=buf.diffusion;run('copy',src,d,[w,h]);d.scratch??={bytes:new Uint8Array(d.w*d.h*4),values:new Float32Array(d.w*d.h*3),output:new Uint8Array(d.w*d.h*4)};const bytes=d.scratch.bytes;gl.bindFramebuffer(gl.FRAMEBUFFER,d.fb);gl.readPixels(0,0,d.w,d.h,gl.RGBA,gl.UNSIGNED_BYTE,bytes);const levels=Math.max(2,Math.round(2+18*(1-fx[7])));const result=diffuseRGBA(bytes,d.w,d.h,levels,dm,d.scratch);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,d.tex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,d.w,d.h,gl.RGBA,gl.UNSIGNED_BYTE,result);src=d.tex;}
  if(hasGlyph){const cell=4+44*value('glyphSize'),gw=Math.max(1,Math.floor(w/(cell*.58))),gh=Math.max(1,Math.floor(h/cell)),key=gw+':'+gh;if(glyphGrid!==key){for(const k of ['glyph0','glyph1'])if(buf[k]){gl.deleteTexture(buf[k].tex);gl.deleteFramebuffer(buf[k].fb);}buf.glyph0=target(gw,gh);buf.glyph1=target(gw,gh);glyphGrid=key;glyphValid=false;gi=0;}const old=buf['glyph'+gi],next=buf['glyph'+(1-gi)],memory=value('glyphMemory');const clock=Number.isFinite(ctx.clock)?ctx.clock:ctx.time;const dt=glyphActive?Math.max(0,Math.min(.5,clock-lastGlyphTime)):0;lastGlyphTime=clock;if(!glyphActive){glyphOrigin=(ctx.printStudy||morphStudy)?[.5,.5]:[.16+.68*Math.random(),.16+.68*Math.random()];glyphSpread=0;glyphPaper=0;glyphActive=true;}glyphSpread=Math.min(1,glyphSpread+dt/4.4);run('memory',src,next,[w,h],{cellStep:[1/gw,1/gh],amount:!glyphValid||memory===0?1:1-Math.exp(-dt/(.05+memory*.26))},{previous:glyphValid?old.tex:src});gi=1-gi;glyphValid=true;const only=new Float32Array(43);only[8]=fx[8];run('finish',src,afterBlur?buf.finalStage:destination,[w,h],{...finish,'fx[0]':only,memoryReady:1,glyphSpread,glyphOrigin,glyphPaper:(ctx.printStudy||morphStudy)?0:Number($('glyphPaper').value)||0},{...common,glyphMemory:next.tex});src=afterBlur?buf.finalStage.tex:destination.tex;}else{glyphValid=false;glyphActive=false;glyphSpread=0;if(diffuse&&!afterBlur){run('copy',src,destination,[w,h]);src=destination.tex;}}
  if(afterBlur){const b=blur(src,(.5+value('blurRadius')*15)*blurStrength,ctx.manual);run('blend',src,destination,[w,h],{amount:blurStrength},{other:b});src=destination.tex;}if(anchored)run('room',src,null,[w,h],{anchor,bend:ctx.roomArt[0],stain:ctx.roomArt[1],repeatAmt:ctx.roomArt[2],time:ctx.time,glyphSpread,glyphOrigin,glyphSize:value('glyphSize'),glyphStrength:fx[8],halftoneStrength:fx[27],paletteA:ctx.colors[0],paletteB:ctx.colors[1],paletteC:ctx.colors[2],beatSaturation:ctx.beatSaturation||0,beatIllumination:ctx.beatIllumination||0},{room:ctx.room});else run('copy',src,null,[w,h],{beatSaturation:ctx.beatSaturation||0,beatIllumination:ctx.beatIllumination||0});gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);}
- return {resize,render,renderAsciiStudy,asciiStudyAvailable,renderInkCutout,inkCutoutAvailable,renderGlyphRain,glyphRainAvailable,reset(){valid=false;glyphValid=false;glyphActive=false;glyphSpread=0;lastRenderClock=null;moshAge=0;}};
+ return {resize,render,renderAsciiStudy,asciiStudyAvailable,renderInkCutout,inkCutoutAvailable,renderGlyphRain,glyphRainAvailable,renderCodecStudy,codecAvailable,reset(){codecReset();valid=false;glyphValid=false;glyphActive=false;glyphSpread=0;lastRenderClock=null;moshAge=0;}};
 }
