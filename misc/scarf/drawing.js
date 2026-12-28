@@ -11,12 +11,17 @@ export function bodyCell(grid,x,y,width,count){
  return Math.min(count-1,grid.data[y*grid.width+sx]);
 }
 export function clearBody(grid){grid.data.fill(0);return grid;}
-export function drawLine(grid,a,b,ink){
+export function brushBounds(grid,p,size=1){
+ if(!Number.isInteger(size)||size<1||size>7)throw Error('invalid brush size');
+ const before=Math.floor((size-1)/2),after=size-1-before;
+ return {left:Math.max(0,p.x-before),right:Math.min(grid.width-1,p.x+after),top:Math.max(0,p.y-before),bottom:Math.min(grid.height-1,p.y+after)};
+}
+export function drawLine(grid,a,b,ink,size=1){
  if(!Number.isInteger(ink)||ink<0||ink>4)throw Error('invalid yarn');
  const inside=p=>p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.x<grid.width&&p.y>=0&&p.y<grid.height;
  if(!inside(a)||!inside(b))return false;
  let x=a.x,y=a.y,dx=Math.abs(b.x-x),dy=-Math.abs(b.y-y),sx=x<b.x?1:-1,sy=y<b.y?1:-1,err=dx+dy;
- while(true){grid.data[y*grid.width+x]=ink;if(x===b.x&&y===b.y)break;const e=2*err;if(e>=dy){err+=dy;x+=sx;}if(e<=dx){err+=dx;y+=sy;}}
+ while(true){const bounds=brushBounds(grid,{x,y},size);for(let row=bounds.top;row<=bounds.bottom;row++)grid.data.fill(ink,row*grid.width+bounds.left,row*grid.width+bounds.right+1);if(x===b.x&&y===b.y)break;const e=2*err;if(e>=dy){err+=dy;x+=sx;}if(e<=dx){err+=dx;y+=sy;}}
  return true;
 }
 export function gridPoint(rect,width,height,clientX,clientY){
