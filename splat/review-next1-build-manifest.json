@@ -1,5 +1,5 @@
 {
-  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix6",
+  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix7",
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "probe": [
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "build-evidence.js",
-      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix6",
-      "sha256": "452e6d6a3cc624ac26fffa202af2dbdc655c9799ed2898a777f8921c1fdb3c5d"
+      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix7",
+      "sha256": "2da70a90fe8c5947fd04ce951ba018bdbf4714cc66d298e4da33713e3fdababa"
     },
     {
       "path": "engine/art-direction.js",
@@ -59,8 +59,8 @@
     },
     {
       "path": "engine/composition.js",
-      "url": "engine/review-next1-auto1-composition.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1",
-      "sha256": "ece099b86cabdf0ee1d53d4d40c97292489a95518ca738736b79d80b808d67df"
+      "url": "engine/review-next1-auto1-composition.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix7",
+      "sha256": "614bc3f1cf3c36eb05066f1a9248d3416efcf1678013dd58a4e0fb0218897452"
     },
     {
       "path": "engine/continuity.js",
@@ -79,7 +79,7 @@
     },
     {
       "path": "engine/effects.js",
-      "url": "engine/review-next1-ui2-effects.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix6",
+      "url": "engine/review-next1-ui2-effects.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix7",
       "sha256": "1c4d0b2b6f60e397ee241eef24f956a5d57afd38e129df9455b21019eb78ef10"
     },
     {
@@ -124,7 +124,7 @@
     },
     {
       "path": "engine/routes.js",
-      "url": "engine/review-next1-routes.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix6",
+      "url": "engine/review-next1-routes.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix7",
       "sha256": "0fbeb9e390b4207697cd4c49566dac89022c8dc440d2cb4ec0f8d03cb7cd209d"
     },
     {
@@ -134,12 +134,12 @@
     },
     {
       "path": "engine/scene.js",
-      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix6",
-      "sha256": "a7e2a08719f8cf9853c79f1224c104a95eeeb2e5cc7eed7e191772a7bda39c06"
+      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix7",
+      "sha256": "4c35d966f6187c609c67b96acc3de5b0322883f0e53300831b2bd1eb9a53903e"
     },
     {
       "path": "engine/shaders.js",
-      "url": "engine/review-next1-shaders.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix6",
+      "url": "engine/review-next1-shaders.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix7",
       "sha256": "6af38be124591198e5e9c2b30ee9d2493cd6e5a1f03330ab1b2ebec7136d0d85"
     },
     {
@@ -149,8 +149,8 @@
     },
     {
       "path": "engine/visual-test.js",
-      "url": "engine/review-next1-visual-test.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix6",
-      "sha256": "578b9d9bf9157deee6ee956b27cd9355d00ec66720b4059388a0640862289e75"
+      "url": "engine/review-next1-visual-test.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix7",
+      "sha256": "5f8979742e12863616af3cb1d648429219111406ed559cae70d0f53b3ac82902"
     },
     {
       "path": "engine/wada.js",
@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "review-next1/index.html",
-      "sha256": "45cc44ee15d6f21505e03008a4b89ff5c16d392347874ff0ee6935665af1f0a1"
+      "sha256": "460581b00012539f5c20ff5108c26484d178db40666f0c20f236162b8ad24e35"
     },
     {
       "path": "mir.js",
@@ -194,7 +194,7 @@
     },
     {
       "path": "music.js",
-      "url": "review-next1-music.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix6",
+      "url": "review-next1-music.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix7",
       "sha256": "f4485ec14e7c1fae767e96e7458bb0a99e615cac8b0adcae0cbf4159a3aa5a06"
     },
     {
@@ -219,8 +219,8 @@
     },
     {
       "path": "scene.js",
-      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix6",
-      "sha256": "746df1f36572e50b3edc0d83023fe3c9c0e3b4854b40255b4af6463d5bed081d"
+      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix7",
+      "sha256": "1ce31cfcaea947a7597643781707e87d62a05be7fe749a3d21d9bbe065cecfbc"
     },
     {
       "path": "structure.js",
@@ -240,12 +240,12 @@
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "791aac7c52d78afd453943c41236174e2424906eda0c55bd24c263427c16d4ca"
+      "sha256": "e476808b1f2574e4c73c965de852a979c4db06a070f58d3a9e5b56b1a4f2c2a9"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "7628b7ee3eeed654fb51415bba5a9991ce2b7e1462c6d28a4d4bcb7c07794bca"
+      "sha256": "93380ae209338cd4ca319ca9240225e9f8cbf84bb2778775f4aa0c17d5702547"
     },
     {
       "path": "engine/solo-route.js",
@@ -255,17 +255,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "4157a849226706ced7c9f6d3cbba2f74e7989d21727aba911f5eff2f9defa735"
+      "sha256": "dac6b87ac2fd436e14bc4fdbced4e0ed9292a6d6be603f5dbc069bb9e9eccaa8"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "8936b9d2700e73147c3c74ebef3a8f70cb124024695ec4cc8cc1d861cca8065e"
+      "sha256": "6293c05480aa78a3d621adbd0786a3d88c99e6f697919d964cf78634d1cd5874"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "23e8470424e15dfacf337896d6b52fc22e4311fc4eb989955521194d16818351"
+      "sha256": "e16f215c42bac02088e4bd5498921a682e6c6b1f78b4f27c71284a94e7ad5290"
     },
     {
       "path": "style.css",
@@ -275,7 +275,7 @@
     {
       "path": "source.html",
       "url": "review-next1-source.html",
-      "sha256": "54eb893e828394448ebfdf9219feaf21c7115a519289cdd3292bbe92df3b734d"
+      "sha256": "f7c444ff5cf9598418a48bb3e236621f5985178d4d6deceb12123564f54ac65c"
     },
     {
       "path": "privacy.html",
@@ -285,22 +285,22 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "2efd57140c60a2ef817eaa0aa2f8b004732b9608883cbe6dca6ce5915708ce11"
+      "sha256": "675ae34b0f324951d672cd669c3d90f9722f26b68958b76fd6b13942001127b3"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "77eb161205c6f559a0f4e51f180137a34404bcad8abe0a41103219c9385771ab"
+      "sha256": "8c2928f98034f1deaaf87643ab00ae65efe74d983629602160b216f528f78d70"
     },
     {
       "path": "gansett/index.html",
       "url": "review-next1/gansett/index.html",
-      "sha256": "f7de51637374ca95924e70a898e87ea917436bcd832e66ab00f370a3b342512b"
+      "sha256": "b0d8346137d32cea45304d6d7237e2df1e0e7289a2babeb06d055e07c2d00e3e"
     },
     {
       "path": "guinness/index.html",
       "url": "review-next1/guinness/index.html",
-      "sha256": "0cda6de4ba74b6b916bbd15361f638997f8904c1e28516cc0777a966cb581a10"
+      "sha256": "80c5f933c85c0983305670a6d3f50727e8a4475fb2ca478fa6e1e842557b6b5d"
     },
     {
       "path": "engine/studies.js",
@@ -319,13 +319,18 @@
     },
     {
       "path": "engine/review-next1-landmark-study.js",
-      "url": "engine/review-next1-landmark-study.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix6",
+      "url": "engine/review-next1-landmark-study.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix7",
       "sha256": "7ae31afe307f67e395d18f73987a1d7984e9fbaef691b70d6add0350e3c3275d"
     },
     {
       "path": "engine/review-next1-accent-cycle.js",
-      "url": "engine/review-next1-accent-cycle.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix6",
+      "url": "engine/review-next1-accent-cycle.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix7",
       "sha256": "9f069efaec4648d08c0cc5d6d1c4640f52db5edfef5452dc4bb7278f39f674fd"
+    },
+    {
+      "path": "engine/review-next1-score-enrollment.js",
+      "url": "engine/review-next1-score-enrollment.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix7",
+      "sha256": "dcf8eb62fd22cc0588c632340e2f72f5590176c72e464bb3720b9c98c8576bd1"
     }
   ],
   "assets": {
@@ -378,7 +383,8 @@
     "Advanced Testing Mix3: guided silver/cobalt print plate (explicit ink46 variant) and predictive macroblock loss ID48. Prior Mix2, Auto1, original auto43 and direct selector unchanged. Source and independently rendered synthetic software shader checks only; actual appearance remains unaccepted.",
     "Advanced Testing Mix4 guided-only additions: Donetsk-inspired original double-cross reconstruction ID49, projected optical density ID50 without geometric depth, calligraphic branching ID51, calibrated paired soccer-ball over-pupil reveal, and visual/live room frequency-zone lighting. Prior automatic scheduling, shader and scan/audio asset pins preserved. Source and synthetic rendering tests, not native acceptance.",
     "Advanced Testing Mix5 adds guided-only metal/acid ID53, hex glyph tunnel ID54, charcoal ID55, synthetic projected spectral sheets ID58, the paired three-face focused camera tour, and Advanced-only conservative pitch-pattern recurrence diagnostics. All previous auto and original asset/shader pins preserved. Source/software tests are not true scan depth, native scan appearance or audible acceptance.",
-    "Advanced Testing Mix6: FACE J source-anchored landmarks and separate monoline labels ID57, actual source-local lazy regional voxel material ID59, isolated measured tabletop/deeper arrival route fork, and observed odd pulse accent-cycle diagnostic. No automatic change; old shared routes and shader strings unchanged. Gaussian visibility/clearance are proxies; native appearance, audio and performance remain open."
+    "Advanced Testing Mix6: FACE J source-anchored landmarks and separate monoline labels ID57, actual source-local lazy regional voxel material ID59, isolated measured tabletop/deeper arrival route fork, and observed odd pulse accent-cycle diagnostic. No automatic change; old shared routes and shader strings unchanged. Gaussian visibility/clearance are proxies; native appearance, audio and performance remain open.",
+    "Advanced Testing Mix7: explicit opt-in Combined Planned musical score with deterministic seeded lease selection and a separately labeled silent replay example; actual rhythm evidence required. All ordinary auto and previous guided rows preserved. Thirty unbound capability records included as inert source only; no automatic enrollment of unapproved recipes, native audio or visual claims."
   ],
   "manifestInventory": {
     "room": [
