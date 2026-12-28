@@ -1,5 +1,5 @@
 {
-  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1",
+  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1",
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "probe": [
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "build-evidence.js",
-      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1",
-      "sha256": "d171bec7883015fa923c491ff3a3357b9cdb37bc7566e5a4b7a60d3d4d8e7380"
+      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1",
+      "sha256": "8be9d0c970ee817e4322abf35f3ab0d6795891e325a304f5a612ae39b46d8bf7"
     },
     {
       "path": "engine/art-direction.js",
@@ -134,8 +134,8 @@
     },
     {
       "path": "engine/scene.js",
-      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1",
-      "sha256": "07b0f98cb903c0d7d7847fc6300883b9944a0824162476bcc672f7b15b84cf67"
+      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1",
+      "sha256": "10d30840a0fb4db19ca1f37688f76df789d82255f36a1d456d7ddf60f02f1097"
     },
     {
       "path": "engine/shaders.js",
@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "review-next1/index.html",
-      "sha256": "ffc8a55867ee7f2f5f9cb486bf5d2307e72e5764343bcb45b5c439e97b45f9a8"
+      "sha256": "6ad9b0daff2b0633cdcad7715bace0afaa8cb0de440cdfb1748f80d5ee5ba0ea"
     },
     {
       "path": "mir.js",
@@ -219,8 +219,8 @@
     },
     {
       "path": "scene.js",
-      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1",
-      "sha256": "adf6ca5c5e62d3331242bc85a3f811d64807930d0b3a9f4a8b6378fd7cbb1cc0"
+      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1",
+      "sha256": "695122ecc0130577630779c174bfd5329fc5f2325bc020d2e20f6036d18503d0"
     },
     {
       "path": "structure.js",
@@ -240,12 +240,12 @@
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "e851cb41d588dbfa509da6727093f22c550552514ad7796cb699c95f16772fdd"
+      "sha256": "71afdbb6d264fc1bcb9062a0bec2aee29e48c6c4b777b29b4d3f2a0a09e86b49"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "0032a60dc6875a962e92b128e8edc93d48be09f2f0caac6cb9476d4239e2db46"
+      "sha256": "0d7fe321a6e645c7735a73d06273b06cf72278a29be5bcbf12439aefaeef1805"
     },
     {
       "path": "engine/solo-route.js",
@@ -255,17 +255,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "d241bfd6f8e4b577ec4be12bdf17a06882ad93383d319b8d53e16db00e465270"
+      "sha256": "670682fcabc14b5c38cd90cf464d1dfacbc664f962764c52fdb1df1811901a12"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "ce5efaccb0067386baeaecbc03909977951682ae5a5b664beda0b97b223d6760"
+      "sha256": "fae6d4f351e9c74bd5ad3ae3ce8bfa14b7d81ec7b5cb121019e62337dbe66199"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "11115ee02ec5f18e5049fce831a405034334720c3fa2656fcb22ef31e5ad5501"
+      "sha256": "e5ecf157952f4e4653a200ab8272ae04d87f4c57bb9057337325383a72230802"
     },
     {
       "path": "style.css",
@@ -275,7 +275,7 @@
     {
       "path": "source.html",
       "url": "review-next1-source.html",
-      "sha256": "7e6146eb22d0eea3454c6456ffb0bd741d53c5f83798bca7ef6acba92391443b"
+      "sha256": "841ba10fe0e065877f3f52d88c8a2b2ab473cdb63880586eda4367ed0757071b"
     },
     {
       "path": "privacy.html",
@@ -285,22 +285,22 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "6a6a91a218a49cd1bf0d017a0e78b8652e95bece9abcc0b9a03f72d88c49581e"
+      "sha256": "334b18da05cec2fdd11931c386db113e15d184047c4c24f9f41af5525a3131df"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "63b7f73394f9753167f09b56be13da653dd871081f40b8872cb780fd23286b1c"
+      "sha256": "d1e9b3a378d7e17ccba4ea7cff32d195be5fc4006a20563efc8d239550534954"
     },
     {
       "path": "gansett/index.html",
       "url": "review-next1/gansett/index.html",
-      "sha256": "8ce5e02fde6bf42b1ffc66625a072b542277ebb2b033585a8f31e97d36ab06b2"
+      "sha256": "2e9d4b470ea4c32ed85dcb249335b41b62ea71934b5f9ba76b8afcb8e798089c"
     },
     {
       "path": "guinness/index.html",
       "url": "review-next1/guinness/index.html",
-      "sha256": "d10e51fb56ae87f0c97b1acb8168619775eb69d35e28ac643655743c568c455f"
+      "sha256": "ec378d53a51f9e1db694c842faeea89d235d0ccf7e805aa8d10c32359295a899"
     },
     {
       "path": "engine/studies.js",
@@ -314,8 +314,8 @@
     },
     {
       "path": "review-next1-test-ui.css",
-      "url": "review-next1-test-ui.css?v=review-next1-ui2",
-      "sha256": "d3ad48a91e88b16105e0298dd928d21c8bf64593c502b0b383e4648bceeab7db"
+      "url": "review-next1-test-ui.css?v=review-next1-ui2-brand1",
+      "sha256": "37f39740c43873bc7744ac646c584e1471b91cb15e27d4bba4c1f5c3bc598f66"
     },
     {
       "path": "engine/review-next1-landmark-study.js",
@@ -435,7 +435,8 @@
     "Advanced Mix16 load1 candidate: receiving bytes extends per-asset inactivity timeout with an independent 15-minute cap; positive transfer reports refresh the current geometry watchdog without altering completed-file percentage. All scans, point counts, SHA checks and decoder/sorter inputs remain unchanged. Two worker buffer/receipt comparisons and loopback throttled/failure transfer tests passed; native and real WAN acceptance remain open. Development branch only; corresponding-source release archive has not been rebuilt.",
     "Advanced Load1 Cue1 development candidate: ordinary composition director no longer accepts a forecast or structural event in the exact discontinuity frame. A fresh next-frame event still works. Existing planned score behavior, selection/leases, visual treatments, audio files and scan pins unchanged. 92,483 source-level assertions including 92,160 no-jump plan/control/diagnostic equality checks; no native audio/visual evidence. Branch only.",
     "Advanced Queue1/Trace1 development candidate: preserves the Load1 download and Cue1 transport repairs and Queue1 retired-audio controls. Opt-in root ?test&audioTrace=1 captures actual CPU-submitted draw markers plus existing estimated audible clock for the 112-second permitted click fixture; no audio recorded or uploaded, no extra GL reads, no claim of physical timing, no changes to default composition or shared files. Synthetic 26,287 source/mock checks include all 218 cue opportunities through the 150 BPM segment. Source archive synchronized; no native or live deployment.",
-    "Trace1 independent offline grading companion: original 218-cue CSV identity, strict complete-frame schema, one-to-one causal corroborated attack matching, unique serial advances, observed tempo, estimated frame delay/drift, unexpected attacks and actual submitted uniform values. Missing cues never count as tempo evidence. 45 synthetic control assertions passed. Grader reports no native acceptance; no runtime changes."
+    "Trace1 independent offline grading companion: original 218-cue CSV identity, strict complete-frame schema, one-to-one causal corroborated attack matching, unique serial advances, observed tempo, estimated frame delay/drift, unexpected attacks and actual submitted uniform values. Missing cues never count as tempo evidence. 45 synthetic control assertions passed. Grader reports no native acceptance; no runtime changes.",
+    "Brand1 Advanced-only opt-in interface candidate: uses exactly keegan.biz shared paper/ink/red/green/yellow colors in control chrome, preserves black drawing surface and all scene/scan/effect/audio color palettes, ordinary/Review7 baseline CSS remains byte-identical. Simplifies typography casing and adds high-contrast controls/diagnostics. All derived site UI colors verified; exact cache/manifest/source archive synchronized, native appearance remains unverified. Development only; after native acceptance adapt same brand chrome to ordinary routes. Latest user feedback: decorative underlines and dropdown rules removed; selected controls use meaningful weight/color and retain keyboard focus."
   ],
   "manifestInventory": {
     "room": [
