@@ -268,6 +268,40 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   const sample=document.createElement('canvas');
   const pixels=sample.getContext('2d',{willReadFrequently:true});
   let video, pending, tones, photo;
+  // Local media only. Bound the pending decode lifecycle and the size of
+  // source frames before sampling. Keep the last successful media on failure.
+  const MEDIA_TIMEOUT=20000, IMAGE_MAX=32*1024*1024, VIDEO_MAX=256*1024*1024;
+  const deadlines=new WeakMap(), mediaURLs=new WeakMap();
+  function attachLocal(media,source) {
+    const url=URL.createObjectURL(source);mediaURLs.set(media,url);media.src=url;
+  }
+  function clearDeadline(media) {
+    const id=deadlines.get(media);
+    if(id!==undefined) clearTimeout(id);
+    deadlines.delete(media);
+  }
+  function failPending(media,message) {
+    if(pending!==media) return;
+    pending=null;
+    dispose(media);
+    status.textContent=message;
+    animate();
+  }
+  function beginPending(source,limit,message) {
+    dispose(pending);
+    pending=null;
+    if(!Number.isFinite(source.size)||source.size<=0||source.size>limit) {
+      status.textContent=message;animate();return false;
+    }
+    return true;
+  }
+  function startDeadline(media) {
+    deadlines.set(media,setTimeout(()=>failPending(media,'media took too long to open'),MEDIA_TIMEOUT));
+  }
+  function validFrame(w,h,maxSide,maxPixels) {
+    return Number.isInteger(w)&&Number.isInteger(h)&&w>0&&h>0&&
+      w<=maxSide&&h<=maxSide&&w*h<=maxPixels;
+  }
   const imageFile=control('image');
   function showMedia(still) {
     closeDrawing();
@@ -288,24 +322,23 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     const source=imageFile.files[0];
     imageFile.value='';
     if (!source) return;
-    dispose(pending);
+    if(!beginPending(source,IMAGE_MAX,'choose an image up to 32 MB'))return;
     const img=pending=new Image();
     status.textContent='loading…';
     img.onerror=()=>{
-      if (pending!==img) return;
-      dispose(img);
-      pending=null;
-      status.textContent='can’t open image';
+      failPending(img,'can’t open image');
     };
     img.onload=()=>{
       if (pending!==img) return;
-      if (!img.naturalWidth || !img.naturalHeight) return img.onerror();
+      if(!validFrame(img.naturalWidth,img.naturalHeight,8192,33554432))
+        return failPending(img,'image dimensions are too large (8,192 pixels per side, 32 MP max)');
       // Snapshot one frame, including for animated image files.
       const still=document.createElement('canvas');
       const scale=Math.min(1,2048/Math.max(img.naturalWidth,img.naturalHeight));
       still.width=Math.max(1,Math.round(img.naturalWidth*scale));
       still.height=Math.max(1,Math.round(img.naturalHeight*scale));
-      still.getContext('2d').drawImage(img,0,0,still.width,still.height);
+      try{still.getContext('2d').drawImage(img,0,0,still.width,still.height)}
+      catch(error){return failPending(img,'can’t sample image')}
       dispose(img);
       pending=null;
       dispose(video);
@@ -315,19 +348,21 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
       draw();
       animate();
     };
-    img.src=URL.createObjectURL(source);
+    startDeadline(img);
+    try{attachLocal(img,source)}catch(error){failPending(img,'can’t open image')}
   };
   function dispose(v) {
     if (!v) return;
+    clearDeadline(v);
+    const url=mediaURLs.get(v);if(url)URL.revokeObjectURL(url);
+    mediaURLs.delete(v);
     if (v instanceof HTMLImageElement) {
       v.onload=v.onerror=null;
-      URL.revokeObjectURL(v.src);
       v.removeAttribute('src');
       return;
     }
-    v.onloadeddata=v.onerror=v.onseeked=v.onended=null;
+    v.onloadedmetadata=v.onloadeddata=v.onerror=v.onseeked=v.onended=null;
     v.pause();
-    URL.revokeObjectURL(v.src);
     v.removeAttribute('src');
     v.load();
   }
@@ -349,19 +384,28 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     const source=file.files[0];
     file.value='';
     if (!source) return;
-    dispose(pending);
+    if(!beginPending(source,VIDEO_MAX,'choose a video up to 256 MB'))return;
     const v=pending=document.createElement('video');
     v.muted=true;
     v.playsInline=true;
     v.preload="auto";
     v.defaultMuted=true;
     v.onerror=()=>{
-      if (v===video) removeMedia();
-      else if (v===pending) { dispose(v); pending=null; }
-      status.textContent='can’t open video';
+      if (v===video) {removeMedia();status.textContent='can’t open video'}
+      else failPending(v,'can’t open video');
+    };
+    function validVideo() {
+      return validFrame(v.videoWidth,v.videoHeight,4096,16777216)&&Number.isFinite(v.duration)&&v.duration>0;
+    }
+    v.onloadedmetadata=()=>{
+      if(v!==pending)return;
+      if(!validVideo()) failPending(v,'unsupported video dimensions or duration (4,096 pixels per side max)');
     };
     v.onloadeddata=()=>{
-      if (!v.videoWidth || !Number.isFinite(v.duration) || !v.duration) return v.onerror();
+      if(v!==pending)return;
+      if(!validVideo()) return failPending(v,'unsupported video dimensions or duration (4,096 pixels per side max)');
+      clearDeadline(v);
+      v.onloadedmetadata=v.onloadeddata=null;
       dispose(video);
       photo=null;
       video=v;
@@ -376,7 +420,8 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
       animate();
     };
     status.textContent='loading…';
-    v.src=URL.createObjectURL(source);
+    startDeadline(v);
+    try{attachLocal(v,source)}catch(error){failPending(v,'can’t open video')}
   };
   seek.oninput=()=>{ video.currentTime=+seek.value; };
   control('speed').onchange=e=>{video.playbackRate=+e.target.value;};
