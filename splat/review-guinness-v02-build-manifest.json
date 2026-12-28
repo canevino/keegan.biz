@@ -160,7 +160,7 @@
     {
       "path": "index.html",
       "url": "review-next1/index.html",
-      "sha256": "6ad9b0daff2b0633cdcad7715bace0afaa8cb0de440cdfb1748f80d5ee5ba0ea"
+      "sha256": "cb6edfbc4e8b9c64e20b199df337ed491e656206d38dd8c528fc5748bd845505"
     },
     {
       "path": "mir.js",
@@ -225,12 +225,12 @@
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "71afdbb6d264fc1bcb9062a0bec2aee29e48c6c4b777b29b4d3f2a0a09e86b49"
+      "sha256": "50e9f277c28bde50d45deb68faeac6079ca7e7cea6b854a16c28c46b43924510"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "0d7fe321a6e645c7735a73d06273b06cf72278a29be5bcbf12439aefaeef1805"
+      "sha256": "8926fe6609bcd42d00400b9838253f90b26103ecf87eb95b2e7e9db186e33dcc"
     },
     {
       "path": "engine/solo-route.js",
@@ -240,17 +240,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "670682fcabc14b5c38cd90cf464d1dfacbc664f962764c52fdb1df1811901a12"
+      "sha256": "46042876d5d97b376cb936bc95e5978731c7a98f830e3ca84d12fbcdaaa6fc3d"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "fae6d4f351e9c74bd5ad3ae3ce8bfa14b7d81ec7b5cb121019e62337dbe66199"
+      "sha256": "a6854f5a1482072b182b6ee6d270c8b61573c05c51d0a1a5672a12e830f8fe38"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "e5ecf157952f4e4653a200ab8272ae04d87f4c57bb9057337325383a72230802"
+      "sha256": "a4fd519df54d77ab15dbf55a739594a9ebc822e5dc7d1cb078592c20436366fd"
     },
     {
       "path": "style.css",
@@ -260,7 +260,7 @@
     {
       "path": "source.html",
       "url": "review-next1-source.html",
-      "sha256": "841ba10fe0e065877f3f52d88c8a2b2ab473cdb63880586eda4367ed0757071b"
+      "sha256": "af1608a54eaeb71a0a35680be82b24a22355280ab58f46d647da0442f0ace4f4"
     },
     {
       "path": "privacy.html",
@@ -270,17 +270,17 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "334b18da05cec2fdd11931c386db113e15d184047c4c24f9f41af5525a3131df"
+      "sha256": "5c2616eabb92b6b4ab8d78c95070a6dbade340e089f9f8b2f7262da7bdc2b589"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "d1e9b3a378d7e17ccba4ea7cff32d195be5fc4006a20563efc8d239550534954"
+      "sha256": "e2ff245d31d889ef05d8717a9fd6d3dd8d1a27816f7f63e46bd54665c8c67480"
     },
     {
       "path": "gansett/index.html",
       "url": "review-next1/gansett/index.html",
-      "sha256": "2e9d4b470ea4c32ed85dcb249335b41b62ea71934b5f9ba76b8afcb8e798089c"
+      "sha256": "6d0afc526b1c47f2645ea838e01fc4b31bf0cadf05c3457d9da7ad8edab6484e"
     },
     {
       "path": "engine/studies.js",
@@ -417,7 +417,7 @@
     "assets/object-manifest-guinness-v02.json": "21c00b350275bb9cf9b745c2e13f79208a4ba190c186477e20a62b59c3556d98",
     "assets/guinness-v02.spz": "b68003750930151d1d63ae70d3f1b9afafb1fa9966f09216b02e0e60d73076a1"
   },
-  "notes": "Isolated, noindex Guinness V02 solo review only; all other Splat pages unchanged. Exact source/derivative receipts; browser-native appearance pending.",
+  "notes": "Isolated, noindex Guinness V02 solo review only; all other Splat pages unchanged. Exact source/derivative receipts; browser-native appearance pending. EyeUpload1: inherited Advanced response pins refreshed only; this can-specific build and rendering code unchanged. Measured1: inherited Advanced response pins refreshed only; this can-specific build, original effect import and rendering code unchanged.",
   "manifestInventory": {
     "room": [
       [
