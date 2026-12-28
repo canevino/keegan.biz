@@ -3,35 +3,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://keegan.biz/menu/">
 <title>Penny Farthing • Menu studio</title>
 <style>
 @font-face{font-family:"Menu Cormorant";src:url("heading.ttf") format("truetype");font-weight:700;font-style:italic;font-display:swap}
+@font-face{font-family:"Menu Dancing";src:url("dancing.ttf") format("truetype");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Menu Garamond";src:url("eb-garamond.ttf") format("truetype");font-weight:400 800;font-style:normal;font-display:swap}
+:root{--paper:#ece7d7;--ink:#11110f;--green:#006a44;--red:#c1272d;--yellow:#fdb913}
 *{box-sizing:border-box}
-body{margin:0;color:#232640;background:#fff;font:14px system-ui}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px Helvetica,Arial,sans-serif}
 header,nav,.bar,.row,.options{display:flex;align-items:center;gap:8px}
-header{padding:16px 3vw;border-bottom:1px solid #ddd;justify-content:space-between;flex-wrap:wrap}
-a{color:#91193c;text-decoration:none;font-weight:650}
-h1{font:italic 700 30px "Menu Cormorant",Georgia,serif;margin:4px 0 0}
-button,input,select,textarea{font:inherit;border:1px solid #dcdad6;background:white;color:inherit;padding:9px;min-width:0;border-radius:0}
-button{cursor:pointer;font-weight:550}
-button:hover{border-color:#91193c;color:#91193c}
-#print{background:#91193c;color:white;padding-inline:16px}
+header{padding:20px 3vw;justify-content:space-between;flex-wrap:wrap}
+a{color:var(--green);text-decoration:none;font-weight:700}
+h1{color:var(--green);font:700 28px Helvetica,Arial,sans-serif;margin:4px 0 0}
+button,input,select,textarea{font:inherit;border:1px solid rgba(17,17,15,.22);background:white;color:inherit;padding:9px;min-width:0;border-radius:0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+button{cursor:pointer;font-weight:700}
+button:hover{border-color:var(--red);color:var(--red)}
+#print{background:var(--green);border-color:var(--green);color:white;padding-inline:16px}
 main{display:grid;grid-template-columns:minmax(360px,34%) minmax(0,1fr);gap:3vw;padding:24px 3vw}
-section{margin:17px 0;padding:12px 0;border-top:1px solid #deddd8}
+section{margin:22px 0;padding:12px 0}
 input,textarea{width:100%}
 textarea{resize:vertical;line-height:1.3;min-height:70px}
-.bar input{font:italic 700 22px "Menu Cormorant",Georgia,serif;border:0;border-bottom:1px solid #ddd}
+.bar input{font:700 21px Helvetica,Arial,sans-serif;color:var(--green)}
 .bar button,.row button{border:none;padding:6px;min-width:26px;font-size:17px}
 button:disabled{opacity:.3;cursor:default}
-article{padding:12px 0;border-bottom:1px solid #eee;margin-bottom:7px}
+article{padding:10px 0;margin-bottom:7px}
 article>textarea,section>textarea{margin-top:6px;color:#575764}
 .row input:nth-child(2){width:29%;flex:none}
 aside{position:sticky;top:14px;align-self:start;max-height:96vh;overflow:auto;padding:0 8px 16px}
-figure svg{display:block;width:100%;height:auto;background:white;box-shadow:0 2px 8px #24202f18}
+figure svg{display:block;width:100%;height:auto;background:white;box-shadow:none}
 figure{margin:12px 0 22px}
 figcaption{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
 small,figcaption,.hint{color:#585963;font-size:12px;line-height:1.4}
-.options{flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #deddd8;align-items:flex-end}
+.options{flex-wrap:wrap;padding:12px 0;align-items:flex-end}
 .options label,.section-layout label{display:flex;flex-direction:column;gap:4px;font-size:12px}
 .section-layout{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
 .section-layout input{width:auto}
@@ -47,7 +52,7 @@ small,figcaption,.hint{color:#585963;font-size:12px;line-height:1.4}
 <main>
 <div id="editor">
 <small id="status" role="status">Loading original menu</small>
-<div class="options"><label>Heading font<select id="heading-font"></select></label><label>Body font<select id="body-font"></select></label><button id="restore" type="button">Restore original menu</button></div>
+<div class="options"><label>Heading font<select id="heading-font"></select></label><label>Body font<select id="body-font"></select></label><button id="original-type" type="button">Original typography</button><button id="restore" type="button">Restore original menu</button></div>
 <div id="forms"></div><button id="add">+ Add section</button>
 <div id="wifi-group"><label class="hint" for="wifi-password">Guest Wi-Fi password (optional; only included in this session’s print and export)</label><input type="password" id="wifi-password" autocomplete="off" placeholder="Enter password for printed menu"></div>
 </div>
@@ -417,6 +422,8 @@ const original=[
  }
 ];
 const fontChoices={
+ dancing:{label:'Dancing Script (original heading style)',style:'normal',weight:'700',family:'"Menu Dancing", cursive',bundled:true,headingOnly:true},
+ garamond:{label:'EB Garamond (original serif style)',family:'"Menu Garamond", Georgia, serif',weight:'700',bundled:true},
  cormorant:{label:'Cormorant Garamond Bold Italic (bundled)',style:'italic',weight:'700',family:'"Menu Cormorant", Georgia, serif'},
  georgia:{label:'Georgia',family:'Georgia, "Times New Roman", serif'},
  baskerville:{label:'Baskerville',family:'Baskerville, "Palatino Linotype", Georgia, serif'},
@@ -438,13 +445,14 @@ function normalize(value){
    items:(Array.isArray(s.items)?s.items:[]).slice(0,500).filter(Array.isArray).map(a=>[clean(a[0]),clean(a[1]),clean(a[2])])}
  });
 }
-let data=normalize(clone(original)),fonts={heading:'cormorant',body:'georgia'},saved=false;
+const defaultFonts={heading:'dancing',body:'garamond'};
+let data=normalize(clone(original)),fonts={...defaultFonts},saved=false;
 try{
  const existing=JSON.parse(localStorage.getItem(key));
  if(existing&&Array.isArray(existing.sections)){
   const checked=normalize(existing.sections);
   if(checked){data=checked;saved=true;}
-  for(const role of ['heading','body'])if(Object.hasOwn(fontChoices,existing.fonts?.[role])&&(role!=='body'||existing.fonts[role]!=='cormorant'))fonts[role]=existing.fonts[role];
+  for(const role of ['heading','body'])if(Object.hasOwn(fontChoices,existing.fonts?.[role])&&(role!=='body'||!['cormorant','dancing'].includes(existing.fonts[role])))fonts[role]=existing.fonts[role];
  }else{
   const prior=JSON.parse(localStorage.getItem('penny-menu-v1'));
   const priorSample=[["Breakfast",[["Baked croissant","$6.50","Warm butter croissant with strawberry preserves."],["Garden omelette","$11.95","Fresh herbs, cheddar and spinach with toasted sourdough."],["Belgian waffle","$9.50","Whipped cream, maple syrup and berries."]]],["Lunch",[["Soup of the day","$5–$8","Served with a warm roll."],["Cucumber sandwiches","$8.95","Dill cream cheese and thinly sliced cucumber."],["Quiche Lorraine","$12.50","With mixed greens and lemon vinaigrette."]]],["Afternoon Tea",[["Cream tea","$14.00","Two warm scones, clotted cream, preserves and a pot of tea."],["Traditional tea","$28.00","A selection of finger sandwiches, scones and miniature cakes."]]],["From the Bakery",[["Lemon tart","$5.50",""],["Victoria sponge","$6.00","Vanilla sponge with raspberry jam and cream."]]],["Drinks",[["Pot of tea","$4.50","English Breakfast, Earl Grey or Darjeeling."],["London Fog","$5.00","Earl Grey, vanilla and steamed milk."],["Lemonade","$3.50",""]]]];
@@ -494,11 +502,12 @@ function save(){
 function update(){save();draw();}
 function refresh(){edit();update();}
 for(const role of ['heading','body']){
- const select=$(role+'-font');for(const [id,face] of Object.entries(fontChoices)){if(role==='body'&&id==='cormorant')continue;const option=node('option',select,face.label);option.value=id;}
+ const select=$(role+'-font');for(const [id,face] of Object.entries(fontChoices)){if(role==='body'&&['cormorant','dancing'].includes(id))continue;const option=node('option',select,face.label);option.value=id;}
  select.value=fonts[role];select.onchange=()=>{fonts[role]=select.value;update()};
 }
+$('original-type').onclick=()=>{fonts={...defaultFonts};$('heading-font').value=fonts.heading;$('body-font').value=fonts.body;update();};
 $('restore').onclick=()=>{if(!confirm('Restore the full original menu and default fonts? Current menu edits will be replaced.'))return;
- data=normalize(clone(original));fonts={heading:'cormorant',body:'georgia'};$('heading-font').value=fonts.heading;$('body-font').value=fonts.body;$('wifi-password').value='';refresh();};
+ data=normalize(clone(original));fonts={...defaultFonts};$('heading-font').value=fonts.heading;$('body-font').value=fonts.body;$('wifi-password').value='';refresh();};
 $('add').onclick=()=>{data.push(blank());refresh();$('forms').lastChild.querySelector('input').focus()};
 $('wifi-password').oninput=draw; // Deliberately never written to localStorage.
 function sectionNote(s){return s.note+(s.wifi&&$('wifi-password').value?'   Password: '+$('wifi-password').value:'');}
@@ -506,12 +515,12 @@ function download(name,type,content){const a=document.createElement('a');a.href=
 $('txt').onclick=()=>download('penny-farthing.txt','text/plain;charset=utf-8',data.map(s=>[s.title,s.intro,...s.items.map(([name,price,desc])=>name+(price?'\t'+price:'')+(desc?'\n  '+desc:'')),sectionNote(s)].filter(Boolean).join('\n')).join('\n\n'));
 $('print').onclick=()=>window.print();
 const ctx=document.createElement('canvas').getContext('2d');
-const colors={heading:'#22266b',name:'#9d0634',body:'#242124',muted:'#585963'};
+const colors={heading:'#190b59',name:'#91052e',body:'#191719',muted:'#51494b'};
 let styles;
 function setStyles(){
  const h=fontChoices[fonts.heading].family,b=fontChoices[fonts.body].family;
- styles={heading:[22,h,fontChoices[fonts.heading].weight||'normal',colors.heading,fontChoices[fonts.heading].style||'normal'],subhead:[14,h,'bold',colors.heading,fontChoices[fonts.heading].style||'normal'],name:[12.5,b,'bold',colors.name],
- body:[11.6,b,'normal',colors.body],intro:[11.4,b,'normal',colors.body],note:[10.3,b,'normal',colors.body],tea:[12,b,'normal',colors.body]};
+ styles={heading:[26,h,fontChoices[fonts.heading].weight||'bold',colors.heading,fontChoices[fonts.heading].style||'normal'],subhead:[19,h,fontChoices[fonts.heading].weight||'bold',colors.heading,fontChoices[fonts.heading].style||'normal'],category:[14,b,'bold',colors.name],
+ name:[14,b,'bold',colors.name],body:[12.4,b,'normal',colors.body],intro:[12.2,b,'normal',colors.body],note:[10.8,b,'normal',colors.body],tea:[13,b,'normal',colors.body]};
 }
 function width(str,type){const [size,font,weight,fill,style='normal']=styles[type];ctx.font=style+' '+weight+' '+size+'px '+font;return ctx.measureText(str).width;}
 function wrap(str,type,max){
@@ -529,21 +538,27 @@ function wrap(str,type,max){
 }
 // Retain the original PDF's normalized cubic price-leader artwork.
 const rule='M1 .5C1 .592 1 .596 .9998 .659C.9997 .701 .9996 .723 .9995 .727C.9993 .729 .6845 .975 .5199 .987C.3458 1 .0007 .782 .0007 .779C.0005 .751 .0003 .747 .0002 .697C.0002 .695 0 .499 0 .499C.0002 .296 .0002 .233 .0007 .221C.0008 .219 .3458 0 .5199 .013C.6846 .025 .9994 .270 .9995 .273C.9996 .295 .9997 .300 .9998 .340C1 .404 1 .409 1 .500';
-let logo='logo.png',fontUrl='',fontLicense='',assetsReady=false;
-const NS='http://www.w3.org/2000/svg',TOP=30,BOTTOM=582,COL=342,LEFT=30,RIGHT=420;
+let logo='logo.png',assetsReady=false;
+const bundles=[
+ {family:'Menu Cormorant',file:'heading.ttf',weight:'700',style:'italic',license:'OFL.txt'},
+ {family:'Menu Dancing',file:'dancing.ttf',weight:'400 700',style:'normal',license:'Dancing-Script-OFL.txt'},
+ {family:'Menu Garamond',file:'eb-garamond.ttf',weight:'400 800',style:'normal',license:'EB-Garamond-OFL.txt'}
+];
+const NS='http://www.w3.org/2000/svg',TOP=24,BOTTOM=588,COL=344,LEFT=26,RIGHT=422;
 function draw(){
  setStyles();
  const root=$('pages');root.replaceChildren();
  let sheet,x,y,col=-1,startY;
  function shape(tag,attrs){const el=document.createElementNS(NS,tag);for(const k in attrs)el.setAttribute(k,attrs[k]);sheet.append(el);return el}
- function label(str,type,left,base,anchor='start'){const [size,font,weight,fill,style='normal']=styles[type];shape('text',{x:left,y:base,'font-family':font,'font-size':size,'font-weight':weight,'font-style':style,fill,'text-anchor':anchor}).textContent=str;}
+ function label(str,type,left,base,anchor='start'){const [size,font,weight,fill,style='normal']=styles[type];shape('text',{x:left,y:base,'font-family':font,'font-size':size,'font-weight':weight,'font-style':style,'font-variant-ligatures':'none','style':'font-feature-settings: "liga" 0, "clig" 0',fill,'text-anchor':anchor}).textContent=str;}
  function exportPage(source){
   const copy=source.cloneNode(true);
-  if(fontUrl&&fontLicense&&copy.querySelector('[font-family*="Menu Cormorant"]')){
+  const used=bundles.filter(b=>b.url&&b.notice&&copy.querySelector('[font-family*="'+b.family+'"]'));
+  if(used.length){
    const defs=document.createElementNS(NS,'defs'),st=document.createElementNS(NS,'style');
-   st.textContent='@font-face{font-family:"Menu Cormorant";src:url("'+fontUrl+'") format("truetype");font-weight:700;font-style:italic;}';
+   st.textContent=used.map(b=>'@font-face{font-family:"'+b.family+'";src:url("'+b.url+'") format("truetype");font-weight:'+b.weight+';font-style:'+b.style+';}').join(' ');
    defs.append(st);copy.prepend(defs);
-   const lic=document.createElementNS(NS,'metadata');lic.textContent=fontLicense;copy.prepend(lic);
+   const lic=document.createElementNS(NS,'metadata');lic.textContent=used.map(b=>b.notice).join('\n\n');copy.prepend(lic);
   }
   return new XMLSerializer().serializeToString(copy);
  }
@@ -554,70 +569,73 @@ function draw(){
    sheet=document.createElementNS(NS,'svg');for(const [k,v] of Object.entries({viewBox:'0 0 792 612',width:'792pt',height:'612pt','role':'img','aria-label':'Menu page '+num}))sheet.setAttribute(k,v);
    fig.append(sheet);const page=sheet,cap=node('figcaption',fig,'Page '+num);
    action(cap,'Export SVG',()=>download('menu-'+num+'.svg','image/svg+xml',exportPage(page))).disabled=!assetsReady;
-   shape('path',{d:'M396 30V582',stroke:'#b9b1a8','stroke-dasharray':'1.2 3.2','stroke-width':.55});
-   if(col===0){shape('image',{href:logo,x:68,y:TOP,width:266,height:58,preserveAspectRatio:'xMidYMid meet'});y+=65;}
+   shape('path',{d:'M396 24V588',stroke:'#b8b0ad','stroke-width':.55});
+   if(col===0){shape('image',{href:logo,x:65,y:TOP,width:266,height:61.45,preserveAspectRatio:'xMidYMid meet'});y+=69;}
   }
   startY=y;
  }
  function ensure(h){if(y+h>BOTTOM&&y>startY)next();}
- function decoration(cx,base){
-  // Small cross-stitch ornaments beside the heading; no full-page border.
-  for(let i=-1;i<=1;i++){
-   const p=cx+i*4;shape('path',{d:'M'+(p-1.4)+' '+(base-1.4)+'l2.8 2.8m0 -2.8l-2.8 2.8',stroke:'#9d0634','stroke-width':.5,fill:'none'});
-  }
- }
  next();
- for(const s of data){
-  const {title,items,intro,start,compact}=s,note=sectionNote(s);
+ for(let sectionIndex=0;sectionIndex<data.length;sectionIndex++){
+  const s=data[sectionIndex],{title,items,intro,start,compact}=s,note=sectionNote(s);
+  const lastInColumn=!data[sectionIndex+1]||['column','page'].includes(data[sectionIndex+1].start);
   if(start==='column'&&y>startY)next();
   if(start==='page'){if(y>startY)next();if(col%2)next();}
-  const hType=compact?'subhead':'heading',headHeight=compact?17:27,heads=wrap(title,hType,COL-22);
-  const introLines=wrap(intro,'intro',COL-20),noteLines=wrap(note,'note',COL-6);
+  const isSmall=!compact&&['Toasties','Sandwiches','Pasties'].includes(title),hType=compact?'category':isSmall?'subhead':'heading',headHeight=compact?18:isSmall?23:30,heads=wrap(title,hType,COL-18);
+  const introLines=wrap(intro,'intro',COL-18);
+  const noteParts=note.split('\n'),lastNote=noteParts.at(-1)||'';
+  // Preserve the original bottom order instruction as its own distinct footer.
+  const orderFooter=title==='Herbal Teas*'&&lastNote.startsWith('Please place your order')?noteParts.pop():'';
+  const noteLines=wrap(noteParts.join('\n'),'note',COL-6),orderLines=wrap(orderFooter,'name',COL-6);
   const rows=items.filter(a=>a.some(v=>v.trim())).map(([name,price,desc])=>{
    const type=compact?'tea':'name',priceW=price.trim()?Math.min(112,width(price.trim(),type)+2):0;
    const names=wrap(name,type,COL-(priceW?priceW+14:0)),prices=wrap(price,type,112);
-   const lines=Array.from({length:Math.max(names.length,prices.length)},(_,i)=>({name:names[i],price:prices[i],type,height:compact?13:15}));
-   for(const line of wrap(desc,'body',COL-18))lines.push({desc:line,height:13.3});
+   const lines=Array.from({length:Math.max(names.length,prices.length)},(_,i)=>({name:names[i],price:prices[i],type,height:compact?16:15.5}));
+   for(const line of wrap(desc,'body',COL-15))lines.push({desc:line,height:14.2});
    return lines;
   });
-  if(!heads.length&&!introLines.length&&!rows.length&&!noteLines.length)continue;
+  if(!heads.length&&!introLines.length&&!rows.length&&!noteLines.length&&!orderLines.length)continue;
   // Keep a section heading and its introduction/first item together; long
   // sections then paginate one item at a time with no clipped text.
-  const headerHeight=heads.length*headHeight+(heads.length?3:0)+introLines.length*13.5+(introLines.length?5:0);
+  const headerHeight=heads.length*headHeight+(heads.length?2:0)+introLines.length*14.5+(introLines.length?5:0);
   const firstHeight=rows.length?Math.min(75,rows[0].reduce((sum,l)=>sum+l.height,0)):0;
   ensure(headerHeight+firstHeight);
   for(const line of heads){
-   ensure(headHeight);const baseline=y+(compact?12:20);
-   label(line,hType,x+COL/2,baseline,'middle');
-   const w=width(line,hType);
-   if(!compact&&w<COL-76){decoration(x+COL/2-w/2-18,baseline-6);decoration(x+COL/2+w/2+18,baseline-6);}
+   ensure(headHeight);const baseline=y+(compact?14:isSmall?18:24);
+   label(line,hType,compact?x:x+COL/2,baseline,compact?'start':'middle');
    y+=headHeight;
   }
-  if(heads.length)y+=3;
-  for(const line of introLines){ensure(13.5);label(line,'intro',x+COL/2,y+10.5,'middle');y+=13.5;}
+  if(heads.length)y+=2;
+  for(const line of introLines){ensure(14.5);label(line,'intro',title==='Baked Goods'?x:x+COL/2,y+12,title==='Baked Goods'?'start':'middle');y+=14.5;}
   if(introLines.length)y+=5;
   for(const lines of rows){
    const height=lines.reduce((sum,l)=>sum+l.height,0);
    if(height<=BOTTOM-TOP)ensure(height);
    for(const l of lines){
     ensure(l.height);
-    if(l.name)label(l.name,l.type,x,y+(compact?10.5:12));
-    if(l.price)label(l.price,l.type,x+COL,y+(compact?10.5:12),'end');
+    if(l.name)label(l.name,l.type,x+(compact?14:0),y+(compact?12:13));
+    if(l.price)label(l.price,l.type,x+COL,y+(compact?12:13),'end');
     if(l.name&&l.price&&!compact){
      const s=width(l.name,l.type)+6,len=COL-s-width(l.price,l.type)-5;
-     if(len>5)shape('path',{d:rule,fill:colors.name,transform:'translate('+(x+s)+' '+(y+9)+') scale('+len+' .65)'});
+     if(len>5)shape('path',{d:rule,fill:colors.name,transform:'translate('+(x+s)+' '+(y+10)+') scale('+len+' .55)'});
     }
-    if(l.desc)label(l.desc,'body',x+12,y+10.8);
+    if(l.desc)label(l.desc,'body',x+12,y+12.1);
     y+=l.height;
    }
-   y+=compact?1:5;
+   y+=compact?1:3;
   }
   if(noteLines.length){
-   const noteHeight=noteLines.length*12+10;if(noteHeight<=BOTTOM-TOP)ensure(noteHeight);
+   const noteHeight=noteLines.length*12.6+9;if(noteHeight<=BOTTOM-TOP)ensure(noteHeight);
+   if(lastInColumn&&!orderLines.length&&y+noteHeight<=BOTTOM)y=Math.max(y,BOTTOM-noteHeight);
    shape('path',{d:'M'+(x+4)+' '+(y+2)+'h'+(COL-8),stroke:'#b9b1a8','stroke-width':.5});
-   y+=9;for(const line of noteLines){ensure(12);label(line,'note',x+3,y+9.8);y+=12;}
+   y+=8;for(const line of noteLines){ensure(12.6);label(line,'note',x+3,y+10.7);y+=12.6;}
   }
-  y+=compact?6:9;
+  if(orderLines.length){
+   const orderHeight=orderLines.length*16+5;ensure(orderHeight);
+   if(lastInColumn&&y+orderHeight<=BOTTOM)y=Math.max(y,BOTTOM-orderHeight);
+   for(const line of orderLines){ensure(16);label(line,'name',x+COL/2,y+13,'middle');y+=16;}
+  }
+  y+=compact?4:8;
  }
  $('count').textContent=root.children.length+(root.children.length===1?' page':' pages');
 }
@@ -626,8 +644,10 @@ async function asset(path){
  const response=await fetch(path);if(!response.ok)throw Error('Artwork unavailable');
  const blob=new Blob([await response.arrayBuffer()],{type:path.endsWith('.ttf')?'font/ttf':'image/png'});return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)});
 }
-Promise.all([asset('logo.png'),asset('heading.ttf'),fetch('OFL.txt').then(r=>{if(!r.ok)throw Error('Font license unavailable');return r.text()}),document.fonts.load('italic 700 22px "Menu Cormorant"')])
- .then(([image,embedded,license,faces])=>{if(!faces.length)throw Error('Font unavailable');logo=image;fontUrl=embedded;fontLicense=license;assetsReady=true;draw();$('print').disabled=false})
+Promise.all([asset('logo.png'),...bundles.map(async b=>{
+ const [url,notice,faces,bodyFaces]=await Promise.all([asset(b.file),fetch(b.license).then(r=>{if(!r.ok)throw Error('Font license unavailable');return r.text()}),document.fonts.load(b.style+' 700 22px "'+b.family+'"'),document.fonts.load(b.style+' '+(b.family==='Menu Garamond'?'400':'700')+' 13px "'+b.family+'"')]);
+ if(!faces.length||!bodyFaces.length)throw Error('Font unavailable');b.url=url;b.notice=notice;
+})]).then(([image])=>{logo=image;assetsReady=true;draw();$('print').disabled=false})
  .catch(()=>{$('status').textContent='Could not load artwork or font. Reload before printing.';draw()});
 </script>
 </html>
