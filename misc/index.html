@@ -2169,7 +2169,7 @@
     }
 
   </style>
-  <link rel="stylesheet" href="/misc/knit.css?v=stitch-3">
+  <link rel="stylesheet" href="/misc/knit.css?v=stitch-5">
   <script type="module" src="/misc/knit.js?v=stitch-4"></script>
 <style>
 .home #scarf { top: calc(50% + 184px); }
@@ -2973,23 +2973,25 @@
             <button class="letterpress-close" aria-label="Close stitch">×</button>
           </div>
           <canvas width="1440" height="900" aria-label="Knitted swatch"></canvas>
-          <div class="knit-controls">
-            <label>pattern<select id="knit-pattern"><option>rosette</option><option>tide</option><option>contour</option><option>fir</option></select></label>
-            <label>palette<select id="knit-palette"></select></label>
-            <label>texture<select id="knit-stitch"><option>jersey</option><option>rib</option><option>seed</option></select></label>
-            <label>density<input id="knit-density" type="range" min="56" max="144" step="4" value="100"></label>
-          </div>
-          <div class="letterpress-actions">
-            <button id="knit-rotate" title="Change yarn order"><span id="knit-colors" aria-hidden="true"></span>swap colors</button>
-            <button id="knit-play" aria-pressed="false">motion off</button>
+          <div class="letterpress-actions knit-primary">
             <button id="knit-random">randomize</button>
-            <label id="knit-cycle"><input type="checkbox" id="knit-auto"> auto · 30s</label>
+            <button id="knit-play" aria-pressed="false">motion off</button>
             <button id="knit-expand">full screen</button>
             <button id="knit-files" aria-expanded="false" aria-controls="knit-tools">files</button>
           </div>
           <div class="letterpress-actions" id="knit-tools" hidden>
             <button id="knit-save">save png</button>
             <button id="knit-record">save video</button>
+          </div>
+          <div class="knit-controls">
+            <label>pattern<select id="knit-pattern"><option>rosette</option><option>tide</option><option>contour</option><option>fir</option></select></label>
+            <label>palette<select id="knit-palette"></select></label>
+            <label>texture<select id="knit-stitch"><option>jersey</option><option>rib</option><option>seed</option></select></label>
+            <label>density<input id="knit-density" type="range" min="56" max="144" step="4" value="100"></label>
+          </div>
+          <div class="letterpress-actions knit-secondary">
+            <button id="knit-rotate" title="Change yarn order"><span id="knit-colors" aria-hidden="true"></span>swap colors</button>
+            <label id="knit-cycle"><input type="checkbox" id="knit-auto"> auto change (30s)</label>
           </div>
           <button class="how-link" type="button" data-how="stitch">how it works</button>
         </div>
@@ -3025,16 +3027,12 @@
       const style=doc.createElement('style');
       style.textContent=`
         html { overflow:hidden }
-        body { display:flow-root; padding:0; background:transparent; color:#006a44 }
+        body { display:flow-root; padding:0; background:transparent }
         h1,body>footer:last-of-type { display:none }
-        #view { padding:26px 0 16px }
-        main { margin:20px 0 0 }
-        button,#shuffle,#save { background:none; border:0; color:#c1272d; font-weight:bold; padding:6px 0 }
-        button:hover { text-decoration:underline }
-        .row,header .row { gap:8px 16px }
-        select,input,label,footer,small,summary { color:#006a44 }
-        label>select,label>input { color:#c1272d }
-        input[type=range],.row input { accent-color:#006a44; margin:0 }
+        #view { padding:6px 0 0 }
+        main { margin:18px 0 0 }
+        header { margin:0 0 8px }
+        header .row { width:100% }
       `;
       doc.head.append(style);
       doc.addEventListener('keydown',escape);
@@ -3050,7 +3048,7 @@
       home.classList.add('scarf-open');
       panel.hidden=false;panel.classList.add('is-open');
       launch.setAttribute('aria-expanded','true');
-      if(!frame.hasAttribute('src'))frame.src='/misc/scarf/';
+      if(!frame.hasAttribute('src'))frame.src='/misc/scarf/?v=ui-1';
       close.focus({preventScroll:true});
     };
     close.onclick=()=>{
