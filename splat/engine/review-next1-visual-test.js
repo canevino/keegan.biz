@@ -299,19 +299,39 @@ export const regressionSteps=visualSteps.filter(s=>s.openingDemo||(['ear','earRe
 
 // Experimental guided material score. This is a separate test-only scheduler, never an automatic FX slot.
 // It uses the actual existing guide rows and real createVisualTest runner, without manufacturing testState.
+// Test-only observed draw cadence estimates, not GPU timers or native certification.
+export function createExperimentalPacing(){
+ let start=null,last=null,values=[],windows=[];
+ const reset=()=>{start=last=null;values=[];windows=[];};
+ function sample(now,ms){
+  if(!Number.isFinite(now)||!Number.isFinite(ms)||ms<0||ms>250||last!=null&&(now<=last||now-last>500)){reset();if(!Number.isFinite(now)||!Number.isFinite(ms)||ms<0||ms>250)return;}
+  if(start===null)start=now;last=now;values.push(ms);
+  if(now-start>=5000){if(values.length>=20){const sorted=values.slice().sort((a,b)=>a-b);windows.push(sorted[Math.ceil(.95*sorted.length)-1]);windows=windows.slice(-3);}else windows=[];values=[];start=now;}
+ }
+ return {reset,sample,diagnostics:()=>({windows:windows.slice(),latest:last})};
+}
+const pacingEligible=(input,limit)=>Number.isFinite(limit)&&Array.isArray(input.performance?.windows)&&input.performance.windows.length===3&&input.performance.windows.every(v=>Number.isFinite(v)&&v>=0&&v<limit);
+const pacingUnsafe=(input,limit)=>Number.isFinite(limit)&&Array.isArray(input.performance?.windows)&&input.performance.windows.length>=2&&input.performance.windows.slice(-2).every(v=>Number.isFinite(v)&&v>limit+6);
 const experimentalMaterials=Object.freeze([
  Object.freeze({key:'knit',id:44,field:'stitchEffect',duration:32,frame:crossStitchEffectFrame,moods:['quiet','steady'],cooldown:65,owner:'main post shader',cost:'moderate'}),
  Object.freeze({key:'ascii',id:45,field:'asciiStudy',duration:32,frame:asciiStudyFrame,moods:['steady','peak'],cooldown:65,owner:'ASCII source reconstruction',cost:'moderate'}),
  Object.freeze({key:'print',id:46,field:'inkCutoutStudy',plate:true,duration:36,frame:inkCutoutStudyFrame,moods:['steady','peak'],cooldown:65,owner:'print plate source reconstruction',cost:'moderate'}),
  Object.freeze({key:'charcoal',id:55,field:'charcoalStudy',duration:36,frame:charcoalStudyFrame,moods:['steady','peak'],cooldown:65,owner:'charcoal source reconstruction',cost:'moderate'}),
- Object.freeze({key:'metal',id:53,field:'erosionStudy',duration:36,frame:erosionStudyFrame,moods:['peak'],cooldown:65,owner:'metal source reconstruction',cost:'moderate'})
+ Object.freeze({key:'metal',id:53,field:'erosionStudy',duration:36,frame:erosionStudyFrame,moods:['peak'],cooldown:65,owner:'metal source reconstruction',cost:'moderate'}),
+ Object.freeze({key:'donetsk',id:49,field:'donetskStudy',duration:36,frame:donetskStudyFrame,moods:['quiet','steady'],cooldown:90,owner:'Donetsk source reconstruction',cost:'moderate',pacingLimit:34}),
+ Object.freeze({key:'density',id:50,field:'densityStudy',duration:36,frame:densityStudyFrame,moods:['steady','peak'],cooldown:100,owner:'projected optical density reconstruction',cost:'moderate',pacingLimit:34}),
+ Object.freeze({key:'branches',id:51,field:'branchStudy',duration:40,frame:branchStudyFrame,moods:['quiet','steady'],cooldown:100,owner:'calligraphic branch reconstruction',cost:'high',pacingLimit:26}),
+ Object.freeze({key:'hex',id:54,field:'hexTunnelStudy',duration:40,frame:hexTunnelStudyFrame,moods:['steady','peak'],cooldown:110,owner:'projected hex glyph tunnel',cost:'high',pacingLimit:26}),
+ Object.freeze({key:'spectral',id:58,field:'spectralStudy',duration:36,frame:spectralStudyFrame,moods:['steady','peak'],cooldown:100,owner:'projected spectral sheets',cost:'moderate',pacingLimit:34}),
+ Object.freeze({key:'film',id:60,field:'filmLeakStudy',duration:36,frame:filmLeakStudyFrame,moods:['quiet','steady'],cooldown:90,owner:'source-aware film edge',cost:'moderate',pacingLimit:34})
 ]);
-const expFields=new Set(['name','scene','duration','inspect','clean','fixedView','stitchEffect','asciiStudy','inkCutoutStudy','printPlate','charcoalStudy','erosionStudy']);
+const expOwnerFields=experimentalMaterials.map(c=>c.field);
+const expFields=new Set(['name','scene','duration','inspect','clean','fixedView','printPlate',...expOwnerFields]);
 export function experimentalMaterialRegistry(){
  const guides=selectTestSteps('effects','head');
  return experimentalMaterials.map(c=>{
   const matches=guides.filter(s=>s[c.field]===c.id&&(c.field==='inkCutoutStudy'?s.printPlate===true:s.printPlate==null)&&s.scene==='head'&&s.clean===true&&s.inspect===true&&s.fixedView===true&&s.duration===c.duration&&Object.keys(s).every(k=>expFields.has(k)));
-  const valid=matches.length===1&&Object.keys(matches[0]).filter(k=>['stitchEffect','asciiStudy','inkCutoutStudy','charcoalStudy','erosionStudy'].includes(k)).length===1;
+  const valid=matches.length===1&&Object.keys(matches[0]).filter(k=>expOwnerFields.includes(k)).length===1;
   return Object.freeze({...c,step:valid?Object.freeze({...matches[0]}):null,testReady:valid,autoAllowed:false,nativeApproved:false});
  });
 }
@@ -319,8 +339,8 @@ function expRandom(seed){let state=seed>>>0;return ()=>{state=(state+0x6D2B79F5)
 export function createExperimentalMaterialScore(seed=0x53434f52){
  const stable=Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff?seed>>>0:0x53434f52;
  const registry=experimentalMaterialRegistry(),recovery=Object.freeze({...selectTestSteps('preview','head')[0]});
- let random,clock,last,seen,used,phase,lastMood,sequence,completed;
- function reset(){random=expRandom(stable);clock=0;last=new Map();seen=new Set();used=0;phase='recovery';lastMood='steady';sequence=[];completed=null;}
+ let random,clock,last,seen,used,phase,lastMood,sequence,completed,limit;
+ function reset(){random=expRandom(stable);clock=0;last=new Map();seen=new Set();used=0;phase='recovery';lastMood='steady';sequence=[];completed=null;limit=5;}
  reset();
  function choose(input={}){
   if(!sequence.length||completed!==sequence.at(-1))return null;
@@ -334,31 +354,34 @@ export function createExperimentalMaterialScore(seed=0x53434f52){
    else if(input.ready!==true)why='source not ready';
    else if(input.available?.[c.key]!==true)why='graphics capability not evidenced';
    else if(!c.moods.includes(mood))why='incompatible '+mood+' phase';
+   else if(c.pacingLimit&&!pacingEligible(input,c.pacingLimit))why='three stable pacing windows required';
    else if(clock-(last.get(c.key)??-Infinity)<c.cooldown)why='cooldown';
    if(why)reasons.push(c.key+': '+why);
    return !why;
   });
+  if(possible.some(c=>c.pacingLimit))limit=8;
   let picked=null;
-  if(phase==='recovery'&&used<5&&possible.length){
+  if(phase==='recovery'&&used<limit&&possible.length){
    const fresh=possible.filter(c=>!seen.has(c.key)),pool=fresh.length?fresh:possible;
-   const weights=pool.map(c=>mood==='quiet'?1:mood==='peak'&&['metal','print'].includes(c.key)?2:1);
+   const weights=pool.map(c=>mood==='quiet'?1:mood==='peak'&&['metal','print','density','hex','spectral'].includes(c.key)?2:1);
    let cursor=random()*weights.reduce((a,b)=>a+b,0);picked=pool.find((_,i)=>(cursor-=weights[i])<0)||pool.at(-1);
   }
   if(picked){phase='effect';used++;seen.add(picked.key);last.set(picked.key,clock);return record(picked.key,picked.step,mood,'weighted source-tested guide',reasons,picked.owner);}
-  phase='recovery';return record('recovery',recovery,mood,used>=5?'final portrait recovery':possible.length?'portrait recovery after material guide':'wait for eligible material guide',reasons,'clean source');
+  phase='recovery';return record('recovery',recovery,mood,used>=limit?'final portrait recovery':possible.length?'portrait recovery after material guide':'wait for eligible material guide',reasons,'clean source');
  }
  function record(key,step,mood,reason,excluded,owner){const row=Object.freeze({key,step,mood,reason,excluded:Object.freeze(excluded.slice()),owner,start:clock,duration:step.duration,autoAllowed:false,nativeApproved:false});sequence.push(row);return row;}
  function initial(){if(sequence.length)return null;return record('recovery',recovery,'steady','establish original portrait',[],'clean source');}
  function complete(row){if(!row||sequence.at(-1)!==row||completed===row)return false;completed=row;clock+=row.duration;return true;}
- return {reset,initial,choose,complete,diagnostics:()=>({seed:stable,clock,used,mood:lastMood,rows:sequence.slice(),finished:used>=5&&phase==='recovery'})};
+ return {reset,initial,choose,complete,diagnostics:()=>({seed:stable,clock,used,mood:lastMood,rows:sequence.slice(),limit,finished:used>=limit&&phase==='recovery'})};
 }
 // Preview is independent of the actual score director and may not render or claim native readiness.
 export function previewExperimentalMaterialScore(seed,observations=[]){
  const director=createExperimentalMaterialScore(seed),rows=[director.initial()];
- for(let i=0;i<12;i++){
+ for(let i=0;i<22;i++){
   const prev=rows.at(-1);if(!director.complete(prev))break;
-  if(director.diagnostics().finished)break;
-  const input=observations[i]||{ready:true,available:{knit:true,ascii:true,print:true,charcoal:true,metal:true}};
+  const d=director.diagnostics();if(d.finished||d.rows.length>=2*d.limit+3&&prev.key==='recovery')break;
+  if(observations.length&&i>=observations.length)break;
+  const input=observations.length?observations[i]:{ready:true,available:Object.fromEntries(experimentalMaterials.map(c=>[c.key,true])),performance:{windows:[20,20,20]}};
   rows.push(director.choose(input));
  }
  return {kind:observations.length?'supplied boundary trace preview':'assumed-ready silent example',nativeProof:false,seed:director.diagnostics().seed,rows,notes:'Guide lengths and exclusive recovery are preserved. Capability flags in preview are hypothetical; no audio or renderer proof.'};
@@ -375,6 +398,7 @@ export function createExperimentalMaterialRunner(seed){
    if(fault||finished)return state=runner.update(0,{holdFinish:true});
    if(input.paused){pausedWas=true;return state=runner.update(0,{holdFinish:true});}
    if(pausedWas){pausedWas=false;if(row.key!=='recovery'&&state?.age>0){reset();return state=runner.update(0,{holdFinish:true});}}
+   if(state&&state.age>0&&pacingUnsafe(input,experimentalMaterials.find(c=>c.key===row.key)?.pacingLimit)){stop('Sustained slow material pacing; original source retained');return state=runner.update(0,{holdFinish:true});}
    if(input.interrupted&&state&&state.age>0){stop('Interrupted: replay starts from source');return state=runner.update(0,{holdFinish:true});}
    if(!state)return state=runner.update(0,{holdFinish:true});
    const receipt=input.receipt,expected=amount()>0?'effect':'source';
@@ -384,7 +408,7 @@ export function createExperimentalMaterialRunner(seed){
    receiptSerial=receipt.serial;lastAcceptedAge=state.age;
    if(state.finished){
     if(!completed){completed=score.complete(row);if(!completed){stop('Invalid guide completion');return state;}}
-    if(score.diagnostics().finished||score.diagnostics().rows.length>=13&&row.key==='recovery'){finished=true;return state;}
+    if(score.diagnostics().finished||score.diagnostics().rows.length>=2*score.diagnostics().limit+3&&row.key==='recovery'){finished=true;return state;}
     const next=score.choose(input);
     if(!next){stop('No next eligible guide');return state;}
     select(next);return state=runner.update(0,{holdFinish:true});
