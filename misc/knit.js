@@ -1,6 +1,6 @@
 import { createPatterns, categories, labelFor } from '/misc/stitch-patterns.js';
 import { wadaPalettes } from '/splat/engine/wada.js';
-import { SIDE, point, stroke, sampler, calmShift, seedPattern, letterK } from '/misc/stitch-drawing.js';
+import { SIDE, point, stroke, sampler, calmShift, seedPattern, editableTile, letterK } from '/misc/stitch-drawing.js';
 
 (() => {
   const launcher = document.getElementById('knit');
@@ -422,8 +422,9 @@ import { SIDE, point, stroke, sampler, calmShift, seedPattern, letterK } from '/
   function changeDesign() { build();draw(); }
 
   // A private, session-local counted chart. The editor never writes files or storage.
-  let drawingOpen=false, activeChart=null, activeLayout='repeat', drawingYarns=[], brush=1, drawingPointer=null, cursor=null;
-  const chart=new Uint8Array(SIDE*SIDE), history=[];
+  let drawingOpen=false, activeChart=null, activeLayout='repeat', activeWidth=SIDE,activeHeight=SIDE,drawingYarns=[], brush=1, drawingPointer=null, cursor=null;
+  let chart=new Uint8Array(SIDE*SIDE),chartWidth=SIDE,chartHeight=SIDE,draftStart,draftLayout,zoomChart=false,panChart=false;
+  const history=[];
   const drawPanel=control('drawing'),drawButton=control('draw'),drawMode=control('draw-layout');
   const drawCanvas=control('draw-grid'),drawCtx=drawCanvas.getContext('2d');
   const drawUndo=control('draw-undo'),drawErase=control('draw-erase');
@@ -448,18 +449,16 @@ import { SIDE, point, stroke, sampler, calmShift, seedPattern, letterK } from '/
     [...control('draw-yarns').children].forEach((button,i)=>button.setAttribute('aria-pressed',String(!erasing&&i===brush)));
   }
   function drawEditor(){
-    const w=drawCanvas.width/SIDE,h=drawCanvas.height/SIDE;
-    for(let y=0;y<SIDE;y++)for(let x=0;x<SIDE;x++){
-      const index=Math.min(chart[y*SIDE+x],drawingYarns.length-1);
+    const w=drawCanvas.width/chartWidth,h=drawCanvas.height/chartHeight;
+    for(let y=0;y<chartHeight;y++)for(let x=0;x<chartWidth;x++){
+      const index=Math.min(chart[y*chartWidth+x],drawingYarns.length-1);
       drawCtx.fillStyle='#'+(drawingYarns[index]||'ece7d7');
       drawCtx.fillRect(x*w,y*h,w,h);
     }
     drawCtx.strokeStyle='#11110f55';drawCtx.lineWidth=1;
     drawCtx.beginPath();
-    for(let i=0;i<=SIDE;i++){
-      drawCtx.moveTo(i*w,0);drawCtx.lineTo(i*w,drawCanvas.height);
-      drawCtx.moveTo(0,i*h);drawCtx.lineTo(drawCanvas.width,i*h);
-    }
+    for(let i=0;i<=chartWidth;i++){drawCtx.moveTo(i*w,0);drawCtx.lineTo(i*w,drawCanvas.height);}
+    for(let i=0;i<=chartHeight;i++){drawCtx.moveTo(0,i*h);drawCtx.lineTo(drawCanvas.width,i*h);}
     drawCtx.stroke();
     if(cursor && document.activeElement===drawCanvas){
       const [x,y]=cursor;
@@ -474,33 +473,46 @@ import { SIDE, point, stroke, sampler, calmShift, seedPattern, letterK } from '/
   }
   function updateDrawing(){drawEditor();}
   function drawStroke(from,to){
-    stroke(from,to,(x,y)=>{chart[y*SIDE+x]=erasing?0:brush;});updateDrawing();
+    stroke(from,to,(x,y)=>{chart[y*chartWidth+x]=erasing?0:brush;},chartWidth,chartHeight);updateDrawing();
   }
   drawCanvas.onpointerdown=e=>{
-    if(!drawingOpen || drawingPointer!==null || (e.pointerType==='mouse'&&e.button!==0))return;
-    const cell=point(e.clientX,e.clientY,drawCanvas.getBoundingClientRect());if(!cell)return;
+    if(!drawingOpen || panChart || drawingPointer!==null || (e.pointerType==='mouse'&&e.button!==0))return;
+    const cell=point(e.clientX,e.clientY,drawCanvas.getBoundingClientRect(),chartWidth,chartHeight);if(!cell)return;
     drawingPointer=e.pointerId;drawCanvas.setPointerCapture(e.pointerId);
     rememberChart();cursor=cell;drawStroke(cell,cell);e.preventDefault();
   };
   drawCanvas.onpointermove=e=>{
     if(e.pointerId!==drawingPointer)return;
-    const cell=point(e.clientX,e.clientY,drawCanvas.getBoundingClientRect());if(!cell)return;
+    const cell=point(e.clientX,e.clientY,drawCanvas.getBoundingClientRect(),chartWidth,chartHeight);if(!cell)return;
     drawStroke(cursor,cell);cursor=cell;
   };
   const endStroke=e=>{if(e.pointerId===drawingPointer)drawingPointer=null;};
   drawCanvas.onpointerup=drawCanvas.onpointercancel=drawCanvas.onlostpointercapture=endStroke;
-  drawCanvas.onfocus=()=>{cursor??=[SIDE>>1,SIDE>>1];drawEditor();};drawCanvas.onblur=drawEditor;
+  drawCanvas.onfocus=()=>{cursor??=[chartWidth>>1,chartHeight>>1];drawEditor();};drawCanvas.onblur=drawEditor;
   drawCanvas.onkeydown=e=>{
     if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
-      cursor??=[SIDE>>1,SIDE>>1];const [x,y]=cursor;
-      cursor=[Math.max(0,Math.min(SIDE-1,x+(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0))),Math.max(0,Math.min(SIDE-1,y+(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0)))];
+      cursor??=[chartWidth>>1,chartHeight>>1];const [x,y]=cursor;
+      cursor=[Math.max(0,Math.min(chartWidth-1,x+(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0))),Math.max(0,Math.min(chartHeight-1,y+(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0)))];
       drawEditor();e.preventDefault();
-    }else if(e.key===' '||e.key==='Enter'){cursor??=[SIDE>>1,SIDE>>1];rememberChart();drawStroke(cursor,cursor);e.preventDefault();}
+    }else if(e.key===' '||e.key==='Enter'){cursor??=[chartWidth>>1,chartHeight>>1];rememberChart();drawStroke(cursor,cursor);e.preventDefault();}
   };
   drawErase.onclick=()=>{erasing=!erasing;updateBrush();};
   drawUndo.onclick=()=>{if(!history.length)return;chart.set(history.pop());drawUndo.disabled=!history.length;updateDrawing();};
   control('draw-clear').onclick=()=>{if(!chart.some(Boolean))return;rememberChart();chart.fill(0);updateDrawing();};
   drawMode.onchange=updateDrawing;
+  function fitChart(){
+    const scroll=control('draw-scroll');
+    drawCanvas.style.width=(zoomChart?chartWidth*16:Math.min(530,chartWidth*16,420*chartWidth/(.75*chartHeight)))+'px';
+    drawCanvas.style.maxWidth=zoomChart?'none':'100%';
+    control('draw-zoom').textContent=zoomChart?'fit chart':'zoom in';
+    control('draw-zoom').setAttribute('aria-pressed',String(zoomChart));
+    control('draw-pan').hidden=!zoomChart;
+    if(!zoomChart){panChart=false;scroll.scrollLeft=scroll.scrollTop=0;}
+    control('draw-pan').setAttribute('aria-pressed',String(panChart));
+    drawCanvas.classList.toggle('is-panning',panChart);
+  }
+  control('draw-zoom').onclick=()=>{zoomChart=!zoomChart;fitChart();};
+  control('draw-pan').onclick=()=>{panChart=!panChart;fitChart();};
   function closeDrawing(){
     drawingOpen=false;drawPanel.hidden=true;
     drawingPointer=null;cursor=null;drawButton.setAttribute('aria-expanded','false');
@@ -511,16 +523,22 @@ import { SIDE, point, stroke, sampler, calmShift, seedPattern, letterK } from '/
     if(photo||video||pending)return;
     if(drawingOpen){closeDrawing();return;}
     const customActive=pattern.value==='your-pattern' && activeChart;
-    if(customActive){chart.set(activeChart);drawMode.value=activeLayout;}
+    if(customActive){chart=activeChart.slice();chartWidth=activeWidth;chartHeight=activeHeight;drawMode.value=activeLayout;}
     else {
       // Sample the actual centered stage cells with the same rendered yarn
       // index mapping as paint(), not an invented or blank motif.
       chartFor(art,designs[pattern.value],null);
       const indexMap=drawingYarns.length===2?[0,1,0,1]:drawingYarns.length===3?[0,2,1,2]:[0,3,1,2];
       const sampled=new Map(art.cells.map((s,i)=>[s.x+','+s.y,indexMap[renderColor(art.chart[i],null)]]));
-      chart.set(seedPattern((x,y)=>sampled.get(x+','+y)??0));
+      const full=seedPattern((x,y)=>sampled.get(x+','+y)??0,art.across,art.down);
+      const tile=editableTile(full,art.across,art.down);
+      chart=tile.data;chartWidth=tile.width;chartHeight=tile.height;
       drawMode.value='repeat';
     }
+    draftStart=chart.slice();draftLayout=drawMode.value;
+    drawCanvas.width=chartWidth*12;drawCanvas.height=chartHeight*9;
+    control('draw-size').textContent=chartWidth+' × '+chartHeight+' stitches';
+    zoomChart=false;fitChart();
     history.length=0;drawUndo.disabled=true;erasing=false;brush=Math.min(1,drawingYarns.length-1);
     drawingOpen=true;drawPanel.hidden=false;drawButton.setAttribute('aria-expanded','true');
     drawButton.textContent='cancel drawing';pattern.disabled=true;updateBrush();drawEditor();
@@ -529,7 +547,8 @@ import { SIDE, point, stroke, sampler, calmShift, seedPattern, letterK } from '/
   control('draw-cancel').onclick=()=>{closeDrawing();drawButton.focus();};
   control('draw-apply').onclick=()=>{
     if(!drawingOpen)return;
-    activeChart=chart.slice();activeLayout=drawMode.value;
+    if(drawMode.value===draftLayout&&chart.every((value,i)=>value===draftStart[i])){closeDrawing();drawButton.focus();return;}
+    activeChart=chart.slice();activeLayout=drawMode.value;activeWidth=chartWidth;activeHeight=chartHeight;
     if(!Array.from(pattern.options).some(o=>o.value==='your-pattern'))pattern.prepend(new Option('your pattern','your-pattern'));
     pattern.value='your-pattern';closeDrawing();build();draw();animate();drawButton.focus();
   };
@@ -677,7 +696,7 @@ import { SIDE, point, stroke, sampler, calmShift, seedPattern, letterK } from '/
   function chartFor(grid,design,data) {
     if (!data && pattern.value==='your-pattern' && activeChart) {
       grid.still=null;
-      const chartAt=sampler(activeChart,activeLayout,grid.width,grid.height,pitch,moving?time:0,drawingYarns.length);
+      const chartAt=sampler(activeChart,activeLayout,grid.width,grid.height,pitch,moving?time:0,drawingYarns.length,activeWidth,activeHeight);
       for(let i=0;i<grid.cells.length;i++){const s=grid.cells[i];grid.chart[i]=chartAt(s.x,s.y);}
       return grid.chart;
     }
