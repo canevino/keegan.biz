@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="style.css">
 
   <style>
+    /* Keep the standalone photo stationary when the controls reveal a scrollbar. */
+    html { scrollbar-gutter: stable; }
     /* Photography interaction controls */
     .fuji-below-ui {
       display: none;
@@ -2577,7 +2579,8 @@
     );
   }
   async function musicalAction(origin,point){
-    if(origin==="manual" && songActive())haltSong("manual");
+    // A photo tap during a score steers its next mark, never its note timing.
+    if(origin==="manual" && songActive()){run.tapPoint=point;return null;}
     const now=performance.now(); if(now-audioState.lastClick<AUDIO.clickCooldown||audioState.pending)return null;
     audioState.lastClick=now; audioState.pending=true; let result=null;
     try{
@@ -2796,7 +2799,7 @@
     const ctx=ensureContext();
     if(!ctx){message.textContent='Web Audio unavailable';return}
     stopAuto();
-    const r=run={nodes:new Set(),visuals:new Set(),i:+seek.value-1,finished:false,finishAt:0};
+    const r=run={nodes:new Set(),visuals:new Set(),i:+seek.value-1,finished:false,finishAt:0,tapPoint:null};
     byId('song-play').disabled=true;byId('song-pause').disabled=false;message.textContent='Loading recordings…';
     try{
       await ctx.resume();
@@ -2832,7 +2835,8 @@
               position(i);
               const move={type:'note',pitches:[voice.pitch],instruments:voices.map(v=>v.instrument),harmonyName:planner.currentHarmony};
               const ring=clamp(e.duration*1000,3300,7600);
-              createMark(move,randomPoint(),ring,voices.length,voices);driveVisuals(move,ring,voices.length,voices);
+              const markPoint=r.tapPoint||randomPoint();r.tapPoint=null;
+              createMark(move,markPoint,ring,voices.length,voices);driveVisuals(move,ring,voices.length,voices);
             },Math.max(0,1000*(start-ctx.currentTime)));
             r.visuals.add(timer);
             next+=e.duration+e.rest;
