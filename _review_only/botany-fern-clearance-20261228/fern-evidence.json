@@ -1,0 +1,98 @@
+{
+  "fern": [
+    {
+      "blades": 192,
+      "pinnules": 1854,
+      "midCross": 0,
+      "outlineCross": 0,
+      "maxattach": 0.03917,
+      "metaError": 377.64512,
+      "axisCross": 0,
+      "axisHash": "7fef335c49a839068986e8ca9a7941352c73ef3ad20742334c0e3d760416dfab",
+      "zones": 3
+    },
+    {
+      "blades": 136,
+      "pinnules": 960,
+      "midCross": 0,
+      "outlineCross": 0,
+      "maxattach": 0.03917,
+      "metaError": 0.0,
+      "axisCross": 0,
+      "axisHash": "7fef335c49a839068986e8ca9a7941352c73ef3ad20742334c0e3d760416dfab",
+      "zones": 3
+    }
+  ],
+  "fern0": [
+    {
+      "blades": 192,
+      "pinnules": 1886,
+      "midCross": 20,
+      "outlineCross": 76,
+      "maxattach": 0.05058,
+      "metaError": 97.35595,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 0
+    },
+    {
+      "blades": 131,
+      "pinnules": 892,
+      "midCross": 1,
+      "outlineCross": 0,
+      "maxattach": 0.0479,
+      "metaError": 0.0,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 0
+    }
+  ],
+  "fern2": [
+    {
+      "blades": 192,
+      "pinnules": 1854,
+      "midCross": 0,
+      "outlineCross": 0,
+      "maxattach": 0.03917,
+      "metaError": 377.64512,
+      "axisCross": 0,
+      "axisHash": "7fef335c49a839068986e8ca9a7941352c73ef3ad20742334c0e3d760416dfab",
+      "zones": 3
+    },
+    {
+      "blades": 136,
+      "pinnules": 960,
+      "midCross": 0,
+      "outlineCross": 0,
+      "maxattach": 0.03917,
+      "metaError": 0.0,
+      "axisCross": 0,
+      "axisHash": "7fef335c49a839068986e8ca9a7941352c73ef3ad20742334c0e3d760416dfab",
+      "zones": 3
+    }
+  ],
+  "fern100": [
+    {
+      "blades": 192,
+      "pinnules": 1886,
+      "midCross": 20,
+      "outlineCross": 76,
+      "maxattach": 0.05058,
+      "metaError": 97.35595,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 0
+    },
+    {
+      "blades": 131,
+      "pinnules": 892,
+      "midCross": 1,
+      "outlineCross": 0,
+      "maxattach": 0.0479,
+      "metaError": 0.0,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 0
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+--- review/Botany.html
++++ review/Botany.html
+@@ -2559,6 +2559,32 @@
+        `<g class="shoot-foliage">${foliageArt}</g>`+
+        `<g class="shoot-details">${organArt}</g></g></g></g></g>`;
+  }
++ // In posed frond coordinates, conservatively shorten a pinna before it
++ // intersects a foreign rachis. Clip foreign centerline segments against
++ // the blade envelope, including the tip. The real base remains fixed.
++ function fernClearLength(at,ang,len,host,axes){
++   const ca=Math.cos(ang),sa=Math.sin(ang),collar=3,edge=2.5,wide=len*.27+edge;
++   let bound=len;
++   for(const axis of axes){
++     if(axis===host)continue;
++     for(let j=1;j<axis.length;j++){
++       const A=axis[j-1],B=axis[j],dx=A.x-at.x,dy=A.y-at.y,ex=B.x-at.x,ey=B.y-at.y;
++       const ax=dx*ca+dy*sa,ay=-dx*sa+dy*ca,bx=ex*ca+ey*sa,by=-ex*sa+ey*ca;
++       const vx=bx-ax,vy=by-ay;
++       let lo=0,hi=1,valid=true;
++       for(const [p,q] of [[-vx,ax-collar],[vx,len+edge-ax],[-vy,ay+wide],[vy,wide-ay]]){
++         if(Math.abs(p)<1e-7){if(q<0){valid=false;break;}}
++         else{
++           const t=q/p;
++           if(p<0)lo=Math.max(lo,t);else hi=Math.min(hi,t);
++           if(lo>hi){valid=false;break;}
++         }
++       }
++       if(valid){const x=Math.min(ax+vx*lo,ax+vx*hi);bound=Math.min(bound,Math.max(0,x-edge));}
++     }
++   }
++   return bound;
++ }
+  function fernStem(points,sp,season,pal,r,plan,s){
+    // A frond is one complete plant organ, not a woody cane carrying small
+    // copies of another frond. All pinnae attach to a green rachis and narrow
+@@ -2567,24 +2593,35 @@
+    const frame=points.filter((_,i)=>i%2===0);
+    const midrib=frame.map((p,i)=>(i?'L':'M')+V(p)).join('');
+    let wood=M.path(midrib,M.mix(sp.tint,pal.ink,.30),1.65,'opacity=".95"'),foliage='';
++   // The earlier 24-pair default made adjacent pinnae read as a solid mass.
++   // Detail controls pinnules; foliage controls the number of pinnae.
+    const pairs=Math.round(13+detail*8+amount*5);
++   const visiblePairs=Math.round(9+detail*4+amount*5);
+    for(let i=1;i<=pairs;i++){
+      const t=.065+i*.88/(pairs+1),p=points[Math.round(t*100)];
+      const span=56*(.43+.8*amount)*Math.sin(Math.PI*t)**.69*(1-.30*t);
++     // Keep an evenly distributed subset of the existing seeded nodes.
++     // Consume the original RNG stream even at skipped nodes so seasonal
++     // tips, pigments and other original fronds remain deterministic.
++     const keep=i===1||i===pairs||Math.floor(i*visiblePairs/pairs)>Math.floor((i-1)*visiblePairs/pairs);
+      for(const side of [-1,1]){
+        // Deciduous fern fronds wither through autumn and retain only a few
+        // ragged pinnules in winter; spring fronds remain smaller and tender.
+        if(season==='winter' && r.chance(.92))continue;
+-       const normal=norm(p.tng),ang=angle(p.tng)+side*(1.00+.16*t),len=span*r.between(.82,1.15)*(season==='spring'?.76:1);
+-       const at=p;
+-       const spA=P(Math.cos(ang),Math.sin(ang)),end=add(at,spA,len);
++       const ang=angle(p.tng)+side*(1.00+.16*t),naturalLength=span*r.between(.82,1.15)*(season==='spring'?.76:1);
++       const at=p,spA=P(Math.cos(ang),Math.sin(ang)),end=add(at,spA,naturalLength);
+        if(!allowed(end,plan,-8))continue;
+        const color=M.leafPigment(sp,season,pal,r,s);
++       if(!keep)continue;
++       const len=fernClearLength(at,ang,naturalLength*.90,points,plan.fernAxes||[]);
++       // A tiny clipped pinna is below the print scale. Keeping a long
++       // silhouette here would falsely draw it through another frond.
++       if(len<4)continue;
+        // Each pinna has a thin rachis and pairs of tapering pinnules.
+        // Lightweight colored shapes avoid thousands of individual SVG masks.
+        let pinnules=M.path(`M0 0Q${M.vec(len*.43,-len*.08)} ${M.vec(len,0)}`,
+          M.mix(sp.tint,pal.ink,.34),Math.max(.35,len*.037));
+-       const smallPairs=Math.max(3,Math.min(6,Math.round(len/6)));
++       const smallPairs=Math.max(2,Math.min(6,Math.round(len*(.065+detail*.08))));
+        for(let k=0;k<smallPairs;k++){
+          const u=.12+(k+.27)*.76/smallPairs,xx=len*(.86*u*(1-u)+u*u),
+            length=len*.265*Math.pow(Math.sin(Math.PI*u),.8)*(1-.20*u);
+@@ -2645,8 +2682,15 @@
+      stem.drawnPoints=project(stem,plan,s);
+      if(stem.parent)plan.sockets.push([k,stem.socket,M.distance(stem.drawnPoints[0],stem.parent.drawnPoints[stem.socket])]);
+      if(sp.habit==='fronds'){
+-       const fern=fernStem(stem.drawnPoints,sp,season,pal,r,plan,s);
+-       sections.push(`<g class="growth-plant" data-trunk="${sp.name}" data-plant="${sp.name}"><g class="growth-primary" data-grow-width="10" data-growpath="${M.strokePath(points)}">${fern.wood}</g><g class="growth-secondary">${fern.foliage}</g></g>`);
++       // Resolve every frond axis first, then clear against actual posed
++       // neighbors, including those later in painter order. Retain each
++       // stem's own seeded RNG and the original whole-frond draw order.
++       const fernR=r,fernAxis=stem.drawnPoints,fernStemKey=plan.activeStem;
++       sections.push(()=>{
++         plan.activeStem=fernStemKey;plan.transform='';
++         const fern=fernStem(fernAxis,sp,season,pal,fernR,plan,s);
++         return `<g class="growth-plant" data-trunk="${sp.name}" data-plant="${sp.name}"><g class="growth-primary" data-grow-width="10" data-growpath="${M.strokePath(fernAxis)}">${fern.wood}</g><g class="growth-secondary">${fern.foliage}</g></g>`;
++       });
+        continue;
+      }
+      // Lower stem mass: the earlier heavy brown ribbons overwhelmed the leaf plates.
+@@ -2715,9 +2759,11 @@
+    }
+    // Whole-plant painter's order: one branch and its leaves are composed as a
+    // unit, rather than putting *every* woody stem behind *every* leaf.
++   plan.fernAxes=stems.map(stem=>stem.drawnPoints);
++   const assembled=sections.map(section=>typeof section==='function'?section():section).join('');
+    const zones=plan.accents||[];
+    let removed=0;
+-   const art=sections.join('').replace(/<!--blade(\d+)-->([\s\S]*?)<!--endblade-->/g,(_,i,blade)=>{
++   const art=assembled.replace(/<!--blade(\d+)-->([\s\S]*?)<!--endblade-->/g,(_,i,blade)=>{
+      const b=plan.blades[i];
+      if(zones.some(z=>M.distance(b.center,z.p)<z.halo+b.footprint*.79)){removed++;return '';}
+      return blade;

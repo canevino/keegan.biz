@@ -1,0 +1,386 @@
+[
+  {
+    "name": "finishLevel0",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "ornament1",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "quatre",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "hazel",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "scroll",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "oak100",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "conform51",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "acanthus",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "seasonsummer",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "bloom0",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "fret",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "hybrid",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "thicket",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "oak",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "foliage100",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "ornament49",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "finishLevel100",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "seasonwinter",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "ornament50",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "fern",
+    "fern": true,
+    "svgEqual": false,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "ornament0",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "fern0",
+    "fern": true,
+    "svgEqual": false,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "twine",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "ornament100",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "base",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "radial",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "R7-oak",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "fern100",
+    "fern": true,
+    "svgEqual": false,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "conform0",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "seasonautumn",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "conform100",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "ornament99",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "R7-twine",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "conform52",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "hawthorn",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "curl0",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "foliage10",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "curl100",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "conform50",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "ornament51",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "R7-conform100",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "R7-base",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "bloom100",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "conform53",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "R7-berries",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "fern2",
+    "fern": true,
+    "svgEqual": false,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "berries",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  },
+  {
+    "name": "oak0",
+    "fern": false,
+    "svgEqual": true,
+    "axesEqual": true,
+    "socketsEqual": true,
+    "diagnosticsEqual": true
+  }
+]

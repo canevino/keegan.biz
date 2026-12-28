@@ -1,0 +1,338 @@
+{
+  "fern-spring": [
+    {
+      "blades": 192,
+      "pinnules": 1854,
+      "midCross": 0,
+      "outlineCross": 0,
+      "maxattach": 0.03917,
+      "metaError": 377.64512,
+      "axisCross": 0,
+      "axisHash": "7fef335c49a839068986e8ca9a7941352c73ef3ad20742334c0e3d760416dfab",
+      "zones": 3
+    },
+    {
+      "blades": 136,
+      "pinnules": 960,
+      "midCross": 0,
+      "outlineCross": 0,
+      "maxattach": 0.03917,
+      "metaError": 0.0,
+      "axisCross": 0,
+      "axisHash": "7fef335c49a839068986e8ca9a7941352c73ef3ad20742334c0e3d760416dfab",
+      "zones": 3
+    }
+  ],
+  "fern0-spring": [
+    {
+      "blades": 192,
+      "pinnules": 1886,
+      "midCross": 20,
+      "outlineCross": 76,
+      "maxattach": 0.05058,
+      "metaError": 97.35595,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 0
+    },
+    {
+      "blades": 131,
+      "pinnules": 892,
+      "midCross": 1,
+      "outlineCross": 0,
+      "maxattach": 0.0479,
+      "metaError": 0.0,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 0
+    }
+  ],
+  "fern-summer": [
+    {
+      "blades": 192,
+      "pinnules": 2088,
+      "midCross": 0,
+      "outlineCross": 0,
+      "maxattach": 0.03917,
+      "metaError": 377.64512,
+      "axisCross": 0,
+      "axisHash": "7fef335c49a839068986e8ca9a7941352c73ef3ad20742334c0e3d760416dfab",
+      "zones": 0
+    },
+    {
+      "blades": 136,
+      "pinnules": 1234,
+      "midCross": 0,
+      "outlineCross": 0,
+      "maxattach": 0.03917,
+      "metaError": 0.0,
+      "axisCross": 0,
+      "axisHash": "7fef335c49a839068986e8ca9a7941352c73ef3ad20742334c0e3d760416dfab",
+      "zones": 0
+    }
+  ],
+  "fern0-summer": [
+    {
+      "blades": 192,
+      "pinnules": 2118,
+      "midCross": 33,
+      "outlineCross": 152,
+      "maxattach": 0.05058,
+      "metaError": 97.35595,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 0
+    },
+    {
+      "blades": 131,
+      "pinnules": 1108,
+      "midCross": 1,
+      "outlineCross": 0,
+      "maxattach": 0.0479,
+      "metaError": 0.0,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 0
+    }
+  ],
+  "fern-autumn": [
+    {
+      "blades": 192,
+      "pinnules": 2094,
+      "midCross": 0,
+      "outlineCross": 0,
+      "maxattach": 0.03917,
+      "metaError": 377.64512,
+      "axisCross": 0,
+      "axisHash": "7fef335c49a839068986e8ca9a7941352c73ef3ad20742334c0e3d760416dfab",
+      "zones": 0
+    },
+    {
+      "blades": 136,
+      "pinnules": 1220,
+      "midCross": 0,
+      "outlineCross": 0,
+      "maxattach": 0.03917,
+      "metaError": 0.0,
+      "axisCross": 0,
+      "axisHash": "7fef335c49a839068986e8ca9a7941352c73ef3ad20742334c0e3d760416dfab",
+      "zones": 0
+    }
+  ],
+  "fern0-autumn": [
+    {
+      "blades": 192,
+      "pinnules": 2106,
+      "midCross": 28,
+      "outlineCross": 128,
+      "maxattach": 0.05058,
+      "metaError": 97.35595,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 0
+    },
+    {
+      "blades": 130,
+      "pinnules": 1070,
+      "midCross": 1,
+      "outlineCross": 0,
+      "maxattach": 0.0479,
+      "metaError": 0.0,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 0
+    }
+  ],
+  "fern-winter": [
+    {
+      "blades": 17,
+      "pinnules": 190,
+      "midCross": 0,
+      "outlineCross": 0,
+      "maxattach": 0.03674,
+      "metaError": 377.64512,
+      "axisCross": 0,
+      "axisHash": "7fef335c49a839068986e8ca9a7941352c73ef3ad20742334c0e3d760416dfab",
+      "zones": 0
+    },
+    {
+      "blades": 12,
+      "pinnules": 108,
+      "midCross": 0,
+      "outlineCross": 0,
+      "maxattach": 0.03674,
+      "metaError": 0.0,
+      "axisCross": 0,
+      "axisHash": "7fef335c49a839068986e8ca9a7941352c73ef3ad20742334c0e3d760416dfab",
+      "zones": 0
+    }
+  ],
+  "fern0-winter": [
+    {
+      "blades": 20,
+      "pinnules": 216,
+      "midCross": 5,
+      "outlineCross": 16,
+      "maxattach": 0.05058,
+      "metaError": 97.35595,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 0
+    },
+    {
+      "blades": 12,
+      "pinnules": 94,
+      "midCross": 1,
+      "outlineCross": 0,
+      "maxattach": 0.0479,
+      "metaError": 0.0,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 0
+    }
+  ],
+  "foliage-0": [
+    {
+      "blades": 160,
+      "pinnules": 960,
+      "midCross": 6,
+      "outlineCross": 10,
+      "maxattach": 0.05394,
+      "metaError": 97.35595,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 1
+    },
+    {
+      "blades": 110,
+      "pinnules": 440,
+      "midCross": 1,
+      "outlineCross": 0,
+      "maxattach": 0.05394,
+      "metaError": 0.0,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 1
+    }
+  ],
+  "detail-0": [
+    {
+      "blades": 136,
+      "pinnules": 1324,
+      "midCross": 15,
+      "outlineCross": 54,
+      "maxattach": 0.0535,
+      "metaError": 97.35595,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 0
+    },
+    {
+      "blades": 109,
+      "pinnules": 438,
+      "midCross": 0,
+      "outlineCross": 0,
+      "maxattach": 0.0535,
+      "metaError": 0.0,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 0
+    }
+  ],
+  "conform-0": [
+    {
+      "blades": 191,
+      "pinnules": 1880,
+      "midCross": 13,
+      "outlineCross": 56,
+      "maxattach": 0.043,
+      "metaError": 0.0,
+      "axisCross": 0,
+      "axisHash": "eccc3413e3805a98366be1e3b28ebec2334fd416ba018499d40794438539077e",
+      "zones": 0
+    },
+    {
+      "blades": 129,
+      "pinnules": 910,
+      "midCross": 0,
+      "outlineCross": 0,
+      "maxattach": 0.04269,
+      "metaError": 0.0,
+      "axisCross": 0,
+      "axisHash": "eccc3413e3805a98366be1e3b28ebec2334fd416ba018499d40794438539077e",
+      "zones": 0
+    }
+  ],
+  "foliage-100": [
+    {
+      "blades": 200,
+      "pinnules": 2142,
+      "midCross": 32,
+      "outlineCross": 128,
+      "maxattach": 0.0479,
+      "metaError": 97.35595,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 4
+    },
+    {
+      "blades": 146,
+      "pinnules": 1134,
+      "midCross": 1,
+      "outlineCross": 0,
+      "maxattach": 0.0479,
+      "metaError": 0.0,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 4
+    }
+  ],
+  "detail-100": [
+    {
+      "blades": 200,
+      "pinnules": 1978,
+      "midCross": 22,
+      "outlineCross": 80,
+      "maxattach": 0.0479,
+      "metaError": 97.35595,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 4
+    },
+    {
+      "blades": 138,
+      "pinnules": 982,
+      "midCross": 1,
+      "outlineCross": 0,
+      "maxattach": 0.0479,
+      "metaError": 0.0,
+      "axisCross": 1,
+      "axisHash": "2baa2f2e9feab0d42b2690840921c3910db535797cea3bfd7e31e94b6a430806",
+      "zones": 4
+    }
+  ],
+  "conform-100": [
+    {
+      "blades": 192,
+      "pinnules": 1886,
+      "midCross": 94,
+      "outlineCross": 156,
+      "maxattach": 0.07713,
+      "metaError": 543.85081,
+      "axisCross": 2,
+      "axisHash": "3535b3a341d62072f2c41219d7c34e5a648fe0874a1b2a4001b4441625bafc67",
+      "zones": 0
+    },
+    {
+      "blades": 66,
+      "pinnules": 416,
+      "midCross": 0,
+      "outlineCross": 0,
+      "maxattach": 0.0726,
+      "metaError": 0.0,
+      "axisCross": 2,
+      "axisHash": "3535b3a341d62072f2c41219d7c34e5a648fe0874a1b2a4001b4441625bafc67",
+      "zones": 0
+    }
+  ]
+}
