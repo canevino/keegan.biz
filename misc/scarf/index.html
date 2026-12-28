@@ -76,6 +76,12 @@ input[type=color]{width:100%;height:44px}
 <label class="row full"><input type="checkbox" id="flip" checked>mirror right end</label>
 <label>panel width<input id="zone" type="range" min="36" max="108" value="72"></label>
 <label>band width<input id="bands" type="range" min="3" max="18" value="8"></label>
+<label class="full">end artwork (PNG or SVG)<input id="end-art" type="file" accept=".png,.svg,image/png,image/svg+xml"></label>
+<span class="caption" id="end-art-status" role="status"></span><button type="button" id="end-art-clear" hidden>remove end artwork</button>
+</div></details>
+<details class="full"><summary>center artwork</summary><div class="grid">
+<label class="full">PNG or SVG<input id="center-art" type="file" accept=".png,.svg,image/png,image/svg+xml"></label>
+<span class="caption" id="center-art-status" role="status"></span><button type="button" id="center-art-clear" hidden>remove center artwork</button>
 </div></details>
 </section>
 <section id="settings-type" class="grid" hidden>
@@ -110,6 +116,7 @@ input[type=color]{width:100%;height:44px}
 <script type="module">
 import { wadaPalettes } from '/splat/engine/wada.js';
 import { createPatterns, categories, labelFor } from '/misc/stitch-patterns.js';
+import { loadMotif, motifCell } from './motif.js';
 'use strict';
 const $=id=>document.getElementById(id), val=id=>$(id).selectedIndex;
 const fontSelect=$('font'),fontSearch=$('search'),defaults={font:'helvetica'};
@@ -419,10 +426,37 @@ function palette(reset){
 }
 
 const num=id=>+$(id).value;
+const artwork={end:null,center:null}, artSerial={end:0,center:0};
+function removeArtwork(kind){
+ artSerial[kind]++;artwork[kind]=null;
+ $(kind+'-art').value='';$(kind+'-art-status').textContent='';
+ $(kind+'-art-clear').hidden=true;refresh()
+}
+for(const kind of ['end','center']){
+ $(kind+'-art-clear').onclick=()=>removeArtwork(kind);
+ $(kind+'-art').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  const id=++artSerial[kind];
+  const status=$(kind+'-art-status');status.textContent='loading artwork…';
+  $(kind+'-art-clear').hidden=false;
+  try{
+   const motif=await loadMotif(file);
+   if(id!==artSerial[kind])return;
+   artwork[kind]=motif;
+   if(kind==='center')$('show').checked=false;
+   status.textContent='artwork added · local only';refresh()
+  }catch(error){
+   if(id!==artSerial[kind])return;
+   status.textContent=error instanceof Error?error.message:'image unavailable';
+   $(kind+'-art-clear').hidden=!artwork[kind]
+  }finally{if(id===artSerial[kind])e.target.value=''}
+ }
+}
 function setFont(key){
  fontSearch.value='';rebuildFontList();fontSelect.value=key;fontSelect.onchange()
 }
 function resetScarf(){
+ removeArtwork('end');removeArtwork('center');
  ['006a44','fdb913','c1272d','81b7de','db8fad'].forEach((c,i)=>inks[i].value='#'+c);
  $('count').value=3;palette(true);
  strands.forEach(e=>e.selectedIndex=0);
@@ -483,6 +517,8 @@ function chartFace(n){
  const right=val('right')?val('right')-1:end;
  const s=num('size'),a=n>2?2:1,b=n>3?3:1,c=n>4?4:n>3?3:a;
  const zone=num('zone'),bands=num('bands'),flip=$('flip').checked;
+ const hasLeft=!!(end||artwork.end),hasRight=!!(right||artwork.end);
+ const inset=edge?10:2,centerLeft=(hasLeft?zone:0)+3,centerRight=W-(hasRight?zone:0)-3;
  const name=$('pattern').value, sample=stitch[name],scale=Math.max(1,Math.round(s/12));
  const map=[0,1,a,n>3?3:name==='Holly'?(n===2?0:2):1];
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
@@ -504,7 +540,15 @@ function chartFace(n){
    default:k=map[sample(floor((x-W/2)/scale),floor((y-42)/scale),0)]
   }
   const mode=x<W/2?end:right;
-  if(mode&&h<zone)k=panelAt(mode,x<W/2||flip?h:zone-1-h,y,zone,bands,a,c);
+  if(artwork.end&&h<zone){
+   const left=x<W/2?2:W-zone+2;
+   const custom=motifCell(artwork.end,x,y,left,inset,zone-4,H-2*inset,n,x>=W/2&&flip);
+   if(custom>=0)k=custom
+  }else if(mode&&h<zone)k=panelAt(mode,x<W/2||flip?h:zone-1-h,y,zone,bands,a,c);
+  if(artwork.center&&x>=centerLeft&&x<centerRight){
+   const custom=motifCell(artwork.center,x,y,centerLeft,inset,centerRight-centerLeft,H-2*inset,n);
+   if(custom>=0)k=custom
+  }
   if(edge&&v<8){
    if(edge===1)k=b;
    if(edge===2)k=v<4?b:v<6?0:a;
@@ -518,7 +562,7 @@ function chartFace(n){
  if(!t)return '';
  const face=renderedFont(),ox=num('offset'),oy=num('rise'),wave=num('wave'),thick=num('weight'),outline=num('stroke'),shadow=num('shade');
  const gap=thick+outline+abs(shadow)+2;
- const half=W/2-(end||right?zone:0)-abs(ox)-3,high=42-(edge?8:0)-abs(oy)-1;
+ const half=W/2-(hasLeft||hasRight?zone:0)-abs(ox)-3,high=42-(edge?8:0)-abs(oy)-1;
  const pad=frame===2?8:frame?5:0;
  const tw=2*(half-gap-pad)*num('widthPct')/100,th=2*Math.max(4,high-gap-pad-abs(wave))*num('heightPct')/100;
  const cx=W/2+ox,cy=42+oy;
@@ -552,7 +596,7 @@ function chartFace(n){
  }
  // Center the quantized, bent ink and visible shadow as one unit. Keep
  // the user's offsets, asymmetric panels and the original frame bounds.
- if(count && end===right && (!end||flip)){
+ if(count && (artwork.end||end===right) && (!hasLeft||flip)){
   const cast=val('shadowColor')===0&&(frame||!body)?0:shadow;
   const dx=Math.round(cx-(left+rightmost+1+cast)/2);
   const dy=Math.round(cy-(top+bottom+1+cast)/2);
@@ -758,7 +802,7 @@ fontSelect.onchange=async()=>{
  if(id===serial){pending=$('save').disabled=false;refresh()}
 };
 document.querySelector('main').oninput=({target:e})=>{
- if([fontSearch,fontSelect].includes(e))return;
+ if([fontSearch,fontSelect,$('end-art'),$('center-art')].includes(e))return;
  if(e===$('count'))palette(false);
  if(e===$('pattern')&&stitch[e.value])$('size').value=12;
  if(e===$('words'))$('show').checked=true;
@@ -881,6 +925,7 @@ function randomColors(n,all){
  strands.forEach((e,i)=>e.selectedIndex=solid||!i?first:integer(0,n-1));
 }
 function randomDesign(all){
+ removeArtwork('end');removeArtwork('center');
  $('length').selectedIndex=lengthChoice();
  const kind=styleChoice(),simple=kind==='simple',plain=kind==='plain';
  if(plain||simple)$('pattern').selectedIndex=plain?0:integer(1,7);
