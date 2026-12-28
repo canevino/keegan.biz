@@ -296,3 +296,104 @@ export function tvSignalStudyFrame(frame,age,enabled=true,reduced=false){
 
 // Focused subset; full exhaustive sequences remain available.
 export const regressionSteps=visualSteps.filter(s=>s.openingDemo||(['ear','earReverse','window','windowReverse','nested','pulse','tv','floor','table'].includes(s.passage)&&s.side!==1)||s.vanishPeel||['snake','pile','braid','budding'].includes(s.ensemble)||[1,4,5].includes(s.celestial)||s.subjectFx==='head'||s.subjectFx==='room'||s.lightLook===4||s.forceEyes||s.scene==='auto');
+
+// Experimental guided material score. This is a separate test-only scheduler, never an automatic FX slot.
+// It uses the actual existing guide rows and real createVisualTest runner, without manufacturing testState.
+const experimentalMaterials=Object.freeze([
+ Object.freeze({key:'knit',id:44,field:'stitchEffect',duration:32,frame:crossStitchEffectFrame,moods:['quiet','steady'],cooldown:65,owner:'main post shader',cost:'moderate'}),
+ Object.freeze({key:'ascii',id:45,field:'asciiStudy',duration:32,frame:asciiStudyFrame,moods:['steady','peak'],cooldown:65,owner:'ASCII source reconstruction',cost:'moderate'}),
+ Object.freeze({key:'print',id:46,field:'inkCutoutStudy',plate:true,duration:36,frame:inkCutoutStudyFrame,moods:['steady','peak'],cooldown:65,owner:'print plate source reconstruction',cost:'moderate'}),
+ Object.freeze({key:'charcoal',id:55,field:'charcoalStudy',duration:36,frame:charcoalStudyFrame,moods:['steady','peak'],cooldown:65,owner:'charcoal source reconstruction',cost:'moderate'}),
+ Object.freeze({key:'metal',id:53,field:'erosionStudy',duration:36,frame:erosionStudyFrame,moods:['peak'],cooldown:65,owner:'metal source reconstruction',cost:'moderate'})
+]);
+const expFields=new Set(['name','scene','duration','inspect','clean','fixedView','stitchEffect','asciiStudy','inkCutoutStudy','printPlate','charcoalStudy','erosionStudy']);
+export function experimentalMaterialRegistry(){
+ const guides=selectTestSteps('effects','head');
+ return experimentalMaterials.map(c=>{
+  const matches=guides.filter(s=>s[c.field]===c.id&&(c.field==='inkCutoutStudy'?s.printPlate===true:s.printPlate==null)&&s.scene==='head'&&s.clean===true&&s.inspect===true&&s.fixedView===true&&s.duration===c.duration&&Object.keys(s).every(k=>expFields.has(k)));
+  const valid=matches.length===1&&Object.keys(matches[0]).filter(k=>['stitchEffect','asciiStudy','inkCutoutStudy','charcoalStudy','erosionStudy'].includes(k)).length===1;
+  return Object.freeze({...c,step:valid?Object.freeze({...matches[0]}):null,testReady:valid,autoAllowed:false,nativeApproved:false});
+ });
+}
+function expRandom(seed){let state=seed>>>0;return ()=>{state=(state+0x6D2B79F5)>>>0;let t=state;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+export function createExperimentalMaterialScore(seed=0x53434f52){
+ const stable=Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff?seed>>>0:0x53434f52;
+ const registry=experimentalMaterialRegistry(),recovery=Object.freeze({...selectTestSteps('preview','head')[0]});
+ let random,clock,last,seen,used,phase,lastMood,sequence,completed;
+ function reset(){random=expRandom(stable);clock=0;last=new Map();seen=new Set();used=0;phase='recovery';lastMood='steady';sequence=[];completed=null;}
+ reset();
+ function choose(input={}){
+  if(!sequence.length||completed!==sequence.at(-1))return null;
+  // Caller advances clock only by actual valid guide playback. No future cue or invented meter.
+  const audible=input.musicPresent===true&&Number.isFinite(input.time)&&input.jump!==true&&Number.isFinite(input.energy);
+  const mood=audible?(input.energy<.25?'quiet':input.energy>.72?'peak':'steady'):'steady';
+  lastMood=mood;
+  const reasons=[];
+  const possible=registry.filter(c=>{let why=null;
+   if(!c.testReady)why='guide unavailable';
+   else if(input.ready!==true)why='source not ready';
+   else if(input.available?.[c.key]!==true)why='graphics capability not evidenced';
+   else if(!c.moods.includes(mood))why='incompatible '+mood+' phase';
+   else if(clock-(last.get(c.key)??-Infinity)<c.cooldown)why='cooldown';
+   if(why)reasons.push(c.key+': '+why);
+   return !why;
+  });
+  let picked=null;
+  if(phase==='recovery'&&used<5&&possible.length){
+   const fresh=possible.filter(c=>!seen.has(c.key)),pool=fresh.length?fresh:possible;
+   const weights=pool.map(c=>mood==='quiet'?1:mood==='peak'&&['metal','print'].includes(c.key)?2:1);
+   let cursor=random()*weights.reduce((a,b)=>a+b,0);picked=pool.find((_,i)=>(cursor-=weights[i])<0)||pool.at(-1);
+  }
+  if(picked){phase='effect';used++;seen.add(picked.key);last.set(picked.key,clock);return record(picked.key,picked.step,mood,'weighted source-tested guide',reasons,picked.owner);}
+  phase='recovery';return record('recovery',recovery,mood,used>=5?'final portrait recovery':possible.length?'portrait recovery after material guide':'wait for eligible material guide',reasons,'clean source');
+ }
+ function record(key,step,mood,reason,excluded,owner){const row=Object.freeze({key,step,mood,reason,excluded:Object.freeze(excluded.slice()),owner,start:clock,duration:step.duration,autoAllowed:false,nativeApproved:false});sequence.push(row);return row;}
+ function initial(){if(sequence.length)return null;return record('recovery',recovery,'steady','establish original portrait',[],'clean source');}
+ function complete(row){if(!row||sequence.at(-1)!==row||completed===row)return false;completed=row;clock+=row.duration;return true;}
+ return {reset,initial,choose,complete,diagnostics:()=>({seed:stable,clock,used,mood:lastMood,rows:sequence.slice(),finished:used>=5&&phase==='recovery'})};
+}
+// Preview is independent of the actual score director and may not render or claim native readiness.
+export function previewExperimentalMaterialScore(seed,observations=[]){
+ const director=createExperimentalMaterialScore(seed),rows=[director.initial()];
+ for(let i=0;i<12;i++){
+  const prev=rows.at(-1);if(!director.complete(prev))break;
+  if(director.diagnostics().finished)break;
+  const input=observations[i]||{ready:true,available:{knit:true,ascii:true,print:true,charcoal:true,metal:true}};
+  rows.push(director.choose(input));
+ }
+ return {kind:observations.length?'supplied boundary trace preview':'assumed-ready silent example',nativeProof:false,seed:director.diagnostics().seed,rows,notes:'Guide lengths and exclusive recovery are preserved. Capability flags in preview are hypothetical; no audio or renderer proof.'};
+}
+export function createExperimentalMaterialRunner(seed){
+ const score=createExperimentalMaterialScore(seed);let row,runner,state=null,fault=null,pausedWas=false,receiptSerial=-1,lastAcceptedAge=-1,completed=false,finished=false;
+ const select=next=>{row=next;runner=createVisualTest([row.step],{autoAdvance:false});state=null;receiptSerial=-1;lastAcceptedAge=-1;completed=false;};
+ const reset=()=>{score.reset();fault=null;pausedWas=false;finished=false;select(score.initial());};
+ reset();
+ const stop=reason=>{fault=reason||'Stopped';runner.stop();};
+ const amount=()=>{if(row.key==='recovery')return 0;const a=experimentalMaterials.find(c=>c.key===row.key).frame(state?.age||0).amount;return row.key==='knit'&&a<=.001?0:a;};
+ return {
+  update(dt,input={}){
+   if(fault||finished)return state=runner.update(0,{holdFinish:true});
+   if(input.paused){pausedWas=true;return state=runner.update(0,{holdFinish:true});}
+   if(pausedWas){pausedWas=false;if(row.key!=='recovery'&&state?.age>0){reset();return state=runner.update(0,{holdFinish:true});}}
+   if(input.interrupted&&state&&state.age>0){stop('Interrupted: replay starts from source');return state=runner.update(0,{holdFinish:true});}
+   if(!state)return state=runner.update(0,{holdFinish:true});
+   const receipt=input.receipt,expected=amount()>0?'effect':'source';
+   if(receipt?.failed===true&&receipt.step===row.step){stop('Renderer rejected material; original source retained');return state=runner.update(0,{holdFinish:true});}
+   const valid=input.ready===true&&receipt&&receipt.step===row.step&&receipt.age===state.age&&receipt.kind===expected&&Number.isInteger(receipt.serial)&&receipt.serial>receiptSerial;
+   if(!valid){if(row.key!=='recovery'&&state.age>0&&input.ready!==true)stop('Source submission lost; replay starts from source');return state=runner.update(0,{holdFinish:true});}
+   receiptSerial=receipt.serial;lastAcceptedAge=state.age;
+   if(state.finished){
+    if(!completed){completed=score.complete(row);if(!completed){stop('Invalid guide completion');return state;}}
+    if(score.diagnostics().finished||score.diagnostics().rows.length>=13&&row.key==='recovery'){finished=true;return state;}
+    const next=score.choose(input);
+    if(!next){stop('No next eligible guide');return state;}
+    select(next);return state=runner.update(0,{holdFinish:true});
+   }
+   return state=runner.update(input.holdFinish?0:dt,{holdFinish:!!input.holdFinish});
+  },
+  seek(){reset();},setAutoAdvance(){},toggle(){reset();},stop(){stop('Stopped');},
+  get index(){return 0;},get running(){return !fault&&!finished&&runner.running;},get finished(){return finished||!!fault;},
+  get row(){return row;},get amount(){return amount();},get fault(){return fault;},get state(){return state;},diagnostics:()=>({...score.diagnostics(),fault,finished,row:row.key,age:state?.age??0,lastAcceptedAge})
+ };
+}
+
