@@ -160,7 +160,7 @@
     {
       "path": "index.html",
       "url": "review-next1/index.html",
-      "sha256": "6ad9b0daff2b0633cdcad7715bace0afaa8cb0de440cdfb1748f80d5ee5ba0ea"
+      "sha256": "602a419bbcf963cf944431bb80ec5e93b2e4ef1d0dca88f0ddf169042270041e"
     },
     {
       "path": "mir.js",
@@ -225,12 +225,12 @@
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "71afdbb6d264fc1bcb9062a0bec2aee29e48c6c4b777b29b4d3f2a0a09e86b49"
+      "sha256": "60c637ca7020548254baad4848353c93cdca119f5ab4d10e8ad96d235c6dee8f"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "0d7fe321a6e645c7735a73d06273b06cf72278a29be5bcbf12439aefaeef1805"
+      "sha256": "f94875d8421a3e1935917d961708ff2ad94f92c1482a586f35c933b05b73f52d"
     },
     {
       "path": "engine/solo-route.js",
@@ -240,17 +240,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "670682fcabc14b5c38cd90cf464d1dfacbc664f962764c52fdb1df1811901a12"
+      "sha256": "5cc4052b203c3441fdbfc8ad503fdb061176a0f1265486ec4596b34ceef47224"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "fae6d4f351e9c74bd5ad3ae3ce8bfa14b7d81ec7b5cb121019e62337dbe66199"
+      "sha256": "d29961db75d9cb5d2c68a7f6bf3aaf512fa7330e7e177168b813c2982e493a61"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "e5ecf157952f4e4653a200ab8272ae04d87f4c57bb9057337325383a72230802"
+      "sha256": "b0c418f93d3be17085b5e28af012927884ff87a194e3eb49008e2e66469c47e2"
     },
     {
       "path": "style.css",
@@ -260,7 +260,7 @@
     {
       "path": "source.html",
       "url": "review-next1-source.html",
-      "sha256": "841ba10fe0e065877f3f52d88c8a2b2ab473cdb63880586eda4367ed0757071b"
+      "sha256": "ce846795ffda6ac506de07f4fde4bda25026c8a18058d638f27901f788e7d1f3"
     },
     {
       "path": "privacy.html",
@@ -270,17 +270,17 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "334b18da05cec2fdd11931c386db113e15d184047c4c24f9f41af5525a3131df"
+      "sha256": "236f3a8b674055d1f9278899609b32f6e99fa9cf1e6f0ba76a7bf8e280a6c160"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "d1e9b3a378d7e17ccba4ea7cff32d195be5fc4006a20563efc8d239550534954"
+      "sha256": "40956e9af8d5c36a7210b9195fbf0dc457de1135844742a7847af0a82204231f"
     },
     {
       "path": "guinness/index.html",
       "url": "review-next1/guinness/index.html",
-      "sha256": "ec378d53a51f9e1db694c842faeea89d235d0ccf7e805aa8d10c32359295a899"
+      "sha256": "4b98c550eec734d4ecbca9f55f30a4e03d884068af3361ecffd8f32a6408708c"
     },
     {
       "path": "engine/studies.js",
@@ -417,7 +417,7 @@
     "assets/object-manifest-gansett-v10.json": "4a1f3420d1e33bbde73ba25e3969c64e109cdaaccef1308ce079d50705474525",
     "assets/gansett-v10.spz": "36805b20e160eb4bb4e47eacf02dbd3821636bdd042ebabc58c4af5ec4719f2b"
   },
-  "notes": "Isolated, noindex Narragansett V10 solo review only; all other Splat pages unchanged. Exact source/derivative receipts; browser-native appearance pending.",
+  "notes": "Isolated, noindex Narragansett V10 solo review only; all other Splat pages unchanged. Exact source/derivative receipts; browser-native appearance pending. EyeUpload1: inherited Advanced response pins refreshed only; this can-specific build and rendering code unchanged.",
   "manifestInventory": {
     "room": [
       [
