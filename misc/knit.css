@@ -153,3 +153,11 @@
 #knit-panel #knit-draw-grid.is-panning { touch-action:pan-x pan-y; cursor:grab; }
 .knit-chart-head button[aria-pressed=true] { color:#006a44; }
 .knit-chart-head button { min-height:44px; border:0; background:none; padding:0; font:400 14px Helvetica,Arial,sans-serif; color:#c1272d; cursor:pointer; }
+
+/* Zoom changes gauge, not draft chart data or stage/export size. */
+.knit-zoom {grid-column:1/-1;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:0 8px;}
+.knit-zoom label {grid-column:1/-1;}
+.knit-zoom button {justify-self:center;width:44px;font-size:22px;}
+.knit-chart-head {flex-wrap:wrap;justify-content:flex-start;}
+.knit-chart-head span {margin-right:auto;}
+.knit-chart-head button:disabled {opacity:.4;cursor:default;}
