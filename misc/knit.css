@@ -24,7 +24,7 @@
 #knit-save, #knit-record { color: var(--green, #006a44); }
 .knit-controls {
   display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-columns: repeat(3,minmax(0,1fr));
   gap: 12px 18px;
   margin: 18px 0 6px;
   color: #11110f;
@@ -32,12 +32,8 @@
 }
 .knit-controls label { min-width: 0; line-height: 1.25; }
 .knit-field { display:grid; min-width:0; align-content:start; }
-.knit-field button, .knit-options summary { justify-self:start; min-height:44px; border:0; background:none; color:var(--red,#c1272d); font:400 14px Helvetica,Arial,sans-serif; padding:0; cursor:pointer; }
-.knit-field button:hover,.knit-options summary:hover { color:var(--green,#006a44); }
-.knit-options { grid-column:1/-1; }
-.knit-options summary { display:list-item; }
-.knit-options > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 18px; margin:4px 0 8px; }
-#knit-panel .knit-options summary:focus-visible { outline:2px solid var(--green,#006a44); outline-offset:3px; }
+.knit-field button { justify-self:start; min-height:44px; border:0; background:none; color:var(--red,#c1272d); font:400 14px Helvetica,Arial,sans-serif; padding:0; cursor:pointer; }
+.knit-field button:hover { color:var(--green,#006a44); }
 .knit-controls :is(select, input) {
   display: block;
   margin: 0;

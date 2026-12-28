@@ -737,6 +737,60 @@ import { SIDE, point, stroke, sampler, seedPattern, editableTile, letterK } from
     }
     return axis==='x'?[delta,other]:[other,delta];
   }
+  // Existing abstract and proven expanding motifs keep their original formulas.
+  // Quiet, translating or oscillating charts grow a real one-cell contour
+  // into adjacent ground yarn. No coordinate jitter, color mixing or shading.
+  const expandMotion=new Set(["Alphabet","antlered stags","clubs","currency","diamonds","dots","hearts","numbers","Claddagh","spades","stars","garden pair","kells bird","perched birds","braid rows","celtic cross","eternity knot","plait","plaited chevron","trefoil knot","triangle knot","andean checks","argyle","buffalo check","duke checks","flannel plaid","gingham","glen check","offset plaid","shepherd's check","split checks","tartan","window checks","windowpane","barleycorn","basket twill","basketweave","birdseye","darning grid","herringbone","houndstooth","reed mat","cricket stripe","pinstripe","running lines","strip cloth","striped blocks","sumatran brocade","warp bars","barley","block vines","fir","anatolian border","bud arcade","chain band","crossed beads","eyelet windows","fair isle grove","fair isle yoke","lace fans","lace scallops","palmette row","scallop fringe","spiral border","stair border","urn border","wheel chain","carpathian hooks","folded rails","kilim teeth","mesh peaks","pennant peaks","sash arrows","step frets","terraces","log cabin","nine patch","letter k"]);
+  function contourPlan(grid,name,at,key,profile,roles,verticalOnly=false){
+    const signature=roles.join(',')+'|'+profile.width+'|'+profile.height+'|'+verticalOnly;
+    if(grid.expansion?.key===key&&grid.expansion.name===name&&grid.expansion.signature===signature)return grid.expansion;
+    const n=grid.cells.length,base=new Uint8Array(n),grown=new Uint8Array(n),threshold=new Float32Array(n),lag=new Float32Array(n);
+    const counts=[0,0,0,0],choices=new Array(n);
+    const w=Math.max(8,profile.width),h=Math.max(8,profile.height);
+    for(let i=0;i<n;i++){
+      const {x,y}=grid.cells[i],v=at(x,y);base[i]=grown[i]=v;counts[roles[v]]++;
+    }
+    const ground=counts.indexOf(Math.max(...counts));
+    let eligible=0;
+    for(let i=0;i<n;i++){
+      threshold[i]=2;
+      if(roles[base[i]]!==ground)continue;
+      const {x,y}=grid.cells[i];
+      const adjacent=verticalOnly?[at(x,y-1),at(x,y+1)]:[at(x-1,y),at(x+1,y),at(x,y-1),at(x,y+1)];
+      let best=-1,number=0,tie=false;
+      for(let role=0;role<4;role++){
+        if(role===ground)continue;
+        const found=adjacent.filter(v=>roles[v]===role).length;
+        if(found>number){best=role;number=found;tie=false;}
+        else if(found&&found===number)tie=true;
+      }
+      if(best<0||tie)continue;
+      choices[i]=number;
+      grown[i]=adjacent.find(v=>roles[v]===best);
+      eligible++;
+    }
+    const dense=eligible/n>.24;
+    for(let i=0;i<n;i++){
+      if(!choices[i])continue;
+      const {x,y}=grid.cells[i],u=2*Math.PI*x/w,v=2*Math.PI*y/h;
+      const edge=.11*(1+Math.cos(u+v))*.5;
+      // Dense weaves grow only bounded, repeating local patches to retain
+      // the original ground and keep the pattern legible at peak growth.
+      const patch=dense?.66*(1-Math.max(0,Math.cos(u)*Math.cos(v))):0;
+      threshold[i]=(choices[i]>=2?.39:.66)+edge+patch;
+      lag[i]=.42*Math.sin(.14*x+.095*y);
+    }
+    const plan={key,name,signature,base,grown,threshold,lag,period:profile.period};
+    grid.expansion=plan;return plan;
+  }
+  function expandedChart(grid,at,name,key,profile,roles,time,verticalOnly=false){
+    const plan=contourPlan(grid,name,at,key,profile,roles,verticalOnly),angle=2*Math.PI*time/plan.period;
+    for(let i=0;i<grid.cells.length;i++){
+      const growth=.5-.5*Math.cos(angle+plan.lag[i]);
+      grid.chart[i]=growth>=plan.threshold[i]?plan.grown[i]:plan.base[i];
+    }
+    return grid.chart;
+  }
   // Shared chart timing is the exact dcf69a0 historical sampler: one native
   // integer yarn index per fixed stitch, with its original staggered time.
   function chartFor(grid,design,data,forceStill=false) {
@@ -748,9 +802,12 @@ import { SIDE, point, stroke, sampler, seedPattern, editableTile, letterK } from
       const source=preview?chart:activeChart,layout=preview?drawMode.value:activeLayout;
       const w=preview?chartWidth:activeWidth,h=preview?chartHeight:activeHeight;
       const at=sampler(source,layout,grid.width,grid.height,pitch,0,drawingYarns.length,w,h);
-      const dx=playing&&!preview?Math.round(2*Math.sin(2*Math.PI*time/20)):0;
+      if(playing&&!preview){
+        const roles=tiles.map((tile,i)=>tiles.indexOf(tiles[renderColor(i,null)]));
+        return expandedChart(grid,at,'your-pattern',source,{width:w,height:h,period:16},roles,time);
+      }
       for(let i=0;i<grid.cells.length;i++){
-        const s=grid.cells[i];grid.chart[i]=at(s.x+dx,s.y);
+        const s=grid.cells[i];grid.chart[i]=at(s.x,s.y);
       }
       return grid.chart;
     }
@@ -762,18 +819,23 @@ import { SIDE, point, stroke, sampler, seedPattern, editableTile, letterK } from
     const cols=step?Math.max(1,floor(grid.width/pitch/step)):0;
     const rows=step?Math.max(1,floor(grid.height/(.75*pitch*11))):0;
     const left=floor(cols*step/2),top=floor(rows*11/2);
+    const grow=playing&&!data&&expandMotion.has(name);
+    if(grow){
+      const at=(x,y)=>step?(x+left<0||x+left>=cols*step||y+top<0||y+top>=rows*11?0:design(x+left,y+top,0,cols)):design(x,y,0);
+      const profile=step?{width:step,height:11,period:14}:repairProfile(name,design);
+      const roles=tiles.map((tile,i)=>tiles.indexOf(tiles[renderColor(i,null)]));
+      return expandedChart(grid,at,name,design,profile,roles,time,!!step);
+    }
     const repair=playing&&!data&&!step&&repairMotion.has(name)?repairProfile(name,design):null;
     let i=0;
     for(const s of grid.cells){
       const t=playing?time+s.delay:0;
       if(data)grid.chart[i++]=quantize(data,s);
       else if(step){
-        const dx=playing?Math.round(2*Math.sin(2*Math.PI*time/20)):0;
-        const x=s.x+left+dx,y=s.y+top;
+        const x=s.x+left,y=s.y+top;
         grid.chart[i++]=x<0||x>=cols*step||y<0||y>=rows*11?0:design(x,y,0,cols);
       }else if(name==='letter k'){
-        const dx=playing?Math.round(2*Math.sin(2*Math.PI*time/20)):0;
-        grid.chart[i++]=design(s.x+dx,s.y);
+        grid.chart[i++]=design(s.x,s.y);
       }else if(repair){const [dx,dy]=repairOffset(repair,s.x,s.y,time);grid.chart[i++]=design(s.x+dx,s.y+dy,0);}
       else grid.chart[i++]=motif(s.x,s.y,t);
     }

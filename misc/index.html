@@ -2180,8 +2180,8 @@
     }
 
   </style>
-  <link rel="stylesheet" href="/misc/knit.css?v=stitch-11">
-  <script type="module" src="/misc/knit.js?v=stitch-12"></script>
+  <link rel="stylesheet" href="/misc/knit.css?v=stitch-13">
+  <script type="module" src="/misc/knit.js?v=stitch-13"></script>
 <style>
 .home #scarf { top: calc(50% + 184px); }
 @media(max-width:700px){ .home #scarf { top: calc(50% + 168px); } }
@@ -2998,11 +2998,8 @@
           <div class="knit-controls">
             <div class="knit-field"><label for="knit-pattern">pattern</label><select id="knit-pattern"></select><button id="knit-draw" aria-controls="knit-drawing" aria-expanded="false">draw pattern</button></div>
             <div class="knit-field"><label for="knit-palette">palette</label><select id="knit-palette"></select><button id="knit-rotate" title="Change yarn order"><span id="knit-colors" aria-hidden="true"></span>swap colors</button></div>
+            <div class="knit-field"><label for="knit-stitch">stitch type</label><select id="knit-stitch"><option>jersey</option><option>rib</option><option>seed</option></select></div>
             <div class="knit-field knit-zoom"><label for="knit-density">zoom</label><button id="knit-zoom-out" type="button" aria-label="Zoom out">−</button><input id="knit-density" type="range" min="56" max="144" step="4" value="100" aria-label="Stitch zoom"><button id="knit-zoom-in" type="button" aria-label="Zoom in">+</button></div>
-            <details class="knit-options"><summary>settings</summary><div>
-              <label>texture<select id="knit-stitch"><option>jersey</option><option>rib</option><option>seed</option></select></label>
-              
-            </div></details>
           </div>
           <div id="knit-drawing" hidden>
             <label>layout<select id="knit-draw-layout"><option value="repeat">repeat tile</option><option value="single">one large motif</option></select></label>
@@ -3130,7 +3127,7 @@
       ],
       sports: ["ESPN supplies fixtures and standings. Live Yankees scores refresh every 30 seconds from MLB."],
       letters: ["Canvas layers ink textures over type from system fonts or Fontsource. Words come from Random Word API or a local list."],
-      stitch: ["Canvas draws fixed loops from a counted pattern, drawing or image/video frame. The yarn colors come from Sanzo Wada’s A Dictionary of Color Combinations or a custom palette. Counted motifs move using their original geometric functions or small whole-stitch coordinate shifts. Physical loops do not move, and there is no moving light or blended shading."],
+      stitch: ["Canvas draws fixed loops from a counted pattern, drawing or image/video frame. The yarn colors come from Sanzo Wada’s A Dictionary of Color Combinations or a custom palette. Counted motifs expand and contract by changing which yarn occupies a stitch, or use their original animated geometry. The physical loops stay fixed."],
       scarf: ["Scarf builds an 84-row stitch grid from repeating Stitch patterns, an editable drawing or local artwork. Lettering from the Letters font library is rasterized into the grid; outlines, shadows and frames are assigned whole stitches.", "Canvas draws each knit loop from curved strands and small seeded variations. The fringes use three twisted strands per bundle, following a shared curve. Colors are assigned from Sanzo Wada’s A Dictionary of Color Combinations or individual yarn colors."]
     };
 
