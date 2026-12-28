@@ -1,3 +1,4 @@
+import { finiteRecorderWebm } from '/misc/stitch-webm-duration.js?v=1';
 import { createPatterns, categories, labelFor } from '/misc/stitch-patterns.js';
 import { wadaPalettes } from '/splat/engine/wada.js';
 import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTile, letterK } from '/misc/stitch-drawing.js?v=stitch-14';
@@ -1059,12 +1060,19 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
       recorder=capture;
       capture.ondataavailable=e=>{ if (e.data.size) parts.push(e.data); };
       capture.onerror=()=>{status.textContent='recording failed'; reset();};
-      capture.onstop=()=>{
+      capture.onstop=async()=>{
         if (capture!==recorder) return;
         reset();
         if (!parts.length) {status.textContent='no frames recorded';return;}
         const type=parts[0].type || capture.mimeType;
-        download(new Blob(parts,{type}),type.includes('mp4')?'mp4':'webm');
+        const original=new Blob(parts,{type});
+        if(type.includes('mp4')){download(original,'mp4');return;}
+        let output=original;
+        try{output=await finiteRecorderWebm(original)}
+        catch(error){
+          if(!status.textContent)status.textContent='video saved; duration metadata unavailable for re-import';
+        }
+        download(output,'webm');
       };
       capture.start(1000);
       status.textContent='';

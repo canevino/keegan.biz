@@ -160,7 +160,7 @@
     {
       "path": "index.html",
       "url": "review-next1/index.html",
-      "sha256": "cb6edfbc4e8b9c64e20b199df337ed491e656206d38dd8c528fc5748bd845505"
+      "sha256": "70476a4bd1e7c073b3b7a2441dd021faf1d9051518a14924291741e47ad87065"
     },
     {
       "path": "mir.js",
@@ -225,12 +225,12 @@
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "50e9f277c28bde50d45deb68faeac6079ca7e7cea6b854a16c28c46b43924510"
+      "sha256": "d2cde04304c8d58343cf77a53a2d7d4312ebe21179bb3b4500fbfb32726e0ffb"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "8926fe6609bcd42d00400b9838253f90b26103ecf87eb95b2e7e9db186e33dcc"
+      "sha256": "789be34d09f4f3618e084265b7bbf2768cce9f9a7850ad7133da336557ddddbb"
     },
     {
       "path": "engine/solo-route.js",
@@ -240,17 +240,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "46042876d5d97b376cb936bc95e5978731c7a98f830e3ca84d12fbcdaaa6fc3d"
+      "sha256": "0bb86956599bcd4d19ec34dd66ca42641e9284576162a5ccc1bded617ad3de52"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "a6854f5a1482072b182b6ee6d270c8b61573c05c51d0a1a5672a12e830f8fe38"
+      "sha256": "1f9b07b205ffec9463b485bfc4a42cab5132d9625aa5186b0f3a6ef6cf96487a"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "a4fd519df54d77ab15dbf55a739594a9ebc822e5dc7d1cb078592c20436366fd"
+      "sha256": "941db4def7450c4f657a3dabb69c9985e0d34e62cce5b5aafd7fc4897c00ea9f"
     },
     {
       "path": "style.css",
@@ -260,7 +260,7 @@
     {
       "path": "source.html",
       "url": "review-next1-source.html",
-      "sha256": "af1608a54eaeb71a0a35680be82b24a22355280ab58f46d647da0442f0ace4f4"
+      "sha256": "6a90529587129c67596f284d20d1f1859fd0eadeb4d27ceacd0d60daa3748bd7"
     },
     {
       "path": "privacy.html",
@@ -270,17 +270,17 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "5c2616eabb92b6b4ab8d78c95070a6dbade340e089f9f8b2f7262da7bdc2b589"
+      "sha256": "03acd3375b5a7a903231be462ba55d874841171dd280ddd38b59d4c957cba5d0"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "e2ff245d31d889ef05d8717a9fd6d3dd8d1a27816f7f63e46bd54665c8c67480"
+      "sha256": "933166a3ff2938ee8b005e7ebb5c959a2a7cc6b3876399946a779f8ef608087a"
     },
     {
       "path": "gansett/index.html",
       "url": "review-next1/gansett/index.html",
-      "sha256": "6d0afc526b1c47f2645ea838e01fc4b31bf0cadf05c3457d9da7ad8edab6484e"
+      "sha256": "a4d1257fda3bc88e577ce619eab59f5a8fe3106190cb52c9867ad52c98bb72ec"
     },
     {
       "path": "engine/studies.js",
@@ -417,7 +417,7 @@
     "assets/object-manifest-guinness-v02.json": "21c00b350275bb9cf9b745c2e13f79208a4ba190c186477e20a62b59c3556d98",
     "assets/guinness-v02.spz": "b68003750930151d1d63ae70d3f1b9afafb1fa9966f09216b02e0e60d73076a1"
   },
-  "notes": "Isolated, noindex Guinness V02 solo review only; all other Splat pages unchanged. Exact source/derivative receipts; browser-native appearance pending. EyeUpload1: inherited Advanced response pins refreshed only; this can-specific build and rendering code unchanged. Measured1: inherited Advanced response pins refreshed only; this can-specific build, original effect import and rendering code unchanged.",
+  "notes": "Isolated, noindex Guinness V02 solo review only; all other Splat pages unchanged. Exact source/derivative receipts; browser-native appearance pending. EyeUpload1: inherited Advanced response pins refreshed only; this can-specific build and rendering code unchanged. Measured1: inherited Advanced response pins refreshed only; this can-specific build, original effect import and rendering code unchanged. CueLease2: inherited Advanced response pins refreshed only; this can-specific build, original composition and effect imports remain unchanged.",
   "manifestInventory": {
     "room": [
       [
