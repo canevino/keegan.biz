@@ -811,7 +811,7 @@ function refresh(){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
 // The editor seeds every body stitch directly from the active sampler.
 // Ends, border, lettering and uploads remain separate overlays.
 const editor=$('draw-editor'), drawGrid=$('draw-grid'), drawContext=drawGrid.getContext('2d'), drawScroll=$('draw-scroll');
-let draft=null, pen=1, cursor=null, previous=null, activePointer=null, drawColors=[];
+let draft=null, draftOrigin=null, pen=1, cursor=null, previous=null, activePointer=null, drawColors=[];
 function drawStatus(message=''){
  const here=cursor?'stitch '+(cursor.x+1)+', '+(cursor.y+1)+' · '+yarnNames[pen]:'';
  $('draw-status').textContent=message||here;
@@ -852,6 +852,7 @@ $('draw-pattern').onclick=()=>{
  const width=val('length')?772:464,n=+$('count').value;
  drawColors=inks.slice(0,n).map(e=>e.value);
  draft=seedBody(width,H,bodySampler(width,n));
+ draftOrigin={width:draft.width,height:draft.height,data:draft.data.slice()};
  drawGrid.width=width;drawGrid.height=H;drawGrid.style.setProperty('--grid-width',String(width));
  $('draw-yarns').replaceChildren(...drawColors.map((color,i)=>{
   const b=document.createElement('button');b.type='button';b.dataset.yarn=String(i);b.setAttribute('aria-pressed','false');
@@ -890,11 +891,14 @@ drawGrid.addEventListener('keydown',ev=>{
 drawGrid.addEventListener('blur',renderDraft);
 $('draw-clear').onclick=()=>{if(draft){clearBody(draft);renderDraft();drawStatus('blank body pattern');}};
 $('draw-apply').onclick=()=>{
- if(!draft)return;customBody={width:draft.width,height:draft.height,data:draft.data.slice()};
+ if(!draft)return;
+ // An unchanged grid, including paint restored to its original yarns, keeps the current sampler and repeat settings.
+ if(draftOrigin&&draft.width===draftOrigin.width&&draft.height===draftOrigin.height&&draft.data.length===draftOrigin.data.length&&draft.data.every((cell,i)=>cell===draftOrigin.data[i])){editor.close();return;}
+ customBody={width:draft.width,height:draft.height,data:draft.data.slice()};
  customOption.disabled=false;$('pattern').value=customOption.value;editor.close();refresh();
 };
 $('draw-cancel').onclick=()=>editor.close();
-editor.addEventListener('close',()=>{draft=null;cursor=null;previous=null;activePointer=null;$('draw-pattern').focus();});
+editor.addEventListener('close',()=>{draft=draftOrigin=null;cursor=null;previous=null;activePointer=null;$('draw-pattern').focus();});
 
 rebuildFontList();
 fontSearch.onfocus=loadFontCatalog;
