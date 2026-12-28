@@ -13,14 +13,14 @@ vec3 sampleAt(vec2 p){return texture(image,bound(p)).rgb;}
 `;
 const asciiReplaceFS=header+`
 uniform sampler2D glyphs,coverageTex;
-uniform float asciiAmount,cellPx;
+uniform float asciiAmount,cellPx;uniform int glyphRow;uniform vec3 previewBg;
 void main(){
  ivec2 px=ivec2(gl_FragCoord.xy);
- vec3 original=texelFetch(image,px,0).rgb;
- float a=clamp(asciiAmount,0.,1.);
- if(a<=0.){outColor=vec4(original,1.);return;}
+ vec4 source=texelFetch(image,px,0);vec3 original=source.rgb;
+ float a=clamp(asciiAmount,0.,1.);bool colored=max(previewBg.r,max(previewBg.g,previewBg.b))>0.;
+ if(a<=0.){outColor=vec4(colored?original+previewBg*(1.-source.a):original,1.);return;}
  float support=texelFetch(coverageTex,px,0).a;
- if(support<=0.){outColor=vec4(original*(1.-a),1.);return;}
+ if(support<=0.){outColor=vec4(colored?clamp(original*(1.-a)+previewBg*(1.-source.a*(1.-a)),0.,1.):original*(1.-a),1.);return;}
  vec2 grid=max(vec2(1.),floor(size/vec2(cellPx*.58,cellPx))),ij=floor(uv*grid),f=fract(uv*grid);
  vec3 sum=vec3(0.);float alpha=0.;
  for(int y=0;y<3;y++)for(int x=0;x<3;x++){
@@ -33,9 +33,12 @@ void main(){
  float density=clamp(lum(ink)*sqrt(coverage),0.,1.);
  int id=int(floor(density*15.+.5));
  vec2 local=clamp(vec2(f.x,1.-f.y),vec2(.0125),vec2(.9875));
- float letter=texture(glyphs,(vec2(float(id),0.)+local)/vec2(20.,8.)).a;
+ float letter=texture(glyphs,(vec2(float(id),float(glyphRow))+local)/vec2(20.,8.)).a;
  vec3 glyph=ink*letter*coverage*clamp(support/.12,0.,1.);
- outColor=vec4(mix(original,glyph,a),1.);
+ if(!colored){outColor=vec4(mix(original,glyph,a),1.);return;}
+ float glyphCoverage=letter*coverage*clamp(support/.12,0.,1.);
+ vec3 result=mix(original,glyph,a)+previewBg*(1.-mix(source.a,glyphCoverage,a));
+ outColor=vec4(clamp(result,0.,1.),1.);
 }`;
 
 // Block matching: search backwards in the preceding unprocessed image. The field
@@ -125,6 +128,10 @@ export function diffuseRGBA(bytes,w,h,levels,kind,scratch){
 }
 function makeNoise(gl){const n=64,N=n*n,dist=new Float32Array(N).fill(1e9),used=new Uint8Array(N),out=new Uint8Array(N);let pick=1217;for(let rank=0;rank<N;rank++){used[pick]=1;out[pick]=Math.floor(rank*256/N);const px=pick%n,py=Math.floor(pick/n);let best=-1,idx=0;for(let j=0;j<N;j++){if(used[j])continue;let dx=Math.abs(j%n-px),dy=Math.abs(Math.floor(j/n)-py);dx=Math.min(dx,n-dx);dy=Math.min(dy,n-dy);dist[j]=Math.min(dist[j],dx*dx+dy*dy);const v=dist[j]+((j*2654435761>>>0)%997)*.0005;if(v>best){best=v;idx=j;}}pick=idx;}const t=gl.createTexture();gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,n,n,0,gl.RED,gl.UNSIGNED_BYTE,out);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);return t;}
 const charsets=[['ascii',' .,:;!ilI?+=xXoO0123456789#%@MW&'],['latin',' .abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'],['ukrainian',' .абвгґдеєжзиіїйклмнопрстуфхцчшщьюяАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ'],['greek',' .αβγδεζηθικλμνξοπρστυφχψωΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ'],['blocks',' ░▒▓▏▎▍▌▋▊▉█▀▄▖▗▘▙▚▛▜▝▞▟'],['braille',' '+Array.from({length:255},(_,i)=>String.fromCodePoint(0x2801+i)).join('')],['symbols',' .·∴∵∷×÷±⊕⊗∩∪∫∑∂∇∎⌘⌗◇◆□■△▲▽▼'],['emoji',' ⚪⚫🔹🔸⭐🌙🌞🌿🍃🌸🍄🐚🦋🪲🌀🌊🔥💎💀👁️🪐🌍']];
+// The existing atlas owns the stable row order. New source reconstruction uses its raw alpha, not old overlay.
+const asciiStudyLabels=Object.freeze({ascii:'ASCII characters',latin:'Latin letters',ukrainian:'Ukrainian letters',greek:'Greek letters',blocks:'Blocks',braille:'Braille',symbols:'Technical symbols',emoji:'Emoji / icons'});
+export const asciiStudyStyles=Object.freeze(charsets.map(([id],row)=>Object.freeze({id,row,label:asciiStudyLabels[id]})));
+export function asciiStudyStyleRow(id){return asciiStudyStyles.find(s=>s.id===id)?.row??-1;}
 function atlas(gl){const tile=40,c=document.createElement('canvas'),tmp=document.createElement('canvas');c.width=20*tile;c.height=8*tile;tmp.width=tmp.height=tile;const ctx=c.getContext('2d'),t=tmp.getContext('2d',{willReadFrequently:true});const measure=g=>{t.clearRect(0,0,tile,tile);t.font='36px monospace';t.textAlign='center';t.textBaseline='middle';t.fillStyle='white';t.fillText(g,tile/2,tile/2+1,tile-1);const a=t.getImageData(0,0,tile,tile).data;let density=0;for(let j=3;j<a.length;j+=4)density+=a[j];return density;};charsets.forEach(([name,chars],row)=>{const candidates=(name==='emoji'?chars.replace(/\uFE0F/g,''):chars);const ranked=Array.from(new Set(Array.from(candidates))).map(g=>({g,d:measure(g)})).sort((a,b)=>a.d-b.d);const selected=Array.from({length:16},(_,i)=>ranked[Math.round(i*(ranked.length-1)/15)].g);selected.push('─','│','╱','╲');selected.forEach((g,i)=>{measure(g);ctx.drawImage(tmp,i*tile,row*tile);});});const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);const pixels=ctx.getImageData(0,0,c.width,c.height).data,sdf=new Uint8Array(c.width*c.height);for(let row=0;row<8;row++)for(let col=0;col<20;col++){const mask=new Uint8Array(tile*tile);for(let y=0;y<tile;y++)for(let x=0;x<tile;x++)mask[y*tile+x]=pixels[((row*tile+y)*c.width+col*tile+x)*4+3]>=128?1:0;const distance=to=>{let d=Float32Array.from(mask,v=>v===to?0:1e3);for(const dir of [1,-1])for(let k=0;k<tile*tile;k++){const i=dir===1?k:tile*tile-1-k,x=i%tile,y=Math.floor(i/tile);for(const [dx,dy,weight] of [[-dir,0,1],[0,-dir,1],[-dir,-dir,1.414],[dir,-dir,1.414]]){const u=x+dx,v=y+dy;if(u>=0&&u<tile&&v>=0&&v<tile)d[i]=Math.min(d[i],d[v*tile+u]+weight);}}return d;};const inside=distance(1),outside=distance(0);for(let y=0;y<tile;y++)for(let x=0;x<tile;x++){const i=y*tile+x;sdf[(row*tile+y)*c.width+col*tile+x]=Math.round(255*Math.max(0,Math.min(1,.5+(outside[i]-inside[i])/16)));}}
  const sd=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,sd);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,c.width,c.height,0,gl.RED,gl.UNSIGNED_BYTE,sdf);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);return {glyphs:tex,glyphSdf:sd};}
 const roomFS=header+`
@@ -140,10 +147,11 @@ export function createEffects(gl,link,vs,vao,$){const programs=Object.fromEntrie
  function run(name,tex,out,sz,values={},textures={}){const p=programs[name];if(name==='copy')values={beatSaturation:0,beatIllumination:0,...values};gl.bindFramebuffer(gl.FRAMEBUFFER,out?.fb||null);gl.viewport(0,0,out?.w||w,out?.h||h);gl.useProgram(p);gl.bindVertexArray(vao);let unit=5;for(const [k,t] of Object.entries({image:tex,...textures})){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(U(p,k),unit++);}gl.uniform2f(U(p,'size'),...sz);for(const [k,v] of Object.entries(values)){let l=U(p,k);if(k==='fx[0]')gl.uniform1fv(l,v);else if(Array.isArray(v)){if(v.length===2)gl.uniform2fv(l,v);else gl.uniform3fv(l,v);}else if(['vertical','order','metric','runLength','glyphRow','ditherMode'].includes(k))gl.uniform1i(l,v);else gl.uniform1f(l,v);}gl.drawArrays(gl.TRIANGLES,0,3);}
 let asciiStudyFailed=false;
 function asciiStudyAvailable(){return !asciiStudyFailed;}
-function renderAsciiStudy(tex,coverage,amount){
- if(asciiStudyFailed||!Number.isFinite(amount)||amount<=0)return false;
+function renderAsciiStudy(tex,coverage,amount,style='ascii',previewBg=[0,0,0]){
+ const row=asciiStudyStyleRow(style);if(asciiStudyFailed||row<0||!Number.isFinite(amount)||amount<=0)return false;
+ const bg=Array.isArray(previewBg)&&previewBg.length===3&&previewBg.every(v=>Number.isFinite(v)&&v>=0&&v<=1)?previewBg:[0,0,0];
  if(!programs.asciiStudy){try{programs.asciiStudy=link(vs,asciiReplaceFS);}catch(error){asciiStudyFailed=true;console.warn('ASCII shader unavailable',error);return false;}}
- run('asciiStudy',tex,null,[w,h],{asciiAmount:Math.min(1,amount),cellPx:Math.max(8,Math.min(18,h/48))},{glyphs,coverageTex:coverage});
+ run('asciiStudy',tex,null,[w,h],{asciiAmount:Math.min(1,amount),cellPx:Math.max(8,Math.min(18,h/48)),glyphRow:row,previewBg:bg},{glyphs,coverageTex:coverage});
  return true;
 }
  const value=id=>Number($(id).value)/100;const blur=(tex,r,manual)=>{const a=manual?(buf.blurA??=target(w,h)):buf.autoBlurA,b=manual?(buf.blurB??=target(w,h)):buf.autoBlurB;run('blur',tex,a,[w,h],{direction:[1,0],radius:r});run('blur',a.tex,b,[a.w,a.h],{direction:[0,1],radius:r*a.h/h});return b.tex;};

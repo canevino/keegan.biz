@@ -253,7 +253,7 @@ void main(){vec3 h=treatment(uv,true,headFx),r=treatment(uv,false,roomFx);outCol
 export const postVS=`#version 300 es
 precision highp float;out vec2 uv;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
 export const postFS=`#version 300 es
-precision highp float;in vec2 uv;out vec4 outColor;uniform sampler2D frameTex,historyTex;uniform vec2 pixel;uniform float t,echo,glow,vanish,kick,snare,hats,enabled,historyReady,aspect,colorDrift,drive,grainAmount;uniform float fx[43];uniform float beatPush;uniform float fxSeed,foldSeed,foldZoom,foldDepth,foldSymmetry,stitchAmount,crossStitchAmount;uniform vec3 eye,rightV,upV,forwardV,tintA,tintB,tintC;uniform vec2 focal,viewport;uniform float fogLevel,fogRoom;uniform vec4 beatBands;
+precision highp float;in vec2 uv;out vec4 outColor;uniform sampler2D frameTex,historyTex;uniform vec2 pixel;uniform float t,echo,glow,vanish,kick,snare,hats,enabled,historyReady,aspect,colorDrift,drive,grainAmount;uniform float fx[43];uniform float beatPush;uniform float fxSeed,foldSeed,foldZoom,foldDepth,foldSymmetry,stitchAmount,crossStitchAmount;uniform vec3 previewBg;uniform vec3 eye,rightV,upV,forwardV,tintA,tintB,tintC;uniform vec2 focal,viewport;uniform float fogLevel,fogRoom;uniform vec4 beatBands;
 ${lightUniforms}
 ${roomLightGLSL}
 float hash(float x){return fract(sin(x*127.1+71.7)*43758.5453);} 
@@ -318,26 +318,28 @@ vec2 knitThread(vec2 q,float side,float seed,float pitch){
  return vec2(cover,clamp(1.05*light*tuck*ply*fiber,0.,1.12));
 }
 vec3 knitReconstructionOptic(vec3 source){
- float pitch=clamp(viewport.y/62.,12.,18.);vec2 size=vec2(pitch,.75*pitch);
+ float pitch=clamp(viewport.y/84.,9.,13.5);vec2 size=vec2(pitch,.75*pitch);
  vec2 cell=floor(gl_FragCoord.xy/size),q=fract(gl_FragCoord.xy/size)-.5;
  vec2 center=(cell+.5)*size/viewport,off=.27*size/viewport;
- vec3 a=texture(frameTex,clamp(center,vec2(0.),vec2(1.))).rgb;
- vec3 b=texture(frameTex,clamp(center+vec2(-off.x,-off.y),vec2(0.),vec2(1.))).rgb;
- vec3 c=texture(frameTex,clamp(center+vec2(off.x,-off.y),vec2(0.),vec2(1.))).rgb;
- vec3 d=texture(frameTex,clamp(center+vec2(-off.x,off.y),vec2(0.),vec2(1.))).rgb;
- vec3 e=texture(frameTex,clamp(center+off,vec2(0.),vec2(1.))).rgb;
+ bool colored=max(previewBg.r,max(previewBg.g,previewBg.b))>0.;vec4 sa=texture(frameTex,clamp(center,vec2(0.),vec2(1.)));vec3 a=sa.rgb;
+ vec4 sb=texture(frameTex,clamp(center+vec2(-off.x,-off.y),vec2(0.),vec2(1.)));vec3 b=sb.rgb;
+ vec4 sc=texture(frameTex,clamp(center+vec2(off.x,-off.y),vec2(0.),vec2(1.)));vec3 c=sc.rgb;
+ vec4 sd=texture(frameTex,clamp(center+vec2(-off.x,off.y),vec2(0.),vec2(1.)));vec3 d=sd.rgb;
+ vec4 se=texture(frameTex,clamp(center+off,vec2(0.),vec2(1.)));vec3 e=se.rgb;
  vec4 w=vec4(stitchSupport(b),stitchSupport(c),stitchSupport(d),stitchSupport(e));float wa=2.*stitchSupport(a);
- float weight=wa+dot(w,vec4(1.));vec3 sewn=vec3(0.);
+ if(colored){w=smoothstep(vec4(.003),vec4(.038),vec4(sb.a,sc.a,sd.a,se.a));wa=2.*smoothstep(.003,.038,sa.a);}
+ float weight=wa+dot(w,vec4(1.));vec3 sewn=vec3(0.);float sewnCoverage=0.;
  if(weight>=1.5){
   float seed=hash21(cell+vec2(53.,19.));
   q-=vec2(.03*sin(seed*6.2831853),.025*cos(seed*6.2831853));
   vec3 yarn=(a*wa+b*w.x+c*w.y+d*w.z+e*w.w)/weight;
   vec2 left=knitThread(q,-1.,seed,pitch),right=knitThread(q,1.,fract(seed+.41),pitch);
   float relief=left.x*left.y*(1.-right.x)+right.x*right.y;
+  if(colored)sewnCoverage=(left.x*(1.-right.x)+right.x)*clamp((sa.a*wa+dot(w,vec4(sb.a,sc.a,sd.a,se.a)))/weight,0.,1.);
   float tone=1.+.025*sin(t*.78539816+cell.x*.119+cell.y*.077+.52*sin(cell.y*.15)+seed);
   sewn=yarn*relief*(.94+.06*weight/6.)*tone;
  }
- return mix(source,sewn,clamp(crossStitchAmount,0.,1.));
+ vec3 result=mix(source,sewn,clamp(crossStitchAmount,0.,1.));if(colored){float sourceCoverage=texture(frameTex,uv).a;result+=previewBg*(1.-mix(sourceCoverage,sewnCoverage,clamp(crossStitchAmount,0.,1.)));}return result;
 }
 void main(){
  if(crossStitchAmount>.001){outColor=vec4(clamp(knitReconstructionOptic(texture(frameTex,uv).rgb),0.,1.),1.);return;}
