@@ -323,7 +323,8 @@ const experimentalMaterials=Object.freeze([
  Object.freeze({key:'branches',id:51,field:'branchStudy',duration:40,frame:branchStudyFrame,moods:['quiet','steady'],cooldown:100,owner:'calligraphic branch reconstruction',cost:'high',pacingLimit:26}),
  Object.freeze({key:'hex',id:54,field:'hexTunnelStudy',duration:40,frame:hexTunnelStudyFrame,moods:['steady','peak'],cooldown:110,owner:'projected hex glyph tunnel',cost:'high',pacingLimit:26}),
  Object.freeze({key:'spectral',id:58,field:'spectralStudy',duration:36,frame:spectralStudyFrame,moods:['steady','peak'],cooldown:100,owner:'projected spectral sheets',cost:'moderate',pacingLimit:34}),
- Object.freeze({key:'film',id:60,field:'filmLeakStudy',duration:36,frame:filmLeakStudyFrame,moods:['quiet','steady'],cooldown:90,owner:'source-aware film edge',cost:'moderate',pacingLimit:34})
+ Object.freeze({key:'film',id:60,field:'filmLeakStudy',duration:36,frame:filmLeakStudyFrame,moods:['quiet','steady'],cooldown:90,owner:'source-aware film edge',cost:'moderate',pacingLimit:34}),
+ Object.freeze({key:'rain',id:47,field:'glyphRainStudy',duration:56,frame:glyphRainStudyFrame,moods:['steady','peak'],cooldown:120,owner:'falling glyph source-cell reconstruction',cost:'high',pacingLimit:26})
 ]);
 const expOwnerFields=experimentalMaterials.map(c=>c.field);
 const expFields=new Set(['name','scene','duration','inspect','clean','fixedView','printPlate',...expOwnerFields]);
@@ -363,7 +364,7 @@ export function createExperimentalMaterialScore(seed=0x53434f52){
   let picked=null;
   if(phase==='recovery'&&used<limit&&possible.length){
    const fresh=possible.filter(c=>!seen.has(c.key)),pool=fresh.length?fresh:possible;
-   const weights=pool.map(c=>mood==='quiet'?1:mood==='peak'&&['metal','print','density','hex','spectral'].includes(c.key)?2:1);
+   const weights=pool.map(c=>mood==='quiet'?1:mood==='peak'&&['metal','print','density','hex','spectral','rain'].includes(c.key)?2:1);
    let cursor=random()*weights.reduce((a,b)=>a+b,0);picked=pool.find((_,i)=>(cursor-=weights[i])<0)||pool.at(-1);
   }
   if(picked){phase='effect';used++;seen.add(picked.key);last.set(picked.key,clock);return record(picked.key,picked.step,mood,'weighted source-tested guide',reasons,picked.owner);}

@@ -1,5 +1,5 @@
 {
-  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix14-expanded-score1",
+  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix15-glyph-score1",
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "probe": [
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "build-evidence.js",
-      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix14-expanded-score1",
-      "sha256": "90d867032f11242014a6a32cc210568360d6132274141f0c0df4756a02594131"
+      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix15-glyph-score1",
+      "sha256": "1acbc6faf3bf716270939d9d1c3d5d5444234f332bb6dfc00488d3dd2e46f4bd"
     },
     {
       "path": "engine/art-direction.js",
@@ -134,8 +134,8 @@
     },
     {
       "path": "engine/scene.js",
-      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix14-expanded-score1",
-      "sha256": "a1483e2992d677af51396d7e52708f63e1779e47131fb6d04261434ab4d38f47"
+      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix15-glyph-score1",
+      "sha256": "14e7db57eccb7fbe08919a0a9fb89e91bc346376c193e6f508c7d865f2061ab4"
     },
     {
       "path": "engine/shaders.js",
@@ -149,8 +149,8 @@
     },
     {
       "path": "engine/visual-test.js",
-      "url": "engine/review-next1-visual-test.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix14-expanded-score1",
-      "sha256": "a1dd205d9dd5bd5dd51b2e7c97bca35d590ae83a6c57e5fdfa5088d07f28d6af"
+      "url": "engine/review-next1-visual-test.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix15-glyph-score1",
+      "sha256": "6518c9f8d385a2c3eaf9cd6df37a8e987906e2289906a64a50935c965eac4d22"
     },
     {
       "path": "engine/wada.js",
@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "review-next1/index.html",
-      "sha256": "e47ab2a5f98776b888f77b05e01dda95eb5d3609ee4f4c93bcf3d8c95496728f"
+      "sha256": "8c392adb62202e76a025ddcc5b9a390d8257b750847a79f4f0117f58caf4a942"
     },
     {
       "path": "mir.js",
@@ -219,8 +219,8 @@
     },
     {
       "path": "scene.js",
-      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix14-expanded-score1",
-      "sha256": "a16ae4576d8e6fa61f5f96a47dabf9c607bcec9f52bae1b237f461819f8ed30a"
+      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix15-glyph-score1",
+      "sha256": "5b2632887006920117fd744c087e8c7c37fbdb4268c98d4fb5cdbd2b4093d934"
     },
     {
       "path": "structure.js",
@@ -240,12 +240,12 @@
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "b5cc56a02efec2dd343f3c34b606b84b19f3479d8f820d7afa6dd087855eeb6f"
+      "sha256": "126ef9a2945ffcfddce09657e73b58899a1d8e030eaf80ecf4c49f85a4bedb9b"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "ca3983d7452ecdc7495906da3ede01cade4067a3058878cb5b18ac87542f1f4d"
+      "sha256": "226499c1206a2272afb9719acfdea6a580a0e83fcde34687699f7eaff0eb8a11"
     },
     {
       "path": "engine/solo-route.js",
@@ -255,17 +255,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "a0c217dd9bfb9635d637f636329914045cabf8a7bce00bd73517e5556d647cc4"
+      "sha256": "d6df2adea1d78d14d274b7e5c0d71a18c215d7684f7ced2a37ad82b39db31dc8"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "8a67d64ecc52f997e2d58b63188b2402f5b57663ae8b73983d6e72f3548b24db"
+      "sha256": "2c36f53848e1daab95c1b270acc2c2171e5f91b01445161571625ddb0e0e9340"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "9d212e1e6ffbe98cedd81ad36ec3c766133630937b74c0f8dc5308d6b2746d57"
+      "sha256": "e51dabd118715425a3d3522a1c369ba6709263f0fcee1b511f58b4f4473ef220"
     },
     {
       "path": "style.css",
@@ -275,7 +275,7 @@
     {
       "path": "source.html",
       "url": "review-next1-source.html",
-      "sha256": "6d8b019016380adf83d0aa595dce0dab2926f14b4cb8f3ca320536444f9df88c"
+      "sha256": "95371d08babd7c7e9f225f051acb3744e1c274f0f284c498b0a9f5871b6b76d5"
     },
     {
       "path": "privacy.html",
@@ -285,22 +285,22 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "fdaf4555dadedcb76cf63a19a26aae92300e0fb6bdf8ac10567c1a9eae923391"
+      "sha256": "1875f91b4ad4f76af5df6c7bde90564ac7b44ce10f3d8582188bfd59990f5082"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "3d8ce93ff67c91b5c19a0325c482b9b7681b03345082b93832fe69f8ab838ad1"
+      "sha256": "416b42d5ebd3472f11a3cce483378e12f80b6bb92cb917bee702d1a400d4c185"
     },
     {
       "path": "gansett/index.html",
       "url": "review-next1/gansett/index.html",
-      "sha256": "662bf16f0daa0638a846350b7f57366de19b46b5faff2f93a89af54b57645f63"
+      "sha256": "ca84371ddc2426c49639deb639a19bac49d9f0e0d1bdbb6aaf54195768a46fa7"
     },
     {
       "path": "guinness/index.html",
       "url": "review-next1/guinness/index.html",
-      "sha256": "3036f2b20465a8b1ed69d78c336f3c9b7a0a9666be38531b6c9dbde21cfd8d09"
+      "sha256": "c77edd15e90df3755915bd07ed8ee182e156062e2cc2baee012f98ac6e307c87"
     },
     {
       "path": "engine/studies.js",
@@ -419,7 +419,8 @@
     "Advanced Testing Mix11-room-motion1: explicit V39 main tabletop and doorway, actual current decoder/sorter receipt and named-layer identity, tested budgets only, bounded safe recovery. Static V39/V33 and all prior ordinary automatic/V33/audio behavior unchanged; no optional feathers, native render or full candidate playback.",
     "Advanced Testing Mix12-material-score1: explicit FACE J experimental guided score, five original material owners, measured/silent boundary selection and full recovery with current worker and actual post receipts. Prior ordinary and guided routes unchanged; no additional assets or native proof.",
     "Advanced Testing Mix13-room-mini-tv1: mutually exclusive V39 main miniature-room expansion and stationary procedural TV screen support signal, exact current decoder and named sorter receipts, both qualified budgets, normal V33 and all earlier guides/directors unchanged. No image UV, optional feathers, new assets or native proof.",
-    "Advanced Testing Mix14-expanded-score1: eleven eligible original FACE J source-aware guide owners, six extra owners cadence-gated, full duration and exclusive 30s source recovery, film zero receipt, sustained slow fallback. All earlier room tests, planned score, ordinary 43 and assets preserved; timers are estimates, no native proof."
+    "Advanced Testing Mix14-expanded-score1: eleven eligible original FACE J source-aware guide owners, six extra owners cadence-gated, full duration and exclusive 30s source recovery, film zero receipt, sustained slow fallback. All earlier room tests, planned score, ordinary 43 and assets preserved; timers are estimates, no native proof.",
+    "Advanced Testing Mix15-glyph-score1: twelve possible experimental FACE J material owners; new falling glyph rain original 56s guide with eight atlas rows, 120s cooldown, high cadence filter, zero and source recovery. Previous eleven owners remain exact when unavailable. All earlier room tests, ordinary 43, planned score and assets unchanged; no native proof."
   ],
   "manifestInventory": {
     "room": [
