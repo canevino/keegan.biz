@@ -589,7 +589,7 @@ void main(){
  vec2 block=floor(uv*fieldSize),center=(block+.5)/fieldSize;
  vec3 fresh=sampleAt(uv),mv=texture(flow,center).rgb;
  // Actual preceding-source block motion, quantized to full pixels. No fabricated RGB displacement.
- vec2 d=round((mv.xy-.5)*4.*reach*1.45)*step(.08,mv.z);
+ vec2 d=round((mv.xy-.5)*4.*reach)*step(.08,mv.z);
  vec2 q=uv+d/size;
  float core=length((center-vec2(.5,.5))/vec2(.19,.26));
  bool refresh=mod(block.x+3.*block.y,8.)==mod(floor(age*2.),8.);
