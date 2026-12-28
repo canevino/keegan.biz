@@ -921,6 +921,11 @@
       pointer-events: auto;
     }
 
+    .home-chess .win-image[hidden],
+    .home-chess .win-art-title[hidden] {
+      display: none !important;
+    }
+
     .home-chess .win-image {
       position: absolute;
       inset: 0;
@@ -964,6 +969,12 @@
 
     .home-chess .win-art-title strong {
       font-weight: 700;
+    }
+
+    .home-chess .win-art-title a {
+      color: inherit;
+      font: inherit;
+      text-decoration: underline;
     }
 
 
@@ -7852,6 +7863,7 @@
     function openChess() {
 
       closeSports();
+      if (!currentWinImage) warmWinArt();
 
 
       home.classList.add(
@@ -10412,7 +10424,8 @@
           "Lucas van Leyden, c. 1508. Netherlands.",
 
         src:
-          "https://upload.wikimedia.org/wikipedia/commons/a/a4/Luca_di_leida%2C_partita_a_scacchi%2C_1518_ca._02.JPG"
+          "/assets/chess/results/a-game-of-chess.webp",
+        credit: {"name":"Sailko","source":"https://commons.wikimedia.org/wiki/File:Luca_di_leida,_partita_a_scacchi,_1518_ca._02.JPG","license":"CC BY 3.0","licenseUrl":"https://creativecommons.org/licenses/by/3.0/","modified":"resized"}
       },
 
       {
@@ -10424,7 +10437,8 @@
 
         winSpace: ".1fr",
         src:
-          "https://upload.wikimedia.org/wikipedia/commons/b/b2/The_Chess_Game.jpg"
+          "/assets/chess/results/the-chess-game.jpg",
+        credit: {"name":"Wikimedia Commons","source":"https://commons.wikimedia.org/wiki/File:The_Chess_Game.jpg","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"}
       },
 
       {
@@ -10447,7 +10461,8 @@
 
         winSpace: "4fr",
         src:
-          "https://upload.wikimedia.org/wikipedia/commons/9/91/Chess_playing_Louvre_OA117.jpg"
+          "/assets/chess/results/louvre-chess-mirror-case.webp",
+        credit: {"name":"Jastrow","source":"https://commons.wikimedia.org/wiki/File:Chess_playing_Louvre_OA117.jpg","license":"CC BY 3.0","licenseUrl":"https://creativecommons.org/licenses/by/3.0/","modified":"WebP"}
       },
 
       {
@@ -10458,7 +10473,8 @@
           "12th c. Isle of Lewis, Outer Hebrides.",
 
         src:
-          "https://upload.wikimedia.org/wikipedia/commons/1/1c/NMSLewisChessmen28.jpg"
+          "/assets/chess/results/lewis-chessmen.jpg",
+        credit: {"name":"National Museums Scotland","source":"https://commons.wikimedia.org/wiki/File:NMSLewisChessmen28.jpg","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/"}
       },
 
       {
@@ -10506,48 +10522,80 @@
       null;
 
 
-    function testWinImage(
-      item
-    ) {
-      return new Promise(
-        resolve => {
-          const image = new Image();
-          image.onload = () => {
-            const longSide = Math.max(image.naturalWidth, image.naturalHeight);
-            const shortSide = Math.min(image.naturalWidth, image.naturalHeight);
-            resolve(longSide >= WIN_IMAGE_MIN_LONG_SIDE && shortSide >= WIN_IMAGE_MIN_SHORT_SIDE);
-          };
-          image.onerror = () => resolve(false);
-          image.src = item.src;
-        }
-      );
+    // Prepare only one random artwork and a small same-origin fallback.
+    // The game result and review controls never depend on an external host.
+    const WIN_IMAGE_LOCAL = [0, 1, 3, 4];
+    const WIN_IMAGE_WAIT_MS = 1800;
+    let winArtPlan = null;
+
+    function testWinImage(item) {
+      return new Promise(resolve => {
+        const image = new Image();
+        let settled = false;
+        const finish = ok => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          image.onload = null;
+          image.onerror = null;
+          resolve(ok ? item : null);
+        };
+        const timer = setTimeout(() => finish(false), 30000);
+        image.onload = () => {
+          const longSide = Math.max(image.naturalWidth, image.naturalHeight);
+          const shortSide = Math.min(image.naturalWidth, image.naturalHeight);
+          finish(longSide >= WIN_IMAGE_MIN_LONG_SIDE && shortSide >= WIN_IMAGE_MIN_SHORT_SIDE);
+        };
+        image.onerror = () => finish(false);
+        image.src = item.src;
+      });
     }
 
+    function waitForWinArt(promise, timeoutMs) {
+      return new Promise(resolve => {
+        const timer = setTimeout(() => resolve(null), timeoutMs);
+        promise.then(item => {
+          clearTimeout(timer);
+          resolve(item);
+        });
+      });
+    }
+
+    function warmWinArt() {
+      if (winArtPlan) return winArtPlan;
+      const indexes = WIN_IMAGES.map((_, index) => index).filter(index => index !== lastWinImageIndex);
+      const index = indexes[Math.floor(Math.random() * indexes.length)] ?? 1;
+      const localIndexes = WIN_IMAGE_LOCAL.filter(index => index !== lastWinImageIndex);
+      const fallbackIndex = WIN_IMAGE_LOCAL.includes(index)
+        ? index
+        : localIndexes[Math.floor(Math.random() * localIndexes.length)] ?? 1;
+      const fallback = testWinImage(WIN_IMAGES[fallbackIndex]);
+      const preferred = index === fallbackIndex ? fallback : testWinImage(WIN_IMAGES[index]);
+      winArtPlan = { preferred, fallback };
+      return winArtPlan;
+    }
 
     async function chooseWinImage() {
-      const indexes = WIN_IMAGES.map((_, index) => index);
-
-      for (let i = indexes.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [indexes[i], indexes[j]] = [indexes[j], indexes[i]];
+      const plan = warmWinArt();
+      winArtPlan = null;
+      // Prefer a ready non-repeating painting, allow a short cold-load window,
+      // then use the prewarmed public-domain local painting if the network stalls.
+      let item = await waitForWinArt(plan.preferred, WIN_IMAGE_WAIT_MS);
+      if (!item) item = await waitForWinArt(plan.fallback, WIN_IMAGE_WAIT_MS);
+      // On extremely slow connections permit a late, bounded successful load.
+      // The existing resultVersion guard prevents stale artwork after reset.
+      if (!item) {
+        const firstAvailable = promises => new Promise(resolve => {
+          let remaining = promises.length;
+          for (const promise of promises) promise.then(value => {
+            if (value) resolve(value);
+            else if (--remaining === 0) resolve(null);
+          });
+        });
+        item = await firstAvailable([plan.preferred, plan.fallback]);
       }
-
-      if (indexes.length > 1 && indexes[0] === lastWinImageIndex) {
-        [indexes[0], indexes[1]] = [indexes[1], indexes[0]];
-      }
-
-      for (const index of indexes) {
-        const item = WIN_IMAGES[index];
-        if (await testWinImage(item)) {
-          lastWinImageIndex = index;
-          return item;
-        }
-      }
-
-      lastWinImageIndex = 0;
-      return WIN_IMAGES[0];
+      return item;
     }
-
 
     let resultVersion = 0;
 
@@ -10641,14 +10689,30 @@
       // Never block the controls on remote artwork or reopen a reset game.
       if (!currentWinImage) {
         const image = await chooseWinImage();
-        if (version !== resultVersion) return;
+        if (version !== resultVersion || !image) return;
         currentWinImage = image;
+        lastWinImageIndex = WIN_IMAGES.indexOf(image);
       }
 
       winOverlay.style.setProperty("--win-space", currentWinImage.winSpace ?? ".5fr");
       winImage.src = currentWinImage.src;
       winImage.alt = `${currentWinImage.title}. ${currentWinImage.info}`;
       winArtTitle.innerHTML = `<strong>${currentWinImage.title}</strong><br>${currentWinImage.info}`;
+      if (currentWinImage.credit) {
+        const credit = currentWinImage.credit;
+        const link = (text, href) => {
+          const anchor = document.createElement("a");
+          anchor.href = href;
+          anchor.target = "_blank";
+          anchor.rel = "noopener noreferrer";
+          anchor.textContent = text;
+          return anchor;
+        };
+        winArtTitle.append(document.createElement("br"),
+          link(credit.name, credit.source),
+          " · ", link(credit.license, credit.licenseUrl),
+          credit.modified ? " · " + credit.modified : "");
+      }
       winImage.hidden = false;
       winArtTitle.hidden = false;
     }
@@ -10656,6 +10720,7 @@
 
     function hideResultUI() {
       resultVersion++;
+      if (!chessPanel.hidden && !currentWinImage) warmWinArt();
       winCondition.textContent =
         "";
 
