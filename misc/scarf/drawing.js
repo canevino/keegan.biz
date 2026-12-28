@@ -24,3 +24,38 @@ export function gridPoint(rect,width,height,clientX,clientY){
  const x=Math.floor((clientX-rect.left)*width/rect.width),y=Math.floor((clientY-rect.top)*height/rect.height);
  return x>=0&&x<width&&y>=0&&y<height?{x,y}:null;
 }
+
+// A full-fabric paint layer is centered on the largest supported stitch grid.
+// -1 leaves the composed design alone; 0..4 explicitly replaces a cell.
+export function createFabricPaint(width=772,height=84){
+ const data=new Int8Array(width*height);data.fill(-1);
+ return {width,height,data};
+}
+export function fabricPaintIndex(paint,x,y,width){
+ const sx=x+Math.floor((paint.width-width)/2);
+ return sx>=0&&sx<paint.width&&y>=0&&y<paint.height?y*paint.width+sx:-1;
+}
+export function fabricPaintCell(paint,x,y,width,count){
+ if(!paint)return -1;
+ const i=fabricPaintIndex(paint,x,y,width);
+ return i<0||paint.data[i]<0?-1:Math.min(count-1,paint.data[i]);
+}
+export function applyFabricPaint(chart,paint,width,height,count){
+ if(!paint)return chart;
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const k=fabricPaintCell(paint,x,y,width,count);
+  if(k>=0)chart[y*width+x]=k;
+ }
+ return chart;
+}
+export function commitFabricPaint(paint,draft,origin){
+ if(!draft||!origin||draft.width!==origin.width||draft.height!==origin.height)return paint;
+ for(let y=0;y<draft.height;y++)for(let x=0;x<draft.width;x++){
+  const i=y*draft.width+x;
+  if(draft.data[i]!==origin.data[i]){
+   const j=fabricPaintIndex(paint,x,y,draft.width);
+   if(j>=0)paint.data[j]=draft.data[i];
+  }
+ }
+ return paint;
+}
