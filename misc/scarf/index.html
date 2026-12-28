@@ -4,52 +4,55 @@
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;padding:24px clamp(14px,4vw,64px);background:#faf9f6;color:#006a44;font:16px Helvetica,Arial,sans-serif}
+body{margin:0;padding:24px clamp(14px,4vw,64px);background:#ece7d7;color:#11110f;font:16px Helvetica,Arial,sans-serif}
 header,footer,.row,nav,#colors,#ends,summary{display:flex;align-items:center;gap:12px}
 header,footer,summary{justify-content:space-between}
-h1{font-size:20px;margin:0}a{color:inherit}
-button,select,input{font:inherit;color:#c1272d;background:transparent;border:0;border-radius:0;min-width:0;max-width:100%;padding:0;accent-color:#006a44}
+h1{font-size:24px;margin:0;color:#006a44}a{color:#c1272d}
+button,select,input{font:inherit;color:#006a44;background:transparent;border:0;border-radius:0;min-width:0;max-width:100%;padding:0;accent-color:#006a44}
 button,summary,select,input[type=color]{cursor:pointer}
-button,summary{font-size:15px;font-weight:700;min-height:40px}
+button,summary{font-size:14px;font-weight:400;min-height:44px}
+button{color:#c1272d}
 button:hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
-#view{overflow:auto;padding:clamp(24px,4vw,54px) 0 12px}
-canvas{display:block;width:100%;filter:drop-shadow(0 4px 3px #271a0b22)}
+:is(button,summary,select,input):focus-visible{outline:2px solid #006a44;outline-offset:3px}
+header .row{gap:0 22px;flex-wrap:wrap;justify-content:flex-end}
+#shuffle{font-weight:700}
+#view{overflow:auto;padding:clamp(16px,3vw,36px) 0 0}
+canvas{display:block;width:100%}
 .zoom canvas{width:max(220%,1600px)}
-footer{font-size:13px;flex-wrap:wrap;gap:0 10px}
-#notice{color:#922d10;order:3;flex-basis:100%}
+footer{font-size:12px;flex-wrap:wrap;gap:0 12px}
+#notice{color:#c1272d;order:3;flex-basis:100%;font-size:14px}
+#notice:empty{display:none}
 body>main,body>footer:last-of-type{max-width:760px;margin:16px auto}
-body>main{margin-inline:auto}
-details[open] summary{margin-bottom:4px}
 main .wording{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
-nav{border-bottom:1px solid #006a4450;gap:0;margin:12px 0 18px}
-main nav button{flex:1;min-height:44px;border-bottom:3px solid transparent;font-size:16px}
-main nav button[aria-pressed=true]{color:#006a44;border-color:currentColor}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;align-items:end}
+nav{gap:22px;margin:18px 0 14px;flex-wrap:wrap}
+main nav button{flex:0 0 auto;min-height:44px;font-size:16px}
+main nav button[aria-pressed=true]{color:#006a44;font-weight:700;text-decoration:underline;text-underline-offset:5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;align-items:end}
 .full{grid-column:1/-1}
-label,.caption{display:grid;min-width:0;gap:3px;font-size:14px;font-weight:bold}
-label.row{min-height:40px;gap:6px}
+label,.caption{display:grid;min-width:0;gap:3px;font-size:13px;font-weight:400}
+label.row{min-height:44px;gap:7px}
 input[type=checkbox]{width:17px;height:17px;margin:0}
-select,input:not([type=checkbox],[type=color]){width:100%;margin:0;height:38px;font-size:16px;font-weight:400}
-select,input[type=search],#words{border-bottom:1px solid #006a4445}
-#words{font-weight:bold;font-size:18px}
-details{border-top:1px solid #006a4433}
+select,input:not([type=checkbox],[type=color]){width:100%;margin:0;height:44px;font-size:16px;font-weight:400}
+select,input[type=search],#words{border-bottom:1px solid #006a4440}
+#words{font-weight:700;font-size:18px}
 summary{list-style:none}
 summary::-webkit-details-marker{display:none}
-summary::after{content:'+';font-size:20px}
+summary::after{content:'+';font-size:20px;color:#c1272d}
 details[open]>summary::after{content:'−'}
-details .grid{padding:6px 0 12px}
+details .grid{padding:2px 0 12px}
 #colors,#ends{gap:10px}
-#colors label,#ends label{flex:1;font-size:13px;min-width:0}
-input[type=color]{width:100%;height:38px}
-#ends select{width:100%;font-size:14px}
+#colors label,#ends label{flex:1;min-width:0}
+input[type=color]{width:100%;height:44px}
+#ends select{width:100%;font-size:16px}
 #type,#word,#random-design,#random-colors{justify-self:start}
 @media(max-width:520px){
  header{flex-wrap:wrap;gap:0}
- header .row{width:100%;justify-content:space-between}
+ header .row{width:100%;justify-content:flex-start}
  .grid{gap:12px}
- #colors{gap:5px}
- #colors label{font-size:12px}
- nav button{font-size:15px}
+ #colors,#ends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #colors label,#ends label{font-size:12px}
+ nav{gap:18px}
+ nav button{font-size:16px}
 }
 </style>
 <header><h1>scarf</h1><div class="row"><button id="shuffle">randomize all</button><button id="reset">reset</button><button id="save">save PNG</button></div></header>
@@ -63,8 +66,8 @@ input[type=color]{width:100%;height:38px}
 <button type="button" aria-controls="settings-colors" aria-pressed="false">colors</button>
 </nav>
 <section id="settings-design" class="grid">
-<button id="random-design">random design</button>
 <label class="full">pattern<select id="pattern"></select></label>
+<button id="random-design" class="full">random design</button>
 <label>length<select id="length"><option>regular</option><option>long</option></select></label>
 <label>border<select id="edge"></select></label>
 <label class="full">repeat size<input type="range" id="size" min="1" max="42" value="16"></label>
@@ -76,7 +79,7 @@ input[type=color]{width:100%;height:38px}
 </div></details>
 </section>
 <section id="settings-type" class="grid" hidden>
-<label>find a font<input id="search" type="search" placeholder="search fonts"></label>
+<label>find a font<input id="search" type="search"></label>
 <label>font<select id="font"></select></label>
 <button id="word">random word</button><button id="type">random type</button>
 <label class="full">text frame<select id="frame"></select></label>
@@ -97,7 +100,7 @@ input[type=color]{width:100%;height:38px}
 </div></details>
 </section>
 <section id="settings-colors" class="grid" hidden>
-<label>number of yarns<select id="count"></select></label>
+<label>yarns<select id="count"></select></label>
 <button id="random-colors">random colors</button>
 <div id="colors" class="full"></div>
 <details name="scarf-fine" class="full"><summary>fringe colors</summary><div id="ends"></div></details>
