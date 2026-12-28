@@ -56,7 +56,7 @@ import { SIDE, point, stroke, sampler, seedPattern, editableTile, letterK } from
     for (const {name,id} of choices) group.append(new Option(id+' · '+name,id));
     palette.append(group);
   }
-  palette.prepend(new Option('lithuania','lithuania'));
+  palette.prepend(new Option('keegan.biz','lithuania'));
   palette.value='lithuania';
   // Enumerate assignments within a single combination. No colors are mixed
   // across catalog entries. Advance the ground color before the accents.
@@ -691,6 +691,52 @@ import { SIDE, point, stroke, sampler, seedPattern, editableTile, letterK } from
     if (!fullGrid || recorder) paint(art,ctx);
   }
   // Chart indices are independent of the yarn colors and loop texture.
+  // Native abstract patterns and the strong historical studies are unchanged.
+  // These charts had no visible movement in at least one 2/3/4-yarn palette.
+  // Whole-cell coordinate motion changes the motif, never tile opacity or light.
+  const repairMotion=new Set(["Alphabet","antlered stags","clubs","currency","diamonds","dots","hearts","numbers","Claddagh","spades","stars","garden pair","kells bird","perched birds","braid rows","celtic cross","eternity knot","trefoil knot","triangle knot","argyle","buffalo check","duke checks","flannel plaid","gingham","glen check","offset plaid","shepherd's check","split checks","tartan","windowpane","barleycorn","basketweave","birdseye","herringbone","houndstooth","cricket stripe","pinstripe","striped blocks","sumatran brocade","collar roses","cutout blooms","diagonal blooms","flower trios","garden windows","octagon florets","petal discs","sanquhar rose","suzani sprays","tulip cups","berry boughs","curling fronds","Holly","ink vine","Ivy","leaf joints","leaf links","leaf wreaths","linen cones","linen sprigs","oak & acorns","plume stems","pomegranates","rosette vine","trellis print","anatolian border","bud arcade","crossed beads","eyelet windows","fair isle grove","fair isle yoke","lace fans","lace scallops","palmette row","scallop fringe","spiral border","urn border","wheel chain","cross lock","cross stitch rows","midge & flea","shetland peerie","sunburst tiles","asanoha","gansey ladders","honeycomb","lantern diamonds","loop net","openwork diamonds","phulkari lattice","portcullis","stepped lozenges","carpathian hooks","folded rails","mesh peaks","pennant peaks","sash arrows","step frets","corner fans","fret corners","notched frames"]);
+  const patternFamily=new Map(Object.entries(categories).flatMap(([family,names])=>names.map(name=>[name,family])));
+  const motionProfiles=new Map();
+  function repairProfile(name,design){
+    if(motionProfiles.has(name))return motionProfiles.get(name);
+    const sample=seedPattern((x,y)=>design(x,y,0),65,65);
+    const tile=editableTile(sample,65,65);
+    const maps=[[0,1,0,1],[0,2,1,2],[0,3,1,2]];
+    const score=axis=>Math.min(...maps.map(map=>{
+      let n=0;
+      for(let y=1;y<64;y++)for(let x=1;x<64;x++){
+        const a=sample[y*65+x],b=sample[(y+(axis==='y'))*65+x+(axis==='x')];
+        if(map[a]!==map[b])n++;
+      }
+      return n;
+    }));
+    const sx=score('x'),sy=score('y');
+    const family=patternFamily.get(name)||'letters & symbols';
+    const weave=family==='woven textures'||family==='checks & plaids';
+    const band=family==='stripes & bars'||family==='steps & zigzags'||family==='borders & bands';
+    const mode=weave?'weave':band?'wave':/flowers|leaves|stars|diamonds|tiles/.test(family)?'breathe':'sway';
+    const hash=[...name].reduce((n,c)=>(n*33+c.charCodeAt(0))>>>0,0);
+    const profile={axis:sx>=sy?'x':'y',mode,width:tile.width,height:tile.height,period:12+(hash%7),direction:(hash%2)?1:-1};
+    motionProfiles.set(name,profile);return profile;
+  }
+  function repairOffset(profile,x,y,time){
+    const phase=2*Math.PI*time/profile.period,pulse=Math.sin(phase)*profile.direction;
+    const axis=profile.axis,along=axis==='x'?x:y,across=axis==='x'?y:x;
+    let delta=0,other=0;
+    if(profile.mode==='sway')delta=Math.round(1.5*Math.sin(phase+.65*Math.sin(across*.07))*profile.direction);
+    else if(profile.mode==='wave')delta=Math.round(1.5*pulse*Math.cos(across*.17));
+    else if(profile.mode==='weave')delta=Math.round(.95*pulse*Math.cos(across*.11));
+    else {
+      // A periodic inward/outward displacement bends each counted motif's
+      // contours size-wise, bounded to one or two cells, never shading loops.
+      const w=axis==='x'?profile.width:profile.height,h=axis==='x'?profile.height:profile.width;
+      const stagger=.55*Math.sin(Math.floor(along/Math.max(8,w))*1.7+Math.floor(across/Math.max(8,h))*1.1);
+      const breathe=Math.sin(phase+stagger)*profile.direction;
+      delta=Math.round(1.45*breathe*Math.sin(2*Math.PI*along/Math.max(8,w)));
+      other=Math.round(1.05*breathe*Math.sin(2*Math.PI*across/Math.max(8,h)));
+    }
+    return axis==='x'?[delta,other]:[other,delta];
+  }
   // Shared chart timing is the exact dcf69a0 historical sampler: one native
   // integer yarn index per fixed stitch, with its original staggered time.
   function chartFor(grid,design,data,forceStill=false) {
@@ -716,17 +762,20 @@ import { SIDE, point, stroke, sampler, seedPattern, editableTile, letterK } from
     const cols=step?Math.max(1,floor(grid.width/pitch/step)):0;
     const rows=step?Math.max(1,floor(grid.height/(.75*pitch*11))):0;
     const left=floor(cols*step/2),top=floor(rows*11/2);
+    const repair=playing&&!data&&!step&&repairMotion.has(name)?repairProfile(name,design):null;
     let i=0;
     for(const s of grid.cells){
       const t=playing?time+s.delay:0;
       if(data)grid.chart[i++]=quantize(data,s);
       else if(step){
-        const x=s.x+left,y=s.y+top;
-        grid.chart[i++]=x<0||x>=cols*step||y<0||y>=rows*11?0:motif(x,y,t,cols);
+        const dx=playing?Math.round(2*Math.sin(2*Math.PI*time/20)):0;
+        const x=s.x+left+dx,y=s.y+top;
+        grid.chart[i++]=x<0||x>=cols*step||y<0||y>=rows*11?0:design(x,y,0,cols);
       }else if(name==='letter k'){
         const dx=playing?Math.round(2*Math.sin(2*Math.PI*time/20)):0;
         grid.chart[i++]=design(s.x+dx,s.y);
-      }else grid.chart[i++]=motif(s.x,s.y,t);
+      }else if(repair){const [dx,dy]=repairOffset(repair,s.x,s.y,time);grid.chart[i++]=design(s.x+dx,s.y+dy,0);}
+      else grid.chart[i++]=motif(s.x,s.y,t);
     }
     return grid.chart;
   }
