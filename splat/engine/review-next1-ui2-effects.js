@@ -41,6 +41,55 @@ void main(){
  outColor=vec4(mix(src,clamp(radiograph,0.,1.),amount),1.);
 }
 `;
+const erosionStudyFS=header+`
+uniform sampler2D coverageTex;uniform float erosionAmount,erosionAge;
+// Source-aware projected material replacement. The etch field is deterministic
+// screen space on a fixed view, not UV tracking or a physical corrosion sim.
+float alphaAt(vec2 p){return texture(coverageTex,bound(p)).a;}
+float toneAt(vec2 p){return clamp(lum(sampleAt(p))/max(.08,alphaAt(p)),0.,1.);}
+float noiseE(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
+            mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);
+}
+void main(){
+ vec3 src=texture(image,uv).rgb;float amount=clamp(erosionAmount,0.,1.);
+ if(amount<=0.){outColor=vec4(src,1.);return;}
+ float a=alphaAt(uv);
+ if(a<=0.){outColor=vec4(mix(src,vec3(0.),amount),1.);return;}
+ vec2 px=gl_FragCoord.xy*520./size.y;
+ vec2 d=vec2(max(1.,size.y/520.))/size;
+ float tone=toneAt(uv);
+ vec2 gradient=vec2(toneAt(uv+vec2(d.x,0.))-toneAt(uv-vec2(d.x,0.)),
+                    toneAt(uv+vec2(0.,d.y))-toneAt(uv-vec2(0.,d.y)));
+ float edge=clamp(length(gradient)*1.5,0.,1.);
+ // Apparent surface relief is estimated from actual source tone gradients, not true normals.
+ vec3 relief=normalize(vec3(-2.6*gradient,1.));
+ vec3 halfVector=normalize(vec3(-.37,.51,1.));
+ float specular=pow(max(0.,dot(relief,halfVector)),13.);
+ float metal=.07+.48*pow(tone,.72)+.32*specular+.14*edge;
+ float grain=noiseE(px*vec2(.11,1.75));
+ float facet=pow(noiseE(px*.72),8.);
+ float glint=facet*(.25+.75*tone)*(.72+.28*sin(erosionAge*.7));
+ vec3 steel=mix(vec3(.11,.15,.19),vec3(.90,.94,.98),clamp(metal+.11*(grain-.5)+.30*glint+.16*edge,0.,1.));
+ float attack=smoothstep(6.,22.,erosionAge)*(1.-smoothstep(25.,32.,erosionAge));
+ // Organic islands form by multiscale noise. Weaker coverage and dark
+ // source tone become more susceptible; the same field advances/recedes.
+ float field=.50*noiseE(px*.034)+.30*noiseE(px*.095+31.)+.20*noiseE(px*.25+64.);
+ float vulnerability=.073*(1.-tone)+.07*(1.-a);
+ float border=.88-.33*attack-vulnerability;
+ float oxide=smoothstep(border-.13,border+.025,field)*attack;
+ float pits=smoothstep(border+.075,border+.14,field)*attack;
+ float etchedRim=smoothstep(border+.025,border+.07,field)*(1.-smoothstep(border+.08,border+.13,field))*attack;
+ float tiny=noiseE(px*vec2(.75,.95));
+ vec3 patina=mix(vec3(.055,.12,.08),vec3(.35,.66,.13),smoothstep(.30,.85,tiny)*(.45+.55*tone));
+ vec3 result=mix(steel,patina,oxide*.78);
+ result=mix(result,vec3(.006,.014,.012),pits);
+ result+=vec3(.38,.64,.19)*etchedRim*(.65+.35*glint);
+ result*=smoothstep(.006,.12,a);
+ outColor=vec4(mix(src,clamp(result,0.,1.),amount),1.);
+}
+`;
 // Source-aware ragged ink cutout. True coverage, never luminance-key.
 // Guided reconstructed print plate: stable source-tone cells, no scan under the open paper.
 // Guided calligraphic material: tapered, growing branch networks within true source alpha.
@@ -102,6 +151,63 @@ void main(){
  ink*=mix(.27,1.,density);
  float paperGrain=.82+.18*hash(floor(p));
  vec3 result=ink*branches*detail*support*paperGrain;
+ outColor=vec4(mix(original,result,amount),1.);
+}`;
+// Guided hex tunnel: a perspective-like radial glyph lattice samples current source alpha and tone.
+const hexTunnelStudyFS=header+`
+uniform sampler2D glyphs,coverageTex;
+uniform float hexTunnelAmount,hexTunnelAge;
+const float TAU=6.28318530718;
+const float SQ3=1.73205080757;
+vec2 hexCenter(vec2 p){
+ vec2 grid=vec2(1.,SQ3);
+ vec2 a=round(p/grid)*grid,b=round((p-grid*.5)/grid)*grid+grid*.5;
+ return dot(p-a,p-a)<dot(p-b,p-b)?a:b;
+}
+float hexDistance(vec2 p){p=abs(p);return max(p.x,dot(p,vec2(.5,.8660254)));}
+void main(){
+ ivec2 px=ivec2(gl_FragCoord.xy);
+ vec3 original=texelFetch(image,px,0).rgb;
+ float support=texelFetch(coverageTex,px,0).a,amount=clamp(hexTunnelAmount,0.,1.);
+ if(amount<=0.){outColor=vec4(original,1.);return;}
+ if(support<=0.){outColor=vec4(original*(1.-amount),1.);return;}
+ vec2 p=(uv-.5)*vec2(size.x/size.y,1.);
+ float r=length(p),angle=r>.001?atan(p.y,p.x):0.;
+ float age=clamp(hexTunnelAge,0.,40.),scroll=age*.82;
+ // Log-radius maps moving rows into expanding rings. U-period 24 wraps exactly at the seam.
+ float depth=-log(max(.022,r))/.22;
+ vec2 q=vec2((angle/TAU+.5)*24.,depth+scroll);
+ vec2 c=hexCenter(q),f=q-c;
+ float cellAngle=(c.x/24.-.5)*TAU;
+ float cellR=exp(-(c.y-scroll)*.22);
+ vec2 center=.5+vec2(cos(cellAngle),sin(cellAngle))*cellR*vec2(size.y/size.x,1.);
+ // Distortion only affects cell sampling and shape, never where the source exists.
+ vec3 sum=vec3(0.);float cov=0.;
+ for(int i=0;i<5;i++){
+  vec2 d=i==0?vec2(0.):i==1?vec2(-.11,0.):i==2?vec2(.11,0.):i==3?vec2(0.,-.11):vec2(0.,.11);
+  float da=d.x*TAU/24.,dr=exp(-d.y*.22);
+  vec2 k=.5+vec2(cos(cellAngle+da),sin(cellAngle+da))*cellR*dr*vec2(size.y/size.x,1.);
+  if(any(lessThan(k,vec2(0.)))||any(greaterThan(k,vec2(1.))))continue;
+  k=bound(k);vec4 hit=texture(coverageTex,k);sum+=hit.rgb;cov+=hit.a;
+ }
+ vec3 src=cov>.001?clamp(sum/cov,0.,1.):vec3(0.);
+ float density=smoothstep(.022,.84,lum(src))*sqrt(clamp(cov*.2,0.,1.));
+ // Three interleaving bands give a succession of depth cues with original source density.
+ float ring=mod(floor(c.y/SQ3)*2.+step(.5,fract(c.y/SQ3)),3.);
+ float row=ring<.5?0.:ring<1.5?6.:4.;
+ float label=floor(clamp(sqrt(density)*15.+.5,0.,15.));
+ vec2 markLocal=vec2(f.x, -f.y)*1.06+.5;
+ float hex=hexDistance(f*1.04);
+ float glyph=texture(glyphs,(vec2(label,row)+clamp(markLocal,vec2(.015),vec2(.985)))/vec2(20.,8.)).a;
+ float inside=1.-smoothstep(.43,.48,hex);
+ float border=(smoothstep(.40,.44,hex)-smoothstep(.46,.49,hex))*smoothstep(.10,.32,density);
+ float centerGate=smoothstep(.026,.080,r),show=smoothstep(.004,.085,density);
+ float localTone=lum(clamp(texelFetch(coverageTex,px,0).rgb/max(support,.003),0.,1.));
+ float detail=smoothstep(.004,.032,localTone);
+ vec3 ink=ring<.5?vec3(.66,.82,1.):ring<1.5?vec3(.17,.41,1.):vec3(.70,.95,.20);
+ ink*=mix(.4,1.,density)*(.60+.40*smoothstep(.05,.47,r));
+ float mask=max(glyph*inside,border*.38)*show;
+ vec3 result=ink*mask*support*detail*centerGate;
  outColor=vec4(mix(original,result,amount),1.);
 }`;
 const printPlateFS=header+`
@@ -216,6 +322,117 @@ void main(){
  vec3 yarn=pigment*(.69+.31*relief);
  vec3 sewn=mix(ground,yarn,thread)*support*smoothstep(.01,.18,coverage)*darkDetail;
  outColor=vec4(mix(original,sewn,a),1.);
+}`;
+// Guided source reconstruction: directional charcoal fibers on black, with selective red.
+// Source gradient drives tangent. Fixed stroke seeds, tapered lengths and split bristles,
+// not pixel grain, noisy edge overlay, or purported object-space tracking.
+const charcoalStudyFS=header+`
+uniform sampler2D coverageTex;
+uniform float charcoalAmount,charcoalAge;
+float sourceTone(vec2 pixel){
+ vec2 p=bound(pixel/size);float a=texture(coverageTex,p).a;
+ vec3 c=a>.015?clamp(texture(image,p).rgb/max(a,.003),0.,1.):vec3(0.);
+ float selective=smoothstep(.12,.40,c.r-max(c.g,c.b));
+ return mix(lum(c),max(lum(c),c.r*.72),selective);
+}
+vec2 strokeTangent(vec2 cp,float stepPx,float seed){
+ vec2 gradient=vec2(sourceTone(cp+vec2(stepPx,0.))-sourceTone(cp-vec2(stepPx,0.)),sourceTone(cp+vec2(0.,stepPx))-sourceTone(cp-vec2(0.,stepPx)));
+ vec2 fallback=normalize(vec2(.82,.57+.37*(seed-.5)));
+ float strength=length(gradient);vec2 t=strength>.008?vec2(-gradient.y,gradient.x)/strength:fallback;
+ if(dot(t,fallback)<0.)t=-t;
+ return normalize(mix(fallback,t,smoothstep(.005,.080,strength)));
+}
+float bristles(vec2 p,float seed,float width,float len,float phase){
+ float bend=.18*sin(p.x*.45+seed*6.283);
+ float t=abs(p.x)/len;
+ float shape=1.-smoothstep(.66,1.03,t);
+ float n=hash(vec2(floor(p.x*1.25),floor(seed*117.)));
+ float dry=smoothstep(.13,.51,n+.26*shape);
+ float center=p.y-bend;
+ float main=(1.-smoothstep(width*.24,width+.50,abs(center)))*shape;
+ float a=(1.-smoothstep(.04,.66,abs(center-width*1.7)))*shape*dry*.74;
+ float b=(1.-smoothstep(.04,.64,abs(center+width*1.5)))*shape*smoothstep(.22,.72,n)*.57;
+ return max(main,max(a,b))*(.88+.12*sin(phase+seed*6.283));
+}
+void main(){
+ ivec2 px=ivec2(gl_FragCoord.xy);vec3 original=texelFetch(image,px,0).rgb;
+ float a=clamp(charcoalAmount,0.,1.),support=texelFetch(coverageTex,px,0).a;
+ if(a<=0.){outColor=vec4(original,1.);return;}
+ if(support<=0.){outColor=vec4(original*(1.-a),1.);return;}
+ vec3 source=clamp(original/max(support,.003),0.,1.);
+ float detail=lum(source),phase=charcoalAge*.785398;
+ float pitch=clamp(size.y/48.,6.5,15.);
+ vec2 p=gl_FragCoord.xy,base=floor(p/pitch);
+ float fibers=0.,charcoal=0.;
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+  vec2 cell=base+vec2(float(x),float(y));float seed=hash(cell+vec2(53.,87.));
+  vec2 cp=(cell+.5+vec2(hash(cell+vec2(5.,37.))-.5,hash(cell+vec2(91.,17.))-.5)*.72)*pitch;
+  float tone=sourceTone(cp),value=smoothstep(.025,.72,tone);
+  vec2 t=strokeTangent(cp,pitch*.70,seed),d=p-cp;
+  vec2 local=vec2(dot(d,t),dot(d,vec2(-t.y,t.x)));
+  float lengthPx=pitch*(.53+.47*seed)*mix(.70,1.05,value);
+  float width=clamp(pitch*.10,.60,1.45)*mix(.68,1.22,value);
+  float stroke=bristles(local,seed,width,lengthPx,phase)*smoothstep(.02,.36,value);
+  // Finer faint trailing strokes form an anisotropic, torn pigment bed.
+  float wisps=bristles(vec2(local.x+pitch*.25,local.y+pitch*.22),fract(seed+.61),width*.48,lengthPx*.77,phase)*smoothstep(.03,.38,value)*.45;
+  fibers=max(fibers,max(stroke,wisps));charcoal=max(charcoal,stroke*value);
+ }
+ float red=smoothstep(.12,.40,source.r-max(source.g,source.b))*smoothstep(.035,.16,detail);
+ float tonal=sqrt(smoothstep(.015,.78,mix(detail,max(detail,source.r*.72),red)));
+ vec3 pigment=mix(vec3(.83,.81,.77),vec3(.87,.08,.10),red*.97);
+ // True source tone survives; inter-stroke gaps remain almost black, no scan texture.
+ vec3 result=pigment*clamp(fibers*(.50+.46*tonal)+charcoal*.15,0.,1.)*tonal*support;
+ result*=smoothstep(.003,.060,detail);
+ outColor=vec4(mix(original,result,a),1.);
+}`;
+// Three independently animated synthetic spectral sheets projected over true source coverage.
+// Synthetic ray-plane depth only: this is not actual scene depth or per-Gaussian tracking.
+const spectralStudyFS=header+`
+uniform sampler2D coverageTex;
+uniform float spectralAmount;
+uniform vec3 sheetPhase,sheetGain;
+vec4 projectSheet(vec2 p,float phase,int i,float gain,out float depth){
+ float lane=float(i);
+ // Each plane has its own rotating normal, center, movement and radial lobe field.
+ float azimuth=phase*.24+lane*2.0943951;
+ vec2 axis=vec2(cos(azimuth),sin(azimuth)),ortho=vec2(-axis.y,axis.x);
+ vec2 origin=vec2(.070*cos(phase*.67+lane),.080*sin(phase*.63+lane*1.4));
+ vec2 q=p-origin;
+ float slope=.57*sin(phase*.73+lane*1.6)+.16;
+ depth=.34*cos(phase*.87+lane*2.25)+dot(q,axis)*slope;
+ vec2 local=vec2(dot(q,axis)*sqrt(1.+slope*slope),dot(q,ortho));
+ float theta=atan(local.y,local.x+1.e-5),r=length(local);
+ // Three, four and five-lobed radial envelopes move independently.
+ float petal=pow(abs(cos((2.+lane*.5)*theta+phase*.29)),1.55);
+ float radius=(.43+.48*petal)*(.91+.09*sin(phase*.91+lane));
+ float cavity=smoothstep(.11,.24,r);
+ float edge=1.-smoothstep(radius-.02,radius+.045,r);
+ float bands=smoothstep(.02,.46,sin(29.*r-3.*theta+phase*1.2+lane));
+ float veins=.35+.65*smoothstep(.10,.67,abs(sin(4.*theta+phase*.55)));
+ float density=clamp(cavity*edge*(.17+.83*petal)*(.25+.75*bands)*veins,0.,1.);
+ // Dense sheet edges absorb behind them; brighter broad petals are translucent.
+ float op=clamp(sqrt(density)*.96*gain,0.,.96);
+ vec3 color=i==0?vec3(1.,.015,.20):i==1?vec3(.05,.99,.27):vec3(.065,.28,1.);
+ return vec4(color*(.58+.42*sqrt(density)),op);
+}
+void swapSheet(inout vec4 a,inout vec4 b,inout float da,inout float db){
+ if(da>db){vec4 q=a;a=b;b=q;float z=da;da=db;db=z;}
+}
+void main(){
+ ivec2 px=ivec2(gl_FragCoord.xy);vec3 original=texelFetch(image,px,0).rgb;
+ float support=texelFetch(coverageTex,px,0).a,amount=clamp(spectralAmount,0.,1.);
+ if(amount<=0.){outColor=vec4(original,1.);return;}
+ if(support<=0.){outColor=vec4(original*(1.-amount),1.);return;}
+ vec2 p=(gl_FragCoord.xy-size*.5)/(min(size.x,size.y)*.48);
+ vec3 source=clamp(original/max(support,.003),0.,1.);float detail=lum(source);
+ float d0,d1,d2;vec4 s0=projectSheet(p,sheetPhase.x,0,sheetGain.x,d0),s1=projectSheet(p,sheetPhase.y,1,sheetGain.y,d1),s2=projectSheet(p,sheetPhase.z,2,sheetGain.z,d2);
+ // Ray intersections sorted front to back. Alpha compositing is not additive RGB.
+ swapSheet(s0,s1,d0,d1);swapSheet(s1,s2,d1,d2);swapSheet(s0,s1,d0,d1);
+ vec3 result=s0.rgb*s0.a+s1.rgb*s1.a*(1.-s0.a)+s2.rgb*s2.a*(1.-s0.a)*(1.-s1.a);
+ float cavity=smoothstep(.16,.27,length(p));
+ float tonal=sqrt(smoothstep(.015,.86,detail))*smoothstep(.002,.04,detail);
+ result*=support*tonal*cavity;
+ outColor=vec4(mix(original,result,amount),1.);
 }`;
 // Falling glyph reconstruction: source sampled at moving screen-space cells, clipped by current true coverage.
 const glyphRainFS=header+`
@@ -430,6 +647,22 @@ function renderDonetskStudy(tex,coverage,amount,age){
  run('donetskStudy',tex,null,[w,h],{stitchAmount:Math.min(1,amount),stitchAge:Math.max(0,Math.min(36,age))},{coverageTex:coverage});
  return true;
 }
+let charcoalStudyFailed=false;
+function charcoalStudyAvailable(){return !charcoalStudyFailed;}
+function renderCharcoalStudy(tex,coverage,amount,age){
+ if(charcoalStudyFailed||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age))return false;
+ if(!programs.charcoalStudy){try{programs.charcoalStudy=link(vs,charcoalStudyFS);}catch(error){charcoalStudyFailed=true;console.warn('Charcoal study unavailable',error);return false;}}
+ run('charcoalStudy',tex,null,[w,h],{charcoalAmount:Math.min(1,amount),charcoalAge:Math.max(0,Math.min(36,age))},{coverageTex:coverage});
+ return true;
+}
+let spectralStudyFailed=false;
+function spectralStudyAvailable(){return !spectralStudyFailed;}
+function renderSpectralStudy(tex,coverage,amount,age,phases){
+ if(spectralStudyFailed||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age)||!Array.isArray(phases)||phases.length!==3||!phases.every(Number.isFinite))return false;
+ if(!programs.spectralStudy){try{programs.spectralStudy=link(vs,spectralStudyFS);}catch(error){spectralStudyFailed=true;console.warn('Spectral sheets unavailable',error);return false;}}
+ run('spectralStudy',tex,null,[w,h],{spectralAmount:Math.min(1,amount),sheetPhase:phases,sheetGain:[1,1,1]},{coverageTex:coverage});
+ return true;
+}
 let glyphRainFailed=false;
 function glyphRainAvailable(){return !glyphRainFailed;}
 function renderGlyphRain(tex,coverage,amount,age){
@@ -452,6 +685,22 @@ function renderBranchStudy(tex,coverage,amount,age){
  if(branchStudyFailed||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age)||!coverage||!tex)return false;
  if(!programs.branchStudy){try{programs.branchStudy=link(vs,branchStudyFS);}catch(error){branchStudyFailed=true;console.warn('Branch study unavailable',error);return false;}}
  run('branchStudy',tex,null,[w,h],{branchAmount:Math.min(1,amount),branchAge:Math.max(0,Math.min(40,age))},{coverageTex:coverage});
+ return true;
+}
+let erosionStudyFailed=false;
+ function erosionStudyAvailable(){return !erosionStudyFailed;}
+ function renderErosionStudy(tex,coverage,amount,age){
+  if(erosionStudyFailed||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age)||!coverage)return false;
+  if(!programs.erosionStudy){try{programs.erosionStudy=link(vs,erosionStudyFS);}catch(error){erosionStudyFailed=true;console.warn('Metal / acid etch unavailable',error);return false;}}
+  run('erosionStudy',tex,null,[w,h],{erosionAmount:Math.min(1,amount),erosionAge:Math.max(0,Math.min(36,age))},{coverageTex:coverage});
+  return true;
+ }
+ let hexTunnelStudyFailed=false;
+function hexTunnelStudyAvailable(){return !hexTunnelStudyFailed;}
+function renderHexTunnelStudy(tex,coverage,amount,age){
+ if(hexTunnelStudyFailed||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age)||!coverage||!tex)return false;
+ if(!programs.hexTunnelStudy){try{programs.hexTunnelStudy=link(vs,hexTunnelStudyFS);}catch(error){hexTunnelStudyFailed=true;console.warn('Hex glyph tunnel unavailable',error);return false;}}
+ run('hexTunnelStudy',tex,null,[w,h],{hexTunnelAmount:Math.min(1,amount),hexTunnelAge:Math.max(0,Math.min(40,age))},{glyphs,coverageTex:coverage});
  return true;
 }
 let codecFailed=false,codecActive=false,codecIndex=0,codecClock=null,codecAge=-1;
@@ -482,5 +731,5 @@ function renderCodecStudy(tex,amount,age,clock){
  if(diffuse){const d=buf.diffusion;run('copy',src,d,[w,h]);d.scratch??={bytes:new Uint8Array(d.w*d.h*4),values:new Float32Array(d.w*d.h*3),output:new Uint8Array(d.w*d.h*4)};const bytes=d.scratch.bytes;gl.bindFramebuffer(gl.FRAMEBUFFER,d.fb);gl.readPixels(0,0,d.w,d.h,gl.RGBA,gl.UNSIGNED_BYTE,bytes);const levels=Math.max(2,Math.round(2+18*(1-fx[7])));const result=diffuseRGBA(bytes,d.w,d.h,levels,dm,d.scratch);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,d.tex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,d.w,d.h,gl.RGBA,gl.UNSIGNED_BYTE,result);src=d.tex;}
  if(hasGlyph){const cell=4+44*value('glyphSize'),gw=Math.max(1,Math.floor(w/(cell*.58))),gh=Math.max(1,Math.floor(h/cell)),key=gw+':'+gh;if(glyphGrid!==key){for(const k of ['glyph0','glyph1'])if(buf[k]){gl.deleteTexture(buf[k].tex);gl.deleteFramebuffer(buf[k].fb);}buf.glyph0=target(gw,gh);buf.glyph1=target(gw,gh);glyphGrid=key;glyphValid=false;gi=0;}const old=buf['glyph'+gi],next=buf['glyph'+(1-gi)],memory=value('glyphMemory');const clock=Number.isFinite(ctx.clock)?ctx.clock:ctx.time;const dt=glyphActive?Math.max(0,Math.min(.5,clock-lastGlyphTime)):0;lastGlyphTime=clock;if(!glyphActive){glyphOrigin=(ctx.printStudy||morphStudy)?[.5,.5]:[.16+.68*Math.random(),.16+.68*Math.random()];glyphSpread=0;glyphPaper=0;glyphActive=true;}glyphSpread=Math.min(1,glyphSpread+dt/4.4);run('memory',src,next,[w,h],{cellStep:[1/gw,1/gh],amount:!glyphValid||memory===0?1:1-Math.exp(-dt/(.05+memory*.26))},{previous:glyphValid?old.tex:src});gi=1-gi;glyphValid=true;const only=new Float32Array(43);only[8]=fx[8];run('finish',src,afterBlur?buf.finalStage:destination,[w,h],{...finish,'fx[0]':only,memoryReady:1,glyphSpread,glyphOrigin,glyphPaper:(ctx.printStudy||morphStudy)?0:Number($('glyphPaper').value)||0},{...common,glyphMemory:next.tex});src=afterBlur?buf.finalStage.tex:destination.tex;}else{glyphValid=false;glyphActive=false;glyphSpread=0;if(diffuse&&!afterBlur){run('copy',src,destination,[w,h]);src=destination.tex;}}
  if(afterBlur){const b=blur(src,(.5+value('blurRadius')*15)*blurStrength,ctx.manual);run('blend',src,destination,[w,h],{amount:blurStrength},{other:b});src=destination.tex;}if(anchored)run('room',src,null,[w,h],{anchor,bend:ctx.roomArt[0],stain:ctx.roomArt[1],repeatAmt:ctx.roomArt[2],time:ctx.time,glyphSpread,glyphOrigin,glyphSize:value('glyphSize'),glyphStrength:fx[8],halftoneStrength:fx[27],paletteA:ctx.colors[0],paletteB:ctx.colors[1],paletteC:ctx.colors[2],beatSaturation:ctx.beatSaturation||0,beatIllumination:ctx.beatIllumination||0},{room:ctx.room});else run('copy',src,null,[w,h],{beatSaturation:ctx.beatSaturation||0,beatIllumination:ctx.beatIllumination||0});gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);}
- return {resize,render,renderAsciiStudy,asciiStudyAvailable,renderInkCutout,inkCutoutAvailable,renderGlyphRain,glyphRainAvailable,renderCodecStudy,codecAvailable,renderDonetskStudy,donetskStudyAvailable,renderDensityStudy,densityStudyAvailable,renderBranchStudy,branchStudyAvailable,reset(){codecReset();valid=false;glyphValid=false;glyphActive=false;glyphSpread=0;lastRenderClock=null;moshAge=0;}};
+ return {resize,render,renderAsciiStudy,asciiStudyAvailable,renderInkCutout,inkCutoutAvailable,renderGlyphRain,glyphRainAvailable,renderCodecStudy,codecAvailable,renderDonetskStudy,donetskStudyAvailable,renderDensityStudy,densityStudyAvailable,renderBranchStudy,branchStudyAvailable,renderErosionStudy,erosionStudyAvailable,renderHexTunnelStudy,hexTunnelStudyAvailable,renderCharcoalStudy,charcoalStudyAvailable,renderSpectralStudy,spectralStudyAvailable,reset(){codecReset();valid=false;glyphValid=false;glyphActive=false;glyphSpread=0;lastRenderClock=null;moshAge=0;}};
 }

@@ -33,6 +33,7 @@ export const passageSteps=visualSteps.filter(s=>s.openingDemo||s.passage);
 export const focusSteps=visualSteps.filter(s=>s.openingDemo||['ear','window','windowReverse'].includes(s.passage)||s.mode===8);
 visualSteps.splice(1,0,s('Face I · Face J · Face K','head',36,{ensemble:'trio',clean:true}));
 visualSteps.splice(visualSteps.length-1,0,s('Serpent / five to nine heads / recovery','head',56,{ensemble:'serpentStudy',clean:true,inspect:true}));
+visualSteps.splice(visualSteps.length-1,0,s('Three faces / focused portrait tour and recovery','head',96,{ensemble:'trio',trioTour:true,clean:true}));
 export const formationSteps=visualSteps.filter(s=>s.openingDemo||s.mode===8||!!s.ensemble);
 export const effectSteps=effectProfiles.map((fx,i)=>s(fx.name,'head',i===0?36:15,{fx:i,clean:true}));
 // Guided tests are selected by purpose, not by competing scene controls.
@@ -53,7 +54,7 @@ export function selectTestSteps(category='preview',subject='head'){
  if(category==='effects')return [...effectProfiles.map((fx,i)=>subjectStep(fx.name,subject,22,{fx:i,clean:true,fixedView:true})),...[
  ['Datamosh / RGB / fragments',17,[[20,.38],[22,.32]]],['Directional sorting / linewarp',18,[[24,.38]]],['Recursive folds / refraction',13,[[14,.30]]],['Glyphs / dither',8,[[7,.32]]],['Blur / bloom',26,[[29,.45]]],
  ['Conflict study: threshold / negative',11,[[3,.50]]],['Conflict study: glyph / halftone',8,[[27,.50]]],['Conflict study: datamosh / sorting',17,[[18,.45]]],['Conflict study: folds / lens',13,[[40,.45]]]
- ].map(([name,fx,fxCombo])=>subjectStep(name,subject,28,{fx,fxCombo,clean:true,fixedView:true})),subjectStep('Stitch',subject,32,{stitchEffect:stitchEffectId,clean:true,fixedView:true}),subjectStep('Knit reconstruction',subject,32,{stitchEffect:crossStitchEffectId,clean:true,fixedView:true}),...(['head','ball','can','cheese','sponge'].includes(subject)?[subjectStep('ASCII reconstruction',subject,32,{asciiStudy:asciiStudyId,clean:true,fixedView:true}),subjectStep('Ragged ink / paper cutout',subject,36,{inkCutoutStudy:inkCutoutStudyId,clean:true,fixedView:true}),subjectStep('Falling glyphs / source-cell rain',subject,56,{glyphRainStudy:glyphRainStudyId,clean:true,fixedView:true}),subjectStep('Silver / cobalt print plate',subject,36,{inkCutoutStudy:inkCutoutStudyId,printPlate:true,clean:true,fixedView:true}),subjectStep('Datamosh / predictive macroblock loss',subject,36,{codecStudy:codecStudyId,clean:true,fixedView:false}),subjectStep('Donetsk embroidery / double cross',subject,36,{donetskStudy:donetskStudyId,clean:true,fixedView:true}),subjectStep('Optical density / radiograph',subject,36,{densityStudy:densityStudyId,clean:true,fixedView:true}),subjectStep('Calligraphic branches',subject,40,{branchStudy:branchStudyId,clean:true,fixedView:true})]:[])];
+ ].map(([name,fx,fxCombo])=>subjectStep(name,subject,28,{fx,fxCombo,clean:true,fixedView:true})),subjectStep('Stitch',subject,32,{stitchEffect:stitchEffectId,clean:true,fixedView:true}),subjectStep('Knit reconstruction',subject,32,{stitchEffect:crossStitchEffectId,clean:true,fixedView:true}),...(['head','ball','can','cheese','sponge'].includes(subject)?[subjectStep('ASCII reconstruction',subject,32,{asciiStudy:asciiStudyId,clean:true,fixedView:true}),subjectStep('Ragged ink / paper cutout',subject,36,{inkCutoutStudy:inkCutoutStudyId,clean:true,fixedView:true}),subjectStep('Falling glyphs / source-cell rain',subject,56,{glyphRainStudy:glyphRainStudyId,clean:true,fixedView:true}),subjectStep('Silver / cobalt print plate',subject,36,{inkCutoutStudy:inkCutoutStudyId,printPlate:true,clean:true,fixedView:true}),subjectStep('Datamosh / predictive macroblock loss',subject,36,{codecStudy:codecStudyId,clean:true,fixedView:false}),subjectStep('Donetsk embroidery / double cross',subject,36,{donetskStudy:donetskStudyId,clean:true,fixedView:true}),subjectStep('Optical density / radiograph',subject,36,{densityStudy:densityStudyId,clean:true,fixedView:true}),subjectStep('Calligraphic branches',subject,40,{branchStudy:branchStudyId,clean:true,fixedView:true}),subjectStep('Metal / acid etching',subject,36,{erosionStudy:erosionStudyId,clean:true,fixedView:true}),subjectStep('Hex glyph tunnel',subject,40,{hexTunnelStudy:hexTunnelStudyId,clean:true,fixedView:true}),subjectStep('Charcoal / dry brush filaments',subject,36,{charcoalStudy:charcoalStudyId,clean:true,fixedView:true}),subjectStep('Spectral lobes / independent sheets',subject,36,{spectralStudy:spectralStudyId,clean:true,fixedView:true})]:[])];
  if(category==='lighting'){
    if(subject==='room')return lightingSteps.filter(v=>v.scene==='room').map(v=>({...v,inspect:true}));
    if(subject==='portrait')return lightingSteps.filter(v=>v.scene==='portrait').map(v=>({...v,inspect:true}));
@@ -137,6 +138,30 @@ export function branchStudyFrame(age){
  if(!Number.isFinite(age)||age<0)return {id:branchStudyId,age:0,amount:0};
  const a=Math.min(40,age),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
  return {id:branchStudyId,age:a,amount:e((a-2)/5)*e((36-a)/6)};
+}
+export const erosionStudyId=53;
+export function erosionStudyFrame(age){
+ if(!Number.isFinite(age)||age<0)return {id:erosionStudyId,age:0,amount:0};
+ const a=Math.min(36,age),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+ return {id:erosionStudyId,age:a,amount:e((a-2)/5)*e((32-a)/5)};
+}
+export const hexTunnelStudyId=54;
+export function hexTunnelStudyFrame(age){
+ if(!Number.isFinite(age)||age<0)return {id:hexTunnelStudyId,age:0,amount:0};
+ const a=Math.min(40,age),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+ return {id:hexTunnelStudyId,age:a,amount:e((a-2)/5)*e((36-a)/6)};
+}
+export const charcoalStudyId=55;
+export function charcoalStudyFrame(age){
+ if(!Number.isFinite(age)||age<0)return {id:charcoalStudyId,age:0,amount:0};
+ const a=Math.min(36,age),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+ return {id:charcoalStudyId,age:a,amount:e((a-3)/5)*e((31-a)/6)};
+}
+export const spectralStudyId=58;
+export function spectralStudyFrame(age){
+ if(!Number.isFinite(age)||age<0)return {id:spectralStudyId,age:0,amount:0,phases:[0,1.7,3.5]};
+ const a=Math.min(36,age),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+ return {id:spectralStudyId,age:a,amount:e((a-3)/5)*e((31-a)/6),phases:[a*2*Math.PI/13,1.7-a*2*Math.PI/17,3.5+a*2*Math.PI/23]};
 }
 export const asciiStudyId=45;
 export function asciiStudyFrame(age){
