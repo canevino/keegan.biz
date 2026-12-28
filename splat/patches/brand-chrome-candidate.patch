@@ -1,0 +1,86 @@
+diff --git a/splat/style.css b/splat/style.css
+--- a/splat/style.css
++++ b/splat/style.css
+@@ -73,2 +73,31 @@
+ 
+ #watchOnly{border:1px solid currentColor;padding:9px 14px;margin:4px 0 14px}#musicPanel:where(:not([hidden])) ~ #sourceGate,body:has(#musicPanel:not([hidden])) #sourceGate{display:none}#editVisuals{margin-right:14px}#liveInput details{margin-top:12px}
++
++/* Splat interface colors, mirrored from assets/site.css. Artwork and palette previews remain independent. */
++:root{--chrome-paper:#ece7d7;--chrome-ink:#11110f;--chrome-green:#006a44;--chrome-red:#c1272d;--chrome-yellow:#fdb913;--chrome-muted:#565348;--chrome-line:#756f61}
++header a{background:var(--chrome-paper);color:var(--chrome-green);text-shadow:none;padding:2px 4px}
++header a:focus-visible{outline-color:var(--chrome-green)}
++footer{color:var(--chrome-ink);text-shadow:none}
++footer nav,#musicPanel,#effectsPanel,#testPanel,.panelhead,#sourceGate,#loading,#notice{
++  --ink:var(--chrome-ink);--muted:var(--chrome-muted);--panel:var(--chrome-paper);--line:var(--chrome-line);--accent:var(--chrome-green);
++  background:var(--chrome-paper);color:var(--chrome-ink);color-scheme:light
++}
++#musicPanel,#effectsPanel,#testPanel{scrollbar-color:var(--chrome-line) var(--chrome-paper)}
++#musicPanel .panelhead,#effectsPanel .panelhead,#testPanel .panelhead{border-color:var(--chrome-line)}
++#musicPanel select,#effectsPanel select,#testPanel select,#testPanel input:not([type=checkbox]):not([type=range]),.inputrow input{background:var(--chrome-paper);color:var(--chrome-ink);border-color:var(--chrome-line);color-scheme:light}
++#musicPanel .analysis-overview h2,#musicPanel #debugMapping,#debugModel,#musicPanel details>summary,#effectsPanel details>summary,#musicPanel #scoreState{color:var(--chrome-ink)}
++#testPanel #testProgress,#testCurrent,#testMetrics{color:var(--chrome-muted)}
++#musicPanel .primary-action{background:var(--chrome-green);color:var(--chrome-paper)}
++#musicPanel .primary-action:is(:hover,[aria-pressed=true],[aria-expanded=true]){background:var(--chrome-ink);color:var(--chrome-yellow)}
++#musicPanel .primary-action:disabled{background:var(--chrome-paper);color:var(--chrome-muted)}
++:is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading) button:is(:hover,[aria-pressed=true],[aria-expanded=true]):not(:disabled),#queue li button[aria-current=true]{color:var(--chrome-green);text-decoration:underline}
++:is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading) button:disabled{color:var(--chrome-muted)}
++#musicPanel button.primary-action:not(:disabled){color:var(--chrome-paper)}
++#musicPanel button.primary-action:not(:disabled):is(:hover,[aria-pressed=true],[aria-expanded=true]){color:var(--chrome-yellow)}
++:is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading) :is(button,a,input,select,summary):focus-visible{outline-color:var(--chrome-green)}
++:is(#musicPanel,#effectsPanel,#testPanel) :is(input[type=range],input[type=checkbox]),#loading progress{accent-color:var(--chrome-green)}
++.beat-readout i{background:var(--chrome-paper);border-color:var(--chrome-line)}
++.beat-readout i[data-active="true"]{background:var(--chrome-yellow);border-color:var(--chrome-ink)}
++#musicPanel #paletteSwatches i{background:#333} /* Preserve diagnostic palette preview. */
++#retry,#testPanel #testExit{color:var(--chrome-red)}
++body:has(#sourceGate:not([hidden])) #loading{background:var(--chrome-paper)}
+diff --git a/splat/review7-style.css b/splat/review7-style.css
+--- a/splat/review7-style.css
++++ b/splat/review7-style.css
+@@ -85,2 +85,31 @@
+ aside:is(#musicPanel,#testPanel,#effectsPanel){max-inline-size:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));max-block-size:calc(100dvh - var(--footer,56px) - max(58px,env(safe-area-inset-top)))}
+ #sourceGate,#notice{bottom:calc(var(--footer,56px) + 8px);left:max(14px,env(safe-area-inset-left));right:auto;max-width:calc(100vw - max(14px,env(safe-area-inset-left)) - max(14px,env(safe-area-inset-right)))}
++
++/* Splat interface colors, mirrored from assets/site.css. Artwork and palette previews remain independent. */
++:root{--chrome-paper:#ece7d7;--chrome-ink:#11110f;--chrome-green:#006a44;--chrome-red:#c1272d;--chrome-yellow:#fdb913;--chrome-muted:#565348;--chrome-line:#756f61}
++header a{background:var(--chrome-paper);color:var(--chrome-green);text-shadow:none;padding:2px 4px}
++header a:focus-visible{outline-color:var(--chrome-green)}
++footer{color:var(--chrome-ink);text-shadow:none}
++footer nav,#musicPanel,#effectsPanel,#testPanel,.panelhead,#sourceGate,#loading,#notice{
++  --ink:var(--chrome-ink);--muted:var(--chrome-muted);--panel:var(--chrome-paper);--line:var(--chrome-line);--accent:var(--chrome-green);
++  background:var(--chrome-paper);color:var(--chrome-ink);color-scheme:light
++}
++#musicPanel,#effectsPanel,#testPanel{scrollbar-color:var(--chrome-line) var(--chrome-paper)}
++#musicPanel .panelhead,#effectsPanel .panelhead,#testPanel .panelhead{border-color:var(--chrome-line)}
++#musicPanel select,#effectsPanel select,#testPanel select,#testPanel input:not([type=checkbox]):not([type=range]),.inputrow input{background:var(--chrome-paper);color:var(--chrome-ink);border-color:var(--chrome-line);color-scheme:light}
++#musicPanel .analysis-overview h2,#musicPanel #debugMapping,#debugModel,#musicPanel details>summary,#effectsPanel details>summary,#musicPanel #scoreState{color:var(--chrome-ink)}
++#testPanel #testProgress,#testCurrent,#testMetrics{color:var(--chrome-muted)}
++#musicPanel .primary-action{background:var(--chrome-green);color:var(--chrome-paper)}
++#musicPanel .primary-action:is(:hover,[aria-pressed=true],[aria-expanded=true]){background:var(--chrome-ink);color:var(--chrome-yellow)}
++#musicPanel .primary-action:disabled{background:var(--chrome-paper);color:var(--chrome-muted)}
++:is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading) button:is(:hover,[aria-pressed=true],[aria-expanded=true]):not(:disabled),#queue li button[aria-current=true]{color:var(--chrome-green);text-decoration:underline}
++:is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading) button:disabled{color:var(--chrome-muted)}
++#musicPanel button.primary-action:not(:disabled){color:var(--chrome-paper)}
++#musicPanel button.primary-action:not(:disabled):is(:hover,[aria-pressed=true],[aria-expanded=true]){color:var(--chrome-yellow)}
++:is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading) :is(button,a,input,select,summary):focus-visible{outline-color:var(--chrome-green)}
++:is(#musicPanel,#effectsPanel,#testPanel) :is(input[type=range],input[type=checkbox]),#loading progress{accent-color:var(--chrome-green)}
++.beat-readout i{background:var(--chrome-paper);border-color:var(--chrome-line)}
++.beat-readout i[data-active="true"]{background:var(--chrome-yellow);border-color:var(--chrome-ink)}
++#musicPanel #paletteSwatches i{background:#333} /* Preserve diagnostic palette preview. */
++#retry,#testPanel #testExit{color:var(--chrome-red)}
++body:has(#sourceGate:not([hidden])) #loading{background:var(--chrome-paper)}
+diff --git a/splat/review-next1-test-ui.css b/splat/review-next1-test-ui.css
+--- a/splat/review-next1-test-ui.css
++++ b/splat/review-next1-test-ui.css
+@@ -27,2 +27,12 @@
+ body.testing #testSimple .test-help{margin:2px 0 4px}
+ body.testing #testPanel #testGuided:not([open]) #testNavigation{position:static}
++
++/* Advanced overrides: same brand tokens, after the shared Review7 chrome styles. */
++body.testing #testPanel label select,body.testing #testFind{color:var(--chrome-ink);background:var(--chrome-paper);border-color:var(--chrome-line);color-scheme:light}
++body.testing #testPanel :is(button,select,input,summary):focus-visible{outline-color:var(--chrome-green)}
++body.testing #testCurrent{color:var(--chrome-ink)}
++body.testing #testNavigation{background:var(--chrome-paper)}
++body.testing #testNavigation button{border-color:var(--chrome-line)}
++body.testing #testReplay{background:var(--chrome-green);color:var(--chrome-paper)}
++body.testing #testReplay:is(:hover,:focus-visible):not(:disabled){background:var(--chrome-ink);color:var(--chrome-yellow)}
++body.testing #testReplay:disabled{background:var(--chrome-paper);color:var(--chrome-muted)}
