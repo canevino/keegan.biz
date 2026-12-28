@@ -2,11 +2,13 @@
 export const V33='541eb860fe2be942d9ca39a470d11abb7d840d911856285161f0cf77828ee546',V39='8da1b8c8a18795dbc163ed5d18cedf22618adc0f81e52e8ab08b8c08b505ce64';
 const isSha=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x),pos=x=>Number.isSafeInteger(x)&&x>0;
 export function roomStudySelection(params,location,unlocked,solo){
- if(!params.has('roomStudy')&&!params.has('feather'))return null;
+ if(!params.has('roomStudy')&&!params.has('feather')&&!params.has('roomMotion'))return null;
  if(!unlocked||solo||location.pathname!=='/splat/review-next1/')throw Error('Room comparison is Advanced root only');
  const a=params.getAll('roomStudy');
  if(a.length!==1||!['v33','v39'].includes(a[0])||params.has('feather'))throw Error('Invalid room selection; optional feathers are not available');
- const variant=a[0];return Object.freeze({variant,optional:Object.freeze([]),path:variant==='v39'?'manifest-room-v39-main.json':'manifest.json',sha256:variant==='v39'?V39:V33,staticOnly:true});
+ const variant=a[0],motions=params.getAll('roomMotion'),motion=motions[0]||null;
+ if(motions.length>1||motions.length===1&&(!['tableArrival','doorwayArrival'].includes(motion)||variant!=='v39'||params.getAll('budget').length>1||params.has('budget')&&!['700000','1200000'].includes(params.get('budget'))||params.getAll('face').length>1||params.has('face')&&params.get('face')!=='j'))throw Error('Room motion not qualified for this option');
+ return Object.freeze({variant,optional:Object.freeze([]),path:variant==='v39'?'manifest-room-v39-main.json':'manifest.json',sha256:variant==='v39'?V39:V33,staticOnly:!motion,motion});
 }
 export const roomStudyStep=Object.freeze({name:'Room A/B / fixed view and layer report',scene:'room',duration:3600,inspect:true,fixedView:true,clean:true,lightOnly:true,layerAudit:true,layerGroups:Object.freeze([0,1,2,3,6,7,8,9]),fullSource:false,roomLight:0,palette:12,roomAB:true});
 export function selectRoomManifest(m,sel,legacy){
@@ -33,4 +35,37 @@ export function verifiedRoomFiles(plan,base){
 export function roomReceiptMatch(files,receipts,expectedTotal,n){
  if(!Array.isArray(receipts)||receipts.length!==files.length||n!==expectedTotal)return false;
  return files.every((f,i)=>{const r=receipts[i];return r&&r.file===f.file&&r.sha256===f.sha256&&r.bytes===f.bytes&&r.count===f.count&&JSON.stringify(r.layers)===JSON.stringify(f.layers);});
+}
+
+// Qualified V39 main fixed-route source only. The geometry and sorter are unchanged.
+export const V39_HEAD=Object.freeze({file:'maverick-head.spz',group:0,count:116112,bytes:2149950,sha256:'9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf'});
+export function exactMotionHead(manifest,files,activeFaceId){
+ if(activeFaceId!=='j'||manifest?.files?.length!==1)throw Error('FACE J identity required');
+ const h=manifest.files[0];if(!Object.keys(V39_HEAD).every(k=>h[k]===V39_HEAD[k]))throw Error('FACE J pin mismatch');
+ const index=files.findIndex(f=>f.head===true);if(index<0||files.filter(f=>f.head===true).length!==1)throw Error('Unexpected head inventory');
+ const f=files[index],u=new URL(f.file);if(u.pathname.split('/').pop()!==h.file||u.searchParams.get('v')!==h.sha256.slice(0,12)||f.group!==h.group||f.count!==h.count)throw Error('FACE J source URL mismatch');
+ files[index]={...f,sha256:h.sha256,bytes:h.bytes,roomABVerified:true};return files;
+}
+export function roomMotionStudyRow(selection,rows){
+ if(!selection?.motion)return roomStudyStep;
+ if(selection.variant!=='v39'||selection.optional?.length)throw Error('Room motion scope invalid');
+ const expected={tableArrival:['Tabletop emergence / deeper room arrival',78],doorwayArrival:['Kitchen doorway / colored light and room arrival',88]}[selection.motion];
+ if(!expected)throw Error('Unqualified room route');
+ const result=rows.filter(x=>x.name===expected[0]&&x.duration===expected[1]&&x.scene==='room'&&x.passage===selection.motion&&x[selection.motion]===true&&x.clean===true);
+ if(result.length!==1)throw Error('Measured route unavailable');
+ return result[0];
+}
+export function roomMotionSortRecord(m,layers,route,budget,passageId,seq,epoch,sorterEpoch,at){
+ if(!['tableArrival','doorwayArrival'].includes(route)||![700000,1200000].includes(budget)||!Number.isInteger(seq)||m?.seq!==seq||!Number.isInteger(passageId)||passageId<0||!Number.isFinite(at)||!Number.isInteger(epoch)||!Number.isInteger(sorterEpoch)||layers?.length!==144)return null;
+ const report=m.layerReport,head=passageId>0&&route==='tableArrival'?116112:0;
+ if(!report||report.length!==145||report[0]!==0||m.headVisible!==head||m.lightVisible!==8250||m.objectVisible!==0||m.copyVisible!==0||!Number.isSafeInteger(m.visible)||m.visible<=0||m.visible>budget||!Number.isSafeInteger(m.roomVisible)||m.visible!==m.roomVisible+head)return null;
+ if((m.objectSlots||[]).some(x=>x!==0))return null;
+ let base=0,repair=0;const seen=new Set();
+ for(const l of layers){const n=report[l.id];if(!Number.isInteger(l.id)||l.id<1||l.id>144||seen.has(l.id)||!pos(l.count)||!Number.isInteger(n)||n<0||n>l.count)return null;seen.add(l.id);if(l.group===3)repair+=n;else if(l.group>=0&&l.group<=2)base+=n;else return null;}
+ const backing=m.roomVisible-base-repair-m.lightVisible;
+ if(base<30000||repair<=1000||repair!==m.repairVisible||backing<0||backing>1984)return null;
+ return Object.freeze({route,budget,passageId,seq,epoch,sorterEpoch,at,base,repair,backing,head,lights:m.lightVisible,visible:m.visible});
+}
+export function roomMotionRecordFresh(record,route,budget,passageId,seqFloor,epoch,sorterEpoch,now){
+ return !!(record&&record.route===route&&record.budget===budget&&record.passageId===passageId&&record.seq>seqFloor&&record.epoch===epoch&&record.sorterEpoch===sorterEpoch&&Number.isFinite(now)&&now>=record.at&&now-record.at<=8000);
 }
