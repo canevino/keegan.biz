@@ -2181,13 +2181,14 @@
 
   </style>
   <link rel="stylesheet" href="/misc/knit.css?v=stitch-11">
-  <script type="module" src="/misc/knit.js?v=stitch-11"></script>
+  <script type="module" src="/misc/knit.js?v=stitch-12"></script>
 <style>
 .home #scarf { top: calc(50% + 184px); }
 @media(max-width:700px){ .home #scarf { top: calc(50% + 168px); } }
 .home.scarf-open :is(.chess-launcher,.sports-launcher,.letterpress-launcher) { display:none }
 #scarf-frame { display:block; width:100%; border:0; visibility:hidden }
-#scarf-panel { padding-bottom:36px }
+#scarf-panel { width:min(100%,1400px); max-width:none; margin:clamp(38px,6vh,76px) 0 0; padding-bottom:36px }
+@media(max-width:700px){ #scarf-panel { width:100%; margin:22px 0 0 } }
 </style>
 </head>
 
@@ -3048,7 +3049,7 @@
         body { display:flow-root; padding:0; background:transparent }
         h1,body>footer:last-of-type { display:none }
         #view { padding:6px 0 0 }
-        main { margin:18px 0 0 }
+        main { margin:24px 0 0; max-width:none }
         header { margin:0 0 8px }
         header .actions { width:100% }
       `;
@@ -3066,7 +3067,7 @@
       home.classList.add('scarf-open');
       panel.hidden=false;panel.classList.add('is-open');
       launch.setAttribute('aria-expanded','true');
-      if(!frame.hasAttribute('src'))frame.src='/misc/scarf/?v=draw-layout-3';
+      if(!frame.hasAttribute('src'))frame.src='/misc/scarf/?v=scarf-layout-4';
       close.focus({preventScroll:true});
     };
     close.onclick=()=>{
@@ -3129,7 +3130,7 @@
       ],
       sports: ["ESPN supplies fixtures and standings. Live Yankees scores refresh every 30 seconds from MLB."],
       letters: ["Canvas layers ink textures over type from system fonts or Fontsource. Words come from Random Word API or a local list."],
-      stitch: ["Canvas draws fixed loops from a counted pattern, drawing or image/video frame. The yarn colors come from Sanzo Wada’s A Dictionary of Color Combinations or a custom palette. The original motif functions select one whole yarn index per loop as the chart moves. No moving light or blended shading is applied."],
+      stitch: ["Canvas draws fixed loops from a counted pattern, drawing or image/video frame. The yarn colors come from Sanzo Wada’s A Dictionary of Color Combinations or a custom palette. Counted motifs move using their original geometric functions or small whole-stitch coordinate shifts. Physical loops do not move, and there is no moving light or blended shading."],
       scarf: ["Scarf builds an 84-row stitch grid from repeating Stitch patterns, an editable drawing or local artwork. Lettering from the Letters font library is rasterized into the grid; outlines, shadows and frames are assigned whole stitches.", "Canvas draws each knit loop from curved strands and small seeded variations. The fringes use three twisted strands per bundle, following a shared curve. Colors are assigned from Sanzo Wada’s A Dictionary of Color Combinations or individual yarn colors."]
     };
 
