@@ -7,13 +7,13 @@
 body{margin:0;padding:24px clamp(14px,4vw,64px);background:#ece7d7;color:#11110f;font:16px Helvetica,Arial,sans-serif}
 header,footer,.row,nav,#colors,#ends,summary{display:flex;align-items:center;gap:12px}
 header,footer,summary{justify-content:space-between}
-h1{font-size:24px;margin:0;color:#006a44}a{color:#c1272d}
+h1{font-size:24px;margin:0;color:#006a44}a{color:#c1272d;text-decoration:none}
 button,select,input{font:inherit;color:#006a44;background:transparent;border:0;border-radius:0;min-width:0;max-width:100%;padding:0;accent-color:#006a44}
 button,summary,select,input[type=color]{cursor:pointer}
 button,summary{font-size:14px;font-weight:400;min-height:44px}
 button{color:#c1272d}
-button:hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
-:is(button,summary,select,input):focus-visible{outline:2px solid #006a44;outline-offset:3px}
+button:hover,a:hover{color:#006a44}summary:hover{color:#c1272d}
+:is(a,button,summary,select,input):focus-visible{outline:2px solid #006a44;outline-offset:3px}
 header .row{gap:0 22px;flex-wrap:wrap;justify-content:flex-end}
 #shuffle{font-weight:700}
 #view{overflow:auto;padding:clamp(16px,3vw,36px) 0 0}
@@ -26,15 +26,15 @@ body>main,body>footer:last-of-type{max-width:760px;margin:16px auto}
 main .wording{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
 nav{gap:22px;margin:18px 0 14px;flex-wrap:wrap}
 main nav button{flex:0 0 auto;min-height:44px;font-size:16px}
-main nav button[aria-pressed=true]{color:#006a44;font-weight:700;text-decoration:underline;text-underline-offset:5px}
+main nav button[aria-pressed=true]{color:#006a44;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;align-items:end}
 .full{grid-column:1/-1}
 label,.caption{display:grid;min-width:0;gap:3px;font-size:13px;font-weight:400}
 label.row{min-height:44px;gap:7px}
 input[type=checkbox]{width:17px;height:17px;margin:0}
 select,input:not([type=checkbox],[type=color]){width:100%;margin:0;height:44px;font-size:16px;font-weight:400}
-select,input[type=search],#words{border-bottom:1px solid #006a4440}
-#words{font-weight:700;font-size:18px}
+input[type=search],#words{background:#fff3;padding-inline:6px}
+#words{font-weight:400;font-size:16px}
 summary{list-style:none}
 summary::-webkit-details-marker{display:none}
 summary::after{content:'+';font-size:20px;color:#c1272d}
@@ -44,6 +44,8 @@ details .grid{padding:2px 0 12px}
 #colors label,#ends label{flex:1;min-width:0}
 input[type=color]{width:100%;height:44px}
 #ends select{width:100%;font-size:16px}
+.strand-name{display:flex;align-items:center;gap:6px}
+.strand-swatch{width:12px;height:12px;flex:0 0 12px}
 #type,#word,#random-design,#random-colors{justify-self:start}
 @media(max-width:520px){
  header{flex-wrap:wrap;gap:0}
@@ -409,7 +411,9 @@ const inks=['173d33','fff1c8','eb602a','81b7de','db8fad'].map((v,i)=>{
 });
 const strands=[1,2,3].map(i=>{
  const e=document.createElement('select');e.setAttribute('aria-label','strand '+i);const label=document.createElement('label');
- label.append('strand '+i,e);$('ends').append(label);return e
+ const name=document.createElement('span');name.className='strand-name';
+ const swatch=document.createElement('span');swatch.className='strand-swatch';swatch.setAttribute('aria-hidden','true');
+ name.append(swatch,'strand '+i);label.append(name,e);$('ends').append(label);return e
 });
 // Manual fringe choices may intentionally use a contrasting yarn.
 const manualDyes=new Set();
@@ -735,7 +739,7 @@ function draw(){
   if(!manualDyes.has(strand)&&!used.has(index))strand.selectedIndex=available[index%available.length];
  }
  $('notice').textContent=pending?'loading font…':failed?'font unavailable · using Helvetica':colors[0]===colors[1]?'choose contrasting letters':warning;
- strands.forEach(e=>e.style.borderBottom='6px solid '+colors[e.selectedIndex]);
+ strands.forEach(e=>e.parentElement.querySelector('.strand-swatch').style.backgroundColor=colors[e.selectedIndex]);
  colors.forEach((color,i)=>{
   if(last[i]!==color)tiles[i]=relief.map(t=>tintTile(t,color.slice(1),20))
  });
