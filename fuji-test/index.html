@@ -2653,7 +2653,7 @@
   tunes.push(...historicSongs);
   const guitarExact={A1:'guitar_a2.mp3',B1:'guitar_b2.mp3',C1:'guitar_c2.mp3',D1:'guitar_d2.mp3',D2:'guitar_d3.mp3',E1:'guitar_e2.mp3',F1:'guitar_f2.mp3',G1:'guitar_g2.mp3'};
   // Only measured same-pitch recordings, deliberately omit suspect A/B/E registers. No pitch or time shifting.
-  const mandolinExact={D1:'mandolin_d1.mp3',D2:'mandolin_d2.mp3',F1:'mandolin_f1.mp3',G1:'mandolin_g1.mp3',C2:'mandolin_c1.mp3'};
+  const mandolinExact={D1:'mandolin_d1.mp3',D2:'mandolin_d2.mp3',F1:'mandolin_f1.mp3',F2:'mandolin_f2.mp3',G1:'mandolin_g1.mp3',C2:'mandolin_c1.mp3'};
   // Rehearsal controls are independent of the original generative mixer.
   // Tempo here is in the named pulse; convert to quarter-note BPM only for the original source-unit clock.
   const rehearsalMeters=[
@@ -2672,29 +2672,71 @@
     const contour=.965+.035*Math.sin(index*1.67)+.025*Math.sin(index*.41);
     return {gain:Math.max(.88,Math.min(1.08,contour+(pulse?.045:0))),pulse};
   }
-  function songVoices(sample,event,ensemble,dynamics,index,duration){
-    const out=[sample];
-    // Use only the previously verified unison mappings, sparingly. Do not double every attack.
-    if(!ensemble||duration<.24||!(dynamics.pulse&&index%3===0||index%7===0))return out;
+  // The original scored melody remains the timing and pitch authority.
+  // Only exact, measured natural recordings are used; suffixes are instrument-relative.
+  const scoreBass={C:'guitar_c1.mp3',D:'guitar_d1.mp3',E:'guitar_e1.mp3',F:'guitar_f1.mp3',G:'guitar_g1.mp3',A:'guitar_a1.mp3',B:'guitar_b1.mp3'};
+  const scoreMando={D:'mandolin_d1.mp3',F:'mandolin_f1.mp3',G:'mandolin_g1.mp3'};
+  const triads={C:['C','E','G'],D:['D','F','A'],E:['E','G','B'],F:['F','A','C'],G:['G','B','D'],A:['A','C','E']};
+  const scoreTitle=['The Parting Glass','Don Oíche Úd i mBeithil',"The Fairies' Song","For Ireland I'd Not Tell Her Name","I Wish the Shepherd's Pet Were Mine","Honest Owen","Separation of Soul and Body","O’Flinn"];
+  const scoreTonic=['E','A','C','C','C','C','A','C'];
+  const scoreSample=fn=>SAMPLES.find(s=>s.filename===fn&&!s.harmonic);
+  function scorePhrase(e,tuneIndex){return tuneIndex===7?e.section+':'+Math.max(0,Math.floor((e.bar-1)/4)):String(e.phrase)}
+  function scoreVoices(sample,context){
+    const {meter,phrase,phraseEnd,phraseStart,position,duration,index,tuneIndex,lastChordPosition}=context;
     const key=sample.pitch+sample.register;
-    const alternate=event.phrase%2===0?guitarExact:mandolinExact;
-    const fn=alternate[key]||(alternate===mandolinExact?guitarExact[key]:mandolinExact[key]);
-    const second=fn&&SAMPLES.find(s=>s.filename===fn&&!s.harmonic);
-    if(second)out.push(second);
+    const leadOrder=phrase%3===0?['concertina','guitar','mandolin']:phrase%3===1?['guitar','concertina','mandolin']:['mandolin','concertina','guitar'];
+    let lead=sample;
+    for(const instrument of leadOrder){
+      const candidate=instrument==='concertina'?sample:scoreSample((instrument==='guitar'?guitarExact:mandolinExact)[key]);
+      if(candidate){lead=candidate;break}
+    }
+    const out=[{sample:lead,role:'melody',gain:1.0}];
+    // Sparse accompaniment on musically marked pulses, only an ordinary natural
+    // triad containing the exact sung note. Cadences prefer the tune's tonic.
+    const pulse=position/meter.units;
+    const strong=Math.abs(pulse-Math.round(pulse))<.0001;
+    const accent=strong&&Math.round(pulse)%(meter.label==='3/4'?6:4)===0;
+    const eligible=duration>=.33&&position-lastChordPosition>=meter.units*2&&(accent||phraseEnd||(phraseStart&&phrase%2===0));
+    const tonic=scoreTonic[tuneIndex];
+    if(eligible){
+      const roots=Object.keys(triads).filter(root=>triads[root].includes(sample.pitch));
+      const order=tonic==='C'?['C','G','F','A','D','E']:tonic==='A'?['A','E','D','C','F','G']:['E','A','G','C','D','F'];
+      const root=(phraseEnd||phraseStart)&&roots.includes(tonic)?tonic:order.filter(r=>roots.includes(r))[(phrase+Math.floor(pulse/4))%roots.length];
+      const chord=triads[root];
+      if(chord){
+        // Supply the two missing pitch classes, using measured bass guitar
+        // and a clear mandolin pluck where its mapping is known.
+        const missing=chord.filter(p=>p!==sample.pitch);
+        const preferMandolin=(phrase+index)%3!==1;
+        for(const [j,p] of missing.entries()){
+          const useMandolin=preferMandolin&&lead.instrument!=='mandolin'&&!out.some(v=>v.sample.instrument==='mandolin')&&scoreMando[p];
+          const support=scoreSample(useMandolin?scoreMando[p]:scoreBass[p]);
+          if(!support)throw Error('Missing verified harmony recording.');
+          out.push({sample:support,role:p===root?'bass':'harmony',gain:useMandolin?.48:.54});
+        }
+      }
+    }
+    // On long unaccompanied pulses, a plucked response from a verified unison,
+    // never an octave substitution. This also leaves the rest of the line open.
+    if(out.length===1&&duration>=.38&&strong&&index%4===0){
+      const other=scoreSample((lead.instrument==='mandolin'?guitarExact:mandolinExact)[key]);
+      if(other&&other.instrument!==lead.instrument)out.push({sample:other,role:'response',gain:.32});
+    }
     return out;
   }
-  function scoreGate(duration,rest,repeated,primary,bufferDuration){
+  function scoreGate(duration,rest,repeated,primary,bufferDuration,phraseEnd=false){
     // Keep the original attack. Permit a brief, controlled release at transitions,
     // but never carry a tail into an explicit written rest or across a repeated pitch.
     const gap=repeated?Math.min(.018,duration*.07):0;
-    const extra=rest>0||repeated?0:primary?Math.min(.035,duration*.12):Math.min(.24,duration*.5);
-    const end=Math.min(bufferDuration,duration+extra-gap);
+    const extra=rest>0||repeated||phraseEnd||!primary?0:Math.min(.025,duration*.08);
+    const breath=phraseEnd?Math.min(.32,duration*.34):0;
+    const end=Math.min(bufferDuration,duration+extra-gap-breath);
     const release=Math.min(end*.45,primary?Math.min(.08,duration*.30):Math.min(.14,duration*.48));
     return {end,releaseStart:Math.max(0,end-release)};
   }
   const byId=id=>document.getElementById(id);
   const choice=byId('score'), seek=byId('song-pos'), message=byId('song-status');
-  tunes.forEach((x,i)=>{if(x.sourceTimed)choice.add(new Option(x.title,String(i)))});
+  tunes.forEach((x,i)=>{if(x.sourceTimed)choice.add(new Option(scoreTitle[i],String(i)))});
   let song=null,run=null,registers=new Map();
   const songActive=()=>run!==null;
   const keyFor=e=>e.note+' / '+e.tab;
@@ -2765,13 +2807,20 @@
     if(!song?.sourceTimed||!meter)throw Error('Score unavailable.');
     if([...registers.values()].some(el=>!el.value))throw Error('Choose the high note.');
     if(!Number.isFinite(pace)||pace<meter.min||pace>meter.max)throw Error('Choose '+meter.min+'–'+meter.max+' BPM.');
-    const unit=30/(pace*meter.factor);let pos=0;
+    const unit=30/(pace*meter.factor);let pos=0,phrase=-1,lastPhrase=null,lastChordPosition=-Infinity;
+    const tuneIndex=+choice.value;
     const sequence=song.seq.map((e,i)=>{
       const sample=SAMPLES.find(s=>s.filename===registers.get(keyFor(e)).value);
       const duration=e.sourceUnits*unit,rest=e.sourceRest*unit;
       if(!sample||!Number.isFinite(duration+rest)||duration<.05||rest<0||rest>3600)throw Error('Score timing unavailable.');
-      const dynamics=scoreDynamics(i,pos,meter);pos+=e.sourceUnits+e.sourceRest;
-      return {sample,samples:songVoices(sample,e,!song.melodyOnly,dynamics,i,duration),duration,rest,dynamics};
+      const tag=scorePhrase(e,tuneIndex),next=song.seq[i+1],phraseStart=tag!==lastPhrase;
+      if(phraseStart){phrase++;lastPhrase=tag;}
+      const phraseEnd=!next||scorePhrase(next,tuneIndex)!==tag;
+      const dynamics=scoreDynamics(i,pos,meter);
+      const parts=scoreVoices(sample,{meter,phrase,phraseStart,phraseEnd,position:pos,duration,index:i,tuneIndex,lastChordPosition});
+      if(parts.length===3)lastChordPosition=pos;
+      pos+=e.sourceUnits+e.sourceRest;
+      return {sample:parts[0].sample,samples:parts.map(v=>v.sample),parts,duration,rest,dynamics,phraseEnd};
     });
     return {sequence,source:true};
   }
@@ -2805,19 +2854,19 @@
             const i=r.i,e=plan.sequence[i],start=next,voice=e.sample,voices=e.samples,n=plan.sequence[i+1];
             for(const [j,v] of voices.entries()){
               const buffer=buffers.get(v.path),repeated=!!n&&(n.sample.filename===e.sample.filename||n.samples.some(s=>s.filename===v.filename));
-              const envelope=scoreGate(e.duration,e.rest,repeated,j===0,buffer.duration);
+              const envelope=scoreGate(e.duration,e.rest,repeated,j===0,buffer.duration,e.phraseEnd);
               const gate=ctx.createGain();gate.connect(audioState.bus);
               gate.gain.setValueAtTime(1,start);
               gate.gain.setValueAtTime(1,start+envelope.releaseStart);
               gate.gain.linearRampToValueAtTime(.0001,start+envelope.end);
-              const node=scheduleVoice(v,buffer,start,gate,(j===0?.94:.28)*e.dynamics.gain,true);
+              const node=scheduleVoice(v,buffer,start,gate,(j===0?.94:e.parts[j].gain)*e.dynamics.gain,true);
               node._scoreGate=gate;r.nodes.add(node);node.stop(start+envelope.end);r.finishAt=Math.max(r.finishAt,start+envelope.end);
               node.addEventListener('ended',()=>{r.nodes.delete(node);gate.disconnect()},{once:true});
             }
             const timer=setTimeout(()=>{
               r.visuals.delete(timer);if(run!==r)return;
               position(i);
-              const move={type:'note',pitches:[voice.pitch],instruments:voices.map(v=>v.instrument),harmonyName:planner.currentHarmony};
+              const move={type:'note',pitches:[...new Set(voices.map(v=>v.pitch))],instruments:voices.map(v=>v.instrument),harmonyName:planner.currentHarmony};
               const ring=clamp(e.duration*1000,3300,7600);
               const markPoint=r.tapPoint||randomPoint();r.tapPoint=null;
               createMark(move,markPoint,ring,voices.length,voices);driveVisuals(move,ring,voices.length,voices);
