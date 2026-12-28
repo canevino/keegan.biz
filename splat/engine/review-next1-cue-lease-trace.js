@@ -47,14 +47,17 @@ export function createCueLeaseTrace({maxRows=16000,wallMs=180000}={}){
    else need(f.source==='idle'&&!f.musicPresent&&!num(f.time),'silent audio appeared');
    if(last)need(f.raf>last.raf&&(!num(f.time)||!num(last.time)||f.time>=last.time-.002),'ordering');
    need(integer(f.sceneEpoch)&&scenes.has(f.scene)&&typeof f.enabled==='boolean'&&typeof f.available==='boolean'&&typeof f.busy==='boolean'&&typeof f.hardSettled==='boolean'&&typeof f.settled==='boolean'&&typeof f.spatialReady==='boolean','readiness schema');
-   const plan=cleanPlan(f.plan),prior=cleanPlan(f.before),chosen=cleanPlan(f.chosen);
+   const plan=cleanPlan(f.plan),prior=cleanPlan(f.before),chosen=cleanPlan(f.chosen);let decisionPriorWeight=null;
    if(chosen&&(!prior||chosen.id!==prior.id)){
-    need(!chosen.cueUntraced&&(num(f.priorWeight)||f.priorWeight==null),'prior effect or untraced new cue');
+    need(!chosen.cueUntraced&&(num(f.priorWeight)&&f.priorWeight>=0||f.priorWeight==null),'prior effect or untraced new cue');
+    need(!leasePrior.has(chosen.id),'reused lease identity');
+    if(plan?.id===chosen.id)need(plan.family===chosen.family&&plan.variant===chosen.variant&&(plan.cue?.key??null)===(chosen.cue?.key??null),'inconsistent accepted lease identity');
+    decisionPriorWeight=f.priorWeight??null;
     if(chosen.cue)need(num(f.time)&&Math.abs(f.time-chosen.cue.t-chosen.cue.offsetSeconds)<.000001&&Math.abs(chosen.cue.offsetSeconds)<=1.600001,'cue time identity');
     if(leasePrior.size>=2048)return stop('lease cap');
-    leasePrior.set(chosen.id,{priorWeight:f.priorWeight??null,decisionRaf:f.raf,accepted:plan?.id===chosen.id,sceneEpoch:f.sceneEpoch,decisionReady:f.available&&!f.busy&&f.hardSettled&&f.settled});
+    leasePrior.set(chosen.id,{priorWeight:decisionPriorWeight,decisionRaf:f.raf,accepted:plan?.id===chosen.id,sceneEpoch:f.sceneEpoch,decisionReady:f.enabled&&f.available&&!f.busy&&f.hardSettled&&f.settled});
    }
-   last={raf:f.raf,time:num(f.time)?f.time:null,planned:f.planned,musicPresent:f.musicPresent,scene:f.scene,sceneEpoch:f.sceneEpoch,enabled:f.enabled,available:f.available,busy:f.busy,hardSettled:f.hardSettled,settled:f.settled,spatialReady:f.spatialReady,pendingBefore:cleanCue(f.pendingBefore),pendingAfter:cleanCue(f.pendingAfter),before:prior,chosen,plan,draw:null};
+   last={raf:f.raf,time:num(f.time)?f.time:null,planned:f.planned,musicPresent:f.musicPresent,scene:f.scene,sceneEpoch:f.sceneEpoch,enabled:f.enabled,available:f.available,busy:f.busy,hardSettled:f.hardSettled,settled:f.settled,spatialReady:f.spatialReady,pendingBefore:cleanCue(f.pendingBefore),pendingAfter:cleanCue(f.pendingAfter),before:prior,chosen,plan,decisionPriorWeight,draw:null};
    rows.push(last);
    return true;
   });},
@@ -67,14 +70,14 @@ export function createCueLeaseTrace({maxRows=16000,wallMs=180000}={}){
    const d=plan&&leasePrior.get(plan.id);
    if(post!=null){
     need(post.raf===f.raf&&post.leaseId===plan?.id&&optics.has(post.id)&&num(post.weight)&&num(post.target)&&post.weight>=0&&post.target>=0,'post identity');
-    qualified=!!(last.planned&&plan.family==='optics'&&plan.variant===post.id&&plan.cue?.familyFit===true&&d?.accepted&&d.decisionReady&&d.sceneEpoch===f.sceneEpoch&&num(d.priorWeight)&&d.priorWeight<=.001&&f.ready&&f.sortUploadIdentity&&!f.contextLost&&!f.sceneChanging&&!f.recovery&&integer(f.sortSeq)&&post.weight>.001&&post.target>.001);
+    qualified=!!(last.planned&&last.enabled&&plan.family==='optics'&&plan.variant===post.id&&plan.cue?.familyFit===true&&d?.accepted&&d.decisionReady&&d.sceneEpoch===f.sceneEpoch&&num(d.priorWeight)&&d.priorWeight<=.001&&f.ready&&f.sortUploadIdentity&&!f.contextLost&&!f.sceneChanging&&!f.recovery&&integer(f.sortSeq)&&post.weight>.001&&post.target>.001);
     why=qualified?'matching nonmanual baseFx CPU submission only':'unavailable, carried weight, unmatched cue or unproven executor';
    }
    last.draw={submitted:f.submitted,visible:f.visible,sceneEpoch:f.sceneEpoch,sortSeq:integer(f.sortSeq)?f.sortSeq:null,sortUploadIdentity:f.sortUploadIdentity,ready:f.ready,contextLost:f.contextLost,sceneChanging:f.sceneChanging,recovery:f.recovery,post:post?{id:post.id,weight:post.weight,target:post.target}:null,qualified,reason:why,decisionRaf:d?.decisionRaf??null,clockUncertaintyMs:null};
    return true;
   });},
   finished(at,ended=false){if(status!=='recording')return stop('no recorded draws');const actual=rows.filter(r=>r.draw).length;const ok=actual>0&&num(at)&&(mode==='silent'?at-start>=20000:ended&&last?.time>=111.5);return stop(ok?'bounded capture complete':'incomplete capture',ok);},
-  stop,report(){return {version:1,status,reason,mode,rows:JSON.parse(JSON.stringify(rows)),nativeAcceptance:false,warning:'CPU submission only; exact sink pixel, GPU completion and audible/display timing are not established.'};}
+  stop,report(){return {version:2,status,reason,mode,rows:JSON.parse(JSON.stringify(rows)),nativeAcceptance:false,warning:'CPU submission only; exact sink pixel, GPU completion and audible/display timing are not established.'};}
  };
 }
 export function installCueLeaseTrace({doc=document,win=window,build}={}){
