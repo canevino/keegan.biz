@@ -11,8 +11,99 @@ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec2 bound(vec2 p){return clamp(p,.5/size,1.-.5/size);}
 vec3 sampleAt(vec2 p){return texture(image,bound(p)).rgb;}
 `;
+const densityStudyFS=header+`
+uniform sampler2D coverageTex;uniform float densityAmount,densityAge;
+// A projection of visible composited optical opacity, not a geometric depth buffer.
+// Alpha=1-product(1-a_i), so -log(1-alpha) is effective optical thickness,
+// truncated by the RGBA8 target. Saturated pixels cannot reveal hidden surfaces.
+float opacityAt(vec2 p){return texture(coverageTex,bound(p)).a;}
+float thickness(vec2 p){return -log(max(1.-opacityAt(p),1./255.));}
+float detailAt(vec2 p){float a=opacityAt(p);return a>.015?lum(sampleAt(p))/max(a,.06):0.;}
+void main(){
+ vec3 src=texture(image,uv).rgb;float amount=clamp(densityAmount,0.,1.);
+ if(amount<=0.){outColor=vec4(src,1.);return;}
+ float a=opacityAt(uv);
+ if(a<=0.){outColor=vec4(mix(src,vec3(0.),amount),1.);return;}
+ vec2 d=vec2(clamp(size.y/520.,1.,3.))/size;
+ float t=thickness(uv),density=clamp(t/5.5451774,0.,1.);
+ float ridge=length(vec2(thickness(uv+d*vec2(1.,0.))-thickness(uv-d*vec2(1.,0.)),
+                          thickness(uv+d*vec2(0.,1.))-thickness(uv-d*vec2(0.,1.))));
+ float thinFeature=smoothstep(.035,.55,ridge)*.35;
+ float sourceDetail=clamp(detailAt(uv),0.,1.);
+ float contrast=abs(detailAt(uv+d*vec2(1.,0.))-detailAt(uv-d*vec2(1.,0.)))+
+                abs(detailAt(uv+d*vec2(0.,1.))-detailAt(uv-d*vec2(0.,1.)));
+ float scanCenter=.50+.46*sin(densityAge*.38-1.57);
+ float pulse=exp(-pow((uv.y-scanCenter)/.065,2.));
+ vec3 radiograph=mix(vec3(.10,.34,.88),vec3(.83,.94,1.),smoothstep(.10,.90,density));
+ float level=.16+.58*sqrt(density)+.16*sourceDetail+.15*pulse;
+ radiograph=radiograph*level+vec3(.26,.56,.95)*(thinFeature+.18*smoothstep(.04,.45,contrast));
+ radiograph*=smoothstep(.006,.11,a);
+ outColor=vec4(mix(src,clamp(radiograph,0.,1.),amount),1.);
+}
+`;
 // Source-aware ragged ink cutout. True coverage, never luminance-key.
 // Guided reconstructed print plate: stable source-tone cells, no scan under the open paper.
+// Guided calligraphic material: tapered, growing branch networks within true source alpha.
+const branchStudyFS=header+`
+uniform sampler2D coverageTex;
+uniform float branchAmount,branchAge;
+float spine(float lane,float y,float pitch){
+ float phase=hash(vec2(lane,13.7))*6.283185;
+ return (lane+.5)*pitch+pitch*(.10*sin(y*.039+phase)+.075*sin(y*.087-phase*.72));
+}
+float distSeg(vec2 p,vec2 a,vec2 b,out float t){
+ vec2 ab=b-a;t=clamp(dot(p-a,ab)/max(dot(ab,ab),.001),0.,1.);
+ return length(p-mix(a,b,t));
+}
+float stroke(vec2 p,vec2 a,vec2 b,float w0,float w1,float ageT){
+ float t;float d=distSeg(p,a,b,t),width=mix(w0,w1,t);
+ return (1.-smoothstep(max(0.,width-.45),width+.52,d))*smoothstep(t-.08,t+.025,ageT);
+}
+void main(){
+ ivec2 px=ivec2(gl_FragCoord.xy);vec3 original=texelFetch(image,px,0).rgb;
+ float support=texelFetch(coverageTex,px,0).a,amount=clamp(branchAmount,0.,1.);
+ if(amount<=0.){outColor=vec4(original,1.);return;}
+ if(support<=0.){outColor=vec4(original*(1.-amount),1.);return;}
+ vec2 p=gl_FragCoord.xy;
+ float pitch=clamp(size.y/17.,16.,36.),lane=floor(p.x/pitch);
+ float y=p.y,age=max(0.,branchAge-4.),growth=clamp(age/15.,0.,1.);
+ vec3 local=clamp(original/max(support,.003),0.,1.);
+ float tone=lum(local),detail=smoothstep(.008,.048,tone);
+ float width=mix(.58,1.9,sqrt(tone))*pitch/23.;
+ float branches=0.,accent=0.;
+ // Three neighbouring lanes keep curved stems and side branches continuous at boundaries.
+ for(int j=-1;j<=1;j++){
+  float n=lane+float(j),r=hash(vec2(n,29.));
+  float period=pitch*(1.02+.48*r),offset=hash(vec2(n,8.))*period;
+  float stemX=spine(n,y,pitch);
+  float laneGrowth=clamp(growth*1.22-r*.13,0.,1.);
+  float yGate=smoothstep(y/size.y-.065,y/size.y+.02,laneGrowth);
+  float stem=(1.-smoothstep(max(0.,width-.45),width+.52,abs(p.x-stemX)))*yGate;
+  branches=max(branches,stem);
+  float row=floor((y+offset)/period);
+  for(int k=-1;k<=0;k++){
+   float q=row+float(k),y0=q*period-offset,r0=hash(vec2(n,q+19.)),sgn=mod(q+floor(r*7.),2.)<1.?-1.:1.;
+   vec2 root=vec2(spine(n,y0,pitch),y0);
+   float reach=pitch*(.31+.32*r0),rise=period*(.56+.27*hash(vec2(q,n+51.)));
+   vec2 elbow=root+vec2(sgn*reach*.59,rise*.44),tip=root+vec2(sgn*reach,rise);
+   float branchGrow=clamp((laneGrowth*size.y-y0)/max(rise,1.),0.,1.);
+   float b1=stroke(p,root,elbow,width*.79,width*.53,branchGrow*2.);
+   float b2=stroke(p,elbow,tip,width*.53,.18,clamp(branchGrow*2.-1.,0.,1.));
+   vec2 fork=mix(root,elbow,.76),twig=fork+vec2(-sgn*reach*.25,rise*.44);
+   float b3=stroke(p,fork,twig,width*.42,.12,clamp(branchGrow*1.6-.25,0.,1.));
+   float b=max(max(b1,b2),b3);
+   branches=max(branches,b);
+   accent=max(accent,b2*smoothstep(.71,.96,r0));
+  }
+ }
+ // Source reconstructed as dry silver/umber strokes; open gaps carry no original scan.
+ float density=smoothstep(.028,.58,tone);
+ vec3 ink=mix(vec3(.67,.72,.74),vec3(1.,.67,.34),accent*.9);
+ ink*=mix(.27,1.,density);
+ float paperGrain=.82+.18*hash(floor(p));
+ vec3 result=ink*branches*detail*support*paperGrain;
+ outColor=vec4(mix(original,result,amount),1.);
+}`;
 const printPlateFS=header+`
 uniform sampler2D coverageTex;
 uniform float inkAmount,inkAge;
@@ -73,6 +164,58 @@ void main(){
  paper=mix(paper,pigment*.22,drawing*.76);
  vec3 result=clamp(paper,0.,1.)*a;
  outColor=vec4(mix(original,result,amount),1.);
+}`;
+// Original Donetsk-inspired embroidery reconstruction (not a reproduction of any chart).
+// Fixed screen-space counted cells, source tone and silhouette; X crossed by an upright +.
+const donetskStudyFS=header+`
+uniform sampler2D coverageTex;
+uniform float stitchAmount,stitchAge;
+float yarnDistance(vec2 p,vec2 axis,float halfLength) {
+ return length(p-axis*clamp(dot(p,axis),-halfLength,halfLength));
+}
+void main(){
+ ivec2 px=ivec2(gl_FragCoord.xy);vec3 original=texelFetch(image,px,0).rgb;
+ float a=clamp(stitchAmount,0.,1.),support=texelFetch(coverageTex,px,0).a;
+ if(a<=0.){outColor=vec4(original,1.);return;}
+ if(support<=0.){outColor=vec4(original*(1.-a),1.);return;}
+ float pitch=clamp(size.y/80.,5.,10.);
+ vec2 q=gl_FragCoord.xy/pitch,cell=floor(q),local=fract(q)-.5;
+ vec3 sum=vec3(0.);float alpha=0.;
+ for(int i=0;i<5;i++){
+  vec2 o=i==0?vec2(0.):i==1?vec2(-.27,0.):i==2?vec2(.27,0.):i==3?vec2(0.,-.27):vec2(0.,.27);
+  vec2 p=bound((cell+.5+o)*pitch/size);
+  sum+=texture(image,p).rgb;alpha+=texture(coverageTex,p).a;
+ }
+ float coverage=clamp(alpha*.2,0.,1.);
+ vec3 source=alpha>.001?clamp(sum/alpha,0.,1.):vec3(0.);
+ float tone=lum(source),detail=lum(clamp(original/max(support,.003),0.,1.));
+ // Independent repeating stepped flower shapes; offset bands, original petal arrangement.
+ float row=floor(cell.y/13.);vec2 m=vec2(mod(cell.x+6.*mod(row,2.),12.)-5.5,mod(cell.y,13.)-6.);
+ vec2 d=abs(m);float roseDist=max(d.x,d.y)+.45*min(d.x,d.y);
+ bool flower=roseDist<4.85,core=roseDist<1.4;
+ bool petal=flower&&!core&&(roseDist>3.15||abs(d.x-d.y)<1.1);
+ bool stem=m.y<-3.&&abs(m.x)<1.2;
+ bool leaf=m.y<-3.&&m.y>-6.&&abs(d.x-2.)<.6;
+ float h=hash(cell),wave=.5+.5*sin(6.2831853*stitchAge/8.+cell.x*.10+cell.y*.15);
+ vec3 dark=vec3(.18,.035,.046),crimson=vec3(.82,.055,.095),pale=vec3(.96,.88,.73),foliage=vec3(.15,.25,.16);
+ vec3 pigment=flower?(core?dark:mix(crimson,vec3(.96,.20,.24),petal?.35:.08)):stem||leaf?foliage:pale;
+ float brightness=smoothstep(.035,.88,tone);
+ pigment*=mix(.22,1.,brightness)*(.89+.11*wave);
+ // Distinct diagonal threads with an upright cross on top, each rendered as rounded yarn.
+ vec2 p=local+.022*vec2(sin(h*6.28),cos(h*6.28));
+ float d1=yarnDistance(p,vec2(.70710678,.70710678),.53),d2=yarnDistance(p,vec2(.70710678,-.70710678),.53);
+ float d3=yarnDistance(p,vec2(1.,0.),.42),d4=yarnDistance(p,vec2(0.,1.),.42);
+ float width=.065+.012*brightness,aa=clamp(.48/pitch,.045,.096);
+ float a1=1.-smoothstep(width-aa*.4,width+aa,d1),a2=1.-smoothstep(width-aa*.4,width+aa,d2);
+ float a3=1.-smoothstep(width*.78-aa*.35,width*.78+aa,d3),a4=1.-smoothstep(width*.78-aa*.35,width*.78+aa,d4);
+ float thread=max(max(a1,a2),max(a3,a4));
+ float relief=max(max(a1*.72,a2*.85),max(a3*.97,a4));
+ float darkDetail=smoothstep(.003,.048,detail);
+ // No image underneath the gaps. Very subdued linen only inside source silhouette.
+ vec3 ground=vec3(.11,.087,.068)*brightness*(.86+.14*h);
+ vec3 yarn=pigment*(.69+.31*relief);
+ vec3 sewn=mix(ground,yarn,thread)*support*smoothstep(.01,.18,coverage)*darkDetail;
+ outColor=vec4(mix(original,sewn,a),1.);
 }`;
 // Falling glyph reconstruction: source sampled at moving screen-space cells, clipped by current true coverage.
 const glyphRainFS=header+`
@@ -279,12 +422,36 @@ function renderInkCutout(tex,coverage,amount,age,plate=false){
  run('inkCutout',tex,null,[w,h],{inkAmount:Math.min(1,amount),inkAge:Math.max(0,Math.min(36,age))},{coverageTex:coverage});
  return true;
 }
+let donetskStudyFailed=false;
+function donetskStudyAvailable(){return !donetskStudyFailed;}
+function renderDonetskStudy(tex,coverage,amount,age){
+ if(donetskStudyFailed||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age))return false;
+ if(!programs.donetskStudy){try{programs.donetskStudy=link(vs,donetskStudyFS);}catch(error){donetskStudyFailed=true;console.warn('Donetsk embroidery unavailable',error);return false;}}
+ run('donetskStudy',tex,null,[w,h],{stitchAmount:Math.min(1,amount),stitchAge:Math.max(0,Math.min(36,age))},{coverageTex:coverage});
+ return true;
+}
 let glyphRainFailed=false;
 function glyphRainAvailable(){return !glyphRainFailed;}
 function renderGlyphRain(tex,coverage,amount,age){
  if(glyphRainFailed||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age))return false;
  if(!programs.glyphRain){try{programs.glyphRain=link(vs,glyphRainFS);}catch(error){glyphRainFailed=true;console.warn('Glyph rain shader unavailable',error);return false;}}
  run('glyphRain',tex,null,[w,h],{rainAmount:Math.min(1,amount),rainAge:Math.max(0,Math.min(56,age)),cellPx:Math.max(8,Math.min(18,h/48))},{glyphs,coverageTex:coverage});
+ return true;
+}
+let densityStudyFailed=false;
+ function densityStudyAvailable(){return !densityStudyFailed;}
+ function renderDensityStudy(tex,coverage,amount,age){
+  if(densityStudyFailed||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age)||!coverage)return false;
+  if(!programs.densityStudy){try{programs.densityStudy=link(vs,densityStudyFS);}catch(error){densityStudyFailed=true;console.warn('Optical density unavailable',error);return false;}}
+  run('densityStudy',tex,null,[w,h],{densityAmount:Math.min(1,amount),densityAge:Math.max(0,Math.min(36,age))},{coverageTex:coverage});
+  return true;
+ }
+ let branchStudyFailed=false;
+function branchStudyAvailable(){return !branchStudyFailed;}
+function renderBranchStudy(tex,coverage,amount,age){
+ if(branchStudyFailed||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age)||!coverage||!tex)return false;
+ if(!programs.branchStudy){try{programs.branchStudy=link(vs,branchStudyFS);}catch(error){branchStudyFailed=true;console.warn('Branch study unavailable',error);return false;}}
+ run('branchStudy',tex,null,[w,h],{branchAmount:Math.min(1,amount),branchAge:Math.max(0,Math.min(40,age))},{coverageTex:coverage});
  return true;
 }
 let codecFailed=false,codecActive=false,codecIndex=0,codecClock=null,codecAge=-1;
@@ -315,5 +482,5 @@ function renderCodecStudy(tex,amount,age,clock){
  if(diffuse){const d=buf.diffusion;run('copy',src,d,[w,h]);d.scratch??={bytes:new Uint8Array(d.w*d.h*4),values:new Float32Array(d.w*d.h*3),output:new Uint8Array(d.w*d.h*4)};const bytes=d.scratch.bytes;gl.bindFramebuffer(gl.FRAMEBUFFER,d.fb);gl.readPixels(0,0,d.w,d.h,gl.RGBA,gl.UNSIGNED_BYTE,bytes);const levels=Math.max(2,Math.round(2+18*(1-fx[7])));const result=diffuseRGBA(bytes,d.w,d.h,levels,dm,d.scratch);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,d.tex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,d.w,d.h,gl.RGBA,gl.UNSIGNED_BYTE,result);src=d.tex;}
  if(hasGlyph){const cell=4+44*value('glyphSize'),gw=Math.max(1,Math.floor(w/(cell*.58))),gh=Math.max(1,Math.floor(h/cell)),key=gw+':'+gh;if(glyphGrid!==key){for(const k of ['glyph0','glyph1'])if(buf[k]){gl.deleteTexture(buf[k].tex);gl.deleteFramebuffer(buf[k].fb);}buf.glyph0=target(gw,gh);buf.glyph1=target(gw,gh);glyphGrid=key;glyphValid=false;gi=0;}const old=buf['glyph'+gi],next=buf['glyph'+(1-gi)],memory=value('glyphMemory');const clock=Number.isFinite(ctx.clock)?ctx.clock:ctx.time;const dt=glyphActive?Math.max(0,Math.min(.5,clock-lastGlyphTime)):0;lastGlyphTime=clock;if(!glyphActive){glyphOrigin=(ctx.printStudy||morphStudy)?[.5,.5]:[.16+.68*Math.random(),.16+.68*Math.random()];glyphSpread=0;glyphPaper=0;glyphActive=true;}glyphSpread=Math.min(1,glyphSpread+dt/4.4);run('memory',src,next,[w,h],{cellStep:[1/gw,1/gh],amount:!glyphValid||memory===0?1:1-Math.exp(-dt/(.05+memory*.26))},{previous:glyphValid?old.tex:src});gi=1-gi;glyphValid=true;const only=new Float32Array(43);only[8]=fx[8];run('finish',src,afterBlur?buf.finalStage:destination,[w,h],{...finish,'fx[0]':only,memoryReady:1,glyphSpread,glyphOrigin,glyphPaper:(ctx.printStudy||morphStudy)?0:Number($('glyphPaper').value)||0},{...common,glyphMemory:next.tex});src=afterBlur?buf.finalStage.tex:destination.tex;}else{glyphValid=false;glyphActive=false;glyphSpread=0;if(diffuse&&!afterBlur){run('copy',src,destination,[w,h]);src=destination.tex;}}
  if(afterBlur){const b=blur(src,(.5+value('blurRadius')*15)*blurStrength,ctx.manual);run('blend',src,destination,[w,h],{amount:blurStrength},{other:b});src=destination.tex;}if(anchored)run('room',src,null,[w,h],{anchor,bend:ctx.roomArt[0],stain:ctx.roomArt[1],repeatAmt:ctx.roomArt[2],time:ctx.time,glyphSpread,glyphOrigin,glyphSize:value('glyphSize'),glyphStrength:fx[8],halftoneStrength:fx[27],paletteA:ctx.colors[0],paletteB:ctx.colors[1],paletteC:ctx.colors[2],beatSaturation:ctx.beatSaturation||0,beatIllumination:ctx.beatIllumination||0},{room:ctx.room});else run('copy',src,null,[w,h],{beatSaturation:ctx.beatSaturation||0,beatIllumination:ctx.beatIllumination||0});gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);}
- return {resize,render,renderAsciiStudy,asciiStudyAvailable,renderInkCutout,inkCutoutAvailable,renderGlyphRain,glyphRainAvailable,renderCodecStudy,codecAvailable,reset(){codecReset();valid=false;glyphValid=false;glyphActive=false;glyphSpread=0;lastRenderClock=null;moshAge=0;}};
+ return {resize,render,renderAsciiStudy,asciiStudyAvailable,renderInkCutout,inkCutoutAvailable,renderGlyphRain,glyphRainAvailable,renderCodecStudy,codecAvailable,renderDonetskStudy,donetskStudyAvailable,renderDensityStudy,densityStudyAvailable,renderBranchStudy,branchStudyAvailable,reset(){codecReset();valid=false;glyphValid=false;glyphActive=false;glyphSpread=0;lastRenderClock=null;moshAge=0;}};
 }

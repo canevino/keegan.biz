@@ -23,7 +23,9 @@ visualSteps.splice(visualSteps.length-1,0,s('FACE J / jaw extension','head',30,{
 // Fixed phase studies support manual camera inspection from any angle.
  visualSteps.splice(visualSteps.length-1,0,...[['Intact',0],['Lifting',.16],['Curling',.34],['Revealing',.51],['Detaching',.63],['Drifting',.745],['Reconstruction',.91]].map(([name,peelProgress])=>s('FACE J peel / '+name,'head',24,{mode:8,fullPeel:true,peelStyle:2,vanishPeel:true,peelProgress,fixedView:true,clean:true})));
 export const lightingSteps=[...portraitLooks.map((v,i)=>s('FACE J / '+v.name,'head',25,{portraitLook:i,lightOnly:true,clean:true})),...roomLooks.map((v,i)=>s('Room / '+v.name,'room',25,{roomLight:i,lightOnly:true,clean:true})),s('Room / TV monochrome signal / dark recovery','room',30,{roomLight:7,lightOnly:true,clean:true,tvSignalStudy:true}),s('FACE J in room / shared chandelier','portrait',32,{roomLight:5,portraitLook:4,lightOnly:true,clean:true}),s('FACE J in room / shared window','portrait',32,{roomLight:1,portraitLook:0,lightOnly:true,clean:true}),s('Room / window light leak / recovery','room',36,{roomLight:1,lightOnly:true,inspect:true,fixedView:true,clean:true,windowLeakStudy:true})];
-export const objectSteps=[s('Cheese V4 / source inspection','head',38,{object:'cheese-portrait',inspect:true,sourceInspection:true,clean:true}),s('Soccer ball / enormous floating room form','room',52,{object:'ball-surreal',roomLight:2,clean:true}),s('Gira can / enormous tilted room form','room',52,{object:'can-surreal',roomLight:2,clean:true}),s('Soccer balls / overlapping room multiples','room',52,{object:'ball-multiples',roomLight:2,clean:true}),s('Gira cans / overlapping room multiples','room',52,{object:'can-multiples',roomLight:2,clean:true}),s('Soccer ball / standalone','head',38,{object:'ball-portrait',clean:true}),s('Gira can / standalone','head',38,{object:'can-portrait',clean:true}),s('Ball and can / room placement','room',52,{object:'both-room',roomLight:2,clean:true}),s('Soccer balls / both pupils','head',38,{object:'ball-eyes',portraitLook:5,clean:true}),s('Ball / particle dispersal','head',42,{object:'ball-cloud',clean:true}),s('Can / particle dispersal','head',42,{object:'can-cloud',clean:true}),s('Ball / orbit around FACE J','head',40,{object:'ball-orbit',clean:true}),s('Can / orbit around FACE J','head',40,{object:'can-orbit',clean:true}),s('Room objects / isolated refraction','room',52,{object:'both-room',objectEffect:14,objectSlot:2,roomLight:5,clean:true}),s('Gira can / isolated feedback','head',42,{object:'can-portrait',objectEffect:12,clean:true}),s('Soccer ball / isolated registration','head',42,{object:'ball-portrait',objectEffect:6,clean:true})];
+// Isolated physical frequency lighting: a silent visual fixture and an actual transport-driven comparison.
+lightingSteps.push(s('Room / frequency-zoned lights / visual check','room',40,{roomLight:0,lightOnly:true,inspect:true,fixedView:true,clean:true,roomZoneStudy:'fixture'}),s('Room / frequency-zoned lights / live sound','room',40,{roomLight:0,lightOnly:true,inspect:true,fixedView:true,clean:true,roomZoneStudy:'live'}));
+export const objectSteps=[s('Cheese V4 / source inspection','head',38,{object:'cheese-portrait',inspect:true,sourceInspection:true,clean:true}),s('Soccer ball / enormous floating room form','room',52,{object:'ball-surreal',roomLight:2,clean:true}),s('Gira can / enormous tilted room form','room',52,{object:'can-surreal',roomLight:2,clean:true}),s('Soccer balls / overlapping room multiples','room',52,{object:'ball-multiples',roomLight:2,clean:true}),s('Gira cans / overlapping room multiples','room',52,{object:'can-multiples',roomLight:2,clean:true}),s('Soccer ball / standalone','head',38,{object:'ball-portrait',clean:true}),s('Gira can / standalone','head',38,{object:'can-portrait',clean:true}),s('Ball and can / room placement','room',52,{object:'both-room',roomLight:2,clean:true}),s('Soccer balls / both pupils','head',38,{object:'ball-eyes',portraitLook:5,clean:true}),s('Ball / particle dispersal','head',42,{object:'ball-cloud',clean:true}),s('Can / particle dispersal','head',42,{object:'can-cloud',clean:true}),s('Ball / orbit around FACE J','head',40,{object:'ball-orbit',clean:true}),s('Can / orbit around FACE J','head',40,{object:'can-orbit',clean:true}),s('Room objects / isolated refraction','room',52,{object:'both-room',objectEffect:14,objectSlot:2,roomLight:5,clean:true}),s('Gira can / isolated feedback','head',42,{object:'can-portrait',objectEffect:12,clean:true}),s('Soccer ball / isolated registration','head',42,{object:'ball-portrait',objectEffect:6,clean:true}),s('Soccer balls / calibrated over-pupil reveal and recovery','head',42,{object:'ball-eyes',eyeStudy:true,portraitLook:5,clean:true,fixedView:true})];
 export const ballEffectSteps=effectProfiles.map((fx,i)=>s('Soccer ball / '+fx.name,'head',22,{object:'ball-portrait',fx:i,clean:true}));
 export const canEffectSteps=effectProfiles.map((fx,i)=>s('Gira can / '+fx.name,'head',22,{object:'can-portrait',fx:i,clean:true}));
 visualSteps.splice(visualSteps.length-1,0,...objectSteps);
@@ -51,7 +53,7 @@ export function selectTestSteps(category='preview',subject='head'){
  if(category==='effects')return [...effectProfiles.map((fx,i)=>subjectStep(fx.name,subject,22,{fx:i,clean:true,fixedView:true})),...[
  ['Datamosh / RGB / fragments',17,[[20,.38],[22,.32]]],['Directional sorting / linewarp',18,[[24,.38]]],['Recursive folds / refraction',13,[[14,.30]]],['Glyphs / dither',8,[[7,.32]]],['Blur / bloom',26,[[29,.45]]],
  ['Conflict study: threshold / negative',11,[[3,.50]]],['Conflict study: glyph / halftone',8,[[27,.50]]],['Conflict study: datamosh / sorting',17,[[18,.45]]],['Conflict study: folds / lens',13,[[40,.45]]]
- ].map(([name,fx,fxCombo])=>subjectStep(name,subject,28,{fx,fxCombo,clean:true,fixedView:true})),subjectStep('Stitch',subject,32,{stitchEffect:stitchEffectId,clean:true,fixedView:true}),subjectStep('Knit reconstruction',subject,32,{stitchEffect:crossStitchEffectId,clean:true,fixedView:true}),...(['head','ball','can','cheese','sponge'].includes(subject)?[subjectStep('ASCII reconstruction',subject,32,{asciiStudy:asciiStudyId,clean:true,fixedView:true}),subjectStep('Ragged ink / paper cutout',subject,36,{inkCutoutStudy:inkCutoutStudyId,clean:true,fixedView:true}),subjectStep('Falling glyphs / source-cell rain',subject,56,{glyphRainStudy:glyphRainStudyId,clean:true,fixedView:true}),subjectStep('Silver / cobalt print plate',subject,36,{inkCutoutStudy:inkCutoutStudyId,printPlate:true,clean:true,fixedView:true}),subjectStep('Datamosh / predictive macroblock loss',subject,36,{codecStudy:codecStudyId,clean:true,fixedView:false})]:[])];
+ ].map(([name,fx,fxCombo])=>subjectStep(name,subject,28,{fx,fxCombo,clean:true,fixedView:true})),subjectStep('Stitch',subject,32,{stitchEffect:stitchEffectId,clean:true,fixedView:true}),subjectStep('Knit reconstruction',subject,32,{stitchEffect:crossStitchEffectId,clean:true,fixedView:true}),...(['head','ball','can','cheese','sponge'].includes(subject)?[subjectStep('ASCII reconstruction',subject,32,{asciiStudy:asciiStudyId,clean:true,fixedView:true}),subjectStep('Ragged ink / paper cutout',subject,36,{inkCutoutStudy:inkCutoutStudyId,clean:true,fixedView:true}),subjectStep('Falling glyphs / source-cell rain',subject,56,{glyphRainStudy:glyphRainStudyId,clean:true,fixedView:true}),subjectStep('Silver / cobalt print plate',subject,36,{inkCutoutStudy:inkCutoutStudyId,printPlate:true,clean:true,fixedView:true}),subjectStep('Datamosh / predictive macroblock loss',subject,36,{codecStudy:codecStudyId,clean:true,fixedView:false}),subjectStep('Donetsk embroidery / double cross',subject,36,{donetskStudy:donetskStudyId,clean:true,fixedView:true}),subjectStep('Optical density / radiograph',subject,36,{densityStudy:densityStudyId,clean:true,fixedView:true}),subjectStep('Calligraphic branches',subject,40,{branchStudy:branchStudyId,clean:true,fixedView:true})]:[])];
  if(category==='lighting'){
    if(subject==='room')return lightingSteps.filter(v=>v.scene==='room').map(v=>({...v,inspect:true}));
    if(subject==='portrait')return lightingSteps.filter(v=>v.scene==='portrait').map(v=>({...v,inspect:true}));
@@ -118,6 +120,24 @@ export function codecStudyFrame(age){
  const a=Math.min(36,age),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
  return {id:codecStudyId,age:a,amount:e((a-3)/3)*e((31-a)/5)};
 }
+export const donetskStudyId=49;
+export function donetskStudyFrame(age){
+ if(!Number.isFinite(age)||age<0)return {id:donetskStudyId,age:0,amount:0};
+ const a=Math.min(36,age),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+ return {id:donetskStudyId,age:a,amount:e((a-3)/5)*e((31-a)/6)};
+}
+export const densityStudyId=50;
+export function densityStudyFrame(age){
+ if(!Number.isFinite(age)||age<0)return {id:densityStudyId,age:0,amount:0};
+ const a=Math.min(36,age),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+ return {id:densityStudyId,age:a,amount:e((a-2)/5)*e((32-a)/5)};
+}
+export const branchStudyId=51;
+export function branchStudyFrame(age){
+ if(!Number.isFinite(age)||age<0)return {id:branchStudyId,age:0,amount:0};
+ const a=Math.min(40,age),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+ return {id:branchStudyId,age:a,amount:e((a-2)/5)*e((36-a)/6)};
+}
 export const asciiStudyId=45;
 export function asciiStudyFrame(age){
  if(!Number.isFinite(age)||age<0)return {id:asciiStudyId,age:0,amount:0};
@@ -156,6 +176,55 @@ export function windowLeakStudyFrame(frame,age,enabled=true,reduced=false){
  room[k+3]=original[3]*(1+(warm>0?.35:.15)*a);
  return {...frame,room};
 }
+// The existing calibrated emitters, not an instrument classifier. Transients are low/mid/high
+// spectral evidence; the fourth lane is sustained low-band level. No generated audio.
+const zoneFields=new Set(['name','scene','duration','roomLight','lightOnly','inspect','fixedView','clean','roomZoneStudy']);
+const zoneUnit=x=>Math.max(0,Math.min(1,x));
+const zoneEase=x=>{const t=zoneUnit(x);return t*t*(3-2*t);};
+const zoneFinite=(xs,n)=>Array.isArray(xs)&&xs.length>=n&&xs.slice(0,n).every(x=>Number.isFinite(x)&&x>=0&&x<=1);
+export function roomZoneStudyKind(step){
+ return step&&['fixture','live'].includes(step.roomZoneStudy)&&step.scene==='room'&&step.duration===40&&step.roomLight===0&&step.lightOnly===true&&step.inspect===true&&step.fixedView===true&&step.clean===true&&Object.keys(step).every(k=>zoneFields.has(k))?step.roomZoneStudy:null;
+}
+export function roomZoneStudyEligible(step,state){
+ const k=roomZoneStudyKind(step);
+ return k&&state.test&&state.run&&state.ready&&state.visible&&!state.simple&&!state.solo&&!state.manual&&!state.paused&&!state.reduced&&!state.intro&&!state.passage&&!state.recovery&&!state.changing&&!state.subjectFx&&!state.objects&&state.kind==='room'&&state.roomOpacity>.98&&state.headOpacity<.003&&state.presented?k:null;
+}
+const zoneZero=()=>[0,0,0,0];
+export function createRoomZoneAudio(){
+ let lanes=zoneZero(),bass=0,last=null,source=null,serial=null,stale=0;
+ function reset(){lanes=zoneZero();bass=0;last=source=serial=null;stale=0;return lanes.slice();}
+ return {reset,update(sample,clock,bands,wallDt,strength=1,enabled=true){
+  if(!enabled||!Number.isFinite(strength)||strength<=0||!Number.isFinite(wallDt)||wallDt<0||wallDt>.30||!sample||!['local','tab','mic','device'].includes(sample.source)||!Number.isFinite(sample.time)||sample.time<0||!zoneFinite(sample.accent,3)||!zoneFinite(bands,1)||!Number.isFinite(clock?.dt)||clock.dt<0||clock.dt>.20)return reset();
+  if(last===null||clock.jump||sample.source!==source||sample.serial!==serial||sample.time<last||sample.time-last>.70){reset();last=sample.time;source=sample.source;serial=sample.serial;return lanes.slice();}
+  const dt=Math.min(.20,clock.dt,sample.time-last);last=sample.time;
+  if(dt<=0){stale+=wallDt;return stale>.12?reset():lanes.slice();}
+  stale=0;const gain=zoneUnit(strength);
+  for(let k=0;k<3;k++){const t=zoneUnit(sample.accent[k]*gain);lanes[k]+= (t-lanes[k])*(1-Math.exp(-dt/(t>lanes[k]?.045:[.28,.22,.16][k])));if(lanes[k]<.002)lanes[k]=0;}
+  // A brief low onset alone cannot open the sustained-bass window.
+  const target=zoneUnit(bands[0]*gain);bass+=(target-bass)*(1-Math.exp(-dt/(target>bass?.85:.38)));lanes[3]=zoneEase((bass-.20)/.64);if(lanes[3]<.002)lanes[3]=0;
+  return lanes.slice();
+ }};
+}
+export function roomZoneFixture(age){
+ if(!Number.isFinite(age)||age<0||age>=40)return zoneZero();
+ const e=(start,end)=>zoneEase((age-start)/1.7)*zoneEase((end-age)/1.8);
+ const together=e(32,38)*.52;
+ return [e(4,10)+together,e(11,17)+together,e(18,24)+together,e(25,31)+together].map(zoneUnit);
+}
+export function roomZoneStudyFrame(frame,mode,age,signal,glow,enabled=true){
+ if(!enabled||!['fixture','live'].includes(mode)||!Number.isFinite(age)||age<0||age>=40||!Number.isFinite(glow)||glow<=0||!frame?.room||frame.room.length!==32||!frame.room.every((x,i)=>Number.isFinite(x)&&x>=0&&(i%4===3||x<=1)))return frame;
+ if(mode==='live'&&!zoneFinite(signal,4))return frame;
+ const lanes=mode==='fixture'?roomZoneFixture(age):signal.slice(0,4);
+ const gain=1.9*zoneUnit(glow)*zoneEase(age/3)*zoneEase((40-age)/3);
+ if(!lanes.some(x=>x>.002)||gain<=0)return frame;
+ // Low onset -> overhead chandelier; mid onset -> ribbed lamp; high onset -> right window;
+ // sustained bass -> left window. Existing source tints, cones, masks, axes and room-space
+ // geometry are preserved. Bookshelf practical remains the unchanged background reference.
+ const slots=[0,2,3,4],amplitudes=[4.4,3.8,3.0,3.6],room=frame.room.slice();
+ for(let k=0;k<4;k++)room[slots[k]*4+3]+=gain*amplitudes[k]*zoneUnit(lanes[k]);
+ return {...frame,room};
+}
+
 export function tvSignalStudyFrame(frame,age,enabled=true,reduced=false){
  if(!enabled||!frame?.room||frame.room.length!==32||!Number.isFinite(age))return frame;
  const t=Math.max(0,Math.min(30,age)),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
