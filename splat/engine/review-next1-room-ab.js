@@ -2,15 +2,54 @@
 export const V33='541eb860fe2be942d9ca39a470d11abb7d840d911856285161f0cf77828ee546',V39='8da1b8c8a18795dbc163ed5d18cedf22618adc0f81e52e8ab08b8c08b505ce64';
 const isSha=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x),pos=x=>Number.isSafeInteger(x)&&x>0;
 export function roomStudySelection(params,location,unlocked,solo){
- if(!params.has('roomStudy')&&!params.has('feather')&&!params.has('roomMotion'))return null;
+ if(!params.has('roomStudy')&&!params.has('feather')&&!params.has('roomMotion')&&!params.has('roomSignal'))return null;
  if(!unlocked||solo||location.pathname!=='/splat/review-next1/')throw Error('Room comparison is Advanced root only');
  const a=params.getAll('roomStudy');
  if(a.length!==1||!['v33','v39'].includes(a[0])||params.has('feather'))throw Error('Invalid room selection; optional feathers are not available');
- const variant=a[0],motions=params.getAll('roomMotion'),motion=motions[0]||null;
- if(motions.length>1||motions.length===1&&(!['tableArrival','doorwayArrival'].includes(motion)||variant!=='v39'||params.getAll('budget').length>1||params.has('budget')&&!['700000','1200000'].includes(params.get('budget'))||params.getAll('face').length>1||params.has('face')&&params.get('face')!=='j'))throw Error('Room motion not qualified for this option');
- return Object.freeze({variant,optional:Object.freeze([]),path:variant==='v39'?'manifest-room-v39-main.json':'manifest.json',sha256:variant==='v39'?V39:V33,staticOnly:!motion,motion});
+ const variant=a[0],motions=params.getAll('roomMotion'),motion=motions[0]==='mini'?'miniRoomExpansion':motions[0]||null;
+ if(motions.length>1||motions.length===1&&(!['tableArrival','doorwayArrival','mini'].includes(motions[0])||variant!=='v39'||params.getAll('budget').length>1||params.has('budget')&&!['700000','1200000'].includes(params.get('budget'))||params.getAll('face').length>1||params.has('face')&&params.get('face')!=='j'))throw Error('Room motion not qualified for this option');
+ const signals=params.getAll('roomSignal');if(signals.length&&(signals.length!==1||signals[0]!=='tv'||variant!=='v39'||motions.length||params.getAll('budget').length>1||params.has('budget')&&!['700000','1200000'].includes(params.get('budget'))||params.getAll('face').length>1||params.has('face')&&params.get('face')!=='j'))throw Error('TV signal comparison unavailable for this option');
+ return Object.freeze({variant,optional:Object.freeze([]),path:variant==='v39'?'manifest-room-v39-main.json':'manifest.json',sha256:variant==='v39'?V39:V33,staticOnly:!motion,motion,...(signals.length?{signal:'tv'}:{})});
 }
 export const roomStudyStep=Object.freeze({name:'Room A/B / fixed view and layer report',scene:'room',duration:3600,inspect:true,fixedView:true,clean:true,lightOnly:true,layerAudit:true,layerGroups:Object.freeze([0,1,2,3,6,7,8,9]),fullSource:false,roomLight:0,palette:12,roomAB:true});
+export const tvSignalStep=Object.freeze({...roomStudyStep,name:'TV / procedural signal on captured screen support',duration:36,roomSignal:true});
+const screenLayerPin=Object.freeze({id:44,count:857,group:3,source:'Scene/Additive - TV_screen (copied surface).ply',sha256:'1aeebb9fb2334e0e574ac93a36ee472a2ccecde317f31f2e3ac2e987cca6a72b',chunk:'v33-part-2-3.spz'});
+export const tvSignalCamera=Object.freeze({eye:Object.freeze([-.63,.20,1.52]),aim:Object.freeze([-.765,-2.253,1.3218]),fov:38});
+export function tvSignalSourceRange(plan,selection){
+ if(selection?.variant!=='v39'||selection.sha256!==V39||selection.signal!=='tv'||selection.optional?.length!==0||!Array.isArray(plan?.layers)||plan.layers.length!==144||!Array.isArray(plan.files)||plan.files.length!==19)return null;
+ const layers=plan.layers.filter(l=>l.id===44);if(layers.length!==1||!Object.keys(screenLayerPin).every(k=>layers[0][k]===screenLayerPin[k])||layers[0].optionalGroup!=null)return null;
+ let p=0,found=null;
+ for(const f of plan.files){if(!Number.isSafeInteger(f.count)||f.count<=0||f.optionalGroup!=null||!Array.isArray(f.layer_ids))return null;let i=p;
+ for(const l of f.layer_ids){if(!Number.isSafeInteger(l.count)||l.count<=0)return null;if(l.id===44){if(found||f.file!==screenLayerPin.chunk||f.sha256!=='27e92eefe6c471188937696a8a867a28475aba0bbc720ec3d8ebd9b3ac0134c1'||f.group!==3||f.count!==27182||l.count!==857)return null;found=[i,i+l.count];}i+=l.count;}if(f.layer_ids.length&&i!==p+f.count)return null;p+=f.count;}
+ return p===2714302&&found?.[0]===1712146&&found[1]===1713003?Object.freeze(found):null;
+}
+export function tvSignalDecodedRange(range,m){
+ if(!Array.isArray(range)||range[0]!==1712146||range[1]!==1713003||m?.n!==3412314||m.positions?.length!==m.n*4||m.attr?.length!==m.n*4)return false;
+ for(let i=range[0];i<range[1];i++){const j=i*4,p=m.positions;if(m.attr[j+3]!==259||!Number.isFinite(p[j])||!Number.isFinite(p[j+1])||!Number.isFinite(p[j+2])||p[j]<-1.146||p[j]>-.385||p[j+1]<-2.267||p[j+1]>-2.242||p[j+2]<1.075||p[j+2]>1.562)return false;}
+ return true;
+}
+export function tvSignalSortStamp(m,range,layers,budget,epoch,sorterEpoch,entrySeq){
+ if(range?.[0]!==1712146||range[1]!==1713003||layers?.length!==144||![700000,1200000].includes(budget)||!Number.isInteger(m?.seq)||m.seq<=entrySeq||!Number.isInteger(epoch)||!Number.isInteger(sorterEpoch)||m.headVisible!==0||m.copyVisible!==0||m.objectVisible!==0||m.lightVisible!==8250||!Number.isInteger(m.visible)||m.visible<=0||m.visible>budget||m.visible!==m.roomVisible)return null;
+ const report=m.layerReport;if(!report||report.length!==145||report[0]!==0||!Number.isInteger(report[44])||report[44]!==857)return null;
+ let base=0,repair=0;const seen=new Set();for(const l of layers){const n=report[l.id];if(!Number.isInteger(l.id)||l.id<1||l.id>144||seen.has(l.id)||!Number.isInteger(n)||n<0||n>l.count)return null;seen.add(l.id);if(l.group===3)repair+=n;else if(l.group>=0&&l.group<=2)base+=n;else return null;}
+ const backing=m.roomVisible-base-repair-m.lightVisible;if(base<30000||repair<=1000||repair!==m.repairVisible||backing<0||backing>1984)return null;
+ return Object.freeze({seq:m.seq,epoch,sorterEpoch,screen:report[44],budget});
+}
+export function tvSignalPacket(stamp,range,epoch,sorterEpoch,entrySeq,budget,age,allowed){
+ if(!allowed||!stamp||stamp.epoch!==epoch||stamp.sorterEpoch!==sorterEpoch||stamp.seq<=entrySeq||stamp.budget!==budget||range?.[0]!==1712146||range[1]!==1713003||!Number.isFinite(age))return [0,0,0,0];
+ const t=Math.max(0,Math.min(36,age)),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+ return [range[0],range[1],.94*e((t-2)/5)*(1-e((t-29)/5)),t];
+}
+// Compile ONLY for explicit TV scope; ordinary Advanced source and shader link remain identical.
+export function tvSignalShader(source){
+ const uniform='uniform sampler2D opticalHistory; uniform float opticalStrength;',tail='rgb=clamp(rgb,0.,1.)*arrivalExposure; color=vec4(rgb,alpha);';
+ if(typeof source!=='string'||source.split(uniform).length!==2||source.split(tail).length!==2)throw Error('TV surface shader source mismatch');
+ const block=`// Original generated signal on layer 44 only. Coordinates are not captured UV.
+ if(tvSurfacePacket.z>.0001&&!sourceInspection&&!subjectHead&&!piled&&!core&&slot==0u&&a.w==259u&&id>=uint(tvSurfacePacket.x)&&id<uint(tvSurfacePacket.y)&&all(greaterThanEqual(orig,vec3(-1.146,-2.267,1.075)))&&all(lessThanEqual(orig,vec3(-.385,-2.242,1.562)))&&max(rgb.r,max(rgb.g,rgb.b))>.008&&max(sourceRGB.r,max(sourceRGB.g,sourceRGB.b))>.008){
+  vec2 screen=(orig.xz-vec2(-1.1455,1.0757))/vec2(.760,.4861);float t=tvSurfacePacket.w;float row=floor(screen.y*15.);float drift=.10*sin(row*1.73+t*.41)*(.5+.5*sin(t*.23));float x=screen.x+drift;float line=.5+.5*sin((screen.y*11.-t*.29)*6.2831853);float rings=.5+.5*sin(6.2831853*(length(vec2((x-.5)*1.5,screen.y-.5))*5.-t*.18));float signal=smoothstep(.50,.72,line)*(.35+.65*rings);vec3 tint=mix(vec3(.035,.10,.28),vec3(.11,.92,.78),signal);float amp=tvSurfacePacket.z*mix(.65,1.,rings);rgb=mix(rgb,tint,amp);
+ }`;
+ return source.replace(uniform,'uniform vec4 tvSurfacePacket;'+uniform).replace(tail,block+tail);
+}
 export function selectRoomManifest(m,sel,legacy){
  if(!sel||!legacy||m.coordinates!=='Blender XYZ, Z up')throw Error('Room comparison manifest invalid');
  const lr=legacy.files;if(sel.variant==='v33'){if(m!==legacy||m.source_layers.length!==132||lr.length!==17||lr.reduce((n,x)=>n+x.count,0)!==2625659)throw Error('Unexpected V33 identity');const layers=m.source_layers.map((l,i)=>({...l,id:i+1,chunk:'v33-part-'+l.part+'-'+l.group+'.spz'}));return {manifest:m,layers,files:m.files.map(f=>({...f,layer_ids:layers.filter(l=>l.chunk===f.file).map(({id,count})=>({id,count}))}))};}
@@ -49,15 +88,15 @@ export function exactMotionHead(manifest,files,activeFaceId){
 export function roomMotionStudyRow(selection,rows){
  if(!selection?.motion)return roomStudyStep;
  if(selection.variant!=='v39'||selection.optional?.length)throw Error('Room motion scope invalid');
- const expected={tableArrival:['Tabletop emergence / deeper room arrival',78],doorwayArrival:['Kitchen doorway / colored light and room arrival',88]}[selection.motion];
+ const expected={tableArrival:['Tabletop emergence / deeper room arrival',78],doorwayArrival:['Kitchen doorway / colored light and room arrival',88],miniRoomExpansion:['Room inside FACE J / expand into full room',84]}[selection.motion];
  if(!expected)throw Error('Unqualified room route');
- const result=rows.filter(x=>x.name===expected[0]&&x.duration===expected[1]&&x.scene==='room'&&x.passage===selection.motion&&x[selection.motion]===true&&x.clean===true);
+ const result=rows.filter(x=>x.name===expected[0]&&x.duration===expected[1]&&x.scene===(selection.motion==='miniRoomExpansion'?'interior':'room')&&x.passage===selection.motion&&x[selection.motion]===true&&x.clean===true);
  if(result.length!==1)throw Error('Measured route unavailable');
  return result[0];
 }
 export function roomMotionSortRecord(m,layers,route,budget,passageId,seq,epoch,sorterEpoch,at){
- if(!['tableArrival','doorwayArrival'].includes(route)||![700000,1200000].includes(budget)||!Number.isInteger(seq)||m?.seq!==seq||!Number.isInteger(passageId)||passageId<0||!Number.isFinite(at)||!Number.isInteger(epoch)||!Number.isInteger(sorterEpoch)||layers?.length!==144)return null;
- const report=m.layerReport,head=passageId>0&&route==='tableArrival'?116112:0;
+ if(!['tableArrival','doorwayArrival','miniRoomExpansion'].includes(route)||![700000,1200000].includes(budget)||!Number.isInteger(seq)||m?.seq!==seq||!Number.isInteger(passageId)||passageId<0||!Number.isFinite(at)||!Number.isInteger(epoch)||!Number.isInteger(sorterEpoch)||layers?.length!==144)return null;
+ const report=m.layerReport,head=route==='miniRoomExpansion'||passageId>0&&route==='tableArrival'?116112:0;
  if(!report||report.length!==145||report[0]!==0||m.headVisible!==head||m.lightVisible!==8250||m.objectVisible!==0||m.copyVisible!==0||!Number.isSafeInteger(m.visible)||m.visible<=0||m.visible>budget||!Number.isSafeInteger(m.roomVisible)||m.visible!==m.roomVisible+head)return null;
  if((m.objectSlots||[]).some(x=>x!==0))return null;
  let base=0,repair=0;const seen=new Set();

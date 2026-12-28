@@ -1,5 +1,5 @@
 {
-  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix12-material-score1",
+  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix13-room-mini-tv1",
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "probe": [
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "build-evidence.js",
-      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix12-material-score1",
-      "sha256": "1bace407483df4cc324be9304c712666f6f8150e37823a0f11ccbdf3d2b2c70b"
+      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix13-room-mini-tv1",
+      "sha256": "daf561d642afdecfde11545bf6b55564d8d0c5776d51e2dd9e52ecf96cbb47f4"
     },
     {
       "path": "engine/art-direction.js",
@@ -134,8 +134,8 @@
     },
     {
       "path": "engine/scene.js",
-      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix12-material-score1",
-      "sha256": "91fe099e21291c025af8231bc8f69366be55593eb2f0aca564803884c93829e0"
+      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix13-room-mini-tv1",
+      "sha256": "7ceee6d3f4260d7435eb63a6850d073aca75903f1fb8449dbc6348cc0de191d4"
     },
     {
       "path": "engine/shaders.js",
@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "review-next1/index.html",
-      "sha256": "8846d4cfef2ef50e8ecd2abc0d8e75d63c0d7c184f4b8e2ad329db6fd642d315"
+      "sha256": "d622d6ca265fb838a2d60d4ce92d212a126446bc0193423fa4af293404b8e7e9"
     },
     {
       "path": "mir.js",
@@ -219,8 +219,8 @@
     },
     {
       "path": "scene.js",
-      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix12-material-score1",
-      "sha256": "c04883e2fa0b0cdd3d5e00b0171870ab8d1e71422b5fbf2836e17232e235d8c3"
+      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix13-room-mini-tv1",
+      "sha256": "fa7816290918977b20a9c4e66f1903801a2f4012abe4ba79544494b58d6000a8"
     },
     {
       "path": "structure.js",
@@ -240,12 +240,12 @@
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "807472ae45d2ef8a6c59ec73e1428aee0954b106bbde2ba8ee32b4f7bfc033b3"
+      "sha256": "20705779a0b42b58037201079841dcf7f2d442f1979d93e1f97dabb4fcb50770"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "cd9a7cde9d62b659625c1756ec874233242dba7fe063e5b60caab37827597110"
+      "sha256": "efa2f2eab8a6b1916bb6789c29d55c66985b2803c73fe6a124375f870406d688"
     },
     {
       "path": "engine/solo-route.js",
@@ -255,17 +255,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "2d7d276052e055f6353c3f3ef40842dc1375ad754fc6cd1ae2f259ba1eb49283"
+      "sha256": "0dea163d3662d98a1d04c207e7bfb1ef5ba77eb64e79cf8898484e1564430e13"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "1aa0c62e633c381fc231758f1affa297d87c71be7b8b3c387ea0a386f456f5b7"
+      "sha256": "3d97e0baaddc18398589cbb15d4278fc90f96aff3ae590b08d2320e9a3b3b714"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "3ecbf98ac870123f92a163962b9a1889df5c3f242e3265fdb5a8dd1be759f2c3"
+      "sha256": "28718db393742b4cb68e92851344f01112338cd292f878dc37ebeffbc69ee9cc"
     },
     {
       "path": "style.css",
@@ -275,7 +275,7 @@
     {
       "path": "source.html",
       "url": "review-next1-source.html",
-      "sha256": "1b1a0deb761ca620d2a390f9209c6cb0c318fef456cff89101195cc9418526c4"
+      "sha256": "ea760b3295b6f5dadff368f22a380cb8b7c8ce8581f7f0ad2ab4a30a1f5b1070"
     },
     {
       "path": "privacy.html",
@@ -285,22 +285,22 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "e1a675cd7642de09c68c0e9cb77316e407a759e9d1c735556bba4e35906672f1"
+      "sha256": "9c5ba47e52e71c1a641aa489a934bb74b45a7bb3157c470683fe1dfc703de9ed"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "8c69751f735f539bf76080d0b40b890614f4a15431235edf666696f65b2d9383"
+      "sha256": "847c3b1205d14d27ccad6c1b5171660285df74bac5a2ba8313498db208788e95"
     },
     {
       "path": "gansett/index.html",
       "url": "review-next1/gansett/index.html",
-      "sha256": "f83362152bf60d253654d75fd353f8778345ab5f8c0ddd7f4ab0f476604185de"
+      "sha256": "26a41b78897ebee2a7bea1b1742a0ba2ad91606526a0c63e38e90875256d89f7"
     },
     {
       "path": "guinness/index.html",
       "url": "review-next1/guinness/index.html",
-      "sha256": "3291be956659ce35b5b32b818ae5c9c0fb99b416e775d461f9a4ee68d5e9f2da"
+      "sha256": "322eaa7d95e36bde521809e6cf0e6057e293fd3cb00ee87066ccc4458afc3aff"
     },
     {
       "path": "engine/studies.js",
@@ -334,8 +334,8 @@
     },
     {
       "path": "engine/review-next1-room-ab.js",
-      "url": "engine/review-next1-room-ab.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix11-room-motion1",
-      "sha256": "287251aa6b332f33c10d19afccf99de3e0d3c59c896fd4793a0a7fc1d82b0c8c"
+      "url": "engine/review-next1-room-ab.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix13-room-mini-tv1",
+      "sha256": "726a4ba4439e8314f53c847cc7508ad7b00c71916774986e021179308a102844"
     },
     {
       "path": "engine/review-next1-room-ab-decoder.js",
@@ -417,7 +417,8 @@
     "Advanced Testing Mix9: same-meter phase reanchor only on confirmed causal evidence; four isolated Advanced audio forks and matched route/worker caches. Normal and Review7 files unchanged. No native or gapless claims.",
     "Advanced Testing Mix10-room1: explicit fixed V33 / V39 main comparison, no optional feathers and no candidate movement. V33 default unchanged. Actual decoder/sorter and exact source-byte evidence; native WebGL and appearance remain open.",
     "Advanced Testing Mix11-room-motion1: explicit V39 main tabletop and doorway, actual current decoder/sorter receipt and named-layer identity, tested budgets only, bounded safe recovery. Static V39/V33 and all prior ordinary automatic/V33/audio behavior unchanged; no optional feathers, native render or full candidate playback.",
-    "Advanced Testing Mix12-material-score1: explicit FACE J experimental guided score, five original material owners, measured/silent boundary selection and full recovery with current worker and actual post receipts. Prior ordinary and guided routes unchanged; no additional assets or native proof."
+    "Advanced Testing Mix12-material-score1: explicit FACE J experimental guided score, five original material owners, measured/silent boundary selection and full recovery with current worker and actual post receipts. Prior ordinary and guided routes unchanged; no additional assets or native proof.",
+    "Advanced Testing Mix13-room-mini-tv1: mutually exclusive V39 main miniature-room expansion and stationary procedural TV screen support signal, exact current decoder and named sorter receipts, both qualified budgets, normal V33 and all earlier guides/directors unchanged. No image UV, optional feathers, new assets or native proof."
   ],
   "manifestInventory": {
     "room": [
