@@ -434,6 +434,63 @@ void main(){
  result*=support*tonal*cavity;
  outColor=vec4(mix(original,result,amount),1.);
 }`;
+// Guided film-plane exposure comparison; optical edge leak with source-aware halation.
+// This is a procedural film-density approximation, not an imported film scan.
+const filmLeakStudyFS=header+`
+uniform sampler2D coverageTex;
+uniform float leakAmount,leakAge,leakSide;
+float brightSource(vec2 p){
+ vec2 q=bound(p);vec4 s=texture(image,q);float a=texture(coverageTex,q).a;
+ float level=lum(clamp(s.rgb/max(a,.003),0.,1.));
+ return a*smoothstep(.48,.88,level);
+}
+void main(){
+ ivec2 px=ivec2(gl_FragCoord.xy);vec3 source=texelFetch(image,px,0).rgb;
+ float amount=clamp(leakAmount,0.,1.);
+ float age=clamp(leakAge,0.,36.),edge=leakSide<0.?uv.x:1.-uv.x;
+ // Hard guarantee for the protected interior and the entire opposite edge.
+ if(amount<=0.||edge>=.34){outColor=vec4(source,1.);return;}
+ float limiter=1.-smoothstep(.20,.34,edge);
+ float sweep=.44+.25*sin(age*.19+(leakSide<0.?-.3:1.9));
+ float span=.19+.06*sin(age*.13+1.8);
+ float yDistance=uv.y-sweep;
+ float beam=exp(-.54*pow(yDistance/span,2.));
+ float edgeBody=exp(-edge*10.8),edgeCore=exp(-edge*43.);
+ // Analog pressure and vertical emulsion-fiber streaks stay coherent during the sweep.
+ float stripe=.80+.20*sin(edge*146.+.52*sin(uv.y*18.+age*.22));
+ float fiber=.88+.12*sin(edge*503.+sin(uv.y*51.)*.31);
+ float dose=limiter*beam*(edgeBody*.66*stripe*fiber+edgeCore*1.02);
+ // A compact red fringe caused by neighboring bright covered samples, not tinting the scene.
+ float radiusPx=clamp(size.y*.014,2.5,12.),nearBright=0.;
+ vec2 radius=vec2(radiusPx)/size;
+ for(int i=0;i<8;i++){
+  float theta=float(i)*.785398163;
+  nearBright+=brightSource(uv+vec2(cos(theta),sin(theta))*radius);
+ }
+ nearBright*=.125;
+ float own=brightSource(uv);
+ float halation=max(0.,nearBright-own*.64)*limiter*beam*.72;
+ // Narrow, partial-length hairlines at the active film edge; fixed lateral locations.
+ float scratch=0.;
+ for(int i=0;i<3;i++){
+  float lane=float(i),xx=.023+.036*lane+.0023*sin(uv.y*14.+lane*2.);
+  float line=1.-smoothstep(.28,.85,abs(edge-xx)*size.x);
+  float mid=.22+.25*lane+.07*sin(age*.11+lane),segment=1.-smoothstep(.09,.19,abs(uv.y-mid));
+  float interruption=.60+.40*sin(uv.y*96.+lane*6.);
+  scratch=max(scratch,line*segment*interruption*(.12+.12*beam));
+ }
+ scratch*=limiter;
+ // More red in broad leakage, amber warmth only in the hottest perimeter.
+ vec3 broad=vec3(1.38,.038,.012)*dose;
+ vec3 hot=vec3(.30,.41,.075)*edgeCore*beam*limiter;
+ vec3 halo=vec3(.92,.052,.014)*halation;
+ vec3 pin=vec3(.64,.37,.19)*scratch;
+ vec3 fog=1.-exp(-(broad+hot+halo+pin)*amount);
+ // Exposure adds to linear light with a saturating response; zero exposure is exact.
+ vec3 linear=pow(clamp(source,0.,1.),vec3(2.2));
+ vec3 exposed=linear+(1.-linear)*clamp(fog,0.,1.);
+ outColor=vec4(pow(clamp(exposed,0.,1.),vec3(1./2.2)),1.);
+}`;
 // Falling glyph reconstruction: source sampled at moving screen-space cells, clipped by current true coverage.
 const glyphRainFS=header+`
 uniform sampler2D glyphs,coverageTex;
@@ -663,6 +720,14 @@ function renderSpectralStudy(tex,coverage,amount,age,phases){
  run('spectralStudy',tex,null,[w,h],{spectralAmount:Math.min(1,amount),sheetPhase:phases,sheetGain:[1,1,1]},{coverageTex:coverage});
  return true;
 }
+let filmLeakStudyFailed=false;
+function filmLeakStudyAvailable(){return !filmLeakStudyFailed;}
+function renderFilmLeakStudy(tex,coverage,amount,age,side){
+ if(filmLeakStudyFailed||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age)||![-1,1].includes(side))return false;
+ if(!programs.filmLeakStudy){try{programs.filmLeakStudy=link(vs,filmLeakStudyFS);}catch(error){filmLeakStudyFailed=true;console.warn('Film edge study unavailable',error);return false;}}
+ run('filmLeakStudy',tex,null,[w,h],{leakAmount:Math.min(1,amount),leakAge:Math.max(0,Math.min(36,age)),leakSide:side},{coverageTex:coverage});
+ return true;
+}
 let glyphRainFailed=false;
 function glyphRainAvailable(){return !glyphRainFailed;}
 function renderGlyphRain(tex,coverage,amount,age){
@@ -731,5 +796,5 @@ function renderCodecStudy(tex,amount,age,clock){
  if(diffuse){const d=buf.diffusion;run('copy',src,d,[w,h]);d.scratch??={bytes:new Uint8Array(d.w*d.h*4),values:new Float32Array(d.w*d.h*3),output:new Uint8Array(d.w*d.h*4)};const bytes=d.scratch.bytes;gl.bindFramebuffer(gl.FRAMEBUFFER,d.fb);gl.readPixels(0,0,d.w,d.h,gl.RGBA,gl.UNSIGNED_BYTE,bytes);const levels=Math.max(2,Math.round(2+18*(1-fx[7])));const result=diffuseRGBA(bytes,d.w,d.h,levels,dm,d.scratch);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,d.tex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,d.w,d.h,gl.RGBA,gl.UNSIGNED_BYTE,result);src=d.tex;}
  if(hasGlyph){const cell=4+44*value('glyphSize'),gw=Math.max(1,Math.floor(w/(cell*.58))),gh=Math.max(1,Math.floor(h/cell)),key=gw+':'+gh;if(glyphGrid!==key){for(const k of ['glyph0','glyph1'])if(buf[k]){gl.deleteTexture(buf[k].tex);gl.deleteFramebuffer(buf[k].fb);}buf.glyph0=target(gw,gh);buf.glyph1=target(gw,gh);glyphGrid=key;glyphValid=false;gi=0;}const old=buf['glyph'+gi],next=buf['glyph'+(1-gi)],memory=value('glyphMemory');const clock=Number.isFinite(ctx.clock)?ctx.clock:ctx.time;const dt=glyphActive?Math.max(0,Math.min(.5,clock-lastGlyphTime)):0;lastGlyphTime=clock;if(!glyphActive){glyphOrigin=(ctx.printStudy||morphStudy)?[.5,.5]:[.16+.68*Math.random(),.16+.68*Math.random()];glyphSpread=0;glyphPaper=0;glyphActive=true;}glyphSpread=Math.min(1,glyphSpread+dt/4.4);run('memory',src,next,[w,h],{cellStep:[1/gw,1/gh],amount:!glyphValid||memory===0?1:1-Math.exp(-dt/(.05+memory*.26))},{previous:glyphValid?old.tex:src});gi=1-gi;glyphValid=true;const only=new Float32Array(43);only[8]=fx[8];run('finish',src,afterBlur?buf.finalStage:destination,[w,h],{...finish,'fx[0]':only,memoryReady:1,glyphSpread,glyphOrigin,glyphPaper:(ctx.printStudy||morphStudy)?0:Number($('glyphPaper').value)||0},{...common,glyphMemory:next.tex});src=afterBlur?buf.finalStage.tex:destination.tex;}else{glyphValid=false;glyphActive=false;glyphSpread=0;if(diffuse&&!afterBlur){run('copy',src,destination,[w,h]);src=destination.tex;}}
  if(afterBlur){const b=blur(src,(.5+value('blurRadius')*15)*blurStrength,ctx.manual);run('blend',src,destination,[w,h],{amount:blurStrength},{other:b});src=destination.tex;}if(anchored)run('room',src,null,[w,h],{anchor,bend:ctx.roomArt[0],stain:ctx.roomArt[1],repeatAmt:ctx.roomArt[2],time:ctx.time,glyphSpread,glyphOrigin,glyphSize:value('glyphSize'),glyphStrength:fx[8],halftoneStrength:fx[27],paletteA:ctx.colors[0],paletteB:ctx.colors[1],paletteC:ctx.colors[2],beatSaturation:ctx.beatSaturation||0,beatIllumination:ctx.beatIllumination||0},{room:ctx.room});else run('copy',src,null,[w,h],{beatSaturation:ctx.beatSaturation||0,beatIllumination:ctx.beatIllumination||0});gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);}
- return {resize,render,renderAsciiStudy,asciiStudyAvailable,renderInkCutout,inkCutoutAvailable,renderGlyphRain,glyphRainAvailable,renderCodecStudy,codecAvailable,renderDonetskStudy,donetskStudyAvailable,renderDensityStudy,densityStudyAvailable,renderBranchStudy,branchStudyAvailable,renderErosionStudy,erosionStudyAvailable,renderHexTunnelStudy,hexTunnelStudyAvailable,renderCharcoalStudy,charcoalStudyAvailable,renderSpectralStudy,spectralStudyAvailable,reset(){codecReset();valid=false;glyphValid=false;glyphActive=false;glyphSpread=0;lastRenderClock=null;moshAge=0;}};
+ return {resize,render,renderAsciiStudy,asciiStudyAvailable,renderInkCutout,inkCutoutAvailable,renderGlyphRain,glyphRainAvailable,renderCodecStudy,codecAvailable,renderDonetskStudy,donetskStudyAvailable,renderDensityStudy,densityStudyAvailable,renderBranchStudy,branchStudyAvailable,renderFilmLeakStudy,filmLeakStudyAvailable,renderErosionStudy,erosionStudyAvailable,renderHexTunnelStudy,hexTunnelStudyAvailable,renderCharcoalStudy,charcoalStudyAvailable,renderSpectralStudy,spectralStudyAvailable,reset(){codecReset();valid=false;glyphValid=false;glyphActive=false;glyphSpread=0;lastRenderClock=null;moshAge=0;}};
 }

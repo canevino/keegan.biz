@@ -31,6 +31,8 @@ export function openingHeadView(age,hold,end,scale=1){
  const aim=add(center,mul(activeFace.aim,s));return {eye,aim,forward:unit(sub(aim,eye)),fov:lerp(66,48,u),progress:u};
 }
 export function createPassagePlan(variant,side,start){
+ if(variant==='doorwayArrival')return doorwayArrivalPlan(start);
+ if(variant==='miniRoomExpansion')return miniRoomExpansionPlan(start);
  if(variant==='tableArrival')return tableArrivalPlan(start);
  if(variant==='pulse')return rhythmicEyePlan(side,start,start.rhythm);
  if(Object.hasOwn(roomSurfaces,variant))return surfacePlan(variant,start);
@@ -264,6 +266,49 @@ export function tableArrivalPlan(start){
  else if(t<65){eye=mix(e,f,q);look=mixGaze(gazeE,gazeF,q);fov=lerp(63,61,q);}
  else{eye=f.slice();look=gazeF.slice();fov=61;scale=lerp(small,1,q);}
  const pose=poseAt(depth,eye),done=t>=70;return {eye,forward:look,aim:add(eye,mul(look,2)),values:done?ROOM.slice():[1,1,scale,opacity],headOffset:pose.offset,headRotation:pose.rotation,headAngles:pose.angles,roomOffset:[0,0,0],surfaceClip:clip.slice(),screenSpill:0,headShape:0,roomShape:0,fov,kind:'room',stage:seg.name,age:t,done,progress:t/70,targetKind:'room'};}};
+}
+// One existing source room at changing scale, never recursive. Start in the authored INTERIOR layout.
+export const miniRoomExpansionStart=Object.freeze(roomAt(tableArrivalStart,.14));
+export const miniRoomExpansionAim=Object.freeze(roomAt([-.74,-2.05,1.48],.14));
+export function miniRoomFullEye(eye,values,offset){
+ if(!Array.isArray(eye)||eye.length!==3||!eye.every(Number.isFinite)||!Array.isArray(values)||values.length!==4||!values.every(Number.isFinite)||values[0]<.14||values[0]>1||Math.abs(values[1]-1)>.001||values[3]<0||values[3]>.00001||!Array.isArray(offset)||offset.length!==3||!offset.every(Number.isFinite)||Math.hypot(...offset)>.00001)return null;
+ return center.map((c,i)=>c+(eye[i]-c)/values[0]);
+}
+export function miniRoomExpansionPlan(start){
+ const eye0=start?.eye,forward0=start?.forward,layout=start?.mix,pose=start?.pose;
+ if(!Array.isArray(eye0)||eye0.length!==3||!eye0.every(Number.isFinite)||Math.hypot(...sub(eye0,miniRoomExpansionStart))>.020*.14||
+    !Array.isArray(forward0)||forward0.length!==3||!forward0.every(Number.isFinite)||Math.hypot(...forward0)<.9||
+    !Array.isArray(layout)||layout.length!==4||!layout.every((v,i)=>Number.isFinite(v)&&Math.abs(v-INTERIOR[i])<.001)||
+    !Array.isArray(pose?.rotation)||pose.rotation.length!==9||!pose.rotation.every(Number.isFinite)||!Array.isArray(pose?.offset)||pose.offset.length!==3||!pose.offset.every(Number.isFinite))return null;
+ const a=center.map((c,i)=>c+(eye0[i]-c)/.14),b=[-.78,.40,1.50],c=[-.90,.25,1.52],d=[-.90,.05,1.65],e=[-.86,-.58,1.72],f=[-.48,-1.60,1.62],aim=[-.74,-2.05,1.48],roomAim=[-.75,-.45,1.42];
+ const segments=[{name:'Hold the miniature room inside FACE J',t0:0,t1:6},{name:'Reveal the room / retire outer head',t0:6,t1:14},{name:'Expand to double scale',t0:14,t1:24},{name:'Expand through intermediate scale',t0:24,t1:34},{name:'Open the full-size room',t0:34,t1:44},{name:'Advance deeper in full room',t0:44,t1:57},{name:'Turn to reveal full room',t0:57,t1:71},{name:'Settle in full room',t0:71,t1:76}];
+ const gaze0=unit(forward0),gazeD=unit(sub(aim,d)),gazeE=unit(sub(f,e)),gazeF=unit(sub(roomAim,f));
+ return {variant:'miniRoomExpansion',side:0,kind:'room',duration:76,segments,marks:{readyHold:4,inside:6,headRetired:14,intermediate1:24,intermediate2:34,roomExpanded:44,roomCross:71},finalLayout:ROOM.slice(),pose:start.pose,prewarm:true,prewarmHead:true,sample(age){const t=Math.max(0,Math.min(76,age)),seg=segments.find(s=>t<s.t1)||segments.at(-1),q=soft((t-seg.t0)/(seg.t1-seg.t0));let local=a.slice(),scale=.14,headOpacity=.64,look=gaze0,fov=start.fov||61;
+ if(t<6){look=mixGaze(gaze0,unit(sub(aim,a)),q);fov=lerp(start.fov||61,61,q);}
+ else if(t<14){headOpacity=.64*(1-q);look=unit(sub(aim,a));fov=61;}
+ else if(t<24){local=mix(a,b,q);scale=lerp(.14,.28,q);headOpacity=0;look=unit(sub(aim,local));fov=61;}
+ else if(t<34){local=mix(b,c,q);scale=lerp(.28,.55,q);headOpacity=0;look=unit(sub(aim,local));fov=61;}
+ else if(t<44){local=mix(c,d,q);scale=lerp(.55,1,q);headOpacity=0;look=unit(sub(aim,local));fov=lerp(61,63,q);}
+ else if(t<57){local=mix(d,e,q);scale=1;headOpacity=0;look=mixGaze(gazeD,gazeE,q);fov=63;}
+ else if(t<71){local=mix(e,f,q);scale=1;headOpacity=0;look=mixGaze(gazeE,gazeF,q);fov=lerp(63,61,q);}
+ else{local=f.slice();scale=1;headOpacity=0;look=gazeF.slice();fov=61;}
+ const eye=roomAt(local,scale);return {eye,forward:look,aim:add(eye,mul(look,2)),values:[scale,1,1,headOpacity],headOffset:pose.offset.slice(),headRotation:pose.rotation.slice(),headAngles:{yaw:pose.yaw||0,tilt:pose.tilt||0,roll:pose.roll||0},roomOffset:[0,0,0],surfaceClip:[0,0,0,0],screenSpill:0,headShape:0,roomShape:0,fov,kind:t<44?'interior':'room',stage:seg.name,age:t,done:t>=76,progress:t/76,targetKind:'room'};}};
+}
+// Adjacent captured kitchen -> living room through the measured center of the actual jamb.
+// This is not an exterior facade route. Full-scale geometry and camera are retained.
+export const doorwayArrivalStart=Object.freeze([-4.24,.43,1.58]);
+export const doorwayArrivalAim=Object.freeze([-2.98,0,1.55]);
+export function doorwayArrivalPlan(start){
+ const a=start?.eye,g=start?.forward,l=start?.mix,pose=start?.pose;
+ if(!Array.isArray(a)||a.length!==3||!a.every(Number.isFinite)||Math.hypot(...sub(a,doorwayArrivalStart))>.020||!Array.isArray(g)||g.length!==3||!g.every(Number.isFinite)||Math.hypot(...g)<.9||!Array.isArray(l)||l.length!==4||!l.every((v,i)=>Number.isFinite(v)&&Math.abs(v-ROOM[i])<.001)||!Array.isArray(pose?.rotation)||pose.rotation.length!==9||!pose.rotation.every(Number.isFinite)||!Array.isArray(pose?.offset)||pose.offset.length!==3||!pose.offset.every(Number.isFinite))return null;
+ const points=[a.slice(),a.slice(),[-3.45,.165,1.70],[-3.35,.11,1.55],[-3.10,0,1.55],[-2.80,0,1.55],[-2.45,0,1.55],[-1.98,-.04,1.56],[-.90,.05,1.65],tableArrivalStart.slice(),tableArrivalStart.slice()];
+ const time=[0,6,18,22,29,36,44,53,68,75,80],names=['Look through kitchen opening','Approach the jamb','Align with measured aperture','Enter the centered corridor','Cross the opening','Clear the jamb','Reveal room from doorway','Turn into living room','Return to room center','Settle in room'];
+ const segments=names.map((name,i)=>({name,t0:time[i],t1:time[i+1]})),dir=unit(g),straight=[1,0,0],finishLook=unit(sub([-.65,-1.85,1.35],tableArrivalStart));
+ return {variant:'doorwayArrival',side:0,kind:'room',duration:80,segments,marks:{readyHold:4,inside:6,doorEnter:29,doorClear:36,roomCross:53},finalLayout:ROOM.slice(),pose,prewarm:true,prewarmHead:false,sample(age){const t=Math.max(0,Math.min(80,age)),idx=Math.min(names.length-1,Math.max(0,segments.findIndex(s=>t<s.t1))),i=t>=80?names.length-1:idx,seg=segments[i],q=soft((t-seg.t0)/(seg.t1-seg.t0)),eye=mix(points[i],points[i+1],q);let look=straight,fov=60;
+ if(t<6){look=mixGaze(dir,straight,q);fov=lerp(start.fov||61,60,q);}
+ else if(t>=53&&t<68){look=mixGaze(straight,finishLook,q);fov=lerp(60,63,q);}
+ else if(t>=68){look=finishLook;fov=t<75?lerp(63,61,q):61;}
+ return {eye,forward:look,aim:add(eye,mul(look,2)),values:ROOM.slice(),headOffset:pose.offset.slice(),headRotation:pose.rotation.slice(),headAngles:{yaw:pose.yaw||0,tilt:pose.tilt||0,roll:pose.roll||0},roomOffset:[0,0,0],surfaceClip:[0,0,0,0],screenSpill:0,headShape:0,roomShape:0,fov,kind:'room',stage:seg.name,age:t,done:t>=80,progress:t/80,targetKind:'room'};}};
 }
 export function surfacePlan(variant,start){
  const surface=roomSurfaces[variant]||roomSurfaces.tv,{normal,radius,view}=surface;
