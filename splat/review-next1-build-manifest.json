@@ -1,5 +1,5 @@
 {
-  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1",
+  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2",
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "probe": [
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "build-evidence.js",
-      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1",
-      "sha256": "bde9246bea2898506e2887bfa7777671121ea1db0a903d5e8b723b18b927d712"
+      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2",
+      "sha256": "d490cce3d3af1071d3b192d8e560ebaf20b87000ee8190796ec86c4af87614f8"
     },
     {
       "path": "engine/art-direction.js",
@@ -59,8 +59,8 @@
     },
     {
       "path": "engine/composition.js",
-      "url": "engine/review-next1-auto1-composition.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1",
-      "sha256": "2961945bd17aea4d7456889ebfcddb6185674a35c2b4a30d523645b064f7426d"
+      "url": "engine/review-next1-auto1-composition-cuelease2.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2",
+      "sha256": "f0f2602ed6919c641f26dd6e12104005128efcceb89babf3109ced7ce47040cb"
     },
     {
       "path": "engine/continuity.js",
@@ -134,8 +134,8 @@
     },
     {
       "path": "engine/scene.js",
-      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1",
-      "sha256": "79b7c9b4cdb1ca7ea086303648b2f14d8eafb5027e4114e5a18f98f1d440872a"
+      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2",
+      "sha256": "7796d49efc53f8503650f2e3035066d093c0e85f2bb655d93bda7f8115ae90f3"
     },
     {
       "path": "engine/shaders.js",
@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "review-next1/index.html",
-      "sha256": "cb6edfbc4e8b9c64e20b199df337ed491e656206d38dd8c528fc5748bd845505"
+      "sha256": "70476a4bd1e7c073b3b7a2441dd021faf1d9051518a14924291741e47ad87065"
     },
     {
       "path": "mir.js",
@@ -219,8 +219,8 @@
     },
     {
       "path": "scene.js",
-      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1",
-      "sha256": "e8a8f691170b66eef04cab74ed0fb75a686a2fd268b9342e12bf677ab1d90be3"
+      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2",
+      "sha256": "9cafd5bb25b2f43bdc1d795183ebb0d60ed1ffa7aa87f62e6e42102a8f833516"
     },
     {
       "path": "structure.js",
@@ -240,12 +240,12 @@
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "50e9f277c28bde50d45deb68faeac6079ca7e7cea6b854a16c28c46b43924510"
+      "sha256": "d2cde04304c8d58343cf77a53a2d7d4312ebe21179bb3b4500fbfb32726e0ffb"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "8926fe6609bcd42d00400b9838253f90b26103ecf87eb95b2e7e9db186e33dcc"
+      "sha256": "789be34d09f4f3618e084265b7bbf2768cce9f9a7850ad7133da336557ddddbb"
     },
     {
       "path": "engine/solo-route.js",
@@ -255,17 +255,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "46042876d5d97b376cb936bc95e5978731c7a98f830e3ca84d12fbcdaaa6fc3d"
+      "sha256": "0bb86956599bcd4d19ec34dd66ca42641e9284576162a5ccc1bded617ad3de52"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "a6854f5a1482072b182b6ee6d270c8b61573c05c51d0a1a5672a12e830f8fe38"
+      "sha256": "1f9b07b205ffec9463b485bfc4a42cab5132d9625aa5186b0f3a6ef6cf96487a"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "a4fd519df54d77ab15dbf55a739594a9ebc822e5dc7d1cb078592c20436366fd"
+      "sha256": "941db4def7450c4f657a3dabb69c9985e0d34e62cce5b5aafd7fc4897c00ea9f"
     },
     {
       "path": "style.css",
@@ -275,7 +275,7 @@
     {
       "path": "source.html",
       "url": "review-next1-source.html",
-      "sha256": "af1608a54eaeb71a0a35680be82b24a22355280ab58f46d647da0442f0ace4f4"
+      "sha256": "6a90529587129c67596f284d20d1f1859fd0eadeb4d27ceacd0d60daa3748bd7"
     },
     {
       "path": "privacy.html",
@@ -285,22 +285,22 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "5c2616eabb92b6b4ab8d78c95070a6dbade340e089f9f8b2f7262da7bdc2b589"
+      "sha256": "03acd3375b5a7a903231be462ba55d874841171dd280ddd38b59d4c957cba5d0"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "e2ff245d31d889ef05d8717a9fd6d3dd8d1a27816f7f63e46bd54665c8c67480"
+      "sha256": "933166a3ff2938ee8b005e7ebb5c959a2a7cc6b3876399946a779f8ef608087a"
     },
     {
       "path": "gansett/index.html",
       "url": "review-next1/gansett/index.html",
-      "sha256": "6d0afc526b1c47f2645ea838e01fc4b31bf0cadf05c3457d9da7ad8edab6484e"
+      "sha256": "a4d1257fda3bc88e577ce619eab59f5a8fe3106190cb52c9867ad52c98bb72ec"
     },
     {
       "path": "guinness/index.html",
       "url": "review-next1/guinness/index.html",
-      "sha256": "a15c0d99cb1f48207c2b4d70658c53c14b9e0c4e64401c7871ab6c807be6fe88"
+      "sha256": "e5f7a89814be512095270a4cccc7d117aec75df86c61bcbc80f739ee6a51fe27"
     },
     {
       "path": "engine/studies.js",
@@ -361,6 +361,16 @@
       "path": "engine/review-next1-audio-timing-trace.js",
       "url": "engine/review-next1-audio-timing-trace.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1",
       "sha256": "8d1fee06c7a2d20604209564e076b785db16aa47b8f4e5e9a84ff8e6bfad0433"
+    },
+    {
+      "path": "engine/review-next1-cue-lease-trace.js",
+      "url": "engine/review-next1-cue-lease-trace.js?v=cue-lease-review2-eyeupload1-measured1",
+      "sha256": "7c244d3b41a3010cdc316ba13360ea0250f55a64e3321e626fab681ddc4dfdac"
+    },
+    {
+      "path": "tools/grade-cue-lease-cpu.mjs",
+      "url": "tools/grade-cue-lease-cpu.mjs",
+      "sha256": "e223f7676ba98c4b9e1cef9ac6f9772e5936a18ee9386f814e2ea833d17aa418"
     }
   ],
   "assets": {
@@ -438,7 +448,8 @@
     "Trace1 independent offline grading companion: original 218-cue CSV identity, strict complete-frame schema, one-to-one causal corroborated attack matching, unique serial advances, observed tempo, estimated frame delay/drift, unexpected attacks and actual submitted uniform values. Missing cues never count as tempo evidence. 45 synthetic control assertions passed. Grader reports no native acceptance; no runtime changes.",
     "Brand1 Advanced-only opt-in interface candidate: uses exactly keegan.biz shared paper/ink/red/green/yellow colors in control chrome, preserves black drawing surface and all scene/scan/effect/audio color palettes, ordinary/Review7 baseline CSS remains byte-identical. Simplifies typography casing and adds high-contrast controls/diagnostics. All derived site UI colors verified; exact cache/manifest/source archive synchronized, native appearance remains unverified. Development only; after native acceptance adapt same brand chrome to ordinary routes. Latest user feedback: decorative underlines and dropdown rules removed; selected controls use meaningful weight/color and retain keyboard focus.",
     "Advanced EyeUpload1 review only: paired-eye study checks exact positive Uint32Array sorter identity and GPU upload/context success before publishing a pupil mask; failure preserves previous resident buffer and original pupils. Ordinary playback, scan assets, shaders, cue attribution, cue lease trace, and can-specific runtimes unchanged. Native visual acceptance not established.",
-    "Advanced Measured1 review only: exact guided ID48 predictive macroblock history now decodes the preceding-source field without artificial 1.45 amplification. The dedicated effect fork preserves old effect module and all can-specific imports/ordinary FX17; EyeUpload1 retained. No native visual acceptance."
+    "Advanced Measured1 review only: exact guided ID48 predictive macroblock history now decodes the preceding-source field without artificial 1.45 amplification. The dedicated effect fork preserves old effect module and all can-specific imports/ordinary FX17; EyeUpload1 retained. No native visual acceptance.",
+    "Advanced CueLease2 review only: correct observed cue attribution and opt-in version-2 CPU receipt. Current accepted typed ordinary sorter upload and GL/context checks, exact owner/session/sequence/epoch/buffer/visible identity; no pending sort, unsupported special studies fail closed and eye guard preserved. No stale receipt or prior weight qualification. Default selectors and normal/can-specific composition modules unchanged. No native visual, audio or GPU completion proof."
   ],
   "manifestInventory": {
     "room": [
