@@ -768,23 +768,32 @@ function renderHexTunnelStudy(tex,coverage,amount,age){
  run('hexTunnelStudy',tex,null,[w,h],{hexTunnelAmount:Math.min(1,amount),hexTunnelAge:Math.max(0,Math.min(40,age))},{glyphs,coverageTex:coverage});
  return true;
 }
-let codecFailed=false,codecActive=false,codecIndex=0,codecClock=null,codecAge=-1;
-function codecReset(){codecActive=false;codecIndex=0;codecClock=null;codecAge=-1;}
+let codecFailed=false,codecActive=false,codecIndex=0,codecClock=null,codecAge=-1,codecOwner=null;
+function codecReset(){codecActive=false;codecIndex=0;codecClock=null;codecAge=-1;codecOwner=null;}
 function codecAvailable(){return !codecFailed;}
-function renderCodecStudy(tex,amount,age,clock){
- if(codecFailed||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age)||!Number.isFinite(clock)){codecReset();return false;}
+function renderCodecStudy(tex,amount,age,clock,owner){
+ // Stamp real run, guide, scene generation, sorter worker, subject, target, audio generation, source and track serial.
+ const owned=Array.isArray(owner)&&owner.length===9&&!!owner[0]&&!!owner[1]&&Number.isSafeInteger(owner[2])&&owner[2]>=0&&!!owner[3]&&typeof owner[4]==='string'&&owner[4].length>0&&!!tex&&owner[5]===tex&&typeof owner[6]==='string'&&/^\d+:\d+$/.test(owner[6])&&typeof owner[7]==='string'&&owner[7].length>0&&(owner[8]===null||Number.isSafeInteger(owner[8]));
+ if(codecFailed||!owned||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age)||age<0||!Number.isFinite(clock)){codecReset();return false;}
  if(!programs.codecStudy){try{programs.codecStudy=link(vs,codecStudyFS);}catch(error){codecFailed=true;codecReset();console.warn('Codec study unavailable',error);return false;}}
  // Existing FX17 allocation is reused exclusively; no new frame targets.
  const delta=codecClock===null?Infinity:clock-codecClock;
- const discontinuity=!codecActive||delta<0||delta>.25||age<codecAge||age-codecAge>.25;
- if(discontinuity){codecReset();run('copy',tex,buf.m0,[w,h]);run('copy',tex,buf.m1,[w,h]);run('copy',tex,buf.previous,[w,h]);run('copy',tex,null,[w,h]);codecActive=true;}
- else{
-  const reach=8.,prev=buf['m'+codecIndex],next=buf['m'+(1-codecIndex)];
-  run('flow',tex,buf.flow,[w,h],{fieldSize:[buf.flow.w,buf.flow.h],reach},{previous:buf.previous.tex});
-  run('codecStudy',tex,next,[w,h],{fieldSize:[buf.flow.w,buf.flow.h],reach,amount:Math.min(1,amount),age:Math.max(0,age)},{memory:prev.tex,flow:buf.flow.tex});
-  run('copy',tex,buf.previous,[w,h]);run('copy',next.tex,null,[w,h]);codecIndex=1-codecIndex;
- }
- codecClock=clock;codecAge=age;return true;
+ const discontinuity=!codecActive||!codecOwner||!owner.every((v,i)=>Object.is(v,codecOwner[i]))||delta<=0||delta>.25||age<codecAge||age-codecAge>.25;
+ try{
+  if(gl.isContextLost())throw Error('Codec context lost');
+  if(discontinuity){codecReset();run('copy',tex,buf.m0,[w,h]);run('copy',tex,buf.m1,[w,h]);run('copy',tex,buf.previous,[w,h]);run('copy',tex,null,[w,h]);}
+  else{
+   const reach=8.,prev=buf['m'+codecIndex],next=buf['m'+(1-codecIndex)];
+   run('flow',tex,buf.flow,[w,h],{fieldSize:[buf.flow.w,buf.flow.h],reach},{previous:buf.previous.tex});
+   run('codecStudy',tex,next,[w,h],{fieldSize:[buf.flow.w,buf.flow.h],reach,amount:Math.min(1,amount),age},{memory:prev.tex,flow:buf.flow.tex});
+   run('copy',tex,buf.previous,[w,h]);run('copy',next.tex,null,[w,h]);
+  }
+  if(gl.getError()!==gl.NO_ERROR||gl.isContextLost())throw Error('Codec draw failed');
+ }catch(error){codecFailed=true;codecReset();valid=false;moshAge=0;console.warn('Codec study unavailable',error);return false;}
+ if(!discontinuity)codecIndex=1-codecIndex;
+ codecActive=true;codecOwner=owner.slice();codecClock=clock;codecAge=age;
+ // Seed is a clean source copy; history-pass is not a claim of visible motion quality.
+ return discontinuity?'seed':'history-pass';
 }
  const value=id=>Number($(id).value)/100;const blur=(tex,r,manual)=>{const a=manual?(buf.blurA??=target(w,h)):buf.autoBlurA,b=manual?(buf.blurB??=target(w,h)):buf.autoBlurB;run('blur',tex,a,[w,h],{direction:[1,0],radius:r});run('blur',a.tex,b,[a.w,a.h],{direction:[0,1],radius:r*a.h/h});return b.tex;};
  function render(tex,fx,ctx){if(codecActive){codecReset();valid=false;moshAge=0;}const clock=Number.isFinite(ctx.renderClock)?ctx.renderClock:ctx.time;const delta=lastRenderClock===null?1/30:clock-lastRenderClock;lastRenderClock=clock;if(!ctx.history||delta<0||delta>.25){valid=false;glyphValid=false;moshAge=0;}if(delta<0||delta>.25||!(ctx.glyphContinuity??ctx.history)){glyphActive=false;glyphSpread=0;glyphValid=false;}let src=tex;const anchor=Math.max(0,Math.min(1,ctx.anchor||0)),anchored=anchor>.002&&!!ctx.room&&!ctx.manual;const destination=buf.roomComposite;const m=fx[17];if(m>.025){const prev=buf['m'+mi],next=buf['m'+(1-mi)],reach=1+value('moshSmear')*14;if(!valid||!ctx.history){moshAge=0;run('copy',src,prev,[w,h]);run('copy',src,next,[w,h]);}else{run('flow',src,buf.flow,[w,h],{fieldSize:[buf.flow.w,buf.flow.h],reach},{previous:buf.previous.tex});run('dense',src,buf.dense,[w,h],{reach},{previous:buf.previous.tex,coarse:buf.flow.tex});run('mosh',src,next,[w,h],{fieldSize:[buf.flow.w,buf.flow.h],reach,amount:m,hold:value('moshHold'),smear:value('moshSmear'),decay:value('moshDecay'),seed:ctx.seed,age:moshAge,frameStep:Math.max(.2,Math.min(3,delta*30)),historyLimit:ctx.manual?.975:.90,fade:ctx.manual?1:Math.max(0,Math.min(1,(m-.025)/.19))},{memory:prev.tex,flow:buf.dense.tex});}run('copy',src,buf.previous,[w,h]);mi=1-mi;src=next.tex;valid=true;moshAge+=Math.max(0,Math.min(.25,delta));lastSection=ctx.section;}else{valid=false;moshAge=0;}
