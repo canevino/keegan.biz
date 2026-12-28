@@ -1,6 +1,6 @@
 import { createPatterns, categories, labelFor } from '/misc/stitch-patterns.js';
 import { wadaPalettes } from '/splat/engine/wada.js';
-import { SIDE, point, stroke, sampler, seedPattern, editableTile, letterK } from '/misc/stitch-drawing.js?v=stitch-11';
+import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTile, letterK } from '/misc/stitch-drawing.js?v=stitch-14';
 
 (() => {
   const launcher = document.getElementById('knit');
@@ -423,12 +423,13 @@ import { SIDE, point, stroke, sampler, seedPattern, editableTile, letterK } from
   function changeDesign() { build();draw(); }
 
   // A private, session-local counted chart. The editor never writes files or storage.
-  let drawingOpen=false,draftDirty=false, activeChart=null, activeLayout='repeat', activeWidth=SIDE,activeHeight=SIDE,drawingYarns=[], brush=1, drawingPointer=null, cursor=null;
+  let drawingOpen=false,draftDirty=false, activeChart=null, activeLayout='repeat', activeWidth=SIDE,activeHeight=SIDE,drawingYarns=[], brush=1, drawingPointer=null, strokeSize=1, cursor=null;
   let chart=new Uint8Array(SIDE*SIDE),chartWidth=SIDE,chartHeight=SIDE,draftStart,draftLayout,zoomChart=0,panChart=false;
   const history=[];
   const drawPanel=control('drawing'),drawButton=control('draw'),drawMode=control('draw-layout');
   const drawCanvas=control('draw-grid'),drawCtx=drawCanvas.getContext('2d');
-  const drawUndo=control('draw-undo'),drawErase=control('draw-erase');
+  const drawUndo=control('draw-undo'),drawErase=control('draw-erase'),penSize=control('draw-pen-size');
+  penSize.onchange=()=>drawEditor();
   function syncDrawingPalette(order) {
     drawingYarns=order;
     brush=Math.min(brush,order.length-1);
@@ -462,11 +463,18 @@ import { SIDE, point, stroke, sampler, seedPattern, editableTile, letterK } from
     for(let i=0;i<=chartHeight;i++){drawCtx.moveTo(0,i*h);drawCtx.lineTo(drawCanvas.width,i*h);}
     drawCtx.stroke();
     if(cursor && document.activeElement===drawCanvas){
-      const [x,y]=cursor;
-      drawCtx.strokeStyle='#ece7d7';drawCtx.lineWidth=4;
-      drawCtx.strokeRect(x*w+2,y*h+2,w-4,h-4);
-      drawCtx.strokeStyle='#11110f';drawCtx.lineWidth=2;
-      drawCtx.strokeRect(x*w+2,y*h+2,w-4,h-4);
+      const cells=[],mask=new Set();
+      brushCells(cursor[0],cursor[1],penSize.value,(x,y)=>{cells.push([x,y]);mask.add(x+','+y);},chartWidth,chartHeight);
+      const edge=(x,y,u,v)=>{drawCtx.moveTo(x*w,y*h);drawCtx.lineTo(u*w,v*h);};
+      drawCtx.beginPath();
+      for(const [x,y] of cells){
+        if(!mask.has((x-1)+','+y))edge(x,y,x,y+1);
+        if(!mask.has((x+1)+','+y))edge(x+1,y,x+1,y+1);
+        if(!mask.has(x+','+(y-1)))edge(x,y,x+1,y);
+        if(!mask.has(x+','+(y+1)))edge(x,y+1,x+1,y+1);
+      }
+      drawCtx.strokeStyle='#ece7d7';drawCtx.lineWidth=4;drawCtx.stroke();
+      drawCtx.strokeStyle='#11110f';drawCtx.lineWidth=2;drawCtx.stroke();
     }
   }
   function rememberChart(){
@@ -476,22 +484,28 @@ import { SIDE, point, stroke, sampler, seedPattern, editableTile, letterK } from
     drawEditor();
     if(drawingOpen){draftDirty=drawMode.value!==draftLayout||chart.some((v,i)=>v!==draftStart[i]);draw();}
   }
-  function drawStroke(from,to){
-    stroke(from,to,(x,y)=>{chart[y*chartWidth+x]=erasing?0:brush;},chartWidth,chartHeight);updateDrawing();
+  function drawStroke(from,to,size=penSize.value){
+    brushStroke(from,to,size,(x,y)=>{chart[y*chartWidth+x]=erasing?0:brush;},chartWidth,chartHeight);updateDrawing();
   }
   drawCanvas.onpointerdown=e=>{
     if(!drawingOpen || panChart || drawingPointer!==null || (e.pointerType==='mouse'&&e.button!==0))return;
     const cell=point(e.clientX,e.clientY,drawCanvas.getBoundingClientRect(),chartWidth,chartHeight);if(!cell)return;
-    drawingPointer=e.pointerId;drawCanvas.setPointerCapture(e.pointerId);
-    rememberChart();cursor=cell;drawStroke(cell,cell);e.preventDefault();
+    drawingPointer=e.pointerId;strokeSize=penSize.value;drawCanvas.setPointerCapture(e.pointerId);
+    rememberChart();cursor=cell;drawStroke(cell,cell,strokeSize);e.preventDefault();
   };
   drawCanvas.onpointermove=e=>{
     if(e.pointerId!==drawingPointer)return;
     const cell=point(e.clientX,e.clientY,drawCanvas.getBoundingClientRect(),chartWidth,chartHeight);if(!cell)return;
-    drawStroke(cursor,cell);cursor=cell;
+    const from=cursor;cursor=cell;drawStroke(from,cell,strokeSize);
   };
   const endStroke=e=>{if(e.pointerId===drawingPointer)drawingPointer=null;};
-  drawCanvas.onpointerup=drawCanvas.onpointercancel=drawCanvas.onlostpointercapture=endStroke;
+  drawCanvas.onpointerup=e=>{
+    if(e.pointerId!==drawingPointer)return;
+    const cell=point(e.clientX,e.clientY,drawCanvas.getBoundingClientRect(),chartWidth,chartHeight);
+    if(cell&&cursor&&(cell[0]!==cursor[0]||cell[1]!==cursor[1])){const from=cursor;cursor=cell;drawStroke(from,cell,strokeSize);}
+    endStroke(e);
+  };
+  drawCanvas.onpointercancel=drawCanvas.onlostpointercapture=endStroke;
   drawCanvas.onfocus=()=>{cursor??=[chartWidth>>1,chartHeight>>1];drawEditor();};drawCanvas.onblur=drawEditor;
   drawCanvas.onkeydown=e=>{
     if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
@@ -546,7 +560,7 @@ import { SIDE, point, stroke, sampler, seedPattern, editableTile, letterK } from
     drawCanvas.width=chartWidth*12;drawCanvas.height=chartHeight*9;
     control('draw-size').textContent=chartWidth+' × '+chartHeight+' stitches';
     zoomChart=0;fitChart();
-    history.length=0;drawUndo.disabled=true;erasing=false;brush=Math.min(1,drawingYarns.length-1);
+    history.length=0;drawUndo.disabled=true;erasing=false;brush=Math.min(1,drawingYarns.length-1);penSize.value='1';
     drawingOpen=true;draftDirty=false;drawPanel.hidden=false;drawButton.setAttribute('aria-expanded','true');
     drawButton.textContent='cancel drawing';pattern.disabled=true;updateBrush();drawEditor();
     drawCanvas.focus({preventScroll:true});

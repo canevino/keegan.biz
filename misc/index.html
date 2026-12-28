@@ -2180,8 +2180,8 @@
     }
 
   </style>
-  <link rel="stylesheet" href="/misc/knit.css?v=stitch-13">
-  <script type="module" src="/misc/knit.js?v=stitch-13"></script>
+  <link rel="stylesheet" href="/misc/knit.css?v=stitch-14">
+  <script type="module" src="/misc/knit.js?v=stitch-14"></script>
 <style>
 .home #scarf { top: calc(50% + 184px); }
 @media(max-width:700px){ .home #scarf { top: calc(50% + 168px); } }
@@ -3002,7 +3002,7 @@
             <div class="knit-field knit-zoom"><label for="knit-density">zoom</label><button id="knit-zoom-out" type="button" aria-label="Zoom out">−</button><input id="knit-density" type="range" min="56" max="144" step="4" value="100" aria-label="Stitch zoom"><button id="knit-zoom-in" type="button" aria-label="Zoom in">+</button></div>
           </div>
           <div id="knit-drawing" hidden>
-            <label>layout<select id="knit-draw-layout"><option value="repeat">repeat tile</option><option value="single">one large motif</option></select></label>
+            <div class="knit-draw-settings"><label>layout<select id="knit-draw-layout"><option value="repeat">repeat tile</option><option value="single">one large motif</option></select></label><label>pen size<select id="knit-draw-pen-size"><option value="1">1 stitch</option><option value="3">3 stitches</option><option value="5">5 stitches</option><option value="7">7 stitches</option></select></label></div>
             <div id="knit-draw-yarns" role="group" aria-label="Brush yarn"></div>
             <div class="knit-chart-head"><span id="knit-draw-size"></span><button id="knit-draw-pan" aria-pressed="false" hidden>move chart</button><button id="knit-draw-zoom-out" type="button" disabled>zoom out</button><button id="knit-draw-zoom" type="button">zoom in</button></div>
             <div id="knit-draw-scroll"><canvas id="knit-draw-grid" width="576" height="432" tabindex="0" aria-label="Stitch chart. Use arrow keys to move, space to paint, or drag to draw"></canvas></div>
@@ -3064,7 +3064,7 @@
       home.classList.add('scarf-open');
       panel.hidden=false;panel.classList.add('is-open');
       launch.setAttribute('aria-expanded','true');
-      if(!frame.hasAttribute('src'))frame.src='/misc/scarf/?v=scarf-layout-4';
+      if(!frame.hasAttribute('src'))frame.src='/misc/scarf/?v=scarf-whole-brush2';
       close.focus({preventScroll:true});
     };
     close.onclick=()=>{

@@ -11,12 +11,21 @@ export function bodyCell(grid,x,y,width,count){
  return Math.min(count-1,grid.data[y*grid.width+sx]);
 }
 export function clearBody(grid){grid.data.fill(0);return grid;}
-export function drawLine(grid,a,b,ink){
+export function brushRows(grid,p,size=1){
+ if(![1,3,5,7].includes(size))throw Error('invalid brush size');
+ const r=(size-1)/2,rows=[];
+ for(let y=Math.max(0,p.y-r);y<=Math.min(grid.height-1,p.y+r);y++){
+  const span=Math.floor(Math.sqrt(r*r-(y-p.y)**2));
+  rows.push({y,left:Math.max(0,p.x-span),right:Math.min(grid.width-1,p.x+span)});
+ }
+ return rows;
+}
+export function drawLine(grid,a,b,ink,size=1){
  if(!Number.isInteger(ink)||ink<0||ink>4)throw Error('invalid yarn');
  const inside=p=>p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.x<grid.width&&p.y>=0&&p.y<grid.height;
  if(!inside(a)||!inside(b))return false;
  let x=a.x,y=a.y,dx=Math.abs(b.x-x),dy=-Math.abs(b.y-y),sx=x<b.x?1:-1,sy=y<b.y?1:-1,err=dx+dy;
- while(true){grid.data[y*grid.width+x]=ink;if(x===b.x&&y===b.y)break;const e=2*err;if(e>=dy){err+=dy;x+=sx;}if(e<=dx){err+=dx;y+=sy;}}
+ while(true){for(const row of brushRows(grid,{x,y},size))grid.data.fill(ink,row.y*grid.width+row.left,row.y*grid.width+row.right+1);if(x===b.x&&y===b.y)break;const e=2*err;if(e>=dy){err+=dy;x+=sx;}if(e<=dx){err+=dx;y+=sy;}}
  return true;
 }
 export function gridPoint(rect,width,height,clientX,clientY){

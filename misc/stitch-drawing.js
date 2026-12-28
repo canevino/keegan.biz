@@ -20,6 +20,18 @@ export function stroke(from,to,paint,width=SIDE,height=width) {
     if(e<=dx){err+=dx;y+=sy}
   }
 }
+// Centered, round counted-stitch brush. Odd diameters keep the pointer
+// centered on a real chart cell and clip cleanly at the chart boundary.
+export function brushCells(x,y,size,paint,width=SIDE,height=width) {
+  const diameter=[1,3,5,7].includes(+size)?+size:1,r=(diameter-1)/2;
+  for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+    const u=x+dx,v=y+dy;
+    if(dx*dx+dy*dy<=r*r&&u>=0&&v>=0&&u<width&&v<height)paint(u,v);
+  }
+}
+export function brushStroke(from,to,size,paint,width=SIDE,height=width){
+  stroke(from,to,(x,y)=>brushCells(x,y,size,paint,width,height),width,height);
+}
 export function bounds(chart,width=SIDE,height=width) {
   let minX=width,minY=height,maxX=-1,maxY=-1;
   chart.forEach((v,i)=>{
