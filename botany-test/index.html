@@ -2683,7 +2683,7 @@ window.MS=window.MS||{};
  M.botanical=(plan,s,r)=>{
    plan.heads=[];plan.sockets=[];plan.transform='';
    const pal=s.pal,season=s.season||'summer',fol=s.foliage/100;
-   const sections=[];
+   const sections=[],lateNodes=[];
    plan.blades=[];
    plan.spatial=M.makeSpatialField?M.makeSpatialField():null;
    const stems=plan.stems;
@@ -2766,8 +2766,9 @@ window.MS=window.MS||{};
      // holly's mature leaves are broad and alternate. Keep the original
      // axis, original lateral sockets, keep the same spatial guard and use
      // an independent seed for new node decisions. No invented contour.
-     if(s.leafForm==='traced-growth'&&s.species===sp.leaf&&
-        ['oak','holly'].includes(sp.leaf)&&!(season==='winter'&&!sp.evergreen)){
+     function directGrowth(){
+       if(s.species!==sp.leaf||!['oak','holly'].includes(sp.leaf)||(season==='winter'&&!sp.evergreen))return;
+       if(s.leafForm!=='traced-growth'&&!s._lateDirect)return;
        const nr=M.rng(M.childSeed(s.seed,19293+k*73));
        const oak=sp.leaf==='oak',nodes=oak?[36,55,68,80,87,94,98]:[26,38,51,64,77,88,97];
        const limit=Math.max(2,Math.round(nodes.length*(.38+.62*fol)));
@@ -2782,6 +2783,7 @@ window.MS=window.MS||{};
          });
        }
      }
+     if(!s._lateDirect)directGrowth();
      for(let i=0;i<count;i++){
        r=M.rng(M.childSeed(s.seed,6000+100*k+i));
        const t=positions[i],idx=Math.round(t*100),p=points[idx];
@@ -2814,6 +2816,16 @@ window.MS=window.MS||{};
        }));
      }
      onAxis(100,p=>accentOrgan(sp,p,angle(p.tng),season,pal,r,r.between(18,25),plan,s));
+     if(s._lateDirect){
+       // Let every original leaf, shoot and reproductive organ reserve its
+       // space first. Add only real direct sockets that the same guard accepts.
+       const stemKey=plan.activeStem,slot=lateNodes.length;
+       lateNodes.push(()=>{
+         plan.activeStem=stemKey;plan.transform='';growth='';
+         directGrowth();return growth;
+       });
+       growth+='<!--late-direct-'+slot+'-->';
+     }
      const axis=M.strokePath(stem.drawnPoints);
      const origin=stem.drawnPoints[0];
      sections.push(`<g class="growth-plant" data-trunk="${sp.name}" data-plant="${sp.name}">`+
@@ -2825,14 +2837,20 @@ window.MS=window.MS||{};
    // Whole-plant painter's order: one branch and its leaves are composed as a
    // unit, rather than putting *every* woody stem behind *every* leaf.
    plan.fernAxes=stems.map(stem=>stem.drawnPoints);
-   const assembled=sections.map(section=>typeof section==='function'?section():section).join('');
+   let assembled=sections.map(section=>typeof section==='function'?section():section).join('');
+   if(s._lateDirect)assembled=assembled.replace(/<!--late-direct-(\d+)-->/g,(_,i)=>lateNodes[i]());
    const zones=plan.accents||[];
    let removed=0;
+   const emitted={count:0,footprintArea:0,directNodes:0};
    const art=assembled.replace(/<!--blade(\d+)-->([\s\S]*?)<!--endblade-->/g,(_,i,blade)=>{
      const b=plan.blades[i];
      if(zones.some(z=>M.distance(b.center,z.p)<z.halo+b.footprint*.79)){removed++;return '';}
+     emitted.count++;
+     emitted.footprintArea+=b.footprint*b.footprint;
+     if(blade.includes('data-direct-node='))emitted.directNodes++;
      return blade;
    });
+   plan.emittedFoliage=emitted;
    M.sockets=plan.sockets;M.diagnostics={zones:zones.length,removed,blades:plan.blades.length-removed};
    return `<g id="botanical-plants">${art}</g>`;
  };
@@ -2899,7 +2917,7 @@ window.MS=window.MS||{};
    }
    return `<g>${parts.join('')}</g>`;
  }
- M.render=(settings)=>{
+ function renderOnce(settings){
    M.foldId=0; M.bloom=(settings.bloom??65)/100; M.curl=((settings.curl??50)-50)/50;
    const s={...settings,pal:M.palette(settings.palette)},root=Number(s.seed)>>>0||1;
    const plan=M.plan(s,M.rng(M.childSeed(root,0xaced0081)));
@@ -2916,7 +2934,28 @@ window.MS=window.MS||{};
    // it no longer scatters independent scrolls across the composition.
    const plate={defs:'',under:'',over:''};
    const defs=M.pigmentDefs(s,pigmentR)+M.finishDefs(s,finishR)+plate.defs;
-   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${M.W} ${M.H}" width="${M.W}" height="${M.H}" role="img" aria-label="Generated botanical ornament"><defs>${defs}</defs>${plate.under}<g id="artwork-layers">${body}${plate.over}<g id="foreground-organs">${plan.heads.join('')}</g></g></svg>`;
+   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${M.W} ${M.H}" width="${M.W}" height="${M.H}" role="img" aria-label="Generated botanical ornament"><defs>${defs}</defs>${plate.under}<g id="artwork-layers">${body}${plate.over}<g id="foreground-organs">${plan.heads.join('')}</g></g></svg>`;
+   return {svg,foliage:plan.emittedFoliage};
+ }
+ M.render=(settings)=>{
+   if(settings.leafForm!=='traced-growth'||!['oak','holly'].includes(settings.species)||
+      (settings.species==='oak'&&settings.season==='winter'))return renderOnce(settings).svg;
+   // Compare final emitted foliage, not attempted nodes: late reproductive
+   // exclusion can remove leaves. Footprint area is a conservative spatial
+   // coverage proxy, not measured painted pixels. Preserve count as well.
+   const traced={...settings,leafForm:'traced'};
+   const reference=renderOnce(traced).foliage,trial=renderOnce(settings);
+   const actual=trial.foliage;
+   if(actual.directNodes>0&&actual.count>=reference.count&&
+      actual.footprintArea>=reference.footprintArea)return trial.svg;
+   if(settings.species==='holly'){
+     const added=renderOnce({...traced,_lateDirect:true}),extra=added.foliage;
+     if(extra.directNodes>0&&extra.count>=reference.count&&
+        extra.footprintArea>=reference.footprintArea)return added.svg;
+   }
+   // Rerender the unchanged traced mode so SVG, IDs, axes, sockets and
+   // diagnostics all belong to exactly the same returned composition.
+   return renderOnce(traced).svg;
  };
 })(window.MS);
 
