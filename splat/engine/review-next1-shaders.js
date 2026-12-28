@@ -176,6 +176,33 @@ void main(){
  }
  if(starWeight>.0001){vec3 st=mix(mix(tintB,tintC,seed2),vec3(.90,.94,1.),.65+.30*starBright);if(celestial.z>=4.){float vein=nebulaDensity(dustP);vec3 dust=mix(tintA,tintC,smoothstep(.18,.82,vein));st=mix(dust*.63,vec3(.91,.93,1.),pow(seed3,9.));}rgb=mix(rgb,st*(.38+.62*starBright+.16*celestialMotion.y),starWeight);}rgb=clamp(rgb,0.,1.)*arrivalExposure; color=vec4(rgb,alpha);
 }`;
+// Lazy separate geometry material variant; baseline vertex source is byte-identical.
+export function clusterVertexSource(){
+ let source=vs;
+ const once=(a,b)=>{if(source.split(a).length!==2)throw Error('Cluster vertex anchor mismatch');source=source.replace(a,b);};
+ once('out vec2 coord; out vec4 color;', 'uniform vec4 clusterRegion; uniform float clusterStrength;\nout vec2 coord; out vec4 color;');
+ once('vec3 q=bytes(a.z)/127.5-1.; float w=', `float clusterWeight=0.;
+ if(clusterStrength>0.&&subjectHead&&!baseLayer&&!piled&&slot==0u&&a.w==0u&&!sourceInspection&&!arrival&&localShape<.001&&peel<.001){
+   vec3 clusterLocal=(orig-sceneCenter-clusterRegion.xyz)/max(.03,clusterRegion.w);
+   clusterWeight=clamp(clusterStrength,0.,1.)*(1.-smoothstep(.48,1.20,length(clusterLocal)));
+   if(clusterWeight>0.){
+     float beadRadius=min(max(scale.x,max(scale.y,scale.z))*.72,.019*subjectScale);
+     scale=mix(scale,vec3(max(0.,beadRadius)),clusterWeight);
+     alpha*=mix(1.,.87,clusterWeight);
+   }
+ }
+ vec3 q=bytes(a.z)/127.5-1.; float w=`);
+ once('color=vec4(clamp(rgb,0.,1.)*arrivalExposure,alpha);return;', `if(clusterWeight>0.){
+  ivec3 voxel=ivec3(floor((orig-sceneCenter-clusterRegion.xyz)/.055))+ivec3(128);
+  uint cell=uint(voxel.x)*73856093u ^ uint(voxel.y)*19349663u ^ uint(voxel.z)*83492791u;
+  float choice=rnd(cell^0x2b7a13u);
+  vec3 bead=choice<.55?vec3(.12,.41,1.):choice<.81?vec3(.75,.90,1.):vec3(.98,.24,.10);
+  bead*=mix(.37,1.,smoothstep(.02,.74,sourceLum));
+  rgb=mix(rgb,bead,clusterWeight);
+ }
+ color=vec4(clamp(rgb,0.,1.)*arrivalExposure,alpha);return;`);
+ return source;
+}
 export const fs=`#version 300 es
 precision highp float;precision highp int;in vec2 coord;in vec4 color;in float clipDistance;flat in vec3 worldPos;flat in highp uint grainId;flat in float subjectRaw;flat in float headContribution;flat in float faceSurface;layout(location=0) out vec4 outColor;layout(location=1) out vec4 outHead;uniform float rawMix,phase;uniform bool sourceInspection;
 uint hashNoise(uint x){x^=x>>16u;x*=0x7feb352du;x^=x>>15u;x*=0x846ca68bu;x^=x>>16u;return x;}

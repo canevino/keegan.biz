@@ -29,6 +29,7 @@ export const objectSteps=[s('Cheese V4 / source inspection','head',38,{object:'c
 export const ballEffectSteps=effectProfiles.map((fx,i)=>s('Soccer ball / '+fx.name,'head',22,{object:'ball-portrait',fx:i,clean:true}));
 export const canEffectSteps=effectProfiles.map((fx,i)=>s('Gira can / '+fx.name,'head',22,{object:'can-portrait',fx:i,clean:true}));
 visualSteps.splice(visualSteps.length-1,0,...objectSteps);
+visualSteps.splice(visualSteps.length-1,0,s('Tabletop emergence / deeper room arrival','room',78,{passage:'tableArrival',tableArrival:true,clean:true}));
 export const passageSteps=visualSteps.filter(s=>s.openingDemo||s.passage);
 export const focusSteps=visualSteps.filter(s=>s.openingDemo||['ear','window','windowReverse'].includes(s.passage)||s.mode===8);
 visualSteps.splice(1,0,s('Face I · Face J · Face K','head',36,{ensemble:'trio',clean:true}));
@@ -47,14 +48,14 @@ export function selectTestSteps(category='preview',subject='head'){
  const alias={facei:'head',facek:'head',gansett:'can',guinness:'can'}[subject];
  if(alias&&['preview','effects','lighting'].includes(category)){
   const title=testSubjects.find(([id])=>id===subject)[1];
-  return selectTestSteps(category,alias).map(step=>({...step,slotId:subject,name:title+' / '+(category==='preview'?'Preview':step.name)}));
+  return selectTestSteps(category,alias).filter(step=>step.landmarkStudy==null).map(step=>({...step,slotId:subject,name:title+' / '+(category==='preview'?'Preview':step.name)}));
  }
  const label=testSubjects.find(([id])=>id===subject)?.[1]||'FACE J';
  if(category==='preview')return [subjectStep(label,subject,30,{clean:true,fixedView:true,sourceInspection:subject==='cheese'||subject==='sponge'})];
  if(category==='effects')return [...effectProfiles.map((fx,i)=>subjectStep(fx.name,subject,22,{fx:i,clean:true,fixedView:true})),...[
  ['Datamosh / RGB / fragments',17,[[20,.38],[22,.32]]],['Directional sorting / linewarp',18,[[24,.38]]],['Recursive folds / refraction',13,[[14,.30]]],['Glyphs / dither',8,[[7,.32]]],['Blur / bloom',26,[[29,.45]]],
  ['Conflict study: threshold / negative',11,[[3,.50]]],['Conflict study: glyph / halftone',8,[[27,.50]]],['Conflict study: datamosh / sorting',17,[[18,.45]]],['Conflict study: folds / lens',13,[[40,.45]]]
- ].map(([name,fx,fxCombo])=>subjectStep(name,subject,28,{fx,fxCombo,clean:true,fixedView:true})),subjectStep('Stitch',subject,32,{stitchEffect:stitchEffectId,clean:true,fixedView:true}),subjectStep('Knit reconstruction',subject,32,{stitchEffect:crossStitchEffectId,clean:true,fixedView:true}),...(['head','ball','can','cheese','sponge'].includes(subject)?[subjectStep('ASCII reconstruction',subject,32,{asciiStudy:asciiStudyId,clean:true,fixedView:true}),subjectStep('Ragged ink / paper cutout',subject,36,{inkCutoutStudy:inkCutoutStudyId,clean:true,fixedView:true}),subjectStep('Falling glyphs / source-cell rain',subject,56,{glyphRainStudy:glyphRainStudyId,clean:true,fixedView:true}),subjectStep('Silver / cobalt print plate',subject,36,{inkCutoutStudy:inkCutoutStudyId,printPlate:true,clean:true,fixedView:true}),subjectStep('Datamosh / predictive macroblock loss',subject,36,{codecStudy:codecStudyId,clean:true,fixedView:false}),subjectStep('Donetsk embroidery / double cross',subject,36,{donetskStudy:donetskStudyId,clean:true,fixedView:true}),subjectStep('Optical density / radiograph',subject,36,{densityStudy:densityStudyId,clean:true,fixedView:true}),subjectStep('Calligraphic branches',subject,40,{branchStudy:branchStudyId,clean:true,fixedView:true}),subjectStep('Metal / acid etching',subject,36,{erosionStudy:erosionStudyId,clean:true,fixedView:true}),subjectStep('Hex glyph tunnel',subject,40,{hexTunnelStudy:hexTunnelStudyId,clean:true,fixedView:true}),subjectStep('Charcoal / dry brush filaments',subject,36,{charcoalStudy:charcoalStudyId,clean:true,fixedView:true}),subjectStep('Spectral lobes / independent sheets',subject,36,{spectralStudy:spectralStudyId,clean:true,fixedView:true})]:[])];
+ ].map(([name,fx,fxCombo])=>subjectStep(name,subject,28,{fx,fxCombo,clean:true,fixedView:true})),subjectStep('Stitch',subject,32,{stitchEffect:stitchEffectId,clean:true,fixedView:true}),subjectStep('Knit reconstruction',subject,32,{stitchEffect:crossStitchEffectId,clean:true,fixedView:true}),...(['head','ball','can','cheese','sponge'].includes(subject)?[subjectStep('ASCII reconstruction',subject,32,{asciiStudy:asciiStudyId,clean:true,fixedView:true}),subjectStep('Ragged ink / paper cutout',subject,36,{inkCutoutStudy:inkCutoutStudyId,clean:true,fixedView:true}),subjectStep('Falling glyphs / source-cell rain',subject,56,{glyphRainStudy:glyphRainStudyId,clean:true,fixedView:true}),subjectStep('Silver / cobalt print plate',subject,36,{inkCutoutStudy:inkCutoutStudyId,printPlate:true,clean:true,fixedView:true}),subjectStep('Datamosh / predictive macroblock loss',subject,36,{codecStudy:codecStudyId,clean:true,fixedView:false}),subjectStep('Donetsk embroidery / double cross',subject,36,{donetskStudy:donetskStudyId,clean:true,fixedView:true}),subjectStep('Optical density / radiograph',subject,36,{densityStudy:densityStudyId,clean:true,fixedView:true}),subjectStep('Calligraphic branches',subject,40,{branchStudy:branchStudyId,clean:true,fixedView:true}),subjectStep('Metal / acid etching',subject,36,{erosionStudy:erosionStudyId,clean:true,fixedView:true}),subjectStep('Hex glyph tunnel',subject,40,{hexTunnelStudy:hexTunnelStudyId,clean:true,fixedView:true}),subjectStep('Charcoal / dry brush filaments',subject,36,{charcoalStudy:charcoalStudyId,clean:true,fixedView:true}),subjectStep('Spectral lobes / independent sheets',subject,36,{spectralStudy:spectralStudyId,clean:true,fixedView:true})]:[]),...(subject==='head'?[subjectStep('Tracked facial landmarks',subject,36,{landmarkStudy:landmarkStudyId,clean:true,fixedView:false}),subjectStep('Tracked facial lettering',subject,36,{landmarkStudy:landmarkStudyId,landmarkLabels:true,clean:true,fixedView:false})]:[])];
  if(category==='lighting'){
    if(subject==='room')return lightingSteps.filter(v=>v.scene==='room').map(v=>({...v,inspect:true}));
    if(subject==='portrait')return lightingSteps.filter(v=>v.scene==='portrait').map(v=>({...v,inspect:true}));
@@ -69,7 +70,7 @@ export function selectTestSteps(category='preview',subject='head'){
  if(category==='geometry')return geometrySteps;
  if(category==='abstraction')return abstractSteps;
  if(category==='objects')return [subjectStep('SpongeBob','sponge',38,{clean:true,fixedView:true}),...objectSteps];
- if(category==='combined')return [...combinationSteps,s('Soccer ball / room floor','room',38,{object:'ball-room',clean:true}),s('Gira can / tabletop','room',38,{object:'can-room',clean:true}),s('Portrait / material sequence','head',72,{printStudy:true,inspect:true,clean:true}),s('Room / standing pattern','room',42,{nodalStudy:true,inspect:true,fixedView:true,clean:true}),s('Glyph / shape transition','head',36,{glyphMorphStudy:true,fx:8,inspect:true,fixedView:true,clean:true}),s('Portrait / paper fiber comparison','head',40,{paperFiberStudy:true,fx:15,inspect:true,fixedView:true,sourceInspection:true,clean:true}),s('Contour / halftone / tiles / recovery','head',42,{printStudy:'contour',inspect:true,fixedView:true,clean:true})];
+ if(category==='combined')return [...combinationSteps,s('Soccer ball / room floor','room',38,{object:'ball-room',clean:true}),s('Gira can / tabletop','room',38,{object:'can-room',clean:true}),s('Portrait / material sequence','head',72,{printStudy:true,inspect:true,clean:true}),s('Room / standing pattern','room',42,{nodalStudy:true,inspect:true,fixedView:true,clean:true}),s('Glyph / shape transition','head',36,{glyphMorphStudy:true,fx:8,inspect:true,fixedView:true,clean:true}),s('Portrait / paper fiber comparison','head',40,{paperFiberStudy:true,fx:15,inspect:true,fixedView:true,sourceInspection:true,clean:true}),s('Contour / halftone / tiles / recovery','head',42,{printStudy:'contour',inspect:true,fixedView:true,clean:true}),s('FACE J / regional voxel material','head',60,{clusterStudy:clusterStudyId,inspect:true,fixedView:true,clean:true})];
  return selectTestSteps('preview','head');
 }
 export function createVisualTest(steps=visualSteps,{autoAdvance=true}={}){let index=0,age=0,running=true,changed=true,finished=false;const seek=i=>{index=Math.max(0,Math.min(steps.length-1,i));age=0;changed=true;finished=false;running=true;};return {update(dt,{holdFinish=false}={}){if(running&&!finished&&!changed){age+=Math.max(0,Math.min(.2,dt));if(age>=steps[index].duration&&!holdFinish){if(!autoAdvance||index===steps.length-1){age=steps[index].duration;finished=true;running=false;}else seek(index+1);}}const step=steps[index],entry=changed;changed=false;return {step,index,age,entry,running,finished,count:steps.length};},seek,setAutoAdvance(on){autoAdvance=!!on;if(autoAdvance&&finished&&index<steps.length-1)seek(index+1);},toggle(){if(finished){seek(index);}else running=!running;},stop(){running=false;},get index(){return index;},get running(){return running;},get finished(){return finished;}};}
@@ -121,6 +122,14 @@ export function codecStudyFrame(age){
  const a=Math.min(36,age),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
  return {id:codecStudyId,age:a,amount:e((a-3)/3)*e((31-a)/5)};
 }
+// Guided-only replacement of material and footprints in the calibrated canonical Face J clusters.
+export const clusterStudyId=59;
+export function clusterStudyFrame(age){
+ const neutral={region:6,amount:0};
+ if(!Number.isFinite(age)||age<0||age>=60)return neutral;
+ const section=Math.floor(age/15),t=age-15*section,e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+ return {region:[6,7,8,3][section],amount:e((t-2)/3)*e((13-t)/3)};
+}
 export const donetskStudyId=49;
 export function donetskStudyFrame(age){
  if(!Number.isFinite(age)||age<0)return {id:donetskStudyId,age:0,amount:0};
@@ -163,6 +172,8 @@ export function spectralStudyFrame(age){
  const a=Math.min(36,age),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
  return {id:spectralStudyId,age:a,amount:e((a-3)/5)*e((31-a)/6),phases:[a*2*Math.PI/13,1.7-a*2*Math.PI/17,3.5+a*2*Math.PI/23]};
 }
+export const landmarkStudyId=57;
+export function landmarkStudyFrame(age){return Number.isFinite(age)&&age>=0?{id:landmarkStudyId,amount:testEnvelope(age,36,4)}:{id:landmarkStudyId,amount:0};}
 export const asciiStudyId=45;
 export function asciiStudyFrame(age){
  if(!Number.isFinite(age)||age<0)return {id:asciiStudyId,age:0,amount:0};
