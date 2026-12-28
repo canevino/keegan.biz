@@ -202,14 +202,11 @@
 #score-box input,#score-box select{font:400 14px Helvetica,Arial,sans-serif;color:#006a44;background:transparent;max-width:100%;border:0;padding:5px;box-sizing:border-box}
 #score-box button{background:none;border:0;color:inherit;padding:8px 14px 8px 0;cursor:pointer;font:inherit;min-height:44px}
 #score-box button:disabled{color:#625a54;cursor:default}
-#score-box button:not(:disabled):hover,#score-box summary:hover{color:#006a44}
+#score-box button:not(:disabled):hover{color:#006a44}
 #score-box input[type=number]{width:68px;background:#fff3}
 #score-box [hidden],#score-box[hidden]{display:none!important}
-#score-box summary{cursor:pointer;color:#006a44;min-height:44px;display:flex;align-items:center;gap:8px}
-#score-box summary::after{content:'+'}#score-box details[open]>summary::after{content:'−'}
-#score-box :is(button,input,select,summary):focus-visible,#score:focus-visible{outline:2px solid #006a44;outline-offset:3px}
-#score-box p{margin:4px 0}#score-box details{color:#24211f}
-#score-box pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#24211f}
+#score-box :is(button,input,select):focus-visible,#score:focus-visible{outline:2px solid #006a44;outline-offset:3px}
+#score-box p{margin:4px 0}
 #score-main{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
 @media(max-width:700px){#score,#score-box input,#score-box select,#score-box{font-size:16px}#score-box button{min-height:44px}}
 
@@ -278,7 +275,6 @@
           <button class="photo-action-link" id="photo-how-link" type="button">how it works</button>
         </div>
       <div id="score-box" hidden>
-<p id="song-info"></p>
 <div id="transport" hidden>
 <div id="score-main">
 <div><button type="button" id="song-play">play</button><button type="button" id="song-pause" disabled>pause</button><button type="button" id="song-stop">stop</button></div>
@@ -286,12 +282,7 @@
 </div>
 <div id="registers"></div>
 <p role="status" id="song-status"></p>
-<details id="settings"><summary>score details</summary>
-<p id="score-note"></p>
-<p>The original recorded notes play at their recorded pitch. The rehearsal tempo is an adjustable starting point, not a historical tempo. No new notes, pitch shifting or time stretching.</p>
-<label>note <input id="song-pos" type="range" min="1" value="1"><span id="counter"></span></label>
-<pre id="original"></pre>
-</details>
+<input id="song-pos" type="range" min="1" value="1" hidden aria-hidden="true" tabindex="-1">
 </div>
 </div>
 </div>
@@ -2709,7 +2700,6 @@
   const keyFor=e=>e.note+' / '+e.tab;
   function position(i){
     seek.value=i+1;
-    byId('counter').textContent=(i+1)+' of '+song.seq.length;
   }
   function haltSong(reason,hold=false){
     const r=run;run=null;
@@ -2740,13 +2730,9 @@
     if(!song)return;
     const i=+choice.value,meter=rehearsalMeters[i];
     if(!song.sourceTimed||!meter){message.textContent='Score unavailable';byId('transport').hidden=true;return;}
-    byId('original').textContent=song.source;
-    byId('song-info').textContent=meter.label+' · rehearsal';
-    byId('score-note').textContent=song.timingLabel||'User-supplied 4/4 score · exact note lengths and rest';
     seek.max=song.seq.length;position(0);
     const pace=byId('pace');pace.min=String(meter.min);pace.max=String(meter.max);pace.value=String(meter.tempo);
     byId('pace-label').textContent='tempo ('+meter.pulse+' BPM)';
-    byId('settings').open=false;
     registers.clear();byId('registers').replaceChildren();
     for(const e of song.seq){
       const key=keyFor(e);if(registers.has(key))continue;
@@ -2771,7 +2757,6 @@
     byId('song-play').disabled=[...registers.values()].some(el=>!el.value);
   };
   byId('pace').onchange=()=>haltSong('Tempo changed',true);
-  seek.oninput=()=>{haltSong('Ready at selected note',true);position(+seek.value-1)};
   byId('song-stop').onclick=()=>haltSong('Stopped');
   byId('song-pause').onclick=()=>haltSong('Paused · play resumes from this note',true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&songActive())haltSong('Paused',true)});
@@ -2808,7 +2793,6 @@
       if(run!==r)return;
       if(plan.sequence.some(e=>e.samples.some(s=>e.duration>buffers.get(s.path).duration)))throw Error('A length exceeds the available recording. No stretching applied.');
       for(const tail of [...audioState.activeSources])gentlyReleaseOldestTail();
-      byId('settings').open=false;
       message.textContent='Playing';
       let next=ctx.currentTime+.09;
       function pump(){
