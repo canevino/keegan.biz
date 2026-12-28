@@ -1,0 +1,9 @@
+/* Splat visualizer – Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
+// Dedicated one-object review. Do not alter the room decoder's SH guard.
+importScripts('engine/geometry-kernel.js?v=84.54.3','engine/decoder.js?v=84.55.9-sponge1','engine/sorter.js?v=84.54.3');
+importScripts('engine/review-next1-download.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1');
+const DOWNLOAD=createGeometryDownload(),SEND=postMessage.bind(globalThis),EXPECTED='36805b20e160eb4bb4e47eacf02dbd3821636bdd042ebabc58c4af5ec4719f2b',COUNT=110790,BYTES=1974470;let active=null,receipt=null;
+function exactSpec(f){return !!f&&f.group===12&&f.count===COUNT&&f.bytes===BYTES&&f.sha256===EXPECTED&&f.roomABVerified===true&&!f.head&&!f.windowBacking&&!f.additive&&(f.layers||[]).length===0&&new URL(f.file).pathname==='/splat/assets/gansett-v10.spz'&&new URL(f.file).search==='?v='+EXPECTED.slice(0,12);}
+fetchGeometry=async file=>{if(!active||file!==active.file)throw Error('Narragansett asset not authorized for this worker');const b=await DOWNLOAD(active);const d=new DataView(b.buffer,b.byteOffset,b.byteLength);if(b.length!==16+COUNT*28||d.getUint32(0,true)!==0x5053474e||d.getUint32(4,true)!==2||d.getUint32(8,true)!==COUNT||b[12]!==1||b[13]!==12||b[14]!==0||b[15]!==0)throw Error('Malformed Narragansett SPZ v2');receipt={file,sha256:EXPECTED,bytes:BYTES,count:COUNT};return b;};
+postMessage=(m,transfer)=>{if(m.type==='data'){if(!receipt||m.n!==COUNT)throw Error('Narragansett decoded receipt missing');m={...m,gansettReceipt:receipt};}SEND(m,transfer||[]);};
+onmessage=e=>{const m=e.data;try{if(m.type==='load'){if(m.files?.length!==1||!exactSpec(m.files[0]))throw Error('Narragansett object manifest mismatch');active=m.files[0];receipt=null;decode(m.files,m.recovery===true).catch(e=>postMessage({type:'error',error:e.message}));}else if(m.type==='sort')sort(m);}catch(e){postMessage({type:'error',error:e.message});}};
