@@ -51,7 +51,7 @@ export function selectTestSteps(category='preview',subject='head'){
  if(category==='effects')return [...effectProfiles.map((fx,i)=>subjectStep(fx.name,subject,22,{fx:i,clean:true,fixedView:true})),...[
  ['Datamosh / RGB / fragments',17,[[20,.38],[22,.32]]],['Directional sorting / linewarp',18,[[24,.38]]],['Recursive folds / refraction',13,[[14,.30]]],['Glyphs / dither',8,[[7,.32]]],['Blur / bloom',26,[[29,.45]]],
  ['Conflict study: threshold / negative',11,[[3,.50]]],['Conflict study: glyph / halftone',8,[[27,.50]]],['Conflict study: datamosh / sorting',17,[[18,.45]]],['Conflict study: folds / lens',13,[[40,.45]]]
- ].map(([name,fx,fxCombo])=>subjectStep(name,subject,28,{fx,fxCombo,clean:true,fixedView:true})),subjectStep('Stitch',subject,32,{stitchEffect:stitchEffectId,clean:true,fixedView:true}),subjectStep('Knit reconstruction',subject,32,{stitchEffect:crossStitchEffectId,clean:true,fixedView:true}),...(['head','ball','can','cheese','sponge'].includes(subject)?[subjectStep('ASCII reconstruction',subject,32,{asciiStudy:asciiStudyId,clean:true,fixedView:true})]:[])];
+ ].map(([name,fx,fxCombo])=>subjectStep(name,subject,28,{fx,fxCombo,clean:true,fixedView:true})),subjectStep('Stitch',subject,32,{stitchEffect:stitchEffectId,clean:true,fixedView:true}),subjectStep('Knit reconstruction',subject,32,{stitchEffect:crossStitchEffectId,clean:true,fixedView:true}),...(['head','ball','can','cheese','sponge'].includes(subject)?[subjectStep('ASCII reconstruction',subject,32,{asciiStudy:asciiStudyId,clean:true,fixedView:true}),subjectStep('Ragged ink / paper cutout',subject,36,{inkCutoutStudy:inkCutoutStudyId,clean:true,fixedView:true})]:[])];
  if(category==='lighting'){
    if(subject==='room')return lightingSteps.filter(v=>v.scene==='room').map(v=>({...v,inspect:true}));
    if(subject==='portrait')return lightingSteps.filter(v=>v.scene==='portrait').map(v=>({...v,inspect:true}));
@@ -66,7 +66,7 @@ export function selectTestSteps(category='preview',subject='head'){
  if(category==='geometry')return geometrySteps;
  if(category==='abstraction')return abstractSteps;
  if(category==='objects')return [subjectStep('SpongeBob','sponge',38,{clean:true,fixedView:true}),...objectSteps];
- if(category==='combined')return [...combinationSteps,s('Soccer ball / room floor','room',38,{object:'ball-room',clean:true}),s('Gira can / tabletop','room',38,{object:'can-room',clean:true}),s('Portrait / material sequence','head',72,{printStudy:true,inspect:true,clean:true}),s('Room / standing pattern','room',42,{nodalStudy:true,inspect:true,fixedView:true,clean:true}),s('Glyph / shape transition','head',36,{glyphMorphStudy:true,fx:8,inspect:true,fixedView:true,clean:true})];
+ if(category==='combined')return [...combinationSteps,s('Soccer ball / room floor','room',38,{object:'ball-room',clean:true}),s('Gira can / tabletop','room',38,{object:'can-room',clean:true}),s('Portrait / material sequence','head',72,{printStudy:true,inspect:true,clean:true}),s('Room / standing pattern','room',42,{nodalStudy:true,inspect:true,fixedView:true,clean:true}),s('Glyph / shape transition','head',36,{glyphMorphStudy:true,fx:8,inspect:true,fixedView:true,clean:true}),s('Portrait / paper fiber comparison','head',40,{paperFiberStudy:true,fx:15,inspect:true,fixedView:true,sourceInspection:true,clean:true}),s('Contour / halftone / tiles / recovery','head',42,{printStudy:'contour',inspect:true,fixedView:true,clean:true})];
  return selectTestSteps('preview','head');
 }
 export function createVisualTest(steps=visualSteps,{autoAdvance=true}={}){let index=0,age=0,running=true,changed=true,finished=false;const seek=i=>{index=Math.max(0,Math.min(steps.length-1,i));age=0;changed=true;finished=false;running=true;};return {update(dt,{holdFinish=false}={}){if(running&&!finished&&!changed){age+=Math.max(0,Math.min(.2,dt));if(age>=steps[index].duration&&!holdFinish){if(!autoAdvance||index===steps.length-1){age=steps[index].duration;finished=true;running=false;}else seek(index+1);}}const step=steps[index],entry=changed;changed=false;return {step,index,age,entry,running,finished,count:steps.length};},seek,setAutoAdvance(on){autoAdvance=!!on;if(autoAdvance&&finished&&index<steps.length-1)seek(index+1);},toggle(){if(finished){seek(index);}else running=!running;},stop(){running=false;},get index(){return index;},get running(){return running;},get finished(){return finished;}};}
@@ -79,8 +79,13 @@ const printStudyPhases=Object.freeze([
  {palette:153,fx:[[37,.42],[25,.22]]},
  {palette:null,fx:[]}
 ]);
-export function printStudyFrame(age){
+export function printStudyFrame(age,study=true){
  if(!Number.isFinite(age)||age<0)return null;
+ if(study==='contour'){
+  const e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+  const arrive=e((age-4)/4),dots=e((age-12)/5),tiles=e((age-20)/6),recover=1-e((age-29)/5);
+  return {stage:age<4?0:age<12?1:age<20?2:age<29?3:age<34?4:5,palette:null,fx:[[30,.56*arrive*(1-dots)],[27,.48*dots*(1-tiles)],[37,.44*tiles*recover]]};
+ }
  const stage=Math.min(5,Math.floor(age/12)),phase=printStudyPhases[stage],local=age-stage*12;
  const e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
  const level=stage===5?0:e(local/2)*e((12-local)/3);
@@ -95,6 +100,12 @@ export function nodalStudyAmplitude(age){
  return .34*Math.cos(Math.PI*t/3)*(1-e(t/16));
 }
 // New guided-only effect ID 43. The original automatic 43-slot deck remains unchanged.
+export const inkCutoutStudyId=46;
+export function inkCutoutStudyFrame(age){
+ if(!Number.isFinite(age)||age<0)return {id:inkCutoutStudyId,age:0,amount:0};
+ const a=Math.min(36,age),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+ return {id:inkCutoutStudyId,age:a,amount:e((a-3)/5)*e((31-a)/6)};
+}
 export const asciiStudyId=45;
 export function asciiStudyFrame(age){
  if(!Number.isFinite(age)||age<0)return {id:asciiStudyId,age:0,amount:0};
@@ -116,6 +127,8 @@ export function glyphMorphStudyFrame(age){
  const a=Math.min(36,age),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
  return {amount:e((a-3)/5)*e((32-a)/6),morph:e((a-11)/6)*e((26-a)/6)};
 }
+// Guided A/B: same fixed seed and source, old paper then original fibre variant; zero between.
+export function paperFiberStudyFrame(age){if(!Number.isFinite(age)||age<0)return {amount:0,variant:0};const e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};if(age<20)return {amount:e((age-3)/3)*e((16-age)/3),variant:0};return {amount:e((age-20)/3)*e((33-age)/3),variant:1};}
 export const testEnvelope=(age,length,ramp=3)=>{const e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};return e(age/ramp)*e((length-age)/ramp);};
 
 // Guided-only monochrome TV signal. Spatial mask and practical light remain the real scan.

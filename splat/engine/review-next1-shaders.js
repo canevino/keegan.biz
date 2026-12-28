@@ -253,7 +253,7 @@ void main(){vec3 h=treatment(uv,true,headFx),r=treatment(uv,false,roomFx);outCol
 export const postVS=`#version 300 es
 precision highp float;out vec2 uv;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
 export const postFS=`#version 300 es
-precision highp float;in vec2 uv;out vec4 outColor;uniform sampler2D frameTex,historyTex;uniform vec2 pixel;uniform float t,echo,glow,vanish,kick,snare,hats,enabled,historyReady,aspect,colorDrift,drive,grainAmount;uniform float fx[43];uniform float beatPush;uniform float fxSeed,foldSeed,foldZoom,foldDepth,foldSymmetry,stitchAmount,crossStitchAmount;uniform vec3 previewBg;uniform vec3 eye,rightV,upV,forwardV,tintA,tintB,tintC;uniform vec2 focal,viewport;uniform float fogLevel,fogRoom;uniform vec4 beatBands;
+precision highp float;in vec2 uv;out vec4 outColor;uniform sampler2D frameTex,historyTex;uniform vec2 pixel;uniform float t,echo,glow,vanish,kick,snare,hats,enabled,historyReady,aspect,colorDrift,drive,grainAmount;uniform float fx[43];uniform float beatPush;uniform float fxSeed,foldSeed,foldZoom,foldDepth,foldSymmetry,stitchAmount,crossStitchAmount,paperFiberVariant;uniform vec3 previewBg;uniform vec3 eye,rightV,upV,forwardV,tintA,tintB,tintC;uniform vec2 focal,viewport;uniform float fogLevel,fogRoom;uniform vec4 beatBands;
 ${lightUniforms}
 ${roomLightGLSL}
 float hash(float x){return fract(sin(x*127.1+71.7)*43758.5453);} 
@@ -386,7 +386,7 @@ void main(){
   float paper=noise(sp*.21+seed)*.65+noise(sp*.77+seed)*.35;
   float region=.35+.65*noise(p*6.+seed);vec3 material=col;
   if(style<1.){float toner=smoothstep(.20,.75,lum+(paper-.5)*.32);material=mix(vec3(.07,.065,.055),vec3(.96,.94,.86),toner);material=mix(material,col,.22);}
-  else if(style<2.){material=col*(.67+.45*paper)+fine*.09;}
+  else if(style<2.){if(paperFiberVariant>.5){float fibers=noise(sp*vec2(.07,.39)+floor(seed*2.));material=col*(.78+.34*paper+.10*(fibers-.5)+.08*fine);}else{material=col*(.67+.45*paper)+fine*.09;}}
   else if(style<3.){vec2 o=pixel*(1.+4.*amt);vec3 a=texture(frameTex,clamp(p+o,0.,1.)).rgb,b=texture(frameTex,clamp(p-o,0.,1.)).rgb;material=mix(col,min(a,b),.65)+fine*.055;}
   else if(style<4.){float scan=.76+.24*cos(sp.y*3.14159265);float mask=mod(floor(sp.x),3.);vec3 phosphor=vec3(mask<.5?1.:.60,mask>.5&&mask<1.5?1.:.60,mask>1.5?1.:.60);material=col*scan*phosphor*1.25;}
   else if(style<5.){vec2 o=pixel*2.;float a=dot(texture(frameTex,clamp(p+o,0.,1.)).rgb-texture(frameTex,clamp(p-o,0.,1.)).rgb,vec3(.333));material=clamp(col*.78+vec3(.14+a*1.7),0.,1.);}
