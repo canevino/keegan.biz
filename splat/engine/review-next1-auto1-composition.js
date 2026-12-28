@@ -56,7 +56,7 @@ function cueEvidence(cueNow,input,family,direct=false){
     expectedFamilies:Object.freeze(cueNow.families.slice()),
     familyFit:direct?null:cueNow.families.includes(family),
     offsetSeconds:Number.isFinite(input.time)?input.time-cueNow.t:null,
-    scope:direct?'direct subject / not classified':'selected structural family'});
+    scope:direct?'direct subject / not classified':'selected structural family',...(input.cueTrace===true?{traceKey:cueNow.key,traceTime:cueNow.t}:{})});
 }
 function weighted(keys, weight, random) {
   const values = keys.map(weight);
@@ -115,7 +115,7 @@ export function createPlannedCompositionDirector(seed=0x53434f52){
   if(plan&&plan.id!==last){last=plan.id;plan.scoreMood=mood;plan.scoreTheme=plan.motif??String(input.track??'untimed')+':'+Math.floor((plan.id-1)/3);const clock=core.diagnostics().clock;if(plan.family==='object'||plan.family==='subject')lastSwitch=clock;recent.push(plannedLeaseSummary(plan,clock,recent[recent.length-1],lastSwitch));if(recent.length>24)recent.shift();}
   return plan;
  }
- return {update,reset,beginOpening:()=>null,controls:dt=>core.controls(dt),reject:id=>core.reject(id),occupancy:()=>core.occupancy(),diagnostics:()=>({...core.diagnostics(),planned:{seed:stable,mood,theme:plan?.scoreTheme??null,planId:plan?.id??null,observedCue:filteredCue,recent:recent.slice()}})};
+ return {update,reset,beginOpening:()=>null,controls:dt=>core.controls(dt),reject:id=>core.reject(id),occupancy:()=>core.occupancy(),diagnostics:(cueTrace=false)=>({...core.diagnostics(cueTrace),planned:{seed:stable,mood,theme:plan?.scoreTheme??null,planId:plan?.id??null,observedCue:filteredCue,recent:recent.slice()}})};
 }
 
 // A dry run uses a separate instance of the exact same scheduler. Never call it per RAF,
@@ -348,5 +348,5 @@ export function createCompositionDirector(random = Math.random) {
     return {...out,family,phase:env.phase,dominance:env.amount,allowPalette:supportOpen&&support==='palette',allowChapter:supportOpen&&support==='chapter',allowMaterial:supportOpen&&support==='material',allowLight:supportOpen&&support==='light',allowOpticalChange:!!current&&!settling&&!current.auxiliary&&env.phase!=='exit'&&(family==='optics'||family==='object'||stable&&p<.70),lead:family==='optics'?current.variant:family==='object'?current.effect??-1:-1};
   }
   function reject(id){if(current?.id!==id)return;const k=current.family;if(plannedPick&&scoreStriking.has(k))plannedRecoveryDue=true;debt[k]+=1;deferred[k]++;selections[k]=Math.max(0,selections[k]-1);current=null;rest=2;settling=true;rejected++;}
-  return {update,reset,beginOpening,controls,reject,occupancy:()=>({...occupancy}),diagnostics:()=>({clock,sceneAge,lastStart:Number.isFinite(lastStart)?lastStart:null,settling,settleAge,scheduled,cue:cue?.type||null,motifs:motifs.size,selections:{...selections},exposure:{...actual},subjectExposure:{...subjectExposure},subjectSelections:{...subjectSelections},rejected,lanes:Object.fromEntries(lanes.map((k,i)=>[k,laneMix[i]]))})};
+  return {update,reset,beginOpening,controls,reject,occupancy:()=>({...occupancy}),diagnostics:(cueTrace=false)=>({...(cueTrace?{cuePending:cue?{type:cue.type,key:cue.key,t:cue.t,families:cue.families.slice()}:null}:{}),clock,sceneAge,lastStart:Number.isFinite(lastStart)?lastStart:null,settling,settleAge,scheduled,cue:cue?.type||null,motifs:motifs.size,selections:{...selections},exposure:{...actual},subjectExposure:{...subjectExposure},subjectSelections:{...subjectSelections},rejected,lanes:Object.fromEntries(lanes.map((k,i)=>[k,laneMix[i]]))})};
 }
