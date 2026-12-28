@@ -1,0 +1,47 @@
+ID	Issue	Historical status	Current status (scope-qualified)	Evidence carried/new	Remaining gate
+1	Branch over flower	FAIL	PARTIAL	Final flower/fruit head SVG emitted above all wood and retained exact in all checks; general woody-on-blade overlap remains HOLD.	Native visual flower/stalk recheck; do not claim all overlaps fixed.
+2	Crowded leaves	PARTIAL	PARTIAL	Fern pinnae 2268→1522 and foreign outline crossings 856→0 across 14 stress cases; nonfern blade raster still overlaps, exact feasibility HOLD.	Native visual nonfern leaf structure.
+3	Detached fruit and calyx	PARTIAL	PARTIAL	Current fruitCluster starts at a welded socket; catkin vector graph 360/360 bracts connected; historical isolated rose-hip mark exact fixture missing.	Inspect hip/calyx close-up at native print scale.
+4	Flower sockets	PARTIAL	PARTIAL	Prior socket max error <7e-5; exact candidate axes/sockets carried; final heads foreground.	Native flower parent/sway/print proof.
+5	Unattached buds and curls	UNKNOWN	UNKNOWN	Historical seeds for detached buds/curls unavailable; current catkin graph shows no disconnection, not all buds.	Recover exact failing seed or targeted native example.
+6	Leaf joints and direction	PARTIAL	PARTIAL	Fern actual pinna attachment error ≤.073 units over 14 stress cases; all candidate shoot sockets exact.	Nonfern leaf-petiole native shape close-ups.
+7	Crossing and looping stems	FAIL	PARTIAL	Earlier 12 main-axis cases zero intersections; strict segments 157→148 in 48 case audit, no worsening; actual crowded fern main crossings unchanged.	Residual nonfern posed woody crossings and R7-oak single main crossing.
+8	Zigzags and sharp turns	FAIL	PASS	Prior exact latest axes.log 12 cases max heading turn 10.9° versus older 47/24/22; current actual primary axes identical 48/48.	Visual confirmation for untested random seeds.
+9	Dominant parent and root	FAIL	PARTIAL	Stable parent/root/sockets across 48 and full conform sweep; strong guide poses can still read architectural/pinwheel.	Native hierarchy visual acceptance.
+10	Wood colour and taper	PARTIAL	PARTIAL	Brown bark, tapered silhouette and material grains remain; exact geometry preserved.	Species-specific descendant-weight/trunk visual review.
+11	Density balance	FAIL	PARTIAL	Fern density reduced with actual outline clearance; sparse acanthus and nonfern bare/stacked regions unresolved.	Native art-direction balance, not simply more foliage.
+12	Species anatomy	PARTIAL	PARTIAL	Species-specific raw organ and blade source; catkin physical connection verified 360/360, fern distinct.	Species visual sheet and morphology signoff.
+13	Species-specific growth	PARTIAL	PARTIAL	44 species-season structural cases stable; fern improved; strong shape can dominate natural habit.	Visual plant-habit acceptance at high conform.
+14	Natural asymmetry	PARTIAL	PARTIAL	Seeded asymmetry retained and geometry stable; radial still pinwheel in alternate render.	Native composition review.
+15	Continuous shape control	FAIL	PASS	101-step conform sweep: one topology form, max adjacent axis movement 3.981589 units, exact primary axes carried.	Browser UI response/time and native visuals separate.
+16	Ogee and pointed arch	PARTIAL	PARTIAL	Latest guide projection smooth and noncrossing sampled axes, visual ogee/arch target not independently accepted.	Native shape-side-by-side with references.
+17	Radial tracery	PARTIAL	PARTIAL	Stable radial axis arrangement, fern clearance improved; actual radial spokes still diagrammatic.	Native art-direction shape test.
+18	Quatrefoil and fret	FAIL	PARTIAL	Prior exact main axes now 0 crosses for quatre/fret; shape continuity fixed, named shape recognizability remains unresolved.	Native quatrefoil/fret at high control.
+19	Other historical shapes	PARTIAL	PARTIAL	Scroll/twine smooth and axes preserved; exact high shape signoff missing for lozenge, triskele, vesica, roundel; saltire absent.	Confirm scope of historical shape set and visuals.
+20	Smooth ornament	FAIL	PASS	101-step ornament sweep topology invariant, axis motion 0; archived 49→50/50→51 image mean change .21/.22 only (smooth).	Aesthetic strength separate.
+21	Ornament strength	PARTIAL	PARTIAL	Archived ornament0→100 mean pixel difference68.22, 68.819% >20; anatomy contour art impact still subjective.	Visual manuscript influence and hierarchy.
+22	Foliage responds	PASS	PASS	Archived actual rose leaf counts12→56, current fern foliage extremes 110/146; source control retained.	Distribution separate.
+23	Flower opening and curl	PARTIAL	PARTIAL	Prior actual bloom/curl endpoints mean96.36/49.73; same leaf topology; exact source conditionally hides controls for nonflower species.	Native hide/show, species and visual shape.
+24	Seasonal response	PARTIAL	PASS	44 species-season axes/shoot topology stable and rendered fern four seasons; actual winter leaf reduction retained.	Native seasonal color/organ visual quality.
+25	Species-switch glitch	UNKNOWN	UNKNOWN	Prior UI test ended on each requested species, no reproducible persistent glitch; current native browser not run.	Hardware rapid-switch and transient flash.
+26	Randomize wiring	PASS	PASS	Prior latest browser randomize log varies seed/species/settings, exact JS wiring retained.	Current native/mobile quick smoke.
+27	Infinite variation	PARTIAL	PARTIAL	Finite32-bit seeded variety and family-specific topology, many unique outputs; unrestricted variety unproven.	User art-direction varied-seed review.
+28	Ink wear visibility	FAIL	PASS	Archived aligned actual print finish0→100 mean13.4, 21.766% foreground >20 (old1.27/.17%); mechanism retained.	Current native print visual check, not isolated wear slider.
+29	Local bleed and smudge	PARTIAL	PARTIAL	Current clipped local bleed/smudge filters and raster ink edges; prior print visible response but no separate isolated bleed test.	Native visual material close-up.
+30	Dry brush and erosion	PARTIAL	PARTIAL	Worn masks and dry-grain source intact; overall finish now visible, dry-brush-specific effect not isolated.	Native close-up and user taste.
+31	Registration	PARTIAL	PARTIAL	Prior actual print mask shifts0→2 with finish; exact source three registration layers.	Native print fold/edge alignment and visual strength.
+32	Distortion control	FAIL	PASS	Exact source sets printWarp=f*.86 and reads state.printWarp in print drag; old missing reader repaired.	Native actual output control effect.
+33	Pigment overlap	FAIL	PARTIAL	Prior actual three ink masks with overlap count210427; not physical Spectral pigment mixing.	Define desired real pigment model and visual reference.
+34	Minerals and colour mapping	PARTIAL	PARTIAL	Mineral palette mapping source exists; no original swatch/reference available.	Visual palette comparison/approval.
+35	Clip-art character	FAIL	FAIL	Current alternate-renderer rose and twine retain stylized flat blades/flowers; user aesthetic has not been accepted.	Native reference-driven art-direction review, not blanket changes.
+36	Manuscript character	PARTIAL	PARTIAL	Manuscript details remain node-anchored; ornament endpoint visible; specific Insular/Celtic art character unapproved.	Reference-based native visual acceptance.
+37	Intentional pixel texture	FAIL	PARTIAL	Local seeded raster ink texture and wear visible; intended stepped edge aesthetic still unverified.	Inspect close-up, avoid global low-resolution effect.
+38	Match accidental export	UNKNOWN	UNKNOWN	Exact accidental Illustrator-export reference remains missing.	Request exact original reference only if still wanted.
+39	PNG transparency	PASS	PASS	Archive actual exported PNG RGBA alpha0–255, 2600px; current renderer export mechanism unchanged.	Native final candidate export smoke.
+40	PNG proportions	PASS	PASS	Prior actual five desktop/mobile proportions <0.5%; archived preview/export pixels equal sampled desktop375/1030 widths.	Current fern altered silhouette requires native parity recheck.
+41	Botanical scope	PASS	PASS	Current HTML remains botanical only; no production Draw/replay/letter/knot/SVG controls; exact scope preserved.	Native UI smoke.
+42	Compact Chess-like layout	PARTIAL	PARTIAL	Standalone compact layout exists. Exact old help copy violated codewise-only preference; a text-only correction is staged locally.	Native Misc integration/consistent help layout.
+43	Live layout and clipping	UNKNOWN	UNKNOWN	No live Botany insertion; historical navigation clipping not verified on real site/device.	Native desktop and mobile embedded layout after approval.
+44	Motion history	PARTIAL	PARTIAL	No restored playback or Draw. Current source carries legacy inert animation wrappers, UI no playback; user preference latest still ambiguous.	Native motion preference and exported still consistency.
+45	Legacy presentation defects	UNKNOWN	UNKNOWN	No exact legacy failing seeds for pigment rectangles/arrows/stray defects, no blanket claim.	Recover reproducer if issue reappears.
+46	Preservation and isolation	PASS	PASS	Exact reviewed fern branch d0c3fef4, previous branch preserved and 11/11 readback; rejected geometry candidates local HOLD only.	No merge/live deployment until distinct user approval.

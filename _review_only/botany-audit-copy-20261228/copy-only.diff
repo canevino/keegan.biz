@@ -1,0 +1,11 @@
+--- Botany.html
++++ Botany-copy-REVIEW.html
+@@ -184,7 +184,7 @@
+             </div>
+           </details>
+         </form>
+-        <details class="machine-credits"><summary>how it works</summary><p>New seed keeps your settings. Follow shape bends the branches. Try dog rose in spring for petals.</p><p>Save PNG gives a transparent image 2600 pixels wide.</p><p>By Keegan. Inspired by illuminated manuscripts and <a href="https://app.appliedcraft.com/editor.html?example=flower" target="_blank" rel="noopener">Applied Craft, Line &amp; Form</a>.</p></details>
++        <details class="machine-credits"><summary>how it works</summary><p>Seeded JavaScript builds the stems, leaves and flowers as SVG paths. Shape bends the same plant toward a guide; the season changes its organs.</p><p>Canvas applies three raster ink layers, grain and registration to the SVG before PNG export. Pigment mixing is an approximation.</p><p>By Keegan. Inspired by illuminated manuscripts and <a href="https://app.appliedcraft.com/editor.html?example=flower" target="_blank" rel="noopener">Applied Craft, Line &amp; Form</a>.</p></details>
+       </div>
+     </section>
+   </main>

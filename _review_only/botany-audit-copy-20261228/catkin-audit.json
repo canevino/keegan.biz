@@ -1,0 +1,38 @@
+{
+  "hazel-spring": {
+    "heads": 9,
+    "catkins": 18,
+    "bracts": 90,
+    "offRachis": 16,
+    "maxGap": 2.4170947070035447,
+    "disconnected": 0,
+    "worst": []
+  },
+  "hazel-winter": {
+    "heads": 9,
+    "catkins": 18,
+    "bracts": 90,
+    "offRachis": 15,
+    "maxGap": 2.4170947070035447,
+    "disconnected": 0,
+    "worst": []
+  },
+  "hazel-spring-alt": {
+    "heads": 9,
+    "catkins": 18,
+    "bracts": 90,
+    "offRachis": 16,
+    "maxGap": 2.4170947070035447,
+    "disconnected": 0,
+    "worst": []
+  },
+  "hazel-winter-alt": {
+    "heads": 9,
+    "catkins": 18,
+    "bracts": 90,
+    "offRachis": 15,
+    "maxGap": 2.4170947070035447,
+    "disconnected": 0,
+    "worst": []
+  }
+}
