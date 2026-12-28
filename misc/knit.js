@@ -1,6 +1,6 @@
 import { createPatterns, categories, labelFor } from '/misc/stitch-patterns.js';
 import { wadaPalettes } from '/splat/engine/wada.js';
-import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
+import { SIDE, point, stroke, sampler, calmShift, seedPattern, editableTile, letterK } from '/misc/stitch-drawing.js';
 
 (() => {
   const launcher = document.getElementById('knit');
@@ -13,7 +13,8 @@ import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
   const play = control('play');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const { sin, cos, abs, floor } = Math;
-  const designs=createPatterns(()=>moving);
+  const designs=createPatterns(()=>false);
+  designs['letter k']=letterK;
   const pattern = control('pattern'), palette = control('palette');
   pattern.replaceChildren();
   for (const [label,keys] of Object.entries(categories)) {
@@ -22,7 +23,8 @@ import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
     for (const key of keys) group.append(new Option(labelFor(key),key));
     pattern.append(group);
   }
-  pattern.value = 'fair isle';
+  pattern.prepend(new Option('k','letter k'));
+  pattern.value = 'letter k';
   const channels = hex => [0,2,4].map(i => parseInt(hex.slice(i,i+2),16));
   const brightness = hex => {
     const [r,g,b] = channels(hex);
@@ -53,7 +55,8 @@ import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
     for (const {name,id} of choices) group.append(new Option(id+' · '+name,id));
     palette.append(group);
   }
-  palette.value='284';
+  palette.prepend(new Option('lithuania','lithuania'));
+  palette.value='lithuania';
   // Enumerate assignments within a single combination. No colors are mixed
   // across catalog entries. Advance the ground color before the accents.
   function assignments(items) {
@@ -74,7 +77,7 @@ import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
   const swap=control('rotate');
   function activeYarns() {
     if (isCustom()) return custom;
-    const {yarns}=catalog[+palette.value-1];
+    const yarns=palette.value==='lithuania'?['fdb913','006a44','c1272d']:catalog[+palette.value-1].yarns;
     return orders[yarns.length-2][rotation].map(i=>yarns[i]);
   }
   let repaint;
@@ -266,7 +269,7 @@ import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
   let video, pending, tones, photo;
   const imageFile=control('image');
   function showMedia(still) {
-    setDrawing(false);
+    closeDrawing();
     film.hidden=false;
     pattern.disabled=true;
     for (const item of [seek,control('speed'),control('loop').parentElement,play,record]) {
@@ -408,46 +411,20 @@ import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
   let stitches, tiles, pitch, time = 0, last = 0, timer;
   let preference;
   try { preference=localStorage.getItem('stitch-motion'); } catch {}
-  let moving = preference==='off' ? false : !reduced.matches;
+  let moving = preference!=='off' && !reduced.matches;
 
-  const auto=control('auto'), texture=control('stitch');
-  const lock=document.createElement('label');
-  lock.id='stitch-lock';
-  lock.innerHTML='<input type="checkbox">keep texture';
-  lock.hidden=true;
-  control('cycle').after(lock);
-  let alarm, transition, pausedAt=null;
-  function schedule() {
-    clearTimeout(alarm);
-    lock.hidden=!auto.checked;
-    if (pausedAt!==null || !auto.checked || !moving || drawingMode || photo || video || panel.hidden || document.hidden) return;
-    alarm=setTimeout(()=>{
-      different(pattern);
-      if (!lock.firstChild.checked) different(texture);
-      changeDesign();
-    },30000);
-  }
+  const texture=control('stitch');
+  let pausedAt=null;
   function different(select) {
-    const n=select.length;
-    select.selectedIndex=(select.selectedIndex+1+floor(Math.random()*(n-1)))%n;
+    const options=Array.from(select.options).filter(o=>o.value!==select.value && o.value!=='your-pattern');
+    if(options.length)select.value=options[floor(Math.random()*options.length)].value;
   }
-  auto.onchange=schedule;
-  function changeDesign() {
-    // Snapshot the actual yarn at each cell, including a partially completed
-    // change. The wave replaces individual loops without translating the grid.
-    const before=moving && pausedAt===null && !video && !photo ? stitches.map(s=>s.shown) : null;
-    const full=fullGrid?.cells.map(s=>s.shown);
-    build();
-    if (before && before.length===stitches.length) {
-      transition={before,full,start:performance.now()};
-    }
-    draw();
-    schedule();
-  }
+  function changeDesign() { build();draw(); }
 
   // A private, session-local counted chart. The editor never writes files or storage.
-  let drawingMode=false, drawingYarns=[], brush=1, drawingPointer=null, cursor=null;
-  const chart=new Uint8Array(SIDE*SIDE), history=[];
+  let drawingOpen=false, activeChart=null, activeLayout='repeat', activeWidth=SIDE,activeHeight=SIDE,drawingYarns=[], brush=1, drawingPointer=null, cursor=null;
+  let chart=new Uint8Array(SIDE*SIDE),chartWidth=SIDE,chartHeight=SIDE,draftStart,draftLayout,zoomChart=false,panChart=false;
+  const history=[];
   const drawPanel=control('drawing'),drawButton=control('draw'),drawMode=control('draw-layout');
   const drawCanvas=control('draw-grid'),drawCtx=drawCanvas.getContext('2d');
   const drawUndo=control('draw-undo'),drawErase=control('draw-erase');
@@ -472,18 +449,16 @@ import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
     [...control('draw-yarns').children].forEach((button,i)=>button.setAttribute('aria-pressed',String(!erasing&&i===brush)));
   }
   function drawEditor(){
-    const w=drawCanvas.width/SIDE,h=drawCanvas.height/SIDE;
-    for(let y=0;y<SIDE;y++)for(let x=0;x<SIDE;x++){
-      const index=Math.min(chart[y*SIDE+x],drawingYarns.length-1);
+    const w=drawCanvas.width/chartWidth,h=drawCanvas.height/chartHeight;
+    for(let y=0;y<chartHeight;y++)for(let x=0;x<chartWidth;x++){
+      const index=Math.min(chart[y*chartWidth+x],drawingYarns.length-1);
       drawCtx.fillStyle='#'+(drawingYarns[index]||'ece7d7');
       drawCtx.fillRect(x*w,y*h,w,h);
     }
     drawCtx.strokeStyle='#11110f55';drawCtx.lineWidth=1;
     drawCtx.beginPath();
-    for(let i=0;i<=SIDE;i++){
-      drawCtx.moveTo(i*w,0);drawCtx.lineTo(i*w,drawCanvas.height);
-      drawCtx.moveTo(0,i*h);drawCtx.lineTo(drawCanvas.width,i*h);
-    }
+    for(let i=0;i<=chartWidth;i++){drawCtx.moveTo(i*w,0);drawCtx.lineTo(i*w,drawCanvas.height);}
+    for(let i=0;i<=chartHeight;i++){drawCtx.moveTo(0,i*h);drawCtx.lineTo(drawCanvas.width,i*h);}
     drawCtx.stroke();
     if(cursor && document.activeElement===drawCanvas){
       const [x,y]=cursor;
@@ -496,48 +471,86 @@ import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
   function rememberChart(){
     history.push(chart.slice());if(history.length>32)history.shift();drawUndo.disabled=false;
   }
-  function updateDrawing(){drawEditor();transition=null;draw();}
+  function updateDrawing(){drawEditor();}
   function drawStroke(from,to){
-    stroke(from,to,(x,y)=>{chart[y*SIDE+x]=erasing?0:brush;});updateDrawing();
+    stroke(from,to,(x,y)=>{chart[y*chartWidth+x]=erasing?0:brush;},chartWidth,chartHeight);updateDrawing();
   }
   drawCanvas.onpointerdown=e=>{
-    if(!drawingMode || drawingPointer!==null || (e.pointerType==='mouse'&&e.button!==0))return;
-    const cell=point(e.clientX,e.clientY,drawCanvas.getBoundingClientRect());if(!cell)return;
+    if(!drawingOpen || panChart || drawingPointer!==null || (e.pointerType==='mouse'&&e.button!==0))return;
+    const cell=point(e.clientX,e.clientY,drawCanvas.getBoundingClientRect(),chartWidth,chartHeight);if(!cell)return;
     drawingPointer=e.pointerId;drawCanvas.setPointerCapture(e.pointerId);
     rememberChart();cursor=cell;drawStroke(cell,cell);e.preventDefault();
   };
   drawCanvas.onpointermove=e=>{
     if(e.pointerId!==drawingPointer)return;
-    const cell=point(e.clientX,e.clientY,drawCanvas.getBoundingClientRect());if(!cell)return;
+    const cell=point(e.clientX,e.clientY,drawCanvas.getBoundingClientRect(),chartWidth,chartHeight);if(!cell)return;
     drawStroke(cursor,cell);cursor=cell;
   };
   const endStroke=e=>{if(e.pointerId===drawingPointer)drawingPointer=null;};
   drawCanvas.onpointerup=drawCanvas.onpointercancel=drawCanvas.onlostpointercapture=endStroke;
-  drawCanvas.onfocus=()=>{cursor??=[SIDE>>1,SIDE>>1];drawEditor();};drawCanvas.onblur=drawEditor;
+  drawCanvas.onfocus=()=>{cursor??=[chartWidth>>1,chartHeight>>1];drawEditor();};drawCanvas.onblur=drawEditor;
   drawCanvas.onkeydown=e=>{
     if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
-      cursor??=[SIDE>>1,SIDE>>1];const [x,y]=cursor;
-      cursor=[Math.max(0,Math.min(SIDE-1,x+(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0))),Math.max(0,Math.min(SIDE-1,y+(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0)))];
+      cursor??=[chartWidth>>1,chartHeight>>1];const [x,y]=cursor;
+      cursor=[Math.max(0,Math.min(chartWidth-1,x+(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0))),Math.max(0,Math.min(chartHeight-1,y+(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0)))];
       drawEditor();e.preventDefault();
-    }else if(e.key===' '||e.key==='Enter'){cursor??=[SIDE>>1,SIDE>>1];rememberChart();drawStroke(cursor,cursor);e.preventDefault();}
+    }else if(e.key===' '||e.key==='Enter'){cursor??=[chartWidth>>1,chartHeight>>1];rememberChart();drawStroke(cursor,cursor);e.preventDefault();}
   };
   drawErase.onclick=()=>{erasing=!erasing;updateBrush();};
   drawUndo.onclick=()=>{if(!history.length)return;chart.set(history.pop());drawUndo.disabled=!history.length;updateDrawing();};
   control('draw-clear').onclick=()=>{if(!chart.some(Boolean))return;rememberChart();chart.fill(0);updateDrawing();};
   drawMode.onchange=updateDrawing;
-  function setDrawing(active){
-    drawingMode=active;drawPanel.hidden=!active;
-    drawingPointer=null;drawButton.setAttribute('aria-expanded',String(active));
-    drawButton.textContent=active?'back to patterns':'draw pattern';
-    pattern.disabled=active||!!photo||!!video;
-    if(!active)cursor=null;
-    if(active){auto.checked=false;drawEditor();}
+  function fitChart(){
+    const scroll=control('draw-scroll');
+    drawCanvas.style.width=(zoomChart?chartWidth*16:Math.min(530,chartWidth*16,420*chartWidth/(.75*chartHeight)))+'px';
+    drawCanvas.style.maxWidth=zoomChart?'none':'100%';
+    control('draw-zoom').textContent=zoomChart?'fit chart':'zoom in';
+    control('draw-zoom').setAttribute('aria-pressed',String(zoomChart));
+    control('draw-pan').hidden=!zoomChart;
+    if(!zoomChart){panChart=false;scroll.scrollLeft=scroll.scrollTop=0;}
+    control('draw-pan').setAttribute('aria-pressed',String(panChart));
+    drawCanvas.classList.toggle('is-panning',panChart);
+  }
+  control('draw-zoom').onclick=()=>{zoomChart=!zoomChart;fitChart();};
+  control('draw-pan').onclick=()=>{panChart=!panChart;fitChart();};
+  function closeDrawing(){
+    drawingOpen=false;drawPanel.hidden=true;
+    drawingPointer=null;cursor=null;drawButton.setAttribute('aria-expanded','false');
+    drawButton.textContent='draw pattern';
+    pattern.disabled=!!photo||!!video;
   }
   drawButton.onclick=()=>{
-    if(recorder && (photo||video||pending))return;
-    if(photo||video||pending)removeMedia();
-    setDrawing(!drawingMode);transition=null;draw();animate();
-    if(drawingMode)drawCanvas.focus({preventScroll:true});
+    if(photo||video||pending)return;
+    if(drawingOpen){closeDrawing();return;}
+    const customActive=pattern.value==='your-pattern' && activeChart;
+    if(customActive){chart=activeChart.slice();chartWidth=activeWidth;chartHeight=activeHeight;drawMode.value=activeLayout;}
+    else {
+      // Sample the actual centered stage cells with the same rendered yarn
+      // index mapping as paint(), not an invented or blank motif.
+      chartFor(art,designs[pattern.value],null);
+      const indexMap=drawingYarns.length===2?[0,1,0,1]:drawingYarns.length===3?[0,2,1,2]:[0,3,1,2];
+      const sampled=new Map(art.cells.map((s,i)=>[s.x+','+s.y,indexMap[renderColor(art.chart[i],null)]]));
+      const full=seedPattern((x,y)=>sampled.get(x+','+y)??0,art.across,art.down);
+      const tile=editableTile(full,art.across,art.down);
+      chart=tile.data;chartWidth=tile.width;chartHeight=tile.height;
+      drawMode.value='repeat';
+    }
+    draftStart=chart.slice();draftLayout=drawMode.value;
+    drawCanvas.width=chartWidth*12;drawCanvas.height=chartHeight*9;
+    control('draw-size').textContent=chartWidth+' × '+chartHeight+' stitches';
+    zoomChart=false;fitChart();
+    history.length=0;drawUndo.disabled=true;erasing=false;brush=Math.min(1,drawingYarns.length-1);
+    drawingOpen=true;drawPanel.hidden=false;drawButton.setAttribute('aria-expanded','true');
+    drawButton.textContent='cancel drawing';pattern.disabled=true;updateBrush();drawEditor();
+    drawCanvas.focus({preventScroll:true});
+  };
+  control('draw-cancel').onclick=()=>{closeDrawing();drawButton.focus();};
+  control('draw-apply').onclick=()=>{
+    if(!drawingOpen)return;
+    if(drawMode.value===draftLayout&&chart.every((value,i)=>value===draftStart[i])){closeDrawing();drawButton.focus();return;}
+    activeChart=chart.slice();activeLayout=drawMode.value;activeWidth=chartWidth;activeHeight=chartHeight;
+    if(!Array.from(pattern.options).some(o=>o.value==='your-pattern'))pattern.prepend(new Option('your pattern','your-pattern'));
+    pattern.value='your-pattern';closeDrawing();build();draw();animate();drawButton.focus();
   };
   // A modal fills the viewport even when native fullscreen is unavailable.
   const expand=control('expand');
@@ -556,7 +569,6 @@ import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
   shuffle.onclick=()=>control('random').click();
   png.onclick=()=>control('save').click();
   function resumeClock() {
-    if (pausedAt!==null && transition) transition.start+=performance.now()-pausedAt;
     pausedAt=null;
   }
   pause.onclick=()=>{
@@ -640,7 +652,6 @@ import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
   }
   let art;
   function build() {
-    transition=null;
     pitch = canvas.width / Math.max(56,+control('density').value);
     const size = Math.min(320, Math.max(80, 40 * Math.ceil(pitch / 20)));
     if (size !== gauge) {
@@ -657,7 +668,6 @@ import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
     const tint=pitch+'-'+colors.join();
     if (tint!==tintKey) {
       tintKey=tint;
-      testedDesign=null;
       const bank=new Map();
       tiles=colors.map(color=>{
         if (!bank.has(color)) bank.set(color,atlas.map(tile=>tintTile(tile,color,Math.min(size,Math.ceil(2*pitch)))));
@@ -670,83 +680,61 @@ import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
     stitches=art.cells;
   }
   function draw() {
-    if (fullGrid) paint(fullGrid,previewCtx,transition?.full);
-    if (!fullGrid || recorder) paint(art,ctx,transition?.before);
+    if (fullGrid) paint(fullGrid,previewCtx);
+    if (!fullGrid || recorder) paint(art,ctx);
   }
   // Chart indices are independent of the yarn colors and loop texture.
+  const axisCache=new Map();
+  function acrossVaries(design){
+    if(!axisCache.has(design)){
+      let varies=false;
+      for(let y=-16;y<16&&!varies;y++)for(let x=-16;x<16;x++)if(design(x,y,0)!==design(x+1,y,0)){varies=true;break;}
+      axisCache.set(design,varies);
+    }
+    return axisCache.get(design);
+  }
   function chartFor(grid,design,data) {
-    if (!data && drawingMode) {
+    if (!data && pattern.value==='your-pattern' && activeChart) {
       grid.still=null;
-      const chartAt=sampler(chart,drawMode.value,grid.width,grid.height,pitch,moving?time:0,drawingYarns.length);
+      const chartAt=sampler(activeChart,activeLayout,grid.width,grid.height,pitch,moving?time:0,drawingYarns.length,activeWidth,activeHeight);
       for(let i=0;i<grid.cells.length;i++){const s=grid.cells[i];grid.chart[i]=chartAt(s.x,s.y);}
       return grid.chart;
     }
     if (!data && !moving && grid.still===design) return grid.chart;
     grid.still=!data && !moving ? design : null;
-    // Wrap at the last complete glyph in this viewport. Every row starts
-    // with the next character, independent of animation time and density.
     const step=design===designs.currency ? 9 :
       design===designs.Alphabet || design===designs.numbers ? 7 : 0;
     const cols=step ? Math.max(1,floor(grid.width/pitch/step)) : 0;
     const rows=step ? Math.max(1,floor(grid.height/(.75*pitch*11))) : 0;
     const left=floor(cols*step/2), top=floor(rows*11/2);
-    const evolve=moving && !data && needsShapeMotion(design);
-    const pulse=evolve ? sin(time*Math.PI/4) : 0;
+    const t=moving?time:0, across=!data&&!step&&acrossVaries(design);
     let i=0;
-    for (const s of grid.cells) {
-      const t=moving ? time+s.delay : 0;
-      if (data) grid.chart[i++]=quantize(data,s);
-      else if (step) {
+    for(const s of grid.cells){
+      if(data)grid.chart[i++]=quantize(data,s);
+      else if(step){
         const x=s.x+left,y=s.y+top;
-        // Keep each glyph inside its counted row. A restrained rise/fall
-        // moves the whole glyph by at most one stitch, never reorders it.
-        const shift=evolve ? Math.round(pulse*sin(floor(x/step)*.7+floor(y/11)*.9+.6)) : 0;
+        const shift=calmShift(t,floor(x/step)*4+floor(y/11)*3);
         const local=((y%11)+11)%11;
-        grid.chart[i++]=x<0 || x>=cols*step || y<0 || y>=rows*11 || local-shift<0 || local-shift>=11 ? 0 : design(x,y-shift,t,cols);
-      } else {
-        // The yarn and its relief stay fixed. Sample nearby chart stitches
-        // to gently reshape the motifs, using a coherent displacement
-        // across rows/columns rather than recoloring the yarn itself.
-        const x=s.x+Math.round(2.2*pulse*sin(s.y*.21));
-        const y=s.y+Math.round(1.7*pulse*sin(s.x*.19));
-        grid.chart[i++]=design(x,y,t);
-      }
+        grid.chart[i++]=x<0||x>=cols*step||y<0||y>=rows*11||local-shift<0||local-shift>=11?0:design(x,y-shift,0,cols);
+      }else grid.chart[i++]=design(s.x+(across?calmShift(t,s.y):0),s.y+(across?0:calmShift(t,s.x)),0);
     }
     return grid.chart;
   }
-  // Check visible yarn changes once per design and palette. Several charts
-  // animate accent slots that resolve to the same yarn in two-colour sets.
-  let testedDesign, shapeMotion;
-  function needsShapeMotion(design) {
-    if (testedDesign===design) return shapeMotion;
-    testedDesign=design;
-    let changes=0;
-    for (let y=-16;y<16;y+=2) {
-      for (let x=-24;x<24;x+=2) {
-        const u=x+((y+16)>>1)%2;
-        if (tiles[design(u,y,0,8)]!==tiles[design(u,y,2,8)]) changes++;
-      }
-    }
-    return shapeMotion=changes<48;
+  function renderColor(index,data){
+    const berries=!data && pattern.value==='Holly' && tones.length<4;
+    const heart=!data && pattern.value==='Claddagh' && tones.length===3;
+    return (berries||heart)&&index===3?(tones.length===2?0:2):index;
   }
-  function paint(grid,context,before) {
+  function paint(grid,context) {
     const data=(photo || video) && frame(grid);
     if (video && !data) return;
     const chart=chartFor(grid,designs[pattern.value],data);
-    // Holly reverses the ground. On small palettes keep berries distinct
-    // from the pale background, even when accent slots share a yarn.
-    const berries=!data && !drawingMode && pattern.value==='Holly' && tones.length<4;
-    const heart=!data && !drawingMode && pattern.value==='Claddagh' && tones.length===3;
     context.fillStyle='#1c1017';
     context.fillRect(0,0,grid.width,grid.height);
     const width=Math.ceil(pitch*2);
-    const progress=transition ? ((pausedAt ?? performance.now())-transition.start)/1800 : 1;
-    if (progress>=1 || !moving || data) transition=null;
     let i=0;
-    for (const s of grid.cells) {
-      const color=(berries || heart) && chart[i]===3 ? (tones.length===2 ? 0 : 2) : chart[i];
-      s.shown=(transition && progress<s.reveal && before?.[i]) || tiles[color][s.variant];
-      i++;
+    for(const s of grid.cells){
+      s.shown=tiles[renderColor(chart[i++],data)][s.variant];
       context.drawImage(s.shown,s.left,s.top,width,width);
     }
   }
@@ -756,16 +744,12 @@ import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
     const playing=moving && pausedAt===null;
     pause.hidden=!!photo;
     pause.textContent=playing?'pause':'resume';
-    if (!moving || drawingMode || photo || video || panel.hidden) auto.checked=false;
-    auto.disabled=!moving || drawingMode || !!photo || !!video;
-    control('cycle').hidden=drawingMode || !!photo || !!video;
-    if (panel.hidden || !moving || photo || video) transition=null;
-    schedule();
+    drawButton.disabled=!!photo||!!video||!!pending;
     if (!moving && recorder) finish();
-    play.textContent = pausedAt!==null ? 'resume' : moving ? 'motion on' : 'motion off';
+    play.textContent = pausedAt!==null ? 'resume motion' : moving ? 'pause motion' : 'play motion';
     play.setAttribute('aria-pressed',String(playing));
     last = performance.now();
-    if (!moving && !panel.hidden && !photo && !video) draw();
+    if (!moving && !panel.hidden && !photo && !video) {time=0;draw();}
     if (photo || !playing || panel.hidden || document.hidden) {
       video?.pause();
       return;
@@ -798,6 +782,7 @@ import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
   close.onclick = () => {
     finish();
     panel.hidden = true;
+    if(drawingOpen)closeDrawing();
     if (photo || video || pending) removeMedia();
     panel.classList.remove('is-open');
     home.classList.remove('knit-open');
@@ -810,6 +795,7 @@ import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
       if (event.key==='Escape') {event.preventDefault();leave();}
       return;
     }
+    if (event.key === 'Escape' && drawingOpen) {event.preventDefault();closeDrawing();drawButton.focus();return;}
     if (event.key === 'Escape' && !panel.hidden && !document.querySelector('.how-overlay.is-visible')) close.click();
   },true);
   document.addEventListener('visibilitychange', () => {
@@ -838,10 +824,11 @@ import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
   };
   control('random').onclick = () => {
     rotation=0;
+    if(drawingOpen)closeDrawing();
     for (const item of [pattern,texture]) if (!item.disabled) different(item);
     if (!isCustom()) {
-      const index=+palette.value-1;
-      palette.value=String(1+(index+1+floor(Math.random()*(catalog.length-1)))%catalog.length);
+      const index=palette.value==='lithuania'?-1:+palette.value-1;
+      palette.value=String(1+(index+1+floor(Math.random()*(catalog.length-(index<0?0:1))))%catalog.length);
     }
     changeDesign();
   };
@@ -855,7 +842,7 @@ import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
   control('save').onclick = () => {
     // The full-screen preview has a different aspect ratio. Refresh the
     // fixed export grid at the current playback time before taking a PNG.
-    if (fullGrid) paint(art,ctx,transition?.before);
+    if (fullGrid) paint(art,ctx);
     canvas.toBlob(blob => download(blob,'png'));
   };
 

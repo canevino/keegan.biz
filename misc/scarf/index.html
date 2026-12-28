@@ -2,78 +2,83 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>scarf | keegan.biz</title>
 <style>
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;padding:24px clamp(14px,4vw,64px);background:#ece7d7;color:#11110f;font:16px Helvetica,Arial,sans-serif}
-header,footer,.row,nav,#colors,#ends,summary{display:flex;align-items:center;gap:12px}
-header,footer,summary{justify-content:space-between}
-h1{font-size:24px;margin:0;color:#006a44}a{color:#c1272d;text-decoration:none}
-button,select,input{font:inherit;color:#006a44;background:transparent;border:0;border-radius:0;min-width:0;max-width:100%;padding:0;accent-color:#006a44}
+:root{--paper:#ece7d7;--ink:#11110f;--green:#006a44;--red:#c1272d;--yellow:#fdb913}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;padding:24px clamp(14px,4vw,64px);background:var(--paper);color:var(--ink);font:16px Helvetica,Arial,sans-serif}
+header,footer,.actions,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between}h1,h2{margin:0;color:var(--green)}
+h1{font-size:24px}h2{font-size:18px;font-weight:700}
+a{color:var(--red);text-decoration:none}
+button,select,input{font:inherit;color:var(--green);background:transparent;border:0;border-radius:0;min-width:0;max-width:100%;padding:0;accent-color:var(--green)}
 button,summary,select,input[type=color]{cursor:pointer}
 button,summary{font-size:14px;font-weight:400;min-height:44px}
-button{color:#c1272d}
-button:hover,a:hover{color:#006a44}summary:hover{color:#c1272d}
-:is(a,button,summary,select,input):focus-visible{outline:2px solid #006a44;outline-offset:3px}
-header .row{gap:0 22px;flex-wrap:wrap;justify-content:flex-end}
+button{color:var(--red);text-align:left}
+button:hover,a:hover,summary:hover{color:var(--green)}
+button:disabled{color:#6d685c;cursor:default}
+:is(a,button,summary,select,input,canvas):focus-visible{outline:2px solid var(--green);outline-offset:3px}
 #shuffle{font-weight:700}
 #view{overflow:auto;padding:clamp(16px,3vw,36px) 0 0}
-canvas{display:block;width:100%}
-.zoom canvas{width:max(220%,1600px)}
-footer{font-size:12px;flex-wrap:wrap;gap:0 12px}
-#notice{color:#c1272d;order:3;flex-basis:100%;font-size:14px}
+#scarf-preview{display:block;width:100%}
+.zoom #scarf-preview{width:max(220%,1600px)}
+footer{font-size:12px;gap:0 12px}
+#notice{color:var(--red);order:3;flex-basis:100%;font-size:14px}
 #notice:empty{display:none}
-body>main,body>footer:last-of-type{max-width:760px;margin:16px auto}
-main .wording{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
-nav{gap:22px;margin:18px 0 14px;flex-wrap:wrap}
-main nav button{flex:0 0 auto;min-height:44px;font-size:16px}
-main nav button[aria-pressed=true]{color:#006a44;font-weight:700}
+main,body>footer:last-of-type{max-width:950px;margin:28px auto}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px;align-items:start}
+main>section{display:grid;gap:12px;min-width:0}
+#settings-colors{grid-column:1/-1}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;align-items:end}
 .full{grid-column:1/-1}
 label,.caption{display:grid;min-width:0;gap:3px;font-size:13px;font-weight:400}
-label.row{min-height:44px;gap:7px}
+label.row{min-height:44px;gap:7px;flex-wrap:nowrap}
 input[type=checkbox]{width:17px;height:17px;margin:0}
-select,input:not([type=checkbox],[type=color]){width:100%;margin:0;height:44px;font-size:16px;font-weight:400}
-input[type=search],#words{background:#fff3;padding-inline:6px}
-#words{font-weight:400;font-size:16px}
-summary{list-style:none}
+select,input:not([type=checkbox],[type=color]){width:100%;margin:0;min-height:44px;font-size:16px;font-weight:400}
+input[type=search],#words{background:#fff5;padding-inline:8px}
+#words{font-weight:400;font-size:18px}
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;color:var(--green)}
 summary::-webkit-details-marker{display:none}
-summary::after{content:'+';font-size:20px;color:#c1272d}
+summary::after{content:'+';font-size:20px;color:var(--red)}
 details[open]>summary::after{content:'−'}
 details .grid{padding:2px 0 12px}
-#colors,#ends{gap:10px}
+#colors,#ends{display:flex;gap:10px;align-items:end}
 #colors label,#ends label{flex:1;min-width:0}
 input[type=color]{width:100%;height:44px}
 #ends select{width:100%;font-size:16px}
 .strand-name{display:flex;align-items:center;gap:6px}
 .strand-swatch{width:12px;height:12px;flex:0 0 12px}
-#type,#word,#random-design,#random-colors{justify-self:start}
-@media(max-width:520px){
- header{flex-wrap:wrap;gap:0}
- header .row{width:100%;justify-content:flex-start}
- .grid{gap:12px}
- #colors,#ends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+dialog{background:var(--paper);color:var(--ink);border:0;padding:22px;max-width:min(960px,95vw);max-height:90dvh;width:100%;overflow:auto}
+dialog::backdrop{background:#11110f75}
+.draw-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.draw-controls{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center}
+.draw-controls label{min-width:110px}
+.draw-scroll{overflow:auto;max-height:48dvh;margin:8px 0 12px;background:var(--paper)}
+#draw-grid{display:block;touch-action:none;cursor:crosshair;width:100%;height:auto;image-rendering:pixelated}
+#draw-grid.detail{width:calc(var(--grid-width)*4px);max-width:none}
+#draw-yarns{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+#draw-yarns button{display:flex;align-items:center;gap:6px;color:var(--ink)}
+#draw-yarns button[aria-pressed=true]{font-weight:700;color:var(--green)}
+.draw-swatch{width:16px;height:16px;display:inline-block;border:1px solid var(--ink)}
+#draw-status{font-size:12px;min-height:1.3em}
+#draw-apply{font-weight:700}
+@media(max-width:700px){
+ header{gap:0}header .actions{width:100%;justify-content:flex-start}
+ main{grid-template-columns:1fr;gap:24px}#settings-colors{grid-column:auto}
+ .grid{gap:12px}#colors,#ends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
  #colors label,#ends label{font-size:12px}
- nav{gap:18px}
- nav button{font-size:16px}
+ dialog{padding:14px}
 }
 </style>
-<header><h1>scarf</h1><div class="row"><button id="shuffle">randomize all</button><button id="reset">reset</button><button id="save">save PNG</button></div></header>
-<div id="view"><canvas width="3352" height="634" aria-label="Knitted scarf preview"></canvas></div>
+<header><h1>scarf</h1><div class="actions"><button id="shuffle">randomize all</button><button id="reset">reset</button><button id="save">save PNG</button></div></header>
+<div id="view"><canvas id="scarf-preview" width="3352" height="634" aria-label="Knitted scarf preview"></canvas></div>
 <footer><span><span id="dims"></span></span><span id="notice" role="status"></span><button id="zoom">zoom in</button></footer>
 <main>
-<div class="wording"><label>text<input id="words" value="KEEGAN.BIZ" maxlength="40"></label><label class="row"><input type="checkbox" id="show" checked>show text</label></div>
-<nav aria-label="scarf settings">
-<button type="button" aria-controls="settings-design" aria-pressed="true">design</button>
-<button type="button" aria-controls="settings-type" aria-pressed="false">type</button>
-<button type="button" aria-controls="settings-colors" aria-pressed="false">colors</button>
-</nav>
-<section id="settings-design" class="grid">
+<section id="settings-design"><h2>design</h2><div class="grid">
 <label class="full">pattern<select id="pattern"></select></label>
-<button id="random-design" class="full">random design</button>
+<div class="actions full"><button type="button" id="draw-pattern">draw your own</button><button id="random-design">random design</button></div>
 <label>length<select id="length"><option>regular</option><option>long</option></select></label>
-<label>border<select id="edge"></select></label>
-<label class="full">repeat size<input type="range" id="size" min="1" max="42" value="16"></label>
-<details class="full"><summary>end panels</summary><div class="grid">
+<label>repeat size<input type="range" id="size" min="1" max="42" value="16"></label>
+<details class="full"><summary>border &amp; ends</summary><div class="grid">
+<label class="full">border<select id="edge"></select></label>
 <label>left end<select id="panels"></select></label><label>right end<select id="right"></select></label>
 <label class="row full"><input type="checkbox" id="flip" checked>mirror right end</label>
 <label>panel width<input id="zone" type="range" min="36" max="108" value="72"></label>
@@ -85,8 +90,8 @@ input[type=color]{width:100%;height:44px}
 <label class="full">PNG or SVG<input id="center-art" type="file" accept=".png,.svg,image/png,image/svg+xml"></label>
 <span class="caption" id="center-art-status" role="status"></span><button type="button" id="center-art-clear" hidden>remove center artwork</button>
 </div></details>
-</section>
-<section id="settings-type" class="grid" hidden>
+</div></section>
+<section id="settings-type"><h2>text</h2><div class="grid"><div class="full"><label>text<input id="words" value="KEEGAN.BIZ" maxlength="40"></label><label class="row"><input type="checkbox" id="show" checked>show text</label></div>
 <label>find a font<input id="search" type="search"></label>
 <label>font<select id="font"></select></label>
 <button id="word">random word</button><button id="type">random type</button>
@@ -106,19 +111,28 @@ input[type=color]{width:100%;height:44px}
 <label>shadow yarn<select id="shadowColor"></select></label>
 <label>distortion<input id="wave" type="range" min="-5" max="5" value="0"></label>
 </div></details>
-</section>
-<section id="settings-colors" class="grid" hidden>
+</div></section>
+<section id="settings-colors"><h2>colors</h2><div class="grid">
 <label>yarns<select id="count"></select></label>
 <button id="random-colors">random colors</button>
 <div id="colors" class="full"></div>
 <details name="scarf-fine" class="full"><summary>fringe colors</summary><div id="ends"></div></details>
-</section>
+</div></section>
 </main>
+<dialog id="draw-editor" aria-labelledby="draw-title">
+ <div class="draw-head"><h2 id="draw-title">draw pattern</h2><button type="button" id="draw-cancel">cancel</button></div>
+ <div id="draw-yarns" aria-label="drawing yarn"></div>
+ <div class="draw-controls"><button type="button" id="draw-clear">clear</button><button type="button" id="draw-fit" aria-pressed="false">detail</button><label id="draw-position-row" hidden>position<input id="draw-position" type="range" min="0" max="100" value="50"></label></div>
+ <div class="draw-scroll" id="draw-scroll"><canvas id="draw-grid" tabindex="0" aria-label="Stitch grid; use arrow keys to move and space to paint"></canvas></div>
+ <div id="draw-status" role="status" aria-live="polite"></div>
+ <div class="actions"><button type="button" id="draw-apply">apply pattern</button></div>
+</dialog>
 <footer><a href="/misc/">misc</a><span>single side · preview only</span></footer>
 <script type="module">
 import { wadaPalettes } from '/splat/engine/wada.js';
 import { createPatterns, categories, labelFor } from '/misc/stitch-patterns.js';
 import { loadMotif, motifCell } from './motif.js';
+import { seedBody, bodyCell, clearBody, drawLine, gridPoint } from './drawing.js';
 'use strict';
 const $=id=>document.getElementById(id), val=id=>$(id).selectedIndex;
 const fontSelect=$('font'),fontSearch=$('search'),defaults={font:'helvetica'};
@@ -317,7 +331,7 @@ function yarn(purl, variant, size) {
         g.stroke();
       }
       g.lineCap = "butt";
-      for (const [width, alpha] of [[.47,.05],[.35,.13],[.28,.26]]) {
+      for (const [width, alpha] of [[.47,.025],[.35,.06],[.28,.11]]) {
         g.strokeStyle = 'rgba(0,0,0,' + alpha + ')';
         g.lineWidth = width;
         line(0,0);
@@ -328,20 +342,20 @@ function yarn(purl, variant, size) {
       g.lineWidth = 1.65 / steps;
       for (let i = 0; i <= steps; i++) {
         const q = 2*i/steps - 1;
-        const light = Math.sqrt(1-q*q) * .70 + .32 - .16*q;
+        const light = .82 + .16*Math.sqrt(1-q*q) - .06*q;
         const ramp = purl ? g.createLinearGradient(-.59,0,.59,0) : g.createLinearGradient(0,.58,0,-.57);
-        for (const [t,v] of [[0,.42],[.19,.82],[.48,1],[.71,.92],[1,.28]]) {
-          const ply = .92 + .08 * cos(q*7 + phase + t*16);
-          const value = floor(268 * light * ply * v * (purl ? .71 : 1));
+        for (const [t,v] of [[0,.73],[.19,.94],[.48,1],[.71,.96],[1,.72]]) {
+          const ply = .96 + .04 * cos(q*7 + phase + t*16);
+          const value = Math.min(255,floor(255 * light * ply * v * (purl ? .85 : 1)));
           ramp.addColorStop(t,'rgb('+[value,value,value]+')');
         }
         g.strokeStyle = ramp;
         line(q,0);
       }
-      for (let i=0; i<200; i++) {
+      for (let i=0; i<110; i++) {
         const flyaway = i < 16;
         g.lineWidth = flyaway ? .007 : .005 + rand()*.01;
-        g.strokeStyle = rand() < .54 ? 'rgba(255,255,255,.16)' : 'rgba(0,0,0,.086)';
+        g.strokeStyle = rand() < .54 ? 'rgba(255,255,255,.09)' : 'rgba(0,0,0,.045)';
         line(0, flyaway ? 1.05 + rand()*.62 : .35 + rand()*.72, rand()*tau);
       }
     }
@@ -361,7 +375,7 @@ function yarn(purl, variant, size) {
     g.drawImage(source,0,0,width,width);
     return tile;
   }
-const canvas=document.querySelector('canvas'), g=canvas.getContext('2d');
+const canvas=$('scarf-preview'), g=canvas.getContext('2d');
 let W=464;
 const H=84,X=284,Y=46,dx=6,dy=542/H;
 let chart=new Uint8Array(W*H);
@@ -396,13 +410,8 @@ options($('frame'),['none','line','double','solid panel']);
 const endsList=['body','bands','checks','diamonds','heart','knot','racing','star','flower','three bands','shamrock'];
 options($('panels'),endsList);options($('right'),['same',...endsList]);
 options($('count'),[2,3,4,5]);
-const switches=document.querySelectorAll('nav button[aria-controls]');
-for(const button of switches)button.onclick=()=>{
- for(const item of switches){
-  item.setAttribute('aria-pressed',String(item===button));
-  $(item.getAttribute('aria-controls')).hidden=item!==button;
- }
-};
+const customOption=new Option('your drawing','custom:draw');customOption.disabled=true;$('pattern').append(customOption);
+let customBody=null;
 const yarnNames=['base','text','pattern','border','ends'];
 const inks=['173d33','fff1c8','eb602a','81b7de','db8fad'].map((v,i)=>{
  const e=document.createElement('input');e.type='color';e.value='#'+v;
@@ -460,6 +469,7 @@ function setFont(key){
  fontSearch.value='';rebuildFontList();fontSelect.value=key;fontSelect.onchange()
 }
 function resetScarf(){
+ customBody=null;customOption.disabled=true;
  removeArtwork('end');removeArtwork('center');
  ['006a44','fdb913','c1272d','81b7de','db8fad'].forEach((c,i)=>inks[i].value='#'+c);
  $('count').value=3;palette(true);
@@ -512,21 +522,12 @@ function panelAt(mode,u,y,w,b,a,c){
  }
 }
 
-function chartFace(n){
- const width=val('length')?772:464;
- if(W!==width){W=width;chart=new Uint8Array(W*H)}
- if(canvas.width!==2*X+W*dx)canvas.width=2*X+W*dx;
- $('dims').textContent=W+' × 84 stitches';
- const [body,edge,frame,end]=['pattern','edge','frame','panels'].map(val);
- const right=val('right')?val('right')-1:end;
- const s=num('size'),a=n>2?2:1,b=n>3?3:1,c=n>4?4:n>3?3:a;
- const zone=num('zone'),bands=num('bands'),flip=$('flip').checked;
- const hasLeft=!!(end||artwork.end),hasRight=!!(right||artwork.end);
- const inset=edge?10:2,centerLeft=(hasLeft?zone:0)+3,centerRight=W-(hasRight?zone:0)-3;
- const name=$('pattern').value, sample=stitch[name],scale=Math.max(1,Math.round(s/12));
+function bodySampler(width,n){
+ const body=val('pattern'),s=num('size'),a=n>2?2:1;
+ const name=$('pattern').value,sample=stitch[name],scale=Math.max(1,Math.round(s/12));
  const map=[0,1,a,n>3?3:name==='Holly'?(n===2?0:2):1];
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-  const i=y*W+x,h=Math.min(x,W-1-x),v=Math.min(y,H-1-y),r=abs(y-41.5);
+ if(name==='custom:draw'&&customBody)return (x,y)=>bodyCell(customBody,x,y,width,n);
+ return (x,y)=>{const W=width,h=Math.min(x,W-1-x),v=Math.min(y,H-1-y),r=abs(y-41.5);
   let k=0;
   switch(body){
    case 0:break;
@@ -541,8 +542,26 @@ function chartFace(n){
     const py=p*.85;
     k=((x-W/2+.5)/p-Math.floor((x-W/2+.5)/p)-.5)**2+((v+.5)/py-Math.round((v+.5)/py))**2<.146**2?a:0;break
    }
-   default:k=map[sample(floor((x-W/2)/scale),floor((y-42)/scale),0)]
+   default:k=sample?map[sample(floor((x-W/2)/scale),floor((y-42)/scale),0)]:0
   }
+ return k||0;
+ };
+}
+function chartFace(n){
+ const width=val('length')?772:464;
+ if(W!==width){W=width;chart=new Uint8Array(W*H)}
+ if(canvas.width!==2*X+W*dx)canvas.width=2*X+W*dx;
+ $('dims').textContent=W+' × 84 stitches';
+ const [body,edge,frame,end]=['pattern','edge','frame','panels'].map(val);
+ const right=val('right')?val('right')-1:end;
+ const s=num('size'),a=n>2?2:1,b=n>3?3:1,c=n>4?4:n>3?3:a;
+ const zone=num('zone'),bands=num('bands'),flip=$('flip').checked;
+ const hasLeft=!!(end||artwork.end),hasRight=!!(right||artwork.end);
+ const inset=edge?10:2,centerLeft=(hasLeft?zone:0)+3,centerRight=W-(hasRight?zone:0)-3;
+ const sampleBody=bodySampler(W,n);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const i=y*W+x,h=Math.min(x,W-1-x),v=Math.min(y,H-1-y);
+  let k=sampleBody(x,y);
   const mode=x<W/2?end:right;
   if(artwork.end&&h<zone){
    const left=x<W/2?2:W-zone+2;
@@ -657,13 +676,13 @@ function fringe(side,colors,g){
    const color=colors[strands[k].selectedIndex];
    // A soft underlayer closes the gaps between adjacent yarns.
    g.strokeStyle=color;g.lineWidth=9;path(0,0,-12,0);
-   g.strokeStyle='rgba(24,14,6,.26)';g.lineWidth=8.8;path(0,0,-12,0);
+   g.strokeStyle='rgba(24,14,6,.12)';g.lineWidth=8.8;path(0,0,-12,0);
    g.strokeStyle=color;g.lineWidth=5.7;path(0,0,-5,0);
    for(let f=0;f<26;f++){
     const fly=f>=22,angle=rand()*6.28,radius=fly?4+rand()*2:1.2+rand()*2.8;
     const end=rand()*14-7,fuzz=fly?.75:.18;
     g.strokeStyle=color;g.lineWidth=fly?.45:.96;path(radius,angle,end,fuzz);
-    g.strokeStyle=f%3?'rgba(16,9,5,.18)':'rgba(255,251,235,.16)';
+    g.strokeStyle=f%3?'rgba(16,9,5,.075)':'rgba(255,251,235,.08)';
     g.lineWidth=fly?.35:.7;g.stroke()
    }
   }
@@ -729,6 +748,7 @@ let tiles=[],last=[],pending=false,failed=false,raf;
 function draw(){
  cancelAnimationFrame(raf);
  const colors=inks.filter(e=>!e.hidden).map(e=>e.value);
+ $('size').disabled=$('pattern').value==='custom:draw';
  const warning=chartFace(colors.length);
  // A palette slot can be enabled without appearing anywhere on this chart.
  // Resolve automatic picks before either renderer looks up its cache key.
@@ -753,7 +773,7 @@ function draw(){
   g.drawImage(tile,side===1?X+W*dx-6:0,0)
  }
  fringeKey=key;
- g.fillStyle="#271b1b";g.fillRect(X,Y,W*dx,H*dy);
+ g.fillStyle=colors[0];g.fillRect(X,Y,W*dx,H*dy);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const i=y*W+x;
   g.drawImage(tiles[chart[i]][floor(3+2.99*sin(i*73.41))],X+dx*x-3,Math.round(Y+dy*(y+.5)-7.5),12,15)
@@ -766,7 +786,6 @@ function draw(){
   const base=strands[0].selectedIndex,pitch=542/102;
   g.fillStyle=colors[base];g.fillRect(-14,0,32,542);
   g.save();g.beginPath();g.rect(-14,0,32,542);g.clip();
-  g.fillStyle='#130a0944';g.fillRect(-14,0,32,542);
   for(let col=0;col<6;col++){
    g.save();g.translate(-11+col*5.2,0);
    const reverse=col===2||col===3;
@@ -779,14 +798,8 @@ function draw(){
    g.restore()
   }
   g.restore();
-  const roll=g.createLinearGradient(-18,0,21,0);
-  for(const [t,c] of [[0,'#0000'],[.10,'#130b0955'],[.16,'#fff2'],[.26,'#0003'],[.49,'#fff1'],[.75,'#0002'],[.86,'#fff1'],[.92,'#130b0955'],[1,'#0000']])roll.addColorStop(t,c);
-  g.fillStyle=roll;g.fillRect(-18,0,39,542);
   g.restore()
  }
- const light=g.createLinearGradient(0,Y,0,Y+542);
- for(const [p,color] of [[0,'#0005'],[.035,'#fff2'],[.11,'#0001'],[.4,'#fff0'],[.94,'#0000'],[1,'#0004']])light.addColorStop(p,color);
- g.fillStyle=light;g.fillRect(X,Y,W*dx,542);
  if(reliefBytes){
   const tile=reliefFor(colors);
   g.drawImage(tile,X-258,Y-10);
@@ -794,6 +807,95 @@ function draw(){
  }
 }
 function refresh(){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
+
+// The editor seeds every body stitch directly from the active sampler.
+// Ends, border, lettering and uploads remain separate overlays.
+const editor=$('draw-editor'), drawGrid=$('draw-grid'), drawContext=drawGrid.getContext('2d'), drawScroll=$('draw-scroll');
+let draft=null, pen=1, cursor=null, previous=null, activePointer=null, drawColors=[];
+function drawStatus(message=''){
+ const here=cursor?'stitch '+(cursor.x+1)+', '+(cursor.y+1)+' · '+yarnNames[pen]:'';
+ $('draw-status').textContent=message||here;
+}
+function renderDraft(){
+ if(!draft)return;
+ const image=drawContext.createImageData(draft.width,draft.height);
+ const rgb=drawColors.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
+ for(let i=0;i<draft.data.length;i++){const c=rgb[Math.min(draft.data[i],rgb.length-1)];image.data.set([c[0],c[1],c[2],255],4*i);}
+ drawContext.putImageData(image,0,0);
+ if(cursor&&document.activeElement===drawGrid){
+  drawContext.strokeStyle='#fff';drawContext.lineWidth=.22;drawContext.strokeRect(cursor.x+.11,cursor.y+.11,.78,.78);
+  drawContext.strokeStyle='#11110f';drawContext.lineWidth=.12;drawContext.strokeRect(cursor.x+.24,cursor.y+.24,.52,.52);
+ }
+}
+function updateDrawPosition(){
+ const max=Math.max(0,drawScroll.scrollWidth-drawScroll.clientWidth);
+ $('draw-position').value=max?Math.round(100*drawScroll.scrollLeft/max):50;
+}
+function setDrawDetail(on){
+ drawGrid.classList.toggle('detail',on);
+ $('draw-fit').setAttribute('aria-pressed',String(on));
+ $('draw-fit').textContent=on?'fit grid':'detail';
+ $('draw-position-row').hidden=!on;
+ if(on)drawScroll.scrollLeft=(drawScroll.scrollWidth-drawScroll.clientWidth)/2;
+ else drawScroll.scrollLeft=0;
+ updateDrawPosition();
+}
+$('draw-fit').onclick=()=>setDrawDetail(!drawGrid.classList.contains('detail'));
+$('draw-position').oninput=()=>drawScroll.scrollLeft=($('draw-position').value/100)*Math.max(0,drawScroll.scrollWidth-drawScroll.clientWidth);
+drawScroll.addEventListener('scroll',updateDrawPosition,{passive:true});
+function setPen(i){
+ pen=i;
+ for(const b of $('draw-yarns').querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.yarn===i));
+ drawStatus();
+}
+$('draw-pattern').onclick=()=>{
+ const width=val('length')?772:464,n=+$('count').value;
+ drawColors=inks.slice(0,n).map(e=>e.value);
+ draft=seedBody(width,H,bodySampler(width,n));
+ drawGrid.width=width;drawGrid.height=H;drawGrid.style.setProperty('--grid-width',String(width));
+ $('draw-yarns').replaceChildren(...drawColors.map((color,i)=>{
+  const b=document.createElement('button');b.type='button';b.dataset.yarn=String(i);b.setAttribute('aria-pressed','false');
+  const swatch=document.createElement('span');swatch.className='draw-swatch';swatch.style.backgroundColor=color;
+  b.append(swatch,yarnNames[i]);b.onclick=()=>setPen(i);return b;
+ }));
+ cursor={x:Math.floor(width/2),y:Math.floor(H/2)};previous=null;activePointer=null;
+ setPen(Math.min(2,n-1));editor.showModal();setDrawDetail(true);renderDraft();
+ drawGrid.focus();drawStatus('edit the current body pattern, or clear it');
+};
+function finishDrawPointer(ev){
+ if(ev.pointerId!==activePointer)return;
+ if(drawGrid.hasPointerCapture(ev.pointerId))drawGrid.releasePointerCapture(ev.pointerId);
+ activePointer=null;previous=null;
+}
+drawGrid.addEventListener('pointerdown',ev=>{
+ if(!draft||activePointer!==null||ev.button!==0)return;
+ const p=gridPoint(drawGrid.getBoundingClientRect(),draft.width,draft.height,ev.clientX,ev.clientY);
+ if(!p)return;ev.preventDefault();drawGrid.focus();activePointer=ev.pointerId;drawGrid.setPointerCapture(ev.pointerId);
+ previous=cursor=p;drawLine(draft,p,p,pen);renderDraft();drawStatus();
+});
+drawGrid.addEventListener('pointermove',ev=>{
+ if(!draft||ev.pointerId!==activePointer)return;
+ const p=gridPoint(drawGrid.getBoundingClientRect(),draft.width,draft.height,ev.clientX,ev.clientY);
+ if(!p)return;drawLine(draft,previous||p,p,pen);cursor=previous=p;renderDraft();drawStatus();
+});
+for(const name of ['pointerup','pointercancel','lostpointercapture'])drawGrid.addEventListener(name,finishDrawPointer);
+drawGrid.addEventListener('keydown',ev=>{
+ if(!draft||!cursor)return;
+ const steps={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+ if(ev.key in steps){ev.preventDefault();const [dx,dy]=steps[ev.key];cursor={x:Math.max(0,Math.min(draft.width-1,cursor.x+dx)),y:Math.max(0,Math.min(draft.height-1,cursor.y+dy))};
+  const left=cursor.x*drawGrid.clientWidth/draft.width;if(left<drawScroll.scrollLeft)drawScroll.scrollLeft=left;else if(left>drawScroll.scrollLeft+drawScroll.clientWidth-8)drawScroll.scrollLeft=left-drawScroll.clientWidth+8;
+ }else if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();drawLine(draft,cursor,cursor,pen);}else return;
+ renderDraft();drawStatus();
+});
+drawGrid.addEventListener('blur',renderDraft);
+$('draw-clear').onclick=()=>{if(draft){clearBody(draft);renderDraft();drawStatus('blank body pattern');}};
+$('draw-apply').onclick=()=>{
+ if(!draft)return;customBody={width:draft.width,height:draft.height,data:draft.data.slice()};
+ customOption.disabled=false;$('pattern').value=customOption.value;editor.close();refresh();
+};
+$('draw-cancel').onclick=()=>editor.close();
+editor.addEventListener('close',()=>{draft=null;cursor=null;previous=null;activePointer=null;$('draw-pattern').focus();});
+
 rebuildFontList();
 fontSearch.onfocus=loadFontCatalog;
 fontSearch.oninput=rebuildFontList;

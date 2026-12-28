@@ -2169,8 +2169,8 @@
     }
 
   </style>
-  <link rel="stylesheet" href="/misc/knit.css?v=stitch-7">
-  <script type="module" src="/misc/knit.js?v=stitch-6"></script>
+  <link rel="stylesheet" href="/misc/knit.css?v=stitch-9">
+  <script type="module" src="/misc/knit.js?v=stitch-9"></script>
 <style>
 .home #scarf { top: calc(50% + 184px); }
 @media(max-width:700px){ .home #scarf { top: calc(50% + 168px); } }
@@ -2975,7 +2975,7 @@
           <canvas width="1440" height="900" aria-label="Knitted swatch"></canvas>
           <div class="letterpress-actions knit-primary">
             <button id="knit-random">randomize</button>
-            <button id="knit-play" aria-pressed="false">motion off</button>
+            <button id="knit-play" aria-pressed="false">play motion</button>
             <button id="knit-expand">full screen</button>
             <button id="knit-files" aria-expanded="false" aria-controls="knit-tools">files</button>
           </div>
@@ -2984,21 +2984,20 @@
             <button id="knit-record">save video</button>
           </div>
           <div class="knit-controls">
-            <label>pattern<select id="knit-pattern"><option>rosette</option><option>tide</option><option>contour</option><option>fir</option></select></label>
-            <label>palette<select id="knit-palette"></select></label>
-            <label>texture<select id="knit-stitch"><option>jersey</option><option>rib</option><option>seed</option></select></label>
-            <label>density<input id="knit-density" type="range" min="56" max="144" step="4" value="100"></label>
-          </div>
-          <div class="letterpress-actions knit-secondary">
-            <button id="knit-draw" aria-controls="knit-drawing" aria-expanded="false">draw pattern</button>
-            <button id="knit-rotate" title="Change yarn order"><span id="knit-colors" aria-hidden="true"></span>swap colors</button>
-            <label id="knit-cycle"><input type="checkbox" id="knit-auto"> auto change (30s)</label>
+            <div class="knit-field"><label for="knit-pattern">pattern</label><select id="knit-pattern"></select><button id="knit-draw" aria-controls="knit-drawing" aria-expanded="false">draw pattern</button></div>
+            <div class="knit-field"><label for="knit-palette">palette</label><select id="knit-palette"></select><button id="knit-rotate" title="Change yarn order"><span id="knit-colors" aria-hidden="true"></span>swap colors</button></div>
+            <details class="knit-options"><summary>settings</summary><div>
+              <label>texture<select id="knit-stitch"><option>jersey</option><option>rib</option><option>seed</option></select></label>
+              <label>density<input id="knit-density" type="range" min="56" max="144" step="4" value="100"></label>
+            </div></details>
           </div>
           <div id="knit-drawing" hidden>
             <label>layout<select id="knit-draw-layout"><option value="repeat">repeat tile</option><option value="single">one large motif</option></select></label>
             <div id="knit-draw-yarns" role="group" aria-label="Brush yarn"></div>
-            <canvas id="knit-draw-grid" width="576" height="432" tabindex="0" aria-label="24 by 24 stitch chart. Use arrow keys to move, space to paint, or drag to draw"></canvas>
+            <div class="knit-chart-head"><span id="knit-draw-size"></span><button id="knit-draw-pan" aria-pressed="false" hidden>move chart</button><button id="knit-draw-zoom" aria-pressed="false">zoom in</button></div>
+            <div id="knit-draw-scroll"><canvas id="knit-draw-grid" width="576" height="432" tabindex="0" aria-label="Stitch chart. Use arrow keys to move, space to paint, or drag to draw"></canvas></div>
             <div class="letterpress-actions"><button id="knit-draw-erase" aria-pressed="false">erase</button><button id="knit-draw-undo" disabled>undo</button><button id="knit-draw-clear">clear</button></div>
+            <div class="letterpress-actions"><button id="knit-draw-apply">apply pattern</button><button id="knit-draw-cancel">cancel</button></div>
           </div>
           <button class="how-link" type="button" data-how="stitch">how it works</button>
         </div>
@@ -3024,6 +3023,7 @@
     const panel=document.getElementById('scarf-panel'), close=panel.querySelector('button');
     const frame=document.getElementById('scarf-frame');
     function escape(e){
+      if(frame.contentDocument?.getElementById('draw-editor')?.open)return;
       if(e.key==='Escape' && !panel.hidden && !document.querySelector('.how-overlay.is-visible')) close.click();
     }
     document.addEventListener('keydown',escape);
@@ -3039,7 +3039,7 @@
         #view { padding:6px 0 0 }
         main { margin:18px 0 0 }
         header { margin:0 0 8px }
-        header .row { width:100% }
+        header .actions { width:100% }
       `;
       doc.head.append(style);
       doc.addEventListener('keydown',escape);
@@ -3055,10 +3055,11 @@
       home.classList.add('scarf-open');
       panel.hidden=false;panel.classList.add('is-open');
       launch.setAttribute('aria-expanded','true');
-      if(!frame.hasAttribute('src'))frame.src='/misc/scarf/?v=ui-1';
+      if(!frame.hasAttribute('src'))frame.src='/misc/scarf/?v=draw-layout-1';
       close.focus({preventScroll:true});
     };
     close.onclick=()=>{
+      const editor=frame.contentDocument?.getElementById('draw-editor');if(editor?.open)editor.close();
       panel.hidden=true;panel.classList.remove('is-open');
       home.classList.remove('scarf-open');
       launch.setAttribute('aria-expanded','false');
@@ -3117,8 +3118,8 @@
       ],
       sports: ["ESPN supplies fixtures and standings. Live Yankees scores refresh every 30 seconds from MLB."],
       letters: ["Canvas layers ink textures over type from system fonts or Fontsource. Words come from Random Word API or a local list."],
-      stitch: ["Each stitch gets a color from a pattern, image or video frame. The palettes come from Sanzo Wada’s A Dictionary of Color Combinations."],
-      scarf: ["Scarf uses Stitch’s patterns and the same font and word sources as Letters. Random colors come from Sanzo Wada’s A Dictionary of Color Combinations. Canvas draws and shades the knit loops and fringe fibers procedurally."]
+      stitch: ["Canvas draws fixed loops from a counted pattern, drawing or image/video frame. The yarn colors come from Sanzo Wada’s A Dictionary of Color Combinations or a custom palette. Motion shifts a few chart cells by one stitch; the yarn itself stays put."],
+      scarf: ["Scarf builds an 84-row stitch grid from repeating Stitch patterns, an editable drawing or local artwork. Lettering from the Letters font library is rasterized into the grid; outlines, shadows and frames are assigned whole stitches.", "Canvas draws each knit loop from curved strands and small seeded variations. The fringes use three twisted strands per bundle, following a shared curve. Colors are assigned from Sanzo Wada’s A Dictionary of Color Combinations or individual yarn colors."]
     };
 
     function openHow(
