@@ -1,192 +1,633 @@
 <!doctype html>
-<html lang=en>
-<meta charset=utf-8>
-<meta name=viewport content="width=device-width,initial-scale=1">
-<meta name=robots content="noindex,nofollow">
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <title>Penny Farthing • Menu studio</title>
 <style>
-@font-face{font-family:Heading;src:url(heading.ttf)}
+@font-face{font-family:"Menu Cormorant";src:url("heading.ttf") format("truetype");font-weight:700;font-style:italic;font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;color:#232640;background:#f5f4f1;font:14px system-ui}
-header,nav,.bar,.row{display:flex;align-items:center;gap:7px}
-header{background:white;padding:16px 3vw;border-bottom:1px solid #ddd;justify-content:space-between;flex-wrap:wrap}
+body{margin:0;color:#232640;background:#fff;font:14px system-ui}
+header,nav,.bar,.row,.options{display:flex;align-items:center;gap:8px}
+header{padding:16px 3vw;border-bottom:1px solid #ddd;justify-content:space-between;flex-wrap:wrap}
 a{color:#91193c;text-decoration:none;font-weight:650}
-h1{font:30px Heading,serif;margin:3px 0 0}
-button,input{font:inherit;border:1px solid #dcdad6;background:white;color:inherit;border-radius:6px;padding:9px;min-width:0}
+h1{font:italic 700 30px "Menu Cormorant",Georgia,serif;margin:4px 0 0}
+button,input,select,textarea{font:inherit;border:1px solid #dcdad6;background:white;color:inherit;padding:9px;min-width:0;border-radius:0}
 button{cursor:pointer;font-weight:550}
 button:hover{border-color:#91193c;color:#91193c}
 #print{background:#91193c;color:white;padding-inline:16px}
-main{display:grid;grid-template-columns:minmax(365px,34%) 1fr;gap:3vw;padding:24px 3vw}
-section{background:white;border:1px solid #deddd8;border-radius:10px;margin:12px 0;padding:14px}
-input{width:100%}
-.bar input{font:22px Heading,serif;border:0;border-bottom:1px solid #ddd;border-radius:0}
+main{display:grid;grid-template-columns:minmax(360px,34%) minmax(0,1fr);gap:3vw;padding:24px 3vw}
+section{margin:17px 0;padding:12px 0;border-top:1px solid #deddd8}
+input,textarea{width:100%}
+textarea{resize:vertical;line-height:1.3;min-height:70px}
+.bar input{font:italic 700 22px "Menu Cormorant",Georgia,serif;border:0;border-bottom:1px solid #ddd}
 .bar button,.row button{border:none;padding:6px;min-width:26px;font-size:17px}
-button:disabled{opacity:.22;cursor:default}
-article{padding:12px 0;border-bottom:1px solid #eee;margin-bottom:8px}
-article>input{margin-top:5px;color:#575764}
+button:disabled{opacity:.3;cursor:default}
+article{padding:12px 0;border-bottom:1px solid #eee;margin-bottom:7px}
+article>textarea,section>textarea{margin-top:6px;color:#575764}
 .row input:nth-child(2){width:29%;flex:none}
 aside{position:sticky;top:14px;align-self:start;max-height:96vh;overflow:auto;padding:0 8px 16px}
-svg{display:block;width:100%;height:auto;background:white;box-shadow:0 2px 8px #24202f18}
+figure svg{display:block;width:100%;height:auto;background:white;box-shadow:0 2px 8px #24202f18}
 figure{margin:12px 0 22px}
 figcaption{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
-small,figcaption{color:#585963;font-size:13px}
+small,figcaption,.hint{color:#585963;font-size:12px;line-height:1.4}
+.options{flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #deddd8;align-items:flex-end}
+.options label,.section-layout label{display:flex;flex-direction:column;gap:4px;font-size:12px}
+.section-layout{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
+.section-layout input{width:auto}
+#wifi-group{margin-top:12px}
+#wifi-group label{display:block}
 #jump{display:none}
-@media(max-width:820px){main{display:block;padding:14px 3vw}aside{position:static;max-height:none;padding:24px 0}#jump{display:inline}section{padding:9px}.row,.bar{gap:2px}input{font-size:16px}nav{flex-wrap:wrap}}
+@media(max-width:820px){main{display:block;padding:14px 3vw}aside{position:static;max-height:none;padding:24px 0}#jump{display:inline}section{padding:9px 0}.row,.bar{gap:2px}input,textarea,select{font-size:16px}nav{flex-wrap:wrap}}
 @page{size:letter landscape;margin:0}
-@media print{header,#editor,figcaption,aside>small{display:none}main,aside,figure{display:block;position:static;margin:0;padding:0;overflow:visible;max-height:none}body{background:white;print-color-adjust:exact}figure+figure{break-before:page}svg{width:11in;height:8.5in;box-shadow:none}}
+@media print{header,#editor,figcaption,aside>small{display:none!important}main,aside,figure{display:block;position:static;margin:0;padding:0;overflow:visible;max-height:none}body{background:white;print-color-adjust:exact}figure+figure{break-before:page}figure svg{width:11in;height:8.5in;box-shadow:none}}
 </style>
 <header><div><a href="/">Keegan.biz</a><h1>Penny Farthing Menu Studio</h1></div>
-<nav><a id=jump href="#preview">Preview ↓</a><button id=txt>Export text</button><button id=print disabled>Print / Save PDF</button></nav></header>
+<nav><a id="jump" href="#preview">Preview ↓</a><button id="txt">Export text</button><button id="print" disabled>Print / Save PDF</button></nav></header>
 <main>
-<div id=editor><small id=status>Sample menu · Edits stay in this browser</small><div id=forms></div><button id=add>+ Add section</button></div>
-<aside id=preview><small><b id=count></b> · US Letter, landscape · Print at 100% with headers and footers off</small><div id=pages></div></aside>
+<div id="editor">
+<small id="status" role="status">Loading original menu</small>
+<div class="options"><label>Heading font<select id="heading-font"></select></label><label>Body font<select id="body-font"></select></label><button id="restore" type="button">Restore original menu</button></div>
+<div id="forms"></div><button id="add">+ Add section</button>
+<div id="wifi-group"><label class="hint" for="wifi-password">Guest Wi-Fi password (optional; only included in this session’s print and export)</label><input type="password" id="wifi-password" autocomplete="off" placeholder="Enter password for printed menu"></div>
+</div>
+<aside id="preview"><small><b id="count"></b> · US Letter, landscape · Print at 100% with headers and footers off</small><div id="pages"></div></aside>
 </main>
 <script>
-const $=id=>document.getElementById(id), key='penny-menu-v1'
-let data=[
- ['Breakfast',[['Baked croissant','$6.50','Warm butter croissant with strawberry preserves.'],['Garden omelette','$11.95','Fresh herbs, cheddar and spinach with toasted sourdough.'],['Belgian waffle','$9.50','Whipped cream, maple syrup and berries.']]],
- ['Lunch',[['Soup of the day','$5–$8','Served with a warm roll.'],['Cucumber sandwiches','$8.95','Dill cream cheese and thinly sliced cucumber.'],['Quiche Lorraine','$12.50','With mixed greens and lemon vinaigrette.']]],
- ['Afternoon Tea',[['Cream tea','$14.00','Two warm scones, clotted cream, preserves and a pot of tea.'],['Traditional tea','$28.00','A selection of finger sandwiches, scones and miniature cakes.']]],
- ['From the Bakery',[['Lemon tart','$5.50',''],['Victoria sponge','$6.00','Vanilla sponge with raspberry jam and cream.']]],
- ['Drinks',[['Pot of tea','$4.50','English Breakfast, Earl Grey or Darjeeling.'],['London Fog','$5.00','Earl Grey, vanilla and steamed milk.'],['Lemonade','$3.50','']]]]
-try{const saved=JSON.parse(localStorage.getItem(key));if(saved){data=saved;$('status').textContent='Saved on this browser'}}catch{}
-function node(tag,parent,label=''){
- const el=document.createElement(tag);el.textContent=label;parent.append(el);return el
+'use strict';
+const $=id=>document.getElementById(id),key='penny-menu-v2';
+const original=[
+ {
+  "title": "Breakfast",
+  "intro": "Served until 11:30 AM",
+  "items": [
+   [
+    "Baked Croissant with Ham and Cheese",
+    "$6.00",
+    "A signature croissant sliced and filled with Sahlen’s ham & cheddar cheese, served warm"
+   ],
+   [
+    "Breakfast Pasty",
+    "$10.00",
+    "An English hand-pie consisting of a sausage, scrambled egg, cheese, & bacon enveloped in puff pastry. Add Heinz baked beans for $3 extra."
+   ],
+   [
+    "Avocado Toast",
+    "$9.95",
+    "Fresh avocado and tomato spread on sourdough toast and topped with feta cheese & Balsamic glaze. Add poached or scrambled eggs for $3 extra"
+   ],
+   [
+    "Cheese Scone with Ham and Eggs",
+    "$10.95",
+    "A cheddar cheese & chive scone toasted and served with Sahlen’s ham & scrambled eggs"
+   ],
+   [
+    "Belgian Waffle",
+    "$11.95",
+    "Housemade waffle topped with either whipped cream & assorted fruit or Nutella & strawberries"
+   ],
+   [
+    "Scrambled Eggs on Toast",
+    "$6.00",
+    "Freshly-scrambled eggs on toasted sourdough bread. Eggs can be poached upon request"
+   ]
+  ],
+  "note": "Gluten-free* and vegetarian options available upon request. Please inform us of any food allergies before placing your order.\n*Not a dedicated gluten-free kitchen; may not be suitable for all dietary requirements",
+  "start": "continue"
+ },
+ {
+  "title": "Baked Goods",
+  "intro": "Please check the display cases by the register for today’s selection of seasonal scone flavors, cakes by the slice, traybakes, pies, & other pastries!",
+  "items": [],
+  "note": "",
+  "start": "column"
+ },
+ {
+  "title": "Afternoon Tea",
+  "intro": "",
+  "items": [
+   [
+    "The Countess",
+    "$10.50",
+    "A “cream tea” consisting of a traditional British scone with jam and house-made clotted cream, served alongside a pot of tea. A flavored scone may be substituted for $2 extra"
+   ],
+   [
+    "The Princess",
+    "$42/person",
+    "A full afternoon tea experience served on a tiered stand. Includes a pot of tea of your choosing, a glass of pomegranate ginger ale, & the following:\nSavories: Choice of soup or quiche; set menu of finger sandwiches including: cucumber & cream cheese on wheat bread, egg mayonnaise on white bread, & open-faced coronation chicken on French bread; miniature sausage roll\nScone: Traditional English scone served with strawberry jam & house-made clotted cream. May be substituted for a flavored scone for $2 extra\nDesserts: A selection of miniature versions of some of our bakery case favorites (changes daily)"
+   ]
+  ],
+  "note": "11 Watertown Road, Morris CT, 06763 • (860) 361 6109 • sales@britsbrand.com\nWifi: Penny Farthing – Guests",
+  "wifi": true,
+  "start": "continue"
+ },
+ {
+  "title": "Lunch",
+  "intro": "Served from 11:30 AM",
+  "items": [
+   [
+    "Penny Farthing Big Wheel Salad",
+    "$14.95",
+    "Signature salad consisting of lettuce, cherry tomatoes, cucumber, avocado, shredded mozzarella cheese, & sunflower seeds. Served with a side of house vinaigrette salad dressing. Add coronation chicken or egg salad for $4.00 extra"
+   ],
+   [
+    "Beans on Toast",
+    "$7.95",
+    "Toasted sourdough bread topped with Heinz British baked beans"
+   ],
+   [
+    "Quiche",
+    "$11.95–$13.00",
+    "Choice of classic cheese & onion ($11.95) or crustless tomato, mozzarella, & basil ($13.00); served hot with a side salad and house vinaigrette"
+   ],
+   [
+    "Ploughman’s Lunch",
+    "$15.50",
+    "Classic workman’s dish akin to a very rustic charcuterie. A platter of sharp cheddar cheese, French bread, ham, crisps, sausage roll, pickled onions, & Branston Pickle"
+   ],
+   [
+    "Soup of the Day",
+    "$4.95-$7.95",
+    "A cup of soup ($4.95); a bowl served with a cheddar-chive scone or bread ($7.95), or a half toastie ($11.95-$13.95)"
+   ],
+   [
+    "Baked Fig and Ham Croissant",
+    "$7.00",
+    "A signature croissant with Brie cheese, fig jam, and ham, served warm"
+   ]
+  ],
+  "note": "",
+  "start": "page"
+ },
+ {
+  "title": "Toasties",
+  "intro": "Panini-style sandwiches served hot with a side of crisps",
+  "items": [
+   [
+    "Cheddar & Branston Pickle",
+    "$11.95",
+    "Classic British pickled relish & cheddar cheese"
+   ],
+   [
+    "Ham, Cheese, & Tomato",
+    "$12.95",
+    "Sahlen’s ham, cheddar cheese, & freshly sliced tomato"
+   ],
+   [
+    "Roast Beef",
+    "$13.95",
+    "Rare roast beef, horseradish, red onions, & cheddar cheese"
+   ]
+  ],
+  "note": "",
+  "start": "continue"
+ },
+ {
+  "title": "Sandwiches",
+  "intro": "Served with a side of crisps on your choice of French bread, sourdough, wheat, white, croissant, brioche roll, or GF white",
+  "items": [
+   [
+    "Coronation Chicken",
+    "$14.95",
+    "A slightly curried chicken salad with chopped apricots, celery, and mango chutney in a mayonnaise & Greek yogurt sauce. If desired, substitute a salad for the bread"
+   ],
+   [
+    "Egg Mayonnaise",
+    "$10.95",
+    "A classic egg salad of hard-boiled eggs & mayo"
+   ],
+   [
+    "Roast Beef",
+    "$15.95",
+    "Rare roast beef, horseradish mayo, lettuce, tomato, red onion, and cheddar cheese"
+   ],
+   [
+    "Ham & Cheese",
+    "$13.95",
+    "Sahlen’s ham, honey mustard mayo, cheddar cheese, & freshly sliced tomato"
+   ],
+   [
+    "Hot Roasted Turkey",
+    "$14.95",
+    "House-roasted turkey breast served on a hard roll with brie & a cranberry-orange relish"
+   ]
+  ],
+  "note": "",
+  "start": "column"
+ },
+ {
+  "title": "Pasties",
+  "intro": "Traditional English hand-pies consisting of a savory filling enclosed in puff pastry. Add a side of baked beans for $2.00",
+  "items": [
+   [
+    "Chicken Tikka Masala",
+    "$10.00",
+    "Roasted chicken in a creamy mild curry sauce"
+   ],
+   [
+    "Cheese and Onion",
+    "$10.00",
+    "Cheddar cheese, onion, potato, & carrot"
+   ],
+   [
+    "Steak and Guinness",
+    "$10.00",
+    "Slow-cooked beef stew with potato, onion, carrot, & mushrooms"
+   ]
+  ],
+  "note": "",
+  "start": "continue"
+ },
+ {
+  "title": "Drinks",
+  "intro": "",
+  "items": [
+   [
+    "London Fog",
+    "$5.00",
+    "An Earl Grey tea latté sweetened with either vanilla or lavender syrup"
+   ],
+   [
+    "Chai Latté",
+    "$5.00",
+    "Chai tea concentrate with foamed milk, available hot or iced and in seasonal flavors"
+   ],
+   [
+    "Pomegranate Ginger Ale",
+    "$3.50",
+    "House-mixed pomegranate juice and ginger ale"
+   ],
+   [
+    "Iced Tea or Coffee",
+    "$3.50",
+    "Seasonal flavors of iced tea or Sacred Grounds iced coffee"
+   ],
+   [
+    "Drip Coffee",
+    "$4.00",
+    "Locally-roasted single-origin Sacred Grounds coffee"
+   ],
+   [
+    "French Press Coffee",
+    "$4.50-$8.50",
+    "Individual or sharing-size press of Sacred Grounds coffee; decaf available"
+   ],
+   [
+    "Pot of Tea",
+    "$4.50-$8.50",
+    "Individual or sharing-size pot of tea"
+   ],
+   [
+    "Hot Chocolate",
+    "$4.00",
+    "Hot chocolate with whipped cream and marshmallows; add a peppermint stick or Flake chocolate bar for $2 extra"
+   ],
+   [
+    "Penny Farthing Lemonade",
+    "$3.50",
+    "English-style slightly sparkling lemonade, typically less sweet than the American equivalent"
+   ]
+  ],
+  "note": "Please be advised that food prepared here may contain these ingredients: milk, eggs, wheat, soy, peanuts, tree nuts, and fish. These items are cooked to order and may be served raw or undercooked. Consuming raw or undercooked meats, poultry, seafood, or eggs may increase your risk of foodborne illness.",
+  "start": "page"
+ },
+ {
+  "title": "Tea Selection",
+  "intro": "",
+  "items": [],
+  "note": "",
+  "start": "column"
+ },
+ {
+  "title": "Black Teas",
+  "intro": "",
+  "items": [
+   [
+    "Yorkshire Tea (English Breakfast)",
+    "",
+    ""
+   ],
+   [
+    "Yorkshire Gold",
+    "",
+    ""
+   ],
+   [
+    "Yorkshire Decaf**",
+    "",
+    ""
+   ],
+   [
+    "Earl Grey",
+    "",
+    ""
+   ],
+   [
+    "Darjeeling",
+    "",
+    ""
+   ],
+   [
+    "Lemon & Orange",
+    "",
+    ""
+   ],
+   [
+    "Chai",
+    "",
+    ""
+   ],
+   [
+    "Hot Cinnamon Spice",
+    "",
+    ""
+   ],
+   [
+    "Blackcurrent Burst",
+    "",
+    ""
+   ]
+  ],
+  "note": "",
+  "start": "continue",
+  "compact": true
+ },
+ {
+  "title": "Green Teas",
+  "intro": "",
+  "items": [
+   [
+    "Green Tea w/Lemon",
+    "",
+    ""
+   ],
+   [
+    "Green Tea w/Jasmine",
+    "",
+    ""
+   ],
+   [
+    "Mango Cardamom",
+    "",
+    ""
+   ]
+  ],
+  "note": "",
+  "start": "continue",
+  "compact": true
+ },
+ {
+  "title": "Herbal Teas*",
+  "intro": "",
+  "items": [
+   [
+    "Chamomile",
+    "",
+    ""
+   ],
+   [
+    "Peppermint",
+    "",
+    ""
+   ],
+   [
+    "Rose Lemonade",
+    "",
+    ""
+   ],
+   [
+    "Blackberry & Raspberry",
+    "",
+    ""
+   ],
+   [
+    "Peach Passion",
+    "",
+    ""
+   ],
+   [
+    "Pomegranate Raspberry",
+    "",
+    ""
+   ]
+  ],
+  "note": "*naturally caffeine-free\n**decaffeinated\nPlease place your order and pay at the counter inside the tearoom.",
+  "start": "continue",
+  "compact": true
+ }
+];
+const fontChoices={
+ cormorant:{label:'Cormorant Garamond Bold Italic (bundled)',style:'italic',weight:'700',family:'"Menu Cormorant", Georgia, serif'},
+ georgia:{label:'Georgia',family:'Georgia, "Times New Roman", serif'},
+ baskerville:{label:'Baskerville',family:'Baskerville, "Palatino Linotype", Georgia, serif'},
+ bodoni:{label:'Bodoni',family:'"Bodoni 72", "Bodoni MT", "Times New Roman", serif'},
+ helvetica:{label:'Helvetica',family:'Helvetica, Arial, sans-serif'},
+ trebuchet:{label:'Trebuchet',family:'"Trebuchet MS", "Lucida Grande", Arial, sans-serif'}
+};
+// The five system stacks are the matching families used on /misc/letters.
+// Only Cormorant is embedded; system faces use the same portable fallbacks.
+const clone=object=>JSON.parse(JSON.stringify(object));
+const blank=()=>({title:'',intro:'',items:[['','','']],note:'',start:'continue',compact:false});
+const clean=(v,max=4000)=>String(v??'').slice(0,max);
+function normalize(value){
+ if(!Array.isArray(value)||value.length>100)return null;
+ return value.filter(s=>Array.isArray(s)||s&&typeof s==='object').map(s=>{
+  if(Array.isArray(s))s={title:s[0],items:s[1]};
+  return {title:clean(s.title),intro:clean(s.intro),note:clean(s.note),start:['column','page'].includes(s.start)?s.start:'continue',
+   compact:s.compact===true,wifi:s.wifi===true,
+   items:(Array.isArray(s.items)?s.items:[]).slice(0,500).filter(Array.isArray).map(a=>[clean(a[0]),clean(a[1]),clean(a[2])])}
+ });
 }
-function action(parent,label,run,title=label){
- const b=node('button',parent,label);b.onclick=run;b.title=title;b.setAttribute('aria-label',title);return b
+let data=normalize(clone(original)),fonts={heading:'cormorant',body:'georgia'},saved=false;
+try{
+ const existing=JSON.parse(localStorage.getItem(key));
+ if(existing&&Array.isArray(existing.sections)){
+  const checked=normalize(existing.sections);
+  if(checked){data=checked;saved=true;}
+  for(const role of ['heading','body'])if(Object.hasOwn(fontChoices,existing.fonts?.[role])&&(role!=='body'||existing.fonts[role]!=='cormorant'))fonts[role]=existing.fonts[role];
+ }else{
+  const prior=JSON.parse(localStorage.getItem('penny-menu-v1'));
+  const priorSample=[["Breakfast",[["Baked croissant","$6.50","Warm butter croissant with strawberry preserves."],["Garden omelette","$11.95","Fresh herbs, cheddar and spinach with toasted sourdough."],["Belgian waffle","$9.50","Whipped cream, maple syrup and berries."]]],["Lunch",[["Soup of the day","$5–$8","Served with a warm roll."],["Cucumber sandwiches","$8.95","Dill cream cheese and thinly sliced cucumber."],["Quiche Lorraine","$12.50","With mixed greens and lemon vinaigrette."]]],["Afternoon Tea",[["Cream tea","$14.00","Two warm scones, clotted cream, preserves and a pot of tea."],["Traditional tea","$28.00","A selection of finger sandwiches, scones and miniature cakes."]]],["From the Bakery",[["Lemon tart","$5.50",""],["Victoria sponge","$6.00","Vanilla sponge with raspberry jam and cream."]]],["Drinks",[["Pot of tea","$4.50","English Breakfast, Earl Grey or Darjeeling."],["London Fog","$5.00","Earl Grey, vanilla and steamed milk."],["Lemonade","$3.50",""]]]];
+  // Preserve actual legacy edits; do not perpetuate the demonstrative menu.
+  if(Array.isArray(prior)&&JSON.stringify(prior)!==JSON.stringify(priorSample)){
+   const checked=normalize(prior);if(checked){data=checked;saved=true;}
+  }
+ }
+}catch{}
+$('status').textContent=saved?'Saved menu · Restore original to use the full source menu':'Original menu · Edits stay in this browser';
+function node(tag,parent,label=''){const el=document.createElement(tag);el.textContent=label;parent.append(el);return el;}
+function action(parent,label,run,title=label){const b=node('button',parent,label);b.type='button';b.onclick=run;b.title=title;b.setAttribute('aria-label',title);return b;}
+function field(parent,obj,prop,label,multi=false){
+ const el=node(multi?'textarea':'input',parent);el.placeholder=label;el.setAttribute('aria-label',label);el.value=obj[prop]??'';
+ el.oninput=()=>{obj[prop]=el.value;update()};return el;
 }
-function field(parent,array,index,label){
- const el=node('input',parent);el.placeholder=label;el.setAttribute('aria-label',label);el.value=array[index]
- el.oninput=()=>{array[index]=el.value;update()}
+function chooser(parent,values,selected,change,label){
+ const box=node('label',parent,label),select=node('select',box);
+ for(const [value,title] of values){const o=node('option',select,title);o.value=value;}
+ select.value=selected;select.onchange=()=>change(select.value);return select;
 }
 function controls(parent,list,i,kind){
- for(const d of [-1,1])action(parent,d<0?'↑':'↓',()=>{
-  list.splice(i+d,0,list.splice(i,1)[0]);refresh()
- },'Move '+kind+(d<0?' up':' down')).disabled=!list[i+d]
- action(parent,'×',()=>{if(kind==='item'||confirm('Remove this section and its items?')){list.splice(i,1);refresh()}},'Remove '+kind)
+ for(const d of [-1,1])action(parent,d<0?'↑':'↓',()=>{list.splice(i+d,0,list.splice(i,1)[0]);refresh()},'Move '+kind+(d<0?' up':' down')).disabled=!list[i+d];
+ action(parent,'×',()=>{if(kind==='item'||confirm('Remove this section and its items?')){list.splice(i,1);refresh()}},'Remove '+kind);
 }
 function edit(){
- $('forms').replaceChildren()
+ $('forms').replaceChildren();
  data.forEach((s,i)=>{
-  const box=node('section',$('forms')),bar=node('div',box);bar.className='bar'
-  field(bar,s,0,'Section title');controls(bar,data,i,'section')
-  s[1].forEach((item,j)=>{
-   const a=node('article',box),r=node('div',a);r.className='row'
-   field(r,item,0,'Item');field(r,item,1,'Price');controls(r,s[1],j,'item')
-   field(a,item,2,'Description (optional)')
-  })
-  action(box,'+ Add item',()=>{s[1].push(['','','']);refresh();$('forms').children[i].querySelector('article:last-of-type input').focus()})
- })
+  const box=node('section',$('forms')),bar=node('div',box);bar.className='bar';
+  field(bar,s,'title','Section title');controls(bar,data,i,'section');
+  field(box,s,'intro','Section introduction (optional)',true);
+  const layout=node('div',box);layout.className='section-layout';
+  chooser(layout,[['continue','Continue'],['column','New column'],['page','New page']],s.start,v=>{s.start=v;update()},'Start section');
+  const compact=node('label',layout,'Compact list'),check=node('input',compact);check.type='checkbox';check.checked=s.compact;check.onchange=()=>{s.compact=check.checked;update()};
+  s.items.forEach((item,j)=>{
+   const a=node('article',box),r=node('div',a);r.className='row';
+   field(r,item,0,'Item');field(r,item,1,'Price');controls(r,s.items,j,'item');field(a,item,2,'Description (optional)',true);
+  });
+  action(box,'+ Add item',()=>{s.items.push(['','','']);refresh();$('forms').children[i].querySelector('article:last-of-type input').focus()});
+  field(box,s,'note','Section notes / fine print (optional)',true);
+ });
 }
-function update(){
- try{localStorage.setItem(key,JSON.stringify(data));$('status').textContent='Saved on this browser'}catch{$('status').textContent='Storage unavailable · Export before leaving'}
- draw()
+function save(){
+ try{localStorage.setItem(key,JSON.stringify({sections:data,fonts}));$('status').textContent='Saved on this browser';}
+ catch{$('status').textContent='Storage unavailable · Export before leaving';}
 }
-function refresh(){edit();update()}
-$('add').onclick=()=>{data.push(['',[['','','']]]);refresh();$('forms').lastChild.querySelector('input').focus()}
-function download(name,type,content){
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+function update(){save();draw();}
+function refresh(){edit();update();}
+for(const role of ['heading','body']){
+ const select=$(role+'-font');for(const [id,face] of Object.entries(fontChoices)){if(role==='body'&&id==='cormorant')continue;const option=node('option',select,face.label);option.value=id;}
+ select.value=fonts[role];select.onchange=()=>{fonts[role]=select.value;update()};
 }
-$('txt').onclick=()=>download('penny-farthing.txt','text/plain;charset=utf-8',data.map(([title,items])=>[title,...items.map(([name,price,desc])=>name+(price?'\t'+price:'')+(desc?'\n  '+desc:''))].join('\n')).join('\n\n'))
-$('print').onclick=()=>window.print()
-const ctx=document.createElement('canvas').getContext('2d'),serif='Georgia, "Times New Roman", serif'
-const styles={heading:[25,'Heading, serif','normal','#22266b'],name:[14,serif,'bold','#9d0634'],body:[13,serif,'normal','#242124']}
-function width(str,type){
- const [size,font,weight]=styles[type];ctx.font=weight+' '+size+'px '+font;return ctx.measureText(str).width
+$('restore').onclick=()=>{if(!confirm('Restore the full original menu and default fonts? Current menu edits will be replaced.'))return;
+ data=normalize(clone(original));fonts={heading:'cormorant',body:'georgia'};$('heading-font').value=fonts.heading;$('body-font').value=fonts.body;$('wifi-password').value='';refresh();};
+$('add').onclick=()=>{data.push(blank());refresh();$('forms').lastChild.querySelector('input').focus()};
+$('wifi-password').oninput=draw; // Deliberately never written to localStorage.
+function sectionNote(s){return s.note+(s.wifi&&$('wifi-password').value?'   Password: '+$('wifi-password').value:'');}
+function download(name,type,content){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);}
+$('txt').onclick=()=>download('penny-farthing.txt','text/plain;charset=utf-8',data.map(s=>[s.title,s.intro,...s.items.map(([name,price,desc])=>name+(price?'\t'+price:'')+(desc?'\n  '+desc:'')),sectionNote(s)].filter(Boolean).join('\n')).join('\n\n'));
+$('print').onclick=()=>window.print();
+const ctx=document.createElement('canvas').getContext('2d');
+const colors={heading:'#22266b',name:'#9d0634',body:'#242124',muted:'#585963'};
+let styles;
+function setStyles(){
+ const h=fontChoices[fonts.heading].family,b=fontChoices[fonts.body].family;
+ styles={heading:[22,h,fontChoices[fonts.heading].weight||'normal',colors.heading,fontChoices[fonts.heading].style||'normal'],subhead:[14,h,'bold',colors.heading,fontChoices[fonts.heading].style||'normal'],name:[12.5,b,'bold',colors.name],
+ body:[11.6,b,'normal',colors.body],intro:[11.4,b,'normal',colors.body],note:[10.3,b,'normal',colors.body],tea:[12,b,'normal',colors.body]};
 }
+function width(str,type){const [size,font,weight,fill,style='normal']=styles[type];ctx.font=style+' '+weight+' '+size+'px '+font;return ctx.measureText(str).width;}
 function wrap(str,type,max){
- let lines=[],line=''
- for(const word of str.trim().split(/\s+/)){
-  if(!word)continue
-  if(line&&width(line+' '+word,type)>max){lines.push(line);line=''}
-  if(line)line+=' '
-  for(const ch of word){
-   if(width(line+ch,type)>max){lines.push(line);line=''}
-   line+=ch
+ const lines=[];for(const paragraph of String(str).split('\n')){
+  let line='';
+  for(const word of paragraph.trim().split(/\s+/)){
+   if(!word)continue;
+   if(line&&width(line+' '+word,type)>max){lines.push(line);line=''}
+   if(line)line+=' ';
+   for(const ch of word){if(line&&width(line+ch,type)>max){lines.push(line);line=''}line+=ch;}
   }
+  if(line)lines.push(line);
  }
- if(line)lines.push(line)
- return lines
+ return lines;
 }
-// Normalized cubic path from the original page-one price leader.
-const rule='M1 .5C1 .592 1 .596 .9998 .659C.9997 .701 .9996 .723 .9995 .727C.9993 .729 .6845 .975 .5199 .987C.3458 1 .0007 .782 .0007 .779C.0005 .751 .0003 .747 .0002 .697C.0002 .695 0 .499 0 .499C.0002 .296 .0002 .233 .0007 .221C.0008 .219 .3458 0 .5199 .013C.6846 .025 .9994 .270 .9995 .273C.9996 .295 .9997 .300 .9998 .340C1 .404 1 .409 1 .500'
-let logo='logo.png'
+// Retain the original PDF's normalized cubic price-leader artwork.
+const rule='M1 .5C1 .592 1 .596 .9998 .659C.9997 .701 .9996 .723 .9995 .727C.9993 .729 .6845 .975 .5199 .987C.3458 1 .0007 .782 .0007 .779C.0005 .751 .0003 .747 .0002 .697C.0002 .695 0 .499 0 .499C.0002 .296 .0002 .233 .0007 .221C.0008 .219 .3458 0 .5199 .013C.6846 .025 .9994 .270 .9995 .273C.9996 .295 .9997 .300 .9998 .340C1 .404 1 .409 1 .500';
+let logo='logo.png',fontUrl='',fontLicense='',assetsReady=false;
+const NS='http://www.w3.org/2000/svg',TOP=30,BOTTOM=582,COL=342,LEFT=30,RIGHT=420;
 function draw(){
- const root=$('pages');root.replaceChildren()
- let sheet,x,y,col=-1
- function shape(tag,attrs){
-  const el=document.createElementNS('http://www.w3.org/2000/svg',tag)
-  for(const k in attrs)el.setAttribute(k,attrs[k])
-  sheet.append(el);return el
- }
- function label(str,type,left,base,anchor='start'){
-  const [size,font,weight,fill]=styles[type]
-  shape('text',{x:left,y:base,'font-family':font,'font-size':size,'font-weight':weight,fill,'text-anchor':anchor}).textContent=str
+ setStyles();
+ const root=$('pages');root.replaceChildren();
+ let sheet,x,y,col=-1,startY;
+ function shape(tag,attrs){const el=document.createElementNS(NS,tag);for(const k in attrs)el.setAttribute(k,attrs[k]);sheet.append(el);return el}
+ function label(str,type,left,base,anchor='start'){const [size,font,weight,fill,style='normal']=styles[type];shape('text',{x:left,y:base,'font-family':font,'font-size':size,'font-weight':weight,'font-style':style,fill,'text-anchor':anchor}).textContent=str;}
+ function exportPage(source){
+  const copy=source.cloneNode(true);
+  if(fontUrl&&fontLicense&&copy.querySelector('[font-family*="Menu Cormorant"]')){
+   const defs=document.createElementNS(NS,'defs'),st=document.createElementNS(NS,'style');
+   st.textContent='@font-face{font-family:"Menu Cormorant";src:url("'+fontUrl+'") format("truetype");font-weight:700;font-style:italic;}';
+   defs.append(st);copy.prepend(defs);
+   const lic=document.createElementNS(NS,'metadata');lic.textContent=fontLicense;copy.prepend(lic);
+  }
+  return new XMLSerializer().serializeToString(copy);
  }
  function next(){
-  col++;x=col%2?420:36;y=36
-  if(col%2)return
-  const fig=node('figure',root),num=root.children.length
-  fig.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 792 612" width="792pt" height="612pt"></svg>'
-  sheet=fig.firstChild
-  const page=sheet,cap=node('figcaption',fig,'Page '+num)
-  action(cap,'Export SVG',()=>download('menu-'+num+'.svg','image/svg+xml',exportPage(page)))
-  function exportPage(source){
-   const copy=source.cloneNode(true)
-   for(const el of copy.querySelectorAll('[font-family^="Heading"]')){
-    el.setAttribute('font-family','Cormorant Garamond, Georgia, serif')
-    el.setAttribute('font-style','italic')
-    el.setAttribute('font-weight','bold')
-   }
-   return new XMLSerializer().serializeToString(copy)
+  col++;x=col%2?RIGHT:LEFT;y=TOP;
+  if(col%2===0){
+   const fig=node('figure',root),num=root.children.length;
+   sheet=document.createElementNS(NS,'svg');for(const [k,v] of Object.entries({viewBox:'0 0 792 612',width:'792pt',height:'612pt','role':'img','aria-label':'Menu page '+num}))sheet.setAttribute(k,v);
+   fig.append(sheet);const page=sheet,cap=node('figcaption',fig,'Page '+num);
+   action(cap,'Export SVG',()=>download('menu-'+num+'.svg','image/svg+xml',exportPage(page))).disabled=!assetsReady;
+   shape('path',{d:'M396 30V582',stroke:'#b9b1a8','stroke-dasharray':'1.2 3.2','stroke-width':.55});
+   if(col===0){shape('image',{href:logo,x:68,y:TOP,width:266,height:58,preserveAspectRatio:'xMidYMid meet'});y+=65;}
   }
-  shape('path',{d:'M396 36V576',stroke:'#a29a91','stroke-dasharray':'2 3','stroke-width':.7})
-  if(!col){shape('image',{href:logo,x:74,y:36,width:260,height:60});y=104}
+  startY=y;
  }
- next()
- for(const [title,items] of data){
-  const heads=wrap(title,'heading',330)
+ function ensure(h){if(y+h>BOTTOM&&y>startY)next();}
+ function decoration(cx,base){
+  // Small cross-stitch ornaments beside the heading; no full-page border.
+  for(let i=-1;i<=1;i++){
+   const p=cx+i*4;shape('path',{d:'M'+(p-1.4)+' '+(base-1.4)+'l2.8 2.8m0 -2.8l-2.8 2.8',stroke:'#9d0634','stroke-width':.5,fill:'none'});
+  }
+ }
+ next();
+ for(const s of data){
+  const {title,items,intro,start,compact}=s,note=sectionNote(s);
+  if(start==='column'&&y>startY)next();
+  if(start==='page'){if(y>startY)next();if(col%2)next();}
+  const hType=compact?'subhead':'heading',headHeight=compact?17:27,heads=wrap(title,hType,COL-22);
+  const introLines=wrap(intro,'intro',COL-20),noteLines=wrap(note,'note',COL-6);
   const rows=items.filter(a=>a.some(v=>v.trim())).map(([name,price,desc])=>{
-   const pw=price.trim()?Math.min(135,width(price.trim(),'name')+3):0
-   const names=wrap(name,'name',330-(pw?pw+12:0)),prices=wrap(price,'name',135)
-   const lines=Array.from({length:Math.max(names.length,prices.length)},(_,i)=>[names[i],prices[i]])
-   for(const line of wrap(desc,'body',308))lines.push([null,null,line])
-   return lines
-  })
-  if(!heads.length&&!rows.length)continue
-  const total=heads.length*29+7+rows.reduce((h,r)=>h+17*r.length+9,0)
-  if(total<=240&&y+total>576)next()
-  const first=rows.length?Math.min(rows[0].length*17,Math.max(17,540-heads.length*29-8)):0
-  if(y>36&&y+heads.length*29+8+first>576)next()
-  for(const line of heads){if(y+29>576)next();label(line,'heading',x+168,y+23,'middle');y+=29}
-  y+=7
-  for(const lines of rows){
-   if(y+lines.length*17>576&&lines.length*17<=540&&y>43+heads.length*29)next()
-   for(const [name,price,desc] of lines){
-    if(y+17>576)next()
-    if(name)label(name,'name',x,y+13)
-    if(price)label(price,'name',x+336,y+13,'end')
-    if(name&&price){
-     const start=width(name,'name')+6,len=330-start-width(price,'name')
-     if(len>5)shape('path',{d:rule,fill:'#9d0634',transform:'translate('+(x+start)+' '+(y+10)+') scale('+len+' .7)'})
-    }
-    if(desc)label(desc,'body',x+18,y+13)
-    y+=17
-   }
-   y+=9
+   const type=compact?'tea':'name',priceW=price.trim()?Math.min(112,width(price.trim(),type)+2):0;
+   const names=wrap(name,type,COL-(priceW?priceW+14:0)),prices=wrap(price,type,112);
+   const lines=Array.from({length:Math.max(names.length,prices.length)},(_,i)=>({name:names[i],price:prices[i],type,height:compact?13:15}));
+   for(const line of wrap(desc,'body',COL-18))lines.push({desc:line,height:13.3});
+   return lines;
+  });
+  if(!heads.length&&!introLines.length&&!rows.length&&!noteLines.length)continue;
+  // Keep a section heading and its introduction/first item together; long
+  // sections then paginate one item at a time with no clipped text.
+  const headerHeight=heads.length*headHeight+(heads.length?3:0)+introLines.length*13.5+(introLines.length?5:0);
+  const firstHeight=rows.length?Math.min(75,rows[0].reduce((sum,l)=>sum+l.height,0)):0;
+  ensure(headerHeight+firstHeight);
+  for(const line of heads){
+   ensure(headHeight);const baseline=y+(compact?12:20);
+   label(line,hType,x+COL/2,baseline,'middle');
+   const w=width(line,hType);
+   if(!compact&&w<COL-76){decoration(x+COL/2-w/2-18,baseline-6);decoration(x+COL/2+w/2+18,baseline-6);}
+   y+=headHeight;
   }
-  y+=7
+  if(heads.length)y+=3;
+  for(const line of introLines){ensure(13.5);label(line,'intro',x+COL/2,y+10.5,'middle');y+=13.5;}
+  if(introLines.length)y+=5;
+  for(const lines of rows){
+   const height=lines.reduce((sum,l)=>sum+l.height,0);
+   if(height<=BOTTOM-TOP)ensure(height);
+   for(const l of lines){
+    ensure(l.height);
+    if(l.name)label(l.name,l.type,x,y+(compact?10.5:12));
+    if(l.price)label(l.price,l.type,x+COL,y+(compact?10.5:12),'end');
+    if(l.name&&l.price&&!compact){
+     const s=width(l.name,l.type)+6,len=COL-s-width(l.price,l.type)-5;
+     if(len>5)shape('path',{d:rule,fill:colors.name,transform:'translate('+(x+s)+' '+(y+9)+') scale('+len+' .65)'});
+    }
+    if(l.desc)label(l.desc,'body',x+12,y+10.8);
+    y+=l.height;
+   }
+   y+=compact?1:5;
+  }
+  if(noteLines.length){
+   const noteHeight=noteLines.length*12+10;if(noteHeight<=BOTTOM-TOP)ensure(noteHeight);
+   shape('path',{d:'M'+(x+4)+' '+(y+2)+'h'+(COL-8),stroke:'#b9b1a8','stroke-width':.5});
+   y+=9;for(const line of noteLines){ensure(12);label(line,'note',x+3,y+9.8);y+=12;}
+  }
+  y+=compact?6:9;
  }
- $('count').textContent=root.children.length+(root.children.length===1?' page':' pages')
+ $('count').textContent=root.children.length+(root.children.length===1?' page':' pages');
 }
-edit()
+edit();draw();
 async function asset(path){
- const blob=await (await fetch(path)).blob()
- return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)})
+ const response=await fetch(path);if(!response.ok)throw Error('Artwork unavailable');
+ const blob=new Blob([await response.arrayBuffer()],{type:path.endsWith('.ttf')?'font/ttf':'image/png'});return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)});
 }
-Promise.all([asset('logo.png'),document.fonts.load('25px Heading')]).then(([src])=>{
- logo=src;draw();$('print').disabled=false
-}).catch(()=>{$('status').textContent='Could not load artwork. Reload to print.';draw()})
+Promise.all([asset('logo.png'),asset('heading.ttf'),fetch('OFL.txt').then(r=>{if(!r.ok)throw Error('Font license unavailable');return r.text()}),document.fonts.load('italic 700 22px "Menu Cormorant"')])
+ .then(([image,embedded,license,faces])=>{if(!faces.length)throw Error('Font unavailable');logo=image;fontUrl=embedded;fontLicense=license;assetsReady=true;draw();$('print').disabled=false})
+ .catch(()=>{$('status').textContent='Could not load artwork or font. Reload before printing.';draw()});
 </script>
 </html>
