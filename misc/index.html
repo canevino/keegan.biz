@@ -2187,7 +2187,8 @@
 @media(max-width:700px){ .home #scarf { top: calc(50% + 168px); } }
 .home.scarf-open :is(.chess-launcher,.sports-launcher,.letterpress-launcher) { display:none }
 #scarf-frame { display:block; width:100%; border:0; visibility:hidden }
-#scarf-panel { padding-bottom:36px }
+#scarf-panel { width:min(100%,1400px); max-width:none; margin:clamp(38px,6vh,76px) 0 0; padding-bottom:36px }
+@media(max-width:700px){ #scarf-panel { width:100%; margin:22px 0 0 } }
 </style>
 </head>
 
@@ -3048,7 +3049,7 @@
         body { display:flow-root; padding:0; background:transparent }
         h1,body>footer:last-of-type { display:none }
         #view { padding:6px 0 0 }
-        main { margin:18px 0 0 }
+        main { margin:24px 0 0; max-width:none }
         header { margin:0 0 8px }
         header .actions { width:100% }
       `;
@@ -3066,7 +3067,7 @@
       home.classList.add('scarf-open');
       panel.hidden=false;panel.classList.add('is-open');
       launch.setAttribute('aria-expanded','true');
-      if(!frame.hasAttribute('src'))frame.src='/misc/scarf/?v=draw-layout-3';
+      if(!frame.hasAttribute('src'))frame.src='/misc/scarf/?v=scarf-layout-4';
       close.focus({preventScroll:true});
     };
     close.onclick=()=>{
