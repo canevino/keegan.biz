@@ -1,5 +1,5 @@
 {
-  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1",
+  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1",
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "probe": [
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "build-evidence.js",
-      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1",
-      "sha256": "97294d97e7daf52c361081ada74bccd83f08d631a715112ad0686bf7bf2f5055"
+      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1",
+      "sha256": "b19f0c5b6835ad745cf76a6d756725455de58fa22dd2390c2c9a39fbb1fa4544"
     },
     {
       "path": "engine/art-direction.js",
@@ -134,8 +134,8 @@
     },
     {
       "path": "engine/scene.js",
-      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1",
-      "sha256": "113780e8aedfe7e7c072d3f1401408d14b609bc28073d5380e3e9eb4e5e13478"
+      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1",
+      "sha256": "6954ea360409553f91e43e6480b19d4f8c751b1d2e448acf08fefa773b5627ec"
     },
     {
       "path": "engine/shaders.js",
@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "review-next1/index.html",
-      "sha256": "75f86f62ee8af6717a19b8743a199320f971759d4fab241b29e4ddf0d814183b"
+      "sha256": "e86c53f0a0d3ceefd8ddfabbdb75960667b8e2e729b743b9fe2d7e1ce7f04847"
     },
     {
       "path": "mir.js",
@@ -219,8 +219,8 @@
     },
     {
       "path": "scene.js",
-      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1",
-      "sha256": "c52b020c7ac6947208de91064c1e7351e70c60bbfb8888ba907a044ebacaa208"
+      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1",
+      "sha256": "9ff6347ba535de902aba214874c5a61e004ada00188345f1d9e91c017f89def1"
     },
     {
       "path": "structure.js",
@@ -233,19 +233,19 @@
       "sha256": "cbb72d463fa9621c8044e45d52405bc0723511390170195b1108b8a2414de90d"
     },
     {
-      "path": "worker.js",
-      "url": "worker.js?v=84.55.9-sponge1",
-      "sha256": "5630d6d0c7060dd85fb16440471bea2d29b957aa9ccb1e0fc918e21efe0d6a2c"
+      "path": "review-next1-load-worker.js",
+      "url": "review-next1-load-worker.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1",
+      "sha256": "b0d8672c312470e9349f305b18ba008969c60cd241d815cc5367bf815d3bbe9f"
     },
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "0811dde49748db5ac3f281b88ec452640e9cc71584ff0de7c9f5b975e94977ea"
+      "sha256": "ac55e64bac4a1dd8d2f6adfa370d70ffa94d36c26da13292e9d965892e1c1f65"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "31de4c630c4a810fab44119db300c5bf806df02e6d123f3ae1c9a8d87f0ff377"
+      "sha256": "2bea7b52c42bfb56cb299dfb97894b5a06fd20435b890e8b6ac9ca186d8524b0"
     },
     {
       "path": "engine/solo-route.js",
@@ -255,17 +255,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "264f86594f4045bf5a715a72250ecdedba86a9be2ed20b6dd7d88d7bf95cd42b"
+      "sha256": "fbf3f4180526040e3d8cbae9e6941882a5e382793206b9eabce9a3e5fc039f03"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "7cfa07141783e7235ac78ba64e3e188a7cd2db70c1bb7d606f0d146a84276c17"
+      "sha256": "c70d0851f9aa7428e9ce43ba3f68d4fe8a4603d77c4f79e54fcf5f87a481c68b"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "185c295b0bf0e7d9632bf88ffe4613ef311376d6e8b867b4f31a9465cdcb09b8"
+      "sha256": "fb674d6212c2206ed66ca0335eaffb6732d741cea619ce177b8bdc82f29092a1"
     },
     {
       "path": "style.css",
@@ -285,22 +285,22 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "61bf4cf3f9c3f404a5711b5cb6a87883fd6a98e6281ffbacd1a08502a628a6eb"
+      "sha256": "4a5e911d2ea3fa3b1c982784e2df23bf4872a9cee64b13c61de06476726d1b3a"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "90378e5b8fe17b28a418ac98e1d106d770e725ef1c07f98921b4aa49095d3e92"
+      "sha256": "85f648a6e777c534723f150e2e4a57276262d53921a8fef215d2de3c53ef70fa"
     },
     {
       "path": "gansett/index.html",
       "url": "review-next1/gansett/index.html",
-      "sha256": "985910cde318fc4568c9de040ea6accfb97844df43bea91deb69cded6723f537"
+      "sha256": "b588742c1e7b2c133ecc2d715868ad23cfb7dab7c4d3e224dfbdb46735c47123"
     },
     {
       "path": "guinness/index.html",
       "url": "review-next1/guinness/index.html",
-      "sha256": "3c3e805d6ad13fcc0d4e94444ad756aeb0c32f6f7ce459cfe7a918073f5aec7b"
+      "sha256": "c98b2d73cf23951dbecdb4ab37c65f659a6a3548e594106c181ecdc1124d2cca"
     },
     {
       "path": "engine/studies.js",
@@ -343,14 +343,19 @@
       "sha256": "e115da7e23b7edb4c8bb597b24eeb9173d8da4dd5d89157ff78a69fc1bd712bf"
     },
     {
-      "path": "review-next1-room-ab-worker.js",
-      "url": "review-next1-room-ab-worker.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
-      "sha256": "53fb0dd33a8aecd089cb920df1a5130fc5c58c290cca6cf8299cb7ba777c131c"
+      "path": "review-next1-room-load-worker.js",
+      "url": "review-next1-room-load-worker.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1",
+      "sha256": "2c639a4516e66219d1be297da46a23593fe7404e47066ed5dd420209387e5a3d"
     },
     {
       "path": "assets/manifest-room-v39-main.json",
       "url": "assets/manifest-room-v39-main.json?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
       "sha256": "8da1b8c8a18795dbc163ed5d18cedf22618adc0f81e52e8ab08b8c08b505ce64"
+    },
+    {
+      "path": "engine/review-next1-download.js",
+      "url": "engine/review-next1-download.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1",
+      "sha256": "17ada933f7c505de4eebd9febbfaa5c97fd9d53724ec55ccc28eeafa3b8558ef"
     }
   ],
   "assets": {
@@ -421,7 +426,8 @@
     "Advanced Testing Mix13-room-mini-tv1: mutually exclusive V39 main miniature-room expansion and stationary procedural TV screen support signal, exact current decoder and named sorter receipts, both qualified budgets, normal V33 and all earlier guides/directors unchanged. No image UV, optional feathers, new assets or native proof.",
     "Advanced Testing Mix14-expanded-score1: eleven eligible original FACE J source-aware guide owners, six extra owners cadence-gated, full duration and exclusive 30s source recovery, film zero receipt, sustained slow fallback. All earlier room tests, planned score, ordinary 43 and assets preserved; timers are estimates, no native proof.",
     "Advanced Testing Mix15-glyph-score1: twelve possible experimental FACE J material owners; new falling glyph rain original 56s guide with eight atlas rows, 120s cooldown, high cadence filter, zero and source recovery. Previous eleven owners remain exact when unavailable. All earlier room tests, ordinary 43, planned score and assets unchanged; no native proof.",
-    "Advanced Testing Mix16-codec-owner1: predictive datamosh source ownership correction, reseed both histories before read, explicit seed vs history pass, GL/context/throw fail-closed. Guide only (not enrolled), unchanged normal/Review7 music, ordinary/expanded/room guides and all assets. No native proof."
+    "Advanced Testing Mix16-codec-owner1: predictive datamosh source ownership correction, reseed both histories before read, explicit seed vs history pass, GL/context/throw fail-closed. Guide only (not enrolled), unchanged normal/Review7 music, ordinary/expanded/room guides and all assets. No native proof.",
+    "Advanced Mix16 load1 candidate: receiving bytes extends per-asset inactivity timeout with an independent 15-minute cap; positive transfer reports refresh the current geometry watchdog without altering completed-file percentage. All scans, point counts, SHA checks and decoder/sorter inputs remain unchanged. Two worker buffer/receipt comparisons and loopback throttled/failure transfer tests passed; native and real WAN acceptance remain open. Development branch only; corresponding-source release archive has not been rebuilt."
   ],
   "manifestInventory": {
     "room": [
