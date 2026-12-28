@@ -2169,8 +2169,8 @@
     }
 
   </style>
-  <link rel="stylesheet" href="/misc/knit.css?v=stitch-5">
-  <script type="module" src="/misc/knit.js?v=stitch-4"></script>
+  <link rel="stylesheet" href="/misc/knit.css?v=stitch-6">
+  <script type="module" src="/misc/knit.js?v=stitch-6"></script>
 <style>
 .home #scarf { top: calc(50% + 184px); }
 @media(max-width:700px){ .home #scarf { top: calc(50% + 168px); } }
@@ -2990,8 +2990,15 @@
             <label>density<input id="knit-density" type="range" min="56" max="144" step="4" value="100"></label>
           </div>
           <div class="letterpress-actions knit-secondary">
+            <button id="knit-draw" aria-controls="knit-drawing" aria-expanded="false">draw pattern</button>
             <button id="knit-rotate" title="Change yarn order"><span id="knit-colors" aria-hidden="true"></span>swap colors</button>
             <label id="knit-cycle"><input type="checkbox" id="knit-auto"> auto change (30s)</label>
+          </div>
+          <div id="knit-drawing" hidden>
+            <label>layout<select id="knit-draw-layout"><option value="repeat">repeat tile</option><option value="single">one large motif</option></select></label>
+            <div id="knit-draw-yarns" role="group" aria-label="Brush yarn"></div>
+            <canvas id="knit-draw-grid" width="576" height="432" tabindex="0" aria-label="24 by 24 stitch chart. Use arrow keys to move, space to paint, or drag to draw"></canvas>
+            <div class="letterpress-actions"><button id="knit-draw-erase" aria-pressed="false">erase</button><button id="knit-draw-undo" disabled>undo</button><button id="knit-draw-clear">clear</button></div>
           </div>
           <button class="how-link" type="button" data-how="stitch">how it works</button>
         </div>

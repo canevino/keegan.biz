@@ -1,5 +1,6 @@
 import { createPatterns, categories, labelFor } from '/misc/stitch-patterns.js';
 import { wadaPalettes } from '/splat/engine/wada.js';
+import { SIDE, point, stroke, sampler } from '/misc/stitch-drawing.js';
 
 (() => {
   const launcher = document.getElementById('knit');
@@ -145,6 +146,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
       swatch.style.backgroundColor='#'+color;
       colors.append(swatch);
     }
+    syncDrawingPalette(order);
     return [order[0],order.at(-1),order.length===2 ? order[0] : order[1],order[2] || order[1]];
   }
   swap.onclick=()=>{
@@ -264,6 +266,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   let video, pending, tones, photo;
   const imageFile=control('image');
   function showMedia(still) {
+    setDrawing(false);
     film.hidden=false;
     pattern.disabled=true;
     for (const item of [seek,control('speed'),control('loop').parentElement,play,record]) {
@@ -417,7 +420,7 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   function schedule() {
     clearTimeout(alarm);
     lock.hidden=!auto.checked;
-    if (pausedAt!==null || !auto.checked || !moving || photo || video || panel.hidden || document.hidden) return;
+    if (pausedAt!==null || !auto.checked || !moving || drawingMode || photo || video || panel.hidden || document.hidden) return;
     alarm=setTimeout(()=>{
       different(pattern);
       if (!lock.firstChild.checked) different(texture);
@@ -442,6 +445,100 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     schedule();
   }
 
+  // A private, session-local counted chart. The editor never writes files or storage.
+  let drawingMode=false, drawingYarns=[], brush=1, drawingPointer=null, cursor=null;
+  const chart=new Uint8Array(SIDE*SIDE), history=[];
+  const drawPanel=control('drawing'),drawButton=control('draw'),drawMode=control('draw-layout');
+  const drawCanvas=control('draw-grid'),drawCtx=drawCanvas.getContext('2d');
+  const drawUndo=control('draw-undo'),drawErase=control('draw-erase');
+  function syncDrawingPalette(order) {
+    drawingYarns=order;
+    brush=Math.min(brush,order.length-1);
+    const swatches=control('draw-yarns');
+    swatches.replaceChildren();
+    order.forEach((color,index)=>{
+      const button=document.createElement('button');
+      button.type='button';button.style.backgroundColor='#'+color;
+      button.setAttribute('aria-label','Yarn '+(index+1));
+      button.setAttribute('aria-pressed',String(index===brush && !erasing));
+      button.onclick=()=>{brush=index;erasing=false;updateBrush();};
+      swatches.append(button);
+    });
+    drawEditor();
+  }
+  let erasing=false;
+  function updateBrush(){
+    drawErase.setAttribute('aria-pressed',String(erasing));
+    [...control('draw-yarns').children].forEach((button,i)=>button.setAttribute('aria-pressed',String(!erasing&&i===brush)));
+  }
+  function drawEditor(){
+    const w=drawCanvas.width/SIDE,h=drawCanvas.height/SIDE;
+    for(let y=0;y<SIDE;y++)for(let x=0;x<SIDE;x++){
+      const index=Math.min(chart[y*SIDE+x],drawingYarns.length-1);
+      drawCtx.fillStyle='#'+(drawingYarns[index]||'ece7d7');
+      drawCtx.fillRect(x*w,y*h,w,h);
+    }
+    drawCtx.strokeStyle='#11110f55';drawCtx.lineWidth=1;
+    drawCtx.beginPath();
+    for(let i=0;i<=SIDE;i++){
+      drawCtx.moveTo(i*w,0);drawCtx.lineTo(i*w,drawCanvas.height);
+      drawCtx.moveTo(0,i*h);drawCtx.lineTo(drawCanvas.width,i*h);
+    }
+    drawCtx.stroke();
+    if(cursor && document.activeElement===drawCanvas){
+      const [x,y]=cursor;
+      drawCtx.strokeStyle='#ece7d7';drawCtx.lineWidth=4;
+      drawCtx.strokeRect(x*w+2,y*h+2,w-4,h-4);
+      drawCtx.strokeStyle='#11110f';drawCtx.lineWidth=2;
+      drawCtx.strokeRect(x*w+2,y*h+2,w-4,h-4);
+    }
+  }
+  function rememberChart(){
+    history.push(chart.slice());if(history.length>32)history.shift();drawUndo.disabled=false;
+  }
+  function updateDrawing(){drawEditor();transition=null;draw();}
+  function drawStroke(from,to){
+    stroke(from,to,(x,y)=>{chart[y*SIDE+x]=erasing?0:brush;});updateDrawing();
+  }
+  drawCanvas.onpointerdown=e=>{
+    if(!drawingMode || drawingPointer!==null || (e.pointerType==='mouse'&&e.button!==0))return;
+    const cell=point(e.clientX,e.clientY,drawCanvas.getBoundingClientRect());if(!cell)return;
+    drawingPointer=e.pointerId;drawCanvas.setPointerCapture(e.pointerId);
+    rememberChart();cursor=cell;drawStroke(cell,cell);e.preventDefault();
+  };
+  drawCanvas.onpointermove=e=>{
+    if(e.pointerId!==drawingPointer)return;
+    const cell=point(e.clientX,e.clientY,drawCanvas.getBoundingClientRect());if(!cell)return;
+    drawStroke(cursor,cell);cursor=cell;
+  };
+  const endStroke=e=>{if(e.pointerId===drawingPointer)drawingPointer=null;};
+  drawCanvas.onpointerup=drawCanvas.onpointercancel=drawCanvas.onlostpointercapture=endStroke;
+  drawCanvas.onfocus=()=>{cursor??=[SIDE>>1,SIDE>>1];drawEditor();};drawCanvas.onblur=drawEditor;
+  drawCanvas.onkeydown=e=>{
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+      cursor??=[SIDE>>1,SIDE>>1];const [x,y]=cursor;
+      cursor=[Math.max(0,Math.min(SIDE-1,x+(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0))),Math.max(0,Math.min(SIDE-1,y+(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0)))];
+      drawEditor();e.preventDefault();
+    }else if(e.key===' '||e.key==='Enter'){cursor??=[SIDE>>1,SIDE>>1];rememberChart();drawStroke(cursor,cursor);e.preventDefault();}
+  };
+  drawErase.onclick=()=>{erasing=!erasing;updateBrush();};
+  drawUndo.onclick=()=>{if(!history.length)return;chart.set(history.pop());drawUndo.disabled=!history.length;updateDrawing();};
+  control('draw-clear').onclick=()=>{if(!chart.some(Boolean))return;rememberChart();chart.fill(0);updateDrawing();};
+  drawMode.onchange=updateDrawing;
+  function setDrawing(active){
+    drawingMode=active;drawPanel.hidden=!active;
+    drawingPointer=null;drawButton.setAttribute('aria-expanded',String(active));
+    drawButton.textContent=active?'back to patterns':'draw pattern';
+    pattern.disabled=active||!!photo||!!video;
+    if(!active)cursor=null;
+    if(active){auto.checked=false;drawEditor();}
+  }
+  drawButton.onclick=()=>{
+    if(recorder && (photo||video||pending))return;
+    if(photo||video||pending)removeMedia();
+    setDrawing(!drawingMode);transition=null;draw();animate();
+    if(drawingMode)drawCanvas.focus({preventScroll:true});
+  };
   // A modal fills the viewport even when native fullscreen is unavailable.
   const expand=control('expand');
   const viewer=document.createElement('dialog');
@@ -578,6 +675,12 @@ import { wadaPalettes } from '/splat/engine/wada.js';
   }
   // Chart indices are independent of the yarn colors and loop texture.
   function chartFor(grid,design,data) {
+    if (!data && drawingMode) {
+      grid.still=null;
+      const chartAt=sampler(chart,drawMode.value,grid.width,grid.height,pitch,moving?time:0,drawingYarns.length);
+      for(let i=0;i<grid.cells.length;i++){const s=grid.cells[i];grid.chart[i]=chartAt(s.x,s.y);}
+      return grid.chart;
+    }
     if (!data && !moving && grid.still===design) return grid.chart;
     grid.still=!data && !moving ? design : null;
     // Wrap at the last complete glyph in this viewport. Every row starts
@@ -632,8 +735,8 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     const chart=chartFor(grid,designs[pattern.value],data);
     // Holly reverses the ground. On small palettes keep berries distinct
     // from the pale background, even when accent slots share a yarn.
-    const berries=!data && pattern.value==='Holly' && tones.length<4;
-    const heart=!data && pattern.value==='Claddagh' && tones.length===3;
+    const berries=!data && !drawingMode && pattern.value==='Holly' && tones.length<4;
+    const heart=!data && !drawingMode && pattern.value==='Claddagh' && tones.length===3;
     context.fillStyle='#1c1017';
     context.fillRect(0,0,grid.width,grid.height);
     const width=Math.ceil(pitch*2);
@@ -653,9 +756,9 @@ import { wadaPalettes } from '/splat/engine/wada.js';
     const playing=moving && pausedAt===null;
     pause.hidden=!!photo;
     pause.textContent=playing?'pause':'resume';
-    if (!moving || photo || video || panel.hidden) auto.checked=false;
-    auto.disabled=!moving || !!photo || !!video;
-    control('cycle').hidden=!!photo || !!video;
+    if (!moving || drawingMode || photo || video || panel.hidden) auto.checked=false;
+    auto.disabled=!moving || drawingMode || !!photo || !!video;
+    control('cycle').hidden=drawingMode || !!photo || !!video;
     if (panel.hidden || !moving || photo || video) transition=null;
     schedule();
     if (!moving && recorder) finish();
