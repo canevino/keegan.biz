@@ -103,7 +103,7 @@ dialog::backdrop{background:#11110f75}
 </section>
 <section id="settings-design" aria-label="Design">
 <label>pattern<select id="pattern"></select></label>
-<div class="actions"><button type="button" id="draw-pattern">draw pattern</button></div>
+<div class="actions"><button type="button" id="draw-pattern">draw on scarf</button><button type="button" id="draw-remove" hidden>remove drawing</button></div>
 </section>
 <section id="settings-colors" aria-label="Colors">
 <span class="control-caption">yarn colors</span><div id="colors" role="group" aria-label="Yarn colors"></div>
@@ -149,20 +149,20 @@ dialog::backdrop{background:#11110f75}
 </div></details>
 </main>
 <dialog id="draw-editor" aria-labelledby="draw-title">
- <div class="draw-head"><h2 id="draw-title">draw pattern</h2><button type="button" id="draw-cancel">cancel</button></div>
+ <div class="draw-head"><h2 id="draw-title">draw on scarf</h2><button type="button" id="draw-cancel">cancel</button></div>
  <canvas id="draw-preview" width="1000" height="190" aria-label="Live scarf preview"></canvas>
  <div id="draw-yarns" aria-label="drawing yarn"></div>
- <div class="draw-controls"><button type="button" id="draw-clear">clear</button><button type="button" id="draw-fit" aria-pressed="false">detail</button><label id="draw-position-row" hidden>position<input id="draw-position" type="range" min="0" max="100" value="50"></label></div>
+ <div class="draw-controls"><button type="button" id="draw-undo" disabled>undo</button><button type="button" id="draw-clear">clear fabric</button><button type="button" id="draw-fit" aria-pressed="false">detail</button><label id="draw-position-row" hidden>position<input id="draw-position" type="range" min="0" max="100" value="50"></label></div>
  <div class="draw-scroll" id="draw-scroll"><canvas id="draw-grid" tabindex="0" aria-label="Stitch grid; use arrow keys to move and space to paint"></canvas></div>
  <div id="draw-status" role="status" aria-live="polite"></div>
- <div class="actions"><button type="button" id="draw-apply">apply pattern</button></div>
+ <div class="actions"><button type="button" id="draw-apply">apply drawing</button></div>
 </dialog>
 <footer><a href="/misc/">misc</a><span>single side · preview only</span></footer>
 <script type="module">
 import { wadaPalettes } from '/splat/engine/wada.js';
 import { createPatterns, categories, labelFor } from '/misc/stitch-patterns.js';
 import { loadMotif, motifCell } from './motif.js';
-import { seedBody, bodyCell, clearBody, drawLine, gridPoint } from './drawing.js';
+import { clearBody, drawLine, gridPoint, createFabricPaint, fabricPaintCell, applyFabricPaint, commitFabricPaint } from './drawing.js?v=whole-fabric1';
 'use strict';
 const $=id=>document.getElementById(id), val=id=>$(id).selectedIndex;
 const fontSelect=$('font'),fontSearch=$('search'),defaults={font:'helvetica'};
@@ -440,8 +440,9 @@ options($('frame'),['none','line','double','solid panel']);
 const endsList=['body','bands','checks','diamonds','heart','knot','racing','star','flower','three bands','shamrock'];
 options($('panels'),endsList);options($('right'),['same',...endsList]);
 options($('count'),[2,3,4,5]);
-const customOption=new Option('your drawing','custom:draw');customOption.disabled=true;$('pattern').append(customOption);
-let customBody=null, liveBody=null;
+let fabricPaint=null, liveFabric=null;
+function removeDrawing(){fabricPaint=null;$('draw-remove').hidden=true;}
+$('draw-remove').onclick=()=>{removeDrawing();refresh();};
 const yarnNames=['base','text','pattern','border','ends'];
 const inks=['173d33','fff1c8','eb602a','81b7de','db8fad'].map((v,i)=>{
  const e=document.createElement('input');e.type='color';e.value='#'+v;
@@ -499,7 +500,7 @@ function setFont(key){
  fontSearch.value='';rebuildFontList();fontSelect.value=key;fontSelect.onchange()
 }
 function resetScarf(){
- customBody=null;customOption.disabled=true;
+ removeDrawing();
  removeArtwork('end');removeArtwork('center');
  ['006a44','fdb913','c1272d','81b7de','db8fad'].forEach((c,i)=>inks[i].value='#'+c);
  $('count').value=3;palette(true);
@@ -556,7 +557,6 @@ function bodySampler(width,n){
  const body=val('pattern'),s=num('size'),a=n>2?2:1;
  const name=$('pattern').value,sample=stitch[name],scale=Math.max(1,Math.round(s/12));
  const map=[0,1,a,n>3?3:name==='Holly'?(n===2?0:2):1];
- if(name==='custom:draw'&&customBody)return (x,y)=>bodyCell(customBody,x,y,width,n);
  return (x,y)=>{const W=width,h=Math.min(x,W-1-x),v=Math.min(y,H-1-y),r=abs(y-41.5);
   let k=0;
   switch(body){
@@ -588,7 +588,7 @@ function chartFace(n){
  const zone=num('zone'),bands=num('bands'),flip=$('flip').checked;
  const hasLeft=!!(end||artwork.end),hasRight=!!(right||artwork.end);
  const inset=edge?10:2,centerLeft=(hasLeft?zone:0)+3,centerRight=W-(hasRight?zone:0)-3;
- const sampleBody=liveBody?(x,y)=>bodyCell(liveBody,x,y,W,n):bodySampler(W,n);
+ const sampleBody=bodySampler(W,n);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const i=y*W+x,h=Math.min(x,W-1-x),v=Math.min(y,H-1-y);
   let k=sampleBody(x,y);
@@ -781,16 +781,19 @@ let tiles=[],last=[],pending=false,failed=false,raf;
 function draw(){
  cancelAnimationFrame(raf);
  const colors=inks.filter(e=>!e.hidden).map(e=>e.value);
- $('size').disabled=$('pattern').value==='custom:draw';
  const warning=chartFace(colors.length);
  // A palette slot can be enabled without appearing anywhere on this chart.
  // Resolve automatic picks before either renderer looks up its cache key.
  const used=new Set(chart);
  const available=colors.map((_,i)=>i).filter(i=>used.has(i));
- if(!liveBody)for(const strand of strands){
+ if(!liveFabric)for(const strand of strands){
   const index=strand.selectedIndex;
   if(!manualDyes.has(strand)&&!used.has(index))strand.selectedIndex=available[index%available.length];
  }
+ // Paint after body, ends, artwork, lettering and frame; fringe yarn selection uses the unpainted chart above.
+ const unpainted=fabricPaint||liveFabric?chart.slice():null;
+ if(liveFabric&&liveFabric.width===W)chart.set(liveFabric.data);
+ else applyFabricPaint(chart,fabricPaint,W,H,colors.length);
  $('notice').textContent=pending?'loading font…':failed?'font unavailable · using Helvetica':colors[0]===colors[1]?'choose contrasting letters':warning;
  strands.forEach(e=>e.parentElement.querySelector('.strand-swatch').style.backgroundColor=colors[e.selectedIndex]);
  colors.forEach((color,i)=>{
@@ -808,8 +811,15 @@ function draw(){
  fringeKey=key;
  g.fillStyle=colors[0];g.fillRect(X,Y,W*dx,H*dy);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-  const i=y*W+x;
-  g.drawImage(tiles[chart[i]][floor(3+2.99*sin(i*73.41))],X+dx*x-3,Math.round(Y+dy*(y+.5)-7.5),12,15)
+  const i=y*W+x,variant=floor(3+2.99*sin(i*73.41)),left=X+dx*x-3,top=Math.round(Y+dy*(y+.5)-7.5);
+  if(unpainted&&chart[i]!==unpainted[i]&&(x===0||x===W-1||y===0||y===H-1)){
+   // Loop tiles overlap their cell. Preserve the original overhang
+   // outside the cloth, and clip the edited yarn to the fabric.
+   g.save();g.beginPath();g.rect(0,0,canvas.width,canvas.height);g.rect(X,Y,W*dx,H*dy);g.clip('evenodd');
+   g.drawImage(tiles[unpainted[i]][variant],left,top,12,15);g.restore();
+   g.save();g.beginPath();g.rect(X,Y,W*dx,H*dy);g.clip();
+   g.drawImage(tiles[chart[i]][variant],left,top,12,15);g.restore()
+  }else g.drawImage(tiles[chart[i]][variant],left,top,12,15)
  }
  if(!reliefBytes)for(const side of [-1,1]){
   g.save();g.translate(side===1?X:X+W*dx,Y);g.scale(side,1);
@@ -838,7 +848,20 @@ function draw(){
   g.drawImage(tile,X-258,Y-10);
   g.save();g.translate(X+W*dx,Y-10);g.scale(-1,1);g.drawImage(tile,-258,0);g.restore()
  }
- if(liveBody){
+ // A binding crosses the outermost three fabric columns. Paint inside
+ // those cells too, clipped to fabric so the fringe itself never changes.
+ if(fabricPaint||liveFabric){
+  for(let y=0;y<H;y++)for(const x of [0,1,2,W-3,W-2,W-1]){
+   const i=y*W+x;
+   const changed=(liveFabric&&liveFabric.width===W&&liveFabric.data[i]!==draftOrigin.data[i])||fabricPaintCell(fabricPaint,x,y,W,colors.length)>=0;
+   if(!changed)continue;
+   g.save();g.beginPath();g.rect(X+dx*x,Y+dy*y,dx,dy);g.clip();
+   g.fillStyle=colors[chart[i]];g.fillRect(X+dx*x,Y+dy*y,dx,dy);
+   g.drawImage(tiles[chart[i]][floor(3+2.99*sin(i*73.41))],X+dx*x-3,Math.round(Y+dy*(y+.5)-7.5),12,15);
+   g.restore();
+  }
+ }
+ if(liveFabric){
   const preview=$('draw-preview'),w=Math.min(1024,canvas.width),h=Math.round(w*canvas.height/canvas.width);
   if(preview.width!==w||preview.height!==h){preview.width=w;preview.height=h;}
   const ctx=preview.getContext('2d');ctx.clearRect(0,0,w,h);ctx.drawImage(canvas,0,0,w,h);
@@ -846,10 +869,12 @@ function draw(){
 }
 function refresh(){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
 
-// The editor seeds every body stitch directly from the active sampler.
-// Ends, border, lettering and uploads remain separate overlays.
+// Seed the editor from the complete rendered stitch chart.
+// A sparse final paint layer overrides only changed fabric cells; physical fringe is separate.
 const editor=$('draw-editor'), drawGrid=$('draw-grid'), drawContext=drawGrid.getContext('2d'), drawScroll=$('draw-scroll');
-let draft=null, draftOrigin=null, draftCommitted=false, pen=1, cursor=null, previous=null, activePointer=null, drawColors=[];
+let draft=null, draftOrigin=null, pen=1, cursor=null, previous=null, activePointer=null, drawColors=[], undoHistory=[];
+function rememberDrawing(){if(!draft)return;undoHistory.push(draft.data.slice());if(undoHistory.length>24)undoHistory.shift();$('draw-undo').disabled=false;}
+$('draw-undo').onclick=()=>{if(!draft||!undoHistory.length)return;draft.data.set(undoHistory.pop());$('draw-undo').disabled=!undoHistory.length;renderDraft(true);drawStatus('undone');};
 function draftChanged(){
  return !!draft&&(!draftOrigin||draft.width!==draftOrigin.width||draft.height!==draftOrigin.height||draft.data.length!==draftOrigin.data.length||!draft.data.every((cell,i)=>cell===draftOrigin.data[i]));
 }
@@ -893,9 +918,10 @@ function setPen(i){
 $('draw-pattern').onclick=()=>{
  const width=val('length')?772:464,n=+$('count').value;
  drawColors=inks.slice(0,n).map(e=>e.value);
- draft=seedBody(width,H,bodySampler(width,n));
+ draw();
+ draft={width,height:H,data:chart.slice()};
  draftOrigin={width:draft.width,height:draft.height,data:draft.data.slice()};
- liveBody=draft;draftCommitted=false;
+ liveFabric=draft;undoHistory=[];$('draw-undo').disabled=true;
  drawGrid.width=width;drawGrid.height=H;drawGrid.style.setProperty('--grid-width',String(width));
  $('draw-yarns').replaceChildren(...drawColors.map((color,i)=>{
   const b=document.createElement('button');b.type='button';b.dataset.yarn=String(i);b.setAttribute('aria-pressed','false');
@@ -904,7 +930,7 @@ $('draw-pattern').onclick=()=>{
  }));
  cursor={x:Math.floor(width/2),y:Math.floor(H/2)};previous=null;activePointer=null;
  setPen(Math.min(2,n-1));editor.showModal();setDrawDetail(true);renderDraft(true);
- drawGrid.focus();drawStatus('edit the current body pattern, or clear it');
+ drawGrid.focus();drawStatus('paint any fabric stitch');
 };
 function finishDrawPointer(ev){
  if(ev.pointerId!==activePointer)return;
@@ -915,7 +941,7 @@ drawGrid.addEventListener('pointerdown',ev=>{
  if(!draft||activePointer!==null||ev.button!==0)return;
  const p=gridPoint(drawGrid.getBoundingClientRect(),draft.width,draft.height,ev.clientX,ev.clientY);
  if(!p)return;ev.preventDefault();drawGrid.focus();activePointer=ev.pointerId;drawGrid.setPointerCapture(ev.pointerId);
- previous=cursor=p;drawLine(draft,p,p,pen);renderDraft(true);drawStatus();
+ rememberDrawing();previous=cursor=p;drawLine(draft,p,p,pen);renderDraft(true);drawStatus();
 });
 drawGrid.addEventListener('pointermove',ev=>{
  if(!draft||ev.pointerId!==activePointer)return;
@@ -928,24 +954,22 @@ drawGrid.addEventListener('keydown',ev=>{
  const steps={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
  if(ev.key in steps){ev.preventDefault();const [dx,dy]=steps[ev.key];cursor={x:Math.max(0,Math.min(draft.width-1,cursor.x+dx)),y:Math.max(0,Math.min(draft.height-1,cursor.y+dy))};
   const left=cursor.x*drawGrid.clientWidth/draft.width;if(left<drawScroll.scrollLeft)drawScroll.scrollLeft=left;else if(left>drawScroll.scrollLeft+drawScroll.clientWidth-8)drawScroll.scrollLeft=left-drawScroll.clientWidth+8;
- }else if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();drawLine(draft,cursor,cursor,pen);renderDraft(true);drawStatus();return;}else return;
+ }else if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();rememberDrawing();drawLine(draft,cursor,cursor,pen);renderDraft(true);drawStatus();return;}else return;
  renderDraft();drawStatus();
 });
 drawGrid.addEventListener('blur',renderDraft);
-$('draw-clear').onclick=()=>{if(draft){clearBody(draft);renderDraft(true);drawStatus('blank body pattern');}};
+$('draw-clear').onclick=()=>{if(draft){rememberDrawing();clearBody(draft);renderDraft(true);drawStatus('blank fabric');}};
 $('draw-apply').onclick=()=>{
  if(!draft)return;
- // An unchanged grid keeps the original sampler, repeat size, and any longer stored custom body.
- if(!draftChanged()){liveBody=null;editor.close();return;}
- customBody={width:draft.width,height:draft.height,data:draft.data.slice()};
- customOption.disabled=false;$('pattern').value=customOption.value;draftCommitted=true;liveBody=null;editor.close();refresh();
+ // Unchanged apply is a no-op; preserve all original controls and hidden long-width paint.
+ if(draftChanged()){fabricPaint=commitFabricPaint(fabricPaint||createFabricPaint(),draft,draftOrigin);$('draw-remove').hidden=false;}
+ liveFabric=null;editor.close();refresh();
 };
-$('draw-cancel').onclick=()=>{liveBody=null;editor.close();};
-editor.addEventListener('cancel',()=>{liveBody=null;});
+$('draw-cancel').onclick=()=>{liveFabric=null;editor.close();};
+editor.addEventListener('cancel',()=>{liveFabric=null;});
 editor.addEventListener('close',()=>{
- const restorePreview=!draftCommitted&&draftChanged();
- liveBody=draft=draftOrigin=null;draftCommitted=false;cursor=null;previous=null;activePointer=null;
- if(restorePreview)refresh();
+ liveFabric=draft=draftOrigin=null;undoHistory=[];cursor=null;previous=null;activePointer=null;
+ refresh();
  $('draw-pattern').focus();
 });
 
@@ -1084,6 +1108,7 @@ function randomColors(n,all){
  strands.forEach((e,i)=>e.selectedIndex=solid||!i?first:integer(0,n-1));
 }
 function randomDesign(all){
+ removeDrawing();
  removeArtwork('end');removeArtwork('center');
  $('length').selectedIndex=lengthChoice();
  const kind=styleChoice(),simple=kind==='simple',plain=kind==='plain';
