@@ -370,7 +370,13 @@
   $('study-next-project').addEventListener('click', nextProject);
   $('study-next-end').addEventListener('click', nextProject);
   function readAddress() {
-    const id = decodeURIComponent(location.hash.slice(1));
+    let id;
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      closeProject(true);
+      return;
+    }
     const i = studies.findIndex(p => p.id === id);
     if (i >= 0) openProject(i, true);
     else closeProject(true);
