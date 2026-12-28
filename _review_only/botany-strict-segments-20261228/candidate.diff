@@ -1,0 +1,75 @@
+--- review/Botany.html
++++ review/Botany.html
+@@ -780,7 +780,7 @@
+ ((M)=>{
+  'use strict';
+  M.makeSpatialField=()=>{
+-   const size=48,buckets=new Map(),axes=[];
++   const size=48,buckets=new Map(),axes=[],woodSegments=[];
+    const ix=x=>Math.floor(x/size),key=(x,y)=>x+','+y;
+    const register=(p,r,group)=>{
+      const k=key(ix(p.x),ix(p.y));
+@@ -792,10 +792,21 @@
+      const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/ll));
+      return (p.x-a.x-t*dx)**2+(p.y-a.y-t*dy)**2;
+    };
++   // Use every centerline segment for crossing tests; keep the existing
++   // sparse broad-phase spacing field for leaf density.
++   function addCrossWood(points,width){
++     for(let i=1;i<(points?.length||0);i++){
++       const a=points[i-1],b=points[i];
++       woodSegments.push({a,b,r:Math.max(.7,width*.3),
++         minX:Math.min(a.x,b.x),maxX:Math.max(a.x,b.x),
++         minY:Math.min(a.y,b.y),maxY:Math.max(a.y,b.y)});
++     }
++   }
+    return {
+-     register,
+-     addWood(points,width,group){
++     register,addCrossWood,
++     addWood(points,width,group,registerCross=true){
+        if(!points?.length)return;
++       if(registerCross)addCrossWood(points,width);
+        for(let i=0;i<points.length-3;i+=3){
+          axes.push({a:points[i],b:points[Math.min(i+3,points.length-1)],
+            r:Math.max(.7,width*.3),group});
+@@ -804,22 +815,23 @@
+      // Reject real crossings outside the socket, not merely close approaches:
+      // neighboring vascular tissue can run close for a short distance.
+      crossesWood(points){
+-       if(!axes.length||!points||points.length<12)return false;
+-       const cross=(u,v)=>u.x*v.y-u.y*v.x;
+-       const intersection=(a,b,c,d)=>{
+-         const ab={x:b.x-a.x,y:b.y-a.y},cd={x:d.x-c.x,y:d.y-c.y};
+-         const det=cross(ab,cd);if(Math.abs(det)<.0005)return false;
+-         const ac={x:c.x-a.x,y:c.y-a.y};
+-         const t=cross(ac,cd)/det, u=cross(ac,ab)/det;
+-         return t>.035&&t<.965&&u>.035&&u<.965;
+-       };
+-       const root=points[0];
+-       for(let i=Math.ceil(points.length*.29);i<points.length-1;i++){
+-         for(const axis of axes){
+-           // The local host stem is allowed to share a true branch collar.
+-           if(dist2(root,axis.a,axis.b)<20*20 &&
+-              M.distance(points[i],root)<30)continue;
+-           if(intersection(points[i],points[i+1],axis.a,axis.b))return true;
++       if(!woodSegments.length||!points||points.length<2)return false;
++       const root=points[0],eps=1e-6;
++       for(let i=0;i<points.length-1;i++){
++         const a=points[i],b=points[i+1],dx=b.x-a.x,dy=b.y-a.y,
++           minX=Math.min(a.x,b.x),maxX=Math.max(a.x,b.x),
++           minY=Math.min(a.y,b.y),maxY=Math.max(a.y,b.y);
++         for(const axis of woodSegments){
++           if(maxX<axis.minX||minX>axis.maxX||maxY<axis.minY||minY>axis.maxY)continue;
++           const c=axis.a,d=axis.b,sx=d.x-c.x,sy=d.y-c.y,det=dx*sy-dy*sx;
++           if(Math.abs(det)<eps)continue;
++           const x=c.x-a.x,y=c.y-a.y,t=(x*sy-y*sx)/det,u=(x*dy-y*dx)/det;
++           if(t < -eps || t > 1+eps || u < -eps || u > 1+eps)continue;
++           // Only the genuine root collar may meet the host. A crossing
++           // later on the same path must not inherit that exemption.
++           const hit={x:a.x+dx*t,y:a.y+dy*t},collar=Math.max(3,axis.r+2);
++           if(dist2(root,c,d)<=collar*collar&&M.distance(hit,root)<=collar)continue;
++           return true;
+          }
+        }
+        return false;
