@@ -16,21 +16,35 @@ button{color:var(--red);text-align:left}
 button:hover,a:hover,summary:hover{color:var(--green)}
 button:disabled{color:#6d685c;cursor:default}
 :is(a,button,summary,select,input,canvas):focus-visible{outline:2px solid var(--green);outline-offset:3px}
-#shuffle{font-weight:700}
+#shuffle{font-weight:700;background:var(--green);color:white;padding:0 15px}#shuffle:hover{background:#005739;color:white}
 #view{overflow:auto;padding:clamp(16px,3vw,36px) 0 0}
 #scarf-preview{display:block;width:100%}
 .zoom #scarf-preview{width:max(220%,1600px)}
 footer{font-size:12px;gap:0 12px}
 #notice{color:var(--red);order:3;flex-basis:100%;font-size:14px}
 #notice:empty{display:none}
-main,body>footer:last-of-type{max-width:950px;margin:28px auto}
-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px;align-items:start}
-main>section{display:grid;gap:12px;min-width:0}
-#settings-colors{grid-column:1/-1}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;align-items:end}
+main,body>footer:last-of-type{max-width:1080px;margin:24px auto}
+main{display:grid;gap:12px;min-width:0}
+.primary-controls{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:24px;align-items:start}
+.primary-controls>section{display:grid;min-width:0;align-content:start;gap:7px}
+.primary-controls label:not(.row),.control-caption{font-weight:700;color:var(--green)}
+.control-caption{font-size:13px}
+.primary-controls .actions{gap:12px;min-height:44px}
+#settings-design button{font-weight:700}
+#colors{align-items:start}
+#colors label{font-weight:400!important;color:var(--ink)!important}
+#colors input[type=color]{cursor:pointer;height:35px}
+.advanced{min-width:0}
+.advanced>summary{font-weight:700}
+.advanced>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
+.advanced-group{min-width:0}
+.advanced-group>summary{min-height:44px}
+.advanced-group .grid{padding:4px 0 12px}
+.advanced .actions{gap:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;align-items:end}
 .full{grid-column:1/-1}
 label,.caption{display:grid;min-width:0;gap:3px;font-size:13px;font-weight:400}
-label.row{min-height:44px;gap:7px;flex-wrap:nowrap}
+label.row{display:flex;align-items:center;min-height:44px;gap:7px;flex-wrap:nowrap}
 input[type=checkbox]{width:17px;height:17px;margin:0}
 select,input:not([type=checkbox],[type=color]){width:100%;margin:0;min-height:44px;font-size:16px;font-weight:400}
 input[type=search],#words{background:#fff5;padding-inline:8px}
@@ -59,68 +73,84 @@ dialog::backdrop{background:#11110f75}
 #draw-yarns button[aria-pressed=true]{font-weight:700;color:var(--green)}
 .draw-swatch{width:16px;height:16px;display:inline-block;border:1px solid var(--ink)}
 #draw-status{font-size:12px;min-height:1.3em}
+#draw-preview{display:block;width:100%;height:auto;max-height:120px;object-fit:contain;margin:4px 0 8px}
 #draw-apply{font-weight:700}
-@media(max-width:700px){
+.draw-scroll{max-height:38dvh}
+@media(max-width:880px){
+ .primary-controls{grid-template-columns:1fr 1fr;gap:12px 24px}
+ #settings-colors{grid-column:1/-1;max-width:420px}
+ .advanced>div{grid-template-columns:1fr;gap:0}
+}
+@media(max-width:590px){
  header{gap:0}header .actions{width:100%;justify-content:flex-start}
- main{grid-template-columns:1fr;gap:24px}#settings-colors{grid-column:auto}
- .grid{gap:12px}#colors,#ends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ main{gap:10px;margin:18px auto}
+ .primary-controls{grid-template-columns:1fr;gap:10px}
+ #settings-colors{grid-column:auto;max-width:none}
+ .grid{gap:8px}#colors,#ends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
  #colors label,#ends label{font-size:12px}
  dialog{padding:14px}
+ #draw-preview{max-height:85px}
 }
 </style>
-<header><h1>scarf</h1><div class="actions"><button id="shuffle">randomize all</button><button id="reset">reset</button><button id="save">save PNG</button></div></header>
+<header><h1>scarf</h1><div class="actions"><button id="shuffle">randomize</button><button id="reset">reset</button><button id="save">save PNG</button></div></header>
 <div id="view"><canvas id="scarf-preview" width="3352" height="634" aria-label="Knitted scarf preview"></canvas></div>
 <footer><span><span id="dims"></span></span><span id="notice" role="status"></span><button id="zoom">zoom in</button></footer>
 <main>
-<section id="settings-design"><h2>design</h2><div class="grid">
-<label class="full">pattern<select id="pattern"></select></label>
-<div class="actions full"><button type="button" id="draw-pattern">draw your own</button><button id="random-design">random design</button></div>
+<div class="primary-controls">
+<section id="settings-type" aria-label="Text">
+<label>text<input id="words" value="KEEGAN.BIZ" maxlength="40"></label>
+<label class="row"><input type="checkbox" id="show" checked>show text</label>
+</section>
+<section id="settings-design" aria-label="Design">
+<label>pattern<select id="pattern"></select></label>
+<div class="actions"><button type="button" id="draw-pattern">draw pattern</button></div>
+</section>
+<section id="settings-colors" aria-label="Colors">
+<span class="control-caption">yarn colors</span><div id="colors" role="group" aria-label="Yarn colors"></div>
+</section>
+</div>
+<details class="advanced"><summary>more settings</summary><div>
+<details class="advanced-group" name="scarf-advanced"><summary>text style</summary><div class="grid">
+<label class="full">font<select id="font"></select></label>
+<label class="full">find a font<input id="search" type="search"></label>
+<div class="actions full"><button id="word">random word</button><button id="type">random type</button></div>
+<label class="full">text thickness<select id="weight"><option value="0">normal (font as chosen)</option><option value="1">1 stitch thicker</option><option value="2">2 stitches thicker</option></select></label>
+<label>width<input id="widthPct" type="range" min="40" max="100" value="95"></label>
+<label>height<input id="heightPct" type="range" min="25" max="100" value="95"></label>
+<label>spacing<input id="track" type="range" min="0" max="10" value="2"></label>
+<label class="full">frame<select id="frame"></select></label>
+<label>outline<input id="stroke" type="range" min="0" max="3" value="0"></label>
+<label>outline yarn<select id="lineColor"></select></label>
+<label>shadow<input id="shade" type="range" min="-3" max="3" value="2"></label>
+<label>shadow yarn<select id="shadowColor"></select></label>
+<label>move across<input id="offset" type="range" min="-20" max="20" value="0"></label>
+<label>move up / down<input id="rise" type="range" min="-8" max="8" value="0"></label>
+<label class="full">distortion<input id="wave" type="range" min="-5" max="5" value="0"></label>
+</div></details>
+<details class="advanced-group" name="scarf-advanced"><summary>shape &amp; borders</summary><div class="grid">
 <label>length<select id="length"><option>regular</option><option>long</option></select></label>
 <label>repeat size<input type="range" id="size" min="1" max="42" value="16"></label>
-<details class="full"><summary>border &amp; ends</summary><div class="grid">
+<button id="random-design" class="full">random design</button>
 <label class="full">border<select id="edge"></select></label>
 <label>left end<select id="panels"></select></label><label>right end<select id="right"></select></label>
 <label class="row full"><input type="checkbox" id="flip" checked>mirror right end</label>
 <label>panel width<input id="zone" type="range" min="36" max="108" value="72"></label>
 <label>band width<input id="bands" type="range" min="3" max="18" value="8"></label>
+</div></details>
+<details class="advanced-group" name="scarf-advanced"><summary>artwork &amp; fringe</summary><div class="grid">
+<label>yarns<select id="count"></select></label>
+<button id="random-colors">random colors</button>
+<div class="full"><span class="control-caption">fringe yarns</span><div id="ends" role="group" aria-label="Fringe yarns"></div></div>
+<label class="full">center artwork (PNG or SVG)<input id="center-art" type="file" accept=".png,.svg,image/png,image/svg+xml"></label>
+<span class="caption" id="center-art-status" role="status"></span><button type="button" id="center-art-clear" hidden>remove center artwork</button>
 <label class="full">end artwork (PNG or SVG)<input id="end-art" type="file" accept=".png,.svg,image/png,image/svg+xml"></label>
 <span class="caption" id="end-art-status" role="status"></span><button type="button" id="end-art-clear" hidden>remove end artwork</button>
 </div></details>
-<details class="full"><summary>center artwork</summary><div class="grid">
-<label class="full">PNG or SVG<input id="center-art" type="file" accept=".png,.svg,image/png,image/svg+xml"></label>
-<span class="caption" id="center-art-status" role="status"></span><button type="button" id="center-art-clear" hidden>remove center artwork</button>
 </div></details>
-</div></section>
-<section id="settings-type"><h2>text</h2><div class="grid"><div class="full"><label>text<input id="words" value="KEEGAN.BIZ" maxlength="40"></label><label class="row"><input type="checkbox" id="show" checked>show text</label></div>
-<label>find a font<input id="search" type="search"></label>
-<label>font<select id="font"></select></label>
-<button id="word">random word</button><button id="type">random type</button>
-<label class="full">text frame<select id="frame"></select></label>
-<details name="scarf-fine" class="full"><summary>size &amp; spacing</summary><div class="grid">
-<label>width<input id="widthPct" type="range" min="40" max="100" value="95"></label>
-<label>height<input id="heightPct" type="range" min="25" max="100" value="95"></label>
-<label>spacing<input id="track" type="range" min="0" max="10" value="2"></label>
-<label>extra weight<input id="weight" type="range" min="0" max="2" value="0"></label>
-<label>move across<input id="offset" type="range" min="-20" max="20" value="0"></label>
-<label>move up / down<input id="rise" type="range" min="-8" max="8" value="0"></label>
-</div></details>
-<details name="scarf-fine" class="full"><summary>outline, shadow &amp; distortion</summary><div class="grid">
-<label>outline<input id="stroke" type="range" min="0" max="3" value="0"></label>
-<label>outline yarn<select id="lineColor"></select></label>
-<label>shadow<input id="shade" type="range" min="-3" max="3" value="2"></label>
-<label>shadow yarn<select id="shadowColor"></select></label>
-<label>distortion<input id="wave" type="range" min="-5" max="5" value="0"></label>
-</div></details>
-</div></section>
-<section id="settings-colors"><h2>colors</h2><div class="grid">
-<label>yarns<select id="count"></select></label>
-<button id="random-colors">random colors</button>
-<div id="colors" class="full"></div>
-<details name="scarf-fine" class="full"><summary>fringe colors</summary><div id="ends"></div></details>
-</div></section>
 </main>
 <dialog id="draw-editor" aria-labelledby="draw-title">
  <div class="draw-head"><h2 id="draw-title">draw pattern</h2><button type="button" id="draw-cancel">cancel</button></div>
+ <canvas id="draw-preview" width="1000" height="190" aria-label="Live scarf preview"></canvas>
  <div id="draw-yarns" aria-label="drawing yarn"></div>
  <div class="draw-controls"><button type="button" id="draw-clear">clear</button><button type="button" id="draw-fit" aria-pressed="false">detail</button><label id="draw-position-row" hidden>position<input id="draw-position" type="range" min="0" max="100" value="50"></label></div>
  <div class="draw-scroll" id="draw-scroll"><canvas id="draw-grid" tabindex="0" aria-label="Stitch grid; use arrow keys to move and space to paint"></canvas></div>
@@ -411,7 +441,7 @@ const endsList=['body','bands','checks','diamonds','heart','knot','racing','star
 options($('panels'),endsList);options($('right'),['same',...endsList]);
 options($('count'),[2,3,4,5]);
 const customOption=new Option('your drawing','custom:draw');customOption.disabled=true;$('pattern').append(customOption);
-let customBody=null;
+let customBody=null, liveBody=null;
 const yarnNames=['base','text','pattern','border','ends'];
 const inks=['173d33','fff1c8','eb602a','81b7de','db8fad'].map((v,i)=>{
  const e=document.createElement('input');e.type='color';e.value='#'+v;
@@ -558,7 +588,7 @@ function chartFace(n){
  const zone=num('zone'),bands=num('bands'),flip=$('flip').checked;
  const hasLeft=!!(end||artwork.end),hasRight=!!(right||artwork.end);
  const inset=edge?10:2,centerLeft=(hasLeft?zone:0)+3,centerRight=W-(hasRight?zone:0)-3;
- const sampleBody=bodySampler(W,n);
+ const sampleBody=liveBody?(x,y)=>bodyCell(liveBody,x,y,W,n):bodySampler(W,n);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const i=y*W+x,h=Math.min(x,W-1-x),v=Math.min(y,H-1-y);
   let k=sampleBody(x,y);
@@ -584,17 +614,20 @@ function chartFace(n){
  const t=$('show').checked?$('words').value.trim():'';
  if(!t)return '';
  const face=renderedFont(),ox=num('offset'),oy=num('rise'),wave=num('wave'),thick=num('weight'),outline=num('stroke'),shadow=num('shade');
- const gap=thick+outline+abs(shadow)+2;
+ // Fit the outside of the letters first. Extra stitch thickness uses
+ // an equal whole-stitch inset on both axes, not a change in font or scale.
+ const gap=outline+abs(shadow)+2;
  const half=W/2-(hasLeft||hasRight?zone:0)-abs(ox)-3,high=42-(edge?8:0)-abs(oy)-1;
  const pad=frame===2?8:frame?5:0;
- const tw=2*(half-gap-pad)*num('widthPct')/100,th=2*Math.max(4,high-gap-pad-abs(wave))*num('heightPct')/100;
+ const tw=2*(half-gap-pad)*num('widthPct')/100,outerHeight=2*Math.max(4,high-gap-pad-abs(wave))*num('heightPct')/100;
  const cx=W/2+ox,cy=42+oy;
  m.resetTransform();m.clearRect(0,0,W*4,H*4);
  m.font=face.weight+' 300px '+face.family;
  m.letterSpacing=num('track')*4+'px';
  const z=m.measureText(t),l=z.actualBoundingBoxLeft,r=z.actualBoundingBoxRight,u=z.actualBoundingBoxAscent,d=z.actualBoundingBoxDescent;
  if(!(l+r&&u+d))return 'check lettering';
- const w=Math.min(tw,th*(l+r)/(u+d)*1.85);
+ const outerWidth=Math.min(tw,outerHeight*(l+r)/(u+d)*1.85);
+ const w=Math.max(1,outerWidth-2*thick),th=Math.max(1,outerHeight-2*thick);
  m.translate(cx*4,cy*4);m.scale(w*4/(l+r),th*4/(u+d));m.fillText(t,(l-r)/2,(u-d)/2);
  const pixels=m.getImageData(0,0,W*4,H*4).data,ink=new Uint8Array(chart.length);
  let thin=0,count=0,conflict=0;
@@ -604,7 +637,7 @@ function chartFace(n){
   for(let y=0;y<H;y++){
    const i=y*W+x;
    if(frame){
-    const dist=Math.min(w/2+gap+pad-abs(x+.5-cx),th/2+gap+pad+abs(wave)-abs(y+.5-cy));
+    const dist=Math.min(outerWidth/2+gap+pad-abs(x+.5-cx),outerHeight/2+gap+pad+abs(wave)-abs(y+.5-cy));
     if(dist>=0)chart[i]=frame!==3&&dist<2?1:frame===2&&dist>=4&&dist<6?a:0
    }
    if(abs(x+.5-cx)>w/2+1||abs(y+.5-cy-bend)>th/2+1)continue;
@@ -644,7 +677,7 @@ function chartFace(n){
  }
  const lum=i=>brightness(inks[i].value);
  if(abs(lum(1)-lum(outline?val('lineColor'):0))<48||!outline&&conflict>count*.12)return 'try a contrasting outline';
- if(!count||thin>count*.085||th<18)return 'thin letters · add weight or shorten text';
+ if(!count||thin>count*.085||th<18)return 'thin letters · choose thicker text or shorten it';
  return face.web&&/[^\u0000-\u00ff]/.test(t)?'some characters may use a fallback font':''
 }
 
@@ -754,7 +787,7 @@ function draw(){
  // Resolve automatic picks before either renderer looks up its cache key.
  const used=new Set(chart);
  const available=colors.map((_,i)=>i).filter(i=>used.has(i));
- for(const strand of strands){
+ if(!liveBody)for(const strand of strands){
   const index=strand.selectedIndex;
   if(!manualDyes.has(strand)&&!used.has(index))strand.selectedIndex=available[index%available.length];
  }
@@ -805,18 +838,26 @@ function draw(){
   g.drawImage(tile,X-258,Y-10);
   g.save();g.translate(X+W*dx,Y-10);g.scale(-1,1);g.drawImage(tile,-258,0);g.restore()
  }
+ if(liveBody){
+  const preview=$('draw-preview'),w=Math.min(1024,canvas.width),h=Math.round(w*canvas.height/canvas.width);
+  if(preview.width!==w||preview.height!==h){preview.width=w;preview.height=h;}
+  const ctx=preview.getContext('2d');ctx.clearRect(0,0,w,h);ctx.drawImage(canvas,0,0,w,h);
+ }
 }
 function refresh(){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
 
 // The editor seeds every body stitch directly from the active sampler.
 // Ends, border, lettering and uploads remain separate overlays.
 const editor=$('draw-editor'), drawGrid=$('draw-grid'), drawContext=drawGrid.getContext('2d'), drawScroll=$('draw-scroll');
-let draft=null, draftOrigin=null, pen=1, cursor=null, previous=null, activePointer=null, drawColors=[];
+let draft=null, draftOrigin=null, draftCommitted=false, pen=1, cursor=null, previous=null, activePointer=null, drawColors=[];
+function draftChanged(){
+ return !!draft&&(!draftOrigin||draft.width!==draftOrigin.width||draft.height!==draftOrigin.height||draft.data.length!==draftOrigin.data.length||!draft.data.every((cell,i)=>cell===draftOrigin.data[i]));
+}
 function drawStatus(message=''){
  const here=cursor?'stitch '+(cursor.x+1)+', '+(cursor.y+1)+' · '+yarnNames[pen]:'';
  $('draw-status').textContent=message||here;
 }
-function renderDraft(){
+function renderDraft(preview=false){
  if(!draft)return;
  const image=drawContext.createImageData(draft.width,draft.height);
  const rgb=drawColors.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
@@ -826,6 +867,7 @@ function renderDraft(){
   drawContext.strokeStyle='#fff';drawContext.lineWidth=.22;drawContext.strokeRect(cursor.x+.11,cursor.y+.11,.78,.78);
   drawContext.strokeStyle='#11110f';drawContext.lineWidth=.12;drawContext.strokeRect(cursor.x+.24,cursor.y+.24,.52,.52);
  }
+ if(preview===true)refresh();
 }
 function updateDrawPosition(){
  const max=Math.max(0,drawScroll.scrollWidth-drawScroll.clientWidth);
@@ -853,6 +895,7 @@ $('draw-pattern').onclick=()=>{
  drawColors=inks.slice(0,n).map(e=>e.value);
  draft=seedBody(width,H,bodySampler(width,n));
  draftOrigin={width:draft.width,height:draft.height,data:draft.data.slice()};
+ liveBody=draft;draftCommitted=false;
  drawGrid.width=width;drawGrid.height=H;drawGrid.style.setProperty('--grid-width',String(width));
  $('draw-yarns').replaceChildren(...drawColors.map((color,i)=>{
   const b=document.createElement('button');b.type='button';b.dataset.yarn=String(i);b.setAttribute('aria-pressed','false');
@@ -860,7 +903,7 @@ $('draw-pattern').onclick=()=>{
   b.append(swatch,yarnNames[i]);b.onclick=()=>setPen(i);return b;
  }));
  cursor={x:Math.floor(width/2),y:Math.floor(H/2)};previous=null;activePointer=null;
- setPen(Math.min(2,n-1));editor.showModal();setDrawDetail(true);renderDraft();
+ setPen(Math.min(2,n-1));editor.showModal();setDrawDetail(true);renderDraft(true);
  drawGrid.focus();drawStatus('edit the current body pattern, or clear it');
 };
 function finishDrawPointer(ev){
@@ -872,12 +915,12 @@ drawGrid.addEventListener('pointerdown',ev=>{
  if(!draft||activePointer!==null||ev.button!==0)return;
  const p=gridPoint(drawGrid.getBoundingClientRect(),draft.width,draft.height,ev.clientX,ev.clientY);
  if(!p)return;ev.preventDefault();drawGrid.focus();activePointer=ev.pointerId;drawGrid.setPointerCapture(ev.pointerId);
- previous=cursor=p;drawLine(draft,p,p,pen);renderDraft();drawStatus();
+ previous=cursor=p;drawLine(draft,p,p,pen);renderDraft(true);drawStatus();
 });
 drawGrid.addEventListener('pointermove',ev=>{
  if(!draft||ev.pointerId!==activePointer)return;
  const p=gridPoint(drawGrid.getBoundingClientRect(),draft.width,draft.height,ev.clientX,ev.clientY);
- if(!p)return;drawLine(draft,previous||p,p,pen);cursor=previous=p;renderDraft();drawStatus();
+ if(!p)return;drawLine(draft,previous||p,p,pen);cursor=previous=p;renderDraft(true);drawStatus();
 });
 for(const name of ['pointerup','pointercancel','lostpointercapture'])drawGrid.addEventListener(name,finishDrawPointer);
 drawGrid.addEventListener('keydown',ev=>{
@@ -885,20 +928,26 @@ drawGrid.addEventListener('keydown',ev=>{
  const steps={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
  if(ev.key in steps){ev.preventDefault();const [dx,dy]=steps[ev.key];cursor={x:Math.max(0,Math.min(draft.width-1,cursor.x+dx)),y:Math.max(0,Math.min(draft.height-1,cursor.y+dy))};
   const left=cursor.x*drawGrid.clientWidth/draft.width;if(left<drawScroll.scrollLeft)drawScroll.scrollLeft=left;else if(left>drawScroll.scrollLeft+drawScroll.clientWidth-8)drawScroll.scrollLeft=left-drawScroll.clientWidth+8;
- }else if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();drawLine(draft,cursor,cursor,pen);}else return;
+ }else if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();drawLine(draft,cursor,cursor,pen);renderDraft(true);drawStatus();return;}else return;
  renderDraft();drawStatus();
 });
 drawGrid.addEventListener('blur',renderDraft);
-$('draw-clear').onclick=()=>{if(draft){clearBody(draft);renderDraft();drawStatus('blank body pattern');}};
+$('draw-clear').onclick=()=>{if(draft){clearBody(draft);renderDraft(true);drawStatus('blank body pattern');}};
 $('draw-apply').onclick=()=>{
  if(!draft)return;
- // An unchanged grid, including paint restored to its original yarns, keeps the current sampler and repeat settings.
- if(draftOrigin&&draft.width===draftOrigin.width&&draft.height===draftOrigin.height&&draft.data.length===draftOrigin.data.length&&draft.data.every((cell,i)=>cell===draftOrigin.data[i])){editor.close();return;}
+ // An unchanged grid keeps the original sampler, repeat size, and any longer stored custom body.
+ if(!draftChanged()){liveBody=null;editor.close();return;}
  customBody={width:draft.width,height:draft.height,data:draft.data.slice()};
- customOption.disabled=false;$('pattern').value=customOption.value;editor.close();refresh();
+ customOption.disabled=false;$('pattern').value=customOption.value;draftCommitted=true;liveBody=null;editor.close();refresh();
 };
-$('draw-cancel').onclick=()=>editor.close();
-editor.addEventListener('close',()=>{draft=draftOrigin=null;cursor=null;previous=null;activePointer=null;$('draw-pattern').focus();});
+$('draw-cancel').onclick=()=>{liveBody=null;editor.close();};
+editor.addEventListener('cancel',()=>{liveBody=null;});
+editor.addEventListener('close',()=>{
+ const restorePreview=!draftCommitted&&draftChanged();
+ liveBody=draft=draftOrigin=null;draftCommitted=false;cursor=null;previous=null;activePointer=null;
+ if(restorePreview)refresh();
+ $('draw-pattern').focus();
+});
 
 rebuildFontList();
 fontSearch.onfocus=loadFontCatalog;
@@ -988,7 +1037,7 @@ $('word').onclick=()=>{
 };
 function randomType(){
  const small=n=>Math.round(random()**2.2*n),signed=n=>pick([-1,1])*small(n);
- for(const [id,v] of Object.entries({widthPct:98-small(24),heightPct:96-small(20),track:small(9),weight:small(1),offset:0,rise:0,wave:signed(4),stroke:small(2),shade:signed(3)}))$(id).value=v;
+ for(const [id,v] of Object.entries({widthPct:98-small(24),heightPct:96-small(20),track:small(9),weight:0,offset:0,rise:0,wave:signed(4),stroke:small(2),shade:signed(3)}))$(id).value=v;
  setFont(pick(['helvetica','georgia','bodoni','trebuchet','baskerville','web:oswald','web:archivo-black','web:roboto-slab','web:barlow','web:roboto-condensed','web:bitter','web:montserrat'].filter(k=>k!==fontSelect.value)))
 }
 $('type').onclick=randomType;
