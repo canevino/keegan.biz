@@ -70,7 +70,7 @@ export function sampler(chart,mode,width,height,pitch,time,yarns,chartWidth=SIDE
   const scale=b?Math.min(width/pitch*.76/b.w,height/(pitch*.75)*.76/b.h):1;
   const map=[0,2,3,1];
   const slots=yarns===2?[0,1]:yarns===3?[0,2,1]:map;
-  // Base chart is always still; the renderer interpolates neighboring positions.
+  // Base chart is always still; the renderer moves counted whole-stitch positions.
   return (x,y)=>{
     const u=x,v=y;
     let c,r;
@@ -88,33 +88,3 @@ export function sampler(chart,mode,width,height,pitch,time,yarns,chartWidth=SIDE
   };
 }
 
-// Historical motif phases are slowed and eased into a periodic 28-second cycle.
-export function motionPhase(time){return .75*(1-Math.cos(2*Math.PI*time/28));}
-// Sample the two adjacent counted positions along one local axis. Only
-// a changed yarn index is interpolated; the yarn tile and alpha shape stay fixed.
-export function smoothPair(sample,x,y,dx,dy){
-  const fx=x+dx,fy=y+dy;
-  if(Math.abs(dx)>=Math.abs(dy)){
-    const lo=Math.floor(fx),a=sample(lo,y),b=sample(lo+1,y);
-    return [a,b,fx-lo];
-  }
-  const lo=Math.floor(fy),a=sample(x,lo),b=sample(x,lo+1);
-  return [a,b,fy-lo];
-}
-export function motifOffset(x,y,time,{width=24,height=24,varies=true,weave=false,centered=false,wave=null}={}){
-  const t=2*Math.PI*time/24;
-  // The historical moving tide/contour alternate formula changes the whole
-  // still field. Keep its original traveling wave direction and phase but
-  // use sub-stitch movement of the still contours instead of that hard swap.
-  if(wave==='tide')return [0,.7*Math.sin(t)*Math.cos(x*.19+.5*t)];
-  if(wave==='contour')return [.7*Math.sin(t)*Math.cos(y*.14-.5*t),0];
-  if(weave)return varies?[.6*Math.sin(t),0]:[0,.6*Math.sin(t)];
-  // Each repeated motif grows/shrinks by a sub-cell along the dominant
-  // local radius, avoiding a broadband screen-space shade.
-  const u=centered?x:mod(x+width*.5,width)-width*.5;
-  const v=centered?y:mod(y+height*.5,height)-height*.5;
-  const a=Math.max(-1,Math.min(1,u/Math.max(1,width*.5)));
-  const b=Math.max(-1,Math.min(1,v/Math.max(1,height*.5)));
-  const pulse=.8*Math.sin(t);
-  return Math.abs(a)>=Math.abs(b)?[a*pulse,0]:[0,b*pulse];
-}
