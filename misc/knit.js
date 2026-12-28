@@ -1,6 +1,6 @@
 import { createPatterns, categories, labelFor } from '/misc/stitch-patterns.js';
 import { wadaPalettes } from '/splat/engine/wada.js';
-import { SIDE, point, stroke, sampler, calmShift, seedPattern, editableTile, letterK } from '/misc/stitch-drawing.js';
+import { SIDE, point, stroke, sampler, seedPattern, editableTile, letterK, motionPhase, smoothPair, motifOffset } from '/misc/stitch-drawing.js?v=stitch-10';
 
 (() => {
   const launcher = document.getElementById('knit');
@@ -13,8 +13,11 @@ import { SIDE, point, stroke, sampler, calmShift, seedPattern, editableTile, let
   const play = control('play');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const { sin, cos, abs, floor } = Math;
-  const designs=createPatterns(()=>false);
+  const designs=createPatterns(()=>false),nativeDesigns=createPatterns(()=>true);
   designs['letter k']=letterK;
+  // Geometry-bearing historical functions; accent-only pulses deliberately stay off.
+  const nativeConditional=new Set(['fair isle','welsh cross','rosette']);
+  const nativeGeometric=new Set(['baltic star','carpathian hooks','shetland peerie','strip cloth','warp bars','andean checks','terraces','kogin rows','running lines','block flowers','printed tile','plait','kilim teeth','log cabin','reed mat','stair border','barley','pinwheel quilt','sawtooth quilt','darning grid','block vines','trellis print','plaited chevron','window checks','chain band','eclipse','interference','orbits','halftone','ribbons','echoes','lava','lens','spectrum','tunnel','static','soundings','mirror band','fir']);
   const pattern = control('pattern'), palette = control('palette');
   pattern.replaceChildren();
   for (const [label,keys] of Object.entries(categories)) {
@@ -77,7 +80,7 @@ import { SIDE, point, stroke, sampler, calmShift, seedPattern, editableTile, let
   const swap=control('rotate');
   function activeYarns() {
     if (isCustom()) return custom;
-    const yarns=palette.value==='lithuania'?['fdb913','006a44','c1272d']:catalog[+palette.value-1].yarns;
+    const yarns=palette.value==='lithuania'?['006a44','fdb913','c1272d']:catalog[+palette.value-1].yarns;
     return orders[yarns.length-2][rotation].map(i=>yarns[i]);
   }
   let repaint;
@@ -422,7 +425,7 @@ import { SIDE, point, stroke, sampler, calmShift, seedPattern, editableTile, let
   function changeDesign() { build();draw(); }
 
   // A private, session-local counted chart. The editor never writes files or storage.
-  let drawingOpen=false, activeChart=null, activeLayout='repeat', activeWidth=SIDE,activeHeight=SIDE,drawingYarns=[], brush=1, drawingPointer=null, cursor=null;
+  let drawingOpen=false,draftDirty=false, activeChart=null, activeLayout='repeat', activeWidth=SIDE,activeHeight=SIDE,drawingYarns=[], brush=1, drawingPointer=null, cursor=null;
   let chart=new Uint8Array(SIDE*SIDE),chartWidth=SIDE,chartHeight=SIDE,draftStart,draftLayout,zoomChart=false,panChart=false;
   const history=[];
   const drawPanel=control('drawing'),drawButton=control('draw'),drawMode=control('draw-layout');
@@ -471,7 +474,10 @@ import { SIDE, point, stroke, sampler, calmShift, seedPattern, editableTile, let
   function rememberChart(){
     history.push(chart.slice());if(history.length>32)history.shift();drawUndo.disabled=false;
   }
-  function updateDrawing(){drawEditor();}
+  function updateDrawing(){
+    drawEditor();
+    if(drawingOpen){draftDirty=drawMode.value!==draftLayout||chart.some((v,i)=>v!==draftStart[i]);draw();}
+  }
   function drawStroke(from,to){
     stroke(from,to,(x,y)=>{chart[y*chartWidth+x]=erasing?0:brush;},chartWidth,chartHeight);updateDrawing();
   }
@@ -514,22 +520,22 @@ import { SIDE, point, stroke, sampler, calmShift, seedPattern, editableTile, let
   control('draw-zoom').onclick=()=>{zoomChart=!zoomChart;fitChart();};
   control('draw-pan').onclick=()=>{panChart=!panChart;fitChart();};
   function closeDrawing(){
-    drawingOpen=false;drawPanel.hidden=true;
+    drawingOpen=false;draftDirty=false;drawPanel.hidden=true;
     drawingPointer=null;cursor=null;drawButton.setAttribute('aria-expanded','false');
     drawButton.textContent='draw pattern';
     pattern.disabled=!!photo||!!video;
   }
   drawButton.onclick=()=>{
     if(photo||video||pending)return;
-    if(drawingOpen){closeDrawing();return;}
+    if(drawingOpen){closeDrawing();draw();return;}
     const customActive=pattern.value==='your-pattern' && activeChart;
     if(customActive){chart=activeChart.slice();chartWidth=activeWidth;chartHeight=activeHeight;drawMode.value=activeLayout;}
     else {
       // Sample the actual centered stage cells with the same rendered yarn
       // index mapping as paint(), not an invented or blank motif.
-      chartFor(art,designs[pattern.value],null);
+      chartFor(art,designs[pattern.value],null,true);
       const indexMap=drawingYarns.length===2?[0,1,0,1]:drawingYarns.length===3?[0,2,1,2]:[0,3,1,2];
-      const sampled=new Map(art.cells.map((s,i)=>[s.x+','+s.y,indexMap[renderColor(art.chart[i],null)]]));
+      const sampled=new Map(art.cells.map((s,i)=>[s.x+','+s.y,indexMap[renderColor(art.blend[i]>=.5?art.other[i]:art.chart[i],null)]]));
       const full=seedPattern((x,y)=>sampled.get(x+','+y)??0,art.across,art.down);
       const tile=editableTile(full,art.across,art.down);
       chart=tile.data;chartWidth=tile.width;chartHeight=tile.height;
@@ -540,14 +546,14 @@ import { SIDE, point, stroke, sampler, calmShift, seedPattern, editableTile, let
     control('draw-size').textContent=chartWidth+' × '+chartHeight+' stitches';
     zoomChart=false;fitChart();
     history.length=0;drawUndo.disabled=true;erasing=false;brush=Math.min(1,drawingYarns.length-1);
-    drawingOpen=true;drawPanel.hidden=false;drawButton.setAttribute('aria-expanded','true');
+    drawingOpen=true;draftDirty=false;drawPanel.hidden=false;drawButton.setAttribute('aria-expanded','true');
     drawButton.textContent='cancel drawing';pattern.disabled=true;updateBrush();drawEditor();
     drawCanvas.focus({preventScroll:true});
   };
-  control('draw-cancel').onclick=()=>{closeDrawing();drawButton.focus();};
+  control('draw-cancel').onclick=()=>{closeDrawing();draw();drawButton.focus();};
   control('draw-apply').onclick=()=>{
     if(!drawingOpen)return;
-    if(drawMode.value===draftLayout&&chart.every((value,i)=>value===draftStart[i])){closeDrawing();drawButton.focus();return;}
+    if(!draftDirty){closeDrawing();draw();drawButton.focus();return;}
     activeChart=chart.slice();activeLayout=drawMode.value;activeWidth=chartWidth;activeHeight=chartHeight;
     if(!Array.from(pattern.options).some(o=>o.value==='your-pattern'))pattern.prepend(new Option('your pattern','your-pattern'));
     pattern.value='your-pattern';closeDrawing();build();draw();animate();drawButton.focus();
@@ -648,9 +654,26 @@ import { SIDE, point, stroke, sampler, calmShift, seedPattern, editableTile, let
         });
       }
     }
-    return {width,height,cells,chart:new Uint8Array(cells.length),across:2*cols+1,down:2*rows+1};
+    return {width,height,cells,chart:new Uint8Array(cells.length),other:new Uint8Array(cells.length),blend:new Float32Array(cells.length),across:2*cols+1,down:2*rows+1};
   }
   let art;
+  const mixedTiles=new Map();
+  function blendTile(a,b,amount,variant){
+    const first=tiles[a][variant],second=tiles[b][variant];
+    if(first===second||amount<=0)return first;
+    if(amount>=1)return second;
+    if(a>b){[a,b]=[b,a];amount=1-amount;}
+    const level=Math.round(amount*32);if(level===0)return tiles[a][variant];if(level===32)return tiles[b][variant];
+    const key=a+','+b+','+level+','+variant;
+    if(!mixedTiles.has(key)){
+      const tile=document.createElement('canvas'),g=tile.getContext('2d');
+      tile.width=tile.height=tiles[a][variant].width;
+      g.globalAlpha=1-level/32;g.drawImage(tiles[a][variant],0,0);
+      g.globalCompositeOperation='lighter';g.globalAlpha=level/32;g.drawImage(tiles[b][variant],0,0);
+      mixedTiles.set(key,tile);
+    }
+    return mixedTiles.get(key);
+  }
   function build() {
     pitch = canvas.width / Math.max(56,+control('density').value);
     const size = Math.min(320, Math.max(80, 40 * Math.ceil(pitch / 20)));
@@ -667,7 +690,7 @@ import { SIDE, point, stroke, sampler, calmShift, seedPattern, editableTile, let
     const colors=yarnOrder();
     const tint=pitch+'-'+colors.join();
     if (tint!==tintKey) {
-      tintKey=tint;
+      tintKey=tint;mixedTiles.clear();
       const bank=new Map();
       tiles=colors.map(color=>{
         if (!bank.has(color)) bank.set(color,atlas.map(tile=>tintTile(tile,color,Math.min(size,Math.ceil(2*pitch)))));
@@ -684,43 +707,69 @@ import { SIDE, point, stroke, sampler, calmShift, seedPattern, editableTile, let
     if (!fullGrid || recorder) paint(art,ctx);
   }
   // Chart indices are independent of the yarn colors and loop texture.
-  const axisCache=new Map();
-  function acrossVaries(design){
-    if(!axisCache.has(design)){
-      let varies=false;
-      for(let y=-16;y<16&&!varies;y++)for(let x=-16;x<16;x++)if(design(x,y,0)!==design(x+1,y,0)){varies=true;break;}
-      axisCache.set(design,varies);
-    }
-    return axisCache.get(design);
+  const profileCache=new Map();
+  const families=new Map(Object.entries(categories).flatMap(([family,names])=>names.map(name=>[name,family])));
+  function motionProfile(name,design){
+    if(profileCache.has(name))return profileCache.get(name);
+    const weave=/checks|woven|stripes|borders|steps/.test(families.get(name)||'');
+    let varies=false;
+    for(let y=-16;y<16&&!varies;y++)for(let x=-16;x<16;x++)if(design(x,y,0)!==design(x+1,y,0)){varies=true;break;}
+    const sample=seedPattern((x,y)=>design(x,y,0),65,65),tile=editableTile(sample,65,65);
+    const profile={weave,varies,width:tile.width,height:tile.height};
+    profileCache.set(name,profile);return profile;
   }
-  function chartFor(grid,design,data) {
-    if (!data && pattern.value==='your-pattern' && activeChart) {
+  function chartFor(grid,design,data,forceStill=false) {
+    const playing=moving&&!forceStill;
+    const preview=drawingOpen&&draftDirty&&!forceStill;
+    const customActive=pattern.value==='your-pattern'&&activeChart;
+    if (!data && (preview||customActive)) {
       grid.still=null;
-      const chartAt=sampler(activeChart,activeLayout,grid.width,grid.height,pitch,moving?time:0,drawingYarns.length,activeWidth,activeHeight);
-      for(let i=0;i<grid.cells.length;i++){const s=grid.cells[i];grid.chart[i]=chartAt(s.x,s.y);}
+      const source=preview?chart:activeChart,layout=preview?drawMode.value:activeLayout;
+      const w=preview?chartWidth:activeWidth,h=preview?chartHeight:activeHeight;
+      const at=sampler(source,layout,grid.width,grid.height,pitch,0,drawingYarns.length,w,h);
+      for(let i=0;i<grid.cells.length;i++){
+        const s=grid.cells[i],phase=playing&&!preview?time:0;
+        const shift=motifOffset(s.x,s.y,phase,{width:w,height:h,varies:true,weave:false,centered:layout==='single'});
+        const pair=smoothPair(at,s.x,s.y,shift[0],shift[1]);
+        grid.chart[i]=pair[0];grid.other[i]=pair[1];grid.blend[i]=pair[2];
+      }
       return grid.chart;
     }
-    if (!data && !moving && grid.still===design) return grid.chart;
-    grid.still=!data && !moving ? design : null;
-    const step=design===designs.currency ? 9 :
+    if (!data && !playing && grid.still===design) return grid.chart;
+    grid.still=!data && !playing ? design : null;
+    const name=pattern.value,step=design===designs.currency ? 9 :
       design===designs.Alphabet || design===designs.numbers ? 7 : 0;
     const cols=step ? Math.max(1,floor(grid.width/pitch/step)) : 0;
     const rows=step ? Math.max(1,floor(grid.height/(.75*pitch*11))) : 0;
     const left=floor(cols*step/2), top=floor(rows*11/2);
-    const t=moving?time:0, across=!data&&!step&&acrossVaries(design);
+    const t=playing?time:0;
+    const native=playing&&!data&&!step?(nativeConditional.has(name)?nativeDesigns[name]:nativeGeometric.has(name)?design:null):null;
+    const conditional=nativeConditional.has(name),intro=conditional?Math.min(1,t/3):1;
+    const phase=motionPhase(conditional?Math.max(0,t-3):t),low=Math.floor(phase*8)/8,high=low+.125,amount=(phase-low)*8;
+    const profile=!data&&playing&&!step&&!native&&name!=='letter k'?{...motionProfile(name,design),wave:name==='tide'||name==='contour'?name:null}:null;
+    const glyph=(x,y)=>x<0||x>=cols*step||y<0||y>=rows*11?0:design(x,y,0,cols);
+    const staticAt=(x,y)=>design(x,y,0);
     let i=0;
     for(const s of grid.cells){
-      if(data)grid.chart[i++]=quantize(data,s);
-      else if(step){
-        const x=s.x+left,y=s.y+top;
-        const shift=calmShift(t,floor(x/step)*4+floor(y/11)*3);
-        const local=((y%11)+11)%11;
-        grid.chart[i++]=x<0||x>=cols*step||y<0||y>=rows*11||local-shift<0||local-shift>=11?0:design(x,y-shift,0,cols);
-      }else grid.chart[i++]=design(s.x+(across?calmShift(t,s.y):0),s.y+(across?0:calmShift(t,s.x)),0);
+      let pair;
+      if(data){const a=quantize(data,s);pair=[a,a,0];}
+      else if(!playing){const a=step?glyph(s.x+left,s.y+top):staticAt(s.x,s.y);pair=[a,a,0];}
+      else if(step||name==='letter k'){
+        const dx=.85*Math.sin(2*Math.PI*t/20);
+        pair=smoothPair(step?glyph:staticAt,s.x+(step?left:0),s.y+(step?top:0),dx,0);
+      }else if(native){
+        const a=native(s.x,s.y,low),b=native(s.x,s.y,high);
+        pair=intro<1?[staticAt(s.x,s.y),native(s.x,s.y,0),intro*intro*(3-2*intro)]:[a,b,amount];
+      }else{
+        const shift=motifOffset(s.x,s.y,t,profile);
+        pair=smoothPair(staticAt,s.x,s.y,shift[0],shift[1]);
+      }
+      grid.chart[i]=pair[0];grid.other[i]=pair[1];grid.blend[i++]=pair[2];
     }
     return grid.chart;
   }
   function renderColor(index,data){
+    if(drawingOpen&&draftDirty)return index;
     const berries=!data && pattern.value==='Holly' && tones.length<4;
     const heart=!data && pattern.value==='Claddagh' && tones.length===3;
     return (berries||heart)&&index===3?(tones.length===2?0:2):index;
@@ -734,7 +783,8 @@ import { SIDE, point, stroke, sampler, calmShift, seedPattern, editableTile, let
     const width=Math.ceil(pitch*2);
     let i=0;
     for(const s of grid.cells){
-      s.shown=tiles[renderColor(chart[i++],data)][s.variant];
+      const a=renderColor(chart[i],data),b=renderColor(grid.other[i],data);
+      s.shown=blendTile(a,b,grid.blend[i++],s.variant);
       context.drawImage(s.shown,s.left,s.top,width,width);
     }
   }
@@ -795,7 +845,7 @@ import { SIDE, point, stroke, sampler, calmShift, seedPattern, editableTile, let
       if (event.key==='Escape') {event.preventDefault();leave();}
       return;
     }
-    if (event.key === 'Escape' && drawingOpen) {event.preventDefault();closeDrawing();drawButton.focus();return;}
+    if (event.key === 'Escape' && drawingOpen) {event.preventDefault();closeDrawing();draw();drawButton.focus();return;}
     if (event.key === 'Escape' && !panel.hidden && !document.querySelector('.how-overlay.is-visible')) close.click();
   },true);
   document.addEventListener('visibilitychange', () => {
