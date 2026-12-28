@@ -284,7 +284,7 @@ export function createCompositionDirector(random = Math.random) {
     if(!input.enabled){current=null;rest=0;settling=false;scheduled=null;cue=null;return null;}
     if(input.track!==undefined&&track!==input.track){track=input.track;motifs.clear();cue=cueKey=scheduled=null;}
     if(input.jump){cue=cueKey=scheduled=null;}
-    clock+=dt;rememberCue(input);if(!cue)scheduled=null;
+    clock+=dt;if(!input.jump)rememberCue(input);if(!cue)scheduled=null;
     if(lastScene!==input.scene){lastScene=input.scene;sceneAge=0;}else sceneAge+=dt;
     const seen=input.abstract>.30?'abstract':input.layers>.25||['portrait','interior'].includes(input.scene)?'layered':input.scene==='room'?'architecture':'portrait';
     // Use rolling exposure, not lifetime totals. Long previous tracks cannot starve new compositions.
