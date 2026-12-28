@@ -2590,6 +2590,11 @@
       if(audioState.muted){audioState.muted=false;updateMaster();updateSoundButton();}
       if(!audioState.droneStarted) result=await startDrone(point);
       else{
+        // Recover a stopped established media element only on a new manual
+        // gesture. Never restart the track, alter its gain, or fight an overlay.
+        if(origin==='manual'&&!audioState.overlayMuted&&droneEl.paused&&!droneEl.ended&&!droneEl.error){
+          try{droneEl.play()?.catch(error=>console.warn('Unable to resume drone.',error));}catch(error){console.warn('Unable to resume drone.',error);}
+        }
         const move=planNextMove(), playback=await playMove(move);
 
         if(!playback)return null;
