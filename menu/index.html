@@ -9,54 +9,111 @@
 @font-face{font-family:"Menu Cormorant";src:url("heading.ttf") format("truetype");font-weight:700;font-style:italic;font-display:swap}
 @font-face{font-family:"Menu Dancing";src:url("dancing.ttf") format("truetype");font-weight:400 700;font-style:normal;font-display:swap}
 @font-face{font-family:"Menu Garamond";src:url("eb-garamond.ttf") format("truetype");font-weight:400 800;font-style:normal;font-display:swap}
-:root{--paper:#ece7d7;--ink:#11110f;--green:#006a44;--red:#c1272d;--yellow:#fdb913}
+:root{--paper:#ece7d7;--ink:#11110f;--green:#006a44;--red:#c1272d;--yellow:#fdb913;--line:rgba(17,17,15,.18);--muted:#55534a}
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);background:var(--paper);font:14px Helvetica,Arial,sans-serif}
-header,nav,.bar,.row,.options{display:flex;align-items:center;gap:8px}
-header{padding:20px 3vw;justify-content:space-between;flex-wrap:wrap}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.45 Helvetica,Arial,sans-serif}
 a{color:var(--green);text-decoration:none;font-weight:700}
-h1{color:var(--green);font:700 28px Helvetica,Arial,sans-serif;margin:4px 0 0}
-button,input,select,textarea{font:inherit;border:1px solid rgba(17,17,15,.22);background:white;color:inherit;padding:9px;min-width:0;border-radius:0}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-button{cursor:pointer;font-weight:700}
-button:hover{border-color:var(--red);color:var(--red)}
-#print{background:var(--green);border-color:var(--green);color:white;padding-inline:16px}
-main{display:grid;grid-template-columns:minmax(360px,34%) minmax(0,1fr);gap:3vw;padding:24px 3vw}
-section{margin:22px 0;padding:12px 0}
+h1,h2,h3{margin:0;color:var(--green);line-height:1.15}
+h1{font-size:clamp(23px,2.7vw,33px);margin-top:4px}
+h2{font-size:21px}
+h3{font-size:16px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:24px max(18px,3vw) 21px;border-bottom:1px solid var(--line)}
+header nav{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+header a{font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0;border:1px solid var(--line);border-radius:0;background:white}
+input,select,textarea{padding:10px}
 input,textarea{width:100%}
-textarea{resize:vertical;line-height:1.3;min-height:70px}
-.bar input{font:700 21px Helvetica,Arial,sans-serif;color:var(--green)}
-.bar button,.row button{border:none;padding:6px;min-width:26px;font-size:17px}
-button:disabled{opacity:.3;cursor:default}
-article{padding:10px 0;margin-bottom:7px}
-article>textarea,section>textarea{margin-top:6px;color:#575764}
-.row input:nth-child(2){width:29%;flex:none}
-aside{position:sticky;top:14px;align-self:start;max-height:96vh;overflow:auto;padding:0 8px 16px}
-figure svg{display:block;width:100%;height:auto;background:white;box-shadow:none}
-figure{margin:12px 0 22px}
-figcaption{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
-small,figcaption,.hint{color:#585963;font-size:12px;line-height:1.4}
-.options{flex-wrap:wrap;padding:12px 0;align-items:flex-end}
-.options label,.section-layout label{display:flex;flex-direction:column;gap:4px;font-size:12px}
-.section-layout{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
-.section-layout input{width:auto}
-#wifi-group{margin-top:12px}
-#wifi-group label{display:block}
+textarea{resize:vertical;line-height:1.35;min-height:80px}
+button{padding:10px 14px;cursor:pointer;font-weight:700}
+button:hover{color:var(--red);border-color:var(--red)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+#print{background:var(--green);border-color:var(--green);color:white;padding-inline:18px}
+#print:hover{background:#005436}
+main{max-width:1900px;margin:auto;display:grid;grid-template-columns:minmax(360px,36%) minmax(0,1fr);gap:clamp(24px,4vw,64px);padding:30px max(18px,3vw) 70px}
+.editor-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 0 18px}
+.editor-head p{font-size:13px;color:var(--muted);margin:5px 0 0}
+#status{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 22px}
+#forms{border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 4px;cursor:pointer;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border-bottom:2px solid var(--green);border-right:2px solid var(--green);transform:rotate(45deg);flex:0 0 auto;margin:0 8px 4px 4px}
+details[open]>summary::after{transform:rotate(225deg);margin-top:8px}
+summary:hover .section-name{color:var(--red)}
+.section-name{color:var(--green);font-size:17px;overflow-wrap:anywhere;flex:1}
+.section-meta{font-weight:400;color:var(--muted);font-size:13px;white-space:nowrap}
+details[open]>.menu-summary{background:rgba(17,17,15,.035)}
+.section-editor{padding:7px 4px 23px}
+.field{display:flex;flex-direction:column;min-width:0;gap:5px}
+.field-caption,.options label,.section-layout label{font-size:13px;color:var(--muted);font-weight:700}
+.field textarea,.field input{color:var(--ink);font-weight:400}
+.section-editor>.field{margin:12px 0}
+.section-title-row>.field input{font-size:19px;font-weight:700;color:var(--green)}
+.control-line{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap;margin:7px 0 12px}
+.control-line button{padding:6px 8px;border:0;background:transparent;font-size:13px;color:var(--green)}
+.control-line button:hover{color:var(--red)}
+.control-line button:last-child{color:var(--red)}
+.item-list{margin:16px 0}
+.item-list article{padding:14px 0 8px;border-top:1px solid var(--line)}
+.item-list article:first-child{border-top:0;padding-top:0}
+.item-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,28%);gap:9px}
+.item-row + .field{margin-top:8px}
+.section-layout{display:flex;align-items:flex-end;flex-wrap:wrap;gap:16px;margin:15px 0}
+.section-layout label,.options label{display:flex;flex-direction:column;gap:5px;min-width:0}
+.section-layout .compact-choice{display:flex;flex-direction:row;align-items:center;gap:7px;min-height:44px}
+.section-layout input[type=checkbox]{width:auto;accent-color:var(--green);margin:0;min-width:16px;min-height:16px}
+.options-wrapper{margin:22px 0 0;border-top:1px solid var(--line)}
+.options-wrapper summary{color:var(--green);font-size:16px}
+.options-wrapper summary span{flex:1}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:5px 4px 18px}
+.options select,.section-layout select{appearance:none;padding-right:32px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='9'%3E%3Cpath d='M1 1l5 6 5-6' fill='none' stroke='%23006a44' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center}
+.options button{font-size:13px}
+#wifi-group{grid-column:1/-1;margin-top:8px}
+#wifi-group label{display:block;margin-bottom:6px}
+#wifi-group input{margin-top:2px}
+#restore{color:var(--red)}
+#add{color:var(--green);white-space:nowrap}
 #jump{display:none}
-@media(max-width:820px){main{display:block;padding:14px 3vw}aside{position:static;max-height:none;padding:24px 0}#jump{display:inline}section{padding:9px 0}.row,.bar{gap:2px}input,textarea,select{font-size:16px}nav{flex-wrap:wrap}}
+#preview{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;padding:0 2px 16px}
+.preview-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:14px}
+.preview-head h2{margin-bottom:6px}
+.preview-head small{display:block;color:var(--muted);font-size:13px;line-height:1.5}
+#back-editor{display:none}
+figure svg{display:block;width:100%;height:auto;background:white;box-shadow:none}
+figure{margin:0 0 25px}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:9px;color:var(--muted);font-size:13px}
+figcaption button{padding:7px 10px;font-size:13px}
+@media(max-width:1030px){main{grid-template-columns:minmax(325px,42%) minmax(0,1fr);gap:24px}}
+@media(max-width:780px){header{padding:19px 18px 16px;align-items:flex-start}header nav{width:100%;justify-content:flex-start}main{display:block;padding:24px 18px 55px}#preview{position:static;max-height:none;padding:34px 0 0;overflow:visible}#jump,#back-editor{display:inline-block;padding:12px 3px;white-space:nowrap}input,select,textarea{font-size:16px}.control-line button{min-height:40px}.section-summary{min-height:50px}.options-wrapper{margin-bottom:14px}.editor-head{align-items:center}summary{min-height:54px}}
+@media(max-width:430px){header nav{gap:6px}header nav button{padding:10px 11px}#print{padding-inline:11px}.editor-head h2{font-size:19px}.options{grid-template-columns:1fr}.options button{width:100%}.section-layout{gap:10px}.section-meta{font-size:12px}.section-name{font-size:16px}.preview-head{display:block}#back-editor{padding:8px 0}.item-row{grid-template-columns:minmax(0,1fr) minmax(88px,30%)}}
 @page{size:letter landscape;margin:0}
-@media print{header,#editor,figcaption,aside>small{display:none!important}main,aside,figure{display:block;position:static;margin:0;padding:0;overflow:visible;max-height:none}body{background:white;print-color-adjust:exact}figure+figure{break-before:page}figure svg{width:11in;height:8.5in;box-shadow:none}}
+@media print{header,#editor,figcaption,.preview-head{display:none!important}main,aside,figure{display:block;position:static;margin:0;padding:0;overflow:visible;max-height:none}body{background:white;print-color-adjust:exact}figure+figure{break-before:page}figure svg{width:11in;height:8.5in;box-shadow:none}}
 </style>
-<header><div><a href="/">Keegan.biz</a><h1>Penny Farthing Menu Studio</h1></div>
-<nav><a id="jump" href="#preview">Preview ↓</a><button id="txt">Export text</button><button id="print" disabled>Print / Save PDF</button></nav></header>
+<header>
+  <div><a href="/">Keegan.biz</a><h1>Penny Farthing Menu Studio</h1></div>
+  <nav aria-label="Menu actions"><a id="jump" href="#preview">Preview</a><button id="txt" type="button">Export text</button><button id="print" type="button" disabled>Print / Save PDF</button></nav>
+</header>
 <main>
 <div id="editor">
-<small id="status" role="status">Loading original menu</small>
-<div class="options"><label>Heading font<select id="heading-font"></select></label><label>Body font<select id="body-font"></select></label><button id="original-type" type="button">Original typography</button><button id="restore" type="button">Restore original menu</button></div>
-<div id="forms"></div><button id="add">+ Add section</button>
-<div id="wifi-group"><label class="hint" for="wifi-password">Guest Wi-Fi password (optional; only included in this session’s print and export)</label><input type="password" id="wifi-password" autocomplete="off" placeholder="Enter password for printed menu"></div>
+  <div class="editor-head"><div><h2>Menu sections</h2><p id="section-count"></p></div><button id="add" type="button">+ Add section</button></div>
+  <small id="status" role="status">Loading original menu</small>
+  <div id="forms"></div>
+  <details class="options-wrapper">
+    <summary><span>Design and print settings</span></summary>
+    <div class="options">
+      <label>Heading font<select id="heading-font"></select></label>
+      <label>Body font<select id="body-font"></select></label>
+      <button id="original-type" type="button">Reset fonts</button>
+      <button id="restore" type="button">Restore original menu</button>
+      <div id="wifi-group"><label for="wifi-password">Guest Wi-Fi password (optional)</label><input type="password" id="wifi-password" autocomplete="off" placeholder="Included only in this session’s print and export"></div>
+    </div>
+  </details>
 </div>
-<aside id="preview"><small><b id="count"></b> · US Letter, landscape · Print at 100% with headers and footers off</small><div id="pages"></div></aside>
+<aside id="preview">
+  <div class="preview-head"><div><h2>Print preview</h2><small><b id="count"></b> · US Letter, landscape</small><small>Print at 100% with headers and footers off.</small></div><a id="back-editor" href="#editor">Back to editor</a></div>
+  <div id="pages"></div>
+</aside>
 </main>
 <script>
 'use strict';
@@ -466,7 +523,9 @@ $('status').textContent=saved?'Saved menu · Restore original to use the full so
 function node(tag,parent,label=''){const el=document.createElement(tag);el.textContent=label;parent.append(el);return el;}
 function action(parent,label,run,title=label){const b=node('button',parent,label);b.type='button';b.onclick=run;b.title=title;b.setAttribute('aria-label',title);return b;}
 function field(parent,obj,prop,label,multi=false){
- const el=node(multi?'textarea':'input',parent);el.placeholder=label;el.setAttribute('aria-label',label);el.value=obj[prop]??'';
+ const wrapper=node('label',parent);wrapper.className='field';
+ const caption=node('span',wrapper,label);caption.className='field-caption';
+ const el=node(multi?'textarea':'input',wrapper);el.placeholder=label;el.setAttribute('aria-label',label);el.value=obj[prop]??'';
  el.oninput=()=>{obj[prop]=el.value;update()};return el;
 }
 function chooser(parent,values,selected,change,label){
@@ -474,32 +533,57 @@ function chooser(parent,values,selected,change,label){
  for(const [value,title] of values){const o=node('option',select,title);o.value=value;}
  select.value=selected;select.onchange=()=>change(select.value);return select;
 }
-function controls(parent,list,i,kind){
- for(const d of [-1,1])action(parent,d<0?'↑':'↓',()=>{list.splice(i+d,0,list.splice(i,1)[0]);refresh()},'Move '+kind+(d<0?' up':' down')).disabled=!list[i+d];
- action(parent,'×',()=>{if(kind==='item'||confirm('Remove this section and its items?')){list.splice(i,1);refresh()}},'Remove '+kind);
+function focusAfterChange(list,index,kind,section){
+ if(kind==='section'){
+  const detail=$('forms').children[Math.min(index,list.length-1)];
+  (detail?.querySelector('summary')||$('add')).focus();
+ }else{
+  const detail=$('forms').children[data.indexOf(section)];
+  const items=detail?.querySelectorAll('article');
+  (items?.[Math.min(index,list.length-1)]?.querySelector('input')||detail?.querySelector('.add-item')||detail?.querySelector('summary'))?.focus();
+ }
 }
+function controls(parent,list,i,kind){
+ const section=kind==='item'?data.find(s=>s.items===list):list[i];
+ const line=node('div',parent);line.className='control-line';
+ for(const d of [-1,1])action(line,d<0?'Move up':'Move down',()=>{list.splice(i+d,0,list.splice(i,1)[0]);refresh();focusAfterChange(list,i+d,kind,section)},'Move '+kind+(d<0?' up':' down')).disabled=!list[i+d];
+ action(line,'Remove',()=>{if(kind==='item'||confirm('Remove this section and its items?')){list.splice(i,1);refresh();focusAfterChange(list,i,kind,section)}},'Remove '+kind);
+}
+const expanded=new WeakSet(),sectionNodes=new WeakMap();
 function edit(){
+ for(const child of $('forms').children){const s=sectionNodes.get(child);if(!s)continue;if(child.open)expanded.add(s);else expanded.delete(s)}
  $('forms').replaceChildren();
  data.forEach((s,i)=>{
-  const box=node('section',$('forms')),bar=node('div',box);bar.className='bar';
-  field(bar,s,'title','Section title');controls(bar,data,i,'section');
-  field(box,s,'intro','Section introduction (optional)',true);
-  const layout=node('div',box);layout.className='section-layout';
+  const box=node('details',$('forms'));box.className='menu-section';box.open=expanded.has(s);sectionNodes.set(box,s);
+  const summary=node('summary',box);summary.className='menu-summary';
+  const name=node('span',summary,s.title.trim()||'Untitled section');name.className='section-name';
+  const count=node('span',summary,s.items.length+(s.items.length===1?' item':' items'));count.className='section-meta';
+  box.ontoggle=()=>{if(!box.isConnected)return;if(box.open)expanded.add(s);else expanded.delete(s)};
+  const body=node('div',box);body.className='section-editor';
+  const bar=node('div',body);bar.className='section-title-row';
+  const title=field(bar,s,'title','Section title');
+  const change=title.oninput;title.oninput=()=>{change();name.textContent=s.title.trim()||'Untitled section'};
+  controls(body,data,i,'section');
+  field(body,s,'intro','Section introduction (optional)',true);
+  const layout=node('div',body);layout.className='section-layout';
   chooser(layout,[['continue','Continue'],['column','New column'],['page','New page']],s.start,v=>{s.start=v;update()},'Start section');
-  const compact=node('label',layout,'Compact list'),check=node('input',compact);check.type='checkbox';check.checked=s.compact;check.onchange=()=>{s.compact=check.checked;update()};
+  const compact=node('label',layout,'Compact list');compact.className='compact-choice';
+  const check=node('input',compact);check.type='checkbox';check.checked=s.compact;check.onchange=()=>{s.compact=check.checked;update()};
+  const items=node('div',body);items.className='item-list';
   s.items.forEach((item,j)=>{
-   const a=node('article',box),r=node('div',a);r.className='row';
-   field(r,item,0,'Item');field(r,item,1,'Price');controls(r,s.items,j,'item');field(a,item,2,'Description (optional)',true);
+   const a=node('article',items),r=node('div',a);r.className='item-row';
+   field(r,item,0,'Item');field(r,item,1,'Price');field(a,item,2,'Description (optional)',true);controls(a,s.items,j,'item');
   });
-  action(box,'+ Add item',()=>{s.items.push(['','','']);refresh();$('forms').children[i].querySelector('article:last-of-type input').focus()});
-  field(box,s,'note','Section notes / fine print (optional)',true);
+  const add=action(body,'+ Add item',()=>{expanded.add(s);s.items.push(['','','']);refresh();$('forms').children[i].querySelector('article:last-of-type input').focus()});add.className='add-item';
+  field(body,s,'note','Section notes / fine print (optional)',true);
  });
 }
 function save(){
  try{localStorage.setItem(key,JSON.stringify({sections:data,fonts}));$('status').textContent='Saved on this browser';}
  catch{$('status').textContent='Storage unavailable · Export before leaving';}
 }
-function update(){save();draw();}
+function update(){save();sectionCount();draw();}
+function sectionCount(){$('section-count').textContent=data.length+(data.length===1?' section':' sections')+' · '+data.reduce((n,s)=>n+s.items.length,0)+' items';}
 function refresh(){edit();update();}
 for(const role of ['heading','body']){
  const select=$(role+'-font');for(const [id,face] of Object.entries(fontChoices)){if(role==='body'&&['cormorant','dancing'].includes(id))continue;const option=node('option',select,face.label);option.value=id;}
@@ -508,7 +592,7 @@ for(const role of ['heading','body']){
 $('original-type').onclick=()=>{fonts={...defaultFonts};$('heading-font').value=fonts.heading;$('body-font').value=fonts.body;update();};
 $('restore').onclick=()=>{if(!confirm('Restore the full original menu and default fonts? Current menu edits will be replaced.'))return;
  data=normalize(clone(original));fonts={...defaultFonts};$('heading-font').value=fonts.heading;$('body-font').value=fonts.body;$('wifi-password').value='';refresh();};
-$('add').onclick=()=>{data.push(blank());refresh();$('forms').lastChild.querySelector('input').focus()};
+$('add').onclick=()=>{const s=blank();expanded.add(s);data.push(s);refresh();$('forms').lastChild.querySelector('input').focus()};
 $('wifi-password').oninput=draw; // Deliberately never written to localStorage.
 function sectionNote(s){return s.note+(s.wifi&&$('wifi-password').value?'   Password: '+$('wifi-password').value:'');}
 function download(name,type,content){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);}
@@ -639,7 +723,7 @@ function draw(){
  }
  $('count').textContent=root.children.length+(root.children.length===1?' page':' pages');
 }
-edit();draw();
+edit();sectionCount();draw();
 async function asset(path){
  const response=await fetch(path);if(!response.ok)throw Error('Artwork unavailable');
  const blob=new Blob([await response.arrayBuffer()],{type:path.endsWith('.ttf')?'font/ttf':'image/png'});return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)});
