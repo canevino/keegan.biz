@@ -49,6 +49,15 @@ export function compositionEnvelope(plan){
  const end=length-release,phase=age<attack?'enter':age<attack+establish?'establish':age<end?'hold':'exit';
  return {phase,amount:ease(age/attack)*ease((length-age)/release),hold:Math.max(0,end-attack-establish),attack,establish,release};
 }
+// Cue evidence describes a selected family, never actual rendered alignment.
+function cueEvidence(cueNow,input,family,direct=false){
+  if(!cueNow)return null;
+  return Object.freeze({type:cueNow.type,
+    expectedFamilies:Object.freeze(cueNow.families.slice()),
+    familyFit:direct?null:cueNow.families.includes(family),
+    offsetSeconds:Number.isFinite(input.time)?input.time-cueNow.t:null,
+    scope:direct?'direct subject / not classified':'selected structural family'});
+}
 function weighted(keys, weight, random) {
   const values = keys.map(weight);
   let cursor = random() * values.reduce((a,b) => a+b,0);
@@ -110,8 +119,8 @@ export function createCompositionDirector(random = Math.random) {
     const sw=subjectWeights({profile,story,grid,exposure:subjectExposure,recent:subjectRecent,allowed:allowedSubjects});if(cueNow?.type==='drop'&&cueNow.families.includes('spatial')){const target=head?'room':'head';if(sw[target])sw[target]*=1.6;}
     const subject=weighted(allowedSubjects,k=>sw[k],random);
     subjectRecent=[subject,...subjectRecent].slice(0,4);subjectSelections[subject]++;baseShotDue=false;
-    if(!input.soloSubject&&(subject==='ball'||subject==='can'||subject==='cheese'||subject==='sponge')){const unusual=subject!=='cheese'&&subject!=='sponge'&&input.canNavigate!==false&&(room||random()<.18)&&random()<(.26+.14*energy+.10*(profile.mechanical||0));const v=unusual?variant(['surreal','multiples'],'room object '+subject,v=>v==='surreal'?1.5+energy:1+texture):variant(['portrait','cloud'],'object '+subject,v=>v==='portrait'?4:1);const p=directPlan(subject,'object',v,story,grid);if(unusual)p.target='room';if(p.variant==='portrait')p.effect=variant(input.effectIds||Array.from({length:43},(_,i)=>i),'optics',v=>opticalAffinity(input,v));return p;}
-    if(!input.unsettled&&input.canNavigate!==false&&(subject==='head'&&!head||subject==='room'&&!room))return directPlan(subject,'subject',subject,story,grid);
+    if(!input.soloSubject&&(subject==='ball'||subject==='can'||subject==='cheese'||subject==='sponge')){const unusual=subject!=='cheese'&&subject!=='sponge'&&input.canNavigate!==false&&(room||random()<.18)&&random()<(.26+.14*energy+.10*(profile.mechanical||0));const v=unusual?variant(['surreal','multiples'],'room object '+subject,v=>v==='surreal'?1.5+energy:1+texture):variant(['portrait','cloud'],'object '+subject,v=>v==='portrait'?4:1);const p=directPlan(subject,'object',v,story,grid);if(unusual)p.target='room';if(p.variant==='portrait')p.effect=variant(input.effectIds||Array.from({length:43},(_,i)=>i),'optics',v=>opticalAffinity(input,v));p.cueEvidence=cueEvidence(cueNow,input,'object',true);return p;}
+    if(!input.unsettled&&input.canNavigate!==false&&(subject==='head'&&!head||subject==='room'&&!room)){const p=directPlan(subject,'subject',subject,story,grid);p.cueEvidence=cueEvidence(cueNow,input,'subject',true);return p;}
     if(input.soloSubject){candidates=candidates.filter(k=>(input.soloSubject==='head'?['portrait','ensemble','cloud','celestial','peel','geometry','optics']:['portrait','cloud','optics']).includes(k));}
     else if(subject==='abstract'){candidates=candidates.filter(k=>k==='celestial'||k==='cloud');}
     else candidates=candidates.filter(k=>!['celestial','cloud'].includes(k));
@@ -175,7 +184,7 @@ export function createCompositionDirector(random = Math.random) {
       const pool=room?['ball-room','can-room','both-room']:['ball-eyes','ball-orbit','can-orbit'];
       auxiliary=variant(pool,'auxiliary '+scene);length=Math.max(22,length);lastAuxiliary=clock;
     }
-    return {id:++number,subject,family:k,variant:choice,side,count,length,age:0,progress:0,cue:cueNow?.type||'evolution',motif:mk,dominance:0,auxiliary,
+    return {id:++number,subject,family:k,variant:choice,side,count,length,age:0,progress:0,cue:cueNow?.type||'evolution',cueEvidence:cueEvidence(cueNow,input,k),motif:mk,dominance:0,auxiliary,
       support:role,target:head||k==='geometry'&&choice>=20||k==='celestial'&&choice===1?'head':room?'room':random()<.58?'head':'room',full:choice!=='curl',
       sign:random()<.5?-1:1,region:variant([0,1,2,3,6,7,8],'regions'),axis:Math.floor(random()*3)};
   }
