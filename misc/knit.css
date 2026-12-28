@@ -11,11 +11,13 @@
   font-weight: 400;
   text-decoration: none;
 }
-#knit-panel .letterpress-actions button:hover { text-decoration: underline; }
+#knit-panel .letterpress-actions button:hover { color: var(--green, #006a44); }
 #knit-panel .knit-primary { margin-top: 6px; }
-#knit-panel .knit-primary #knit-random { font-weight: 700; }
+#knit-panel .knit-primary #knit-random { color: var(--green, #006a44); }
 #knit-panel #knit-files { margin-left: auto; }
-#knit-panel #knit-files[aria-expanded=true] { color: var(--green, #006a44); text-decoration: underline; }
+#knit-panel #knit-files[aria-expanded=true],
+#knit-panel #knit-draw[aria-expanded=true],
+#knit-panel #knit-play[aria-pressed=true] { color: var(--green, #006a44); }
 #knit-tools[hidden], #knit-cycle[hidden] { display: none; }
 #knit-panel #knit-tools { padding: 0 0 8px; }
 #knit-save, #knit-record { color: var(--green, #006a44); }
@@ -27,7 +29,7 @@
   color: #11110f;
   font: 400 13px Helvetica, Arial, sans-serif;
 }
-.knit-controls label { min-width: 0; }
+.knit-controls label { min-width: 0; line-height: 1.25; }
 .knit-controls :is(select, input) {
   display: block;
   margin: 0;
@@ -43,7 +45,7 @@
   font: 400 16px Helvetica, Arial, sans-serif;
   cursor: pointer;
 }
-.knit-controls select { border-bottom: 1px solid #006a4440; }
+.knit-controls select, #knit-drawing select, #knit-film select { padding-inline: 0 4px; }
 #knit-rotate { display: inline-flex; align-items: center; gap: 10px; }
 #knit-colors { display: flex; }
 #knit-colors i { width: 14px; height: 20px; }
@@ -77,7 +79,7 @@
 }
 #knit-film input { accent-color: var(--green, #006a44); }
 #knit-seek { min-width: 0; flex: 1; height: 44px; }
-#knit-panel :is(button, select, input):focus-visible,
+#knit-panel :is(button, select, input, canvas[tabindex]):focus-visible,
 #scarf-panel :is(button, iframe):focus-visible {
   outline: 2px solid var(--green, #006a44);
   outline-offset: 3px;
@@ -88,6 +90,8 @@
   margin-top: 12px;
   min-height: 44px;
 }
+#knit-panel .how-link { text-decoration: none; }
+#knit-panel .how-link:hover { color: var(--green, #006a44); }
 @media (max-width: 700px) {
   .home #knit { top: calc(50% + 126px); }
   .knit-controls { grid-template-columns: repeat(2, minmax(0,1fr)); }
@@ -118,7 +122,7 @@
   border: 0; background: #11110f; color: #ece7d7; padding: 0 clamp(6px,2vw,14px);
   font: 400 14px Helvetica, Arial, sans-serif; cursor: pointer;
 }
-#stitch-view button:hover { text-decoration: underline; }
+#stitch-view button:hover { color: #fdb913; }
 #stitch-view button:focus-visible { outline: 2px solid #ece7d7; outline-offset: -4px; }
 #stitch-custom:not([hidden]) {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
@@ -131,7 +135,7 @@
 #stitch-custom input[type=color] { width: 32px; flex-shrink: 0; cursor: pointer; }
 #stitch-custom input[type=text], #stitch-custom input:not([type]) { width: 8ch; font: 16px Helvetica, Arial, sans-serif; }
 #stitch-custom button { color: var(--red, #c1272d); cursor: pointer; }
-#stitch-custom button:hover { text-decoration: underline; }
+#stitch-custom button:hover { color: var(--green, #006a44); }
 #stitch-custom button:disabled { opacity: .4; cursor: default; }
 #stitch-custom div:last-child { gap: 16px; }
 @media (max-width: 700px) {
@@ -141,9 +145,9 @@
 /* A counted chart, separate from the rendered yarn. */
 #knit-drawing:not([hidden]) { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; max-width: 384px; margin: 12px 0 0; color: #11110f; font: 400 13px Helvetica,Arial,sans-serif; }
 #knit-drawing label { display: grid; }
-#knit-drawing select { min-height: 44px; border: 0; border-bottom: 1px solid #006a4440; background: transparent; color: #006a44; font: 400 16px Helvetica,Arial,sans-serif; }
+#knit-drawing select { height: 44px; min-width: 0; width: 100%; border: 0; border-radius: 0; background: transparent; color: #006a44; font: 400 16px Helvetica,Arial,sans-serif; }
 #knit-draw-yarns { display: flex; gap: 10px; flex-wrap: wrap; }
 #knit-draw-yarns button { width: 44px; height: 44px; border: 0; padding: 0; cursor: pointer; }
 #knit-draw-yarns button[aria-pressed=true] { outline: 2px solid #006a44; outline-offset: 3px; }
-#knit-draw-erase[aria-pressed=true] { text-decoration: underline; color: #006a44; }
+#knit-draw-erase[aria-pressed=true] { color: #006a44; outline: 1px solid currentColor; outline-offset: 2px; }
 #knit-panel #knit-draw-grid { width: 100%; height: auto; touch-action: none; cursor: crosshair; }
