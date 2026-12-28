@@ -1,5 +1,5 @@
 {
-  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9",
+  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "probe": [
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "build-evidence.js",
-      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9",
-      "sha256": "bde93b7bf04f446d694e60e96de9e66f61e4eb4c263bf19ae48fdc4773a7fad0"
+      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
+      "sha256": "984e6954455e1967bbb1421b3314f38fa4b33d10bb93d0939550ffeae05c8c91"
     },
     {
       "path": "engine/art-direction.js",
@@ -59,7 +59,7 @@
     },
     {
       "path": "engine/composition.js",
-      "url": "engine/review-next1-auto1-composition.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9",
+      "url": "engine/review-next1-auto1-composition.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
       "sha256": "614bc3f1cf3c36eb05066f1a9248d3416efcf1678013dd58a4e0fb0218897452"
     },
     {
@@ -79,7 +79,7 @@
     },
     {
       "path": "engine/effects.js",
-      "url": "engine/review-next1-ui2-effects.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9",
+      "url": "engine/review-next1-ui2-effects.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
       "sha256": "2422a2bc79fba056e07a0b5e4a4253decacb2af024b3ac09bb0b61553e5f068d"
     },
     {
@@ -124,7 +124,7 @@
     },
     {
       "path": "engine/routes.js",
-      "url": "engine/review-next1-routes.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9",
+      "url": "engine/review-next1-routes.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
       "sha256": "0436f7ff46569f822bd606bc676a06513438997938b137168413f2a1311e07c1"
     },
     {
@@ -134,12 +134,12 @@
     },
     {
       "path": "engine/scene.js",
-      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9",
-      "sha256": "4cb9261a2428743b50d1955bf5e9336e307a5d7c411e5added10d512281db252"
+      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
+      "sha256": "54bed3cee41a745df594d95b67825f2d2b231eddb8da67e87fb9766a47ab1896"
     },
     {
       "path": "engine/shaders.js",
-      "url": "engine/review-next1-shaders.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9",
+      "url": "engine/review-next1-shaders.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
       "sha256": "6af38be124591198e5e9c2b30ee9d2493cd6e5a1f03330ab1b2ebec7136d0d85"
     },
     {
@@ -149,7 +149,7 @@
     },
     {
       "path": "engine/visual-test.js",
-      "url": "engine/review-next1-visual-test.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9",
+      "url": "engine/review-next1-visual-test.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
       "sha256": "0a85e992a11619b75bc75c5a61f335761bf6e380e830e3f214752f7e6dfa990e"
     },
     {
@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "review-next1/index.html",
-      "sha256": "a9ba7e4b5f8e5cd1b26b5fa437355c528cd7a9795430ede99d4b8cf688fad563"
+      "sha256": "a624618a64a156d324893c829b38b0c20b790d262fcd2568332fb5a53a972db3"
     },
     {
       "path": "mir.js",
@@ -219,8 +219,8 @@
     },
     {
       "path": "scene.js",
-      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9",
-      "sha256": "bc9cc3e12b46fd82efbd05c9fbfceb787cd0a94c74ca347b31348fd5474b200e"
+      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
+      "sha256": "cf75b1d46df081fcddb3a507c8067fc5af079a32434658315455f63e890ec97e"
     },
     {
       "path": "structure.js",
@@ -240,12 +240,12 @@
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "481a85a7e8cf21d2a09d521d7bd4645892fe88d18feaffbb0a70c5c770187c02"
+      "sha256": "fcfdb867ad29ad962e4de0bb641b1853f91706f9676a7d0aa8ab55631f829bfd"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "0511702c7f1af7178d68fe659fc733a60534629f37f0f7c86026de769081fb5d"
+      "sha256": "9c8282aa83abc32d3eec04d5250b7e6332fdb957716246e8844fde7d377efd0d"
     },
     {
       "path": "engine/solo-route.js",
@@ -255,17 +255,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "ba530207ea1ffc516bbad347e1ad42b3c42156f233eea2fd024bf4100d2b35ed"
+      "sha256": "aa33aa563f952ba4558ba9f08dff8f0698b7c2db07e83205b881efe58ccb9880"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "6ea455f755f974b13ff19cc0fb4a237a46bd0248b52482b55a31cf66f800717c"
+      "sha256": "0a274d9ff6a091fc617c9fb97ae13761c0270ff92fa891b93ee356bc411bf127"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "f8cddf721e31971b9f8ee0ed030eebf619a9d603ba9036acb22b449587ad4ad9"
+      "sha256": "1512a9f3b601536fb479c024306df6dee01ec6fcefef25892e53b225b7b63f21"
     },
     {
       "path": "style.css",
@@ -275,7 +275,7 @@
     {
       "path": "source.html",
       "url": "review-next1-source.html",
-      "sha256": "06dd24c89a52168fde4963b27e099202a7beb14651fe9a84f877537847bc03fd"
+      "sha256": "23f530dbb3b1bf55d3b41bf5c5ae1b68767e108ef3f0feae5308921d03d7d775"
     },
     {
       "path": "privacy.html",
@@ -285,22 +285,22 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "db6686f91c239f5cc9aa837fe62f12a38fa86706d76001f9ccd10b45b8a55a4d"
+      "sha256": "279352c779b9fc5c41b4224cc8525cb3ba5a5aff49bac5677c017db6950865ef"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "09e00554b5fee6edfda40108d3c53c11ca7a317ac691f2d42bbbbade1b83d472"
+      "sha256": "f204383ad6479ef38c778b0665a9ecb85e8fe344fc19eeacb903ca080bb1774a"
     },
     {
       "path": "gansett/index.html",
       "url": "review-next1/gansett/index.html",
-      "sha256": "baea81edce8a88bc9c608d726a52ace43aae7dd4404c4351cc9e8d54222720b9"
+      "sha256": "99c428c4234737650b52a5cecb7de210aebfa4385322d0e9e3ca1f6ef0f0ece9"
     },
     {
       "path": "guinness/index.html",
       "url": "review-next1/guinness/index.html",
-      "sha256": "e8bb8f90b9acad9f01d6a6ec3aa5f465efac4a74c5ca915ab81f2a0ddc05f962"
+      "sha256": "51528ceb637d0886b2c9c5ae0cba43f1d2ba1d14f2c1c67682ebec92d0f742fc"
     },
     {
       "path": "engine/studies.js",
@@ -319,18 +319,38 @@
     },
     {
       "path": "engine/review-next1-landmark-study.js",
-      "url": "engine/review-next1-landmark-study.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9",
+      "url": "engine/review-next1-landmark-study.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
       "sha256": "7ae31afe307f67e395d18f73987a1d7984e9fbaef691b70d6add0350e3c3275d"
     },
     {
       "path": "engine/review-next1-accent-cycle.js",
-      "url": "engine/review-next1-accent-cycle.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9",
+      "url": "engine/review-next1-accent-cycle.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
       "sha256": "9f069efaec4648d08c0cc5d6d1c4640f52db5edfef5452dc4bb7278f39f674fd"
     },
     {
       "path": "engine/review-next1-score-enrollment.js",
-      "url": "engine/review-next1-score-enrollment.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9",
+      "url": "engine/review-next1-score-enrollment.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
       "sha256": "dcf8eb62fd22cc0588c632340e2f72f5590176c72e464bb3720b9c98c8576bd1"
+    },
+    {
+      "path": "engine/review-next1-room-ab.js",
+      "url": "engine/review-next1-room-ab.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
+      "sha256": "c7ce066cad98a264126e1b6c954027bb60102f7a4b4c190e00ed35f9ab9b0b8d"
+    },
+    {
+      "path": "engine/review-next1-room-ab-decoder.js",
+      "url": "engine/review-next1-room-ab-decoder.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
+      "sha256": "e115da7e23b7edb4c8bb597b24eeb9173d8da4dd5d89157ff78a69fc1bd712bf"
+    },
+    {
+      "path": "review-next1-room-ab-worker.js",
+      "url": "review-next1-room-ab-worker.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
+      "sha256": "53fb0dd33a8aecd089cb920df1a5130fc5c58c290cca6cf8299cb7ba777c131c"
+    },
+    {
+      "path": "assets/manifest-room-v39-main.json",
+      "url": "assets/manifest-room-v39-main.json?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
+      "sha256": "8da1b8c8a18795dbc163ed5d18cedf22618adc0f81e52e8ab08b8c08b505ce64"
     }
   ],
   "assets": {
@@ -360,7 +380,15 @@
     "assets/v33-part-3-2.spz": "1024911f04c7e1b577acc3be1b802857c42a497492785066455ba8c4f4610912",
     "assets/v33-part-3-3.spz": "f280270704176c5f95378be500eacebfdd27e404894bcf8ace2e97f2207cdcc8",
     "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c",
-    "assets/sponge-v13.spz": "775cf33855760ae5def7afc5553a17e78df48b772f404316ececac445dc4c0b1"
+    "assets/sponge-v13.spz": "775cf33855760ae5def7afc5553a17e78df48b772f404316ececac445dc4c0b1",
+    "assets/manifest-room-v39-main.json": "8da1b8c8a18795dbc163ed5d18cedf22618adc0f81e52e8ab08b8c08b505ce64",
+    "assets/room-v39-part-1-g0.spz": "19023070fb5128eb478644e147be47bf2e630642ffd5fd429395a654396d4b9b",
+    "assets/room-v39-part-1-g2.spz": "15eb91cba859d2e4b24c061a1db6d21d92e73110dbf583dbd3cc7a3dd351c7ca",
+    "assets/room-v39-part-2-g0.spz": "ce329dabefb091ee22c29d0a16bdb79467d9a2a3e3a65117a6cabf719a12c266",
+    "assets/room-v39-part-3-g2.spz": "d19388150b5334ad21e5a0ae3fddfab70cddd468c8f35c34d891b1099e0710be",
+    "assets/room-v39-part-3-g3.spz": "f6d2e9977073f8043fb5974c482d1808f8b09902cbd5a5d50bb9a922d32783be",
+    "assets/room-v39-part-4-g2.spz": "ce4afed6ba4ffdcd05650d928e141242190d35c378112a2293e13de6c41bbc97",
+    "assets/room-v39-part-4-g3.spz": "2b740cce7bebbeceb39139035fe96ecbecfaf529d5ae81a2a7313456d591f858"
   },
   "notes": [
     "Solo1 with V13 independent group 14, visual-only playback, local files and shared audio. No bundled recordings.",
@@ -386,7 +414,8 @@
     "Advanced Testing Mix6: FACE J source-anchored landmarks and separate monoline labels ID57, actual source-local lazy regional voxel material ID59, isolated measured tabletop/deeper arrival route fork, and observed odd pulse accent-cycle diagnostic. No automatic change; old shared routes and shader strings unchanged. Gaussian visibility/clearance are proxies; native appearance, audio and performance remain open.",
     "Advanced Testing Mix7: explicit opt-in Combined Planned musical score with deterministic seeded lease selection and a separately labeled silent replay example; actual rhythm evidence required. All ordinary auto and previous guided rows preserved. Thirty unbound capability records included as inert source only; no automatic enrollment of unapproved recipes, native audio or visual claims.",
     "Advanced Testing Mix8: measured mini-room expansion, measured kitchen doorway with virtual spatial spill, and film plane edge ID60 with coverage-aware halation. Guided only; preserves Mix7 planned score and 43 ordinary auto effects. Native validation remains open.",
-    "Advanced Testing Mix9: same-meter phase reanchor only on confirmed causal evidence; four isolated Advanced audio forks and matched route/worker caches. Normal and Review7 files unchanged. No native or gapless claims."
+    "Advanced Testing Mix9: same-meter phase reanchor only on confirmed causal evidence; four isolated Advanced audio forks and matched route/worker caches. Normal and Review7 files unchanged. No native or gapless claims.",
+    "Advanced Testing Mix10-room1: explicit fixed V33 / V39 main comparison, no optional feathers and no candidate movement. V33 default unchanged. Actual decoder/sorter and exact source-byte evidence; native WebGL and appearance remain open."
   ],
   "manifestInventory": {
     "room": [
@@ -703,5 +732,205 @@
         ]
       ]
     }
+  },
+  "roomABInventory": {
+    "room": [
+      [
+        "room-v39-part-1-g0.spz",
+        0,
+        400408,
+        "19023070fb5128eb478644e147be47bf2e630642ffd5fd429395a654396d4b9b",
+        null,
+        null
+      ],
+      [
+        "v33-part-1-1.spz",
+        1,
+        19707,
+        "df3f9b2feb7853f4825bd79183467814becd4fe1fb70ed3840fe139e44d4065c",
+        null,
+        null
+      ],
+      [
+        "room-v39-part-1-g2.spz",
+        2,
+        275683,
+        "15eb91cba859d2e4b24c061a1db6d21d92e73110dbf583dbd3cc7a3dd351c7ca",
+        null,
+        null
+      ],
+      [
+        "v33-part-1-3.spz",
+        3,
+        153373,
+        "c9e6560b419f980382c5e78cb3da7822c8ba2c44076e24a007f1dc710534b7d9",
+        null,
+        null
+      ],
+      [
+        "room-v39-part-2-g0.spz",
+        0,
+        292865,
+        "ce329dabefb091ee22c29d0a16bdb79467d9a2a3e3a65117a6cabf719a12c266",
+        null,
+        null
+      ],
+      [
+        "v33-part-2-1.spz",
+        1,
+        21600,
+        "1092a10f1adf207770cc22bc26feaec4a7a603bb69333b42c02b2d255f2ea92a",
+        null,
+        null
+      ],
+      [
+        "v33-part-2-2.spz",
+        2,
+        540264,
+        "4bb40df3aa7358f3c58e504ae67b1f5042879131bbe05569c27d8c8c231f835e",
+        null,
+        null
+      ],
+      [
+        "v33-part-2-3.spz",
+        3,
+        27182,
+        "27e92eefe6c471188937696a8a867a28475aba0bbc720ec3d8ebd9b3ac0134c1",
+        null,
+        null
+      ],
+      [
+        "v33-part-3-0.spz",
+        0,
+        309360,
+        "c06c1170cbd69ffb7e40fb906442906be898eef1ecdc9ad15ba1ee9c0481fea6",
+        null,
+        null
+      ],
+      [
+        "v33-part-3-1.spz",
+        1,
+        21908,
+        "718cafc5255be4e5099f36386c90578939ec3f28abe371fd0f4445bc5b3ff31e",
+        null,
+        null
+      ],
+      [
+        "room-v39-part-3-g2.spz",
+        2,
+        394331,
+        "d19388150b5334ad21e5a0ae3fddfab70cddd468c8f35c34d891b1099e0710be",
+        null,
+        null
+      ],
+      [
+        "room-v39-part-3-g3.spz",
+        3,
+        147881,
+        "f6d2e9977073f8043fb5974c482d1808f8b09902cbd5a5d50bb9a922d32783be",
+        null,
+        null
+      ],
+      [
+        "room-v39-part-4-g2.spz",
+        2,
+        157,
+        "ce4afed6ba4ffdcd05650d928e141242190d35c378112a2293e13de6c41bbc97",
+        null,
+        null
+      ],
+      [
+        "room-v39-part-4-g3.spz",
+        3,
+        99349,
+        "2b740cce7bebbeceb39139035fe96ecbecfaf529d5ae81a2a7313456d591f858",
+        null,
+        null
+      ],
+      [
+        "kick-light.spz",
+        6,
+        1900,
+        "26cbb0e6bc314cbf45ec4ed4be95cd31794b4bbfc2369a7b918b1c739b3f0f6a",
+        null,
+        null
+      ],
+      [
+        "snare-light.spz",
+        7,
+        1900,
+        "065bcaa0695146b499baefa148a4e337a7a0fd54c9c33588fb264fa4300a389c",
+        null,
+        null
+      ],
+      [
+        "hat-light.spz",
+        8,
+        2850,
+        "3ac8ba47c48708971663ec1ec54300d467fddc32a095d3c4b54d9ed20e7eb2f5",
+        null,
+        null
+      ],
+      [
+        "room-haze.spz",
+        9,
+        1600,
+        "ac0c40b881d276672563bd106e5e6dcd3039c6cb3e07d5f9a93e8f8dfe9057af",
+        null,
+        null
+      ],
+      [
+        "window-light-backing.spz",
+        1,
+        1984,
+        "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c",
+        null,
+        null
+      ]
+    ],
+    "head": [
+      [
+        "maverick-head.spz",
+        0,
+        116112,
+        "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
+        null,
+        null
+      ]
+    ],
+    "objects": [
+      [
+        "soccer-ball.spz",
+        11,
+        198265,
+        "560ee57b2f72fe5732efe127ed5f260d118197ec5298ea027cbbf5e4beeeade1",
+        "Soccer_Ball_Filled.ply",
+        "3f2ca7d48b5f8106b7482acf6f1499e0618c92505d52feca2afe9718af56b06d"
+      ],
+      [
+        "gira-can.spz",
+        12,
+        134403,
+        "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
+        "Gira_Can_Cylindrical.ply",
+        "8acad7a9709bb393b358c0073cb20301aba822d33259df92396a4bd2803d89f1"
+      ],
+      [
+        "cheese-v4.spz",
+        13,
+        62082,
+        "8d7c5d61dd759c49575c1f805a3f12e676d7c52fe030f5fac640622b89f8deb3",
+        "cheese_final_v4_label_clarity.ply",
+        "f1ac475d1c220893b6b69ccc7057fcf5295c572dbfba83228054b1312166514a"
+      ],
+      [
+        "sponge-v13.spz",
+        14,
+        71038,
+        "775cf33855760ae5def7afc5553a17e78df48b772f404316ececac445dc4c0b1",
+        "SpongeBob_V13_Bikini_Bottom_Lettering.ply",
+        "454ae5fde0722c0cb2e1903c981f685f5cba1f32bae23e67700b52a1c458c960"
+      ]
+    ]
   }
 }
