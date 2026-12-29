@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zY0ccYSEsFdTf+5ZkoQukTVyNv/eJkylv5+WAwJJc3c='; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zY0ccYSEsFdTf+5ZkoQukTVyNv/eJkylv5+WAwJJc3c='; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src https://gateway.umami.is; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 
   <meta
     name="viewport"
@@ -31,6 +31,9 @@
     rel="stylesheet"
     href="style.css"
   >
+  <link rel="stylesheet" href="/assets/site-analytics-privacy.css">
+  <link rel="privacy-policy" href="/privacy.html">
+  <script src="/assets/site-analytics.js" defer></script>
 </head>
 
 
@@ -488,6 +491,7 @@
   })();
   </script>
 
+  <a class="site-privacy-link" href="/privacy.html">privacy</a>
 </body>
 
 </html>
