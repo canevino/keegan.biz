@@ -1,6 +1,6 @@
 /* General Botanical counted charts: actual same-origin SVG geometry,
    sampled offscreen into finite yarn-role grids, never overlaid on Stitch. */
-import {createBotanyEngine} from './botany-engine.js?v=shared1';
+import {createBotanyEngine} from './botany-engine.js?v=shared2';
 export const BOTANY_CHOICES={
  species:[['random','mixed plants'],['holly','holly'],['hazel','hazel'],['ivy','ivy'],['hawthorn','hawthorn'],['oak','oak'],['dogrose','dog rose'],['honeysuckle','honeysuckle'],['bramble','bramble'],['fern','fern'],['acanthus','acanthus'],['hybrid','ornamental hybrid']],
  leafForm:[['traced','traced leaves'],['traced-growth','traced growth'],['traced-clusters','clustered growth (study)'],['previous','previous']],
@@ -15,13 +15,17 @@ export function verifiedSettings(input){const s={...BOTANY_DEFAULT};for(const [k
  if(Number.isFinite(+input.seed))s.seed=(+input.seed>>>0)||1;
  // Source ink is intentionally replaced by the active Stitch yarn palette.
  // The same Botany art settings and print warp still enter the engine.
- const pathSets=input.placement==='trained-perimeter'?(input.plantCount===2?[
+ let pathSets=input.placement==='trained-perimeter'?(input.plantCount===2?[
    [{x:360,y:866},{x:175,y:866},{x:123,y:770},{x:123,y:247},{x:178,y:134},{x:370,y:134}],
    [{x:490,y:866},{x:675,y:866},{x:727,y:770},{x:727,y:247},{x:672,y:134},{x:480,y:134}]
  ]:[
    [{x:382,y:875},{x:182,y:875},{x:116,y:777},{x:116,y:238},{x:182,y:126},{x:668,y:126},{x:734,y:238},{x:734,y:777},{x:668,y:875},{x:468,y:875}]
  ]):[];
- const turn=Number(input.pathVariant)||0;
+ if(input.placement==='trained-perimeter'&&input.routeStyle==='asymmetric'&&input.plantCount===1)pathSets=[[{x:474,y:890},{x:234,y:875},{x:125,y:762},{x:106,y:379},{x:175,y:172},{x:375,y:117},{x:625,y:153},{x:735,y:315},{x:714,y:625}]];
+ if(input.placement==='trained-perimeter'&&input.routeStyle==='tree'&&input.plantCount===1)pathSets=[[{x:390,y:872},{x:425,y:738},{x:390,y:590},{x:435,y:436},{x:405,y:263},{x:465,y:143}]];
+ const isWeave=input.placement==='trained-perimeter'&&input.routeStyle==='weave'&&(input.weaveStem===0||input.weaveStem===1);
+ if(isWeave){const phase=input.weaveStem*Math.PI;pathSets=[Array.from({length:65},(_,i)=>{const a=Math.PI*.56+Math.PI*1.88*i/64,o=48*Math.sin(3*a+phase);return {x:425+(297+o)*Math.cos(a),y:500+(365+o)*Math.sin(a)};})];s.foliage=36;s.bloom=20;s.ornament=20;}
+ const turn=input.routeStyle==='tree'||input.routeStyle==='asymmetric'?0:Number(input.pathVariant)||0;
  const rotated=pathSets.map(path=>path.map(p=>{let x=(p.x-425)/850,y=(p.y-500)/1000;for(let i=0;i<turn%4;i++)[x,y]=[-y,x];return {x:425+x*850,y:500+y*1000};}));
  return {...s,palette:'future',detail:88,pigment:68,wear:0,spread:0,registration:0,printWarp:s.finishLevel*.0086,distortion:31,bleed:false,transparent:true,guideOverlay:false,drawnPaths:rotated};
 }
@@ -116,13 +120,15 @@ export async function createBotanicalStudy(input,{width=112,height=96,fieldWidth
  };
  try{
    const original=await render(semanticSVG(svg));src=original.c;
-   const a=bounds(src),fw=Math.min(width-6,fieldWidth),fh=Math.min(height-6,fieldHeight);
+   const whole=input.routeStyle==='weave'&&(input.weaveStem===0||input.weaveStem===1);
+   const crop=c=>whole?{x0:0,y0:0,sw:c.width,sh:c.height}:bounds(c);
+   const a=crop(src),fw=Math.min(width-6,fieldWidth),fh=Math.min(height-6,fieldHeight);
    const ratio=Math.min(fw/a.sw,fh*.75/a.sh),sourceCell=1/(ratio*original.scale);
    src.width=src.height=1;
    // Resample the same source, with only true open strokes strengthened
    // to a fraction of the actual counted stitch width.
    const reinforced=await render(semanticSVG(svg,sourceCell));src=reinforced.c;
-   const {x0,y0,sw,sh}=bounds(src),fitRatio=Math.min(fw/sw,fh*.75/sh);
+   const {x0,y0,sw,sh}=crop(src),fitRatio=Math.min(fw/sw,fh*.75/sh);
    fit=canvas(width*ss,height*ss);const g=fit.getContext('2d',{willReadFrequently:true});
    const w=sw*fitRatio*ss,h=sh*fitRatio*ss/.75;
    g.drawImage(src,x0,y0,sw,sh,(fit.width-w)/2,(fit.height-h)/2,w,h);
@@ -156,4 +162,27 @@ export function makeBotanicalControls(update,randomize){
  const button=document.createElement('button');button.type='button';button.textContent='randomize botanical';button.onclick=()=>{randomize({...state});};const action=document.createElement('div');action.className='knit-field';action.append(button);box.append(action);
  const status=document.createElement('span');status.setAttribute('role','status');box.append(status,advanced);
  return {box,state,fields,status,set(next){Object.assign(state,next);for(const [key,node] of fields)node.value=String(state[key]);}};
+}
+
+/* Two real trained stem rasters, registered to exactly the same full chart.
+   Only wood-on-wood intersections can weave; any leaf/fruit collision or
+   merged long crossing fails closed to the separate-root composition. */
+export function mergeTrainedWeave(a,b){
+ if(!a||!b||a.width!==b.width||a.height!==b.height)return null;
+ const {width,height}=a,cross=new Set(),data=new Uint8Array(width*height);
+ for(let i=0;i<data.length;i++){const x=a.data[i],y=b.data[i];
+   if(x&&y){if(x!==3||y!==3)return null;cross.add(i);}
+   data[i]=x===3?4:y===3?5:x||y;
+ }
+ const groups=[];
+ while(cross.size){const first=cross.values().next().value,stack=[first],group=[];cross.delete(first);
+   while(stack.length){const i=stack.pop(),x=i%width,y=Math.floor(i/width);group.push(i);
+     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy,j=ny*width+nx;if(nx>=0&&nx<width&&ny>=0&&ny<height&&cross.delete(j))stack.push(j);}}
+   if(group.length>18)return null;
+   const x=group.reduce((n,i)=>n+i%width,0)/group.length-width/2,y=group.reduce((n,i)=>n+Math.floor(i/width),0)/group.length-height/2;
+   groups.push({group,angle:Math.atan2(y,x)});
+ }
+ if(groups.length<2||groups.length>10)return null;
+ groups.sort((a,b)=>a.angle-b.angle).forEach((g,i)=>g.group.forEach(j=>data[j]=i%2?4:5));
+ return {width,height,data,crossings:groups.length};
 }
