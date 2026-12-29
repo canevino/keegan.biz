@@ -171,11 +171,13 @@ export function watchBorderMotif(style,along,depth,design){
   if(style==='scallops')return Math.abs(y-(2-2*Math.abs(Math.sin(Math.PI*along/8))))<=.7;
   return !!design(along,depth,0);
 }
-export function watchFrame(grid,s,pitch,outline='rectangular'){
+export function watchFrame(grid,s,pitch,outline='rectangular',nextOutline=outline,progress=0){
   const ex=grid.width/(2*pitch)-Math.abs(s.x),ey=grid.height/(2*pitch)-Math.abs(s.y*.75);
-  const margin=3,inner=10;let edge=Math.min(ex,ey);
-  if(ex<inner&&ey<inner){if(outline==='rounded')edge=Math.min(edge,inner-Math.hypot(inner-ex,inner-ey));else if(outline==='chamfer')edge=Math.min(edge,(ex+ey-5)/Math.SQRT2);}
-  if(outline==='scalloped'&&edge>=margin&&edge<margin+3)edge-=1.35*Math.abs(Math.sin((ey<=ex?s.x:s.y*.75)*Math.PI/9));
+  const margin=3,inner=10;
+  const distance=shape=>{let edge=Math.min(ex,ey);
+    if(ex<inner&&ey<inner){if(shape==='rounded')edge=Math.min(edge,inner-Math.hypot(inner-ex,inner-ey));else if(shape==='chamfer')edge=Math.min(edge,(ex+ey-5)/Math.SQRT2);}
+    if(shape==='scalloped'&&edge>=margin&&edge<margin+3)edge-=1.35*Math.abs(Math.sin((ey<=ex?s.x:s.y*.75)*Math.PI/9));return edge;};
+  const a=distance(outline),b=distance(nextOutline),edge=a+(b-a)*progress;
   if(edge<margin)return {role:'ground',inner};
   if(edge>=inner)return {role:null,inner};
   const horizontal=ey<=ex,depth=Math.floor(edge-margin);
@@ -336,7 +338,7 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   const r=shot.roles,min=Math.min(grid.width,grid.height),px=s.x*pitch,py=s.y*.75*pitch;
   const mx=s.x,my=s.y;
   const aFrame=shot.cue.outerFrame!==false,bFrame=shot.next.outerFrame!==false,frameWeight=(aFrame?1:0)*(1-shot.p)+(bFrame?1:0)*shot.p;
-  const frameRole=frameWeight>.01?watchFrame(grid,s,pitch,(shot.p<.5?shot.cue:shot.next).outerShape):{role:null};
+  const frameRole=frameWeight>.01?watchFrame(grid,s,pitch,shot.cue.outerShape,shot.next.outerShape,shot.p):{role:null};
   // Rails emerge from counted rows, not an opacity wipe. Unframed cloth extends to the edge.
   if(frameWeight<1&&frameRole.role&&frameRole.role!=='ground'&&frameWeight<.15+.75*Math.min(1,Math.max(0,(frameRole.depth??0)/7)))frameRole.role=null;
   if(frameWeight<.98&&frameRole.role==='ground')frameRole.role=null;
@@ -445,7 +447,18 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   const plant=plantClear?botanicalRole(shot,grid,px,py,pitch):0;
   // A symbol occupies a reserved neutral center; choose actual chart cells, not a new image.
   const sc=shot.p<.5?shot.cue:shot.next,sw=shot.p<.5?1-ease(shot.p*2):ease((shot.p-.5)*2);
-  if(!plant&&plantClear&&sc.symbol&&sw>0&&Math.hypot(px,py)<min*.22){const mark=centralSymbolRole(sc.symbol,designs,px,py,min,shot.age,sw);if(mark)return r[mark===1?'ink':mark===2?'border':'field'];if(Math.hypot(px,py)<min*.18*sw)return r.ground;}
+  if(!plant&&plantClear&&sc.symbol&&sw>0&&Math.hypot(px,py)<min*.34){
+    const mark=centralSymbolRole(sc.symbol,designs,px,py,min,shot.age,sw);
+    if(mark)return r[mark===1?'ink':mark===2?'border':'field'];
+    if(sc.innerFrame&&!sc.botany&&sw>.15){
+      const scale=(.16+.095*ease(sw))*min;
+      const f={shape:sc.frameShape,cx:0,cy:0,rx:scale,ry:scale};
+      const dist=medallionDistance(f,px,py,pitch);
+      if(dist<=0&&dist>=-pitch*1.15)return r[readable.border];
+      if(dist<0)return r.ground;
+    }
+    if(Math.hypot(px,py)<min*.18*sw)return r.ground;
+  }
   // Reserve the strongest yarn for the horse; Botanical foliage/wood/fruit
   // reuse the same weighted palette, never independent plant colors.
   if(plant===-1)return r.ground;
