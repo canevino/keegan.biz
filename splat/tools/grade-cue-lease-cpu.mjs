@@ -13,7 +13,7 @@ function plan(p){if(p===null)return;need(p&&int(p.id)&&families.has(p.family)&&(
 const same=(a,b)=>a?.id===b?.id&&a?.family===b?.family&&a?.variant===b?.variant&&(a?.cue?.key??null)===(b?.cue?.key??null);
 export function grade(r){
  try{
-  need(r&&r.version===2&&r.build==='review-next1-cuelease-review2-eyeupload1-measured1'&&r.nativeAcceptance===false&&['audio','silent'].includes(r.mode)&&Array.isArray(r.rows)&&r.rows.length<=16000,'unsupported receipt version/build');
+  need(r&&r.version===2&&r.build==='review-next1-cuelease-review2-eyeupload1-measured1-residence1'&&r.nativeAcceptance===false&&['audio','silent'].includes(r.mode)&&Array.isArray(r.rows)&&r.rows.length<=16000,'unsupported receipt version/build');
   need(['captured','incomplete','recording','armed','idle'].includes(r.status),'receipt status');
   const leases=new Map(),firstByCue=new Map();let draws=0,qualifiedFrames=0,maxRafGapMs=0,previous=null;
   const rows=r.rows;
