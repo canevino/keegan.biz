@@ -48,11 +48,20 @@ function horseCoordinates(d,viewport,mode,variation){
  if(viewport&&!fits(d,u,size))return null;
  const q=1/u.cells,limitX=Math.max(0,u.x/2-12*q-1.15*(size/2+4*q)),limitY=Math.max(0,u.y/2-12*q-1.15*(size*HORSE_ASPECT/2+4*q));
   const xOffset=d.kind==='single'?clamp(d.offsetX||0,-limitX,limitX):0,yOffset=d.kind==='single'?clamp(d.offsetY||0,-limitY,limitY):0;
- const horses=[];
- for(let row=0;row<d.rows;row++)for(let col=0;col<d.cols;col++)
- horses.push({x:(xOffset+(col-(d.cols-1)/2)*(size+d.gap))/u.x,y:(yOffset+(row-(d.rows-1)/2)*(size*HORSE_ASPECT+d.gap))/u.y,size});
+ const horses=[],ornaments=[];
+ if(d.arrangement==='cardinal'){
+   for(const [x,y] of [[-d.cardinalX,0],[d.cardinalX,0],[0,-d.cardinalY],[0,d.cardinalY]])horses.push({x:x/u.x,y:y/u.y,size});
+ }else for(let row=0;row<d.rows;row++)for(let col=0;col<d.cols;col++){
+   const x=xOffset+(col-(d.cols-1)/2)*(size+d.gap)+(d.arrangement?.includes('staggered')?(row%2?1:-1)*(size+d.gap)*.17:0),y=yOffset+(row-(d.rows-1)/2)*(size*HORSE_ASPECT+d.gap);
+   const item={x:x/u.x,y:y/u.y,size,mirror:(row+col)%2};
+   if(d.arrangement?.includes('alternate')&&(row+col)%2)ornaments.push(item);else horses.push(item);
+ }
+ if(viewport&&d.kind!=='single'){
+  const all=[...horses,...ornaments],rw=1.15*(size/2+4*q)+2*q,rh=1.15*(size*HORSE_ASPECT/2+4*q)+2*q;
+  if(all.some((a,i)=>Math.abs(a.x*u.x)+rw>u.x/2-10*q||Math.abs(a.y*u.y)+rh>u.y/2-10*q||all.slice(0,i).some(b=>Math.abs((a.x-b.x)*u.x)<2*rw+4*q&&Math.abs((a.y-b.y)*u.y)<2*rh+4*q)))return null;
+ }
  const eb=envelope(d,size);
- return {horses,layout:{kind:d.kind,rows:d.rows,cols:d.cols,frame:d.frame==='panel'&&!panelRailsFit(d,u)?'whole-grid':d.frame,gap:d.gap,size,box:{left:(xOffset-eb.w/2)/u.x,right:(xOffset+eb.w/2)/u.x,top:(yOffset-eb.h/2)/u.y,bottom:(yOffset+eb.h/2)/u.y},panelPadding:.027}};
+ return {horses,ornaments,layout:{kind:d.kind,rows:d.rows,cols:d.cols,arrangement:d.arrangement||'regular',frame:d.frame==='panel'&&!panelRailsFit(d,u)?'whole-grid':d.frame,gap:d.gap,size,box:{left:(xOffset-eb.w/2)/u.x,right:(xOffset+eb.w/2)/u.x,top:(yOffset-eb.h/2)/u.y,bottom:(yOffset+eb.h/2)/u.y},panelPadding:.027}};
 }
 // Responsive renderer uses the same plan but reprojects its exact grid. On an
 // insufficient gauge, return null; host should retain admitted grid or replan
@@ -86,7 +95,9 @@ export function tapestryCatalogue(designs,categories={}){
   }return result;
 }
 const layoutWeights={hero:5,miniature:5,patterned:4,grid:3,free:3};
-const frameFamilies=['roundel','octagon','lozenge','oval','arch','quatrefoil','woven'];
+const frameFamilies=['roundel','octagon','lozenge','oval','arch','quatrefoil','woven','paisley','ogee','compact'];
+const borderFamilies=['pearls','hearts','stars','cartouches','vine','scallops','woven','carnation','meander'];
+const tilePeriod=f=>{const axis=k=>{for(let n=2;n<=36;n++){let ok=true;for(let y=-12;y<12&&ok;y++)for(let x=-12;x<12;x++)if(f(x,y,0)!==f(x+(k==='x'?n:0),y+(k==='y'?n:0),0)){ok=false;break;}if(ok)return n;}return 0;};return {x:axis('x'),y:axis('y')};};
 const trimFamilies=['chain band','fair isle yoke','cricket stripe','bud arcade','plait','trefoil knot','palmette row','fair isle grove'];
 export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',palettes=[],designs={},categories={},viewport=null}){
   const random=rng(seed>>>0),u=viewportUnits(viewport)||{x:1,y:1,cells:100};
@@ -104,27 +115,47 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
   // for individual animals; narrow devices substitute a readable single.
   const q=1/u.cells,maxSolo=Math.min(2*((u.x/2-12*q)/1.15-4*q),2*((u.y/2-12*q)/1.15-4*q)/HORSE_ASPECT);
   const solo=(size,layout)=>{const span=layout==='miniature'?.15:.035,offsetX=pick([0,0,-span,span]),offsetY=pick([0,0,-span*.66,span*.66]);return {kind:'single',rows:1,cols:1,size:Math.max(.12,Math.min(maxSolo,Math.max(size,22*q))),gap:0,weight:1,frame:'heraldic',offsetX,offsetY};};
-  const grids=[{kind:'grid',rows:2,cols:2,size:.21,gap:.21,weight:3,frame:'panel'},{kind:'grid',rows:2,cols:3,size:.21,gap:.21,weight:1,frame:'panel'},{kind:'grid',rows:3,cols:2,size:.21,gap:.21,weight:1,frame:'panel'}]
+  const grids=[{kind:'grid',rows:2,cols:2,size:.19,gap:.29,weight:2,frame:'panel'},{kind:'grid',rows:2,cols:2,size:.21,gap:.21,weight:3,frame:'panel'},{kind:'grid',rows:2,cols:3,size:.21,gap:.21,weight:1,frame:'panel'},{kind:'grid',rows:3,cols:2,size:.21,gap:.21,weight:1,frame:'panel'}]
     .filter(d=>fits(d,u)&&fitsSharedFrame(d,u)&&d.size+d.gap>=1.15*(d.size+8*q)+8*q&&(d.cols!==3||u.x/u.y>=1.24)&&(d.rows!==3||u.y/u.x>=1.24));
-  const definition=layout=>layout==='grid'&&grids.length?pick(grids,d=>d.weight):solo(layout==='hero'?.46+.08*random():layout==='patterned'?.40+.09*random():layout==='miniature'?.17+.07*random():.33,layout);
+  function gridDefinition(field){
+  const d={...pick(grids,d=>d.weight*(d.gap>.25&&['flowers','diamonds & lattices'].includes(field?.category)?3:1))},e=envelope(d),q=1/u.cells;
+  const arrangements=['regular','alternate'];
+  if(e.w+(d.size+d.gap)*.34+2*(10*q+4*q)<u.x)arrangements.push('staggered','alternate-staggered');
+  if(d.rows===2&&d.cols===2){
+    const rw=1.15*(d.size/2+4*q)+2*q,rh=1.15*(d.size*HORSE_ASPECT/2+4*q)+2*q;
+    const wide=u.x>=u.y,dx=wide?2*rw+4*q:Math.max(.24,rw+4*q),dy=wide?Math.max(.23,rh+4*q):2*rh+4*q;
+    if(dx+rw<=u.x/2-10*q&&dy+rh<=u.y/2-10*q&&2*dx>=2*rw+4*q&&2*dy>=2*rh+4*q){arrangements.push('cardinal');d.cardinalX=dx;d.cardinalY=dy;}
+  }
+  const valid=arrangements.filter(arrangement=>horseCoordinates({...d,arrangement},viewport,'field',0));d.arrangement=valid.length?pick(valid):'regular';return d;
+}
+  const definition=(layout,field)=>layout==='grid'&&grids.length?gridDefinition(field):solo(layout==='hero'?.46+.08*random():layout==='patterned'?.40+.09*random():layout==='miniature'?.17+.07*random():.33,layout);
   const cues=[],remaining=catalogue.slice(),recentFrames=[];let total=0,bag=[],previous=null,priorLayout='';
   function takeLayout(field){
     if(!bag.length)bag=Object.entries(layoutWeights).flatMap(([k,n])=>Array(n).fill(k));
     let pool=bag.filter(k=>k!==priorLayout&&(k!=='grid'||grids.length)&&(k!=='patterned'||field.density<=.48));
     if(!pool.length){bag=[];return takeLayout(field)}
-    const layout=pick(pool);bag.splice(bag.indexOf(layout),1);return layout;
+    const layout=pick(pool,k=>k==='grid'&&['flowers','diamonds & lattices'].includes(field.category)?2.2:1);bag.splice(bag.indexOf(layout),1);return layout;
   }
   const horseFills=catalogue.filter(f=>['checks & plaids','woven textures','diamonds & lattices'].includes(f.category)&&f.density>=.12);
   function add(field,layout,plant=false){
     if(layout==='patterned'&&!horsePaletteOK(roles)){let contrast=safe.filter(r=>horsePaletteOK(r)&&colorPathOK(roles,r,polarity)&&colorPathOK(r,entryRoles,polarity));if(contrast.length)roles=pick(contrast);else layout=priorLayout==='hero'?'miniature':'hero';}
-    const length=6000+1000*Math.floor(random()*3),variation=0,horseDefinition=definition(layout),mode='field',horseVisible=layout!=='free'&&!plant;
+    const length=6000+1000*Math.floor(random()*3),variation=0,horseDefinition=definition(layout,field),mode='field',horseVisible=layout!=='free'&&!plant;
+    const period=['steps & zigzags','tiles & patchwork','checks & plaids'].includes(field.category)?tilePeriod(designs[field.name]):null;
+    let treatments=['full','full'];if(!plant&&layout==='miniature')treatments.push('orbit','corners','nested');if(!plant&&layout==='hero')treatments.push('corners');if(!plant&&period?.x&&period?.y)treatments.push('diagonal','diagonal');
+    const fieldTreatment=pick(treatments);if(fieldTreatment==='orbit'||fieldTreatment==='nested'){horseDefinition.offsetX=0;horseDefinition.offsetY=0;}
     const position=horseCoordinates(horseDefinition,viewport,mode,variation);
     if(!position)throw Error('Invalid tapestry horse layout');
-    const shape=pick(frameFamilies.filter(f=>!recentFrames.includes(f)));
+    const arrangement=horseDefinition.arrangement||'regular';
+    const shape=pick(frameFamilies.filter(f=>!recentFrames.includes(f)),f=>fieldTreatment==='nested'&&['woven','octagon'].includes(f)?8:arrangement.includes('staggered')&&['lozenge','ogee'].includes(f)?3:arrangement.includes('alternate')&&['woven','lozenge'].includes(f)?2.3:field.category==='flowers'&&layout==='grid'&&f==='roundel'?3:layout==='hero'&&['compact','woven','arch'].includes(f)?4:1);
     recentFrames.push(shape);if(recentFrames.length>3)recentFrames.shift();
-    const {horses,layout:horseLayout}=position;
-    const botany=plant?{species:pick(['ivy','oak','holly','hawthorn','honeysuckle','dogrose']),season:pick(['spring','summer','autumn']),leafForm:'traced',pattern:'single',geometry:'roundel',conform:92,ornament:34,foliage:66,finishLevel:0,bloom:38,curl:24,seed:Math.floor(random()*4294967295)||1,placement:'trained-perimeter',plantCount:random()<.6?1:2,pathVariant:Math.floor(random()*4)}:null;
-    cues.push({chapter:field.category,layout,mode,field:field.name,secondary:field.name,border:pick(trim),roles:{...roles},phase:{x:0,y:0,scale:1},botany,horseVisible,frameShape:shape,horsePattern:layout==='patterned'&&horseFills.length?pick(horseFills).name:null,horseGroup:horseDefinition.kind,horseDefinition:{...horseDefinition},variation,horseLayout:{...horseLayout,underneath:false},horses,overlay:0,start:total,length});
+    const {horses,ornaments,layout:horseLayout}=position;
+    const ornamentChart=pick(['baltic star','rosette','trefoil knot','block flowers','petal discs','fair isle grove','pomegranates','berry boughs']);
+    const centralFlower=arrangement==='cardinal'?pick(['lotus','rosette','petal discs'],f=>f==='lotus'?3:1):null;
+    const plantCount=random()<.57?1:2,routeStyle=plantCount===1?pick(['perimeter','asymmetric','tree']):pick(['perimeter','perimeter','weave']);
+    const botany=plant?{species:pick(['ivy','oak','holly','hawthorn','honeysuckle','dogrose']),season:pick(['spring','summer','autumn']),leafForm:'traced',pattern:'single',geometry:'roundel',conform:92,ornament:34,foliage:66,finishLevel:0,bloom:38,curl:24,seed:Math.floor(random()*4294967295)||1,placement:'trained-perimeter',plantCount,routeStyle,pathVariant:Math.floor(random()*4)}:null;
+    const borderStyle=layout==='hero'&&shape==='roundel'?pick(['hearts','pearls']):shape==='paisley'?pick(['vine','meander','scallops']):botany?.routeStyle==='tree'?pick(['vine','carnation','meander']):pick(borderFamilies,f=>arrangement.includes('alternate')&&['stars','cartouches','scallops'].includes(f)?3:field.category==='flowers'&&f==='vine'?2:1);
+    const outerShape=borderStyle==='scallops'?'scalloped':borderStyle==='stars'||borderStyle==='cartouches'?pick(['chamfer','rectangular']):borderStyle==='pearls'||borderStyle==='hearts'?pick(['rounded','chamfer']):pick(['rectangular','rounded','chamfer']);
+    cues.push({chapter:field.category,layout,mode,field:field.name,secondary:field.name,border:pick(trim),roles:{...roles},phase:{x:0,y:0,scale:1},botany,horseVisible,frameShape:shape,borderStyle,outerShape,fieldTreatment,period,ornamentChart,centralFlower,horsePattern:layout==='patterned'&&horseFills.length?pick(horseFills).name:null,horseGroup:horseDefinition.kind,horseDefinition:{...horseDefinition},variation,horseLayout:{...horseLayout,underneath:false},horses,ornaments,overlay:0,start:total,length});
     total+=length;priorLayout=layout;
   }
   const first=remaining.splice(Math.max(0,remaining.findIndex(f=>f.name===initialPattern)),1)[0];
@@ -148,7 +179,7 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
     // Every topology change passes through a completely clear textile.
     const presence=p<.5?Number(cue.horseVisible)*(1-ease(p/.44)):Number(next.horseVisible)*ease((p-.56)/.44);
     const botanicalProgress=cue.botany?ease(p/.40):next.botany?ease((p-.60)/.40):p;
-    return {cue,next,layoutCue,age,p,index,horses:layoutCue.horses,horsePresence:presence,roles:roleMix(cue.roles,next.roles,p),overlay:0,phase:cue.phase,botanical:{from:cue.botany,to:next.botany,p:botanicalProgress},horseGroup:layoutCue.horseGroup,horseLayout:layoutCue.horseLayout};
+    return {cue,next,layoutCue,age,p,index,horses:layoutCue.horses,ornaments:layoutCue.ornaments,horsePresence:presence,roles:roleMix(cue.roles,next.roles,p),overlay:0,phase:cue.phase,botanical:{from:cue.botany,to:next.botany,p:botanicalProgress},horseGroup:layoutCue.horseGroup,horseLayout:layoutCue.horseLayout};
   }};
 }
 const cataLog=entries=>entries.map(f=>f.name);
@@ -157,8 +188,8 @@ export function validateTapestry(d){
  for(let i=0;i<cues.length;i++){const a=cues[i],b=cues[(i+1)%cues.length],h=a.horseLayout,def=a.horseDefinition;
   if(a.layout===b.layout)failures.push([i,'layout repeat']);
   if(!colorPathOK(a.roles,b.roles,polarity))failures.push([i,'contrast']);
-  if(a.horses.length!==h.rows*h.cols)failures.push([i,'topology']);
-  if(a.horseVisible&&a.horses.some(q=>Math.abs(q.x)+q.size/(2*u.x)>.5-EDGE/u.x||Math.abs(q.y)+q.size*HORSE_ASPECT/(2*u.y)>.5-EDGE/u.y))failures.push([i,'horse bounds']);
+  if(a.horses.length+(a.ornaments?.length||0)!==h.rows*h.cols)failures.push([i,'topology']);
+  if(a.horseVisible&&[...a.horses,...(a.ornaments||[])].some(q=>Math.abs(q.x)+q.size/(2*u.x)>.5-EDGE/u.x||Math.abs(q.y)+q.size*HORSE_ASPECT/(2*u.y)>.5-EDGE/u.y))failures.push([i,'horse bounds']);
   if(a.horseVisible&&def.kind!=='single'&&!fits(def,u))failures.push([i,'readability']);
   if(a.botany&&a.horseVisible)failures.push([i,'plant overlap']);
  }return failures;
