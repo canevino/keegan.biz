@@ -275,7 +275,7 @@
     {
       "path": "source.html",
       "url": "source.html",
-      "sha256": "2a5e26b138e4efc9609b65764a87762ace850cbff2524562199df5419baed448"
+      "sha256": "be4e35aafec22a908a60cf945d9eaf2742981ad7c910872939657cd3d55db980"
     },
     {
       "path": "privacy.html",
@@ -312,11 +312,11 @@
     "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c",
     "assets/sponge-v13.spz": "775cf33855760ae5def7afc5553a17e78df48b772f404316ececac445dc4c0b1"
   },
-  "notes": {
-    "0": "Solo1 with V13 independent group 14, visual-only playback, local files and shared audio. No bundled recordings.",
-    "1": "Black1 color-only interface candidate; existing JS runtime identity unchanged, fresh CSS query/pins and HTML/source page hashes. Previous downloadable source archive is not this candidate. Hold publication until corresponding source archive verified; no renderer, assets, scene/effect palettes or can identity changes. Six existing normal root/solo HTML probe hashes were stale before this change; exact current redirect bytes retained and candidate hashes recalculated, documented in review receipt.",
-    "combinedReview": "Exact source checks; native rendering, live deployment and matching source archive pending."
-  },
+  "notes": [
+    "Solo1 with V13 independent group 14, visual-only playback, local files and shared audio. No bundled recordings.",
+    "Black1 color-only interface candidate; existing JS runtime identity unchanged, fresh CSS query/pins and HTML/source page hashes. Previous downloadable source archive is not this candidate. Hold publication until corresponding source archive verified; no renderer, assets, scene/effect palettes or can identity changes. Six existing normal root/solo HTML probe hashes were stale before this change; exact current redirect bytes retained and candidate hashes recalculated, documented in review receipt.",
+    "Exact source checks; native rendering, live deployment and matching source archive pending."
+  ],
   "manifestInventory": {
     "room": [
       [
