@@ -158,3 +158,13 @@
 .knit-chart-head {flex-wrap:wrap;justify-content:flex-start;}
 .knit-chart-head span {margin-right:auto;}
 .knit-chart-head button:disabled {opacity:.4;cursor:default;}
+
+/* Botanical controls are a separate optional mode; advanced inputs stay folded. */
+#knit-botanical-controls[hidden] { display: none; }
+#knit-botanical-controls { margin: 8px 0 12px; font: 400 14px Helvetica,Arial,sans-serif; }
+#knit-botanical-controls > details > summary { cursor: pointer; color: var(--green,#006a44); width: fit-content; }
+#knit-botanical-controls > details > .knit-controls { margin-top: 8px; }
+#knit-botanical-controls > [role=status]:empty { display: none; }
+#knit-panel .knit-field button:disabled { opacity:.4; cursor:default; }
+#stitch-view button[hidden] { display:none; }
+#stitch-view button:disabled { opacity:.45; cursor:default; }
