@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "index.html",
-      "sha256": "615443254b5d8be6c0702c381d45f8ef087dd1be70d2fee46efa324dfda4035c"
+      "sha256": "aa28fb537fbc15ed7bea59485b9a19d0a517d22cd41efd54cb458456e9d7da9f"
     },
     {
       "path": "mir.js",
@@ -240,12 +240,12 @@
     {
       "path": "ball/index.html",
       "url": "ball/index.html",
-      "sha256": "df12fa76c31c751faaee327554026fb1b7a93e55d828494b4fda405d9cbb6121"
+      "sha256": "268a6fbf2a9344080bbe3f450b2631f3b0119fd7ba94a908db199ce73a0331fb"
     },
     {
       "path": "cheese/index.html",
       "url": "cheese/index.html",
-      "sha256": "29031cfffb210c92d4842234129252b54975e2c58b9464fd60800e0d418d7f51"
+      "sha256": "4e323925d0875a134d9ba14685babb17ceaa31e539bd18359944ded500b7ecee"
     },
     {
       "path": "engine/solo-route.js",
@@ -255,27 +255,27 @@
     {
       "path": "facej/index.html",
       "url": "facej/index.html",
-      "sha256": "f764a7db5a6de3be043507106283d32476966e03809d45746602e38cea0d6cd7"
+      "sha256": "12814cba5cdfd576e60fff1e4fd44e0283b177ba2be4a18945ed4294c91102a5"
     },
     {
       "path": "gira/index.html",
       "url": "gira/index.html",
-      "sha256": "b244960be80b067793c3bdc4a9ff1485fb438a5488ece635291a0403853d3f63"
+      "sha256": "45dc68b671dbafc2c033e3051f51057c1fc41615956a825da63d526664cc460a"
     },
     {
       "path": "sponge/index.html",
       "url": "sponge/index.html",
-      "sha256": "3924de091fa915959b1ee87779a4f8a2b747cdf8fc6188c9aec38af50e5ec4c1"
+      "sha256": "6b470d1f7db53aef68a3a373d38c4e7203725daf3211bd14f66a83a3bd215d0a"
     },
     {
       "path": "style.css",
-      "url": "style.css?v=84.55.9-sponge1",
-      "sha256": "78490adae4ab194349f6a21bffd18f0080fea0bcb953b143775e5ff3a369354c"
+      "url": "style.css?v=84.55.9-sponge1-black1",
+      "sha256": "40eefcb26f381fac44994d31e1f191e71115674e705b1c8bb9882222f4073621"
     },
     {
       "path": "source.html",
       "url": "source.html",
-      "sha256": "464b3f84e227affebb260ba5931cfc0124077fc86863f15477adc7072484e857"
+      "sha256": "be4e35aafec22a908a60cf945d9eaf2742981ad7c910872939657cd3d55db980"
     },
     {
       "path": "privacy.html",
@@ -313,7 +313,9 @@
     "assets/sponge-v13.spz": "775cf33855760ae5def7afc5553a17e78df48b772f404316ececac445dc4c0b1"
   },
   "notes": [
-    "Solo1 with V13 independent group 14, visual-only playback, local files and shared audio. No bundled recordings."
+    "Solo1 with V13 independent group 14, visual-only playback, local files and shared audio. No bundled recordings.",
+    "Black1 color-only interface candidate; existing JS runtime identity unchanged, fresh CSS query/pins and HTML/source page hashes. Previous downloadable source archive is not this candidate. Hold publication until corresponding source archive verified; no renderer, assets, scene/effect palettes or can identity changes. Six existing normal root/solo HTML probe hashes were stale before this change; exact current redirect bytes retained and candidate hashes recalculated, documented in review receipt.",
+    "Exact source checks; native rendering, live deployment and matching source archive pending."
   ],
   "manifestInventory": {
     "room": [
