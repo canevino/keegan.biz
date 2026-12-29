@@ -1,6 +1,6 @@
-import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, watchYarn } from '/misc/stitch-watch.js?v=watch10';
-import { makeTapestryDirector, projectTapestryLayout, projectTapestryTransition } from '/misc/stitch-tapestry-director.js?v=8';
-import { captureLoopChart, loopAt, morphPitch, loopBlend, loopTile, motifLoopBlend, blendYarnColor } from '/misc/stitch-watch-transition.js?v=4';
+import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, botanicalInteriorClear, watchYarn } from '/misc/stitch-watch.js?v=watch11';
+import { makeTapestryDirector, projectTapestryLayout, projectTapestryTransition } from '/misc/stitch-tapestry-director.js?v=9';
+import { captureLoopChart, loopAt, morphPitch, loopBlend, loopTile, motifLoopBlend, blendYarnColor } from '/misc/stitch-watch-transition.js?v=5';
 import { createWatchSound } from '/misc/stitch-watch-sound.js?v=watch2';
 import { finiteRecorderWebm } from '/misc/stitch-webm-duration.js?v=1';
 import { createPatterns, categories, labelFor } from '/misc/stitch-patterns.js';
@@ -915,7 +915,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     const priorExport=copyWatchCanvas(canvas),colors=activeYarns().slice();
     const priorExportChart=captureLoopChart(art,pitch);
     const state={prior,priorExport,priorChart,priorExportChart,previewMorph:null,exportMorph:null,elapsed:0,last:performance.now(),paused:false,bank:new Map(),controller:new AbortController(),media:null,deferFit:false,grid:null,exportGrid:null,sourceType:texture.value,botanicalCharts:new Map(),botanicalJobs:new Map(),botanicalFailed:new Set()};
-    try{state.director=makeTapestryDirector({seed:seedWatch(pattern.value,colors),initialYarns:colors,initialPattern:pattern.value,palettes:[...wadaPalettes,['006a44','fdb913','c1272d']],designs,categories,viewport:{width:fullGrid.width,height:fullGrid.height,pitch:watchPitchFor(fullGrid)}});}
+    try{state.director=makeTapestryDirector({seed:seedWatch(pattern.value,colors,globalThis.crypto?.getRandomValues?globalThis.crypto.getRandomValues(new Uint32Array(1))[0]:Math.floor(Math.random()*4294967296)),initialYarns:colors,initialPattern:pattern.value,palettes:[...wadaPalettes,['006a44','fdb913','c1272d']],designs,categories,viewport:{width:fullGrid.width,height:fullGrid.height,pitch:watchPitchFor(fullGrid)}});}
     catch(error){discardCanvas(prior);discardCanvas(priorExport);watchButton.textContent='try watch again';watchButton.title='Watch could not prepare this swatch';console.warn('Watch preparation failed',error?.message);return;}
     watch=state;transition=null;clearTimeout(timer);video?.pause();
     // Use the same first-party sound. Start both zero/active gain streams
@@ -990,7 +990,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     // availability once a cue begins to reveal and retain the real field.
     if(state.lastBotanicalIndex>shot.index)state.botanicalDecisions?.clear();
     state.lastBotanicalIndex=shot.index;state.botanicalDecisions??=new Map();
-    const ready=(cue,freeze)=>{if(!cue.botany)return false;const key=botanicalKey(cue.botany),chart=state.botanicalCharts.get(key),valid=!!chart?.data&&chart.data.length===chart.width*chart.height&&chart.data.some(v=>v>0);
+    const ready=(cue,freeze)=>{if(!cue.botany)return false;const key=botanicalKey(cue.botany),chart=state.botanicalCharts.get(key),valid=!!chart?.data&&chart.data.length===chart.width*chart.height&&chart.data.some(v=>v>0)&&botanicalInteriorClear(chart,cue,grid,grid.pitch);
       if(freeze&&!state.botanicalDecisions.has(cue.start))state.botanicalDecisions.set(cue.start,valid);
       return valid&&(state.botanicalDecisions.get(cue.start)??true);};
     shot.botanicalReadyFrom=ready(shot.cue,true);shot.botanicalReadyTo=ready(shot.next,shot.p>0);
@@ -1010,7 +1010,9 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     const width=Math.ceil(grid.pitch*2),morphing=elapsed<WATCH_DURATION;
     const morphKey=exporting?'exportMorph':'previewMorph',source=exporting?state.priorExportChart:state.priorChart;
     for(const cell of grid.cells){
-      const color=watchYarn(shot,state.media,frame,grid,cell,grid.pitch,designs);
+      let color=watchYarn(shot,state.media,frame,grid,cell,grid.pitch,designs);
+      if(morphing&&source){const original=yarnTileInfo.get(loopAt(source,cell.x*grid.pitch/grid.width,cell.y*grid.pitch*.75/grid.height))?.color;
+        if(original){const p=Math.max(0,(elapsed/WATCH_DURATION-.42)/.58);color=blendYarnColor(original,color,p);}}
       cell.shown=tileForWatch(state,color,cell.variant,grid.pitch);
     }
     if(morphing&&renderLoopMorph(state,morphKey,context,source,captureLoopChart(grid,grid.pitch),elapsed/WATCH_DURATION))return;
