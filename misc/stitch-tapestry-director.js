@@ -67,6 +67,50 @@ function horseCoordinates(d,viewport,mode,variation){
 // insufficient gauge, return null; host should retain admitted grid or replan
 // at a scene boundary instead of painting a clipped or unreadable repeat.
 export function projectTapestryLayout(cue,viewport){return horseCoordinates(cue.horseDefinition,viewport,cue.mode,cue.variation);}
+// A matched animal never disappears just because a new tapestry lease begins.
+// The conservative compact boxes are checked over the complete linear path.
+function clearTrajectories(pairs,viewport){
+ const u=viewportUnits(viewport)||{x:1,y:1,cells:100},q=1/u.cells;
+ const axis=(a,b,k)=>((a[k]-b[k])*(k==='x'?u.x:u.y));
+ const span=(a,b,k)=>1.15*((a.size+b.size)*(k==='x'?1:HORSE_ASPECT)/2+8*q)+8*q;
+ for(let i=0;i<pairs.length;i++)for(let j=0;j<i;j++){
+   const [a,b]=pairs[i],[c,d]=pairs[j],times=[0,1];
+   const tests=['x','y'].map(k=>{const x0=axis(a,c,k),x1=axis(b,d,k),w0=span(a,c,k),w1=span(b,d,k);
+     for(const sign of [-1,1]){const v0=sign*x0-w0,v1=sign*x1-w1;if(Math.abs(v1-v0)>1e-10){const t=-v0/(v1-v0);if(t>0&&t<1)times.push(t);}}
+     return t=>Math.abs(lerp(x0,x1,t))>=lerp(w0,w1,t)-1e-8;
+   });
+   times.sort((a,b)=>a-b);const probes=[...times,...times.slice(1).map((t,i)=>(t+times[i])/2)];
+   if(probes.some(t=>!tests.some(f=>f(t))))return false;
+ }
+ return true;
+}
+const horseDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)+.13*Math.abs(a.size-b.size)+(a.mirror!==b.mirror?.035:0);
+const pairedHorse=(a,b,t)=>({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),size:lerp(a.size,b.size,t),mirror:t<.5?a.mirror:b.mirror,presence:1});
+const emerging=(a,p)=>({...a,size:a.size*(.42+.58*ease(p)),presence:p});
+export function projectTapestryTransition(cue,next,p,viewport){
+ const a=cue.horseVisible?projectTapestryLayout(cue,viewport):null,b=next.horseVisible?projectTapestryLayout(next,viewport):null;
+ const left=a?.horses||[],right=b?.horses||[],lo=a?.ornaments||[],ro=b?.ornaments||[];
+ if(!left.length&&!right.length)return {horses:[],ornaments:[],horseLayout:a?.layout||b?.layout||cue.horseLayout,presence:0};
+ if(!left.length||!right.length){
+   const incoming=!left.length,t=incoming?ease((p-.50)/.50):1-ease(p/.50),side=incoming?b:a;
+   return {horses:t>0?side.horses.map(h=>emerging(h,t)):[],ornaments:t>0?side.ornaments.map(h=>emerging(h,t)):[],horseLayout:side.layout,presence:t};
+ }
+ const pairs=[],unused=right.slice();
+ for(const h of left){if(!unused.length)break;let nearest=unused.reduce((best,g)=>horseDistance(h,g)<horseDistance(h,best)?g:best,unused[0]);pairs.push([h,nearest]);unused.splice(unused.indexOf(nearest),1);}
+ if(left.length===right.length&&!lo.length&&!ro.length&&clearTrajectories(pairs,viewport)){
+   return {horses:pairs.map(([h,g])=>pairedHorse(h,g,p)),ornaments:[],horseLayout:p<.5?a.layout:b.layout,presence:1};
+ }
+ // For a split or merge: retain the closest anchor continuously. Other
+ // animals leave at their own roots before the anchor moves, then grow in
+ // the destination cells. No forced blank midpoint or crossing paths.
+ let first=left[0],last=right[0];
+ for(const h of left)for(const g of right)if(horseDistance(h,g)<horseDistance(first,last)){first=h;last=g;}
+ const travel=ease((p-.30)/.40),old=1-ease(p/.28),add=ease((p-.72)/.28),
+       anchor=pairedHorse(first,last,travel),older=left.filter(h=>h!==first),newer=right.filter(h=>h!==last);
+ const horses=[anchor,...(old>0?older.map(h=>emerging(h,old)):[]),...(add>0?newer.map(h=>emerging(h,add)):[])];
+ const ornaments=[...(old>0?lo.map(h=>emerging(h,old)):[]),...(add>0?ro.map(h=>emerging(h,add)):[])];
+ return {horses,ornaments,horseLayout:p<.5?a.layout:b.layout,presence:1};
+}
 const shapeNext={field:['field','frame','band'],frame:['frame','field','panel'],band:['band','field','panel'],panel:['panel','frame','band']};
 function roleOK(r,polarity){const d=k=>polarity*(lum(r[k])-lum(r.ground));return d('ink')>=108&&d('border')>=44&&d('field')>=18&&d('field')<=83&&d('ink')-d('field')>=56;}
 function paletteRoles(colors,polarity){const cs=[...new Set(colors.map(norm))];if(cs.some(c=>! /^(?:[0-9a-f]{6})$/.test(c))||cs.length<3||cs.length>4)return null;
@@ -180,10 +224,9 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
   }
   return {cues,total,viewport,polarity,catalogue:cataLog(catalogue),at(ms){const t=((ms%total)+total)%total,index=cues.findIndex(c=>t<c.start+c.length),cue=cues[index],next=cues[(index+1)%cues.length],age=t-cue.start;
     const p=ease((age/cue.length-.62)/.38),layoutCue=p<.5?cue:next;
-    // Every topology change passes through a completely clear textile.
-    const presence=p<.5?Number(cue.horseVisible)*(1-ease(p/.44)):Number(next.horseVisible)*ease((p-.56)/.44);
+    const posed=projectTapestryTransition(cue,next,p,viewport);
     const botanicalProgress=cue.botany?ease(p/.40):next.botany?ease((p-.60)/.40):p;
-    return {cue,next,layoutCue,age,p,index,horses:layoutCue.horses,ornaments:layoutCue.ornaments,horsePresence:presence,roles:roleMix(cue.roles,next.roles,p),overlay:0,phase:cue.phase,botanical:{from:cue.botany,to:next.botany,p:botanicalProgress},horseGroup:layoutCue.horseGroup,horseLayout:layoutCue.horseLayout};
+    return {cue,next,layoutCue,age,p,index,horses:posed.horses,ornaments:posed.ornaments,horsePresence:posed.presence,roles:roleMix(cue.roles,next.roles,p),overlay:0,phase:cue.phase,botanical:{from:cue.botany,to:next.botany,p:botanicalProgress},horseGroup:layoutCue.horseGroup,horseLayout:posed.horseLayout};
   }};
 }
 const cataLog=entries=>entries.map(f=>f.name);
