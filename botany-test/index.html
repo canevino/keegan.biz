@@ -2948,7 +2948,9 @@ window.MS=window.MS||{};
    const actual=trial.foliage;
    if(actual.directNodes>0&&actual.count>=reference.count&&
       actual.footprintArea>=reference.footprintArea)return trial.svg;
-   if(settings.species==='holly'){
+   // Preserve the same baseline-first route for oak where an early
+   // natural canopy cannot fit; this adds only accepted direct sockets.
+   if(['oak','holly'].includes(settings.species)){
      const added=renderOnce({...traced,_lateDirect:true}),extra=added.foliage;
      if(extra.directNodes>0&&extra.count>=reference.count&&
         extra.footprintArea>=reference.footprintArea)return added.svg;
