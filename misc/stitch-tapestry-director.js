@@ -24,7 +24,7 @@ const modes=['field','frame','band','panel'];
 const layoutDefinitions=[
  {kind:'single',rows:1,cols:1,size:.36,gap:.0,weight:3.7,frame:'heraldic'},
  {kind:'procession',rows:1,cols:3,size:.218,gap:.065,weight:1.6,frame:'whole-grid'},
- {kind:'grid',rows:2,cols:2,size:.29,gap:.092,weight:2.5,frame:'panel'},
+ {kind:'grid',rows:2,cols:2,size:.25,gap:.105,weight:2.5,frame:'panel'},
  {kind:'grid',rows:2,cols:3,size:.28,gap:.075,weight:1.3,frame:'whole-grid'},
  {kind:'grid',rows:3,cols:2,size:.30,gap:.080,weight:1.3,frame:'panel'}
 ];
@@ -36,14 +36,17 @@ function envelope(d,size=d.size){return {w:d.cols*size+(d.cols-1)*d.gap,h:d.rows
 function panelRailsFit(d,u){return !!u&&d.gap>=Math.max(.08*d.size+3.6/u.cells,.16*d.size*HORSE_ASPECT+4.2/u.cells);}
 function fits(d,u,size=d.size){if(!u)return d.kind==='single';let e=envelope(d,size);
  return size*u.cells>=MIN_HORSE_COLUMNS&&e.w<=u.x-2*Math.max(EDGE,10/u.cells)&&e.h<=u.y-2*Math.max(EDGE,10/u.cells)}
-export function eligibleTapestryLayouts(viewport){const u=viewportUnits(viewport);return layoutDefinitions.filter(d=>d.kind==='single'||(fits(d,u)&&(d.cols!==3||d.rows!==2||u.x/u.y>=1.24)&&(d.rows!==3||u.y/u.x>=1.24))).map(d=>({...d,frame:d.frame==='panel'&&!panelRailsFit(d,u)?'whole-grid':d.frame}));}
+// Admit a repeated group only if a compact shared medallion can fit it.
+function fitsSharedFrame(d,u){if(!u)return false;const e=envelope(d),q=1/u.cells;
+  return 1.15*(e.w/2+4*q)+2*q<=u.x/2-10*q&&1.15*(e.h/2+4*q)+2*q<=u.y/2-10*q;}
+export function eligibleTapestryLayouts(viewport){const u=viewportUnits(viewport);return layoutDefinitions.filter(d=>d.kind==='single'||(fits(d,u)&&fitsSharedFrame(d,u)&&(d.cols!==3||d.rows!==2||u.x/u.y>=1.24)&&(d.rows!==3||u.y/u.x>=1.24))).map(d=>({...d,frame:d.frame==='panel'&&!panelRailsFit(d,u)?'whole-grid':d.frame}));}
 function horseCoordinates(d,viewport,mode,variation){
  const u=viewportUnits(viewport)||{x:1,y:1,cells:100};
  let size=d.kind==='single'?(mode==='frame'?.34:.38):d.size;
  // Never downsize a repeated group into illegibility after a viewport change.
  // Host may keep the admitted viewport or invoke this fitting adapter on resize.
  if(d.kind!=='single'&&!fits(d,u,size))return null;
- let xOffset=d.kind==='single'&&mode==='panel'?.055:0,yOffset=d.kind==='single'?variation*.022:0;
+ let xOffset=d.kind==='single'&&mode==='panel'&&u.x*u.cells>=86?.055:0,yOffset=d.kind==='single'&&u.y*u.cells>=86?variation*.022:0;
  const horses=[];
  for(let row=0;row<d.rows;row++)for(let col=0;col<d.cols;col++)
  horses.push({x:(xOffset+(col-(d.cols-1)/2)*(size+d.gap))/u.x,y:(yOffset+(row-(d.rows-1)/2)*(size*HORSE_ASPECT+d.gap))/u.y,size});
@@ -94,8 +97,9 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
  // Pattern beneath a horse is eligible only at high separation; renderer must
  // restrict the horse envelope to field/ground roles, never competing border ink.
  const horseVisible=cues.length%3!==0;
+  const frameShape=['roundel','octagon','lozenge'][Math.floor(cues.length/3)%3];
   const underneath=horseVisible&&polarity*(lum(roles.ink)-lum(roles.field))>=72&&(mode==='band'||mode==='panel');
- cues.push({chapter:family,mode,field,secondary,border,roles:{...roles},phase:{x:0,y:0,scale:1},botany,horseVisible,horseGroup:group,horseDefinition:{...horseDefinition},variation,horseLayout:{...layout,underneath},horses,overlay:underneath?.38:0,start:total,length});
+ cues.push({chapter:family,mode,field,secondary,border,roles:{...roles},phase:{x:0,y:0,scale:1},botany,horseVisible,frameShape,horseGroup:group,horseDefinition:{...horseDefinition},variation,horseLayout:{...layout,underneath},horses,overlay:underneath?.38:0,start:total,length});
  total+=length}
  let f=registry[firstFamily],field=f.field.includes(initialPattern)?initialPattern:pick(f.field);
  add(firstFamily,openingMode,field,pick(f.field.filter(n=>n!==field)),pick(f.trim),entryRoles,null,0);
@@ -121,7 +125,7 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
    field=pick(options.length?options:f.field,n=>1.2-Math.abs(densities.get(n)-densities.get(prior.field)));
    const secondary=prior.chapter===family&&f.field.includes(prior.field)?prior.field:pick(f.field.filter(n=>n!==field));
    const border=boundary?pick(f.trim,n=>n===prior.border?1.5:1):prior.border;
-   const plant=i%6===3||(i%6===4&&group==='single')?(i%6===4&&prior.botany?prior.botany:frameSettings(family,mode,i)):null;
+   const plant=i%6===3?frameSettings(family,mode,i):null;
    add(family,mode,field,secondary,border,palette,plant,Math.round((random()-.5)*2*100)/100);
  }
  // No topology changes or isolated horses. All color roles, movement and
@@ -129,7 +133,10 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
  return {cues,total,group,viewport,polarity,plannedFamilies,at(ms){const t=((ms%total)+total)%total,index=cues.findIndex(c=>t<c.start+c.length),cue=cues[index],next=cues[(index+1)%cues.length],age=t-cue.start;
  const p=ease((age/cue.length-.62)/.38);
  const horses=cue.horses.map((h,j)=>Object.fromEntries(['x','y','size'].map(k=>[k,lerp(h[k],next.horses[j][k],p)])));
- return {cue,next,age,p,index,horses,horsePresence:lerp(Number(cue.horseVisible),Number(next.horseVisible),p),roles:roleMix(cue.roles,next.roles,p),overlay:lerp(cue.overlay,next.overlay,p),phase:Object.fromEntries(['x','y','scale'].map(k=>[k,lerp(cue.phase[k],next.phase[k],p)])),botanical:{from:cue.botany,to:next.botany,p},horseGroup:group,horseLayout:{...cue.horseLayout,box:Object.fromEntries(['left','right','top','bottom'].map(k=>[k,lerp(cue.horseLayout.box[k],next.horseLayout.box[k],p)])),underneath:cue.horseLayout.underneath&&next.horseLayout.underneath}};
+  const coming=!cue.horseVisible&&next.horseVisible,leaving=cue.horseVisible&&!next.horseVisible;
+  const horsePresence=coming?clamp((p-.30)/.70):leaving?1-clamp(p/.70):Number(cue.horseVisible);
+  const plantProgress=coming?clamp(p/.30):leaving?clamp((p-.70)/.30):p;
+ return {cue,next,age,p,index,horses,horsePresence,roles:roleMix(cue.roles,next.roles,p),overlay:lerp(cue.overlay,next.overlay,p),phase:Object.fromEntries(['x','y','scale'].map(k=>[k,lerp(cue.phase[k],next.phase[k],p)])),botanical:{from:cue.botany,to:next.botany,p:plantProgress},horseGroup:group,horseLayout:{...cue.horseLayout,box:Object.fromEntries(['left','right','top','bottom'].map(k=>[k,lerp(cue.horseLayout.box[k],next.horseLayout.box[k],p)])),underneath:cue.horseLayout.underneath&&next.horseLayout.underneath}};
  }};
 }
 export function validateTapestry(d){const failures=[];const {cues,polarity,group,viewport}=d;const u=viewportUnits(viewport)||{x:1,y:1,cells:100};
