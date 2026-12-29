@@ -2526,6 +2526,28 @@ window.MS=window.MS||{};
    plan.heads.push('<g transform="'+plan.transform+'">'+result.slice(0,result.indexOf('>')+1)+result.slice(split)+'</g>');
    return result.slice(result.indexOf('>')+1,split);
  }
+ // Botanical defensive organs: rose and bramble prickles arise from the
+ // surface and curl back toward the stem's root. Hawthorn has a straight
+ // tapering woody spine; do not give it the same hook.
+ // Woodland Trust Nature's Calendar: dog rose, bramble, hawthorn.
+ function defensiveMark(kind,point,side,diameter,length,slant,color){
+   const t=M.unit(point.tng),v=norm(t),reach=M.clamp(length,3.1,7),seat=diameter*.20;
+   const p=(u,n)=>V(add(add(point,t,u),v,side*n));
+   const wide=kind==='dogrose'?reach*.29:kind==='bramble'?reach*.18:reach*.12;
+   const a=p(-wide,seat),b=p(wide,seat),outer=seat+reach;
+   if(kind==='hawthorn'){
+     const lean=reach*(.14+slant*.04);
+     return M.shape(`M${a} L${p(lean,outer)} L${b} Z`,color,'data-defensive-organ="thorn"');
+   }
+   const back=reach*(kind==='dogrose'?.54:.39);
+   // One blunt base, sharpened toward the tip, with a concave inner edge
+   // and a convex outer curve. The downward-pointing hook turns only in
+   // local stem space, not toward absolute page top.
+   const d=`M${a} Q${p(-wide*.84,seat+reach*.58)} ${p(-back,outer*.95)} `+
+     `Q${p(wide*.28,seat+reach*.95)} ${p(wide*.86,seat+reach*.46)} `+
+     `Q${p(wide*1.08,seat+reach*.19)} ${b} Z`;
+   return M.shape(d,color,`data-defensive-organ="prickle" data-defensive-species="${kind}"`);
+ }
  function twigDetails(samples,sp,season,pal,r,plan,s){
    const kind=sp.leaf,tip=samples[samples.length-1],a=angle(tip.tng);
    let out='';
@@ -2540,7 +2562,10 @@ window.MS=window.MS||{};
    }
    if(r.chance(.28) || ['bramble','hawthorn'].includes(kind)){
      const q=samples[Math.round(samples.length*.56)],p=anchored(q,1,.7,0);
-     if(['bramble','hawthorn','dogrose'].includes(kind))out+=M.path(`M${V(p)}l${M.vec(r.between(-4,4),-r.between(3,7))}`,M.wood(sp,pal,'mature',r),1.1);
+     if(['bramble','hawthorn','dogrose'].includes(kind)){
+       const dx=r.between(-4,4),len=r.between(3,7),ink=M.wood(sp,pal,'mature',r);
+       out+=s.leafForm==='previous'?M.path(`M${V(p)}l${M.vec(dx,-len)}`,ink,1.1):defensiveMark(kind,q,1,.7,len,dx/4,ink);
+     }
    }
    if(r.chance(.62))out+=accentOrgan(sp,tip,a,season,pal,r,r.between(13,20),plan,s);
    // Terminal ornament is a continuation of the twig, never free-floating.
@@ -2625,7 +2650,9 @@ window.MS=window.MS||{};
    if(['bramble','hawthorn','dogrose'].includes(sp.leaf)){
      for(let i=0;i<2;i++){
        const p=points[Math.round((.27+i*.33)*30)],dir=angle(p.tng)+ (i%2?1:-1)*1.55;
-       woodArt+=M.path(`M${V(p)}l${M.vec(Math.cos(dir)*r.between(3,6),Math.sin(dir)*r.between(3,6))}`,wood,.72);
+       const dx=r.between(3,6),dy=r.between(3,6);
+       woodArt+=s.leafForm==='previous'?M.path(`M${V(p)}l${M.vec(Math.cos(dir)*dx,Math.sin(dir)*dy)}`,wood,.72):
+         defensiveMark(sp.leaf,p,i%2?1:-1,Math.max(1.06,widthAt(base,p.t,.16)),(dx+dy)*.5,(dx-dy)/3,wood);
      }
    }
    r=M.rng(M.childSeed(s.seed,Math.round(113*start.x+307*start.y+len*67)));
