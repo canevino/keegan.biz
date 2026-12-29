@@ -15,7 +15,15 @@ export function verifiedSettings(input){const s={...BOTANY_DEFAULT};for(const [k
  if(Number.isFinite(+input.seed))s.seed=(+input.seed>>>0)||1;
  // Source ink is intentionally replaced by the active Stitch yarn palette.
  // The same Botany art settings and print warp still enter the engine.
- return {...s,palette:'future',detail:88,pigment:68,wear:0,spread:0,registration:0,printWarp:s.finishLevel*.0086,distortion:31,bleed:false,transparent:true,guideOverlay:false,drawnPaths:[]};
+ const pathSets=input.placement==='trained-perimeter'?(input.plantCount===2?[
+   [{x:360,y:866},{x:175,y:866},{x:123,y:770},{x:123,y:247},{x:178,y:134},{x:370,y:134}],
+   [{x:490,y:866},{x:675,y:866},{x:727,y:770},{x:727,y:247},{x:672,y:134},{x:480,y:134}]
+ ]:[
+   [{x:382,y:875},{x:182,y:875},{x:116,y:777},{x:116,y:238},{x:182,y:126},{x:668,y:126},{x:734,y:238},{x:734,y:777},{x:668,y:875},{x:468,y:875}]
+ ]):[];
+ const turn=Number(input.pathVariant)||0;
+ const rotated=pathSets.map(path=>path.map(p=>{let x=(p.x-425)/850,y=(p.y-500)/1000;for(let i=0;i<turn%4;i++)[x,y]=[-y,x];return {x:425+x*850,y:500+y*1000};}));
+ return {...s,palette:'future',detail:88,pigment:68,wear:0,spread:0,registration:0,printWarp:s.finishLevel*.0086,distortion:31,bleed:false,transparent:true,guideOverlay:false,drawnPaths:rotated};
 }
 export function botanicalSVG(input){const engine=createBotanyEngine(),settings=verifiedSettings(input),svg=engine.render(settings);
  if(typeof svg!=='string'||svg.length>9000000||!svg.includes('id="botanical-plants"'))throw Error('Botanical geometry unavailable');
