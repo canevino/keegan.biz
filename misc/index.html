@@ -607,6 +607,11 @@
       overflow: visible;
     }
 
+    .home-chess .square:focus-visible {outline:3px solid var(--board-red);outline-offset:-5px;box-shadow:inset 0 0 0 2px var(--board-paper)}
+    .home-chess button:focus-visible,.chess-launcher:focus-visible,.sports-launcher:focus-visible,.chess-close:focus-visible,.sports-close:focus-visible {outline:2px solid var(--red);outline-offset:3px}
+    .sports-table caption {text-align:left;caption-side:top}
+    .sports-table th {text-align:left}
+    .sports-table thead th:last-child {text-align:right}
     .home-chess .square.light {
       background: var(--square-a);
     }
@@ -2268,6 +2273,7 @@
 
           <div
             class="play-controls"
+            role="group"
             aria-label="Game mode"
           >
 
@@ -2298,6 +2304,7 @@
             <div
               class="bot-difficulties"
               id="bot-difficulties"
+              role="group"
               aria-label="Computer difficulty"
             >
 
@@ -2352,6 +2359,7 @@
             <p
               class="status"
               id="status"
+              role="status"
             >
               yellow to move
             </p>
@@ -2378,7 +2386,9 @@
               <div
                 class="board"
                 id="board"
+                role="group"
                 aria-label="Chess board"
+                aria-description="Arrow keys navigate squares. Enter or Space selects or moves; Escape clears selection."
               ></div>
 
               <div
@@ -2391,10 +2401,10 @@
                   role="dialog"
                   aria-label="Choose promotion piece"
                 >
-                  <button class="promotion-option" data-promotion="q" type="button">Q</button>
-                  <button class="promotion-option" data-promotion="r" type="button">R</button>
-                  <button class="promotion-option" data-promotion="b" type="button">B</button>
-                  <button class="promotion-option" data-promotion="n" type="button">N</button>
+                  <button class="promotion-option" data-promotion="q" type="button" aria-label="Promote to queen">Q</button>
+                  <button class="promotion-option" data-promotion="r" type="button" aria-label="Promote to rook">R</button>
+                  <button class="promotion-option" data-promotion="b" type="button" aria-label="Promote to bishop">B</button>
+                  <button class="promotion-option" data-promotion="n" type="button" aria-label="Promote to knight">N</button>
                 </div>
               </div>
 
@@ -5436,7 +5446,28 @@
     }
 
 
+    let keyboardSquare = "e2";
+    const keyboardPieceNames = {k:"king",q:"queen",r:"rook",b:"bishop",n:"knight",p:"pawn"};
+    function setKeyboardSquare(name, focus=false) {
+      const square=boardElement.querySelector(`.square[data-square="${name}"]`);
+      if(!square)return;
+      keyboardSquare=name;
+      for(const item of boardElement.querySelectorAll(".square"))item.tabIndex=item===square?0:-1;
+      if(focus)square.focus({preventScroll:true});
+    }
+    function refreshSquareNames() {
+      const renderGame=currentRenderGame();
+      for(const square of boardElement.querySelectorAll(".square")){
+        const name=square.dataset.square,piece=renderGame.get(name);
+        const description=piece?`${piece.color==="w"?"yellow":"green"} ${keyboardPieceNames[piece.type]}`:"empty";
+        square.setAttribute("aria-label",`${name}, ${description}${square.classList.contains("legal")?", legal destination":""}`);
+        square.setAttribute("aria-pressed",String(selected?.from===name));
+        square.setAttribute("aria-disabled",String(reviewing||timerFinished||botThinking||gameMode==="autoplay"||(gameMode==="bot"&&game.turn()!==humanColor)));
+      }
+    }
     function renderBoard() {
+      const restoreBoardFocus=boardElement.contains(document.activeElement);
+      if(restoreBoardFocus)keyboardSquare=document.activeElement.closest(".square")?.dataset.square||keyboardSquare;
 
       const renderGame =
         currentRenderGame();
@@ -5520,6 +5551,8 @@
 
           square.dataset.square =
             squareName;
+          square.setAttribute("role","button");
+          square.tabIndex=-1;
 
 
           const piece =
@@ -5648,6 +5681,8 @@
         }
 
       }
+      setKeyboardSquare(keyboardSquare,restoreBoardFocus);
+      refreshSquareNames();
 
 
       if (
@@ -5787,6 +5822,7 @@
 
       selected =
         null;
+      refreshSquareNames();
 
     }
 
@@ -5801,7 +5837,7 @@
 
 
       const finePointer =
-        window.matchMedia(
+        !event.keyboard && window.matchMedia(
           "(hover: hover) and (pointer: fine)"
         ).matches;
 
@@ -5911,6 +5947,7 @@
       showLegalMoves(
         squareName
       );
+      refreshSquareNames();
 
 
       if (
@@ -5955,7 +5992,7 @@
             row => `
               <tr class="${row.highlight ? "is-highlighted" : ""}">
                 <td>${sportsText(row.rank ?? "")}</td>
-                <td>${sportsText(row.team ?? "")}</td>
+                <th scope="row">${sportsText(row.team ?? "")}</th>
                 <td>${sportsText(row.record ?? row.points ?? "")}</td>
               </tr>
             `
@@ -5964,11 +6001,9 @@
 
 
       return `
-        <p class="sports-table-title">
-          ${sportsText(standings.title ?? "")}
-        </p>
-
         <table class="sports-table">
+          <caption class="sports-table-title">${sportsText(standings.title ?? "Standings")}</caption>
+          <thead><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">${standings.rows.some(row => row.record != null) ? (standings.rows.some(row => row.points != null) ? "Record / points" : "Record") : "Points"}</th></tr></thead>
           <tbody>
             ${rows}
           </tbody>
@@ -6002,7 +6037,7 @@
         innings
           .map(
             (_, index) =>
-              `<th>${index + 1}</th>`
+              `<th scope="col">${index + 1}</th>`
           )
           .join("");
 
@@ -6030,17 +6065,17 @@
           <table class="baseball-linescore">
             <thead>
               <tr>
-                <th>Team</th>
+                <th scope="col">Team</th>
                 ${inningHeads}
-                <th>R</th>
-                <th>H</th>
-                <th>E</th>
+                <th scope="col">R</th>
+                <th scope="col">H</th>
+                <th scope="col">E</th>
               </tr>
             </thead>
 
             <tbody>
               <tr>
-                <th>${sportsText(game.awayFull ?? game.away ?? "")}</th>
+                <th scope="row">${sportsText(game.awayFull ?? game.away ?? "")}</th>
                 ${awayInnings}
                 <td>${sportsText(game.awayScore ?? "")}</td>
                 <td>${sportsText(game.awayHits ?? "")}</td>
@@ -6048,7 +6083,7 @@
               </tr>
 
               <tr>
-                <th>${sportsText(game.homeFull ?? game.home ?? "")}</th>
+                <th scope="row">${sportsText(game.homeFull ?? game.home ?? "")}</th>
                 ${homeInnings}
                 <td>${sportsText(game.homeScore ?? "")}</td>
                 <td>${sportsText(game.homeHits ?? "")}</td>
@@ -7823,6 +7858,7 @@
         "aria-expanded",
         "true"
       );
+      sportsClose.focus();
 
 
       renderSports();
@@ -7831,6 +7867,7 @@
 
 
     function closeSports() {
+      const restoreFocus=sportsPanel.contains(document.activeElement);
 
       stopYankeesLiveRefresh();
 
@@ -7857,6 +7894,7 @@
         "aria-expanded",
         "false"
       );
+      if(restoreFocus)sportsLauncher.focus();
 
     }
 
@@ -7889,6 +7927,7 @@
         "aria-expanded",
         "true"
       );
+      chessClose.focus();
 
 
       requestAnimationFrame(
@@ -7912,6 +7951,8 @@
 
 
     function closeChess() {
+      const restoreFocus=chessPanel.contains(document.activeElement);
+      if(promotionResolve)closePromotionPicker();
 
       home.classList.remove(
         "chess-open"
@@ -7938,6 +7979,7 @@
         "aria-expanded",
         "false"
       );
+      if(restoreFocus)chessLauncher.focus();
 
 
       if (
@@ -8008,6 +8050,7 @@
         "is-bot-thinking",
         value
       );
+      refreshSquareNames();
 
     }
 
@@ -8059,6 +8102,9 @@
       );
 
 
+      localModeButton.setAttribute("aria-pressed",String(isLocal));
+      botModeButton.setAttribute("aria-pressed",String(isBot));
+      autoplayModeButton.setAttribute("aria-pressed",String(isAutoplay));
       autoplayPanel.setAttribute(
         "aria-hidden",
         isAutoplay
@@ -8075,6 +8121,7 @@
             button.dataset.level ===
             botDifficulty
           );
+          button.setAttribute("aria-pressed",String(button.dataset.level===botDifficulty));
 
         }
       );
@@ -10137,6 +10184,8 @@
             "aria-hidden",
             "false"
           );
+          boardElement.inert=true;
+          promotionOptions[0]?.focus();
 
         }
       );
@@ -10148,6 +10197,10 @@
       choice =
         null
     ) {
+      if(promotionResolve){
+        boardElement.inert=!winOverlay.hidden;
+        if(!boardElement.inert&&!chessPanel.hidden)setKeyboardSquare(keyboardSquare,true);
+      }
 
       promotionPicker.classList.remove(
         "is-visible"
@@ -10202,6 +10255,7 @@
     async function boardClick(
       event
     ) {
+      if(promotionResolve)return;
 
       if (
         reviewing ||
@@ -10243,6 +10297,7 @@
 
       const squareName =
         squareElement.dataset.square;
+      setKeyboardSquare(squareName);
 
 
       const clickedPiece =
@@ -10687,6 +10742,9 @@
         "aria-hidden",
         "true"
       );
+      const resultFocus = boardElement.contains(document.activeElement)||reviewControls.contains(document.activeElement);
+      boardElement.inert=true;
+      if(resultFocus)playAgainButton.focus();
       // Never block the controls on remote artwork or reopen a reset game.
       if (!currentWinImage) {
         const image = await chooseWinImage();
@@ -10720,6 +10778,7 @@
 
 
     function hideResultUI() {
+      boardElement.inert=false;
       resultVersion++;
       if (!chessPanel.hidden && !currentWinImage) warmWinArt();
       winCondition.textContent =
@@ -11732,7 +11791,7 @@
 
       reviewing =
         true;
-
+      boardElement.inert=false;
 
       reviewIndex =
         matchHistory.length -
@@ -11777,6 +11836,7 @@
 
 
       renderBoard();
+      setKeyboardSquare(keyboardSquare,true);
 
     }
 
@@ -11942,6 +12002,7 @@
 
 
     function returnToResult() {
+      const restoreFocus=reviewControls.contains(document.activeElement)||boardElement.contains(document.activeElement);
 
       reviewing =
         false;
@@ -11972,16 +12033,35 @@
           matchWinner,
           winCondition.textContent
         );
+        if(restoreFocus)playAgainButton.focus();
 
       }
 
     }
 
 
-    boardElement.addEventListener(
-      "click",
-      boardClick
-    );
+    boardElement.addEventListener("click",boardClick);
+    boardElement.addEventListener("focusin",event=>{
+      const square=event.target.closest(".square");
+      if(square)setKeyboardSquare(square.dataset.square);
+    });
+    boardElement.addEventListener("keydown",event=>{
+      const square=event.target.closest(".square");
+      if(!square||!boardElement.contains(square))return;
+      const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+      if(Object.hasOwn(arrows,event.key)){
+        event.preventDefault();
+        const files=getFiles(),ranks=getRanks(),name=square.dataset.square,[dx,dy]=arrows[event.key];
+        const x=files.indexOf(name[0]),y=ranks.indexOf(Number(name[1]));
+        if(x<0||y<0)return;
+        setKeyboardSquare(`${files[clampChess(x+dx,0,7)]}${ranks[clampChess(y+dy,0,7)]}`,true);
+      }else if(event.key==="Enter"||event.key===" "){
+        event.preventDefault();
+        if(event.repeat)return;
+        const rect=square.getBoundingClientRect();
+        void boardClick({target:square,clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2,keyboard:true});
+      }
+    });
 
 
     window.addEventListener(
@@ -12022,7 +12102,10 @@
           "Escape"
         ) {
 
-          if (
+          if(promotionResolve){
+            event.preventDefault();
+            closePromotionPicker();
+          }else if (
             selected
           ) {
 
