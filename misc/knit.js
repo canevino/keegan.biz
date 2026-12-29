@@ -1,4 +1,5 @@
-import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, makeWatchDirector, seedWatch, watchYarn } from '/misc/stitch-watch.js?v=watch1';
+import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, makeWatchDirector, seedWatch, watchYarn } from '/misc/stitch-watch.js?v=watch2';
+import { createWatchSound } from '/misc/stitch-watch-sound.js?v=watch2';
 import { finiteRecorderWebm } from '/misc/stitch-webm-duration.js?v=1';
 import { createPatterns, categories, labelFor } from '/misc/stitch-patterns.js';
 import { wadaPalettes } from '/splat/engine/wada.js';
@@ -729,7 +730,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   function leave() {
     if (!viewer.open) return;
     if(watch)releaseWatch();
-    transition=null;
+    clearWatchOutro();transition=null;
     native=false;
     if (document.fullscreenElement===screen) {
       restoreFocus=true;
@@ -768,50 +769,85 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   const previewCtx=preview.getContext('2d',{alpha:false});
   screen.prepend(preview);
   let fullGrid, layoutKey, tintKey;
-  let watch=null;
+  let watch=null,watchOutro=null,outroTimer;
   function watchEligible(){
-    return viewer.open&&!panel.hidden&&texture.value==='jersey'&&!!fullGrid&&!photo&&!video&&!pending&&!drawingOpen&&!recorder&&!reduced.matches;
+    return viewer.open&&!panel.hidden&&!!fullGrid&&!pending&&!drawingOpen&&!recorder&&!reduced.matches;
   }
   function syncWatchButton(){
-    watchButton.hidden=!viewer.open||texture.value!=='jersey';
+    watchButton.hidden=!viewer.open;
     watchButton.disabled=!watch&&!watchEligible();
     watchButton.textContent=watch?'stop watch':'watch';
-    watchButton.title=watch?.silent?'Sound unavailable; visual playback continues':watch?.media?'':'The 404 horse woven into a moving tapestry';
+    watchButton.title=watch?.soundMessage|| (watch?.media?'':'The 404 horse woven into a moving tapestry');
     watchButton.setAttribute('aria-pressed',String(!!watch));
     watchButton.setAttribute('aria-label',watch?(watch.media?'Stop Watch':'Cancel loading Watch'):'Watch the 404 tapestry');
   }
-  function audioPlay(state){
-    if(!state.audio||state.paused||document.hidden||!state.audio.paused)return;
-    try{state.audio.play().catch(()=>{if(watch===state){state.silent=true;syncWatchButton();}});}catch{state.silent=true;syncWatchButton();}
+  function copyWatchCanvas(source){
+    const copy=document.createElement('canvas');copy.width=source.width;copy.height=source.height;
+    copy.getContext('2d').drawImage(source,0,0);return copy;
+  }
+  function discardCanvas(copy){if(copy){copy.width=copy.height=1;}}
+  function clearWatchOutro(){
+    clearTimeout(outroTimer);
+    if(watchOutro)discardCanvas(watchOutro.canvas);
+    watchOutro=null;
+  }
+  function geometryBlend(context,copy,progress,width,height){
+    if(!copy||progress>=1)return;
+    const p=Math.max(0,Math.min(1,progress)),smooth=p*p*(3-2*p);
+    context.save();context.globalAlpha=1-smooth;
+    context.drawImage(copy,0,0,width,height);
+    context.restore();
+  }
+  function beginWatchOutro(){
+    clearWatchOutro();
+    if(!viewer.open||!fullGrid||!watch?.media||reduced.matches)return;
+    watchOutro={canvas:copyWatchCanvas(preview),start:performance.now()};
+    // A paused normal generator still needs its short return transition.
+    if(!moving||pausedAt!==null||photo){
+      const tick=()=>{if(!watchOutro||watch||!viewer.open||document.hidden)return;draw();if(watchOutro)outroTimer=setTimeout(tick,67);};
+      outroTimer=setTimeout(tick,67);
+    }
   }
   function releaseWatch(){
     const state=watch;if(!state)return null;
     watch=null;clearTimeout(timer);state.controller.abort();
-    try{if(state.audio){state.audio.pause();state.audio.removeAttribute('src');state.audio.load();}}catch{}
-    state.bank.clear();state.media=null;syncWatchButton();return state;
+    try{state.sound?.dispose();}catch{}
+    discardCanvas(state.prior);discardCanvas(state.priorExport);
+    state.bank.clear();state.media=null;state.grid=null;state.exportGrid=null;
+    syncWatchButton();return state;
   }
   function stopWatch(){
     if(!watch)return;
-    const full=snapshotGrid(fullGrid),before=snapshotGrid(art);
+    beginWatchOutro();
     releaseWatch();transition=null;
-    if(moving&&pausedAt===null&&!reduced.matches&&matchingSnapshot(art,before))transition={before,full,start:performance.now()};
     if(!document.hidden){fitScreen();draw();}animate();
+  }
+  function watchGridFor(grid){
+    // Independent fine jersey grid; the normal gauge, type, chart and panel
+    // remain untouched. Bound the denser swatch to ~32k yarn loops.
+    const lower=Math.sqrt(grid.width*grid.height/(.75*32000));
+    const fine=Math.max(pitch*.64,lower);
+    const result=layout(grid.width,grid.height,fine,'jersey');
+    result.pitch=fine;return result;
   }
   watchButton.onclick=()=>{
     if(watch){stopWatch();return;}
     if(!watchEligible()||document.hidden)return;
-    // Capture the actual displayed yarn loops, even halfway through a
-    // Randomize dissolve. Do not rebuild, resize or repaint the viewport.
-    const full=snapshotGrid(fullGrid);
-    if(!full?.shown.every(Boolean))return;
+    clearWatchOutro();
+    // Copy the ACTUAL visible pixels, including a partly revealed random
+    // pattern, current texture, density, or local media frame. Nothing
+    // changes onscreen before the original 404 image finishes decoding.
+    const prior=copyWatchCanvas(preview);
     paint(art,ctx);
-    const before=snapshotGrid(art),colors=activeYarns().slice();
-    const state={full,before,elapsed:0,last:performance.now(),paused:false,silent:false,bank:new Map(),controller:new AbortController(),media:null,deferFit:false};
-    try{state.director=makeWatchDirector({seed:seedWatch(pattern.value,colors),initialYarns:colors,initialPattern:pattern.value,palettes:[...wadaPalettes,['006a44','fdb913','c1272d']],designs});}catch{return;}
-    watch=state;transition=null;clearTimeout(timer);
-    // The click itself supplies the audio gesture. Use the exact existing
-    // first-party sound, never pitch-shift, replace or reconstruct it.
-    try{state.audio=new Audio(WATCH_SOUND);state.audio.loop=true;state.audio.preload='none';state.audio.onerror=()=>{if(watch===state){state.silent=true;syncWatchButton();}};audioPlay(state);}catch{state.silent=true;}
+    const priorExport=copyWatchCanvas(canvas),colors=activeYarns().slice();
+    const state={prior,priorExport,elapsed:0,last:performance.now(),paused:false,bank:new Map(),controller:new AbortController(),media:null,deferFit:false,grid:null,exportGrid:null,sourceType:texture.value};
+    try{state.director=makeWatchDirector({seed:seedWatch(pattern.value,colors),initialYarns:colors,initialPattern:pattern.value,palettes:[...wadaPalettes,['006a44','fdb913','c1272d']],designs});}
+    catch{discardCanvas(prior);discardCanvas(priorExport);return;}
+    watch=state;transition=null;clearTimeout(timer);video?.pause();
+    // Use the same first-party sound. Start both zero/active gain streams
+    // inside this explicit click and let real metadata drive the crossfade.
+    try{state.sound=createWatchSound(WATCH_SOUND,message=>{if(watch===state){state.soundMessage=message;syncWatchButton();}});state.sound.start();}
+    catch{state.soundMessage='Sound unavailable; visual playback continues';}
     syncWatchButton();animate();
     loadWatchFrames(state.controller.signal).then(media=>{
       if(watch!==state)return;
@@ -819,46 +855,49 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
       state.media=media;state.last=performance.now();draw();animate();
     }).catch(()=>{if(watch===state){stopWatch();watchButton.title='404 animation could not be loaded';}});
   };
-  function tileForWatch(state,color,variant){
-    let group=state.bank.get(color);
-    if(!group){if(state.bank.size>=16)state.bank.delete(state.bank.keys().next().value);group=[];state.bank.set(color,group);}
-    return group[variant]??(group[variant]=tintTile(atlas[variant],color,Math.min(gauge,Math.ceil(2*pitch))));
+  function tileForWatch(state,color,variant,cellPitch){
+    const width=Math.min(gauge,Math.ceil(2*cellPitch)),key=width+'|'+color;
+    let group=state.bank.get(key);
+    if(!group){if(state.bank.size>=22)state.bank.delete(state.bank.keys().next().value);group=[];state.bank.set(key,group);}
+    return group[variant]??(group[variant]=tintTile(atlas[variant],color,width));
   }
-  function paintWatch(grid,context){
+  function paintWatch(normal,context){
     const state=watch;if(!state?.media)return;
+    const exporting=normal===art,key=exporting?'exportGrid':'grid';
+    let grid=state[key];
+    if(!grid||grid.width!==normal.width||grid.height!==normal.height)grid=state[key]=watchGridFor(normal);
     const elapsed=state.elapsed,frame=frameAt(state.media,elapsed),shot=state.director.at(elapsed);
-    const intro=elapsed<WATCH_DURATION?matchingSnapshot(grid,grid===art?state.before:state.full):null;
+    const prior=exporting?state.priorExport:state.prior;
+    if(elapsed===0&&prior){context.drawImage(prior,0,0,grid.width,grid.height);return;}
     context.fillStyle='#1c1017';context.fillRect(0,0,grid.width,grid.height);
-    const width=Math.ceil(pitch*2),first=elapsed<state.director.cues[0].length;
-    let i=0;
+    const width=Math.ceil(grid.pitch*2);
     for(const cell of grid.cells){
-      if(intro&&elapsed/WATCH_DURATION<cell.reveal&&intro[i])cell.shown=intro[i];
-      else{
-        const previous=!first&&shot.progress<cell.reveal;
-        const cue=previous?shot.previous:shot.cue,age=previous?cue.length+shot.age:shot.age;
-        const color=watchYarn(cue,state.media,frame,grid,cell,pitch,designs,age);
-        cell.shown=tileForWatch(state,color,cell.variant);
-      }
-      context.drawImage(cell.shown,cell.left,cell.top,width,width);i++;
+      const color=watchYarn(shot,state.media,frame,grid,cell,grid.pitch,designs);
+      cell.shown=tileForWatch(state,color,cell.variant,grid.pitch);
+      context.drawImage(cell.shown,cell.left,cell.top,width,width);
     }
-    if(elapsed>=WATCH_DURATION){state.before=state.full=null;}
+    // The captured prior weave dissolves gently only during the actual
+    // geometry change. Ordinary Watch cues shift motifs, colors and horses
+    // within the fine count; they do not use this canvas blend.
+    if(elapsed<WATCH_DURATION)geometryBlend(context,prior,elapsed/WATCH_DURATION,grid.width,grid.height);
+    else{discardCanvas(state.prior);discardCanvas(state.priorExport);state.prior=state.priorExport=null;}
   }
   function animateWatch(){
     const state=watch;if(!state)return;
     const playing=!state.paused&&!document.hidden;
     pause.hidden=false;pause.textContent=state.paused?'resume':'pause';
-    if(!playing){state.audio?.pause();return;}
-    if(!state.silent)audioPlay(state);
+    if(!playing){state.sound?.pause();return;}
+    state.sound?.start();
     if(!state.media)return;
     state.last=performance.now();
     function tick(){
       if(watch!==state||state.paused||document.hidden)return;
       if(!watchEligible()){releaseWatch();draw();animate();return;}
-      const now=performance.now();state.elapsed+=Math.min(150,now-state.last);state.last=now;
+      const now=performance.now();state.elapsed+=Math.min(180,now-state.last);state.last=now;
       if(state.elapsed>=WATCH_DURATION&&state.deferFit){state.deferFit=false;fitScreen();}
-      draw();timer=setTimeout(tick,Math.max(16,67-(performance.now()-now)));
+      draw();timer=setTimeout(tick,Math.max(20,83-(performance.now()-now)));
     }
-    timer=setTimeout(tick,67);
+    timer=setTimeout(tick,83);
   }
   function fitScreen() {
     if (!viewer.open || !screen.clientWidth || !screen.clientHeight) return;
@@ -875,11 +914,10 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     draw();
   }
   new ResizeObserver(fitScreen).observe(screen);
-  function layout(width,height) {
+  function layout(width,height,cellPitch=pitch,style=texture.value) {
     const cells=[];
-    const cols = Math.ceil(width / pitch / 2) + 1;
-    const rows = Math.ceil(height / pitch / 1.5) + 1;
-    const style = texture.value;
+    const cols = Math.ceil(width / cellPitch / 2) + 1;
+    const rows = Math.ceil(height / cellPitch / 1.5) + 1;
     for (let y = rows; y >= -rows; y--) {
       for (let x = -cols; x <= cols; x++) {
         const noise = sin(x * 37.3 + y * 83.7) * 43758.5453;
@@ -889,8 +927,8 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
           x,y,index:(y+rows)*(2*cols+1)+x+cols,delay:.36*(r-.5),
           reveal: .5 + .27*sin(.067*x+.08*y) + .1*cos(.21*y-.09*x) + .22*(r-.5),
           variant: (purl ? 6 : 0) + floor(6 * ((r * 13) % 1)),
-          left: Math.round(width/2 + pitch * (x - 1 + .03 * sin(noise))),
-          top: Math.round(height/2 + pitch * (.75 * y - 1 + .025 * cos(noise)))
+          left: Math.round(width/2 + cellPitch * (x - 1 + .03 * sin(noise))),
+          top: Math.round(height/2 + cellPitch * (.75 * y - 1 + .025 * cos(noise)))
         });
       }
     }
@@ -932,7 +970,11 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   }
   function draw() {
     if(watch&&fullGrid){paintWatch(fullGrid,previewCtx);return;}
-    if (fullGrid) paint(fullGrid,previewCtx);
+    if (fullGrid) {
+      paint(fullGrid,previewCtx);
+      if(watchOutro){const p=(performance.now()-watchOutro.start)/1800;
+        if(p>=1)clearWatchOutro();else geometryBlend(previewCtx,watchOutro.canvas,p,preview.width,preview.height);}
+    }
     if (!fullGrid || recorder) paint(art,ctx);
   }
   // Chart indices are independent of the yarn colors and loop texture.
@@ -1121,6 +1163,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   }
   function animate() {
     clearTimeout(timer);
+    if(reduced.matches||!viewer.open)clearWatchOutro();
     syncBotanicalButton();
     if(watch){if(!watchEligible())releaseWatch();else{syncWatchButton();animateWatch();return;}}
     syncWatchButton();
@@ -1214,7 +1257,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   };
   control('random').onclick = () => {
     const wasWatching=!!watch;
-    if(watch)releaseWatch();
+    if(watch){beginWatchOutro();releaseWatch();}
     const before=beforeRandomize();
     rotation=0;
     if(drawingOpen)closeDrawing();
