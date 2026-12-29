@@ -26,7 +26,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   const newPlant=document.createElement('button');
   newPlant.type='button';newPlant.textContent='botanical';newPlant.hidden=false;
   newPlant.setAttribute('aria-label','Open or close botanical settings');
-  control('draw').after(newPlant);
+  control('random-pattern').after(newPlant);
   pattern.replaceChildren();
   for (const [label,keys] of Object.entries(categories)) {
     const group=document.createElement('optgroup');
@@ -85,7 +85,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   const editor=document.createElement('div');
   editor.id='stitch-custom';
   editor.hidden=true;
-  panel.querySelector('.knit-controls').after(editor);
+  control('stitch').closest('.knit-field').before(editor);
   const swap=control('rotate');
   function activeYarns() {
     if (isCustom()) return custom;
@@ -256,18 +256,18 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     g.drawImage(source,0,0,width,width);
     return tile;
   }
-  const actions=control('tools'), files=control('files');
+  const actions=control('tools'), files=control('files'), create=control('create');
   files.onclick=()=>{
     actions.hidden=!actions.hidden;
     files.setAttribute('aria-expanded',String(!actions.hidden));
   };
-  actions.insertAdjacentHTML('beforeend', `
+  create.insertAdjacentHTML('beforeend', `
     <button id="knit-photo">open image</button>
     <input type="file" hidden accept="image/*" id="knit-image">
     <button id="knit-upload">open video</button>
     <input type="file" hidden accept="video/*" id="knit-file">
     <span role="status" id="knit-status"></span>`);
-  actions.insertAdjacentHTML('afterend', `
+  create.insertAdjacentHTML('afterend', `
     <div id="knit-film" hidden>
       <input type="range" aria-label="Seek video" id="knit-seek" min="0" step=".01">
       <select id="knit-fit" aria-label="Framing"><option>fit</option><option>crop</option></select>
@@ -500,7 +500,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
         const alternatives=Array.from(texture.options).map(x=>x.value).filter(v=>v!==texture.value);
         requestBotanical(next,{palette:randomPaletteValue(),texture:alternatives[floor(Math.random()*alternatives.length)]});
       });
-      panel.querySelector('.knit-controls').after(botanicalUI.box);
+      control('stitch').closest('.knit-field').before(botanicalUI.box);
       botanicalOption.disabled=false;newPlant.title='';syncBotanicalButton();
     }).catch(()=>{newPlant.title='Botanical plant unavailable; reload to try again';});
   }
@@ -514,6 +514,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     newPlant.hidden=false;
     newPlant.disabled=!botanicalFactory||botanicalBlocked();
     newPlant.setAttribute('aria-pressed',String(pattern.value===BOTANICAL));
+    newPlant.textContent=pattern.value===BOTANICAL?'back to patterns':'botanical';
     if(botanicalUI)botanicalUI.box.hidden=botanicalBlocked()||(!botanicalInFlight&&pattern.value!==BOTANICAL);
     syncScopedRandom();
   }
@@ -715,14 +716,22 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   const viewer=document.createElement('dialog');
   viewer.id='stitch-view';
   viewer.setAttribute('aria-label','Stitch');
-  viewer.innerHTML=`<div><div role="group" aria-label="Full screen controls">
-    <button type="button">randomize</button>
-    <button type="button" aria-label="Randomize colors only">colors</button>
-    <button type="button" aria-label="Randomize pattern only">pattern</button>
-    <button type="button" hidden>watch</button>
-    <button type="button">pause</button>
-    <button type="button">export png</button>
-    <button type="button" aria-label="Exit full screen">exit</button>
+  viewer.innerHTML=`<div><div class="knit-screen-controls" role="group" aria-label="Full screen controls">
+    <div class="knit-screen-group" role="group" aria-label="Randomize">
+      <button type="button">randomize all</button>
+      <button type="button" aria-label="Randomize colors only">colors</button>
+      <button type="button" aria-label="Randomize pattern only">pattern</button>
+    </div>
+    <div class="knit-screen-other">
+      <div class="knit-screen-group" role="group" aria-label="Playback">
+        <button type="button" hidden>watch</button>
+        <button type="button">pause</button>
+      </div>
+      <div class="knit-screen-group" role="group" aria-label="Output">
+        <button type="button">export png</button>
+        <button type="button" aria-label="Exit full screen">exit</button>
+      </div>
+    </div>
   </div></div>`;
   document.body.append(viewer);
   const screen=viewer.firstChild;
@@ -1262,7 +1271,10 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   const density=control('density');
   for(const [name,delta] of [['zoom-out',-4],['zoom-in',4]])control(name).onclick=()=>{density.value=String(Math.max(+density.min,Math.min(+density.max,+density.value+delta)));build();draw();};
   let update;
-  panel.querySelector('.knit-controls').oninput = event => {
+  panel.querySelector('.knit-config').oninput = event => {
+    // Nested Botanical/custom inputs have their own handlers. The main
+    // pattern/palette/gauge delegate must not rebuild over their edits.
+    if (![palette,pattern,texture,density].includes(event.target)) return;
     if (event.target===palette) {
       if (isCustom()) {
         custom ??= [...control('colors').children].map(el=>el.dataset.hex);

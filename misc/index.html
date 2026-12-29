@@ -2180,8 +2180,8 @@
     }
 
   </style>
-  <link rel="stylesheet" href="/misc/knit.css?v=stitch-15-botanical-controls">
-  <script type="module" src="/misc/knit.js?v=stitch-14-media-guard1-webm1-dissolve1-watch2-botanical2-scope1"></script>
+  <link rel="stylesheet" href="/misc/knit.css?v=stitch-16-layout">
+  <script type="module" src="/misc/knit.js?v=stitch-14-media-guard1-webm1-dissolve1-watch2-botanical2-scope1-layout1"></script>
 <style>
 .home #scarf { top: calc(50% + 184px); }
 @media(max-width:700px){ .home #scarf { top: calc(50% + 168px); } }
@@ -2989,20 +2989,24 @@
           </div>
           <canvas width="1440" height="900" aria-label="Knitted swatch"></canvas>
           <div class="letterpress-actions knit-primary">
-            <button id="knit-random">randomize</button>
-            <button id="knit-play" aria-pressed="false">play motion</button>
-            <button id="knit-expand">full screen</button>
-            <button id="knit-files" aria-expanded="false" aria-controls="knit-tools">files</button>
+            <button id="knit-random">randomize all</button>
+            <div class="knit-output-actions" role="group" aria-label="View and export">
+              <button id="knit-expand">full screen</button>
+              <button id="knit-files" aria-expanded="false" aria-controls="knit-tools">export</button>
+            </div>
           </div>
-          <div class="letterpress-actions" id="knit-tools" hidden>
+          <div class="letterpress-actions" id="knit-tools" hidden role="group" aria-label="Export">
             <button id="knit-save">save png</button>
             <button id="knit-record">save video</button>
           </div>
-          <div class="knit-controls">
-            <div class="knit-field"><label for="knit-pattern">pattern</label><select id="knit-pattern"></select><button id="knit-draw" aria-controls="knit-drawing" aria-expanded="false">draw pattern</button><button id="knit-random-pattern">random pattern</button></div>
-            <div class="knit-field"><label for="knit-palette">palette</label><select id="knit-palette"></select><button id="knit-rotate" title="Change yarn order"><span id="knit-colors" aria-hidden="true"></span>swap colors</button><button id="knit-random-colors">random colors</button></div>
-            <div class="knit-field"><label for="knit-stitch">stitch type</label><select id="knit-stitch"><option>jersey</option><option>rib</option><option>seed</option></select></div>
+          <div class="knit-controls knit-config">
+            <div class="knit-field"><label for="knit-pattern">pattern</label><select id="knit-pattern"></select><div class="knit-field-actions"><button id="knit-random-pattern">random pattern</button></div></div>
+            <div class="knit-field"><label for="knit-palette">palette</label><select id="knit-palette"></select><div class="knit-field-actions"><button id="knit-random-colors">random colors</button><button id="knit-rotate" title="Change yarn order"><span id="knit-colors" aria-hidden="true"></span>swap colors</button></div></div>
+            <div class="knit-field"><label for="knit-stitch">stitch type</label><select id="knit-stitch"><option>jersey</option><option>rib</option><option>seed</option></select><button id="knit-play" aria-pressed="false">play motion</button></div>
             <div class="knit-field knit-zoom"><label for="knit-density">zoom</label><button id="knit-zoom-out" type="button" aria-label="Zoom out">−</button><input id="knit-density" type="range" min="56" max="144" step="4" value="100" aria-label="Stitch zoom"><button id="knit-zoom-in" type="button" aria-label="Zoom in">+</button></div>
+          </div>
+          <div class="letterpress-actions knit-create" id="knit-create" role="group" aria-label="Create a design">
+            <button id="knit-draw" aria-controls="knit-drawing" aria-expanded="false">draw pattern</button>
           </div>
           <div id="knit-drawing" hidden>
             <div class="knit-draw-settings"><label>layout<select id="knit-draw-layout"><option value="repeat">repeat tile</option><option value="single">one large motif</option></select></label><label>pen size<select id="knit-draw-pen-size"><option value="1">1 stitch</option><option value="3">3 stitches</option><option value="5">5 stitches</option><option value="7">7 stitches</option></select></label></div>
