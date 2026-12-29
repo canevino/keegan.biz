@@ -2,7 +2,7 @@
 // No external audio or artwork, no changes to ordinary Stitch controls.
 export const WATCH_IMAGE='/assets/home/horse.webp';
 export const WATCH_SOUND='/assets/home/crickets.mp3';
-export const WATCH_DURATION=5200;
+export const WATCH_DURATION=3200;
 const SAMPLE_W=192,SAMPLE_H=139, IMAGE_BYTES=522552;
 // Audited against all 15 original frames. The pencil numerals occupy
 // x294..412,y359..480; meaningful horse strokes start around y493.
@@ -171,15 +171,9 @@ export function watchFrame(grid,s,pitch){
   const along=horizontal?s.x:s.y*.75;
   return {role:'motif',inner,along:Math.round(along),depth};
 }
-function designFor(cue,grid,px,py,designs,phase){
-  const nx=px/grid.width,ny=py/grid.height;
-  const split=(cue.mode==='band'?Math.abs(ny+.035*Math.sin(phase.x))>.20:
-    cue.mode==='panel'?Math.abs(nx-.035*Math.sin(phase.y))>.23:
-    cue.mode==='frame'?Math.max(Math.abs(nx),Math.abs(ny))>.36:
-    Math.abs(nx)+Math.abs(ny)>.53);
-  return designs[split?cue.secondary:cue.field];
-}
-const stitchRole=v=>v===0?'ground':v===1?'field':v===2?'border':'field';
+// The field is one continuous real chart. Trim is confined to the woven rail.
+function designFor(cue,designs){return designs[cue.field];}
+const stitchRole=v=>v===0?'ground':v===1?'ink':v===2?'border':'field';
 // Morph repeated motifs at their own edges and cores instead of wiping
 // entire portions of the swatch. Shared foreground cells never disappear;
 // new shapes grow from their dense cores, old outlines recede inward.
@@ -197,7 +191,7 @@ export function watchHorseLayout(shot,grid){
 export const botanicalKey=d=>d?JSON.stringify(d):'';
 function botanicalPlantRole(chart,descriptor,grid,px,py,growth,pitch,solo=false){
   if(!chart||!descriptor||growth<=0)return 0;
-  const min=Math.min(grid.width,grid.height),inset=11*pitch,w=min*(solo?.30:.25),h=min*(descriptor.placement==='side-arches'?(solo?.66:.58):(solo?.42:.35));
+  const min=Math.min(grid.width,grid.height),inset=11*pitch,w=min*(solo?.19:.17),h=min*(descriptor.placement==='side-arches'?(solo?.64:.53):(solo?.35:.31));
   const absX=Math.abs(px),cx=Math.max(0,grid.width/2-inset-w/2);
   const cy=descriptor.placement==='side-arches'?0:Math.max(0,grid.height/2-inset-h/2);
   // Symmetric side or corner ornaments root against the inner rail.
@@ -259,27 +253,35 @@ function panelReveal(kindA,kindB,shot,px,py,cx,cy,width,height,pitch){
 }
 export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   const r=shot.roles,min=Math.min(grid.width,grid.height),px=s.x*pitch,py=s.y*.75*pitch;
-  const mx=Math.round(s.x*shot.phase.scale+shot.phase.x),my=Math.round(s.y*shot.phase.scale+shot.phase.y);
+  const mx=s.x,my=s.y;
   const frameRole=watchFrame(grid,s,pitch);
   if(frameRole.role==='ground'||frameRole.role==='border')return r[frameRole.role];
   if(frameRole.role==='motif'){
     const value=motifRole(designs[shot.cue.border],designs[shot.next.border],frameRole.along,frameRole.depth,shot.p);
     return value==='ground'?r.ground:r.border;
   }
-  const a=designFor(shot.cue,grid,px,py,designs,shot.phase),b=designFor(shot.next,grid,px,py,designs,shot.phase);
+  const a=designFor(shot.cue,designs),b=designFor(shot.next,designs);
   const role=motifRole(a,b,mx,my,shot.p);
-  let visibleRole=role,quiet=false,rail=false,underlay=false;
+  let visibleRole=role==='field'&&Math.abs(luminance(r.field)-luminance(r.ground))<44?'border':role,quiet=false,rail=false,underlay=false,plantClear=true;
   for(const horse of watchHorseLayout(shot,grid)){
     const width=horse.size*min,height=width*media.height/media.width;
     // The planner's arrangement remains symmetric in a counted field;
     // the horse's whole body stays inside the inset frame.
     const cx=horse.x*grid.width,cy=horse.y*grid.height;
     const u=.5+(px-cx)/width,v=.5+(py-cy)/height;
+    const horsePresence=shot.horsePresence??1;
+    // A complete pattern can occupy the field without an invisible horse matte.
+    // In/out grows from a coherent oval; preserve the true horse silhouette.
+    const clearance=Math.abs(u-.5)<.68&&Math.abs(v-.5)<.78;
+    if(horsePresence>0&&clearance)plantClear=false;
+    if(horsePresence<=0)continue;
+    const reveal=Math.min(.96,.18+.65*Math.hypot((u-.5)*1.25,(v-.5)*1.15));
+    if(horsePresence<1&&horsePresence<reveal)continue;
     const ink=sampleMask(media,frame,u,v,Math.floor(media.width*pitch/width*.30));
     if(ink>=46)return r.ink;
     if(panelReveal(shot.frameFrom||shot.cue.horseLayout?.frame,shot.frameTo||shot.next.horseLayout?.frame,shot,px,py,cx,cy,width,height,pitch))rail=true;
     const inHorse=u>-.04&&u<1.04&&v>-.04&&v<1.04;
-    if(inHorse&&shot.horseLayout?.underneath){underlay=true;if(visibleRole==='border')visibleRole='field';}
+    if(inHorse&&shot.horseLayout?.underneath){underlay=true;if(visibleRole==='border'||visibleRole==='ink')visibleRole='field';}
     const extent=1-.88*clamp(shot.overlay*3.65,0,1);
     const inside=((u-.5)/(.58*extent))**4+((v-.5)/(.62*extent))**4;
     const near=ink>14||localInkGuard(media,frame,u,v,1.35*pitch/width,1.05*pitch/height)>44;
@@ -289,7 +291,7 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   if(rail)return r.border;
   if(quiet)return r.ground;
   if(underlay)return r[visibleRole];
-  const plant=botanicalRole(shot,grid,px,py,pitch);
+  const plant=plantClear?botanicalRole(shot,grid,px,py,pitch):0;
   // Reserve the strongest yarn for the horse; Botanical foliage/wood/fruit
   // reuse the same weighted palette, never independent plant colors.
   if(plant===-1)return r.ground;
