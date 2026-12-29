@@ -214,6 +214,13 @@
 .photo-page{max-width:1200px;margin:0 auto;padding:clamp(20px,4vw,56px) clamp(14px,5vw,76px) 60px}
 .photo-header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .photo-title{letter-spacing:0}
+.photo-action-link{font-size:16px;min-height:44px;padding:6px 0;text-decoration:none}
+#score{font-size:16px;min-height:44px}
+.photo-how-close{width:44px;height:44px;top:8px;right:8px}
+.photo-how-card{max-height:calc(100dvh - 32px);overflow:auto}
+.photo-how-card h3{letter-spacing:0;line-height:1.2;margin-right:48px}
+.photo-how-card p{font-size:16px;line-height:1.45}
+:is(.photo-action-link,.photo-how-close,#fuji-interactive):focus-visible{outline:2px solid #006a44;outline-offset:3px}
 </style></head>
 <body>
 
@@ -223,7 +230,7 @@
     <header class="photo-header"><h1 class="photo-title" id="photo-title">fuji test</h1><a href="/" style="font:400 14px Helvetica,Arial,sans-serif;color:#c1272d;text-decoration:none">keegan.biz</a></header>
 
     <section class="photo-canvas" aria-label="Photography">
-      <figure class="fuji-interactive" id="fuji-interactive" tabindex="0" aria-label="Interactive landscape photograph with architectural drawing and generative sound">
+      <figure class="fuji-interactive" id="fuji-interactive" tabindex="0" aria-label="Interactive landscape photograph with architectural drawing and generative sound" aria-description="Press Enter or Space to advance the photograph and music.">
         <img class="fuji-base" id="fuji-base" src="assets/Fuji400-web.webp" alt="A utility pole overlooking the hills of Garraun and Benchoona in rural Ireland" draggable="false" fetchpriority="high">
         <div class="fuji-photo-tint" id="fuji-photo-tint" aria-hidden="true"></div>
 
@@ -272,7 +279,7 @@
             <button class="photo-action-link" id="fuji-auto-song" type="button">randomly generate a song</button>
             <button class="photo-action-link" id="fuji-sound-toggle" type="button">click to turn off</button>
           </div>
-          <button class="photo-action-link" id="photo-how-link" type="button">how it works</button>
+          <button class="photo-action-link" id="photo-how-link" type="button" aria-haspopup="dialog" aria-controls="photo-how-overlay" aria-expanded="false">how it works</button>
         </div>
       <div id="score-box" hidden>
 <div id="transport" hidden>
@@ -2990,15 +2997,21 @@
   const overlay = document.getElementById('photo-how-overlay');
   const close = document.getElementById('photo-how-close');
 
-  if (!trigger || !overlay || !close) return;
+  const page = document.getElementById('page-shell');
+  if (!trigger || !overlay || !close || !page) return;
 
   function openHow(){
     overlay.classList.add('is-visible');
     overlay.setAttribute('aria-hidden','false');
+    trigger.setAttribute('aria-expanded','true');
+    page.inert = true;
     close.focus();
   }
 
   function closeHow(){
+    page.inert = false;
+    trigger.setAttribute('aria-expanded','false');
+    trigger.focus();
     overlay.classList.remove('is-visible');
     overlay.setAttribute('aria-hidden','true');
   }
@@ -3009,7 +3022,9 @@
     if (event.target === overlay) closeHow();
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && overlay.classList.contains('is-visible')) closeHow();
+    if (!overlay.classList.contains('is-visible')) return;
+    if (event.key === 'Escape') { event.preventDefault(); closeHow(); }
+    else if (event.key === 'Tab') { event.preventDefault(); close.focus(); }
   });
 })();
 </script>
