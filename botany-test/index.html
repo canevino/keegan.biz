@@ -136,7 +136,7 @@ button,input,select{font:inherit}
               </select>
             </label>
             <label>oak / holly form
-              <select id="leafForm"><option value="traced" selected>traced leaves</option><option value="traced-growth">traced growth</option><option value="previous">previous</option></select>
+              <select id="leafForm"><option value="traced" selected>traced leaves</option><option value="traced-growth">traced growth</option><option value="traced-clusters">clustered growth (study)</option><option value="previous">previous</option></select>
             </label>
             <label>growth
               <select id="pattern">
@@ -783,7 +783,7 @@ window.MS=window.MS||{};
 window.MS=window.MS||{};
 ((M)=>{
  'use strict';
- M.makeSpatialField=()=>{
+ M.makeSpatialField=(clustered=false)=>{
    const size=48,buckets=new Map(),axes=[],woodSegments=[];
    const ix=x=>Math.floor(x/size),key=(x,y)=>x+','+y;
    const register=(p,r,group)=>{
@@ -846,7 +846,7 @@ window.MS=window.MS||{};
        for(let a=x-near;a<=x+near;a++)for(let b=y-near;b<=y+near;b++){
          for(const old of buckets.get(key(a,b))||[]){
            const dx=p.x-old.x,dy=p.y-old.y;
-           const threshold=(r+old.r)*crowdFactor*(old.group===group?.92:1.04);
+           const threshold=(r+old.r)*crowdFactor*(old.group===group?(clustered?.69:.92):1.04);
            if(dx*dx+dy*dy < threshold*threshold)return false;
          }
        }
@@ -2403,7 +2403,7 @@ window.MS=window.MS||{};
    // Keep real petiole attachment and reduce the finished blade size BEFORE
    // collision testing. Previously a giant compound leaf was checked as a
    // tiny circle, which produced impossible stacks of foliage.
-   const max={holly:s._directNode?72:39,hazel:44,ivy:40,hawthorn:32,oak:s._directNode?72:53,dogrose:39,
+   const max={holly:s._clusterStudy?115:s._directNode?72:39,hazel:44,ivy:40,hawthorn:32,oak:s._clusterStudy?115:s._directNode?72:53,dogrose:39,
       honeysuckle:37,bramble:39,acanthus:46,fern:31}[sp.leaf]||36;
    size=clamp(size*1.60,18,max*1.42)*r.between(.78,1.23);
    const variants=[
@@ -2413,12 +2413,12 @@ window.MS=window.MS||{};
    for(const [rotation,scale,shift] of variants){
      const aa=a+rotation,sz=size*scale;
      const at=add(p,polar(a+Math.PI/2,shift));
-     const center=add(at,polar(aa,sz*.60+Math.min(8,sz*.12)));
-     const far=add(at,polar(aa,sz*1.15));
+     const center=add(at,polar(aa,s._clusterStudy?sz*(sp.leaf==='oak'?.39:.47):sz*.60+Math.min(8,sz*.12)));
+     const far=add(at,polar(aa,sz*(s._clusterStudy?(sp.leaf==='oak'?.93:1.08):1.15)));
      if(!allowed(center,plan,13)||!allowed(far,plan,9))continue;
      const broad={holly:.59,hazel:.57,ivy:.62,hawthorn:.58,oak:.60,
          dogrose:.64,honeysuckle:.56,bramble:.64,acanthus:.61,fern:.45};
-     const footprint=sz*(broad[sp.leaf]||.63);
+     const footprint=sz*(s._clusterStudy?(sp.leaf==='oak'?.49:.57):(broad[sp.leaf]||.63));
      if(plan.accents?.some(z=>M.distance(z.p,center)<z.halo+footprint*.79))continue;
      if(plan.spatial&&!plan.spatial.accept(center,footprint,{
          group:plan.activeShoot||plan.activeStem||'spray',density:s.foliage||50,
@@ -2680,7 +2680,86 @@ window.MS=window.MS||{};
    if(s.species==='hybrid')return M.chooseSpecies('acanthus',r); // main stem is acanthus; named hybrids chosen per shoots
    return M.chooseSpecies(s.species,r);
  }
+ // Optional composition study: a single posed supporting axis, three
+ // unequal branch families and short terminal branchlets. Each family
+ // is woody hierarchy first, then a distal cluster of alternate blades.
+ function clusteredStudy(plan,s){
+   const sp=M.chooseSpecies(s.species,M.rng(1)),pal=s.pal,season=s.season,
+     oak=sp.leaf==='oak',fol=clamp(s.foliage/100,0,1),seed=s.seed;
+   const r=M.rng(M.childSeed(seed,93613)),stem=plan.stems[0];
+   if(!stem)return null;
+   stem.rest=wavy(stem.naturalPoints,r,4,sp.habit);frames(stem.rest);
+   const posed=project(stem,plan,s),root=posed[0],axis=stem.drawnPoints=frames(posed.map(p=>({...p,x:root.x+(p.x-root.x)*.82,y:root.y+(p.y-root.y)*.82})));
+   plan.stems=[stem];plan.heads=[];plan.sockets=[];plan.blades=[];plan.accents=[];
+   plan.transform='';plan.spatial=M.makeSpatialField(true);
+   const anchorWidth=oak?10:7,wood=M.wood(sp,pal,'mature',r);
+   const arcs=[{id:'support',points:axis,width:anchorWidth,owner:'support',parent:null,idx:0,depth:0}];
+   plan.spatial.addWood(axis,anchorWidth,'support');
+   const polarity=r.sign(),armIndices=[27+r.int(-3,3),54+r.int(-3,3),78+r.int(-3,3)];
+   function child(host,idx,side,span,width,depth,turn,r0){
+     const p=host.points[idx],theta=angle(p.tng);
+     for(let attempt=0;attempt<5;attempt++){
+       const heading=theta+side*(turn+(attempt%2?1:-1)*.10*attempt),length=span*(1-.12*attempt);
+       const end=add(p,polar(heading,length));
+       if(!allowed(end,plan,36))continue;
+       const out=M.unit(add(polar(theta,1),polar(heading,1),2.7));
+       const b=add(p,out,length*.30),c=add(end,polar(heading,-length*.30));
+       const q=spine(p,b,c,end,32,r0,2.0,sp.habit);
+       if(q.some(p=>!allowed(p,plan,9))||plan.spatial.crossesWood(q))continue;
+       const id='cluster-axis-'+arcs.length;
+       const arc={id,points:q,width,owner:depth===1?id:host.owner,parent:host.id,idx,depth};
+       arcs.push(arc);plan.spatial.addWood(q,width,arc.owner);plan.sockets.push([host.id,idx,M.distance(p,q[0])]);
+       return arc;
+     }
+     return null;
+   }
+   armIndices.forEach((idx,i)=>{
+     const side=polarity*(i%2?-1:1),span=(oak?210:192)*(1-.22*i/2)*r.between(.90,1.10);
+     const rr=M.rng(M.childSeed(seed,94701+i*37)),a=child(arcs[0],idx,side,span,anchorWidth*(.42-.055*i),1,1.13,rr);
+     if(!a)return;
+     if(fol>.30)child(a,18,-side,span*.62,a.width*.48,2,.83,rr);
+     if(fol>.50)child(a,21,side,span*.55,a.width*.38,2,.88,rr);
+   });
+   // All woody paths are reserved before any blade is proposed. Accents
+   // reserve a few independent nodes first, leaving readable negative space.
+   let timber='',leaves='',organs='';
+   for(const a of arcs){
+     const rr=M.rng(M.childSeed(seed,95801+arcs.indexOf(a)*73));
+     timber+=stemInk(a.points,a.width,wood,pal,rr,s,a.depth===0,sp);
+     plan.activeStem=a.id;plan.activeShoot=a.owner;
+     if(a.depth===1&&(season!=='winter'||!oak)){
+       const pt=a.points[23];
+       organs+=accentOrgan(sp,pt,angle(pt.tng)+1.32,season,pal,rr,oak?22:19,plan,s);
+     }
+   }
+   // Fill each terminal before its supporting twig; the older axis can
+   // take fewer blades, but bare terminal rods should not be the first result.
+   for(const a of [...arcs].sort((a,b)=>b.depth-a.depth)){
+     const rr=M.rng(M.childSeed(seed,97501+arcs.indexOf(a)*113));
+     plan.activeStem=a.id;plan.activeShoot=a.owner;
+     const list=a.depth===0?[{i:85,f:.76},{i:94,f:.84},{i:100,f:.85}]:
+       a.depth===1?[{i:13,f:.70},{i:19,f:1},{i:24,f:1.04},{i:29,f:.93},{i:32,f:.78}]:
+       [{i:16,f:.60},{i:25,f:.77},{i:32,f:.80}];
+     const side0=rr.sign();
+     for(let j=0;j<list.length;j++){
+       if(fol<.36&&j===0&&a.depth)continue;
+       const {i,f}=list[j],p=a.points[i],terminal=i===a.points.length-1,
+         side=side0*(j%2?-1:1),dir=angle(p.tng)+(terminal?side*.20:side*rr.between(.58,1.08)),
+         size=(oak?111:91)*f*(.76+.37*fol)*(season==='spring'?.83:1)*rr.between(.90,1.08);
+       const leaf=petioleLeaf(p,dir,size,sp,season,pal,rr,plan,{...s,_directNode:true},i/(a.points.length-1));
+       leaves+=leaf.replace('<g class="growth-leaf"','<g class="growth-leaf" data-cluster="'+a.owner+'" data-axis="'+a.id+'" data-node="'+i+'"');
+     }
+   }
+   const art=leaves.replace(/<!--blade(\d+)-->([\s\S]*?)<!--endblade-->/g,(_,i,blade)=>{
+     const b=plan.blades[i];
+     return plan.accents.some(z=>M.distance(b.center,z.p)<z.halo+b.footprint*.79)?'':blade;
+   });
+   plan.emittedFoliage={count:(art.match(/data-specimen=/g)||[]).length,footprintArea:plan.blades.reduce((a,b)=>a+b.footprint*b.footprint,0),directNodes:0};
+   M.sockets=plan.sockets; M.diagnostics={study:true,arcs:arcs.map(a=>({id:a.id,owner:a.owner,parent:a.parent,idx:a.idx,depth:a.depth,width:a.width,points:a.points.map(p=>[p.x,p.y])})),blades:plan.emittedFoliage.count};
+   return '<g id="botanical-plants" data-art-direction="clustered-study"><g class="growth-plant" data-plant="'+sp.name+'"><g class="growth-primary" data-growpath="'+M.strokePath(axis)+'">'+timber+'</g><g class="growth-secondary">'+art+organs+'</g></g></g>';
+ }
  M.botanical=(plan,s,r)=>{
+   if(s._clusterStudy)return clusteredStudy(plan,s);
    plan.heads=[];plan.sockets=[];plan.transform='';
    const pal=s.pal,season=s.season||'summer',fol=s.foliage/100;
    const sections=[],lateNodes=[];
@@ -2938,6 +3017,16 @@ window.MS=window.MS||{};
    return {svg,foliage:plan.emittedFoliage};
  }
  M.render=(settings)=>{
+   if(settings.leafForm==='traced-clusters'){
+     if(!['oak','holly'].includes(settings.species)||(settings.species==='oak'&&settings.season==='winter'))
+       return renderOnce({...settings,leafForm:'traced'}).svg;
+     // A single-spine illustration cannot honor multi-stem/radial layouts.
+     // Do not claim it does: unsupported requests retain the prior guarded
+     // natural mode, including its exact baseline fallback.
+     if(!['single','random'].includes(settings.pattern)||!['random','ogee','gothic-pointed'].includes(settings.geometry)||settings.conform>70)
+       return M.render({...settings,leafForm:'traced-growth'});
+     return renderOnce({...settings,leafForm:'traced-growth',_clusterStudy:true}).svg;
+   }
    if(settings.leafForm!=='traced-growth'||!['oak','holly'].includes(settings.species)||
       (settings.species==='oak'&&settings.season==='winter'))return renderOnce(settings).svg;
    // Compare final emitted foliage, not attempted nodes: late reproductive
@@ -2948,7 +3037,9 @@ window.MS=window.MS||{};
    const actual=trial.foliage;
    if(actual.directNodes>0&&actual.count>=reference.count&&
       actual.footprintArea>=reference.footprintArea)return trial.svg;
-   if(settings.species==='holly'){
+   // Preserve the same baseline-first route for oak where an early
+   // natural canopy cannot fit; this adds only accepted direct sockets.
+   if(['oak','holly'].includes(settings.species)){
      const added=renderOnce({...traced,_lateDirect:true}),extra=added.foliage;
      if(extra.directNodes>0&&extra.count>=reference.count&&
         extra.footprintArea>=reference.footprintArea)return added.svg;
