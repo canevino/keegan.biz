@@ -281,12 +281,17 @@ export function fitWatchMedallions(horses,grid,media,pitch,shape){
 }
 function watchMedallion(shot,grid,media,pitch,px,py){
   if(!shot.medallions){
-    const shape=(shot.layoutCue||shot.cue).frameShape||'roundel';
-    const a=fitWatchMedallions([...shot.horses,...(shot.ornaments||[])],grid,media,pitch,shape),b=a;
+    const active=[...shot.horses,...(shot.ornaments||[])],shape=(shot.layoutCue||shot.cue).frameShape||'roundel';
+    const matched=shot.cue.horseVisible&&shot.next.horseVisible,from=matched?shot.cue.frameShape:shape,to=matched?shot.next.frameShape:shape;
+    const fit=type=>fitWatchMedallions(active,grid,media,pitch,type).map(f=>{
+      const nearest=active.reduce((best,h)=>Math.hypot(h.x*grid.width-f.cx,h.y*grid.height-f.cy)<Math.hypot(best.x*grid.width-f.cx,best.y*grid.height-f.cy)?h:best,active[0]);
+      const presence=nearest?.presence??shot.horsePresence??1;return {...f,presence};
+    });
+    const a=fit(from),b=from===to?a:fit(to);
     shot.medallions={a,b};
   }
   const {a,b}=shot.medallions;
-  const sample=fs=>fs.length?Math.min(...fs.map(f=>medallionDistance(f,px,py,pitch))):null;
+  const sample=fs=>fs.length?Math.min(...fs.map(f=>medallionDistance(f,px,py,pitch)+(1-f.presence)*Math.min(f.rx,f.ry)*.65)):null;
   const da=sample(a),db=sample(b),d=da===null?db:db===null?da:da+(db-da)*shot.p;
   return d===null?null:d;
 }
@@ -325,7 +330,7 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
     // the horse's whole body stays inside the inset frame.
     const cx=horse.x*grid.width,cy=horse.y*grid.height;
     const u=.5+(px-cx)/width,v=.5+(py-cy)/height;
-    const horsePresence=shot.horsePresence??1;
+    const horsePresence=horse.presence??shot.horsePresence??1;
     // A complete pattern can occupy the field without an invisible horse matte.
     // In/out grows from a coherent oval; preserve the true horse silhouette.
     const clearance=Math.abs(u-.5)<.68&&Math.abs(v-.5)<.78;
@@ -338,8 +343,8 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
       // The actual silhouette's low-coverage outside edge remains the strong
       // ink yarn; genuine chart fill can occupy the denser interior strokes.
       if(ink<82)return r.ink;
-      const name=(shot.layoutCue||shot.cue).horsePattern,chart=designs[name];
-      if(chart){const alt=shot.horseAlt===undefined?(shot.horseAlt=['border','field'].find(k=>readable[k]===k&&Math.hypot(...[0,2,4].map(i=>parseInt(r[k].slice(i,i+2),16)-parseInt(r.ink.slice(i,i+2),16)))>=35)||null):shot.horseAlt;if(alt&&chart(mx,my,0))return r[alt];}
+      const a=designs[shot.cue.horsePattern]||blankChart,b=designs[shot.next.horsePattern]||blankChart,chart=motifRole(a,b,mx,my,shot.p)!=='ground';
+      if(chart){const alt=shot.horseAlt===undefined?(shot.horseAlt=['border','field'].find(k=>readable[k]===k&&Math.hypot(...[0,2,4].map(i=>parseInt(r[k].slice(i,i+2),16)-parseInt(r.ink.slice(i,i+2),16)))>=35)||null):shot.horseAlt;if(alt&&chart)return r[alt];}
       return r.ink;
     }
     // If fitting is impossible, a close counted silhouette halo is safer than a clipped frame.
@@ -355,6 +360,7 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
     const plan=shot.layoutCue||shot.cue,ornament=designs[plan.ornamentChart];
     if(ornament){
       for(const item of shot.ornaments||[]){
+        if((item.presence??1)<.35)continue;
         const x=Math.abs(px-item.x*grid.width),y=Math.abs(py-item.y*grid.height),hw=item.size*min*.43,hh=item.size*min*.43*media.height/media.width;
         if(x<=hw&&y<=hh&&ornament(Math.round((px-item.x*grid.width)/pitch),Math.round((py-item.y*grid.height)/(.75*pitch)),0))return r.ink;
       }
@@ -391,9 +397,9 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
         }
         shot.fieldDecoration={satellites,outer};
       }
-      const {satellites,outer}=shot.fieldDecoration;
-      for(const o of satellites){const dist=Math.hypot(px-o.x,py-o.y);if(dist<=o.rad){const hit=chart(Math.round((px-o.x)/pitch),Math.round((py-o.y)/(.75*pitch)),0);return dist>=o.rad-pitch||hit?r[readable.border]:r.ground;}}
-      if(outer&&medallion!==null&&medallion>3*pitch){const dist=medallionDistance(outer,px,py,pitch);if(Math.abs(dist)<=.7*pitch)return r[readable.border];}
+      const {satellites,outer}=shot.fieldDecoration,decoration=shot.p<.5?1-ease(shot.p*2):ease((shot.p-.5)*2);
+      for(const o of satellites){const dist=Math.hypot(px-o.x,py-o.y),rad=o.rad*decoration;if(rad>=pitch&&dist<=rad){const hit=chart(Math.round((px-o.x)/pitch),Math.round((py-o.y)/(.75*pitch)),0);return dist>=rad-pitch||hit?r[readable.border]:r.ground;}}
+      if(decoration>.65&&outer&&medallion!==null&&medallion>3*pitch){const dist=medallionDistance(outer,px,py,pitch);if(Math.abs(dist)<=.7*pitch)return r[readable.border];}
     }
   }
   if(presence>.72&&watchRail(shot,grid,media,pitch,px,py,medallion))return r[readable.border];
