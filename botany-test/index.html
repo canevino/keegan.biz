@@ -1737,6 +1737,32 @@ window.MS=window.MS||{};
      simpleLeaf(sp,size*(rose?.44:.43),season,pal,r,sp.leaf,s)+'</g>';
    return z;
  }
+ function pinnateRose(sp,size,season,pal,r,s){
+   // Rosa canina has 2–3 pairs of serrated leaflets along a common
+   // rachis, with a terminal leaflet. Each pair has its own short stalks.
+   // https://naturescalendar.woodlandtrust.org.uk/what-we-record-and-why/species-we-record/shrubs/dog-rose/
+   const pairs=r.chance(.58)?3:2,reach=size*.78;
+   const shaft=M.mix(sp.bark,sp.tint,.40),width=Math.max(.48,size*.020);
+   const bend={x:reach*.5,y:size*r.between(-.085,.015)},tip={x:reach,y:0};
+   let stems=M.path(`M0 0 Q${S(bend.x,bend.y)} ${S(tip.x,tip.y)}`,shaft,width,'data-dogrose-rachis="true"'),blades='';
+   const nodes=pairs===3?[.18,.49,.79]:[.25,.67];
+   for(let i=0;i<pairs;i++){
+     const t=nodes[i],u=1-t;
+     const base={x:2*u*t*bend.x+t*t*tip.x,y:2*u*t*bend.y};
+     for(const side of [-1,1]){
+       const a=side*(1.21-.045*i)+r.between(-.045,.045);
+       const len=size*(pairs===3?[.29,.35,.29][i]:[.40,.36][i])*r.between(.94,1.05);
+       const stalk=size*r.between(.065,.083);
+       const x=base.x+Math.cos(a)*stalk,y=base.y+Math.sin(a)*stalk;
+       stems+=M.path(`M${S(base.x,base.y)} L${S(x,y)}`,shaft,width*.72,'data-dogrose-petiolule="true"');
+       blades+=`<g data-dogrose-leaflet="lateral" transform="translate(${S(x,y)}) rotate(${M.n(a*180/Math.PI)})">`+
+         simpleLeaf(sp,len,season,pal,r,'dogrose',s)+'</g>';
+     }
+   }
+   blades+=`<g data-dogrose-leaflet="terminal" transform="translate(${S(tip.x,tip.y)}) rotate(${M.n(Math.atan2(tip.y-bend.y,tip.x-bend.x)*180/Math.PI)})">`+
+       simpleLeaf(sp,size*.46,season,pal,r,'dogrose',s)+'</g>';
+   return `<g data-dogrose-pinnate="${pairs*2+1}">${stems}${blades}</g>`;
+ }
  function palmateBramble(sp,size,season,pal,r,s){
    // Rubus fruticosus agg.: three or five short-stalked serrated leaflets
    // radiate from one junction, unlike the pinnate dog rose.
@@ -1777,7 +1803,7 @@ window.MS=window.MS||{};
  M.plantLeaf=(sp,at,angle,size,season,pal,r,s={registration:0,pigment:40,wear:20})=>{
    if(season==='winter'&&!sp.evergreen && r.chance(sp.leaf==='fern'?.96:.95))return '';
    size*=r.between(.96,1.055);
-   const leaf=sp.leaf==='fern'?fernFrond(sp,size,season,pal,r,s):sp.leaf==='bramble'&&s.leafForm!=='previous'?palmateBramble(sp,size,season,pal,r,s):['dogrose','bramble'].includes(sp.leaf)?compound(sp,size,season,pal,r,s):simpleLeaf(sp,size,season,pal,r,undefined,s);
+   const leaf=sp.leaf==='fern'?fernFrond(sp,size,season,pal,r,s):sp.leaf==='bramble'&&s.leafForm!=='previous'?palmateBramble(sp,size,season,pal,r,s):sp.leaf==='dogrose'&&s.leafForm!=='previous'?pinnateRose(sp,size,season,pal,r,s):['dogrose','bramble'].includes(sp.leaf)?compound(sp,size,season,pal,r,s):simpleLeaf(sp,size,season,pal,r,undefined,s);
    // Larger illuminated leaves appear as the transformation increases.
    const ornamental=M.ornamentInfluence?M.ornamentInfluence(sp,s):0;
    const petiole=Math.min(9,Math.max(2.2,size*.11));
