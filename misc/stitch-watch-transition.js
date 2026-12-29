@@ -29,3 +29,6 @@ export function loopBlend(u,v,progress){
   const onset=.13+.36*clamp(wave,0,1);
   return easeWatch((progress-onset)/.40);
 }
+
+// One concrete counted yarn at a time. Interrupted charts capture the real tile, not a nested blend.
+export function loopTile(a,b,weight){return !b||weight<.5&&a?a:b;}
