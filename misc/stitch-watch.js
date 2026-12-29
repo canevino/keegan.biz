@@ -2,7 +2,7 @@
 // No external audio or artwork, no changes to ordinary Stitch controls.
 export const WATCH_IMAGE='/assets/home/horse.webp';
 export const WATCH_SOUND='/assets/home/crickets.mp3';
-export const WATCH_DURATION=3200;
+export const WATCH_DURATION=4800;
 const SAMPLE_W=192,SAMPLE_H=139, IMAGE_BYTES=522552;
 // Audited against all 15 original frames. The pencil numerals occupy
 // x294..412,y359..480; meaningful horse strokes start around y493.
@@ -172,7 +172,8 @@ export function watchFrame(grid,s,pitch){
   return {role:'motif',inner,along:Math.round(along),depth};
 }
 // The field is one continuous real chart. Trim is confined to the woven rail.
-function designFor(cue,designs){return designs[cue.field];}
+const blankChart=()=>0;
+function designFor(cue,designs){return cue.botany?blankChart:designs[cue.field];}
 const stitchRole=v=>v===0?'ground':v===1?'ink':v===2?'border':'field';
 // Morph repeated motifs at their own edges and cores instead of wiping
 // entire portions of the swatch. Shared foreground cells never disappear;
@@ -189,39 +190,21 @@ export function watchHorseLayout(shot,grid){
   return shot.horses;
 }
 export const botanicalKey=d=>d?JSON.stringify(d):'';
-function botanicalPlantRole(chart,descriptor,grid,px,py,growth,pitch,solo=false){
+function botanicalPlantRole(chart,descriptor,grid,px,py,growth,pitch){
   if(!chart||!descriptor||growth<=0)return 0;
-  const min=Math.min(grid.width,grid.height),inset=11*pitch,w=min*(solo?.19:.17),h=min*(descriptor.placement==='side-arches'?(solo?.64:.53):(solo?.35:.31));
-  const absX=Math.abs(px),cx=Math.max(0,grid.width/2-inset-w/2);
-  const cy=descriptor.placement==='side-arches'?0:Math.max(0,grid.height/2-inset-h/2);
-  // Symmetric side or corner ornaments root against the inner rail.
-  const u=.5+(absX-cx)/w;
-  const localY=descriptor.placement==='side-arches'?.5+py/h:.5+(py-cy)/h;
-  if(u<0||u>=1||localY<0||localY>=1)return 0;
-  const x=Math.min(chart.width-1,Math.floor((px<0?u:1-u)*chart.width));
-  const y=Math.floor(localY*chart.height);
-  // Grow upward from the counted plant's actual root. No separate image
-  // opacity, random sprouts, or overlay; every visible part is a yarn role.
-  if(1-localY>growth)return 0;
-  const role=chart.data[y*chart.width+x]||0;
-  if(role)return role;
-  // One supported-yarn margin around a plant keeps leaves legible over
-  // repeats. Never suppress an entire rectangular area or invent stems.
-  const rx=Math.max(1,Math.round(chart.width*pitch/w)),ry=Math.max(1,Math.round(chart.height*pitch*.75/h));
-  for(const [dx,dy] of [[-rx,0],[rx,0],[0,-ry],[0,ry]]){
-    const xx=x+dx,yy=y+dy;
-    if(xx>=0&&xx<chart.width&&yy>=0&&yy<chart.height&&1-(yy+.5)/chart.height<=growth&&chart.data[yy*chart.width+xx])return -1;
-  }
-  return 0;
+  const margin=12*pitch,w=grid.width-2*margin,h=grid.height-2*margin,u=.5+px/w,v=.5+py/h;
+  if(u<0||u>=1||v<0||v>=1)return 0;
+  // Entire trained chart, one or two connected roots, never cropped to side
+  // rectangles or copied as independent plants. Outer woven rails are separate.
+  if(growth<1&&1-v>growth)return 0;
+  const x=Math.floor(u*chart.width),y=Math.floor(v*chart.height);
+  return chart.data[y*chart.width+x]||0;
 }
 function botanicalRole(shot,grid,px,py,pitch){
   const plan=shot.botanical,cache=shot.botanicalCharts;if(!plan||!cache)return 0;
-  const entry=shot.plantFrames||(shot.plantFrames={a:botanicalKey(plan.from),b:botanicalKey(plan.to),from:cache.get(botanicalKey(plan.from)),to:cache.get(botanicalKey(plan.to))}),p=plan.p;
-  const solo=shot.horseLayout?.kind==='single';
-  if(entry.a===entry.b)return botanicalPlantRole(entry.from,plan.from,grid,px,py,1,pitch,solo);
-  const old=botanicalPlantRole(entry.from,plan.from,grid,px,py,1-ease(p),pitch,solo);
-  const next=botanicalPlantRole(entry.to,plan.to,grid,px,py,ease(p),pitch,solo);
-  return next>0?next:old>0?old:next||old;
+  const active=shot.cue.botany&&plan.p<1?plan.from:plan.to;
+  const growth=active===plan.from?1-plan.p:plan.p;
+  return botanicalPlantRole(cache.get(botanicalKey(active)),active,grid,px,py,growth,pitch);
 }
 function localInkGuard(media,frame,u,v,dx,dy){
   // Test one and two real yarn pitches around a stroke. Use the original
@@ -237,12 +220,14 @@ function localInkGuard(media,frame,u,v,dx,dy){
 // horse box is wholly inside the quiet field; only a thin counted rail is drawn.
 export function medallionDistance(f,px,py,pitch){
   let x=Math.abs(px-f.cx),y=Math.abs(py-f.cy);
-  if(f.shape==='roundel')return (Math.hypot(x/f.rx,y/f.ry)-1)*Math.min(f.rx,f.ry);
+  if(f.shape==='roundel'||f.shape==='oval')return (Math.hypot(x/f.rx,y/f.ry)-1)*Math.min(f.rx,f.ry);
+  if(f.shape==='arch'){return Math.max(y-f.ry,x-f.rx,((x/f.rx+Math.max(0,(-py+f.cy)/f.ry)) -1.50)/Math.hypot(1/f.rx,1/f.ry));}
+  if(f.shape==='quatrefoil'){return (Math.hypot(x/f.rx,y/f.ry)-1+.09*Math.cos(4*Math.atan2(y/f.ry,x/f.rx)))*Math.min(f.rx,f.ry);}
   if(f.shape==='lozenge'){
     const step=2*pitch;x=Math.round(x/step)*step;y=Math.round(y/step)*step;
     return (x/f.rx+y/f.ry-1)/Math.hypot(1/f.rx,1/f.ry);
   }
-  const cut=f.shape==='compact'?1.86:1.50;
+  const cut=f.shape==='compact'?1.86:f.shape==='woven'?2.0:1.50;
   return Math.max(x-f.rx,y-f.ry,(x/f.rx+y/f.ry-cut)/Math.hypot(1/f.rx,1/f.ry));
 }
 export function fitWatchMedallions(horses,grid,media,pitch,shape){
@@ -253,8 +238,8 @@ export function fitWatchMedallions(horses,grid,media,pitch,shape){
   const envelope=bs=>({left:Math.min(...bs.map(b=>b.left)),right:Math.max(...bs.map(b=>b.right)),top:Math.min(...bs.map(b=>b.top)),bottom:Math.max(...bs.map(b=>b.bottom))});
   const make=(b,type)=>{
     const cx=(b.left+b.right)/2,cy=(b.top+b.bottom)/2,hw=(b.right-b.left)/2,hh=(b.bottom-b.top)/2;
-    const factor=type==='roundel'?1.50:type==='lozenge'?2.12:type==='compact'?1.15:1.39;
-    return {shape:type,cx,cy,rx:factor*hw+pitch,ry:factor*hh+pitch};
+    const factor=type==='roundel'||type==='oval'?1.50:type==='quatrefoil'?1.61:type==='lozenge'?2.12:type==='compact'||type==='woven'?1.15:1.39;
+    return {shape:type,cx,cy,rx:factor*hw+pitch,ry:(type==='oval'?factor*1.17:factor)*hh+pitch};
   };
   const reach=f=>f.shape==='lozenge'?2*pitch:pitch;
   const inside=(f,b)=>[b.left,b.right].every(x=>[b.top,b.bottom].every(y=>medallionDistance(f,x,y,pitch)<=-.65*pitch));
@@ -265,6 +250,8 @@ export function fitWatchMedallions(horses,grid,media,pitch,shape){
   for(const type of [shape,'octagon','compact'].filter((v,i,a)=>a.indexOf(v)===i)){
     const individual=boxes.map(b=>make(b,type));
     if(individual.every((f,i)=>fits(f)&&inside(f,boxes[i])&&individual.slice(0,i).every(g=>separate(f,g))))return individual;
+  }
+  for(const type of [shape,'octagon','compact'].filter((v,i,a)=>a.indexOf(v)===i)){
     const shared=make(envelope(boxes),type);
     if(fits(shared)&&boxes.every(b=>inside(shared,b)))return [shared];
   }
@@ -272,8 +259,8 @@ export function fitWatchMedallions(horses,grid,media,pitch,shape){
 }
 function watchMedallion(shot,grid,media,pitch,px,py){
   if(!shot.medallions){
-    const a=fitWatchMedallions(shot.horses,grid,media,pitch,shot.cue.frameShape||'roundel'),
-      b=fitWatchMedallions(shot.horses,grid,media,pitch,shot.next.frameShape||'octagon');
+    const shape=(shot.layoutCue||shot.cue).frameShape||'roundel';
+    const a=fitWatchMedallions(shot.horses,grid,media,pitch,shape),b=a;
     shot.medallions={a,b};
   }
   const {a,b}=shot.medallions;
@@ -287,6 +274,7 @@ export function watchRail(shot,grid,media,pitch,x,y,d){
   if(d===null||d>0||d< -2.2*pitch)return false;
   return d>=-.55*pitch||[[pitch,0],[-pitch,0],[0,.75*pitch],[0,-.75*pitch]].some(([dx,dy])=>watchMedallion(shot,grid,media,pitch,x+dx,y+dy)>0);
 }
+const contrastYarn=(a,b)=>{const L=c=>[0,2,4].map(i=>{let v=parseInt(c.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);let x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
 export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   const r=shot.roles,min=Math.min(grid.width,grid.height),px=s.x*pitch,py=s.y*.75*pitch;
   const mx=s.x,my=s.y;
@@ -298,7 +286,8 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   }
   const a=designFor(shot.cue,designs),b=designFor(shot.next,designs);
   const role=motifRole(a,b,mx,my,shot.p);
-  const visibleRole=role==='field'&&Math.abs(luminance(r.field)-luminance(r.ground))<44?'border':role;
+  const readable=shot.readableRoles||(shot.readableRoles=Object.fromEntries(Object.keys(r).map(k=>[k,k==='ground'||contrastYarn(r[k],r.ground)>=3?k:'ink'])));
+  const visibleRole=readable[role];
   const presence=shot.horsePresence??1,medallion=presence>0?watchMedallion(shot,grid,media,pitch,px,py):null;
   let quiet=false,plantClear=medallion===null||medallion>3*pitch;
   for(const horse of watchHorseLayout(shot,grid)){
@@ -316,7 +305,11 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
     const reveal=Math.min(.96,.18+.65*Math.hypot((u-.5)*1.25,(v-.5)*1.15));
     if(horsePresence<1&&horsePresence<reveal)continue;
     const ink=sampleMask(media,frame,u,v,Math.floor(media.width*pitch/width*.30));
-    if(ink>=46)return r.ink;
+    if(ink>=46){
+      const name=(shot.layoutCue||shot.cue).horsePattern,chart=designs[name];
+      if(chart){const alt=shot.horseAlt===undefined?(shot.horseAlt=['border','field'].find(k=>readable[k]===k&&Math.hypot(...[0,2,4].map(i=>parseInt(r[k].slice(i,i+2),16)-parseInt(r.ink.slice(i,i+2),16)))>=35)||null):shot.horseAlt;if(alt&&chart(mx,my,0))return r[alt];}
+      return r.ink;
+    }
     // If fitting is impossible, a close counted silhouette halo is safer than a clipped frame.
     const near=ink>14||localInkGuard(media,frame,u,v,1.35*pitch/width,1.05*pitch/height)>44;
     const closeToInk=(shot.closeRoles||(shot.closeRoles=Object.fromEntries(Object.keys(r).map(k=>[k,Math.abs(luminance(r[k])-luminance(r.ink))<82]))))[visibleRole];
@@ -324,7 +317,7 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   }
   // Lay the quiet ground before the horse emerges; a continuous narrow rail
   // follows once present. Horse ink above this branch remains the strongest yarn.
-  if(presence>.72&&watchRail(shot,grid,media,pitch,px,py,medallion))return r.border;
+  if(presence>.72&&watchRail(shot,grid,media,pitch,px,py,medallion))return r[readable.border];
   if(medallion!==null&&medallion<=0){
     const onset=.10+.62*(1-clamp(-medallion/(min*.20),0,1));
     if(presence>=onset)return r.ground;
