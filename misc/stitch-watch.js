@@ -218,6 +218,22 @@ export function botanicalInteriorClear(chart,cue,grid,pitch){
   for(let y=0;y<chart.height;y++)for(let x=0;x<chart.width;x++)if(chart.data[y*chart.width+x]&&Math.abs(((x+.5)/chart.width-.5)*w)<=hw+w/chart.width/2&&Math.abs(((y+.5)/chart.height-.5)*h)<=hh+h/chart.height/2)return false;
   return true;
 }
+// The upright chart is separately generated and fitted in a central
+// rectangle. Reserve the complete projected rectangle and one stitch of
+// clearance against EVERY occupied perimeter cell; no cut stems, no crop.
+export function botanicalInteriorReady(chart,cue,grid,pitch){
+  if(!cue?.botany?.interior||cue.horseVisible||!chart?.interior?.data)return false;
+  const i=chart.interior,side=Math.min(grid.width,grid.height),w=grid.width-24*pitch,h=grid.height-24*pitch;
+  if(side/pitch<65||w<=0||h<=0||i.data.length!==i.width*i.height||!i.data.some(v=>v>0))return false;
+  const hw=side*.145+pitch,hh=side*.18+pitch;
+  for(let y=0;y<chart.height;y++)for(let x=0;x<chart.width;x++)if(chart.data[y*chart.width+x]&&Math.abs(((x+.5)/chart.width-.5)*w)<=hw+w/chart.width/2&&Math.abs(((y+.5)/chart.height-.5)*h)<=hh+h/chart.height/2)return false;
+  return botanicalInteriorClear(chart,cue,grid,pitch);
+}
+export function botanicalInteriorRole(chart,grid,px,py,pitch,growth){
+  const side=Math.min(grid.width,grid.height),u=.5+px/(side*.29),v=.5+py/(side*.36);
+  if(!chart||growth<=0||u<0||u>=1||v<0||v>=1||1-v>growth)return 0;
+  return chart.data[Math.floor(v*chart.height)*chart.width+Math.floor(u*chart.width)]||0;
+}
 function botanicalPlantRole(chart,descriptor,grid,px,py,growth,pitch){
   if(!chart||!descriptor||growth<=0)return 0;
   const margin=12*pitch,w=grid.width-2*margin,h=grid.height-2*margin,u=.5+px/w,v=.5+py/h;
@@ -447,7 +463,18 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   const plant=plantClear?botanicalRole(shot,grid,px,py,pitch):0;
   // A symbol occupies a reserved neutral center; choose actual chart cells, not a new image.
   const sc=shot.p<.5?shot.cue:shot.next,sw=shot.p<.5?1-ease(shot.p*2):ease((shot.p-.5)*2);
-  if(!plant&&plantClear&&sc.symbol&&sw>0&&Math.hypot(px,py)<min*.34){
+  if(shot.interiorReady===undefined){
+    const chart=shot.botanicalCharts?.get(botanicalKey(sc.botany)),ready=sc===shot.cue?shot.botanicalReadyFrom:shot.botanicalReadyTo;
+    // Also require the current projected horses to have left before growing
+    // the central rooted study, including all transition poses.
+    shot.interiorReady=!!ready&&shot.botanicalActiveClear!==false&&!shot.horses.length&&botanicalInteriorReady(chart,sc,grid,pitch);
+    shot.interiorChart=shot.interiorReady?chart.interior:null;
+  }
+  if(shot.interiorReady&&plantClear&&!plant){
+    const mark=botanicalInteriorRole(shot.interiorChart,grid,px,py,pitch,sw);
+    if(mark)return r[mark===1?'border':mark===2?'ink':'field'];
+  }
+  if(!shot.interiorReady&&!plant&&plantClear&&sc.symbol&&sw>0&&Math.hypot(px,py)<min*.34){
     const mark=centralSymbolRole(sc.symbol,designs,px,py,min,shot.age,sw);
     if(mark)return r[mark===1?'ink':mark===2?'border':'field'];
     if(sc.innerFrame&&!sc.botany&&sw>.15){
