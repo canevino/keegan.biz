@@ -1737,6 +1737,28 @@ window.MS=window.MS||{};
      simpleLeaf(sp,size*(rose?.44:.43),season,pal,r,sp.leaf,s)+'</g>';
    return z;
  }
+ function palmateBramble(sp,size,season,pal,r,s){
+   // Rubus fruticosus agg.: three or five short-stalked serrated leaflets
+   // radiate from one junction, unlike the pinnate dog rose.
+   // https://naturescalendar.woodlandtrust.org.uk/what-we-record-and-why/species-we-record/shrubs/bramble/
+   // Reuse the existing serrated bramble blade; this is anatomical layout,
+   // not a newly traced specimen silhouette.
+   const five=r.chance(.68),hub=size*.32;
+   const shaft=M.mix(sp.bark,sp.tint,.36),width=Math.max(.48,size*.022);
+   const fan=five?[-126,-63,0,63,126]:[-76,0,76];
+   let stems=M.path(`M0 0 L${S(hub,0)}`,shaft,width),blades='';
+   for(const nominal of fan){
+     const a=(nominal+r.between(-4,4))*Math.PI/180;
+     const magnitude=Math.abs(nominal);
+     const length=size*(magnitude===0?.72:magnitude>100?.35:.53)*r.between(.92,1.06);
+     const stalk=size*(magnitude===0?.105:magnitude>100?.12:.14);
+     const x=hub+Math.cos(a)*stalk,y=Math.sin(a)*stalk;
+     stems+=M.path(`M${S(hub,0)} L${S(x,y)}`,shaft,width*.72,'data-petiolule="true"');
+     blades+=`<g data-bramble-leaflet="true" transform="translate(${S(x,y)}) rotate(${M.n(a*180/Math.PI)})">`+
+       simpleLeaf(sp,length,season,pal,r,'bramble',s)+'</g>';
+   }
+   return `<g data-bramble-palmate="${fan.length}">${stems}${blades}</g>`;
+ }
  function fernFrond(sp,size,season,pal,r,s){
    const shaft=M.mix(sp.tint,pal.ink,.34);
    let z=M.path(`M0 0 Q${S(size*.44,-size*.075)} ${S(size*.99,0)}`,shaft,Math.max(.65,size*.023));
@@ -1755,7 +1777,7 @@ window.MS=window.MS||{};
  M.plantLeaf=(sp,at,angle,size,season,pal,r,s={registration:0,pigment:40,wear:20})=>{
    if(season==='winter'&&!sp.evergreen && r.chance(sp.leaf==='fern'?.96:.95))return '';
    size*=r.between(.96,1.055);
-   const leaf=sp.leaf==='fern'?fernFrond(sp,size,season,pal,r,s):['dogrose','bramble'].includes(sp.leaf)?compound(sp,size,season,pal,r,s):simpleLeaf(sp,size,season,pal,r,undefined,s);
+   const leaf=sp.leaf==='fern'?fernFrond(sp,size,season,pal,r,s):sp.leaf==='bramble'&&s.leafForm!=='previous'?palmateBramble(sp,size,season,pal,r,s):['dogrose','bramble'].includes(sp.leaf)?compound(sp,size,season,pal,r,s):simpleLeaf(sp,size,season,pal,r,undefined,s);
    // Larger illuminated leaves appear as the transformation increases.
    const ornamental=M.ornamentInfluence?M.ornamentInfluence(sp,s):0;
    const petiole=Math.min(9,Math.max(2.2,size*.11));
