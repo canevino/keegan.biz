@@ -1,3 +1,4 @@
+import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, makeWatchDirector, seedWatch, watchYarn } from '/misc/stitch-watch.js?v=watch1';
 import { finiteRecorderWebm } from '/misc/stitch-webm-duration.js?v=1';
 import { createPatterns, categories, labelFor } from '/misc/stitch-patterns.js';
 import { wadaPalettes } from '/splat/engine/wada.js';
@@ -648,13 +649,14 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   viewer.setAttribute('aria-label','Stitch');
   viewer.innerHTML=`<div><div role="group" aria-label="Full screen controls">
     <button type="button">randomize</button>
+    <button type="button" hidden>watch</button>
     <button type="button">pause</button>
     <button type="button">export png</button>
     <button type="button" aria-label="Exit full screen">exit</button>
   </div></div>`;
   document.body.append(viewer);
   const screen=viewer.firstChild;
-  const [shuffle,pause,png,exit]=screen.querySelectorAll('button');
+  const [shuffle,watchButton,pause,png,exit]=screen.querySelectorAll('button');
   shuffle.onclick=()=>control('random').click();
   png.onclick=()=>control('save').click();
   function resumeClock() {
@@ -662,6 +664,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     pausedAt=null;
   }
   pause.onclick=()=>{
+    if(watch){watch.paused=!watch.paused;animate();return;}
     if (!moving) return play.click();
     if (pausedAt===null) pausedAt=performance.now();
     else resumeClock();
@@ -671,6 +674,8 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   let native=false, restoreFocus=false;
   function leave() {
     if (!viewer.open) return;
+    if(watch)releaseWatch();
+    transition=null;
     native=false;
     if (document.fullscreenElement===screen) {
       restoreFocus=true;
@@ -680,11 +685,13 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     preview.width=preview.height=1;
     draw();
     viewer.close();
+    animate();
     expand.focus({preventScroll:true});
   }
   expand.onclick=()=>{
     viewer.showModal();
     fitScreen();
+    syncWatchButton();
     exit.focus();
     if (screen.requestFullscreen && document.fullscreenEnabled) {
       try { screen.requestFullscreen().catch(()=>{}); } catch {}
@@ -707,8 +714,103 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   const previewCtx=preview.getContext('2d',{alpha:false});
   screen.prepend(preview);
   let fullGrid, layoutKey, tintKey;
+  let watch=null;
+  function watchEligible(){
+    return viewer.open&&!panel.hidden&&texture.value==='jersey'&&!!fullGrid&&!photo&&!video&&!pending&&!drawingOpen&&!recorder&&!reduced.matches;
+  }
+  function syncWatchButton(){
+    watchButton.hidden=!viewer.open||texture.value!=='jersey';
+    watchButton.disabled=!watch&&!watchEligible();
+    watchButton.textContent=watch?'stop watch':'watch';
+    watchButton.title=watch?.silent?'Sound unavailable; visual playback continues':watch?.media?'':'The 404 horse woven into a moving tapestry';
+    watchButton.setAttribute('aria-pressed',String(!!watch));
+    watchButton.setAttribute('aria-label',watch?(watch.media?'Stop Watch':'Cancel loading Watch'):'Watch the 404 tapestry');
+  }
+  function audioPlay(state){
+    if(!state.audio||state.paused||document.hidden||!state.audio.paused)return;
+    try{state.audio.play().catch(()=>{if(watch===state){state.silent=true;syncWatchButton();}});}catch{state.silent=true;syncWatchButton();}
+  }
+  function releaseWatch(){
+    const state=watch;if(!state)return null;
+    watch=null;clearTimeout(timer);state.controller.abort();
+    try{if(state.audio){state.audio.pause();state.audio.removeAttribute('src');state.audio.load();}}catch{}
+    state.bank.clear();state.media=null;syncWatchButton();return state;
+  }
+  function stopWatch(){
+    if(!watch)return;
+    const full=snapshotGrid(fullGrid),before=snapshotGrid(art);
+    releaseWatch();transition=null;
+    if(moving&&pausedAt===null&&!reduced.matches&&matchingSnapshot(art,before))transition={before,full,start:performance.now()};
+    if(!document.hidden){fitScreen();draw();}animate();
+  }
+  watchButton.onclick=()=>{
+    if(watch){stopWatch();return;}
+    if(!watchEligible()||document.hidden)return;
+    // Capture the actual displayed yarn loops, even halfway through a
+    // Randomize dissolve. Do not rebuild, resize or repaint the viewport.
+    const full=snapshotGrid(fullGrid);
+    if(!full?.shown.every(Boolean))return;
+    paint(art,ctx);
+    const before=snapshotGrid(art),colors=activeYarns().slice();
+    const state={full,before,elapsed:0,last:performance.now(),paused:false,silent:false,bank:new Map(),controller:new AbortController(),media:null,deferFit:false};
+    try{state.director=makeWatchDirector({seed:seedWatch(pattern.value,colors),initialYarns:colors,initialPattern:pattern.value,palettes:[...wadaPalettes,['006a44','fdb913','c1272d']],designs});}catch{return;}
+    watch=state;transition=null;clearTimeout(timer);
+    // The click itself supplies the audio gesture. Use the exact existing
+    // first-party sound, never pitch-shift, replace or reconstruct it.
+    try{state.audio=new Audio(WATCH_SOUND);state.audio.loop=true;state.audio.preload='none';state.audio.onerror=()=>{if(watch===state){state.silent=true;syncWatchButton();}};audioPlay(state);}catch{state.silent=true;}
+    syncWatchButton();animate();
+    loadWatchFrames(state.controller.signal).then(media=>{
+      if(watch!==state)return;
+      if(!watchEligible()){stopWatch();return;}
+      state.media=media;state.last=performance.now();draw();animate();
+    }).catch(()=>{if(watch===state){stopWatch();watchButton.title='404 animation could not be loaded';}});
+  };
+  function tileForWatch(state,color,variant){
+    let group=state.bank.get(color);
+    if(!group){if(state.bank.size>=16)state.bank.delete(state.bank.keys().next().value);group=[];state.bank.set(color,group);}
+    return group[variant]??(group[variant]=tintTile(atlas[variant],color,Math.min(gauge,Math.ceil(2*pitch))));
+  }
+  function paintWatch(grid,context){
+    const state=watch;if(!state?.media)return;
+    const elapsed=state.elapsed,frame=frameAt(state.media,elapsed),shot=state.director.at(elapsed);
+    const intro=elapsed<WATCH_DURATION?matchingSnapshot(grid,grid===art?state.before:state.full):null;
+    context.fillStyle='#1c1017';context.fillRect(0,0,grid.width,grid.height);
+    const width=Math.ceil(pitch*2),first=elapsed<state.director.cues[0].length;
+    let i=0;
+    for(const cell of grid.cells){
+      if(intro&&elapsed/WATCH_DURATION<cell.reveal&&intro[i])cell.shown=intro[i];
+      else{
+        const previous=!first&&shot.progress<cell.reveal;
+        const cue=previous?shot.previous:shot.cue,age=previous?cue.length+shot.age:shot.age;
+        const color=watchYarn(cue,state.media,frame,grid,cell,pitch,designs,age);
+        cell.shown=tileForWatch(state,color,cell.variant);
+      }
+      context.drawImage(cell.shown,cell.left,cell.top,width,width);i++;
+    }
+    if(elapsed>=WATCH_DURATION){state.before=state.full=null;}
+  }
+  function animateWatch(){
+    const state=watch;if(!state)return;
+    const playing=!state.paused&&!document.hidden;
+    pause.hidden=false;pause.textContent=state.paused?'resume':'pause';
+    if(!playing){state.audio?.pause();return;}
+    if(!state.silent)audioPlay(state);
+    if(!state.media)return;
+    state.last=performance.now();
+    function tick(){
+      if(watch!==state||state.paused||document.hidden)return;
+      if(!watchEligible()){releaseWatch();draw();animate();return;}
+      const now=performance.now();state.elapsed+=Math.min(150,now-state.last);state.last=now;
+      if(state.elapsed>=WATCH_DURATION&&state.deferFit){state.deferFit=false;fitScreen();}
+      draw();timer=setTimeout(tick,Math.max(16,67-(performance.now()-now)));
+    }
+    timer=setTimeout(tick,67);
+  }
   function fitScreen() {
     if (!viewer.open || !screen.clientWidth || !screen.clientHeight) return;
+    // Keep the exact displayed canvas during load and entry. If the device
+    // rotates, let CSS fit that canvas until the ingress wave is complete.
+    if(watch&&(!watch.media||watch.elapsed<WATCH_DURATION)&&fullGrid){watch.deferFit=true;return;}
     const w=screen.clientWidth,h=screen.clientHeight;
     const scale=Math.min(1440/Math.max(w,h),Math.sqrt(1296000/(w*h)));
     const width=Math.round(w*scale),height=Math.round(h*scale);
@@ -742,6 +844,8 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   }
   let art;
   function build() {
+    const wasWatching=!!watch;
+    if(watch)releaseWatch();
     transition=null;
     pitch = canvas.width / Math.max(56,200-+control('density').value);
     const size = Math.min(320, Math.max(80, 40 * Math.ceil(pitch / 20)));
@@ -769,8 +873,10 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
       fullGrid?.cells.forEach(s=>s.tone=undefined);
     }
     stitches=art.cells;
+    if(wasWatching)queueMicrotask(animate);
   }
   function draw() {
+    if(watch&&fullGrid){paintWatch(fullGrid,previewCtx);return;}
     if (fullGrid) paint(fullGrid,previewCtx);
     if (!fullGrid || recorder) paint(art,ctx);
   }
@@ -951,6 +1057,8 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   }
   function animate() {
     clearTimeout(timer);
+    if(watch){if(!watchEligible())releaseWatch();else{syncWatchButton();animateWatch();return;}}
+    syncWatchButton();
     if (!moving || panel.hidden || photo) resumeClock();
     const playing=moving && pausedAt===null;
     if(panel.hidden||!moving||reduced.matches||photo||video||pending||drawingOpen)transition=null;
@@ -1037,6 +1145,8 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     else update=requestAnimationFrame(()=>{build();draw();});
   };
   control('random').onclick = () => {
+    const wasWatching=!!watch;
+    if(watch)releaseWatch();
     const before=beforeRandomize();
     rotation=0;
     if(drawingOpen)closeDrawing();
@@ -1046,6 +1156,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
       palette.value=String(1+(index+1+floor(Math.random()*(catalog.length-(index<0?0:1))))%catalog.length);
     }
     changeDesign(before);
+    if(wasWatching)animate();
   };
   function download(blob, extension) {
     const link = document.createElement('a');
@@ -1057,7 +1168,8 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   control('save').onclick = () => {
     // The full-screen preview has a different aspect ratio. Refresh the
     // fixed export grid at the current playback time before taking a PNG.
-    if (fullGrid) paint(art,ctx);
+    if(watch){if(watch.media)paintWatch(art,ctx);}
+    else if(fullGrid)paint(art,ctx);
     canvas.toBlob(blob => download(blob,'png'));
   };
 
