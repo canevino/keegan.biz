@@ -1,6 +1,6 @@
-import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, watchYarn } from '/misc/stitch-watch.js?v=watch4';
-import { makeTapestryDirector, projectTapestryLayout } from '/misc/stitch-tapestry-director.js?v=2';
-import { captureLoopChart, loopAt, morphPitch, loopBlend } from '/misc/stitch-watch-transition.js?v=1';
+import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, watchYarn } from '/misc/stitch-watch.js?v=watch5';
+import { makeTapestryDirector, projectTapestryLayout } from '/misc/stitch-tapestry-director.js?v=3';
+import { captureLoopChart, loopAt, morphPitch, loopBlend, loopTile } from '/misc/stitch-watch-transition.js?v=2';
 import { createWatchSound } from '/misc/stitch-watch-sound.js?v=watch2';
 import { finiteRecorderWebm } from '/misc/stitch-webm-duration.js?v=1';
 import { createPatterns, categories, labelFor } from '/misc/stitch-patterns.js';
@@ -819,17 +819,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     if(watchOutro)discardCanvas(watchOutro.canvas);
     watchOutro=null;
   }
-  const WATCH_RETURN=4600;
-  function morphTile(context,tile,left,top,size,alpha=1,depth=0){
-    if(!tile||alpha<=0)return;
-    if(tile.from&&tile.to&&depth<4){
-      morphTile(context,tile.from,left,top,size,alpha,depth+1);
-      morphTile(context,tile.to,left,top,size,alpha*tile.weight,depth+1);
-    }else{
-      while(tile.from&&tile.to)tile=tile.weight<.5?tile.from:tile.to;
-      context.globalAlpha=alpha;context.drawImage(tile,left,top,size,size);context.globalAlpha=1;
-    }
-  }
+  const WATCH_RETURN=3200;
   function renderLoopMorph(state,key,context,from,to,progress){
     if(!from||!to)return false;
     const p=morphPitch(from.pitch,to.pitch,progress),width=to.width,height=to.height;
@@ -842,16 +832,15 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     for(const cell of grid.cells){
       const u=cell.x*p/width,v=cell.y*p*.75/height;
       const a=loopAt(from,u,v),b=loopAt(to,u,v),weight=loopBlend(u,v,progress);
-      cell.shown=weight<=0||a===b||!b?(a||b):weight>=1||!a?b:{from:a,to:b,weight};
-      morphTile(context,cell.shown,cell.left,cell.top,size);
+      cell.shown=loopTile(a,b,weight);
+      if(cell.shown)context.drawImage(cell.shown,cell.left,cell.top,size,size);
     }
     return true;
   }
   function fallbackWatchBlend(context,copy,progress,width,height){
     // Only a missing/partly unavailable media chart reaches this fallback.
     if(!copy||progress>=1)return;
-    context.save();context.globalAlpha=1-progress*progress*(3-2*progress);
-    context.drawImage(copy,0,0,width,height);context.restore();
+    context.drawImage(copy,0,0,width,height);
   }
   function beginWatchOutro(){
     clearWatchOutro();
@@ -978,7 +967,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     const exporting=normal===art,key=exporting?'exportGrid':'grid';
     let grid=state[key];
     if(!grid||grid.width!==normal.width||grid.height!==normal.height)grid=state[key]=watchGridFor(normal);
-    const elapsed=state.elapsed,frame=frameAt(state.media,elapsed),shot=state.director.at(elapsed);
+    const elapsed=state.elapsed,frame=frameAt(state.media,elapsed),shot=state.director.at(Math.max(0,elapsed-WATCH_DURATION));
     shot.botanicalCharts=state.botanicalCharts;prefetchWatchBotany(state,shot.index);
     const prior=exporting?state.priorExport:state.prior;
     if(elapsed===0&&prior){context.drawImage(prior,0,0,grid.width,grid.height);return;}
@@ -1036,7 +1025,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     const width=Math.round(w*scale),height=Math.round(h*scale);
     if (fullGrid && preview.width===width && preview.height===height) return;
     if(watch){
-      const cue=watch.director.at(watch.elapsed).cue,viewport={width,height,pitch:watchPitchFor({width,height})};
+      const cue=watch.director.at(Math.max(0,watch.elapsed-WATCH_DURATION)).cue,viewport={width,height,pitch:watchPitchFor({width,height})};
       if(!projectTapestryLayout(cue,viewport))return; // keep admitted canvas, CSS fits it
     }
     preview.width=width;
