@@ -25,21 +25,26 @@ footer{font-size:15px;gap:0 16px}
 #notice:empty{display:none}
 main,body>footer:last-of-type{max-width:none;margin:28px auto}
 main{display:grid;gap:22px;min-width:0}
-.primary-controls{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:start}
+.primary-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 30px;align-items:start}
 .primary-controls>section{display:grid;min-width:0;align-content:start;gap:9px}
 .primary-controls label:not(.row),.control-caption{font-weight:400;color:var(--ink)}
-.primary-controls h2{font-size:20px;line-height:1.3;margin:0 0 1px}
-.control-caption{font-size:17px}
+.primary-controls h2{font-size:20px;line-height:1.3;margin:0}
+.group-heading{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;min-height:50px}
+.group-heading button,.group-action{font-size:17px;font-weight:700}
 .primary-controls .actions{gap:14px;min-height:50px}
-#settings-design button{font-weight:700}
+.inline-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.inline-controls button{white-space:nowrap}
+#settings-border{grid-column:span 2}
+#settings-artwork{grid-column:1/-1}
 #colors{align-items:start}
 #colors label{font-weight:400!important;color:var(--ink)!important}
 #colors input[type=color]{cursor:pointer;height:48px}
-.advanced{display:grid;gap:4px;min-width:0}
 .advanced-group{min-width:0}
-.advanced-group>summary{min-height:52px;font-size:19px;font-weight:700}
-.advanced-group .grid{padding:6px 0 20px}
-.advanced .actions{gap:16px}
+.advanced-group>summary{min-height:50px;font-size:18px;font-weight:400}
+.advanced-group .grid{padding:0 0 10px}
+#settings-type .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#settings-artwork .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#settings-design .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px;align-items:end}
 .full{grid-column:1/-1}
 label,.caption{display:grid;min-width:0;gap:5px;font-size:17px;font-weight:400}
@@ -79,8 +84,8 @@ dialog::backdrop{background:#11110f75}
 #draw-apply{font-weight:700}
 .draw-scroll{max-height:38dvh}
 @media(max-width:980px){
- .primary-controls{grid-template-columns:1fr 1fr;gap:18px 24px}
- #settings-colors{grid-column:1/-1;max-width:none}
+ .primary-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px}
+ #settings-border{grid-column:auto}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:620px){
@@ -88,7 +93,8 @@ dialog::backdrop{background:#11110f75}
  button,summary{font-size:17px;min-height:50px}
  main{gap:20px;margin:22px auto}
  .primary-controls{grid-template-columns:1fr;gap:20px}
- #settings-colors{grid-column:auto}
+ #settings-border,#settings-artwork{grid-column:auto}
+ .group-heading button,.group-action{font-size:17px}
  .grid{gap:12px}
  #colors,#ends{grid-template-columns:repeat(3,minmax(0,1fr))}
  #colors label,#ends label{font-size:16px}
@@ -97,32 +103,20 @@ dialog::backdrop{background:#11110f75}
  dialog{padding:14px}
  #draw-preview{max-height:100px}
 }
-@media(max-width:360px){.grid{grid-template-columns:1fr}}
+@media(max-width:360px){.grid,#settings-design .grid,#settings-type .grid,#settings-artwork .grid{grid-template-columns:1fr}.inline-controls{grid-template-columns:1fr;gap:0}.inline-controls button{white-space:normal}}
 </style>
-<header><h1>scarf</h1><div class="actions"><button id="shuffle">randomize</button><button id="reset">reset</button><button id="save">save PNG</button></div></header>
+<header><h1>scarf</h1><div class="actions"><button id="shuffle">randomize all</button><button id="reset">reset</button><button id="save">save PNG</button></div></header>
 <div id="view"><canvas id="scarf-preview" width="3352" height="634" aria-label="Knitted scarf preview"></canvas></div>
 <footer><span><span id="dims"></span></span><span id="notice" role="status"></span><button id="zoom">zoom in</button></footer>
 <main>
 <div class="primary-controls">
-<section id="settings-type" aria-label="Text">
-<h2>text</h2>
-<label>word or phrase<input id="words" value="KEEGAN.BIZ" maxlength="40"></label>
+<section id="settings-type" aria-label="Text and lettering">
+<div class="group-heading"><h2>text &amp; lettering</h2></div>
+<div class="inline-controls"><label>word or phrase<input id="words" value="KEEGAN.BIZ" maxlength="40"></label><button type="button" id="word" class="group-action">random word</button></div>
 <label class="row"><input type="checkbox" id="show" checked>show text</label>
-</section>
-<section id="settings-design" aria-label="Design">
-<h2>design</h2>
-<label>body pattern<select id="pattern"></select></label>
-<div class="actions"><button type="button" id="draw-pattern">draw on scarf</button><button type="button" id="draw-remove" hidden>remove drawing</button></div>
-</section>
-<section id="settings-colors" aria-label="Colors">
-<h2>yarn colors</h2><div id="colors" role="group" aria-label="Yarn colors"></div>
-</section>
-</div>
-<section class="advanced" aria-label="More settings">
-<details class="advanced-group" name="scarf-advanced"><summary>lettering</summary><div class="grid">
-<label class="full">font<select id="font"></select></label>
+<div class="inline-controls"><label>font<select id="font"></select></label><button type="button" id="type" class="group-action">random type</button></div>
+<details class="advanced-group"><summary>lettering adjustments</summary><div class="grid">
 <label class="full">find a font<input id="search" type="search"></label>
-<div class="actions full"><button id="word">random word</button><button id="type">random type</button></div>
 <label class="full">text thickness<select id="weight"><option value="0">normal (font as chosen)</option><option value="1">1 stitch thicker</option><option value="2">2 stitches thicker</option></select></label>
 <label>width<input id="widthPct" type="range" min="40" max="100" value="95"></label>
 <label>height<input id="heightPct" type="range" min="25" max="100" value="95"></label>
@@ -136,28 +130,44 @@ dialog::backdrop{background:#11110f75}
 <label>vertical position<input id="rise" type="range" min="-8" max="8" value="0"></label>
 <label class="full">distortion<input id="wave" type="range" min="-5" max="5" value="0"></label>
 </div></details>
-<details class="advanced-group" name="scarf-advanced"><summary>length, border &amp; ends</summary><div class="grid">
+</section>
+<section id="settings-design" aria-label="Body">
+<div class="group-heading"><h2>body</h2><button type="button" id="random-pattern">random pattern</button></div>
+<label>body pattern<select id="pattern"></select></label>
+<div class="grid">
 <label>length<select id="length"><option>regular</option><option>long</option></select></label>
 <label>pattern size<input type="range" id="size" min="1" max="42" value="16"></label>
-<button id="random-design" class="full">random design</button>
-<label class="full">border<select id="edge"></select></label>
+</div>
+<div class="actions"><button type="button" id="draw-pattern">draw on scarf</button><button type="button" id="draw-remove" hidden>remove drawing</button></div>
+</section>
+<section id="settings-colors" aria-label="Yarn colors">
+<div class="group-heading"><h2>yarn colors</h2><button type="button" id="random-colors">random colors</button></div>
+<label>number of yarn colors<select id="count"></select></label>
+<div id="colors" role="group" aria-label="Yarn colors"></div>
+</section>
+<section id="settings-border" aria-label="Border and ends">
+<div class="group-heading"><h2>border &amp; ends</h2><button type="button" id="random-design">random border &amp; ends</button></div>
+<div class="grid">
+<label>border<select id="edge"></select></label>
 <label>left end<select id="panels"></select></label><label>right end<select id="right"></select></label>
-<label class="row full"><input type="checkbox" id="flip" checked>mirror right end</label>
+<label class="row"><input type="checkbox" id="flip" checked>mirror right end</label>
 <label>end panel width<input id="zone" type="range" min="36" max="108" value="72"></label>
 <label>band width<input id="bands" type="range" min="3" max="18" value="8"></label>
-</div></details>
-<details class="advanced-group" name="scarf-advanced"><summary>yarn &amp; fringe</summary><div class="grid">
-<label>number of yarn colors<select id="count"></select></label>
-<button id="random-colors">random colors</button>
-<div class="full"><span class="control-caption">fringe yarns</span><div id="ends" role="group" aria-label="Fringe yarns"></div></div>
-</div></details>
-<details class="advanced-group" name="scarf-advanced"><summary>image artwork</summary><div class="grid">
+</div>
+</section>
+<section id="settings-fringe" aria-label="Fringe yarns">
+<div class="group-heading"><h2>fringe</h2><button type="button" id="random-fringe">random fringe</button></div>
+<div id="ends" role="group" aria-label="Fringe yarns"></div>
+</section>
+<section id="settings-artwork" aria-label="Image artwork">
+<details class="advanced-group"><summary>image artwork</summary><div class="grid">
 <label class="full">center artwork (PNG or SVG)<input id="center-art" type="file" accept=".png,.svg,image/png,image/svg+xml"></label>
 <span class="caption" id="center-art-status" role="status"></span><button type="button" id="center-art-clear" hidden>remove center artwork</button>
 <label class="full">end artwork (PNG or SVG)<input id="end-art" type="file" accept=".png,.svg,image/png,image/svg+xml"></label>
 <span class="caption" id="end-art-status" role="status"></span><button type="button" id="end-art-clear" hidden>remove end artwork</button>
 </div></details>
 </section>
+</div>
 </main>
 <dialog id="draw-editor" aria-labelledby="draw-title">
  <div class="draw-head"><h2 id="draw-title">draw on scarf</h2><button type="button" id="draw-cancel">cancel</button></div>
@@ -1113,41 +1123,61 @@ $('shuffle').onclick=()=>{
  if(val('shadowColor')===1&&num('shade'))$('shadowColor').selectedIndex=0;
  refresh()
 };
-function randomColors(n,all){
+function randomPalette(n,all){
  // Reserve the darkest and lightest yarns for ground and lettering.
- const set=bookColors.get(n)().slice().sort((a,b)=>brightness(a)-brightness(b));
+ const set=bookColors.get(Math.min(n,4))().slice();
+ // Wada's book has two-, three- and four-color combinations. When five yarns
+ // are selected manually, keep that count and add one distinct book color.
+ if(n===5)set.push(pick(wadaPalettes.flat().filter(color=>!set.includes(color))));
+ set.sort((a,b)=>brightness(a)-brightness(b));
  set.splice(1,0,set.pop());
  if(random()<.25)[set[0],set[1]]=[set[1],set[0]];
  inks.slice(0,n).forEach((e,i)=>e.value=set[i]);
  $('count').value=n;palette(all);
  if(all){
   $('lineColor').selectedIndex=0;$('shadowColor').selectedIndex=pick(n>2?[0,2,n-1]:[0,1]);
- }else manualDyes.clear();
+ }
+}
+function randomFringe(n){
+ manualDyes.clear();
  const solid=random()<.48,first=integer(0,n-1);
  strands.forEach((e,i)=>e.selectedIndex=solid||!i?first:integer(0,n-1));
+}
+function randomColors(n,all){
+ randomPalette(n,all);
+ randomFringe(n);
+}
+function randomBodyPattern(){
+ const kind=styleChoice(),simple=kind==='simple',plain=kind==='plain';
+ if(plain||simple)$('pattern').selectedIndex=plain?0:integer(1,7);
+ else $('pattern').value=pick(Object.keys(stitch).filter(k=>abstract.has(k)===(kind==='abstract')));
+ $('size').value=val('pattern')>=8?pick([12,12,24]):integer(8,34);
+ return kind;
+}
+function randomTrim(quiet,all){
+ $('edge').selectedIndex=pick([0,0,1,2,3,4,5]);
+ if(all)$('frame').selectedIndex=pick([0,0,1,1,2,3]);
+ const [left,right,mirror]=chooseEnds(quiet);
+ $('panels').selectedIndex=left;
+ $('right').selectedIndex=right;
+ $('flip').checked=mirror;
+ $('zone').value=integer(55,89);$('bands').value=integer(5,14);
 }
 function randomDesign(all){
  removeDrawing();
  removeArtwork('end');removeArtwork('center');
  $('length').selectedIndex=lengthChoice();
- const kind=styleChoice(),simple=kind==='simple',plain=kind==='plain';
- if(plain||simple)$('pattern').selectedIndex=plain?0:integer(1,7);
- else $('pattern').value=pick(Object.keys(stitch).filter(k=>abstract.has(k)===(kind==='abstract')));
- $('size').value=val('pattern')>=8?pick([12,12,24]):integer(8,34);
- $('edge').selectedIndex=pick([0,0,1,2,3,4,5]);
- if(all)$('frame').selectedIndex=pick([0,0,1,1,2,3]);
- const [left,right,mirror]=chooseEnds(plain||simple);
- $('panels').selectedIndex=left;
- $('right').selectedIndex=right;
- $('flip').checked=mirror;
- $('zone').value=integer(55,89);$('bands').value=integer(5,14);
+ const kind=randomBodyPattern(),simple=kind==='simple',plain=kind==='plain';
+ randomTrim(plain||simple,all);
  if(all&&!val('frame')&&!plain){
   $('stroke').value=3;
   if(num('count')===2||!simple)$('frame').selectedIndex=3
  }
 }
-$('random-design').onclick=()=>{randomDesign(false);refresh()};
-$('random-colors').onclick=()=>{randomColors(yarnCount(),false);refresh()};
+$('random-pattern').onclick=()=>{randomBodyPattern();refresh()};
+$('random-design').onclick=()=>{randomTrim(val('pattern')<8,false);refresh()};
+$('random-colors').onclick=()=>{randomPalette(+$('count').value,false);refresh()};
+$('random-fringe').onclick=()=>{randomFringe(+$('count').value);refresh()};
 $('reset').onclick=resetScarf;
 resetScarf();
 $('zoom').onclick=()=>{
