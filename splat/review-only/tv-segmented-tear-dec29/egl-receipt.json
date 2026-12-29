@@ -1,0 +1,173 @@
+{
+  "base": "f7a533829c4ce11027c077e85555803f46d5ccba",
+  "shader_sha256": {
+    "vertex": "d74eac3d399a2f1c5d8bbfc58b42d24c0e2c6f11b2788705e427e987c087c938",
+    "frag": "c31b6477d5a3b9bf76ed4d06c01eaa9dad701d2bd81e946f0057e2e6b579e5de",
+    "legacy": "af2ba7a341cf9f6f722807f8e1321894c38d1c4f1fd9ecdf710b5967659f1a82",
+    "tear": "89b9fd660811b382c4f3c37099cce02737b35aec08f92029cf4ab94787bda6d1",
+    "fixed": "3621cb7dd2b9bfae846cb706d8c367d579f604749cec3184c7ce88fbd5356c4f"
+  },
+  "source_geometry_sha256": "27e92eefe6c471188937696a8a867a28475aba0bbc720ec3d8ebd9b3ac0134c1",
+  "method": "Actual run used SHA-pinned expanded full shaders, exact injected blocks and lossless packed original SPZ layer44 coordinates via stdin-equivalent Python -c (no writes). Repro script reconstructs all data from checkout without copying media.",
+  "logs": [
+    {
+      "EGL": [
+        1,
+        5
+      ],
+      "GL_VENDOR": "Mesa",
+      "GL_RENDERER": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "GL_VERSION": "OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1",
+      "GLSL": "OpenGL ES GLSL ES 3.20"
+    },
+    {
+      "full_shader": "baseline",
+      "compile_link": "PASS",
+      "logs": {
+        "vertex": "",
+        "fragment": "",
+        "link": ""
+      },
+      "tv_packet_location": -1
+    },
+    {
+      "full_shader": "legacy",
+      "compile_link": "PASS",
+      "logs": {
+        "vertex": "",
+        "fragment": "",
+        "link": ""
+      },
+      "tv_packet_location": 0
+    },
+    {
+      "full_shader": "tear",
+      "compile_link": "PASS",
+      "logs": {
+        "vertex": "",
+        "fragment": "",
+        "link": ""
+      },
+      "tv_packet_location": 0
+    },
+    {
+      "full_shader": "fixed",
+      "compile_link": "PASS",
+      "logs": {
+        "vertex": "",
+        "fragment": "",
+        "link": ""
+      },
+      "tv_packet_location": 0
+    },
+    {
+      "guard_fixture": "legacy",
+      "compile_link": "PASS",
+      "logs": {
+        "vertex": "",
+        "fragment": "",
+        "link": ""
+      },
+      "packet_loc": 0
+    },
+    {
+      "guard_fixture": "tear",
+      "compile_link": "PASS",
+      "logs": {
+        "vertex": "",
+        "fragment": "",
+        "link": ""
+      },
+      "packet_loc": 0
+    },
+    {
+      "guard_fixture": "fixed",
+      "compile_link": "PASS",
+      "logs": {
+        "vertex": "",
+        "fragment": "",
+        "link": ""
+      },
+      "packet_loc": 0
+    },
+    {
+      "result": "PASS",
+      "checks": 14745,
+      "actual_layer44_points": 857,
+      "non_screen_id_fixtures": 857,
+      "guard_negative_fixtures": 17,
+      "total_points": 1731,
+      "framebuffer": [
+        64,
+        32
+      ],
+      "original_legacy_inert": true,
+      "separate_legacy_guard_repair_changed": 857,
+      "tear_frames": [
+        {
+          "age": 7,
+          "changed": 857,
+          "cpu_categories": {
+            "gap": 240,
+            "ground": 315,
+            "cyan": 44,
+            "magenta": 102,
+            "cobalt": 156
+          }
+        },
+        {
+          "age": 12,
+          "changed": 857,
+          "cpu_categories": {
+            "gap": 245,
+            "ground": 320,
+            "magenta": 98,
+            "cyan": 51,
+            "cobalt": 143
+          }
+        },
+        {
+          "age": 18,
+          "changed": 857,
+          "cpu_categories": {
+            "ground": 319,
+            "gap": 239,
+            "cyan": 35,
+            "magenta": 104,
+            "cobalt": 160
+          }
+        },
+        {
+          "age": 24,
+          "changed": 857,
+          "cpu_categories": {
+            "ground": 328,
+            "gap": 241,
+            "magenta": 99,
+            "cyan": 47,
+            "cobalt": 142
+          }
+        },
+        {
+          "age": 29,
+          "changed": 857,
+          "cpu_categories": {
+            "gap": 245,
+            "ground": 323,
+            "cyan": 41,
+            "magenta": 98,
+            "cobalt": 150
+          }
+        }
+      ],
+      "gpu_cpu_mismatches": 0,
+      "all_gl_errors_zero": true,
+      "alpha_unchanged": true,
+      "fixture": "actual extracted signal vertex blocks on real decoded points and adversarial IDs; original complete vertex and MRT fragment compiled/linked but not full scene drawn"
+    }
+  ],
+  "native_site": false,
+  "native_sorter": false,
+  "native_MRT_draw": false,
+  "notes": "Read-only Mesa shader cache disabled; no system settings changed. Full shaders compiled and linked, minimal real points drawn and read back. No actual full renderer or scene output."
+}
