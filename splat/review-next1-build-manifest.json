@@ -1,5 +1,5 @@
 {
-  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1",
+  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-effectpick1",
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "probe": [
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "build-evidence.js",
-      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1",
-      "sha256": "eaac49f00635f5937d7c96a9442ceb76700eaf645a0d16f7cc03773886d1a377"
+      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-effectpick1",
+      "sha256": "9da4d5c390831179802e3fde0b0bc96313e22fda225ca197d43a247a54e50637"
     },
     {
       "path": "engine/art-direction.js",
@@ -134,8 +134,8 @@
     },
     {
       "path": "engine/scene.js",
-      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1",
-      "sha256": "41005b0e0c42765d0beed65e3e52508a07c825a387f27bd748f6aee07aed7807"
+      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-effectpick1",
+      "sha256": "628f81209076dd332c873a262abcc87e7c0c5dc653e3a76c94efff71dd29167d"
     },
     {
       "path": "engine/shaders.js",
@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "review-next1/index.html",
-      "sha256": "9f2d3406ab44a82e46742ec1b3fe530e83a54193a37dba70f3889c847148b6a6"
+      "sha256": "a1783be7b23686eb80fbd48e18cd3a248eb03882e0a907c7bd167b059a5117d9"
     },
     {
       "path": "mir.js",
@@ -219,8 +219,8 @@
     },
     {
       "path": "scene.js",
-      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1",
-      "sha256": "605fc52acad4b0825eb80e8a53ad626ad97d9112962b58d2113e4232604f9497"
+      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-effectpick1",
+      "sha256": "9c03441b3e7a48be26c8a5b87705e9a942640e9df401089740b0aca43cae87e3"
     },
     {
       "path": "structure.js",
@@ -240,12 +240,12 @@
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "0602c8fe550932d56782b044bc668064def7e689ac471ae6708c0d08cca30134"
+      "sha256": "a860a87457442adc468abc573559cffc2e8777a8a947d33b9eee6d4d9109defa"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "23af0e4d4a9bf5246da27ab781f292fc17a0733d1bd51b65a0b10a7a148ccc58"
+      "sha256": "ac91a9d366bd61f77957828a6b8227d660b23acd77994b218d3f0fa9164ba536"
     },
     {
       "path": "engine/solo-route.js",
@@ -255,17 +255,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "ff38e49e1c6fdc9fde24cbd0ab18f7adcb8b78719a9ef1fe64bd843ae6c5022b"
+      "sha256": "e94b358b71830940d5caaacb6a29ee7bfc256459d9ee3fcec636ee1a69c2b68f"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "b3a64fb66c27335c004e32e0e762b71a2f3ef064a9f89710cd6ac0472e106c24"
+      "sha256": "aa4a24d34db8526dbec0bd7266494360df5bdb41795c5c20b32142a8f7b15afc"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "e8fccabdd12922fdc5006206d012905f43aa0e98cb56ce7c4a4a6fbb7c3f8338"
+      "sha256": "a9361cb81ec98a49683631545d7c4f23cb48a4a0ce30795015a51a8e62eb1a6c"
     },
     {
       "path": "style.css",
@@ -275,7 +275,7 @@
     {
       "path": "source.html",
       "url": "review-next1-source.html",
-      "sha256": "932691d7cee67dd515d82919c64cefb52f5fa7d9bb779ff89a549bed836041a0"
+      "sha256": "e355553335c0705baaee75460d883768e4c31b6d480f01480d0e109beb735770"
     },
     {
       "path": "privacy.html",
@@ -285,22 +285,22 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "f0479c04346c43f88da7edb961769b6dbb985e9b984f9b0ae7ed0350560d708e"
+      "sha256": "3cc9ac4672df356f03bbd80df98c00eec294604a619d713e207a95bfe8524e31"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "1100526aa48a3f119e791675cffdf037e07eed9a8ba35657c13b16faeb9aaef9"
+      "sha256": "b42e7036b5ce285e512332cd2eb420c80f216abec98325231eb44f79dcbc20ad"
     },
     {
       "path": "gansett/index.html",
       "url": "review-next1/gansett/index.html",
-      "sha256": "c33cfad61489bdee746020ea5647c249ecf3f2ddd9166b0a74656f64b2099e41"
+      "sha256": "491cf00bdaeff4c294cad02e21dcd5989909280261ec39986595216ab6279cc8"
     },
     {
       "path": "guinness/index.html",
       "url": "review-next1/guinness/index.html",
-      "sha256": "ae69e0d0e3a35ee885bbb1b110c1a4a66853c7fbc142c68e62bb72b8f73bc0a2"
+      "sha256": "34b8dc590d8cc76d3118cec1bce97cfa8303ea65538d0e72a9fc3d76b937c6af"
     },
     {
       "path": "engine/studies.js",
@@ -371,6 +371,11 @@
       "path": "tools/grade-cue-lease-cpu.mjs",
       "url": "tools/grade-cue-lease-cpu.mjs?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1",
       "sha256": "9c5e242738f02d1a3cc1a6e0728a8d1b1310bc8be7795a6e60066fb795e1e99c"
+    },
+    {
+      "path": "engine/guided-effect-selection.js",
+      "url": "engine/review-next1-guided-effect-selection.js?v=effectpick1",
+      "sha256": "3261c4aed61e03abf2b88758f49f28ac4789fb0a08f08a5c1827a03df11c4e3a"
     }
   ],
   "assets": {
@@ -450,7 +455,8 @@
     "Advanced EyeUpload1 review only: paired-eye study checks exact positive Uint32Array sorter identity and GPU upload/context success before publishing a pupil mask; failure preserves previous resident buffer and original pupils. Ordinary playback, scan assets, shaders, cue attribution, cue lease trace, and can-specific runtimes unchanged. Native visual acceptance not established.",
     "Advanced Measured1 review only: exact guided ID48 predictive macroblock history now decodes the preceding-source field without artificial 1.45 amplification. The dedicated effect fork preserves old effect module and all can-specific imports/ordinary FX17; EyeUpload1 retained. No native visual acceptance.",
     "Advanced CueLease2 review only: correct observed cue attribution and opt-in version-2 CPU receipt. Current accepted typed ordinary sorter upload and GL/context checks, exact owner/session/sequence/epoch/buffer/visible identity; no pending sort, unsupported special studies fail closed and eye guard preserved. No stale receipt or prior weight qualification. Default selectors and normal/can-specific composition modules unchanged. No native visual, audio or GPU completion proof.",
-    "Advanced Residence1 review only: planned subject/object and spatial window crossings share the same 65-second minimum residence clock. Prior silent fixture demonstrated 18 premature rotations. Tested planned sequences now respect residence while ordinary selection, can imports and actual rendering remain unchanged. Source/coarse assumed-ready numerical evidence is not native audiovisual acceptance."
+    "Advanced Residence1 review only: planned subject/object and spatial window crossings share the same 65-second minimum residence clock. Prior silent fixture demonstrated 18 premature rotations. Tested planned sequences now respect residence while ordinary selection, can imports and actual rendering remain unchanged. Source/coarse assumed-ready numerical evidence is not native audiovisual acceptance.",
+    "EffectPick1 review candidate only: semantic identity on Advanced Effects subject switch, neutral Preview if unavailable. No renderer/auto/audio changes. Corresponding-source archive and native browser proof pending; do not publish this candidate."
   ],
   "manifestInventory": {
     "room": [

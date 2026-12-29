@@ -160,7 +160,7 @@
     {
       "path": "index.html",
       "url": "review-next1/index.html",
-      "sha256": "9f2d3406ab44a82e46742ec1b3fe530e83a54193a37dba70f3889c847148b6a6"
+      "sha256": "a1783be7b23686eb80fbd48e18cd3a248eb03882e0a907c7bd167b059a5117d9"
     },
     {
       "path": "mir.js",
@@ -225,12 +225,12 @@
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "0602c8fe550932d56782b044bc668064def7e689ac471ae6708c0d08cca30134"
+      "sha256": "a860a87457442adc468abc573559cffc2e8777a8a947d33b9eee6d4d9109defa"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "23af0e4d4a9bf5246da27ab781f292fc17a0733d1bd51b65a0b10a7a148ccc58"
+      "sha256": "ac91a9d366bd61f77957828a6b8227d660b23acd77994b218d3f0fa9164ba536"
     },
     {
       "path": "engine/solo-route.js",
@@ -240,17 +240,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "ff38e49e1c6fdc9fde24cbd0ab18f7adcb8b78719a9ef1fe64bd843ae6c5022b"
+      "sha256": "e94b358b71830940d5caaacb6a29ee7bfc256459d9ee3fcec636ee1a69c2b68f"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "b3a64fb66c27335c004e32e0e762b71a2f3ef064a9f89710cd6ac0472e106c24"
+      "sha256": "aa4a24d34db8526dbec0bd7266494360df5bdb41795c5c20b32142a8f7b15afc"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "e8fccabdd12922fdc5006206d012905f43aa0e98cb56ce7c4a4a6fbb7c3f8338"
+      "sha256": "a9361cb81ec98a49683631545d7c4f23cb48a4a0ce30795015a51a8e62eb1a6c"
     },
     {
       "path": "style.css",
@@ -260,7 +260,7 @@
     {
       "path": "source.html",
       "url": "review-next1-source.html",
-      "sha256": "932691d7cee67dd515d82919c64cefb52f5fa7d9bb779ff89a549bed836041a0"
+      "sha256": "e355553335c0705baaee75460d883768e4c31b6d480f01480d0e109beb735770"
     },
     {
       "path": "privacy.html",
@@ -270,17 +270,17 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "f0479c04346c43f88da7edb961769b6dbb985e9b984f9b0ae7ed0350560d708e"
+      "sha256": "3cc9ac4672df356f03bbd80df98c00eec294604a619d713e207a95bfe8524e31"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "1100526aa48a3f119e791675cffdf037e07eed9a8ba35657c13b16faeb9aaef9"
+      "sha256": "b42e7036b5ce285e512332cd2eb420c80f216abec98325231eb44f79dcbc20ad"
     },
     {
       "path": "guinness/index.html",
       "url": "review-next1/guinness/index.html",
-      "sha256": "ae69e0d0e3a35ee885bbb1b110c1a4a66853c7fbc142c68e62bb72b8f73bc0a2"
+      "sha256": "34b8dc590d8cc76d3118cec1bce97cfa8303ea65538d0e72a9fc3d76b937c6af"
     },
     {
       "path": "engine/studies.js",
