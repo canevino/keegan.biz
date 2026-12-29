@@ -183,8 +183,13 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
   const horseFills=catalogue.filter(f=>['checks & plaids','woven textures','diamonds & lattices'].includes(f.category)&&f.density>=.12);
   function add(field,layout,plant=false){
     if(layout==='patterned'&&!horsePaletteOK(roles)){let contrast=safe.filter(r=>horsePaletteOK(r)&&colorPathOK(roles,r,polarity)&&colorPathOK(r,entryRoles,polarity));if(contrast.length)roles=pick(contrast);else layout=priorLayout==='hero'?'miniature':'hero';}
-    const length=6000+1000*Math.floor(random()*3),variation=0,horseDefinition=definition(layout,field),mode='field';
-    let horseVisible=layout!=='free'&&!plant,degraded=false;
+    const opening=cues.length===0,length=5500+Math.floor(random()*3300),variation=0,horseDefinition=definition(layout,field),mode='field';
+    let horseVisible=layout!=='free',degraded=false;
+    const central=plant?pick(['horse','symbol','plant motif'],v=>v==='horse'?3:2):layout==='free'&&!opening?pick(['none','symbol'],v=>v==='none'?3:2):'none';
+    if(plant&&central==='horse'){horseVisible=true;Object.assign(horseDefinition,solo(.26,'hero'),{offsetX:0,offsetY:0});}
+    const outerFrame=!opening&&random()<(plant?.65:.72),innerFrame=!opening&&(!plant||central!=='horse')&&random()<.65;
+    const glyphName=central==='plant motif'?'Ivy':pick(['Alphabet','numbers','Claddagh']);
+    const symbol=central==='symbol'||central==='plant motif'?{name:glyphName,index:Math.floor(random()*(glyphName==='numbers'?10:26)),motion:pick(['still','grow','rotate'],m=>m==='still'?2:3),phase:random()*Math.PI*2}:null;
     const period=['steps & zigzags','tiles & patchwork','checks & plaids'].includes(field.category)?tilePeriod(designs[field.name]):null;
     let treatments=['full','full'];if(!plant&&layout==='miniature')treatments.push('orbit','corners','nested');if(!plant&&layout==='hero')treatments.push('corners');if(!plant&&period?.x&&period?.y)treatments.push('diagonal','diagonal');
     const fieldTreatment=pick(treatments);if(fieldTreatment==='orbit'||fieldTreatment==='nested'){horseDefinition.offsetX=0;horseDefinition.offsetY=0;}
@@ -203,7 +208,7 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
     const botany=plant?{species:pick(['ivy','oak','holly','hawthorn','honeysuckle','dogrose']),season:pick(['spring','summer','autumn']),leafForm:'traced',pattern:'single',geometry:'roundel',conform:92,ornament:34,foliage:66,finishLevel:0,bloom:38,curl:24,seed:Math.floor(random()*4294967295)||1,placement:'trained-perimeter',plantCount,routeStyle,pathVariant:Math.floor(random()*4)}:null;
     const borderStyle=layout==='hero'&&shape==='roundel'?pick(['hearts','pearls']):shape==='paisley'?pick(['vine','meander','scallops']):botany?.routeStyle==='tree'?pick(['vine','carnation','meander']):pick(borderFamilies,f=>arrangement.includes('alternate')&&['stars','cartouches','scallops'].includes(f)?3:field.category==='flowers'&&f==='vine'?2:1);
     const outerShape=borderStyle==='scallops'?'scalloped':borderStyle==='stars'||borderStyle==='cartouches'?pick(['chamfer','rectangular']):borderStyle==='pearls'||borderStyle==='hearts'?pick(['rounded','chamfer']):pick(['rectangular','rounded','chamfer']);
-    cues.push({chapter:field.category,layout,mode,field:field.name,secondary:field.name,border:pick(trim),roles:{...roles},phase:{x:0,y:0,scale:1},botany,horseVisible,degraded,frameShape:shape,borderStyle,outerShape,fieldTreatment,period,ornamentChart,centralFlower,horsePattern:layout==='patterned'&&horseFills.length?pick(horseFills).name:null,horseGroup:horseDefinition.kind,horseDefinition:{...horseDefinition},variation,horseLayout:{...horseLayout,underneath:false},horses,ornaments,overlay:0,start:total,length});
+    cues.push({chapter:field.category,layout,mode,outerFrame,innerFrame,symbol,field:field.name,secondary:field.name,border:pick(trim),roles:{...roles},phase:{x:0,y:0,scale:1},botany,horseVisible,degraded,frameShape:shape,borderStyle,outerShape,fieldTreatment,period,ornamentChart,centralFlower,horsePattern:layout==='patterned'&&horseFills.length?pick(horseFills).name:null,horseGroup:horseDefinition.kind,horseDefinition:{...horseDefinition},variation,horseLayout:{...horseLayout,underneath:false},horses,ornaments,overlay:0,start:total,length});
     total+=length;priorLayout=layout;
   }
   const first=remaining.splice(Math.max(0,remaining.findIndex(f=>f.name===initialPattern)),1)[0];
@@ -216,7 +221,7 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
     if(cues.length%2===1){const options=safe.filter(r=>colorPathOK(roles,r,polarity)&&colorPathOK(r,entryRoles,polarity)&&roleDistance(roles,r)>=65).map(r=>({r,d:roleDistance(r,roles)})).sort((a,b)=>a.d-b.d).slice(0,24);if(options.length)roles=pick(options,o=>Math.exp(-o.d/260)).r;}
     // Dedicated botanical leases do not consume a texture or layer plants
     // over horse, rail or woven field. A complete chart follows each one.
-    if(cues.length%13===6&&priorLayout!=='free')add(previous,'free',true);
+    if(cues.length>3&&priorLayout!=='free'&&random()<.095)add(previous,'free',true);
     let layout=takeLayout(next);if(!grids.length&&layout==='grid')layout='miniature';
     // The cycle joins the opening field without an immediate duplicate layout.
     if(remaining.length===0&&layout==='free')layout=priorLayout==='hero'?'miniature':'hero';
@@ -238,6 +243,6 @@ export function validateTapestry(d){
   if(a.horses.length+(a.ornaments?.length||0)!==h.rows*h.cols)failures.push([i,'topology']);
   if(a.horseVisible&&[...a.horses,...(a.ornaments||[])].some(q=>Math.abs(q.x)+q.size/(2*u.x)>.5-EDGE/u.x||Math.abs(q.y)+q.size*HORSE_ASPECT/(2*u.y)>.5-EDGE/u.y))failures.push([i,'horse bounds']);
   if(a.horseVisible&&def.kind!=='single'&&!fits(def,u))failures.push([i,'readability']);
-  if(a.botany&&a.horseVisible)failures.push([i,'plant overlap']);
+  if(a.botany&&a.horseVisible&&(a.horses.length!==1||a.horses[0].x!==0||a.horses[0].y!==0))failures.push([i,'botanical center placement']);
  }return failures;
 }
