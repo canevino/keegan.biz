@@ -1,6 +1,6 @@
-import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, watchYarn } from '/misc/stitch-watch.js?v=watch6';
-import { makeTapestryDirector, projectTapestryLayout } from '/misc/stitch-tapestry-director.js?v=4';
-import { captureLoopChart, loopAt, morphPitch, loopBlend, loopTile } from '/misc/stitch-watch-transition.js?v=2';
+import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, watchYarn } from '/misc/stitch-watch.js?v=watch7';
+import { makeTapestryDirector, projectTapestryLayout } from '/misc/stitch-tapestry-director.js?v=5';
+import { captureLoopChart, loopAt, morphPitch, loopBlend, loopTile } from '/misc/stitch-watch-transition.js?v=3';
 import { createWatchSound } from '/misc/stitch-watch-sound.js?v=watch2';
 import { finiteRecorderWebm } from '/misc/stitch-webm-duration.js?v=1';
 import { createPatterns, categories, labelFor } from '/misc/stitch-patterns.js';
@@ -494,7 +494,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   let botanicalUI=null,botanicalJob=0,botanicalInFlight=false,botanicalRandomizer=null;
   function loadBotanical(){
     if(botanicalLoading||botanicalFactory)return;
-    botanicalLoading=import('/misc/stitch-botany-study.js?v=2').then(module=>{
+    botanicalLoading=import('/misc/stitch-botany-study.js?v=3').then(module=>{
       if(typeof module.createBotanicalStudy!=='function')throw Error('botanical generator unavailable');
       botanicalFactory=module.createBotanicalStudy;botanicalRandomizer=module.randomBotanicalSettings;
       botanicalUI=module.makeBotanicalControls(settings=>requestBotanical(settings),settings=>{
@@ -894,7 +894,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     const priorExport=copyWatchCanvas(canvas),colors=activeYarns().slice();
     const priorExportChart=captureLoopChart(art,pitch);
     const state={prior,priorExport,priorChart,priorExportChart,previewMorph:null,exportMorph:null,elapsed:0,last:performance.now(),paused:false,bank:new Map(),controller:new AbortController(),media:null,deferFit:false,grid:null,exportGrid:null,sourceType:texture.value,botanicalCharts:new Map(),botanicalJobs:new Map(),botanicalFailed:new Set()};
-    try{state.director=makeTapestryDirector({seed:seedWatch(pattern.value,colors),initialYarns:colors,initialPattern:pattern.value,palettes:[...wadaPalettes,['006a44','fdb913','c1272d']],designs,viewport:{width:fullGrid.width,height:fullGrid.height,pitch:watchPitchFor(fullGrid)}});}
+    try{state.director=makeTapestryDirector({seed:seedWatch(pattern.value,colors),initialYarns:colors,initialPattern:pattern.value,palettes:[...wadaPalettes,['006a44','fdb913','c1272d']],designs,categories,viewport:{width:fullGrid.width,height:fullGrid.height,pitch:watchPitchFor(fullGrid)}});}
     catch{discardCanvas(prior);discardCanvas(priorExport);return;}
     watch=state;transition=null;clearTimeout(timer);video?.pause();
     // Use the same first-party sound. Start both zero/active gain streams
@@ -917,10 +917,9 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     // Actual site Botanical converter. Render the planned plant once, off
     // screen; subsequent Watch frames only sample counted yarn roles.
     const job=(state.botanicalSerial||Promise.resolve()).then(async()=>{
-      const factory=botanicalFactory||(await import('/misc/stitch-botany-study.js?v=2')).createBotanicalStudy;
+      const factory=botanicalFactory||(await import('/misc/stitch-botany-study.js?v=3')).createBotanicalStudy;
       if(watch!==state||state.controller.signal.aborted)return null;
-      const tall=descriptor.placement==='side-arches';
-      const chart=await factory(descriptor,tall?{width:64,height:96,fieldWidth:52,fieldHeight:82}:{width:72,height:80,fieldWidth:60,fieldHeight:68});
+      const chart=await factory(descriptor,{width:104,height:146,fieldWidth:98,fieldHeight:140});
       if(watch===state&&!state.controller.signal.aborted)state.botanicalCharts.set(key,chart);
       return chart;
     }).catch(()=>{if(watch===state)state.botanicalFailed.add(key);return null;}).finally(()=>state.botanicalJobs.delete(key));
@@ -947,19 +946,11 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     return group[variant]??(group[variant]=tintTile(atlas[variant],color,width));
   }
   function projectWatchShot(shot,grid){
-    const viewport={width:grid.width,height:grid.height,pitch:grid.pitch};
-    const a=projectTapestryLayout(shot.cue,viewport),b=projectTapestryLayout(shot.next,viewport);
-    if(!a||!b)return false;
-    const lerp=(x,y)=>x+(y-x)*shot.p;
-    shot.horses=a.horses.map((h,i)=>Object.fromEntries(['x','y','size'].map(k=>[k,lerp(h[k],b.horses[i][k])])));
-    const safeFrame=q=>{
-      if(q.layout.frame!=='panel'&&q.layout.frame!=='heraldic')return q.layout.frame;
-      const min=Math.min(grid.width,grid.height),p=grid.pitch;
-      return q.horses.every(h=>Math.abs(h.x*grid.width)+h.size*min*.54+2.4*p<=grid.width/2-10*p&&
-        Math.abs(h.y*grid.height)+h.size*min*(139/192)*.58+2.7*p<=grid.height/2-10*p)?q.layout.frame:'whole-grid';
-    };
-    shot.frameFrom=safeFrame(a);shot.frameTo=safeFrame(b);
-    shot.horseLayout={...a.layout,underneath:shot.horseLayout.underneath,box:Object.fromEntries(['left','right','top','bottom'].map(k=>[k,lerp(a.layout.box[k],b.layout.box[k])]))};
+    const viewport={width:grid.width,height:grid.height,pitch:grid.pitch},cue=shot.layoutCue||shot.cue;
+    if(!shot.horsePresence){shot.horses=[];return true;}
+    const actual=projectTapestryLayout(cue,viewport);
+    if(!actual)return false;
+    shot.horses=actual.horses;shot.horseLayout=actual.layout;
     return true;
   }
   function paintWatch(normal,context){
@@ -1025,8 +1016,8 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     const width=Math.round(w*scale),height=Math.round(h*scale);
     if (fullGrid && preview.width===width && preview.height===height) return;
     if(watch){
-      const cue=watch.director.at(Math.max(0,watch.elapsed-WATCH_DURATION)).cue,viewport={width,height,pitch:watchPitchFor({width,height})};
-      if(!projectTapestryLayout(cue,viewport))return; // keep admitted canvas, CSS fits it
+      const viewport={width,height,pitch:watchPitchFor({width,height})};
+      if(watch.director.cues.some(c=>c.horseVisible&&!projectTapestryLayout(c,viewport)))return; // keep admitted canvas, CSS fits it
     }
     preview.width=width;
     preview.height=height;
