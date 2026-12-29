@@ -1,6 +1,6 @@
-import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, watchYarn } from '/misc/stitch-watch.js?v=watch8';
-import { makeTapestryDirector, projectTapestryLayout } from '/misc/stitch-tapestry-director.js?v=7';
-import { captureLoopChart, loopAt, morphPitch, loopBlend, loopTile } from '/misc/stitch-watch-transition.js?v=3';
+import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, watchYarn } from '/misc/stitch-watch.js?v=watch10';
+import { makeTapestryDirector, projectTapestryLayout, projectTapestryTransition } from '/misc/stitch-tapestry-director.js?v=8';
+import { captureLoopChart, loopAt, morphPitch, loopBlend, loopTile, motifLoopBlend, blendYarnColor } from '/misc/stitch-watch-transition.js?v=4';
 import { createWatchSound } from '/misc/stitch-watch-sound.js?v=watch2';
 import { finiteRecorderWebm } from '/misc/stitch-webm-duration.js?v=1';
 import { createPatterns, categories, labelFor } from '/misc/stitch-patterns.js';
@@ -246,6 +246,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   }
 
   let atlas, gauge;
+  const yarnTileInfo=new WeakMap();
   function tintTile(source, color, width) {
     const tile = document.createElement('canvas');
     tile.width = tile.height = width;
@@ -256,6 +257,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     g.fillRect(0,0,tile.width,tile.height);
     g.globalCompositeOperation = 'destination-in';
     g.drawImage(source,0,0,width,width);
+    yarnTileInfo.set(tile,{color,variant:Math.max(0,atlas?.indexOf(source)??0)});
     return tile;
   }
   const actions=control('tools'), files=control('files'), create=control('create');
@@ -828,11 +830,28 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
       grid=state[key]=layout(width,height,p,'jersey');grid.pitch=p;
     }
     const size=Math.ceil(p*2);
+    const ground=chart=>{const n=new Map();for(const t of chart.tiles){const c=yarnTileInfo.get(t)?.color;if(c)n.set(c,(n.get(c)||0)+1);}return [...n].sort((a,b)=>b[1]-a[1])[0]?.[0];};
+    const colorKey=key+'Colors';let bounds=state[colorKey];
+    if(!bounds||bounds.source!==from)bounds=state[colorKey]={source:from,a:ground(from),b:ground(to)};
+    const support=(chart,u,v,bg)=>[[chart.pitch/chart.width,0],[-chart.pitch/chart.width,0],[0,chart.pitch*.75/chart.height],[0,-chart.pitch*.75/chart.height]].reduce((n,[dx,dy])=>{const c=yarnTileInfo.get(loopAt(chart,u+dx,v+dy))?.color;return n+Number(!!c&&c!==bg);},0);
+    const tint=(color,variant)=>{state.morphTint??=new Map();const key=size+'|'+variant+'|'+color;let tile=state.morphTint.get(key);
+      if(!tile){if(state.morphTint.size>=144)state.morphTint.delete(state.morphTint.keys().next().value);tile=tintTile(atlas[variant],color,Math.min(gauge,size));state.morphTint.set(key,tile);}return tile;};
     context.fillStyle='#1c1017';context.fillRect(0,0,width,height);
     for(const cell of grid.cells){
-      const u=cell.x*p/width,v=cell.y*p*.75/height;
-      const a=loopAt(from,u,v),b=loopAt(to,u,v),weight=loopBlend(u,v,progress);
-      cell.shown=loopTile(a,b,weight);
+      const u=cell.x*p/width,v=cell.y*p*.75/height,a=loopAt(from,u,v),b=loopAt(to,u,v);
+      const ai=yarnTileInfo.get(a),bi=yarnTileInfo.get(b);
+      let weight=loopBlend(u,v,progress);
+      if(progress>0&&progress<1&&ai&&bi&&bounds.a&&bounds.b){
+        const oldFg=ai.color!==bounds.a,newFg=bi.color!==bounds.b;
+        if(oldFg===newFg&&ai.color!==bi.color){
+          // One opaque physical yarn tile. Recolor shared motifs without
+          // layering silhouettes or repeatedly fading the entire swatch.
+          const chosen=weight<.5?ai:bi;cell.shown=tint(blendYarnColor(ai.color,bi.color,progress),chosen.variant);
+        }else{
+          if(oldFg!==newFg)weight=motifLoopBlend(progress,oldFg,newFg,support(from,u,v,bounds.a),support(to,u,v,bounds.b));
+          cell.shown=loopTile(a,b,weight);
+        }
+      }else cell.shown=loopTile(a,b,weight);
       if(cell.shown)context.drawImage(cell.shown,cell.left,cell.top,size,size);
     }
     return true;
@@ -954,11 +973,10 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     return group[variant]??(group[variant]=tintTile(atlas[variant],color,width));
   }
   function projectWatchShot(shot,grid){
-    const viewport={width:grid.width,height:grid.height,pitch:grid.pitch},cue=shot.layoutCue||shot.cue;
-    if(!shot.horsePresence){shot.horses=[];shot.ornaments=[];return true;}
-    const actual=projectTapestryLayout(cue,viewport);
-    if(!actual)return false;
-    shot.horses=actual.horses;shot.ornaments=actual.ornaments;shot.horseLayout=actual.layout;
+    const viewport={width:grid.width,height:grid.height,pitch:grid.pitch};
+    if((shot.cue.horseVisible&&!projectTapestryLayout(shot.cue,viewport))||(shot.next.horseVisible&&!projectTapestryLayout(shot.next,viewport)))return false;
+    const posed=projectTapestryTransition(shot.cue,shot.next,shot.p,viewport);
+    shot.horses=posed.horses;shot.ornaments=posed.ornaments;shot.horseLayout=posed.horseLayout;shot.horsePresence=posed.presence;
     return true;
   }
   function paintWatch(normal,context){
@@ -1001,7 +1019,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     else{
       state[morphKey]=null;
       discardCanvas(state.prior);discardCanvas(state.priorExport);state.prior=state.priorExport=null;
-      state.priorChart=state.priorExportChart=null;
+      state.priorChart=state.priorExportChart=null;state.morphTint?.clear();state.previewMorphColors=state.exportMorphColors=null;
     }
   }
   function animateWatch(){
