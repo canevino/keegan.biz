@@ -2671,11 +2671,47 @@
     {label:'cut time',pulse:'half-note',factor:2,units:4,tempo:34,min:26,max:55},
     {label:'6/8',pulse:'dotted-quarter',factor:1.5,units:3,tempo:54,min:32,max:75}
   ];
-  function scoreDynamics(index,unitPosition,meter){
-    // Repeatable small dynamics, never a change to pitch, onset or score duration.
+  function scorePhraseProgress(sequence,tuneIndex){
+    // One gentle arch over each existing, contiguous phrase. Written units
+    // (including rests) determine progress; no event timing is altered.
+    const progress=new Array(sequence.length);
+    for(let first=0;first<sequence.length;){
+      const tag=scorePhrase(sequence[first],tuneIndex);
+      let last=first+1;
+      while(last<sequence.length&&scorePhrase(sequence[last],tuneIndex)===tag)last++;
+      let span=0;
+      for(let i=first;i<last;i++)span+=sequence[i].sourceUnits+sequence[i].sourceRest;
+      let elapsed=0;
+      for(let i=first;i<last;i++){
+        progress[i]=span>0?(elapsed+sequence[i].sourceUnits*.5)/span:.5;
+        elapsed+=sequence[i].sourceUnits+sequence[i].sourceRest;
+      }
+      first=last;
+    }
+    return progress;
+  }
+  function scoreDynamics(index,unitPosition,meter,phraseProgress){
+    // A phrase breathes in and out, rather than every note wavering in volume.
+    // Accent the existing pulse slightly; never retime or repitch the recording.
     const pulse=Math.abs(unitPosition/meter.units-Math.round(unitPosition/meter.units))<.0001;
-    const contour=.965+.035*Math.sin(index*1.67)+.025*Math.sin(index*.41);
-    return {gain:Math.max(.88,Math.min(1.08,contour+(pulse?.045:0))),pulse};
+    const progress=Math.max(0,Math.min(1,phraseProgress));
+    const contour=.915+.115*Math.sin(Math.PI*progress);
+    return {gain:Math.max(.89,Math.min(1.075,contour+(pulse?.035:0))),pulse};
+  }
+  function scoreVoiceMultipliers(parts,dynamics){
+    // The free-play gains deliberately recess the reedy concertina. Here it
+    // sometimes carries the tune, so compensate moderately, not by guessing
+    // recording loudness. These are nominal linear gains, not measured LUFS.
+    const lead=parts[0].sample;
+    const melodyTrim={concertina:1.18,guitar:.89,mandolin:1};
+    const weights=parts.map((part,j)=>j===0?.94*(melodyTrim[lead.instrument]??1):part.gain);
+    const nominal=sample=>{const range=gainRange(sample);return (range[0]+range[1])/2};
+    const melody=nominal(lead)*weights[0];
+    const support=parts.slice(1).reduce((sum,part,j)=>sum+nominal(part.sample)*weights[j+1],0);
+    // Leave headroom for the lead even in the existing three-voice passages.
+    // No added notes, substitutions or changes to the harmony selection.
+    const trim=support>0?Math.min(1,melody*.90/support):1;
+    return weights.map((weight,j)=>weight*(j===0?1:trim)*dynamics.gain);
   }
   // The original scored melody remains the timing and pitch authority.
   // Only exact, measured natural recordings are used; suffixes are instrument-relative.
@@ -2814,6 +2850,7 @@
     if(!Number.isFinite(pace)||pace<meter.min||pace>meter.max)throw Error('Choose '+meter.min+'–'+meter.max+' BPM.');
     const unit=30/(pace*meter.factor);let pos=0,phrase=-1,lastPhrase=null,lastChordPosition=-Infinity;
     const tuneIndex=+choice.value;
+    const phraseProgress=scorePhraseProgress(song.seq,tuneIndex);
     const sequence=song.seq.map((e,i)=>{
       const sample=SAMPLES.find(s=>s.filename===registers.get(keyFor(e)).value);
       const duration=e.sourceUnits*unit,rest=e.sourceRest*unit;
@@ -2821,11 +2858,12 @@
       const tag=scorePhrase(e,tuneIndex),next=song.seq[i+1],phraseStart=tag!==lastPhrase;
       if(phraseStart){phrase++;lastPhrase=tag;}
       const phraseEnd=!next||scorePhrase(next,tuneIndex)!==tag;
-      const dynamics=scoreDynamics(i,pos,meter);
+      const dynamics=scoreDynamics(i,pos,meter,phraseProgress[i]);
       const parts=scoreVoices(sample,{meter,phrase,phraseStart,phraseEnd,position:pos,duration,index:i,tuneIndex,lastChordPosition});
       if(parts.length===3)lastChordPosition=pos;
       pos+=e.sourceUnits+e.sourceRest;
-      return {sample:parts[0].sample,samples:parts.map(v=>v.sample),parts,duration,rest,dynamics,phraseEnd};
+      const mix=scoreVoiceMultipliers(parts,dynamics);
+      return {sample:parts[0].sample,samples:parts.map(v=>v.sample),parts,duration,rest,dynamics,mix,phraseEnd};
     });
     return {sequence,source:true};
   }
@@ -2864,7 +2902,7 @@
               gate.gain.setValueAtTime(1,start);
               gate.gain.setValueAtTime(1,start+envelope.releaseStart);
               gate.gain.linearRampToValueAtTime(.0001,start+envelope.end);
-              const node=scheduleVoice(v,buffer,start,gate,(j===0?.94:e.parts[j].gain)*e.dynamics.gain,true);
+              const node=scheduleVoice(v,buffer,start,gate,e.mix[j],true);
               node._scoreGate=gate;r.nodes.add(node);node.stop(start+envelope.end);r.finishAt=Math.max(r.finishAt,start+envelope.end);
               node.addEventListener('ended',()=>{r.nodes.delete(node);gate.disconnect()},{once:true});
             }
