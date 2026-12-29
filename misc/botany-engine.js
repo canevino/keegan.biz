@@ -2079,7 +2079,7 @@ window.MS=window.MS||{};
    return path;
  }
  function project(stem,plan,s){
-   const rest=stem.rest,guide=stem.guidePoints,k=plan.structure,f=s.conform/100;
+   const rest=stem.rest,guide=stem.guidePoints||rest,k=plan.structure,f=stem.guidePoints?s.conform/100:0;
    const radial=k==='gothic-radial',coil=k==='celtic-double-spiral';
    const parent=stem.parent,idx=stem.socket||0;
    const root=parent?parent.drawnPoints[idx]:radial?M.pt(rest[0],guide[0],f):rest[0];
