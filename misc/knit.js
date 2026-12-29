@@ -1,5 +1,5 @@
-import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, botanicalInteriorClear, watchYarn } from '/misc/stitch-watch.js?v=watch11';
-import { makeTapestryDirector, projectTapestryLayout, projectTapestryTransition } from '/misc/stitch-tapestry-director.js?v=9';
+import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, botanicalInteriorClear, watchYarn } from '/misc/stitch-watch.js?v=watch12';
+import { makeTapestryDirector, projectTapestryLayout, projectTapestryTransition } from '/misc/stitch-tapestry-director.js?v=10';
 import { captureLoopChart, loopAt, morphPitch, loopBlend, loopTile, motifLoopBlend, blendYarnColor } from '/misc/stitch-watch-transition.js?v=5';
 import { createWatchSound } from '/misc/stitch-watch-sound.js?v=watch2';
 import { finiteRecorderWebm } from '/misc/stitch-webm-duration.js?v=1';
@@ -947,6 +947,14 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
         catch{}
       }
       if(!chart&&watch===state&&!state.controller.signal.aborted)chart=await factory({...descriptor,routeStyle:descriptor.routeStyle==='weave'?'perimeter':descriptor.routeStyle},size);
+      if(chart&&descriptor.interior&&watch===state&&!state.controller.signal.aborted){
+        // Atomic store: a late/failed interior raster cannot alter a frozen
+        // cue halfway through display. One bounded extra, independent render.
+        try{
+          const interior=await factory(descriptor.interior,{width:48,height:64,fieldWidth:42,fieldHeight:58});
+          if(interior?.data?.length===interior.width*interior.height&&interior.data.some(v=>v>0))chart={...chart,interior};
+        }catch{} // retain the known counted motif fallback
+      }
       if(watch===state&&!state.controller.signal.aborted)state.botanicalCharts.set(key,chart);
       return chart;
     }).catch(()=>{if(watch===state)state.botanicalFailed.add(key);return null;}).finally(()=>state.botanicalJobs.delete(key));
