@@ -72,3 +72,31 @@ body:not(.testing) .test-only,body:not(.testing) #modeToggle,body:not(.testing) 
 #testCameraControls{margin:8px 0 12px}#testCameraHint{font-size:11px;color:var(--muted);margin:0 0 5px;line-height:1.5}
 
 #watchOnly{border:1px solid currentColor;padding:9px 14px;margin:4px 0 14px}#musicPanel:where(:not([hidden])) ~ #sourceGate,body:has(#musicPanel:not([hidden])) #sourceGate{display:none}#editVisuals{margin-right:14px}#liveInput details{margin-top:12px}
+
+/* Black Splat chrome: only interface color, independent of the rendered scene. */
+:root{--site-green:#006a44;--site-red:#c1272d;--site-yellow:#fdb913;--chrome-black:#000;--chrome-green:#00a66a;--chrome-red:#f05d63;--chrome-yellow:var(--site-yellow);--chrome-muted:#bcbcbc;--chrome-line:#383838;--ink:var(--chrome-green);--accent:var(--chrome-yellow);color-scheme:dark}
+header{color:var(--chrome-green);text-shadow:0 1px 6px #000}
+header a{background:var(--chrome-black);color:var(--chrome-green)}
+footer{color:var(--chrome-green);text-shadow:0 1px 5px #000}
+footer nav,#musicPanel,#effectsPanel,#testPanel,.panelhead,#sourceGate,#loading,#notice{--ink:var(--chrome-green);--muted:var(--chrome-muted);--panel:var(--chrome-black);--line:var(--chrome-line);--accent:var(--chrome-yellow);background:var(--chrome-black);color:var(--chrome-green);color-scheme:dark}
+#musicPanel,#effectsPanel,#testPanel{scrollbar-color:#555 #000}
+#musicPanel .panelhead,#effectsPanel .panelhead,#testPanel .panelhead{border-color:var(--chrome-line)}
+label select,.inputrow input,#musicPanel select,#effectsPanel select,#testPanel select{background:#111;color:var(--chrome-green);border-color:var(--chrome-line);color-scheme:dark}
+#musicPanel .source-line,#musicPanel .analysis-overview h2,#musicPanel #debugMapping,#debugModel,#musicPanel details>summary,#effectsPanel details>summary,#musicPanel code,#effectsPanel code,#testPanel code{color:var(--chrome-green)}
+#musicPanel #scoreState,#testPanel #testProgress,#testMetrics{color:var(--chrome-muted)}
+#testCurrent,#chapterStatus{color:var(--chrome-yellow)}
+#musicPanel .primary-action,#musicPanel button.primary-action:not(:disabled),#testPanel #testReplay,#connectMusic:not(:disabled){background:var(--chrome-black);color:var(--chrome-yellow)}
+#musicPanel .primary-action:is(:hover,:focus-visible,[aria-pressed=true],[aria-expanded=true]):not(:disabled),#musicPanel button.primary-action:not(:disabled):is(:hover,:focus-visible,[aria-pressed=true],[aria-expanded=true]),#testPanel #testReplay:is(:hover,:focus-visible):not(:disabled){background:var(--chrome-black);color:var(--chrome-green)}
+:is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading) button:is(:hover,[aria-pressed=true],[aria-expanded=true]):not(:disabled),#queue li button[aria-current=true]{color:var(--chrome-yellow)}
+#musicPanel .source-tabs button[aria-pressed=true],#queue li button[aria-current=true],footer nav button[aria-pressed=true],body.testing #testPanel button[aria-pressed=true]{color:var(--chrome-yellow)}
+#retry,#clearAudio:not(:disabled),#cancelAnalysis,#stopInput:not(:disabled),#testPanel #testExit,aside button[data-close]{color:var(--chrome-red)}
+#retry:hover,#clearAudio:hover:not(:disabled),#cancelAnalysis:hover,#stopInput:hover:not(:disabled),#testPanel #testExit:hover,aside button[data-close]:hover{color:var(--chrome-yellow)}
+#musicPanel .primary-action:disabled,#testPanel #testReplay:disabled{background:var(--chrome-black);color:#888}
+:is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading) button:disabled{color:#888}
+#testPanel button:disabled{opacity:1}
+:is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading) :is(button,a,input,select,summary):focus-visible,header a:focus-visible{outline-color:var(--chrome-yellow)}
+#view:focus-visible{outline-color:var(--chrome-yellow)!important}
+input[type=range],input[type=checkbox],progress{accent-color:var(--chrome-yellow)}
+.beat-readout i{background:var(--chrome-black);border-color:#888}
+.beat-readout i[data-active="true"]{background:var(--chrome-yellow);border-color:var(--chrome-yellow)}
+body:has(#sourceGate:not([hidden])) #loading{background:var(--chrome-black)}

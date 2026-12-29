@@ -1,5 +1,5 @@
 {
-  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1",
+  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-effectpick1-asciitone1-testcase1-combined1",
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "probe": [
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "build-evidence.js",
-      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1",
-      "sha256": "eaac49f00635f5937d7c96a9442ceb76700eaf645a0d16f7cc03773886d1a377"
+      "url": "review-next1-build-evidence.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-effectpick1-asciitone1-testcase1-combined1",
+      "sha256": "d8ad8ea5013701801783550364651ab2d746e5c08b52902cdcadda188fa12468"
     },
     {
       "path": "engine/art-direction.js",
@@ -79,8 +79,8 @@
     },
     {
       "path": "engine/effects.js",
-      "url": "engine/review-next1-ui2-effects-measured1.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1",
-      "sha256": "dca93ca200b639ae592bc49084eb265e610abfaed16ae91a78a5c6e2146d9fa7"
+      "url": "engine/review-next1-ui2-effects-asciitone1-emoji1.js?v=asciitone1-emoji1",
+      "sha256": "05cfb2de9739ad660f47813474b3374a0e4537b43328a1878a2edbfdde030efc"
     },
     {
       "path": "engine/face-library.js",
@@ -134,13 +134,13 @@
     },
     {
       "path": "engine/scene.js",
-      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1",
-      "sha256": "41005b0e0c42765d0beed65e3e52508a07c825a387f27bd748f6aee07aed7807"
+      "url": "engine/review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-effectpick1-asciitone1-testcase1-combined1",
+      "sha256": "492cb072a80a02b527d9d3f6cd4245107752556e151bf16485b1f3501dc876c4"
     },
     {
       "path": "engine/shaders.js",
-      "url": "engine/review-next1-shaders.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
-      "sha256": "6af38be124591198e5e9c2b30ee9d2493cd6e5a1f03330ab1b2ebec7136d0d85"
+      "url": "engine/review-next1-shaders-stitch6.js?v=stitch6-1",
+      "sha256": "acbe03e650ae046156b79a79e33dd8004cb6e8ac15a77158425e284aa0c1f79f"
     },
     {
       "path": "engine/sorter.js",
@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "review-next1/index.html",
-      "sha256": "9f2d3406ab44a82e46742ec1b3fe530e83a54193a37dba70f3889c847148b6a6"
+      "sha256": "79e6fe5e5f03ae639db911dc313a247d09d471c92f352d0b076c2eee9aebaf27"
     },
     {
       "path": "mir.js",
@@ -219,8 +219,8 @@
     },
     {
       "path": "scene.js",
-      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1",
-      "sha256": "605fc52acad4b0825eb80e8a53ad626ad97d9112962b58d2113e4232604f9497"
+      "url": "review-next1-scene.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-effectpick1-asciitone1-testcase1-combined1",
+      "sha256": "46b403646868d8ccd37c4a7002d664feb67c24aa8eca962448894712b609c967"
     },
     {
       "path": "structure.js",
@@ -240,12 +240,12 @@
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "0602c8fe550932d56782b044bc668064def7e689ac471ae6708c0d08cca30134"
+      "sha256": "b6d255fe770bd0915edd97fe2ac71b03a44413a0817333542bf6ba50c1b9019f"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "23af0e4d4a9bf5246da27ab781f292fc17a0733d1bd51b65a0b10a7a148ccc58"
+      "sha256": "6c8b6515480bd3d774d8c47adb2a1bf0bef38198171ba7d09f042dc5b86eef98"
     },
     {
       "path": "engine/solo-route.js",
@@ -255,17 +255,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "ff38e49e1c6fdc9fde24cbd0ab18f7adcb8b78719a9ef1fe64bd843ae6c5022b"
+      "sha256": "c8bb161c1d04743fbb63b5b566eb51f43188dc74e484bdf61f1eb0a87a312531"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "b3a64fb66c27335c004e32e0e762b71a2f3ef064a9f89710cd6ac0472e106c24"
+      "sha256": "9fefbd38147ddda2bbce708ef6e4c3fd3a3f14b04ac73ecbae66f0457476688c"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "e8fccabdd12922fdc5006206d012905f43aa0e98cb56ce7c4a4a6fbb7c3f8338"
+      "sha256": "1252219237753707da4e2c85d78bc5034146516aec476f578bc7a6d8d4e5fb84"
     },
     {
       "path": "style.css",
@@ -275,7 +275,7 @@
     {
       "path": "source.html",
       "url": "review-next1-source.html",
-      "sha256": "932691d7cee67dd515d82919c64cefb52f5fa7d9bb779ff89a549bed836041a0"
+      "sha256": "1500df06c6186226a65e21e719f7f24c035ed2c6c63aaff63c81ffff2c988101"
     },
     {
       "path": "privacy.html",
@@ -285,22 +285,22 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "f0479c04346c43f88da7edb961769b6dbb985e9b984f9b0ae7ed0350560d708e"
+      "sha256": "baed4e4441e85e2a5fafe23c78d268743b9f9b8447b1250893610224870190ed"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "1100526aa48a3f119e791675cffdf037e07eed9a8ba35657c13b16faeb9aaef9"
+      "sha256": "14f4e6e0325d17402effa877a1fb1d68836e29fe3dcd8e89de47c95947f80bed"
     },
     {
       "path": "gansett/index.html",
       "url": "review-next1/gansett/index.html",
-      "sha256": "c33cfad61489bdee746020ea5647c249ecf3f2ddd9166b0a74656f64b2099e41"
+      "sha256": "f3bb072d700b0f5d36f53d0ccc1054a7ac905112c695a51b8f4521f66248ff33"
     },
     {
       "path": "guinness/index.html",
       "url": "review-next1/guinness/index.html",
-      "sha256": "ae69e0d0e3a35ee885bbb1b110c1a4a66853c7fbc142c68e62bb72b8f73bc0a2"
+      "sha256": "d6de7b71d6985ad9aa4d073e90f406042d838ad20a7952f37df565f0c2272061"
     },
     {
       "path": "engine/studies.js",
@@ -314,8 +314,8 @@
     },
     {
       "path": "review-next1-test-ui.css",
-      "url": "review-next1-test-ui.css?v=review-next1-ui2-brand1",
-      "sha256": "37f39740c43873bc7744ac646c584e1471b91cb15e27d4bba4c1f5c3bc598f66"
+      "url": "review-next1-test-ui.css?v=review-next1-ui2-brand1-black1",
+      "sha256": "ba3edf4cb2be8ea508a7720fe21c8fa15b4d124b3398a85d85bc6c90651a98e4"
     },
     {
       "path": "engine/review-next1-landmark-study.js",
@@ -371,6 +371,21 @@
       "path": "tools/grade-cue-lease-cpu.mjs",
       "url": "tools/grade-cue-lease-cpu.mjs?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1",
       "sha256": "9c5e242738f02d1a3cc1a6e0728a8d1b1310bc8be7795a6e60066fb795e1e99c"
+    },
+    {
+      "path": "engine/guided-effect-selection.js",
+      "url": "engine/review-next1-guided-effect-selection.js?v=effectpick1",
+      "sha256": "3261c4aed61e03abf2b88758f49f28ac4789fb0a08f08a5c1827a03df11c4e3a"
+    },
+    {
+      "path": "engine/ascii-tone-calibration.js",
+      "url": "engine/review-next1-ascii-tone-calibration.js?v=asciitone1",
+      "sha256": "dec7ca2b5a675a6cb5ddd2f9ebd38f40e9b1a6a4de96f2f2db52e835cb7d88b2"
+    },
+    {
+      "path": "engine/test-case.js",
+      "url": "engine/review-next1-test-case.js?v=testcase1-combined1",
+      "sha256": "7e0f6c9214be80c29597ee8790febbdfe663a27ce9a56d90f8672381d93bab8e"
     }
   ],
   "assets": {
@@ -410,48 +425,52 @@
     "assets/room-v39-part-4-g2.spz": "ce4afed6ba4ffdcd05650d928e141242190d35c378112a2293e13de6c41bbc97",
     "assets/room-v39-part-4-g3.spz": "2b740cce7bebbeceb39139035fe96ecbecfaf529d5ae81a2a7313456d591f858"
   },
-  "notes": [
-    "Solo1 with V13 independent group 14, visual-only playback, local files and shared audio. No bundled recordings.",
-    "Private review2 source candidate: 19-file cumulative review plus cache/probe identity alignment; no release or executed-byte, rendered, native or audio acceptance. Original asset and inventory pins retained. Optional model/vendor dependency chain remains outside response probes.",
-    "Private review4-focus-audio: exact review2 plus two alias display labels, keyboard focus recovery, and audio source-switch race guard. Source coherence only; no rendered or native acceptance.",
-    "Private review5-passage-layer: exact review4 plus fresh native passage destination gate and late confirmed live spectral-layer cue timing. Source coherence only; no rendered or native acceptance.",
-    "Private review6-portrait-study: exact review5 plus one guided-only Portrait / material sequence using existing effects. Source coherence only; no rendered or native acceptance.",
-    "Private review7-scenes-floor: exact review6 plus Testing Scenes disclosure and one guided-only Room / standing pattern using the existing shared geometry kernel. Source coherence only; no rendered or native acceptance.",
-    "Public Testing-only preview adapter for exact source Review7. Review7-prefixed code and preview HTML use separate paths; original public playback and shared asset files remain unchanged. Subsequent response checks only; no native certification.",
-    "Corresponding source archive metadata only: new downloadable Review7 preview source; current public preview code, ordinary playback, and all asset pins unchanged. Archive checksum is in the external release receipt.",
-    "Separate advanced Testing preview source candidate: early shared trio optical lane, guided TV temporal monochrome illumination, guided Stitch ID43. Existing Testing preview and normal playback remain untouched. Review7 is the native-safe fallback. No new assets or native acceptance.",
-    "Advanced Testing mobile UI only: subject and test type first, named test search, Try Stitch shortcut, replay/navigation, collapsed Advanced controls and mobile CSS. Existing 53 guided optical cases, 43 automatic effects, original auth, shader and underlying scene behavior unchanged. 174 extracted DOM checks; physical browser/mobile layout, audio and native visuals unverified. Existing normal and older Testing preview remain unchanged.",
-    "Advanced UI2: stable named preview and isolated cross-stitch/ASCII reconstruction, software/source tests only. Baseline and original Review7 unchanged.",
-    "Simple prop selection shows only the selected group; source/fixture verification, native device acceptance pending.",
-    "Advanced Testing Knit1: Misc-inspired V-loop reconstruction replaces ID44 X treatment, guided serpent and glyph transition added; existing object1 safeguards and auto43 unchanged. Software/source verification only.",
-    "Advanced Testing Knit2: smaller V-loop gauge, eight ASCII styles, visible Run after free playback, optional vivid backgrounds for neutral/44/45 only. All prior guides, object1 safeguards and auto43 unchanged. Software/source verification only.",
-    "Advanced Testing Auto1: ordinary per-object 4 intact / 1 cloud bag and group/slot-matched exposure accounting. Existing other automatic profiles, guided tests and renderer safeguards unchanged. Source/controller tests only.",
-    "Advanced Testing Mix1: guided Paper fiber A/B, contour/halftone/tiles recovery and ragged ink cutout ID46 on supported subjects. Existing Auto1, 43 automatic effects and current direct selectors preserved. Linked source and independent software shader checks only; native appearance and coverage MRT remain unverified.",
-    "Advanced Testing Mix2: guided falling source-cell glyph rain ID47 and localized window light accent. Prior Mix1, Auto1, original auto43 and direct selector unchanged. Source and independently rendered synthetic software shader checks only; native appearance and MRT remain unverified.",
-    "Advanced Testing Mix3: guided silver/cobalt print plate (explicit ink46 variant) and predictive macroblock loss ID48. Prior Mix2, Auto1, original auto43 and direct selector unchanged. Source and independently rendered synthetic software shader checks only; actual appearance remains unaccepted.",
-    "Advanced Testing Mix4 guided-only additions: Donetsk-inspired original double-cross reconstruction ID49, projected optical density ID50 without geometric depth, calligraphic branching ID51, calibrated paired soccer-ball over-pupil reveal, and visual/live room frequency-zone lighting. Prior automatic scheduling, shader and scan/audio asset pins preserved. Source and synthetic rendering tests, not native acceptance.",
-    "Advanced Testing Mix5 adds guided-only metal/acid ID53, hex glyph tunnel ID54, charcoal ID55, synthetic projected spectral sheets ID58, the paired three-face focused camera tour, and Advanced-only conservative pitch-pattern recurrence diagnostics. All previous auto and original asset/shader pins preserved. Source/software tests are not true scan depth, native scan appearance or audible acceptance.",
-    "Advanced Testing Mix6: FACE J source-anchored landmarks and separate monoline labels ID57, actual source-local lazy regional voxel material ID59, isolated measured tabletop/deeper arrival route fork, and observed odd pulse accent-cycle diagnostic. No automatic change; old shared routes and shader strings unchanged. Gaussian visibility/clearance are proxies; native appearance, audio and performance remain open.",
-    "Advanced Testing Mix7: explicit opt-in Combined Planned musical score with deterministic seeded lease selection and a separately labeled silent replay example; actual rhythm evidence required. All ordinary auto and previous guided rows preserved. Thirty unbound capability records included as inert source only; no automatic enrollment of unapproved recipes, native audio or visual claims.",
-    "Advanced Testing Mix8: measured mini-room expansion, measured kitchen doorway with virtual spatial spill, and film plane edge ID60 with coverage-aware halation. Guided only; preserves Mix7 planned score and 43 ordinary auto effects. Native validation remains open.",
-    "Advanced Testing Mix9: same-meter phase reanchor only on confirmed causal evidence; four isolated Advanced audio forks and matched route/worker caches. Normal and Review7 files unchanged. No native or gapless claims.",
-    "Advanced Testing Mix10-room1: explicit fixed V33 / V39 main comparison, no optional feathers and no candidate movement. V33 default unchanged. Actual decoder/sorter and exact source-byte evidence; native WebGL and appearance remain open.",
-    "Advanced Testing Mix11-room-motion1: explicit V39 main tabletop and doorway, actual current decoder/sorter receipt and named-layer identity, tested budgets only, bounded safe recovery. Static V39/V33 and all prior ordinary automatic/V33/audio behavior unchanged; no optional feathers, native render or full candidate playback.",
-    "Advanced Testing Mix12-material-score1: explicit FACE J experimental guided score, five original material owners, measured/silent boundary selection and full recovery with current worker and actual post receipts. Prior ordinary and guided routes unchanged; no additional assets or native proof.",
-    "Advanced Testing Mix13-room-mini-tv1: mutually exclusive V39 main miniature-room expansion and stationary procedural TV screen support signal, exact current decoder and named sorter receipts, both qualified budgets, normal V33 and all earlier guides/directors unchanged. No image UV, optional feathers, new assets or native proof.",
-    "Advanced Testing Mix14-expanded-score1: eleven eligible original FACE J source-aware guide owners, six extra owners cadence-gated, full duration and exclusive 30s source recovery, film zero receipt, sustained slow fallback. All earlier room tests, planned score, ordinary 43 and assets preserved; timers are estimates, no native proof.",
-    "Advanced Testing Mix15-glyph-score1: twelve possible experimental FACE J material owners; new falling glyph rain original 56s guide with eight atlas rows, 120s cooldown, high cadence filter, zero and source recovery. Previous eleven owners remain exact when unavailable. All earlier room tests, ordinary 43, planned score and assets unchanged; no native proof.",
-    "Advanced Testing Mix16-codec-owner1: predictive datamosh source ownership correction, reseed both histories before read, explicit seed vs history pass, GL/context/throw fail-closed. Guide only (not enrolled), unchanged normal/Review7 music, ordinary/expanded/room guides and all assets. No native proof.",
-    "Advanced Mix16 load1 candidate: receiving bytes extends per-asset inactivity timeout with an independent 15-minute cap; positive transfer reports refresh the current geometry watchdog without altering completed-file percentage. All scans, point counts, SHA checks and decoder/sorter inputs remain unchanged. Two worker buffer/receipt comparisons and loopback throttled/failure transfer tests passed; native and real WAN acceptance remain open. Development branch only; corresponding-source release archive has not been rebuilt.",
-    "Advanced Load1 Cue1 development candidate: ordinary composition director no longer accepts a forecast or structural event in the exact discontinuity frame. A fresh next-frame event still works. Existing planned score behavior, selection/leases, visual treatments, audio files and scan pins unchanged. 92,483 source-level assertions including 92,160 no-jump plan/control/diagnostic equality checks; no native audio/visual evidence. Branch only.",
-    "Advanced Queue1/Trace1 development candidate: preserves the Load1 download and Cue1 transport repairs and Queue1 retired-audio controls. Opt-in root ?test&audioTrace=1 captures actual CPU-submitted draw markers plus existing estimated audible clock for the 112-second permitted click fixture; no audio recorded or uploaded, no extra GL reads, no claim of physical timing, no changes to default composition or shared files. Synthetic 26,287 source/mock checks include all 218 cue opportunities through the 150 BPM segment. Source archive synchronized; no native or live deployment.",
-    "Trace1 independent offline grading companion: original 218-cue CSV identity, strict complete-frame schema, one-to-one causal corroborated attack matching, unique serial advances, observed tempo, estimated frame delay/drift, unexpected attacks and actual submitted uniform values. Missing cues never count as tempo evidence. 45 synthetic control assertions passed. Grader reports no native acceptance; no runtime changes.",
-    "Brand1 Advanced-only opt-in interface candidate: uses exactly keegan.biz shared paper/ink/red/green/yellow colors in control chrome, preserves black drawing surface and all scene/scan/effect/audio color palettes, ordinary/Review7 baseline CSS remains byte-identical. Simplifies typography casing and adds high-contrast controls/diagnostics. All derived site UI colors verified; exact cache/manifest/source archive synchronized, native appearance remains unverified. Development only; after native acceptance adapt same brand chrome to ordinary routes. Latest user feedback: decorative underlines and dropdown rules removed; selected controls use meaningful weight/color and retain keyboard focus.",
-    "Advanced EyeUpload1 review only: paired-eye study checks exact positive Uint32Array sorter identity and GPU upload/context success before publishing a pupil mask; failure preserves previous resident buffer and original pupils. Ordinary playback, scan assets, shaders, cue attribution, cue lease trace, and can-specific runtimes unchanged. Native visual acceptance not established.",
-    "Advanced Measured1 review only: exact guided ID48 predictive macroblock history now decodes the preceding-source field without artificial 1.45 amplification. The dedicated effect fork preserves old effect module and all can-specific imports/ordinary FX17; EyeUpload1 retained. No native visual acceptance.",
-    "Advanced CueLease2 review only: correct observed cue attribution and opt-in version-2 CPU receipt. Current accepted typed ordinary sorter upload and GL/context checks, exact owner/session/sequence/epoch/buffer/visible identity; no pending sort, unsupported special studies fail closed and eye guard preserved. No stale receipt or prior weight qualification. Default selectors and normal/can-specific composition modules unchanged. No native visual, audio or GPU completion proof.",
-    "Advanced Residence1 review only: planned subject/object and spatial window crossings share the same 65-second minimum residence clock. Prior silent fixture demonstrated 18 premature rotations. Tested planned sequences now respect residence while ordinary selection, can imports and actual rendering remain unchanged. Source/coarse assumed-ready numerical evidence is not native audiovisual acceptance."
-  ],
+  "notes": {
+    "0": "Solo1 with V13 independent group 14, visual-only playback, local files and shared audio. No bundled recordings.",
+    "1": "Private review2 source candidate: 19-file cumulative review plus cache/probe identity alignment; no release or executed-byte, rendered, native or audio acceptance. Original asset and inventory pins retained. Optional model/vendor dependency chain remains outside response probes.",
+    "2": "Private review4-focus-audio: exact review2 plus two alias display labels, keyboard focus recovery, and audio source-switch race guard. Source coherence only; no rendered or native acceptance.",
+    "3": "Private review5-passage-layer: exact review4 plus fresh native passage destination gate and late confirmed live spectral-layer cue timing. Source coherence only; no rendered or native acceptance.",
+    "4": "Private review6-portrait-study: exact review5 plus one guided-only Portrait / material sequence using existing effects. Source coherence only; no rendered or native acceptance.",
+    "5": "Private review7-scenes-floor: exact review6 plus Testing Scenes disclosure and one guided-only Room / standing pattern using the existing shared geometry kernel. Source coherence only; no rendered or native acceptance.",
+    "6": "Public Testing-only preview adapter for exact source Review7. Review7-prefixed code and preview HTML use separate paths; original public playback and shared asset files remain unchanged. Subsequent response checks only; no native certification.",
+    "7": "Corresponding source archive metadata only: new downloadable Review7 preview source; current public preview code, ordinary playback, and all asset pins unchanged. Archive checksum is in the external release receipt.",
+    "8": "Separate advanced Testing preview source candidate: early shared trio optical lane, guided TV temporal monochrome illumination, guided Stitch ID43. Existing Testing preview and normal playback remain untouched. Review7 is the native-safe fallback. No new assets or native acceptance.",
+    "9": "Advanced Testing mobile UI only: subject and test type first, named test search, Try Stitch shortcut, replay/navigation, collapsed Advanced controls and mobile CSS. Existing 53 guided optical cases, 43 automatic effects, original auth, shader and underlying scene behavior unchanged. 174 extracted DOM checks; physical browser/mobile layout, audio and native visuals unverified. Existing normal and older Testing preview remain unchanged.",
+    "10": "Advanced UI2: stable named preview and isolated cross-stitch/ASCII reconstruction, software/source tests only. Baseline and original Review7 unchanged.",
+    "11": "Simple prop selection shows only the selected group; source/fixture verification, native device acceptance pending.",
+    "12": "Advanced Testing Knit1: Misc-inspired V-loop reconstruction replaces ID44 X treatment, guided serpent and glyph transition added; existing object1 safeguards and auto43 unchanged. Software/source verification only.",
+    "13": "Advanced Testing Knit2: smaller V-loop gauge, eight ASCII styles, visible Run after free playback, optional vivid backgrounds for neutral/44/45 only. All prior guides, object1 safeguards and auto43 unchanged. Software/source verification only.",
+    "14": "Advanced Testing Auto1: ordinary per-object 4 intact / 1 cloud bag and group/slot-matched exposure accounting. Existing other automatic profiles, guided tests and renderer safeguards unchanged. Source/controller tests only.",
+    "15": "Advanced Testing Mix1: guided Paper fiber A/B, contour/halftone/tiles recovery and ragged ink cutout ID46 on supported subjects. Existing Auto1, 43 automatic effects and current direct selectors preserved. Linked source and independent software shader checks only; native appearance and coverage MRT remain unverified.",
+    "16": "Advanced Testing Mix2: guided falling source-cell glyph rain ID47 and localized window light accent. Prior Mix1, Auto1, original auto43 and direct selector unchanged. Source and independently rendered synthetic software shader checks only; native appearance and MRT remain unverified.",
+    "17": "Advanced Testing Mix3: guided silver/cobalt print plate (explicit ink46 variant) and predictive macroblock loss ID48. Prior Mix2, Auto1, original auto43 and direct selector unchanged. Source and independently rendered synthetic software shader checks only; actual appearance remains unaccepted.",
+    "18": "Advanced Testing Mix4 guided-only additions: Donetsk-inspired original double-cross reconstruction ID49, projected optical density ID50 without geometric depth, calligraphic branching ID51, calibrated paired soccer-ball over-pupil reveal, and visual/live room frequency-zone lighting. Prior automatic scheduling, shader and scan/audio asset pins preserved. Source and synthetic rendering tests, not native acceptance.",
+    "19": "Advanced Testing Mix5 adds guided-only metal/acid ID53, hex glyph tunnel ID54, charcoal ID55, synthetic projected spectral sheets ID58, the paired three-face focused camera tour, and Advanced-only conservative pitch-pattern recurrence diagnostics. All previous auto and original asset/shader pins preserved. Source/software tests are not true scan depth, native scan appearance or audible acceptance.",
+    "20": "Advanced Testing Mix6: FACE J source-anchored landmarks and separate monoline labels ID57, actual source-local lazy regional voxel material ID59, isolated measured tabletop/deeper arrival route fork, and observed odd pulse accent-cycle diagnostic. No automatic change; old shared routes and shader strings unchanged. Gaussian visibility/clearance are proxies; native appearance, audio and performance remain open.",
+    "21": "Advanced Testing Mix7: explicit opt-in Combined Planned musical score with deterministic seeded lease selection and a separately labeled silent replay example; actual rhythm evidence required. All ordinary auto and previous guided rows preserved. Thirty unbound capability records included as inert source only; no automatic enrollment of unapproved recipes, native audio or visual claims.",
+    "22": "Advanced Testing Mix8: measured mini-room expansion, measured kitchen doorway with virtual spatial spill, and film plane edge ID60 with coverage-aware halation. Guided only; preserves Mix7 planned score and 43 ordinary auto effects. Native validation remains open.",
+    "23": "Advanced Testing Mix9: same-meter phase reanchor only on confirmed causal evidence; four isolated Advanced audio forks and matched route/worker caches. Normal and Review7 files unchanged. No native or gapless claims.",
+    "24": "Advanced Testing Mix10-room1: explicit fixed V33 / V39 main comparison, no optional feathers and no candidate movement. V33 default unchanged. Actual decoder/sorter and exact source-byte evidence; native WebGL and appearance remain open.",
+    "25": "Advanced Testing Mix11-room-motion1: explicit V39 main tabletop and doorway, actual current decoder/sorter receipt and named-layer identity, tested budgets only, bounded safe recovery. Static V39/V33 and all prior ordinary automatic/V33/audio behavior unchanged; no optional feathers, native render or full candidate playback.",
+    "26": "Advanced Testing Mix12-material-score1: explicit FACE J experimental guided score, five original material owners, measured/silent boundary selection and full recovery with current worker and actual post receipts. Prior ordinary and guided routes unchanged; no additional assets or native proof.",
+    "27": "Advanced Testing Mix13-room-mini-tv1: mutually exclusive V39 main miniature-room expansion and stationary procedural TV screen support signal, exact current decoder and named sorter receipts, both qualified budgets, normal V33 and all earlier guides/directors unchanged. No image UV, optional feathers, new assets or native proof.",
+    "28": "Advanced Testing Mix14-expanded-score1: eleven eligible original FACE J source-aware guide owners, six extra owners cadence-gated, full duration and exclusive 30s source recovery, film zero receipt, sustained slow fallback. All earlier room tests, planned score, ordinary 43 and assets preserved; timers are estimates, no native proof.",
+    "29": "Advanced Testing Mix15-glyph-score1: twelve possible experimental FACE J material owners; new falling glyph rain original 56s guide with eight atlas rows, 120s cooldown, high cadence filter, zero and source recovery. Previous eleven owners remain exact when unavailable. All earlier room tests, ordinary 43, planned score and assets unchanged; no native proof.",
+    "30": "Advanced Testing Mix16-codec-owner1: predictive datamosh source ownership correction, reseed both histories before read, explicit seed vs history pass, GL/context/throw fail-closed. Guide only (not enrolled), unchanged normal/Review7 music, ordinary/expanded/room guides and all assets. No native proof.",
+    "31": "Advanced Mix16 load1 candidate: receiving bytes extends per-asset inactivity timeout with an independent 15-minute cap; positive transfer reports refresh the current geometry watchdog without altering completed-file percentage. All scans, point counts, SHA checks and decoder/sorter inputs remain unchanged. Two worker buffer/receipt comparisons and loopback throttled/failure transfer tests passed; native and real WAN acceptance remain open. Development branch only; corresponding-source release archive has not been rebuilt.",
+    "32": "Advanced Load1 Cue1 development candidate: ordinary composition director no longer accepts a forecast or structural event in the exact discontinuity frame. A fresh next-frame event still works. Existing planned score behavior, selection/leases, visual treatments, audio files and scan pins unchanged. 92,483 source-level assertions including 92,160 no-jump plan/control/diagnostic equality checks; no native audio/visual evidence. Branch only.",
+    "33": "Advanced Queue1/Trace1 development candidate: preserves the Load1 download and Cue1 transport repairs and Queue1 retired-audio controls. Opt-in root ?test&audioTrace=1 captures actual CPU-submitted draw markers plus existing estimated audible clock for the 112-second permitted click fixture; no audio recorded or uploaded, no extra GL reads, no claim of physical timing, no changes to default composition or shared files. Synthetic 26,287 source/mock checks include all 218 cue opportunities through the 150 BPM segment. Source archive synchronized; no native or live deployment.",
+    "34": "Trace1 independent offline grading companion: original 218-cue CSV identity, strict complete-frame schema, one-to-one causal corroborated attack matching, unique serial advances, observed tempo, estimated frame delay/drift, unexpected attacks and actual submitted uniform values. Missing cues never count as tempo evidence. 45 synthetic control assertions passed. Grader reports no native acceptance; no runtime changes.",
+    "35": "Brand1 Advanced-only opt-in interface candidate: uses exactly keegan.biz shared paper/ink/red/green/yellow colors in control chrome, preserves black drawing surface and all scene/scan/effect/audio color palettes, ordinary/Review7 baseline CSS remains byte-identical. Simplifies typography casing and adds high-contrast controls/diagnostics. All derived site UI colors verified; exact cache/manifest/source archive synchronized, native appearance remains unverified. Development only; after native acceptance adapt same brand chrome to ordinary routes. Latest user feedback: decorative underlines and dropdown rules removed; selected controls use meaningful weight/color and retain keyboard focus.",
+    "36": "Advanced EyeUpload1 review only: paired-eye study checks exact positive Uint32Array sorter identity and GPU upload/context success before publishing a pupil mask; failure preserves previous resident buffer and original pupils. Ordinary playback, scan assets, shaders, cue attribution, cue lease trace, and can-specific runtimes unchanged. Native visual acceptance not established.",
+    "37": "Advanced Measured1 review only: exact guided ID48 predictive macroblock history now decodes the preceding-source field without artificial 1.45 amplification. The dedicated effect fork preserves old effect module and all can-specific imports/ordinary FX17; EyeUpload1 retained. No native visual acceptance.",
+    "38": "Advanced CueLease2 review only: correct observed cue attribution and opt-in version-2 CPU receipt. Current accepted typed ordinary sorter upload and GL/context checks, exact owner/session/sequence/epoch/buffer/visible identity; no pending sort, unsupported special studies fail closed and eye guard preserved. No stale receipt or prior weight qualification. Default selectors and normal/can-specific composition modules unchanged. No native visual, audio or GPU completion proof.",
+    "39": "Advanced Residence1 review only: planned subject/object and spatial window crossings share the same 65-second minimum residence clock. Prior silent fixture demonstrated 18 premature rotations. Tested planned sequences now respect residence while ordinary selection, can imports and actual rendering remain unchanged. Source/coarse assumed-ready numerical evidence is not native audiovisual acceptance.",
+    "40": "EffectPick1 review candidate only: semantic identity on Advanced Effects subject switch, neutral Preview if unavailable. No renderer/auto/audio changes. Corresponding-source archive and native browser proof pending; do not publish this candidate.",
+    "41": "AsciiTone1 source-only consolidation of EffectPick1. ID45 only, measures all eight existing atlas rows; invalid rows, calibrated compile/draw error return to prior shader; context loss is fail-neutral. Prior source ZIPs do not correspond. Native browser/GPU/real font and archive checks HOLD; not for publication.",
+    "42": "TestCase1 review-only allowlisted exact existing test recipes on canonical/palette after existing unlock/start; guided selection held until Replay/Play, audio panel only, unknown neutral fallback. No file/audio action or normal/solo runtime change. Prior source ZIPs not current; native and corresponding archive verification HOLD.",
+    "combinedReview": "Exact source checks; native rendering, live deployment and matching source archive pending."
+  },
   "manifestInventory": {
     "room": [
       [
