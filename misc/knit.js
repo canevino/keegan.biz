@@ -1,5 +1,5 @@
 import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, watchYarn } from '/misc/stitch-watch.js?v=watch8';
-import { makeTapestryDirector, projectTapestryLayout } from '/misc/stitch-tapestry-director.js?v=6';
+import { makeTapestryDirector, projectTapestryLayout } from '/misc/stitch-tapestry-director.js?v=7';
 import { captureLoopChart, loopAt, morphPitch, loopBlend, loopTile } from '/misc/stitch-watch-transition.js?v=3';
 import { createWatchSound } from '/misc/stitch-watch-sound.js?v=watch2';
 import { finiteRecorderWebm } from '/misc/stitch-webm-duration.js?v=1';
@@ -870,7 +870,9 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     if(!document.hidden){fitScreen();draw();}animate();
   }
   function watchPitchFor(grid){
-    return Math.max(pitch*.64,Math.sqrt(grid.width*grid.height/(.75*32000)));
+    const budget=Math.sqrt(grid.width*grid.height/(.75*32000));
+    const suitable=Math.min(pitch*.64,Math.min(grid.width,grid.height)/80);
+    return Math.max(budget,suitable);
   }
   function watchGridFor(grid){
     // Independent fine jersey grid; the normal gauge, type, chart and panel
@@ -895,7 +897,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     const priorExportChart=captureLoopChart(art,pitch);
     const state={prior,priorExport,priorChart,priorExportChart,previewMorph:null,exportMorph:null,elapsed:0,last:performance.now(),paused:false,bank:new Map(),controller:new AbortController(),media:null,deferFit:false,grid:null,exportGrid:null,sourceType:texture.value,botanicalCharts:new Map(),botanicalJobs:new Map(),botanicalFailed:new Set()};
     try{state.director=makeTapestryDirector({seed:seedWatch(pattern.value,colors),initialYarns:colors,initialPattern:pattern.value,palettes:[...wadaPalettes,['006a44','fdb913','c1272d']],designs,categories,viewport:{width:fullGrid.width,height:fullGrid.height,pitch:watchPitchFor(fullGrid)}});}
-    catch{discardCanvas(prior);discardCanvas(priorExport);return;}
+    catch(error){discardCanvas(prior);discardCanvas(priorExport);watchButton.textContent='try watch again';watchButton.title='Watch could not prepare this swatch';console.warn('Watch preparation failed',error?.message);return;}
     watch=state;transition=null;clearTimeout(timer);video?.pause();
     // Use the same first-party sound. Start both zero/active gain streams
     // inside this explicit click and let real metadata drive the crossfade.
