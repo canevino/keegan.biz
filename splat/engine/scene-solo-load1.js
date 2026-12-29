@@ -367,7 +367,7 @@ function updateRoam(now,cameraClockDt){
   return 0;
 }
 
-function fail(error){ if(failed)return;failed=true;sceneEpoch++;window.roomMusic?.haltForRenderer?.();clearTimeout(geometryWatchdog);geometryWatchdog=0;worker?.terminate();worker=null;sortPending=false;sortDiscard=false;sortRestarting=false;sortSnapshot=null;sortSeq++;ready=false;sceneLoading=false;if(probeFence){if(gl&&!gl.isContextLost())gl.deleteSync(probeFence);probeFence=null;} console.error(error); $('loadText').textContent=String(error.message||error); $('loading').hidden=false;$('retry').hidden=false; $('progress').hidden=true;const f=$('fallback');if(!solo){f.src='assets/safe1-fallback.svg';f.hidden=false;}cv.hidden=true; }
+function fail(error){ if(failed)return;window.splatBuildEvidence?.soloReceipt?.(null);failed=true;sceneEpoch++;window.roomMusic?.haltForRenderer?.();clearTimeout(geometryWatchdog);geometryWatchdog=0;worker?.terminate();worker=null;sortPending=false;sortDiscard=false;sortRestarting=false;sortSnapshot=null;sortSeq++;ready=false;sceneLoading=false;if(probeFence){if(gl&&!gl.isContextLost())gl.deleteSync(probeFence);probeFence=null;} console.error(error); $('loadText').textContent=String(error.message||error); $('loading').hidden=false;$('retry').hidden=false; $('progress').hidden=true;const f=$('fallback');if(!solo){f.src='assets/safe1-fallback.svg';f.hidden=false;}cv.hidden=true; }
 let pendingResize=false;
 function resize(immediate=false){if(failed||gl?.isContextLost())return;if(ready&&immediate!==true){pendingResize=true;frameDirty=true;return;}pendingResize=false; const [w,h]=renderSize(innerWidth,innerHeight,devicePixelRatio,resScale,gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):1600);if(cv.width===w&&cv.height===h&&sceneTarget)return;sortDirty=true;cv.width=w;cv.height=h;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';if(gl){gl.viewport(0,0,cv.width,cv.height);if(postProgram)allocateTargets();}frameDirty=true; }
 let roomSourceLayers=[],roomSourceCount=0,lastLayerReport=null,lastLayerMetricsAt=-Infinity;
@@ -650,6 +650,7 @@ function checkedSoloReceipt(m,files,route){
  return !!(f&&r&&route&&m.n===f.count&&r.slug===route.slug&&r.group===route.group&&r.group===f.group&&r.count===f.count&&r.bytes===f.bytes&&r.sha256===f.sha256);
 }
 function startGeometryWorker(epoch,recovering){
+ window.splatBuildEvidence?.soloReceipt?.(null);
  const w=new Worker('solo-load1-worker.js?v=84.55.9-sponge1-solo-load1');worker=w;clearTimeout(geometryWatchdog);
  const current=()=>epoch===sceneEpoch&&worker===w&&!failed;
  const onFailure=error=>{if(!current())return;if(ready){if(recovering){clearTimeout(geometryWatchdog);w.terminate();worker=null;sortRestartDeadline=performance.now()+Math.min(8000,1000*2**sortFailures);}else recoverSorter(performance.now());}else fail(error);};
@@ -659,7 +660,7 @@ function startGeometryWorker(epoch,recovering){
  w.onmessage=e=>{if(!current())return;try{const m=e.data;
   if(m.type==='download'&&Number.isFinite(m.loaded)&&m.loaded>0){arm();if(recovering)sortRestartDeadline=performance.now()+120000;else $('loadText').textContent='Receiving '+solo.label+' · '+(m.loaded/1048576).toFixed(1)+' MB';}
   if(m.type==='progress'){arm();if(recovering)sortRestartDeadline=performance.now()+120000;if(!recovering){$('progress').value=m.value;$('loadText').textContent=m.text;}}
-  if(m.type==='data'){clearTimeout(geometryWatchdog);if(!checkedSoloReceipt(m,geometryFiles,solo))throw Error('Unverified standalone scan receipt.');if(recovering){if(m.n!==total)throw Error('Recovered geometry differs from resident scene');sortRestarting=false;sortDirty=true;sortSnapshot=null;lastSort=-Infinity;}else initData(m);}
+  if(m.type==='data'){clearTimeout(geometryWatchdog);if(!checkedSoloReceipt(m,geometryFiles,solo))throw Error('Unverified standalone scan receipt.');window.splatBuildEvidence?.soloReceipt?.({...m.soloReceipt,geometryEpoch:epoch,sortSequence:sortSeq,recovering:!!recovering});if(recovering){if(m.n!==total)throw Error('Recovered geometry differs from resident scene');sortRestarting=false;sortDirty=true;sortSnapshot=null;lastSort=-Infinity;}else initData(m);}
   if(m.type==='sort')uploadSort(m);
   if(m.type==='error')onFailure(m.error);
  }catch(err){onFailure(err);}};

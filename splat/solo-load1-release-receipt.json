@@ -1,0 +1,640 @@
+{
+  "candidate_base": "dec8dc106d642975fa345d878342808a21f04d40",
+  "prior_review_commit": "ba6b58b0ab735c2e054bef41953d25c0abe0b766",
+  "old_archive": {
+    "path": "splat/splat-source-sponge1.zip",
+    "bytes": 353220,
+    "sha256": "3dd97fae49b7d1cad18726813e58d1c447b04029b6258088ab1888ca54b341b3",
+    "git_blob": "33de187a936a18ba3c9ebcb9c8fdc4cd2e2c069f",
+    "entries": 64
+  },
+  "new_archive": {
+    "path": "splat/splat-source-solo-load1.zip",
+    "bytes": 733482,
+    "sha256": "d6cbf338f596829df66b1d4cbe373f23dfb8cc3ded210d85d4024b31de4adfed",
+    "git_blob": "16bce7306af505c719d0c59aa6ffebded6092c74",
+    "entries": 75,
+    "preserved_original_local_records": 58,
+    "replaced_original_entries": 6,
+    "added_entries": 11
+  },
+  "native_acceptance": "HOLD, no real scan/network/browser/GPU test",
+  "source_tests": {
+    "worker_receipt": 305,
+    "build_receipt": 36,
+    "route_probe_pairs_per_route": 50,
+    "old_archive_crc": 64,
+    "new_archive_crc": 75
+  },
+  "rollback": {
+    "note": "Revert the four prop HTML files to the exact base blobs; leave all versioned source/ZIP files inert or remove only the newly added paths. Root, Face J, original normal source archive and Advanced entries unchanged.",
+    "prop_base_blobs": {
+      "splat/ball/index.html": "3b0fba94a317fb732812e81ccba63ff5eedd4087",
+      "splat/gira/index.html": "9f2329f4708b81b525d6a683b56d00c10be4bd3a",
+      "splat/cheese/index.html": "aebdb92ef3a7d95712d41eff34cdd5139a87c642",
+      "splat/sponge/index.html": "10319ce6f87388671bdb18611639a9d679924f48"
+    }
+  },
+  "members": [
+    {
+      "path": "LICENSE.txt",
+      "bytes": 34523,
+      "crc32": "4fd1a78d",
+      "sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef",
+      "git_blob": "0ad25db4bd1d86c452db3f9602ccdbe172438f52",
+      "original_local_exact": true
+    },
+    {
+      "path": "WADA-LICENSE.txt",
+      "bytes": 1082,
+      "crc32": "b3ac83ee",
+      "sha256": "3cd638d999624d787dc1ecea75bf22916b80afdc5c26f204f3dabe421dd17f0b",
+      "git_blob": "290e6b05b7fdd9af2fdac2400bf851f3c5579c9c",
+      "original_local_exact": true
+    },
+    {
+      "path": "audible-grid.js",
+      "bytes": 11168,
+      "crc32": "2da4d6b8",
+      "sha256": "032481d59d1f5389339e6b0c2fdb4f7a6ba89876f2a770ce4b9adfe8942577d7",
+      "git_blob": "ad853cf26ef31243e34867da2f871163be1132ee",
+      "original_local_exact": true
+    },
+    {
+      "path": "audio-timeline.js",
+      "bytes": 5060,
+      "crc32": "4bc904a0",
+      "sha256": "cb645e92c99ecdcabfa3b7fa4408609469422c87a1ea0716db4ac805e913046b",
+      "git_blob": "387cc6f4829a3036e43498330681bfbede6332bb",
+      "original_local_exact": true
+    },
+    {
+      "path": "audio-worklet.js",
+      "bytes": 7867,
+      "crc32": "4edcd0e6",
+      "sha256": "7633cb8b51d4cf455f30648b0e6a77733bdad32f22584552895f630f9e837dd9",
+      "git_blob": "c34f40a776b2bd3926f8ba71c33d73e336eee382",
+      "original_local_exact": true
+    },
+    {
+      "path": "ball/index.html",
+      "bytes": 26696,
+      "crc32": "9e102578",
+      "sha256": "659f9e7294c1a4cb64a336582fe739ff7c4bfef91bbc78f437ff15ed16ca5b0f",
+      "git_blob": "38bba97fbe0b6664e484a1b22a821f34d85ffb44",
+      "original_local_exact": false
+    },
+    {
+      "path": "build-evidence.js",
+      "bytes": 3900,
+      "crc32": "41550c4a",
+      "sha256": "475055eed9dd6fbb510ff925e50fcb70aff36318499afc01b8c30453796a76b1",
+      "git_blob": "9df19164a108b7535934d23e7efba9785dd3f435",
+      "original_local_exact": true
+    },
+    {
+      "path": "build-manifest.json",
+      "bytes": 19387,
+      "crc32": "88e3c751",
+      "sha256": "0f0ca6303456d3ad398859792ee5195d6112fa80f8ac8c0757569b982a335674",
+      "git_blob": "37da8c615f9f8d4056c66d8f58c048a376320396",
+      "original_local_exact": true
+    },
+    {
+      "path": "cheese/index.html",
+      "bytes": 26693,
+      "crc32": "ae8e98ef",
+      "sha256": "305db3dda30ddd5cce8ace91fea7d35e88cf6d8e1d9df21cda7cb248bb796459",
+      "git_blob": "5182bc6a439146d755881110f0db9385282f223e",
+      "original_local_exact": false
+    },
+    {
+      "path": "engine/art-direction.js",
+      "bytes": 8625,
+      "crc32": "10b2f23a",
+      "sha256": "903e89b0a32e57578e9cb75f31eda64a3f99d748efcefd420b36ea28543e8262",
+      "git_blob": "1b2fac0e8c93b56356e3a7e314113fa84d886bd7",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/camera-motion.js",
+      "bytes": 8292,
+      "crc32": "80fac898",
+      "sha256": "c25bb3c139a1a0bf37ea9918d879492bbba5c69778ec95ffbdabe263c83a805c",
+      "git_blob": "fd8441278cedaf9228a1722a727fef2a47548c46",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/choreography.js",
+      "bytes": 7484,
+      "crc32": "ab3b7b9e",
+      "sha256": "1eca04d006ec618341966407bfca2cad0dc3ca1797f1008a61d0c4941a163e60",
+      "git_blob": "b7ca72b41cb43a2ac4c8005fd986282889da45b1",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/cloud-guard.js",
+      "bytes": 1241,
+      "crc32": "f8e1d31c",
+      "sha256": "7c07b2fa7d39987b77b0e3d9108f969aff08de02170fd67b14f5916fef4a2fb0",
+      "git_blob": "101000a892d31461a950df1f20d901ee5f334d1c",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/composition.js",
+      "bytes": 24050,
+      "crc32": "561dfd20",
+      "sha256": "bed00d38add5a0d3e8c204f0842c3da580158a92e4024c7285ec4b9fc13e864d",
+      "git_blob": "f69e5b126afd394642ac50c239c0ce36e72044c7",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/continuity.js",
+      "bytes": 15465,
+      "crc32": "02f6c4b2",
+      "sha256": "c749750faa78c42ab25dafeccf96efa9f36610b1fcfbd9ac20fd8603fa552ef6",
+      "git_blob": "8fc9094a3ba90b5a1b7d80657b696c09b5f6dc3c",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/decoder.js",
+      "bytes": 8678,
+      "crc32": "6b7c0c53",
+      "sha256": "2ae3d9899810c684f108eed6e104de957cbbe6d84c6b8cc45966714f23ea6417",
+      "git_blob": "8c707f6d2f073a82523363de900ce1d9f70ef21c",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/director.js",
+      "bytes": 2859,
+      "crc32": "2d38d781",
+      "sha256": "d1d1a1ac89bae0fca4149a61c4059ce0157797a64850653e76cfdf4b2a3084eb",
+      "git_blob": "473ba4648d0bdef5820205d88ff12b798fdce761",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/effects.js",
+      "bytes": 31529,
+      "crc32": "e41699a2",
+      "sha256": "84977a7971827e6291922d9b0dea4f34fd4fcf007977196c333a041e657f0409",
+      "git_blob": "2e44a4dcfcb2a0c8858091a26360f9f97357e50d",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/face-library.js",
+      "bytes": 1583,
+      "crc32": "401f4f32",
+      "sha256": "ff412574dc94e645122e6aef1d87a7f7008d07f0f7c6480dea7aa49dc23fdbef",
+      "git_blob": "a5bbe0a06b4c2ee979f1820fa1f8e4affecd26ed",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/geometry-director.js",
+      "bytes": 35756,
+      "crc32": "6eb7ddbe",
+      "sha256": "2fc9f917f1f876294053c416aec272eeba9372cad604b9fc140bc5009d0c8cc4",
+      "git_blob": "8e91ad44a3db67e3a274290bdff7931fbdc435e7",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/geometry-kernel.js",
+      "bytes": 21644,
+      "crc32": "876fdc70",
+      "sha256": "af08c89c6c8e126a27c4abcf07423eebf2a4b0741c062d445ee1c774e9f7b3a8",
+      "git_blob": "c6a5d3ba34816c1b7bcc212452885b1435afaefe",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/lighting.js",
+      "bytes": 14854,
+      "crc32": "9d40ebb5",
+      "sha256": "962c7c122101833ce7af30815711393af27a5a2b1abd00b818db9869330ba0f3",
+      "git_blob": "8394af55c28e745b71b6cfac870239a9b6a71289",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/music-score.js",
+      "bytes": 10766,
+      "crc32": "0a6bc4da",
+      "sha256": "7c6e650d4272828be51e69a783e2ae2636d338b6c45765b3067d1bf184ccae86",
+      "git_blob": "7269372ff2d8a71b2963f3dcd14899571e07159f",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/objects.js",
+      "bytes": 8716,
+      "crc32": "f4dc6af3",
+      "sha256": "e9516b3e84200e8961c6751cb8d3ccb9866099c6a3e749a7b55efac988ca6233",
+      "git_blob": "ed83f223ea92c7fe9b4a2ce0f174188653f44f1f",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/opening.js",
+      "bytes": 1741,
+      "crc32": "3fe3f6b9",
+      "sha256": "b538a18a892e7cdc7514cf0f7afd17d7cba55640a57c6924c9287b78eafcf616",
+      "git_blob": "6d49750d0f8b6e0816efa16b32f53c286c069a78",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/policy.js",
+      "bytes": 11745,
+      "crc32": "696470c6",
+      "sha256": "44a385d6cf4966ae9cdf3546005a2f19582961fe781c085645761dde84df358d",
+      "git_blob": "802be4be63a5568b0e235c7bd9e8fe9114ab5337",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/routes.js",
+      "bytes": 28927,
+      "crc32": "fc85ec73",
+      "sha256": "2a82578a02738809bb6d3fe4870c366a8ae2bb1128209e31dd978b46f04fd4ee",
+      "git_blob": "1ed30a3e565caf9d1edae4fc7a46273bf072d85e",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/scene-mix.js",
+      "bytes": 17691,
+      "crc32": "909e76d5",
+      "sha256": "b9c4a624be93e0f2e96d3ebf5876f7323956c4b041950473ac1cafa1a9ff0a84",
+      "git_blob": "f58dca5a1843f46b30533c5ea6f8b9c7bc80b2ee",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/scene.js",
+      "bytes": 211478,
+      "crc32": "13d98295",
+      "sha256": "6567dc2354a8a67d9a2ba67462e57415afbf590112a0c8ddb5414aefd72cd63c",
+      "git_blob": "536674e09a055003dba360418524fd3a12d9548b",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/shaders.js",
+      "bytes": 53975,
+      "crc32": "80b0dd08",
+      "sha256": "810dc9f61b8487b79650a36ee8d70d404492117989031e909fb3a7efd21f3348",
+      "git_blob": "021cd23dd00c22f74b1d869b819f31966a639535",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/solo-route.js",
+      "bytes": 2275,
+      "crc32": "6223f16b",
+      "sha256": "617363935544534deb6ab6f2c6befac90da11ac2e4e59343209fd6bc7431b249",
+      "git_blob": "5538cb6866baaef18c222b9912a7a376b5fda427",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/sorter.js",
+      "bytes": 12121,
+      "crc32": "66ba38bf",
+      "sha256": "a4d98f64f28da8eeb4bff16531962367ca25052dc7ec9aff4eb58a3b425a147f",
+      "git_blob": "74301fd46d329a8765e672216e05a34638f82689",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/visual-test.js",
+      "bytes": 16120,
+      "crc32": "2120acf3",
+      "sha256": "90cef453495b55f02318d6bb73e31e30c4fcd214978fb0fd8f4947c255c64d0c",
+      "git_blob": "022fb943bb2a5e055f6083764626cb4eaf3310d3",
+      "original_local_exact": true
+    },
+    {
+      "path": "engine/wada.js",
+      "bytes": 12862,
+      "crc32": "23bbf50b",
+      "sha256": "18b847cc5fb9dbb3972d8a44bd27f7f16ec3fc0c0585fe095a9db3ff4518e235",
+      "git_blob": "704f42d50699c6ae6313164d63e3f00f9b8b27a9",
+      "original_local_exact": true
+    },
+    {
+      "path": "essentia-adapter.js",
+      "bytes": 3505,
+      "crc32": "eccecc09",
+      "sha256": "5bec83d8904235acff7030418dbfaa48ed7664c6fce3ffacafdf84101f6f52bb",
+      "git_blob": "610d6855d2e3ac7e4ef4b443dccbfd3634be365e",
+      "original_local_exact": true
+    },
+    {
+      "path": "essentia-worker.js",
+      "bytes": 1205,
+      "crc32": "d0b68660",
+      "sha256": "7135763614e311801a0979b96739390c4b5e86ccf1b7c0f26e470942747f0157",
+      "git_blob": "93aed971fbf91dc5583236413fcd73ba363d1735",
+      "original_local_exact": true
+    },
+    {
+      "path": "facej/index.html",
+      "bytes": 26637,
+      "crc32": "dbfc290a",
+      "sha256": "7af97740f01cfcfa0fad823a7f87d5e092d031db601dc7d56c8674abe816e2ba",
+      "git_blob": "90e7a2f422323e9eccf068be75558f0f9ec1217c",
+      "original_local_exact": false
+    },
+    {
+      "path": "gira/index.html",
+      "bytes": 26693,
+      "crc32": "f00232e0",
+      "sha256": "71ce216096e0c31419f2584459c65f3ccb6e2913af8eafa75a78ebd057d37c51",
+      "git_blob": "69495fcde0746152e492d9b8923f2f525c3f5e0a",
+      "original_local_exact": false
+    },
+    {
+      "path": "index.html",
+      "bytes": 26601,
+      "crc32": "aede4146",
+      "sha256": "dd2abb463331d3e379dfbf287784dd6866a8a724dbb199a88edae20cc8561635",
+      "git_blob": "0d46b25bf7b1e5552b55b8d6c875d308b3af4ecb",
+      "original_local_exact": false
+    },
+    {
+      "path": "mir.js",
+      "bytes": 12287,
+      "crc32": "7fed39eb",
+      "sha256": "a829e29a47a3da24a909c8e29dcf86cfb9eee06fec3da152a14eb886ca2ae077",
+      "git_blob": "9fba42e7bbdf68557cb7151cc894657456857c1e",
+      "original_local_exact": true
+    },
+    {
+      "path": "model-client.js",
+      "bytes": 1978,
+      "crc32": "917afc22",
+      "sha256": "a328af8f7604cb8a3a1464c5b7f4a11479e815bec8cefe36c356c8985a7f1fcd",
+      "git_blob": "c2a868a837867b6b56c17ec757e268a693d6c748",
+      "original_local_exact": true
+    },
+    {
+      "path": "model-engine.js",
+      "bytes": 15152,
+      "crc32": "abd00c86",
+      "sha256": "ccd9de76486b5407ecb76f91b664220e5a5d996fa95d13372950986bf24d1236",
+      "git_blob": "3ca759f9b2d6805b6eaa2ac37aba3801ac022dab",
+      "original_local_exact": true
+    },
+    {
+      "path": "model-features.js",
+      "bytes": 1825,
+      "crc32": "a383a89e",
+      "sha256": "db84864f46e08472256709837d63d8769869dfba68b1516105335a0ccd0741f3",
+      "git_blob": "228321c7a838817cb0493705a6fb8feda981a5ac",
+      "original_local_exact": true
+    },
+    {
+      "path": "model-timeline.js",
+      "bytes": 6101,
+      "crc32": "7500d32c",
+      "sha256": "36da517f85976e6ed34fe40cdc9e68018f1c63bb72dba87de0eef76c441fe869",
+      "git_blob": "e785a2d11b41afd1fc3e74efa8b60913bb56850a",
+      "original_local_exact": true
+    },
+    {
+      "path": "model-worker.js",
+      "bytes": 441,
+      "crc32": "201204cb",
+      "sha256": "96ad9a3a45d69af48b8b31509bc2069de279b2f5abe36a4c7ea422112fd3dbb1",
+      "git_blob": "c0b4d5fe733c114e19770579e9773f6212305b5b",
+      "original_local_exact": true
+    },
+    {
+      "path": "music-structure.js",
+      "bytes": 4706,
+      "crc32": "bad11da3",
+      "sha256": "d08c4ea56cbc18de43c663d45267c18af97f0f0a02f3f7e4462a1ebbee7bba49",
+      "git_blob": "28b54932682e31639fd7fedab2bbb8266078caca",
+      "original_local_exact": true
+    },
+    {
+      "path": "music.js",
+      "bytes": 73829,
+      "crc32": "8f48b80b",
+      "sha256": "19d27387af6cf6dcada3bcd0d8dc78586001602bd379a8d0be685e8a4cf66feb",
+      "git_blob": "22b8abe49111b5dec10ba1162e6039ac1572c2cf",
+      "original_local_exact": true
+    },
+    {
+      "path": "musical-context.js",
+      "bytes": 5009,
+      "crc32": "5d6edd52",
+      "sha256": "6b3c52c08a861bed2779c104fd13455d0b95aaba391fafa53cf929624e8a4961",
+      "git_blob": "a52d0011dc5a9a3b63b562d5beee0f1e96f592bf",
+      "original_local_exact": true
+    },
+    {
+      "path": "musical-events.js",
+      "bytes": 15672,
+      "crc32": "6074ed12",
+      "sha256": "9c8c1d87e1cd9b50a0360f910aaf735ce163dc52762daf3310ce34a351abf146",
+      "git_blob": "0f92fce31b09df842b421f76a5afca257dc12bf9",
+      "original_local_exact": true
+    },
+    {
+      "path": "native-rhythm-worker.js",
+      "bytes": 700,
+      "crc32": "68f43e9e",
+      "sha256": "2cf6ea90f495ec3337d3952a0b6e28252b0efbbe3720572f803cae7c33f61725",
+      "git_blob": "cb5e0e53cde87c83555baad4d76121f0c54f88bc",
+      "original_local_exact": true
+    },
+    {
+      "path": "native-rhythm.js",
+      "bytes": 1480,
+      "crc32": "92fcc6d7",
+      "sha256": "259a96ef885bb6d5003da31e8de5fc4157e7730e055ded60e4da1ad5fd64f60f",
+      "git_blob": "35ba64ababacbb3279c5cfcba952928bfc194b42",
+      "original_local_exact": true
+    },
+    {
+      "path": "privacy.html",
+      "bytes": 1536,
+      "crc32": "95413ae7",
+      "sha256": "181f860b9be7a923206a6f7135842e579c877fa72757d45f8fcf1ff94d1a9f90",
+      "git_blob": "2e86d8af01001409250100b89c511b2123e3eb41",
+      "original_local_exact": true
+    },
+    {
+      "path": "rhythm-worker.js",
+      "bytes": 3725,
+      "crc32": "80d98a93",
+      "sha256": "eca404b876ef560792e6b91d20bf2eeb64741a5e7a37b06a340e8d39cde865ff",
+      "git_blob": "7361ffa832ecf97ebec3a36d2362f4d2465464e5",
+      "original_local_exact": true
+    },
+    {
+      "path": "scene.js",
+      "bytes": 227,
+      "crc32": "0032bb2d",
+      "sha256": "3ddc8066eb3123cf09d18b8de45fa590342a36e5cf2828c07c48e1b26f205d6d",
+      "git_blob": "cca8f529cc3f03df1d4e08a551c7d832606ffe67",
+      "original_local_exact": true
+    },
+    {
+      "path": "source.html",
+      "bytes": 3930,
+      "crc32": "05b428e8",
+      "sha256": "464b3f84e227affebb260ba5931cfc0124077fc86863f15477adc7072484e857",
+      "git_blob": "c77bbf35a66a2b4ba799f8f01c236f3eacecd633",
+      "original_local_exact": true
+    },
+    {
+      "path": "sponge/index.html",
+      "bytes": 26696,
+      "crc32": "0f3606cf",
+      "sha256": "8e73affd97ffe71bb449d289f97495231e57ac7e6efe11451fd56fed8082a4a8",
+      "git_blob": "0fb2d99d3973d4645cdfbadced459c54b69591ac",
+      "original_local_exact": false
+    },
+    {
+      "path": "structure.js",
+      "bytes": 13775,
+      "crc32": "aae4655f",
+      "sha256": "20e17d4d276af892d549d8fe1444beb8e2534e6b8c9d8b16c43f5aa2a4d5abd7",
+      "git_blob": "c695111c2fe810def6504d11495bd4644db042d0",
+      "original_local_exact": true
+    },
+    {
+      "path": "style.css",
+      "bytes": 15000,
+      "crc32": "71611567",
+      "sha256": "78490adae4ab194349f6a21bffd18f0080fea0bcb953b143775e5ff3a369354c",
+      "git_blob": "171360947e6699303a953b762768787d695799b1",
+      "original_local_exact": true
+    },
+    {
+      "path": "tools/convert_head.py",
+      "bytes": 2575,
+      "crc32": "3fb5ea3a",
+      "sha256": "079cda0ecbdad562ae55a3fe8ca1eb10ef2730fdea9b6704f2d20c981af03bb1",
+      "git_blob": "adc0dc4d2ebcd3953ef10c26e8348fb081d8198c",
+      "original_local_exact": true
+    },
+    {
+      "path": "tools/convert_objects.py",
+      "bytes": 2062,
+      "crc32": "ff269cb2",
+      "sha256": "8a1ac82d7739acf8b31e7f2bba77fa68d81e5da1a13b0d26c265b550f90a4957",
+      "git_blob": "8150c989ab9502dc1c73d423b8fb580d31aac018",
+      "original_local_exact": true
+    },
+    {
+      "path": "tools/convert_sponge.py",
+      "bytes": 2305,
+      "crc32": "ee0cd8c8",
+      "sha256": "52a8d5042237d8f509f4bd7281519b6e82f42298e707ea5254a41314bb47fec7",
+      "git_blob": "3a4853f40eff9037dbee2aca6618019b8172b5e3",
+      "original_local_exact": true
+    },
+    {
+      "path": "tools/verify-integration.cjs",
+      "bytes": 32109,
+      "crc32": "036f0cbd",
+      "sha256": "509980ced80821675f85d3a66e92e0fa5bf9e7e153170cfeb5a8745e3bb7925d",
+      "git_blob": "95fe8a0b0507f5105fcfedd4fddbc60dee4fe3ce",
+      "original_local_exact": true
+    },
+    {
+      "path": "track-analysis.js",
+      "bytes": 6910,
+      "crc32": "ef0edf36",
+      "sha256": "36587c33c7d9b99c6923cd7fbaf42f7a066d7cca9fcda650dc7b2c401d04a9ab",
+      "git_blob": "f303a9bcc5d50d65e7f56c2c24fd2b14cd950efb",
+      "original_local_exact": true
+    },
+    {
+      "path": "worker.js",
+      "bytes": 453,
+      "crc32": "eac67b9b",
+      "sha256": "5630d6d0c7060dd85fb16440471bea2d29b957aa9ccb1e0fc918e21efe0d6a2c",
+      "git_blob": "74139f4ebab86ca4068ca1d894af594e2eff5ba3",
+      "original_local_exact": true
+    },
+    {
+      "path": "assets/object-manifest.json",
+      "bytes": 4307,
+      "crc32": "a45e04d1",
+      "sha256": "bd2b5e173bb7de5866cbbf554333320986f7cfa9b0a76cd685679d6d90210635",
+      "git_blob": "4dab53e8d4c67b9adb4819bbd5da9121a70574e4",
+      "original_local_exact": false
+    },
+    {
+      "path": "engine/review-next1-download.js",
+      "bytes": 3005,
+      "crc32": "29355301",
+      "sha256": "17ada933f7c505de4eebd9febbfaa5c97fd9d53724ec55ccc28eeafa3b8558ef",
+      "git_blob": "a192aa7d0f4bd21a33db6a2beb955f82f1afb5eb",
+      "original_local_exact": false
+    },
+    {
+      "path": "engine/scene-solo-load1.js",
+      "bytes": 212539,
+      "crc32": "50802f3a",
+      "sha256": "21e230a96006a45b1b1c4a1580e1c64d7a632830ca8ed27fb4199696923bf41d",
+      "git_blob": "7990c91ae587388c964d63e1463ff175ed68fdd3",
+      "original_local_exact": false
+    },
+    {
+      "path": "scene-solo-load1.js",
+      "bytes": 170,
+      "crc32": "a90e99ae",
+      "sha256": "c51bbefda10d4c002a3708eb8545d60290bdea1ab84d6b2b4c39cc5f5dbdd119",
+      "git_blob": "c012f7cc6b46f112cdb62deb34ae3be89e821a86",
+      "original_local_exact": false
+    },
+    {
+      "path": "solo-load1-build-evidence.js",
+      "bytes": 4687,
+      "crc32": "492dacf6",
+      "sha256": "dbec9d862516c48954bcae3418b34a768fef2252a04b1a275a83cc3d3ce27466",
+      "git_blob": "944deda00806e63ba9c3446999624755a25ad67a",
+      "original_local_exact": false
+    },
+    {
+      "path": "solo-load1-build-manifest.json",
+      "bytes": 13031,
+      "crc32": "55973ae7",
+      "sha256": "af294aad9945fb913ff5e642202b6acdd50d3b9b93780242d22765eb900f22e2",
+      "git_blob": "d3481ed2f340b4ae0c6ed9611317b7826f7f8959",
+      "original_local_exact": false
+    },
+    {
+      "path": "solo-load1-review.md",
+      "bytes": 2520,
+      "crc32": "23980742",
+      "sha256": "b3fd380649abb9a28c0e54ae3348cf9eaed8cc311d4388f30965aefabdf05966",
+      "git_blob": "119a0b944318609266892b45873a030a31614510",
+      "original_local_exact": false
+    },
+    {
+      "path": "solo-load1-source.html",
+      "bytes": 4174,
+      "crc32": "c53a94fe",
+      "sha256": "7773267b71e981735cba6dda56288d458051ad49752542269128d1a7244d10e2",
+      "git_blob": "4f32f7c463e6f5ec17845cb55d841074411a4c29",
+      "original_local_exact": false
+    },
+    {
+      "path": "solo-load1-worker.js",
+      "bytes": 3456,
+      "crc32": "39425fe9",
+      "sha256": "75ee9d8425c15d686275bedc00d8934891258806b9687bf016c892ba57da4b6e",
+      "git_blob": "363a3a94e8d532530f39e1d396854114eb866a48",
+      "original_local_exact": false
+    },
+    {
+      "path": "tests/solo-load1-evidence.test.cjs",
+      "bytes": 2633,
+      "crc32": "88b0fb31",
+      "sha256": "35e01c9e827714fb6799a050eea838e4c8a22f913cb1dd0caf2f7e676bb81574",
+      "git_blob": "6e9e4bc3c5cb3fa73f6ea479134ae83a1f3ee064",
+      "original_local_exact": false
+    },
+    {
+      "path": "tests/solo-load1-worker.test.cjs",
+      "bytes": 6241,
+      "crc32": "0d80817e",
+      "sha256": "a609e4579b046257b484a348dc67abe07662aebd4c9c2f9b2da7af4961a775e2",
+      "git_blob": "22cf1ec168814c9f3da6c1c2ce55f8d0bbe83727",
+      "original_local_exact": false
+    }
+  ]
+}
