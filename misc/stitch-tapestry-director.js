@@ -33,9 +33,10 @@ function viewportUnits(v){
  const side=Math.min(v.width,v.height);return {x:v.width/side,y:v.height/side,cells:side/v.pitch};
 }
 function envelope(d,size=d.size){return {w:d.cols*size+(d.cols-1)*d.gap,h:d.rows*size*HORSE_ASPECT+(d.rows-1)*d.gap}}
+function panelRailsFit(d,u){return !!u&&d.gap>=Math.max(.08*d.size+3.6/u.cells,.16*d.size*HORSE_ASPECT+4.2/u.cells);}
 function fits(d,u,size=d.size){if(!u)return d.kind==='single';let e=envelope(d,size);
  return size*u.cells>=MIN_HORSE_COLUMNS&&e.w<=u.x-2*Math.max(EDGE,10/u.cells)&&e.h<=u.y-2*Math.max(EDGE,10/u.cells)}
-export function eligibleTapestryLayouts(viewport){const u=viewportUnits(viewport);return layoutDefinitions.filter(d=>d.kind==='single'||(fits(d,u)&&(d.cols!==3||d.rows!==2||u.x/u.y>=1.24)&&(d.rows!==3||u.y/u.x>=1.24))).map(d=>({...d}));}
+export function eligibleTapestryLayouts(viewport){const u=viewportUnits(viewport);return layoutDefinitions.filter(d=>d.kind==='single'||(fits(d,u)&&(d.cols!==3||d.rows!==2||u.x/u.y>=1.24)&&(d.rows!==3||u.y/u.x>=1.24))).map(d=>({...d,frame:d.frame==='panel'&&!panelRailsFit(d,u)?'whole-grid':d.frame}));}
 function horseCoordinates(d,viewport,mode,variation){
  const u=viewportUnits(viewport)||{x:1,y:1,cells:100};
  let size=d.kind==='single'?(mode==='frame'?.46:.49):d.size;
@@ -47,7 +48,7 @@ function horseCoordinates(d,viewport,mode,variation){
  for(let row=0;row<d.rows;row++)for(let col=0;col<d.cols;col++)
  horses.push({x:(xOffset+(col-(d.cols-1)/2)*(size+d.gap))/u.x,y:(yOffset+(row-(d.rows-1)/2)*(size*HORSE_ASPECT+d.gap))/u.y,size});
  const eb=envelope(d,size);
- return {horses,layout:{kind:d.kind,rows:d.rows,cols:d.cols,frame:d.frame,gap:d.gap,size,box:{left:(xOffset-eb.w/2)/u.x,right:(xOffset+eb.w/2)/u.x,top:(yOffset-eb.h/2)/u.y,bottom:(yOffset+eb.h/2)/u.y},panelPadding:.027}};
+ return {horses,layout:{kind:d.kind,rows:d.rows,cols:d.cols,frame:d.frame==='panel'&&!panelRailsFit(d,u)?'whole-grid':d.frame,gap:d.gap,size,box:{left:(xOffset-eb.w/2)/u.x,right:(xOffset+eb.w/2)/u.x,top:(yOffset-eb.h/2)/u.y,bottom:(yOffset+eb.h/2)/u.y},panelPadding:.027}};
 }
 // Responsive renderer uses the same plan but reprojects its exact grid. On an
 // insufficient gauge, return null; host should retain admitted grid or replan
@@ -138,6 +139,7 @@ for(let i=0;i<cues.length;i++){const a=cues[i],b=cues[(i+1)%cues.length],h=a.hor
  if(a.horses.length!==h.rows*h.cols||a.horses.length!==b.horses.length||group!==h.kind)failures.push([i,'topology']);
  if(a.horses.some(q=>Math.abs(q.x)+q.size/(2*u.x)>.5-EDGE/u.x||Math.abs(q.y)+q.size*HORSE_ASPECT/(2*u.y)>.5-EDGE/u.y))failures.push([i,'horse bounds']);
  if(group!=='single'){
+ if(h.frame==='panel'&&!panelRailsFit(def,u))failures.push([i,'panel rail spacing']);
  if(!fits(def,u)||a.horses.some(q=>q.size!==a.horses[0].size))failures.push([i,'readability']);
  for(let j=0;j<a.horses.length;j++)for(let k=j+1;k<a.horses.length;k++){
  const p=a.horses[j],q=a.horses[k],dx=Math.abs(p.x-q.x)*u.x,dy=Math.abs(p.y-q.y)*u.y;
