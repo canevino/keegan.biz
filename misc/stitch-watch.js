@@ -2,7 +2,7 @@
 // No external audio or artwork, no changes to ordinary Stitch controls.
 export const WATCH_IMAGE='/assets/home/horse.webp';
 export const WATCH_SOUND='/assets/home/crickets.mp3';
-export const WATCH_DURATION=2800;
+export const WATCH_DURATION=5200;
 const SAMPLE_W=192,SAMPLE_H=139, IMAGE_BYTES=522552;
 // Audited against all 15 original frames. The pencil numerals occupy
 // x294..412,y359..480; meaningful horse strokes start around y493.
@@ -146,77 +146,8 @@ export function frameAt(media,ms){
   return media.frames[0];
 }
 const luminance=c=>.299*parseInt(c.slice(0,2),16)+.587*parseInt(c.slice(2,4),16)+.114*parseInt(c.slice(4),16);
-const normalize=c=>String(c).replace(/^#/,'').toLowerCase();
-const rgb=c=>[0,2,4].map(i=>parseInt(c.slice(i,i+2),16));
 const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
-const lerp=(a,b,t)=>a+(b-a)*t;
-function rgbDistance(a,b){let x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2]);}
-function mixColor(a,b,t){return rgb(a).map((n,i)=>Math.round(lerp(n,rgb(b)[i],t)).toString(16).padStart(2,'0')).join('');}
-function rng(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
 export function seedWatch(pattern,colors){let h=2166136261;for(const c of pattern+'|'+colors.join(',')){h=Math.imul(h^c.charCodeAt(0),16777619);}return h>>>0;}
-const CHAPTERS=[
- {name:'pasture',fields:['linen sprigs','leaf links','barley','herringbone'],trim:['fair isle grove','leaf wreaths','plait']},
- {name:'loom',fields:['basketweave','birdseye','herringbone','argyle'],trim:['chain band','stair border','fair isle yoke']},
- {name:'interlace',fields:['openwork diamonds','loop net','gansey ladders','asanoha'],trim:['trefoil knot','baltic star','plaited chevron']},
- {name:'contour',fields:['contour','echoes','ribbons','tide'],trim:['corner fans','carpathian hooks','stair border']},
-];
-const STOPS=[
- {mode:'field',overlay:0,horses:[{x:0,y:0,size:.56},{x:.23,y:-.18,size:0}]},
- {mode:'band',overlay:1,horses:[{x:-.17,y:.06,size:.43},{x:.24,y:-.12,size:0}]},
- {mode:'panel',overlay:1,horses:[{x:.16,y:-.12,size:.42},{x:-.19,y:.17,size:.34}]},
- {mode:'field',overlay:0,horses:[{x:.17,y:.14,size:.50},{x:-.2,y:-.16,size:0}]},
- {mode:'frame',overlay:0,horses:[{x:0,y:0,size:.55},{x:.20,y:.15,size:0}]},
- {mode:'band',overlay:1,horses:[{x:-.18,y:-.12,size:.40},{x:.19,y:.14,size:.36}]},
-];
-function yarnRoles(colors){
-  const ground=colors[0],contrast=c=>Math.abs(luminance(c)-luminance(ground));
-  const accents=colors.slice(1).sort((a,b)=>contrast(b)-contrast(a));
-  return {ground,ink:accents[0]||ground,field:accents.at(-1)||ground,border:accents[1]||accents[0]||ground};
-}
-function orderedRoles(colors,darkGround){
-  const sorted=[...colors].sort((a,b)=>luminance(a)-luminance(b));
-  if(!darkGround)sorted.reverse();
-  return yarnRoles(sorted);
-}
-function mixRoles(a,b,t){return Object.fromEntries(Object.keys(a).map(k=>[k,mixColor(a[k],b[k],t)]));}
-export function makeWatchDirector({seed,initialYarns,initialPattern,palettes,designs}){
-  const random=rng(seed),pick=a=>a[Math.floor(random()*a.length)],valid=n=>typeof designs[n]==='function';
-  const chapters=CHAPTERS.map(c=>({...c,fields:c.fields.filter(valid),trim:c.trim.filter(valid)})).filter(c=>c.fields.length>=2&&c.trim.length>=2);
-  assert(chapters.length>=2,'missing motif families');
-  const initial=initialYarns.map(normalize),start=yarnRoles(initial);
-  const darkGround=luminance(start.ground)<=luminance(start.ink);
-  const safe=palettes.map(a=>a.map(normalize)).filter(a=>a.length>=3&&a.length<=4&&a.every(c=>/^[0-9a-f]{6}$/.test(c))&&Math.max(...a.map(luminance))-Math.min(...a.map(luminance))>=105).map(a=>orderedRoles(a,darkGround));
-  assert(safe.length,'missing palette bank');
-  const choose=(a,previous)=>pick(a.filter(x=>x!==previous));
-  const cues=[];let total=0,chapter=chapters[Math.floor(random()*chapters.length)],roles=start;
-  for(let i=0;i<24;i++){
-    const prev=cues.at(-1);
-    if(i&&i%3===0)chapter=choose(chapters,chapter);
-    // The palette follows one dark/light hierarchy. Select related but
-    // nonidentical combinations, rather than jumping to unrelated colors.
-    if(i&&i%2===0){
-      const ranked=safe.map(r=>({r,d:rgbDistance(r.ground,roles.ground)+rgbDistance(r.ink,roles.ink)*.7+rgbDistance(r.border,roles.border)*.4})).filter(x=>x.d>34).sort((a,b)=>a.d-b.d);
-      roles=pick(ranked.slice(0,Math.min(16,ranked.length)))?.r||roles;
-    }
-    const stop=STOPS[i%STOPS.length];
-    const field=i?choose(chapter.fields,prev.field):valid(initialPattern)&&!['Alphabet','currency','numbers'].includes(initialPattern)?initialPattern:pick(chapter.fields);
-    const secondary=choose(chapter.fields,field),border=prev&&i%3!==0?prev.border:pick(chapter.trim);
-    const length=24000+2000*Math.floor(random()*6);
-    const mirror=i%2?-1:1;
-    cues.push({chapter:chapter.name,mode:stop.mode,overlay:stop.overlay,horses:stop.horses.map(h=>({...h,x:h.x*mirror})),field,secondary,border,roles:{...roles},phase:{x:(random()-.5)*5,y:(random()-.5)*4,scale:.88+.24*random()},start:total,length});
-    total+=length;
-  }
-  return {cues,total,at(ms){
-    const t=((ms%total)+total)%total,index=cues.findIndex(c=>t<c.start+c.length);
-    const cue=cues[index],next=cues[(index+1)%cues.length],age=t-cue.start;
-    // The pose, repeat size and location are continuous through the entire
-    // scene; motifs and colors evolve together instead of a hard wipe.
-    const p=ease(age/cue.length);
-    const q=Math.round(p*36)/36;
-    const horses=cue.horses.map((h,i)=>({x:lerp(h.x,next.horses[i].x,p),y:lerp(h.y,next.horses[i].y,p),size:lerp(h.size,next.horses[i].size,p)}));
-    return {cue,next,age,p,roles:mixRoles(cue.roles,next.roles,q),horses,overlay:lerp(cue.overlay,next.overlay,p),phase:{x:lerp(cue.phase.x,next.phase.x,p),y:lerp(cue.phase.y,next.phase.y,p),scale:lerp(cue.phase.scale,next.phase.scale,p)},index};
-  }};
-}
 function sampleMask(media,frame,u,v,radius){
   if(u<0||v<0||u>=1||v>=1)return 0;
   const w=media.width,h=media.height,x=clamp(Math.floor(u*w),0,w-1),y=clamp(Math.floor(v*h),0,h-1);
@@ -224,44 +155,144 @@ function sampleMask(media,frame,u,v,radius){
   const r=clamp(radius,0,2);
   return Math.max(at(x,y),at(x+r,y),at(x-r,y),at(x,y+r),at(x,y-r));
 }
-function designRole(cue,grid,px,py,s,mx,my,designs,phase,age){
+// A complete, inset woven frame in physical yarn spacing. Equal pitch
+// offsets on portrait and landscape keep the rails off the cut canvas edge.
+// At the corners use a mirrored diamond rather than a clipped repeat.
+export function watchFrame(grid,s,pitch){
+  const ex=grid.width/(2*pitch)-Math.abs(s.x),ey=grid.height/(2*pitch)-Math.abs(s.y*.75);
+  const edge=Math.min(ex,ey),margin=3,inner=10;
+  if(edge<margin)return {role:'ground',inner};
+  if(edge>=inner)return {role:null,inner};
+  const horizontal=ey<=ex,depth=Math.floor(edge-margin);
+  if(depth===0||depth===inner-margin-1)return {role:'border',inner};
+  if(ex<inner&&ey<inner){
+    return {role:Math.abs(ex-ey)<1.35||Math.abs(ex+ey-(margin+inner))<1.20?'border':'ground',inner};
+  }
+  const along=horizontal?s.x:s.y*.75;
+  return {role:'motif',inner,along:Math.round(along),depth};
+}
+function designFor(cue,grid,px,py,designs,phase){
   const nx=px/grid.width,ny=py/grid.height;
-  const outer=Math.abs(nx)>.445||Math.abs(ny)>.445;
-  if(outer)return designs[cue.border](s.x,s.y,0)?'border':'ground';
-  // Motifs share a vocabulary within each chapter and interact through
-  // changing band/panel boundaries, not an unrelated fullscreen wipe.
   const split=(cue.mode==='band'?Math.abs(ny+.035*Math.sin(phase.x))>.20:
     cue.mode==='panel'?Math.abs(nx-.035*Math.sin(phase.y))>.23:
     cue.mode==='frame'?Math.max(Math.abs(nx),Math.abs(ny))>.36:
     Math.abs(nx)+Math.abs(ny)>.53);
-  const pattern=split?cue.secondary:cue.field;
-  const v=designs[pattern](mx,my,0);
-  return v===0?'ground':v===1?'field':v===2?'border':'field';
+  return designs[split?cue.secondary:cue.field];
+}
+const stitchRole=v=>v===0?'ground':v===1?'field':v===2?'border':'field';
+// Morph repeated motifs at their own edges and cores instead of wiping
+// entire portions of the swatch. Shared foreground cells never disappear;
+// new shapes grow from their dense cores, old outlines recede inward.
+export function motifRole(a,b,x,y,p){
+  const old=stitchRole(a(x,y,0)),next=a===b?old:stitchRole(b(x,y,0));
+  if(p<=0||old===next)return old;if(p>=1)return next;
+  const neighbors=f=>Number(!!f(x-1,y,0))+Number(!!f(x+1,y,0))+Number(!!f(x,y-1,0))+Number(!!f(x,y+1,0));
+  const threshold=old==='ground'?.82-neighbors(b)*.145:next==='ground'?.21+neighbors(a)*.145:.5;
+  return p>=threshold?next:old;
+}
+export function watchHorseLayout(shot,grid){
+  // The aspect-aware director owns every location and group topology.
+  return shot.horses;
+}
+export const botanicalKey=d=>d?JSON.stringify(d):'';
+function botanicalPlantRole(chart,descriptor,grid,px,py,growth,pitch,solo=false){
+  if(!chart||!descriptor||growth<=0)return 0;
+  const min=Math.min(grid.width,grid.height),inset=11*pitch,w=min*(solo?.30:.25),h=min*(descriptor.placement==='side-arches'?(solo?.66:.58):(solo?.42:.35));
+  const absX=Math.abs(px),cx=Math.max(0,grid.width/2-inset-w/2);
+  const cy=descriptor.placement==='side-arches'?0:Math.max(0,grid.height/2-inset-h/2);
+  // Symmetric side or corner ornaments root against the inner rail.
+  const u=.5+(absX-cx)/w;
+  const localY=descriptor.placement==='side-arches'?.5+py/h:.5+(py-cy)/h;
+  if(u<0||u>=1||localY<0||localY>=1)return 0;
+  const x=Math.min(chart.width-1,Math.floor((px<0?u:1-u)*chart.width));
+  const y=Math.floor(localY*chart.height);
+  // Grow upward from the counted plant's actual root. No separate image
+  // opacity, random sprouts, or overlay; every visible part is a yarn role.
+  if(1-localY>growth)return 0;
+  const role=chart.data[y*chart.width+x]||0;
+  if(role)return role;
+  // One supported-yarn margin around a plant keeps leaves legible over
+  // repeats. Never suppress an entire rectangular area or invent stems.
+  const rx=Math.max(1,Math.round(chart.width*pitch/w)),ry=Math.max(1,Math.round(chart.height*pitch*.75/h));
+  for(const [dx,dy] of [[-rx,0],[rx,0],[0,-ry],[0,ry]]){
+    const xx=x+dx,yy=y+dy;
+    if(xx>=0&&xx<chart.width&&yy>=0&&yy<chart.height&&1-(yy+.5)/chart.height<=growth&&chart.data[yy*chart.width+xx])return -1;
+  }
+  return 0;
+}
+function botanicalRole(shot,grid,px,py,pitch){
+  const plan=shot.botanical,cache=shot.botanicalCharts;if(!plan||!cache)return 0;
+  const entry=shot.plantFrames||(shot.plantFrames={a:botanicalKey(plan.from),b:botanicalKey(plan.to),from:cache.get(botanicalKey(plan.from)),to:cache.get(botanicalKey(plan.to))}),p=plan.p;
+  const solo=shot.horseLayout?.kind==='single';
+  if(entry.a===entry.b)return botanicalPlantRole(entry.from,plan.from,grid,px,py,1,pitch,solo);
+  const old=botanicalPlantRole(entry.from,plan.from,grid,px,py,1-ease(p),pitch,solo);
+  const next=botanicalPlantRole(entry.to,plan.to,grid,px,py,ease(p),pitch,solo);
+  return next>0?next:old>0?old:next||old;
+}
+function localInkGuard(media,frame,u,v,dx,dy){
+  // Test one and two real yarn pitches around a stroke. Use the original
+  // mask and a narrow cross/diagonal neighborhood, not a rectangular matte.
+  if(u<-dx||u>1+dx||v<-dy||v>1+dy)return 0;
+  let value=0;
+  for(const [a,b] of [[-1,0],[1,0],[0,-1],[0,1],[-.72,-.72],[-.72,.72],[.72,-.72],[.72,.72]]){
+    value=Math.max(value,sampleMask(media,frame,u+a*dx,v+b*dy,1));
+  }
+  return value;
+}
+function panelRail(kind,px,py,cx,cy,width,height,pitch){
+  if(kind!=='panel'&&kind!=='heraldic')return false;
+  const x=Math.abs(px-cx),y=Math.abs(py-cy),w=width*.54+1.8*pitch,h=height*.58+2.1*pitch;
+  // A slight counted corner chamfer for heraldic panels, rectangular for
+  // regular gridded panels; the entire frame is outside the animal.
+  const cut=kind==='heraldic'?2*pitch:0;
+  const dx=w-x,dy=h-y;
+  return dx>=-pitch*.50&&dy>=-pitch*.50&&dx+dy>=cut-pitch*.75&&(Math.min(dx,dy)<=pitch*.60||dx+dy<=cut+pitch*.55);
+}
+function panelReveal(kindA,kindB,shot,px,py,cx,cy,width,height,pitch){
+  const a=panelRail(kindA,px,py,cx,cy,width,height,pitch),b=panelRail(kindB,px,py,cx,cy,width,height,pitch);
+  if(a===b)return a;
+  const along=Math.min(1,Math.abs(px-cx)/(width*.54+2*pitch));
+  const up=Math.min(1,Math.abs(py-cy)/(height*.58+2*pitch));
+  // Repeated panels form together from their own edges/corners.
+  const gate=.26+.50*(1-(along+up)/2);
+  return shot.p>=gate?b:a;
 }
 export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   const r=shot.roles,min=Math.min(grid.width,grid.height),px=s.x*pitch,py=s.y*.75*pitch;
   const mx=Math.round(s.x*shot.phase.scale+shot.phase.x),my=Math.round(s.y*shot.phase.scale+shot.phase.y);
-  // Coherent contour islands rather than per-stitch random switching.
-  // These big curved regions expand and contract with the motif scale and
-  // phase; they keep repeated chart geometry legible during the morph.
-  const nx=px/grid.width,ny=py/grid.height;
-  const island=clamp(.50+.23*Math.sin(7*nx+4*ny+shot.phase.x*.18)+.17*Math.cos(5*ny-4*nx+shot.phase.y*.22)+.09*Math.sin(11*(nx*nx+ny*ny)),.04,.96);
-  let horseInk=0,quiet=false;
-  for(const horse of shot.horses){
-    if(horse.size<.025)continue;
-    const width=horse.size*min,height=width*media.height/media.width,cx=horse.x*grid.width,cy=horse.y*grid.height;
-    const u=.5+(px-cx)/width,v=.5+(py-cy)/height;
-    horseInk=Math.max(horseInk,sampleMask(media,frame,u,v,Math.floor(media.width*pitch/width*.30)));
-    const extent=1-.88*shot.overlay;
-    const inside=((u-.5)/(.58*extent))**4+((v-.5)/(.62*extent))**4;
-    if(shot.overlay<.96&&inside<1)quiet=true;
+  const frameRole=watchFrame(grid,s,pitch);
+  if(frameRole.role==='ground'||frameRole.role==='border')return r[frameRole.role];
+  if(frameRole.role==='motif'){
+    const value=motifRole(designs[shot.cue.border],designs[shot.next.border],frameRole.along,frameRole.depth,shot.p);
+    return value==='ground'?r.ground:r.border;
   }
-  if(horseInk>=46)return r.ink;
-  if(shot.overlay>.35&&horseInk>14)return r.ground;
+  const a=designFor(shot.cue,grid,px,py,designs,shot.phase),b=designFor(shot.next,grid,px,py,designs,shot.phase);
+  const role=motifRole(a,b,mx,my,shot.p);
+  let visibleRole=role,quiet=false,rail=false,underlay=false;
+  for(const horse of watchHorseLayout(shot,grid)){
+    const width=horse.size*min,height=width*media.height/media.width;
+    // The planner's arrangement remains symmetric in a counted field;
+    // the horse's whole body stays inside the inset frame.
+    const cx=horse.x*grid.width,cy=horse.y*grid.height;
+    const u=.5+(px-cx)/width,v=.5+(py-cy)/height;
+    const ink=sampleMask(media,frame,u,v,Math.floor(media.width*pitch/width*.30));
+    if(ink>=46)return r.ink;
+    if(panelReveal(shot.frameFrom||shot.cue.horseLayout?.frame,shot.frameTo||shot.next.horseLayout?.frame,shot,px,py,cx,cy,width,height,pitch))rail=true;
+    const inHorse=u>-.04&&u<1.04&&v>-.04&&v<1.04;
+    if(inHorse&&shot.horseLayout?.underneath){underlay=true;if(visibleRole==='border')visibleRole='field';}
+    const extent=1-.88*clamp(shot.overlay*3.65,0,1);
+    const inside=((u-.5)/(.58*extent))**4+((v-.5)/(.62*extent))**4;
+    const near=ink>14||localInkGuard(media,frame,u,v,1.35*pitch/width,1.05*pitch/height)>44;
+    const closeToInk=(shot.closeRoles||(shot.closeRoles=Object.fromEntries(Object.keys(r).map(k=>[k,Math.abs(luminance(r[k])-luminance(r.ink))<82]))))[visibleRole];
+    if((!underlay&&shot.overlay<.96&&inside<1)||(near&&closeToInk))quiet=true;
+  }
+  if(rail)return r.border;
   if(quiet)return r.ground;
-  const a=designRole(shot.cue,grid,px,py,s,mx,my,designs,shot.phase,shot.age),b=designRole(shot.next,grid,px,py,s,mx,my,designs,shot.phase,shot.age);
-  // Two compatible repeats interleave in moving, rounded contour islands.
-  // Palette, scale, offset, horse pose and aperture all evolve continuously.
-  const role=shot.p>island?b:a;
-  return r[role];
+  if(underlay)return r[visibleRole];
+  const plant=botanicalRole(shot,grid,px,py,pitch);
+  // Reserve the strongest yarn for the horse; Botanical foliage/wood/fruit
+  // reuse the same weighted palette, never independent plant colors.
+  if(plant===-1)return r.ground;
+  if(plant)return plant===1?r.border:plant===2?r.ink:(Math.abs(luminance(r.field)-luminance(r.ground))>=44?r.field:r.border);
+  return r[visibleRole];
 }

@@ -15,12 +15,13 @@
 #knit-panel #knit-draw-apply { color:var(--green,#006a44); font-weight:700; }
 #knit-panel .knit-primary { margin-top: 6px; }
 #knit-panel .knit-primary #knit-random { color: var(--green, #006a44); }
-#knit-panel #knit-files { margin-left: auto; }
+#knit-panel .knit-primary { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0 18px; }
+#knit-panel .knit-output-actions { display:flex; flex-wrap:wrap; align-items:center; gap:0 18px; }
 #knit-panel #knit-files[aria-expanded=true],
 #knit-panel #knit-draw[aria-expanded=true],
 #knit-panel #knit-play[aria-pressed=true] { color: var(--green, #006a44); }
 #knit-tools[hidden] { display: none; }
-#knit-panel #knit-tools { padding: 0 0 8px; }
+#knit-panel #knit-tools { padding: 0 0 4px; justify-content:flex-end; }
 #knit-save, #knit-record { color: var(--green, #006a44); }
 .knit-controls {
   display: grid;
@@ -102,12 +103,19 @@
   position: relative; width: 100%; height: 100%; display: grid; place-items: center; background: #11110f;
 }
 #stitch-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; min-width: 0; }
-#stitch-view [role=group] {
-  position: absolute;
-  top: max(8px,env(safe-area-inset-top));
-  right: max(8px,env(safe-area-inset-right));
-  left: max(8px,env(safe-area-inset-left));
-  display: flex; justify-content: flex-end; flex-wrap: wrap;
+#stitch-view .knit-screen-controls {
+  position:absolute;
+  top:max(8px,env(safe-area-inset-top));
+  right:max(8px,env(safe-area-inset-right));
+  left:max(8px,env(safe-area-inset-left));
+  display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:6px 12px;
+}
+#stitch-view .knit-screen-group { display:flex; flex-wrap:wrap; align-items:center; }
+#stitch-view .knit-screen-other { display:flex; flex-wrap:wrap; gap:6px 12px; margin-left:auto; justify-content:flex-end; }
+@media (max-width:620px) {
+  #stitch-view .knit-screen-controls { gap:6px; }
+  #stitch-view .knit-screen-other { gap:6px; }
+  #stitch-view .knit-screen-group button { padding:0 8px; }
 }
 #stitch-view button {
   min-height: 44px; min-width: 44px;
@@ -168,3 +176,22 @@
 #knit-panel .knit-field button:disabled { opacity:.4; cursor:default; }
 #stitch-view button[hidden] { display:none; }
 #stitch-view button:disabled { opacity:.45; cursor:default; }
+
+/* Controls follow the swatch: design, knit adjustments, creation, output. */
+.knit-config { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 22px; margin:16px 0 6px; }
+.knit-config > #stitch-custom, .knit-config > #knit-botanical-controls { grid-column:1/-1; }
+.knit-config > #knit-botanical-controls { margin:0; }
+.knit-field-actions { display:flex; align-items:center; flex-wrap:wrap; gap:0 14px; }
+#knit-panel .knit-field-actions button { flex-shrink:0; }
+.knit-config > .knit-zoom { grid-column:auto; align-content:start; align-items:center; }
+#knit-panel .knit-create { display:flex; align-items:center; flex-wrap:wrap; gap:0 22px; margin:10px 0 0; }
+#knit-panel .knit-create #knit-status:not(:empty) { flex-basis:100%; margin:4px 0; }
+#knit-panel .knit-create #knit-status:empty { display:none; }
+#knit-panel :is(button,summary):focus-visible { outline:2px solid var(--green,#006a44); outline-offset:3px; }
+@media(max-width:540px) {
+  .knit-config { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .knit-field-actions { gap:0 16px; }
+  #knit-panel .knit-primary { gap:0 12px; }
+  #knit-panel .knit-output-actions { gap:0 12px; }
+  #knit-panel .knit-create { gap:0 16px; }
+}

@@ -1,4 +1,6 @@
-import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, makeWatchDirector, seedWatch, watchYarn } from '/misc/stitch-watch.js?v=watch2';
+import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, watchYarn } from '/misc/stitch-watch.js?v=watch4';
+import { makeTapestryDirector, projectTapestryLayout } from '/misc/stitch-tapestry-director.js?v=2';
+import { captureLoopChart, loopAt, morphPitch, loopBlend } from '/misc/stitch-watch-transition.js?v=1';
 import { createWatchSound } from '/misc/stitch-watch-sound.js?v=watch2';
 import { finiteRecorderWebm } from '/misc/stitch-webm-duration.js?v=1';
 import { createPatterns, categories, labelFor } from '/misc/stitch-patterns.js';
@@ -26,7 +28,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   const newPlant=document.createElement('button');
   newPlant.type='button';newPlant.textContent='botanical';newPlant.hidden=false;
   newPlant.setAttribute('aria-label','Open or close botanical settings');
-  control('draw').after(newPlant);
+  control('random-pattern').after(newPlant);
   pattern.replaceChildren();
   for (const [label,keys] of Object.entries(categories)) {
     const group=document.createElement('optgroup');
@@ -85,7 +87,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   const editor=document.createElement('div');
   editor.id='stitch-custom';
   editor.hidden=true;
-  panel.querySelector('.knit-controls').after(editor);
+  control('stitch').closest('.knit-field').before(editor);
   const swap=control('rotate');
   function activeYarns() {
     if (isCustom()) return custom;
@@ -256,18 +258,18 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     g.drawImage(source,0,0,width,width);
     return tile;
   }
-  const actions=control('tools'), files=control('files');
+  const actions=control('tools'), files=control('files'), create=control('create');
   files.onclick=()=>{
     actions.hidden=!actions.hidden;
     files.setAttribute('aria-expanded',String(!actions.hidden));
   };
-  actions.insertAdjacentHTML('beforeend', `
+  create.insertAdjacentHTML('beforeend', `
     <button id="knit-photo">open image</button>
     <input type="file" hidden accept="image/*" id="knit-image">
     <button id="knit-upload">open video</button>
     <input type="file" hidden accept="video/*" id="knit-file">
     <span role="status" id="knit-status"></span>`);
-  actions.insertAdjacentHTML('afterend', `
+  create.insertAdjacentHTML('afterend', `
     <div id="knit-film" hidden>
       <input type="range" aria-label="Seek video" id="knit-seek" min="0" step=".01">
       <select id="knit-fit" aria-label="Framing"><option>fit</option><option>crop</option></select>
@@ -500,7 +502,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
         const alternatives=Array.from(texture.options).map(x=>x.value).filter(v=>v!==texture.value);
         requestBotanical(next,{palette:randomPaletteValue(),texture:alternatives[floor(Math.random()*alternatives.length)]});
       });
-      panel.querySelector('.knit-controls').after(botanicalUI.box);
+      control('stitch').closest('.knit-field').before(botanicalUI.box);
       botanicalOption.disabled=false;newPlant.title='';syncBotanicalButton();
     }).catch(()=>{newPlant.title='Botanical plant unavailable; reload to try again';});
   }
@@ -514,6 +516,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     newPlant.hidden=false;
     newPlant.disabled=!botanicalFactory||botanicalBlocked();
     newPlant.setAttribute('aria-pressed',String(pattern.value===BOTANICAL));
+    newPlant.textContent=pattern.value===BOTANICAL?'back to patterns':'botanical';
     if(botanicalUI)botanicalUI.box.hidden=botanicalBlocked()||(!botanicalInFlight&&pattern.value!==BOTANICAL);
     syncScopedRandom();
   }
@@ -715,14 +718,22 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   const viewer=document.createElement('dialog');
   viewer.id='stitch-view';
   viewer.setAttribute('aria-label','Stitch');
-  viewer.innerHTML=`<div><div role="group" aria-label="Full screen controls">
-    <button type="button">randomize</button>
-    <button type="button" aria-label="Randomize colors only">colors</button>
-    <button type="button" aria-label="Randomize pattern only">pattern</button>
-    <button type="button" hidden>watch</button>
-    <button type="button">pause</button>
-    <button type="button">export png</button>
-    <button type="button" aria-label="Exit full screen">exit</button>
+  viewer.innerHTML=`<div><div class="knit-screen-controls" role="group" aria-label="Full screen controls">
+    <div class="knit-screen-group" role="group" aria-label="Randomize">
+      <button type="button">randomize all</button>
+      <button type="button" aria-label="Randomize colors only">colors</button>
+      <button type="button" aria-label="Randomize pattern only">pattern</button>
+    </div>
+    <div class="knit-screen-other">
+      <div class="knit-screen-group" role="group" aria-label="Playback">
+        <button type="button" hidden>watch</button>
+        <button type="button">pause</button>
+      </div>
+      <div class="knit-screen-group" role="group" aria-label="Output">
+        <button type="button">export png</button>
+        <button type="button" aria-label="Exit full screen">exit</button>
+      </div>
+    </div>
   </div></div>`;
   document.body.append(viewer);
   const screen=viewer.firstChild;
@@ -808,17 +819,45 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     if(watchOutro)discardCanvas(watchOutro.canvas);
     watchOutro=null;
   }
-  function geometryBlend(context,copy,progress,width,height){
+  const WATCH_RETURN=4600;
+  function morphTile(context,tile,left,top,size,alpha=1,depth=0){
+    if(!tile||alpha<=0)return;
+    if(tile.from&&tile.to&&depth<4){
+      morphTile(context,tile.from,left,top,size,alpha,depth+1);
+      morphTile(context,tile.to,left,top,size,alpha*tile.weight,depth+1);
+    }else{
+      while(tile.from&&tile.to)tile=tile.weight<.5?tile.from:tile.to;
+      context.globalAlpha=alpha;context.drawImage(tile,left,top,size,size);context.globalAlpha=1;
+    }
+  }
+  function renderLoopMorph(state,key,context,from,to,progress){
+    if(!from||!to)return false;
+    const p=morphPitch(from.pitch,to.pitch,progress),width=to.width,height=to.height;
+    let grid=state[key];
+    if(!grid||grid.pitch!==p||grid.width!==width||grid.height!==height){
+      grid=state[key]=layout(width,height,p,'jersey');grid.pitch=p;
+    }
+    const size=Math.ceil(p*2);
+    context.fillStyle='#1c1017';context.fillRect(0,0,width,height);
+    for(const cell of grid.cells){
+      const u=cell.x*p/width,v=cell.y*p*.75/height;
+      const a=loopAt(from,u,v),b=loopAt(to,u,v),weight=loopBlend(u,v,progress);
+      cell.shown=weight<=0||a===b||!b?(a||b):weight>=1||!a?b:{from:a,to:b,weight};
+      morphTile(context,cell.shown,cell.left,cell.top,size);
+    }
+    return true;
+  }
+  function fallbackWatchBlend(context,copy,progress,width,height){
+    // Only a missing/partly unavailable media chart reaches this fallback.
     if(!copy||progress>=1)return;
-    const p=Math.max(0,Math.min(1,progress)),smooth=p*p*(3-2*p);
-    context.save();context.globalAlpha=1-smooth;
-    context.drawImage(copy,0,0,width,height);
-    context.restore();
+    context.save();context.globalAlpha=1-progress*progress*(3-2*progress);
+    context.drawImage(copy,0,0,width,height);context.restore();
   }
   function beginWatchOutro(){
     clearWatchOutro();
     if(!viewer.open||!fullGrid||!watch?.media||reduced.matches)return;
-    watchOutro={canvas:copyWatchCanvas(preview),start:performance.now()};
+    const visible=watch.previewMorph||watch.grid;
+    watchOutro={canvas:copyWatchCanvas(preview),from:captureLoopChart(visible,visible?.pitch)||watch.priorChart,start:performance.now(),first:true,displayGrid:null,deferFit:false};
     // A paused normal generator still needs its short return transition.
     if(!moving||pausedAt!==null||photo){
       const tick=()=>{if(!watchOutro||watch||!viewer.open||document.hidden)return;draw();if(watchOutro)outroTimer=setTimeout(tick,67);};
@@ -831,6 +870,8 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     try{state.sound?.dispose();}catch{}
     discardCanvas(state.prior);discardCanvas(state.priorExport);
     state.bank.clear();state.media=null;state.grid=null;state.exportGrid=null;
+    state.priorChart=state.priorExportChart=state.previewMorph=state.exportMorph=null;
+    state.botanicalCharts?.clear();state.botanicalJobs?.clear();
     syncWatchButton();return state;
   }
   function stopWatch(){
@@ -839,26 +880,32 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     releaseWatch();transition=null;
     if(!document.hidden){fitScreen();draw();}animate();
   }
+  function watchPitchFor(grid){
+    return Math.max(pitch*.64,Math.sqrt(grid.width*grid.height/(.75*32000)));
+  }
   function watchGridFor(grid){
     // Independent fine jersey grid; the normal gauge, type, chart and panel
     // remain untouched. Bound the denser swatch to ~32k yarn loops.
-    const lower=Math.sqrt(grid.width*grid.height/(.75*32000));
-    const fine=Math.max(pitch*.64,lower);
+    const fine=watchPitchFor(grid);
     const result=layout(grid.width,grid.height,fine,'jersey');
     result.pitch=fine;return result;
   }
   watchButton.onclick=()=>{
     if(watch){stopWatch();return;}
     if(!watchEligible()||document.hidden)return;
-    cancelBotanical();clearWatchOutro();
+    cancelBotanical();
+    const previousMorph=watchOutro?.displayGrid;
+    const priorChart=previousMorph?captureLoopChart(previousMorph,previousMorph.pitch):watchOutro?.from||captureLoopChart(fullGrid,pitch);
+    clearWatchOutro();
     // Copy the ACTUAL visible pixels, including a partly revealed random
     // pattern, current texture, density, or local media frame. Nothing
     // changes onscreen before the original 404 image finishes decoding.
     const prior=copyWatchCanvas(preview);
     paint(art,ctx);
     const priorExport=copyWatchCanvas(canvas),colors=activeYarns().slice();
-    const state={prior,priorExport,elapsed:0,last:performance.now(),paused:false,bank:new Map(),controller:new AbortController(),media:null,deferFit:false,grid:null,exportGrid:null,sourceType:texture.value};
-    try{state.director=makeWatchDirector({seed:seedWatch(pattern.value,colors),initialYarns:colors,initialPattern:pattern.value,palettes:[...wadaPalettes,['006a44','fdb913','c1272d']],designs});}
+    const priorExportChart=captureLoopChart(art,pitch);
+    const state={prior,priorExport,priorChart,priorExportChart,previewMorph:null,exportMorph:null,elapsed:0,last:performance.now(),paused:false,bank:new Map(),controller:new AbortController(),media:null,deferFit:false,grid:null,exportGrid:null,sourceType:texture.value,botanicalCharts:new Map(),botanicalJobs:new Map(),botanicalFailed:new Set()};
+    try{state.director=makeTapestryDirector({seed:seedWatch(pattern.value,colors),initialYarns:colors,initialPattern:pattern.value,palettes:[...wadaPalettes,['006a44','fdb913','c1272d']],designs,viewport:{width:fullGrid.width,height:fullGrid.height,pitch:watchPitchFor(fullGrid)}});}
     catch{discardCanvas(prior);discardCanvas(priorExport);return;}
     watch=state;transition=null;clearTimeout(timer);video?.pause();
     // Use the same first-party sound. Start both zero/active gain streams
@@ -866,17 +913,65 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     try{state.sound=createWatchSound(WATCH_SOUND,message=>{if(watch===state){state.soundMessage=message;syncWatchButton();}});state.sound.start();}
     catch{state.soundMessage='Sound unavailable; visual playback continues';}
     syncWatchButton();animate();
-    loadWatchFrames(state.controller.signal).then(media=>{
+    const firstPlant=prepareWatchBotany(state,state.director.cues[0]?.botany);
+    Promise.all([loadWatchFrames(state.controller.signal),firstPlant]).then(([media])=>{
       if(watch!==state)return;
       if(!watchEligible()){stopWatch();return;}
-      state.media=media;state.last=performance.now();draw();animate();
+      state.media=media;state.last=performance.now();prefetchWatchBotany(state,0);draw();animate();
     }).catch(()=>{if(watch===state){stopWatch();watchButton.title='404 animation could not be loaded';}});
   };
+  function prepareWatchBotany(state,descriptor){
+    const key=botanicalKey(descriptor);
+    if(!key||state.botanicalFailed.has(key))return Promise.resolve(null);
+    if(state.botanicalCharts.has(key))return Promise.resolve(state.botanicalCharts.get(key));
+    if(state.botanicalJobs.has(key))return state.botanicalJobs.get(key);
+    // Actual site Botanical converter. Render the planned plant once, off
+    // screen; subsequent Watch frames only sample counted yarn roles.
+    const job=(state.botanicalSerial||Promise.resolve()).then(async()=>{
+      const factory=botanicalFactory||(await import('/misc/stitch-botany-study.js?v=2')).createBotanicalStudy;
+      if(watch!==state||state.controller.signal.aborted)return null;
+      const tall=descriptor.placement==='side-arches';
+      const chart=await factory(descriptor,tall?{width:64,height:96,fieldWidth:52,fieldHeight:82}:{width:72,height:80,fieldWidth:60,fieldHeight:68});
+      if(watch===state&&!state.controller.signal.aborted)state.botanicalCharts.set(key,chart);
+      return chart;
+    }).catch(()=>{if(watch===state)state.botanicalFailed.add(key);return null;}).finally(()=>state.botanicalJobs.delete(key));
+    state.botanicalJobs.set(key,job);state.botanicalSerial=job;return job;
+  }
+  function prefetchWatchBotany(state,index){
+    if(state.plantIndex===index)return;state.plantIndex=index;
+    const cues=state.director.cues,planned=new Map();
+    for(let offset=0;offset<8&&planned.size<3;offset++){
+      const descriptor=cues[(index+offset)%cues.length]?.botany;
+      if(descriptor)planned.set(botanicalKey(descriptor),descriptor);
+    }
+    for(const key of state.botanicalCharts.keys())if(!planned.has(key))state.botanicalCharts.delete(key);
+    // One job at a time, in look-ahead order, no render competition.
+    (async()=>{for(const descriptor of planned.values()){
+      if(watch!==state||state.controller.signal.aborted||state.plantIndex!==index)return;
+      await prepareWatchBotany(state,descriptor);
+    }})();
+  }
   function tileForWatch(state,color,variant,cellPitch){
     const width=Math.min(gauge,Math.ceil(2*cellPitch)),key=width+'|'+color;
     let group=state.bank.get(key);
     if(!group){if(state.bank.size>=22)state.bank.delete(state.bank.keys().next().value);group=[];state.bank.set(key,group);}
     return group[variant]??(group[variant]=tintTile(atlas[variant],color,width));
+  }
+  function projectWatchShot(shot,grid){
+    const viewport={width:grid.width,height:grid.height,pitch:grid.pitch};
+    const a=projectTapestryLayout(shot.cue,viewport),b=projectTapestryLayout(shot.next,viewport);
+    if(!a||!b)return false;
+    const lerp=(x,y)=>x+(y-x)*shot.p;
+    shot.horses=a.horses.map((h,i)=>Object.fromEntries(['x','y','size'].map(k=>[k,lerp(h[k],b.horses[i][k])])));
+    const safeFrame=q=>{
+      if(q.layout.frame!=='panel'&&q.layout.frame!=='heraldic')return q.layout.frame;
+      const min=Math.min(grid.width,grid.height),p=grid.pitch;
+      return q.horses.every(h=>Math.abs(h.x*grid.width)+h.size*min*.54+2.4*p<=grid.width/2-10*p&&
+        Math.abs(h.y*grid.height)+h.size*min*(139/192)*.58+2.7*p<=grid.height/2-10*p)?q.layout.frame:'whole-grid';
+    };
+    shot.frameFrom=safeFrame(a);shot.frameTo=safeFrame(b);
+    shot.horseLayout={...a.layout,underneath:shot.horseLayout.underneath,box:Object.fromEntries(['left','right','top','bottom'].map(k=>[k,lerp(a.layout.box[k],b.layout.box[k])]))};
+    return true;
   }
   function paintWatch(normal,context){
     const state=watch;if(!state?.media)return;
@@ -884,20 +979,34 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     let grid=state[key];
     if(!grid||grid.width!==normal.width||grid.height!==normal.height)grid=state[key]=watchGridFor(normal);
     const elapsed=state.elapsed,frame=frameAt(state.media,elapsed),shot=state.director.at(elapsed);
+    shot.botanicalCharts=state.botanicalCharts;prefetchWatchBotany(state,shot.index);
     const prior=exporting?state.priorExport:state.prior;
     if(elapsed===0&&prior){context.drawImage(prior,0,0,grid.width,grid.height);return;}
+    if(!projectWatchShot(shot,grid)){
+      // Preserve the admitted group, never crop a procession or shrink it
+      // below the legibility floor in the fixed-size PNG export.
+      if(exporting){
+        const scale=Math.min(grid.width/preview.width,grid.height/preview.height),w=preview.width*scale,h=preview.height*scale;
+        context.fillStyle='#'+shot.roles.ground;context.fillRect(0,0,grid.width,grid.height);
+        context.drawImage(preview,(grid.width-w)/2,(grid.height-h)/2,w,h);
+      }
+      return;
+    }
     context.fillStyle='#1c1017';context.fillRect(0,0,grid.width,grid.height);
-    const width=Math.ceil(grid.pitch*2);
+    const width=Math.ceil(grid.pitch*2),morphing=elapsed<WATCH_DURATION;
+    const morphKey=exporting?'exportMorph':'previewMorph',source=exporting?state.priorExportChart:state.priorChart;
     for(const cell of grid.cells){
       const color=watchYarn(shot,state.media,frame,grid,cell,grid.pitch,designs);
       cell.shown=tileForWatch(state,color,cell.variant,grid.pitch);
-      context.drawImage(cell.shown,cell.left,cell.top,width,width);
     }
-    // The captured prior weave dissolves gently only during the actual
-    // geometry change. Ordinary Watch cues shift motifs, colors and horses
-    // within the fine count; they do not use this canvas blend.
-    if(elapsed<WATCH_DURATION)geometryBlend(context,prior,elapsed/WATCH_DURATION,grid.width,grid.height);
-    else{discardCanvas(state.prior);discardCanvas(state.priorExport);state.prior=state.priorExport=null;}
+    if(morphing&&renderLoopMorph(state,morphKey,context,source,captureLoopChart(grid,grid.pitch),elapsed/WATCH_DURATION))return;
+    for(const cell of grid.cells)context.drawImage(cell.shown,cell.left,cell.top,width,width);
+    if(morphing)fallbackWatchBlend(context,prior,elapsed/WATCH_DURATION,grid.width,grid.height);
+    else{
+      state[morphKey]=null;
+      discardCanvas(state.prior);discardCanvas(state.priorExport);state.prior=state.priorExport=null;
+      state.priorChart=state.priorExportChart=null;
+    }
   }
   function animateWatch(){
     const state=watch;if(!state)return;
@@ -921,10 +1030,15 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     // Keep the exact displayed canvas during load and entry. If the device
     // rotates, let CSS fit that canvas until the ingress wave is complete.
     if(watch&&(!watch.media||watch.elapsed<WATCH_DURATION)&&fullGrid){watch.deferFit=true;return;}
+    if(watchOutro&&fullGrid){watchOutro.deferFit=true;return;}
     const w=screen.clientWidth,h=screen.clientHeight;
     const scale=Math.min(1440/Math.max(w,h),Math.sqrt(1296000/(w*h)));
     const width=Math.round(w*scale),height=Math.round(h*scale);
     if (fullGrid && preview.width===width && preview.height===height) return;
+    if(watch){
+      const cue=watch.director.at(watch.elapsed).cue,viewport={width,height,pitch:watchPitchFor({width,height})};
+      if(!projectTapestryLayout(cue,viewport))return; // keep admitted canvas, CSS fits it
+    }
     preview.width=width;
     preview.height=height;
     fullGrid=layout(width,height);
@@ -989,8 +1103,12 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     if(watch&&fullGrid){paintWatch(fullGrid,previewCtx);return;}
     if (fullGrid) {
       paint(fullGrid,previewCtx);
-      if(watchOutro){const p=(performance.now()-watchOutro.start)/1800;
-        if(p>=1)clearWatchOutro();else geometryBlend(previewCtx,watchOutro.canvas,p,preview.width,preview.height);}
+      if(watchOutro){const p=(performance.now()-watchOutro.start)/WATCH_RETURN;
+        if(p>=1){const defer=watchOutro.deferFit;clearWatchOutro();if(defer)queueMicrotask(fitScreen);}
+        else if(watchOutro.first){watchOutro.first=false;previewCtx.drawImage(watchOutro.canvas,0,0,preview.width,preview.height);}
+        else if(!renderLoopMorph(watchOutro,'displayGrid',previewCtx,watchOutro.from,captureLoopChart(fullGrid,pitch),p))
+          fallbackWatchBlend(previewCtx,watchOutro.canvas,p,preview.width,preview.height);
+      }
     }
     if (!fullGrid || recorder) paint(art,ctx);
   }
@@ -1262,7 +1380,10 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   const density=control('density');
   for(const [name,delta] of [['zoom-out',-4],['zoom-in',4]])control(name).onclick=()=>{density.value=String(Math.max(+density.min,Math.min(+density.max,+density.value+delta)));build();draw();};
   let update;
-  panel.querySelector('.knit-controls').oninput = event => {
+  panel.querySelector('.knit-config').oninput = event => {
+    // Nested Botanical/custom inputs have their own handlers. The main
+    // pattern/palette/gauge delegate must not rebuild over their edits.
+    if (![palette,pattern,texture,density].includes(event.target)) return;
     if (event.target===palette) {
       if (isCustom()) {
         custom ??= [...control('colors').children].map(el=>el.dataset.hex);
