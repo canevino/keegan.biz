@@ -1,5 +1,5 @@
-import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, watchYarn } from '/misc/stitch-watch.js?v=watch5';
-import { makeTapestryDirector, projectTapestryLayout } from '/misc/stitch-tapestry-director.js?v=3';
+import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, watchYarn } from '/misc/stitch-watch.js?v=watch6';
+import { makeTapestryDirector, projectTapestryLayout } from '/misc/stitch-tapestry-director.js?v=4';
 import { captureLoopChart, loopAt, morphPitch, loopBlend, loopTile } from '/misc/stitch-watch-transition.js?v=2';
 import { createWatchSound } from '/misc/stitch-watch-sound.js?v=watch2';
 import { finiteRecorderWebm } from '/misc/stitch-webm-duration.js?v=1';
