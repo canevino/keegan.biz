@@ -2181,7 +2181,7 @@
 
   </style>
   <link rel="stylesheet" href="/misc/knit.css?v=stitch-14">
-  <script type="module" src="/misc/knit.js?v=stitch-14-media-guard1-webm1"></script>
+  <script type="module" src="/misc/knit.js?v=stitch-14-media-guard1-webm1-dissolve1"></script>
 <style>
 .home #scarf { top: calc(50% + 184px); }
 @media(max-width:700px){ .home #scarf { top: calc(50% + 168px); } }
@@ -3064,7 +3064,7 @@
       home.classList.add('scarf-open');
       panel.hidden=false;panel.classList.add('is-open');
       launch.setAttribute('aria-expanded','true');
-      if(!frame.hasAttribute('src'))frame.src='/misc/scarf/?v=scarf-whole-brush2';
+      if(!frame.hasAttribute('src'))frame.src='/misc/scarf/?v=scarf-grouped-controls1';
       close.focus({preventScroll:true});
     };
     close.onclick=()=>{
@@ -3122,13 +3122,13 @@
 
     const content = {
       chess: [
-        "Chess.js checks moves, Stockfish calculates replies and Matter.js simulates captured pieces.",
-        "Autoplay replays games from The Mammoth Book of the World’s Greatest Chess Games."
+        "Chess.js for the rules, Stockfish for the replies, and Matter.js for the captured pieces falling off the board.",
+        "The games in autoplay are from The Mammoth Book of the World’s Greatest Chess Games."
       ],
-      sports: ["ESPN supplies fixtures and standings. Live Yankees scores refresh every 30 seconds from MLB."],
-      letters: ["Canvas layers ink textures over type from system fonts or Fontsource. Words come from Random Word API or a local list."],
-      stitch: ["Canvas draws fixed loops from a counted pattern, drawing or image/video frame. The yarn colors come from Sanzo Wada’s A Dictionary of Color Combinations or a custom palette. Counted motifs expand and contract by changing which yarn occupies a stitch, or use their original animated geometry. The physical loops stay fixed."],
-      scarf: ["Scarf builds an 84-row stitch grid from repeating Stitch patterns, an editable drawing or local artwork. Lettering from the Letters font library is rasterized into the grid; outlines, shadows and frames are assigned whole stitches.", "Canvas draws each knit loop from curved strands and small seeded variations. The fringes use three twisted strands per bundle, following a shared curve. Colors are assigned from Sanzo Wada’s A Dictionary of Color Combinations or individual yarn colors."]
+      sports: ["The fixtures and standings come from ESPN. MLB for the live Yankees scores, checked every 30 seconds."],
+      letters: ["The word comes from Random Word API, or just a list I have saved locally. System fonts and fonts from Fontsource. The letters are drawn on Canvas, with the different ink textures layered over them."],
+      stitch: ["A grid of fixed yarn loops drawn on Canvas. A counted pattern, a drawing or a frame of an image or video decides which yarn goes in each loop. The palettes are from Sanzo Wada’s A Dictionary of Color Combinations, or your own colors. The expanding and shrinking is mostly a change of color from one stitch to the next; some patterns have their own animated geometry. None of the actual loops move."],
+      scarf: ["Same patterns as Stitch, this time on an 84-row grid. Or a drawing or a bit of local artwork. The fonts come from Letters, rasterized to fit the grid. The outlines, shadows and frames all have to fit into whole stitches.", "The loops themselves are drawn on Canvas, curved strands with little variations from a random seed. Three twisted strands in each fringe bundle following a shared curve. Yarn colors from Sanzo Wada’s A Dictionary of Color Combinations, or individual colors."]
     };
 
     function openHow(

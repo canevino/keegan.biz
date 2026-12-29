@@ -461,12 +461,32 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   let moving = preference!=='off' && !reduced.matches;
 
   const texture=control('stitch');
-  let pausedAt=null;
+  let pausedAt=null, transition=null;
+  // Same fixed-cell 1.8s reveal wave as the original Stitch transition.
+  // Keep only the pixels' existing yarn tiles, never opacity or movement.
+  function snapshotGrid(grid){
+    if(!grid)return null;
+    return {width:grid.width,height:grid.height,pitch,shown:grid.cells.map(s=>s.shown)};
+  }
+  function beforeRandomize(){
+    if(!moving||pausedAt!==null||reduced.matches||photo||video||pending||drawingOpen||panel.hidden||document.hidden)return null;
+    // Fullscreen normally draws only its independent viewport grid. Refresh
+    // the export grid under the old settings before taking both snapshots.
+    if(fullGrid)paint(art,ctx);
+    return {before:snapshotGrid(art),full:snapshotGrid(fullGrid)};
+  }
+  function matchingSnapshot(grid,snapshot){
+    return snapshot&&snapshot.width===grid.width&&snapshot.height===grid.height&&snapshot.pitch===pitch&&snapshot.shown.length===grid.cells.length?snapshot.shown:null;
+  }
   function different(select) {
     const options=Array.from(select.options).filter(o=>o.value!==select.value && o.value!=='your-pattern');
     if(options.length)select.value=options[floor(Math.random()*options.length)].value;
   }
-  function changeDesign() { build();draw(); }
+  function changeDesign(before=null) {
+    build();
+    if(before&&matchingSnapshot(art,before.before))transition={...before,start:performance.now()};
+    draw();
+  }
 
   // A private, session-local counted chart. The editor never writes files or storage.
   let drawingOpen=false,draftDirty=false, activeChart=null, activeLayout='repeat', activeWidth=SIDE,activeHeight=SIDE,drawingYarns=[], brush=1, drawingPointer=null, strokeSize=1, cursor=null;
@@ -527,6 +547,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     history.push(chart.slice());if(history.length>32)history.shift();drawUndo.disabled=false;
   }
   function updateDrawing(){
+    transition=null;
     drawEditor();
     if(drawingOpen){draftDirty=drawMode.value!==draftLayout||chart.some((v,i)=>v!==draftStart[i]);draw();}
   }
@@ -588,6 +609,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   }
   drawButton.onclick=()=>{
     if(photo||video||pending)return;
+    transition=null;
     if(drawingOpen){closeDrawing();draw();return;}
     const customActive=pattern.value==='your-pattern' && activeChart;
     if(customActive){chart=activeChart.slice();chartWidth=activeWidth;chartHeight=activeHeight;drawMode.value=activeLayout;}
@@ -636,6 +658,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   shuffle.onclick=()=>control('random').click();
   png.onclick=()=>control('save').click();
   function resumeClock() {
+    if(pausedAt!==null&&transition)transition.start+=performance.now()-pausedAt;
     pausedAt=null;
   }
   pause.onclick=()=>{
@@ -719,6 +742,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   }
   let art;
   function build() {
+    transition=null;
     pitch = canvas.width / Math.max(56,200-+control('density').value);
     const size = Math.min(320, Math.max(80, 40 * Math.ceil(pitch / 20)));
     if (size !== gauge) {
@@ -914,10 +938,14 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     context.fillStyle='#1c1017';
     context.fillRect(0,0,grid.width,grid.height);
     const width=Math.ceil(pitch*2);
+    const progress=transition?((pausedAt??performance.now())-transition.start)/1800:1;
+    if(progress>=1||!moving||reduced.matches||photo||video||pending||drawingOpen)transition=null;
+    const before=transition&&matchingSnapshot(grid,grid===art?transition.before:transition.full);
     let i=0;
     for(const s of grid.cells){
-      const color=renderColor(chart[i++],data);
-      s.shown=tiles[color][s.variant];
+      const color=renderColor(chart[i],data);
+      s.shown=(before&&progress<s.reveal&&before[i])||tiles[color][s.variant];
+      i++;
       context.drawImage(s.shown,s.left,s.top,width,width);
     }
   }
@@ -925,6 +953,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     clearTimeout(timer);
     if (!moving || panel.hidden || photo) resumeClock();
     const playing=moving && pausedAt===null;
+    if(panel.hidden||!moving||reduced.matches||photo||video||pending||drawingOpen)transition=null;
     pause.hidden=!!photo;
     pause.textContent=playing?'pause':'resume';
     drawButton.disabled=!!photo||!!video||!!pending;
@@ -1008,6 +1037,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     else update=requestAnimationFrame(()=>{build();draw();});
   };
   control('random').onclick = () => {
+    const before=beforeRandomize();
     rotation=0;
     if(drawingOpen)closeDrawing();
     for (const item of [pattern,texture]) if (!item.disabled) different(item);
@@ -1015,7 +1045,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
       const index=palette.value==='lithuania'?-1:+palette.value-1;
       palette.value=String(1+(index+1+floor(Math.random()*(catalog.length-(index<0?0:1))))%catalog.length);
     }
-    changeDesign();
+    changeDesign(before);
   };
   function download(blob, extension) {
     const link = document.createElement('a');
