@@ -74,6 +74,19 @@ export const plannedScoreRegistry=Object.freeze({
 });
 export const plannedScoreSeed=raw=>typeof raw==='string'&&/^\d{1,10}$/.test(raw)&&Number(raw)<=0xffffffff?Number(raw):0x53434f52;
 function plannedRandom(seed){let state=seed>>>0;return ()=>{state=(state+0x6D2B79F5)>>>0;let t=state;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+// Keep palette changes within the planned lease, using an independent seeded stream.
+export function createPlannedPalettePolicy(seed,makeDeck,choose,grade){
+ let next,random,last;
+ const reset=()=>{random=plannedRandom((seed^0x50414c45)>>>0);next=makeDeck(random);last=0;};
+ reset();
+ const allows=(plan,controls,running)=>running===true&&Number.isSafeInteger(plan?.id)&&plan.id>last&&['quiet','steady','peak'].includes(plan.scoreMood)&&controls?.family===plan.family&&controls.phase==='hold'&&controls.allowPalette===true;
+ function accept(plan,controls,running,cue){
+   if(!cue||!allows(plan,controls,running))return null;
+   const index=choose(next,cue.profile),roles=grade(index,cue.profile,random);
+   last=plan.id;return {index,roles,lease:plan.id};
+ }
+ return {allows,accept,reset};
+}
 const scoreStriking=new Set(['ensemble','celestial','spatial','cloud','peel','geometry','optics','object','subject']);
 const scoreCueTypes=new Set(['drop','buildup','resolution','section','rise','fall','harmony']);
 function scoreVariantPool(pool,tag,mood){
