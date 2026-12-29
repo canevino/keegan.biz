@@ -160,7 +160,7 @@
     {
       "path": "index.html",
       "url": "review-next1/index.html",
-      "sha256": "9f2d3406ab44a82e46742ec1b3fe530e83a54193a37dba70f3889c847148b6a6"
+      "sha256": "c9afa0da113f73821805cd918ed079fb3af20627d92153234c190880b7b30689"
     },
     {
       "path": "mir.js",
@@ -225,12 +225,12 @@
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "0602c8fe550932d56782b044bc668064def7e689ac471ae6708c0d08cca30134"
+      "sha256": "2fdf1b4bc111affac2f9eef01f4c1d3fc34de2c1920fb085c3a4d3ed008833f4"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "23af0e4d4a9bf5246da27ab781f292fc17a0733d1bd51b65a0b10a7a148ccc58"
+      "sha256": "5fc5bceee66f569bad9ef54be9808c451f7a1e11ba47e0b9c3c9240718456122"
     },
     {
       "path": "engine/solo-route.js",
@@ -240,17 +240,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "ff38e49e1c6fdc9fde24cbd0ab18f7adcb8b78719a9ef1fe64bd843ae6c5022b"
+      "sha256": "d6af0604097c1a98c0d9adf74f64238344bae380f06230fabb60431e8b43971b"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "b3a64fb66c27335c004e32e0e762b71a2f3ef064a9f89710cd6ac0472e106c24"
+      "sha256": "fb2055eb96e36211935d22c08a48338a67d1481d119cc094a98255e661f654c6"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "e8fccabdd12922fdc5006206d012905f43aa0e98cb56ce7c4a4a6fbb7c3f8338"
+      "sha256": "3f8aede6fc99cd7312a8ab038cd5d0d371fad01eb51e2444ced96cc6a2758154"
     },
     {
       "path": "style.css",
@@ -260,7 +260,7 @@
     {
       "path": "source.html",
       "url": "review-next1-source.html",
-      "sha256": "932691d7cee67dd515d82919c64cefb52f5fa7d9bb779ff89a549bed836041a0"
+      "sha256": "d838ae0f71df477c7f93cb274ed8d7765cd1eca810ea8b29c3463bf9b7f27b8d"
     },
     {
       "path": "privacy.html",
@@ -270,17 +270,17 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "f0479c04346c43f88da7edb961769b6dbb985e9b984f9b0ae7ed0350560d708e"
+      "sha256": "a565f96b39ea5b728f63114893dbc6909dad42b3228e74830138482e3ac42682"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "1100526aa48a3f119e791675cffdf037e07eed9a8ba35657c13b16faeb9aaef9"
+      "sha256": "0c6e59f81f2e8ac87ce4d19876051ad0f1b9caf1aa9d28cc7f7d7e6f0b1ef0f0"
     },
     {
       "path": "guinness/index.html",
       "url": "review-next1/guinness/index.html",
-      "sha256": "ae69e0d0e3a35ee885bbb1b110c1a4a66853c7fbc142c68e62bb72b8f73bc0a2"
+      "sha256": "830cc449436b52928c9b350fa3bc373b3896b8c0ba3405f0e4c03415035fb74e"
     },
     {
       "path": "engine/studies.js",
@@ -294,8 +294,8 @@
     },
     {
       "path": "review-next1-test-ui.css",
-      "url": "review-next1-test-ui.css?v=review-next1-ui2-brand1",
-      "sha256": "37f39740c43873bc7744ac646c584e1471b91cb15e27d4bba4c1f5c3bc598f66"
+      "url": "review-next1-test-ui.css?v=review-next1-ui2-brand1-black1",
+      "sha256": "ba3edf4cb2be8ea508a7720fe21c8fa15b4d124b3398a85d85bc6c90651a98e4"
     },
     {
       "path": "engine/review-next1-landmark-study.js",
@@ -365,7 +365,7 @@
     {
       "path": "review-next1/gansett-v10/index.html",
       "url": "review-next1/gansett-v10/index.html",
-      "sha256": "989d32da1025c59a8648c76eb77af645a411c7d709a8676d5cd773ae77eab611"
+      "sha256": "ef89f190e2cc66f6fca3942228e9df931133eeee76e955c4cd1c93e363e9981f"
     },
     {
       "path": "review-gansett-v10-load-worker.js",
@@ -417,7 +417,7 @@
     "assets/object-manifest-gansett-v10.json": "4a1f3420d1e33bbde73ba25e3969c64e109cdaaccef1308ce079d50705474525",
     "assets/gansett-v10.spz": "36805b20e160eb4bb4e47eacf02dbd3821636bdd042ebabc58c4af5ec4719f2b"
   },
-  "notes": "Isolated, noindex Narragansett V10 solo review only; all other Splat pages unchanged. Exact source/derivative receipts; browser-native appearance pending. EyeUpload1: inherited Advanced response pins refreshed only; this can-specific build and rendering code unchanged. Measured1: inherited Advanced response pins refreshed only; this can-specific build, original effect import and rendering code unchanged. CueLease2: inherited Advanced response pins refreshed only; this can-specific build, original composition and effect imports remain unchanged. Residence1: inherited Advanced response pins refreshed only; this can-specific build and original effect/composition imports unchanged.",
+  "notes": "Isolated, noindex Narragansett V10 solo review only; all other Splat pages unchanged. Exact source/derivative receipts; browser-native appearance pending. EyeUpload1: inherited Advanced response pins refreshed only; this can-specific build and rendering code unchanged. Measured1: inherited Advanced response pins refreshed only; this can-specific build, original effect import and rendering code unchanged. CueLease2: inherited Advanced response pins refreshed only; this can-specific build, original composition and effect imports remain unchanged. Residence1: inherited Advanced response pins refreshed only; this can-specific build and original effect/composition imports unchanged. Black1 color-only interface candidate; existing JS runtime identity unchanged, fresh CSS query/pins and HTML/source page hashes. Previous downloadable source archive is not this candidate. Hold publication until corresponding source archive verified; no renderer, assets, scene/effect palettes or can identity changes.",
   "manifestInventory": {
     "room": [
       [

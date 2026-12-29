@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "review-next1/palette/index.html",
-      "sha256": "a65151dc4c761d5d15de4f8f8a5db45511bf6d7ab08240e2a5c4fb27a8a3b5a1"
+      "sha256": "06bb5172e2928948c2737a8b93b3ed9f1b9a1f4d3a9412b3e9cbbd98e4a1a817"
     },
     {
       "path": "mir.js",
@@ -240,12 +240,12 @@
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "0602c8fe550932d56782b044bc668064def7e689ac471ae6708c0d08cca30134"
+      "sha256": "2fdf1b4bc111affac2f9eef01f4c1d3fc34de2c1920fb085c3a4d3ed008833f4"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "23af0e4d4a9bf5246da27ab781f292fc17a0733d1bd51b65a0b10a7a148ccc58"
+      "sha256": "5fc5bceee66f569bad9ef54be9808c451f7a1e11ba47e0b9c3c9240718456122"
     },
     {
       "path": "engine/solo-route.js",
@@ -255,17 +255,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "ff38e49e1c6fdc9fde24cbd0ab18f7adcb8b78719a9ef1fe64bd843ae6c5022b"
+      "sha256": "d6af0604097c1a98c0d9adf74f64238344bae380f06230fabb60431e8b43971b"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "b3a64fb66c27335c004e32e0e762b71a2f3ef064a9f89710cd6ac0472e106c24"
+      "sha256": "fb2055eb96e36211935d22c08a48338a67d1481d119cc094a98255e661f654c6"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "e8fccabdd12922fdc5006206d012905f43aa0e98cb56ce7c4a4a6fbb7c3f8338"
+      "sha256": "3f8aede6fc99cd7312a8ab038cd5d0d371fad01eb51e2444ced96cc6a2758154"
     },
     {
       "path": "style.css",
@@ -275,7 +275,7 @@
     {
       "path": "source.html",
       "url": "review-next1-source-palette1.html",
-      "sha256": "66f7f87b3b1c8a10f700e54d50433fea53a6ed1ed80dcd55ffa8107fdf230829"
+      "sha256": "acbf3d87841288e1d0aac2094a931a04e7ace4dac073855b483438da1ac0fe2f"
     },
     {
       "path": "privacy.html",
@@ -285,22 +285,22 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "f0479c04346c43f88da7edb961769b6dbb985e9b984f9b0ae7ed0350560d708e"
+      "sha256": "a565f96b39ea5b728f63114893dbc6909dad42b3228e74830138482e3ac42682"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "1100526aa48a3f119e791675cffdf037e07eed9a8ba35657c13b16faeb9aaef9"
+      "sha256": "0c6e59f81f2e8ac87ce4d19876051ad0f1b9caf1aa9d28cc7f7d7e6f0b1ef0f0"
     },
     {
       "path": "gansett/index.html",
       "url": "review-next1/gansett/index.html",
-      "sha256": "c33cfad61489bdee746020ea5647c249ecf3f2ddd9166b0a74656f64b2099e41"
+      "sha256": "8a3acf8d921915a1bd9294c95968aad863509c0a6e93be8773f697913dc796d0"
     },
     {
       "path": "guinness/index.html",
       "url": "review-next1/guinness/index.html",
-      "sha256": "ae69e0d0e3a35ee885bbb1b110c1a4a66853c7fbc142c68e62bb72b8f73bc0a2"
+      "sha256": "830cc449436b52928c9b350fa3bc373b3896b8c0ba3405f0e4c03415035fb74e"
     },
     {
       "path": "engine/studies.js",
@@ -314,8 +314,8 @@
     },
     {
       "path": "review-next1-test-ui.css",
-      "url": "review-next1-test-ui.css?v=review-next1-ui2-brand1",
-      "sha256": "37f39740c43873bc7744ac646c584e1471b91cb15e27d4bba4c1f5c3bc598f66"
+      "url": "review-next1-test-ui.css?v=review-next1-ui2-brand1-black1",
+      "sha256": "ba3edf4cb2be8ea508a7720fe21c8fa15b4d124b3398a85d85bc6c90651a98e4"
     },
     {
       "path": "engine/review-next1-landmark-study.js",
@@ -456,7 +456,8 @@
     "Advanced Measured1 review only: exact guided ID48 predictive macroblock history now decodes the preceding-source field without artificial 1.45 amplification. The dedicated effect fork preserves old effect module and all can-specific imports/ordinary FX17; EyeUpload1 retained. No native visual acceptance.",
     "Advanced CueLease2 review only: correct observed cue attribution and opt-in version-2 CPU receipt. Current accepted typed ordinary sorter upload and GL/context checks, exact owner/session/sequence/epoch/buffer/visible identity; no pending sort, unsupported special studies fail closed and eye guard preserved. No stale receipt or prior weight qualification. Default selectors and normal/can-specific composition modules unchanged. No native visual, audio or GPU completion proof.",
     "Advanced Residence1 review only: planned subject/object and spatial window crossings share the same 65-second minimum residence clock. Prior silent fixture demonstrated 18 premature rotations. Tested planned sequences now respect residence while ordinary selection, can imports and actual rendering remain unchanged. Source/coarse assumed-ready numerical evidence is not native audiovisual acceptance.",
-    "Palette1 isolated Advanced root only: deterministic one palette change per eligible planned-score lease; prior root and all aliases/runtime files remain byte-identical. Review-only, no native aesthetic or audiovisual acceptance."
+    "Palette1 isolated Advanced root only: deterministic one palette change per eligible planned-score lease; prior root and all aliases/runtime files remain byte-identical. Review-only, no native aesthetic or audiovisual acceptance.",
+    "Black1 color-only interface candidate; existing JS runtime identity unchanged, fresh CSS query/pins and HTML/source page hashes. Previous downloadable source archive is not this candidate. Hold publication until corresponding source archive verified; no renderer, assets, scene/effect palettes or can identity changes."
   ],
   "manifestInventory": {
     "room": [
