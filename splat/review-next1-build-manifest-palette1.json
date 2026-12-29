@@ -1,5 +1,5 @@
 {
-  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-palette1-effectpick1-asciitone1",
+  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-palette1-effectpick1-asciitone1-testcase1",
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "probe": [
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "build-evidence.js",
-      "url": "review-next1-build-evidence-palette1.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-palette1-effectpick1-asciitone1",
-      "sha256": "7770946c2bfb8a471dc042d80d2989e40c490e04137222fd2ebf45ec57087ab3"
+      "url": "review-next1-build-evidence-palette1.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-palette1-effectpick1-asciitone1-testcase1",
+      "sha256": "22e6caa925da31fa574ae34093e10e461ad54da9bad9b4d8491e66330dfbf5e4"
     },
     {
       "path": "engine/art-direction.js",
@@ -134,8 +134,8 @@
     },
     {
       "path": "engine/scene.js",
-      "url": "engine/review-next1-scene-palette1.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-palette1-effectpick1-asciitone1",
-      "sha256": "43b6ad1cc624e06e0b8a792900a80ad5616a3fd4597025d262671e52caeda69d"
+      "url": "engine/review-next1-scene-palette1.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-palette1-effectpick1-asciitone1-testcase1",
+      "sha256": "69f3fa4ae69f0b57b1b80a417cc123503b8afd4fdc9392a78111d6c4df80195f"
     },
     {
       "path": "engine/shaders.js",
@@ -170,7 +170,7 @@
     {
       "path": "index.html",
       "url": "review-next1/palette/index.html",
-      "sha256": "daca05e1ab4e52ff27dc3a6a273d4c10e2d8b54f85c1033fb2601fe4b91e37c3"
+      "sha256": "16701f993f3093784995ed9be1ae24ca8e4ac90c949a61cccce67c2f69f93942"
     },
     {
       "path": "mir.js",
@@ -219,8 +219,8 @@
     },
     {
       "path": "scene.js",
-      "url": "review-next1-scene-palette1.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-palette1-effectpick1-asciitone1",
-      "sha256": "b22a6f73d165a1688c2f8c029440481594d4ff9bef49bc08e376ba2b48bade8a"
+      "url": "review-next1-scene-palette1.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-palette1-effectpick1-asciitone1-testcase1",
+      "sha256": "6f4565a747d9d137ecb13d4317df64cb72a69be16517a58c83bd94533090c35a"
     },
     {
       "path": "structure.js",
@@ -240,12 +240,12 @@
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "05d10b89689b3faf78db9a11d62d10f8788e6273f6e626ac12b1a9d3a6a27e2d"
+      "sha256": "43e527f587cf1aa37db2ba6c4c9974ed139ba370767cf9e95fbc4a6f6ca0af87"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "90440b4ff6ff80fd4024b3c803405a733adcf8d278783605d482f55fc94f56d2"
+      "sha256": "db7becebb6500f9059f44af4f46c3ddfca94e51eb8dc6b4cfb73f88fb9aba79c"
     },
     {
       "path": "engine/solo-route.js",
@@ -255,17 +255,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "e1548a89d532e48a0da0720a04ee5f46620144176b2b79dd4a499a3d5c5a4f6c"
+      "sha256": "873949b0f3c32b01747cd1dc9e0b148fefc44df2c4994c590f9db461c7c0d898"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "e6c6dcdc46a55d1d199fdc8cf58cd2f490bfb288f3a8625769dd4f3a06fb11ea"
+      "sha256": "f76f4fb2c5b4ceadc0c7927c785335d6282b0cc8196549a259f83f71c1a6b427"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "9242796cf331eaf57efd7829b92731bb75d7bc8a360047309b8de4a78d4d96d5"
+      "sha256": "877fbe3ba3f3d7d745e6d9af656c800c11770f7a41935551d394684aebc2c7eb"
     },
     {
       "path": "style.css",
@@ -275,7 +275,7 @@
     {
       "path": "source.html",
       "url": "review-next1-source-palette1.html",
-      "sha256": "2e8b2552638a5fe4240d86d1a7eb32ed61f9fbf09a1c895b3b31187bba9cd24d"
+      "sha256": "7feb095681a4eb305739fa7db2c62e79e7c542b81b477f72bce5eed56072cdbc"
     },
     {
       "path": "privacy.html",
@@ -285,22 +285,22 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "a130702fa6fc9f407657647a052ea2e87b8c34e2a866e014083583130d99d3e1"
+      "sha256": "c13b8ea491f7fdd096bfa070b5307fad9183816c1e2f7de4f6d6ce139db438cb"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "7bc1416899dd6706d1e8fd69c1bb9c03122124e8efa22a134b469d7b91140c66"
+      "sha256": "8b3d944b62b4a570f01a39f8c1d3f05a9999664e03bb0d226883853e0e9e4f63"
     },
     {
       "path": "gansett/index.html",
       "url": "review-next1/gansett/index.html",
-      "sha256": "b49091de97ce4387ad934e5ebf59cae94788ced421f8f6ebd899b57701732b6c"
+      "sha256": "597613bfdde27e3c47c3c5cbd25081604c157aaa6400072b58cf528689fef966"
     },
     {
       "path": "guinness/index.html",
       "url": "review-next1/guinness/index.html",
-      "sha256": "34fb3d6ec830e17e020014a664f288f5ba1a709c3b51915467d26239793b7da7"
+      "sha256": "36cffda93070e5502f3bb7fcfec997d339b8d79cb03548125b83feeb153c6822"
     },
     {
       "path": "engine/studies.js",
@@ -386,6 +386,11 @@
       "path": "engine/ascii-tone-calibration.js",
       "url": "engine/review-next1-ascii-tone-calibration.js?v=asciitone1",
       "sha256": "dec7ca2b5a675a6cb5ddd2f9ebd38f40e9b1a6a4de96f2f2db52e835cb7d88b2"
+    },
+    {
+      "path": "engine/test-case.js",
+      "url": "engine/review-next1-test-case.js?v=testcase1",
+      "sha256": "80487630f4348ef06d909080d2d92474ac2d6eef2695abb371fda44ee2446593"
     }
   ],
   "assets": {
@@ -468,7 +473,8 @@
     "Advanced Residence1 review only: planned subject/object and spatial window crossings share the same 65-second minimum residence clock. Prior silent fixture demonstrated 18 premature rotations. Tested planned sequences now respect residence while ordinary selection, can imports and actual rendering remain unchanged. Source/coarse assumed-ready numerical evidence is not native audiovisual acceptance.",
     "Palette1 isolated Advanced root only: deterministic one palette change per eligible planned-score lease; prior root and all aliases/runtime files remain byte-identical. Review-only, no native aesthetic or audiovisual acceptance.",
     "EffectPick1 review candidate only: semantic identity on Advanced Effects subject switch, neutral Preview if unavailable. No renderer/auto/audio changes. Corresponding-source archive and native browser proof pending; do not publish this candidate.",
-    "AsciiTone1 source-only consolidation of EffectPick1. ID45 only, measures all eight existing atlas rows; invalid rows, calibrated compile/draw error return to prior shader; context loss is fail-neutral. Prior source ZIPs do not correspond. Native browser/GPU/real font and archive checks HOLD; not for publication."
+    "AsciiTone1 source-only consolidation of EffectPick1. ID45 only, measures all eight existing atlas rows; invalid rows, calibrated compile/draw error return to prior shader; context loss is fail-neutral. Prior source ZIPs do not correspond. Native browser/GPU/real font and archive checks HOLD; not for publication.",
+    "TestCase1 review-only allowlisted exact existing test recipes on canonical/palette after existing unlock/start; guided selection held until Replay/Play, audio panel only, unknown neutral fallback. No file/audio action or normal/solo runtime change. Prior source ZIPs not current; native and corresponding archive verification HOLD."
   ],
   "manifestInventory": {
     "room": [

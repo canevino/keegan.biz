@@ -1,6 +1,7 @@
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
+import {resolveTestCase,locateTestCase} from './review-next1-test-case.js?v=testcase1';
 import {planGuidedSubjectChange} from './review-next1-guided-effect-selection.js?v=effectpick1';
 import {installAudioTimingTrace} from './review-next1-audio-timing-trace.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1';
 import {V33,V39,roomStudySelection,roomStudyStep,tvSignalStep,tvSignalCamera,tvSignalSourceRange,tvSignalDecodedRange,tvSignalSortStamp,tvSignalPacket,tvSignalShader,selectRoomManifest,readRoomManifest,verifiedRoomFiles,roomReceiptMatch,exactMotionHead,roomMotionStudyRow,roomMotionSortRecord,roomMotionRecordFresh} from './review-next1-room-ab.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix13-room-mini-tv1';
@@ -46,7 +47,7 @@ function simpleObjectGroup(step){return step?.simpleObject?simpleObjectGroups[st
 function simpleObjectPresented(step,frame,counts,budget){const group=simpleObjectGroup(step);if(!group)return true;const threshold=Math.max(1,Math.min(1800,Math.floor(budget*.018)));const slots=frame?.slots||[];const active=slots.map((s,i)=>({s,i})).filter(({s})=>s.opacity>.002);if(active.length!==1)return false;const {s,i}=active[0];return s.group===group&&s.solo===1&&s.opacity>=.95&&s.cloud<=.06&&counts.head===0&&counts.room===0&&!(counts.copies>0)&&counts.objectSlotGroups?.[i]===group&&(counts.objectSlots?.[i]||0)>=threshold;}
 let simpleObjectNotice='',simpleObjectWaitingSince=null;
 function simpleObjectLabel(step){return solo?.label||({gansett:'Gansett',guinness:'Guinness'})[step.slotId]||({11:'Soccer ball',12:'Gira can',13:'Cheese',14:'SpongeBob'})[simpleObjectGroup(step)]||'object';}
-window.splatBuildEvidence?.scene?.('84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-effectpick1-asciitone1',solo?.slug??null);
+window.splatBuildEvidence?.scene?.('84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-effectpick1-asciitone1-testcase1',solo?.slug??null);
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const ordinaryMasterDirector=createCompositionDirector(), readTransport=createVisualTransport();
@@ -90,7 +91,7 @@ $('layerPicker').onchange = () => {
 const params=new URLSearchParams(location.search);
 const test=await unlockTest(params);if(!test){const live=solo?.placeholderFor??solo?.slug??'';document.body.replaceChildren();location.replace('/splat/'+(live?live+'/':''));await new Promise(()=>{});}let roomStudy;try{roomStudy=roomStudySelection(params,location,test,solo);}catch(e){document.body.textContent=e.message;throw e;}let roomABPlan=null,roomABExpectedTotal=0,roomABReceipt=null,roomABSortEpoch=0,tvSignalRange=null,tvSignalVerified=false,tvSignalStamp=null,tvSignalEntrySeq=0,roomABGeometryRef=null,roomMotionRecord=null,roomMotionEntrySeq=-1;let testSteps=markSimpleSteps(selectScopedTests()),testRun=test?createVisualTest(testSteps,{autoAdvance:false}):null,testState=null,eyeRoomDone=false,lastTestStatus=0,testSettle=0,passage=null,passageRecovery=null,nextPassageAt=38,headHandoff=null,sortedSubjects={head:0,room:0},sortPassageId=0;document.body.classList.toggle('testing',test);$('testToggle').hidden=!test;$('modeToggle').hidden=!test;
 // Explicit audio fixture capture only in Advanced root. Diagnostic failure never affects the renderer.
-let audioTimingTrace=null;if(test&&!solo&&!roomStudy&&params.get('audioTrace')==='1'){try{audioTimingTrace=installAudioTimingTrace({build:'84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-effectpick1-asciitone1'});}catch(error){console.warn('Optional audio timing trace unavailable',error);}}
+let audioTimingTrace=null;if(test&&!solo&&!roomStudy&&params.get('audioTrace')==='1'){try{audioTimingTrace=installAudioTimingTrace({build:'84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-effectpick1-asciitone1-testcase1'});}catch(error){console.warn('Optional audio timing trace unavailable',error);}}
 
 // Loaded only when the Advanced diagnostic is explicitly requested; no default import.
 let cueLeaseTrace=null,cueLeaseUpload=null,cueLeasePost=null;
@@ -1470,6 +1471,53 @@ let rememberedTestSubject=solo?.subject||'head';
 function populateTestSubjects(){const el=$('testSubject'),old=el.value||rememberedTestSubject;if(el.value)rememberedTestSubject=el.value;const choices=solo?[[solo.subject,solo.label]]:testSubjectChoices($('testSequence').value);el.replaceChildren();for(const [id,name] of choices)el.add(new Option(name,id));if(choices.some(([id])=>id===old))el.value=old;else if(choices.some(([id])=>id===rememberedTestSubject))el.value=rememberedTestSubject;if(el.value)rememberedTestSubject=el.value;}
 function resumeGuided(){paused=false;$('playToggle').textContent='pause';$('playToggle').setAttribute('aria-pressed','true');frameDirty=true;}
 function startTestSequence(){retireSort();testCameraOverride=false;cancelPassage(true);if(manualMode){setManual(false);panel('test');}resumeGuided();experimentalRun=test&&!roomStudy&&!solo&&!simpleTestMode&&activeFace.id==='j'&&['/splat/review-next1/','/splat/review-next1/index.html'].includes(location.pathname)&&$('testSequence').value==='material-score'?createExperimentalMaterialRunner(plannedScoreSeed(params.get('scoreSeed'))):null;experimentalReceipt=null;experimentalEntrySeq=experimentalSortSeq=experimentalSortEpoch=-1;testSteps=experimentalRun?[experimentalRun.row.step]:selectScopedTests($('testSequence').value,$('testSubject').value||'head');if(simpleTestMode)testSteps=markSimpleSteps(testSteps.filter(step=>step.inkCutoutStudy==null&&step.glyphRainStudy==null&&step.codecStudy==null&&step.donetskStudy==null&&step.densityStudy==null&&step.branchStudy==null&&step.erosionStudy==null&&step.hexTunnelStudy==null&&step.charcoalStudy==null&&step.spectralStudy==null&&step.landmarkStudy==null&&step.clusterStudy==null&&step.filmLeakStudy==null&&step.landmarkLabels==null&&step.trioTour==null&&step.tableArrival==null&&step.miniRoomExpansion==null&&step.doorwayArrival==null&&step.plannedScore==null));testRun=experimentalRun||createVisualTest(testSteps,{autoAdvance:!simpleTestMode&&$('testAdvance').checked});testState=null;populateTestSteps();$('autoPhases').checked=!roomStudy;$('autoMove').checked=!roomStudy;$('glitchStyle').value='auto';lastManual=-Infinity;syncTestControls();}
+// Test URLs are resolved only after the existing successful unlock and startup.
+function testCaseStatus(panelName,message){
+ const parent=$(panelName+'Panel'),id='testCaseStatus-'+panelName;
+ let node=$(id);
+ if(!node){node=document.createElement('p');node.id=id;node.className='test-help';node.setAttribute('role','status');const head=parent.querySelector('.panelhead');if(head)head.after(node);else parent.prepend(node);}
+ node.textContent=message;
+}
+function applyTestCaseAfterStart(){
+ if(!test||!params.has('testCase'))return;
+ const plan=resolveTestCase(params,{unlocked:test,pathname:location.pathname,solo:!!solo,roomStudy:!!roomStudy,face:activeFace.id},{selectTestSteps,testSubjectChoices});
+ if(plan.kind==='none')return;
+ if(plan.kind==='blocked'){panel('test');testCaseStatus('test',plan.message);return;}
+ if(plan.kind==='selected'&&plan.mode==='audio'){panel('music');testCaseStatus('music',plan.title+' · '+plan.instructions);return;}
+ function previewSubject(subject){
+  simpleTestMode=true;$('testGuided').open=false;$('testAdvance').checked=false;$('testSequence').value='preview';
+  populateTestSubjects();$('testSubject').value=subject;
+  if($('testSubject').value!==subject)throw Error('Preview subject unavailable');
+  startSimpleEffect('none');
+ }
+ function neutral(message){
+  try{previewSubject('head');}catch(error){testRun=null;testState=null;console.warn('Test-link Preview unavailable',error);try{syncTestControls();}catch{}message='Preview is unavailable. No guided test was started.';}
+  panel('test');testCaseStatus('test',message);
+ }
+ if(plan.kind!=='selected'){neutral(plan.message||'Test link unavailable. Showing Preview.');return;}
+ try{
+  if(plan.mode==='simple'||plan.mode==='watch'){
+   previewSubject(plan.subject);
+   const index=locateTestCase(plan,testSteps,'simple');
+   if(index<0||testRun?.index!==index){neutral('This exact preview is unavailable. Showing Preview.');return;}
+   if(plan.mode==='watch')$('testAdvanced').open=true;
+  }else if(plan.mode==='guided'){
+   simpleTestMode=false;$('testGuided').open=true;$('testAdvance').checked=plan.autoAdvance===true;
+   $('testSequence').value=plan.category;
+   if($('testSequence').value!==plan.category)throw Error('Test category unavailable');
+   populateTestSubjects();
+   const choices=testSubjectChoices(plan.category);
+   if(choices.length){$('testSubject').value=plan.subject;if($('testSubject').value!==plan.subject)throw Error('Test subject unavailable');}
+   startTestSequence();
+   const index=locateTestCase(plan,testSteps,'raw');
+   if(index<0){neutral('This exact test is unavailable. Showing Preview.');return;}
+   seekTest(index);
+   // Select the recipe, but hold its clock until the existing Replay or Play action.
+   if(!paused)$('pauseEffects').onclick();
+  }else{neutral('Unknown test link. Showing Preview.');return;}
+  panel('test');testCaseStatus('test',plan.title+' · '+plan.instructions);
+ }catch(error){console.warn('Test link unavailable',error);neutral('This test could not be selected. Showing Preview.');}
+}
 function changeGuidedTestSubject(){
  if(simpleTestMode){startSimpleEffect(rememberedSimpleEffect);return;}
  const category=$('testSequence').value;
@@ -1668,7 +1716,7 @@ async function start(){
     $('sceneChoice').onchange=()=>{if(solo||!test||testRun)return;cancelPassage(true);sceneMixer.setMode($('sceneChoice').value);sortDirty=true;frameDirty=true;};
     if(roomStudy){$('react').checked=false;$('autoMove').checked=false;$('autoPhases').checked=false;for(const k of ['react','autoMove','autoPhases','captured','backing','exterior','lighting','roomPalette','dissolveView','dissolve','motion','glow','tour','seat','room','door','back','kitchen','floor','reset','modeToggle'])if($(k))$(k).disabled=true;for(const k of ['captured','backing','exterior','lighting'])$(k).checked=true;if(roomStudy.motion==='miniRoomExpansion'||roomStudy.signal==='tv'){$('clean').checked=true;$('clean').disabled=true;}}await loadScene(sceneKind);
     if(failed)return;
-    gateControls(!sourceReady());panel(test?'test':silent?null:'music'); requestAnimationFrame(loop);
+    gateControls(!sourceReady());panel(test?'test':silent?null:'music'); if(test)applyTestCaseAfterStart(); requestAnimationFrame(loop);
   }catch(e){ fail(e); }
 }
 // Install before initialization so a loss during allocation is also recoverable.
