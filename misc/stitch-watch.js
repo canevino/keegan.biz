@@ -233,23 +233,59 @@ function localInkGuard(media,frame,u,v,dx,dy){
   }
   return value;
 }
-function panelRail(kind,px,py,cx,cy,width,height,pitch){
-  if(kind!=='panel'&&kind!=='heraldic')return false;
-  const x=Math.abs(px-cx),y=Math.abs(py-cy),w=width*.54+1.8*pitch,h=height*.58+2.1*pitch;
-  // A slight counted corner chamfer for heraldic panels, rectangular for
-  // regular gridded panels; the entire frame is outside the animal.
-  const cut=kind==='heraldic'?2*pitch:0;
-  const dx=w-x,dy=h-y;
-  return dx>=-pitch*.50&&dy>=-pitch*.50&&dx+dy>=cut-pitch*.75&&(Math.min(dx,dy)<=pitch*.60||dx+dy<=cut+pitch*.55);
+// Medallion geometry is fitted in actual physical yarn spacing. The padded
+// horse box is wholly inside the quiet field; only a thin counted rail is drawn.
+export function medallionDistance(f,px,py,pitch){
+  let x=Math.abs(px-f.cx),y=Math.abs(py-f.cy);
+  if(f.shape==='roundel')return (Math.hypot(x/f.rx,y/f.ry)-1)*Math.min(f.rx,f.ry);
+  if(f.shape==='lozenge'){
+    const step=2*pitch;x=Math.round(x/step)*step;y=Math.round(y/step)*step;
+    return (x/f.rx+y/f.ry-1)/Math.hypot(1/f.rx,1/f.ry);
+  }
+  const cut=f.shape==='compact'?1.86:1.50;
+  return Math.max(x-f.rx,y-f.ry,(x/f.rx+y/f.ry-cut)/Math.hypot(1/f.rx,1/f.ry));
 }
-function panelReveal(kindA,kindB,shot,px,py,cx,cy,width,height,pitch){
-  const a=panelRail(kindA,px,py,cx,cy,width,height,pitch),b=panelRail(kindB,px,py,cx,cy,width,height,pitch);
-  if(a===b)return a;
-  const along=Math.min(1,Math.abs(px-cx)/(width*.54+2*pitch));
-  const up=Math.min(1,Math.abs(py-cy)/(height*.58+2*pitch));
-  // Repeated panels form together from their own edges/corners.
-  const gate=.26+.50*(1-(along+up)/2);
-  return shot.p>=gate?b:a;
+export function fitWatchMedallions(horses,grid,media,pitch,shape){
+  if(!horses?.length)return [];
+  const min=Math.min(grid.width,grid.height),ratio=media.height/media.width,clear=4*pitch;
+  const boxes=horses.map(h=>{const hw=h.size*min/2,hh=hw*ratio,cx=h.x*grid.width,cy=h.y*grid.height;
+    return {left:cx-hw-clear,right:cx+hw+clear,top:cy-hh-clear,bottom:cy+hh+clear};});
+  const envelope=bs=>({left:Math.min(...bs.map(b=>b.left)),right:Math.max(...bs.map(b=>b.right)),top:Math.min(...bs.map(b=>b.top)),bottom:Math.max(...bs.map(b=>b.bottom))});
+  const make=(b,type)=>{
+    const cx=(b.left+b.right)/2,cy=(b.top+b.bottom)/2,hw=(b.right-b.left)/2,hh=(b.bottom-b.top)/2;
+    const factor=type==='roundel'?1.50:type==='lozenge'?2.12:type==='compact'?1.15:1.39;
+    return {shape:type,cx,cy,rx:factor*hw+pitch,ry:factor*hh+pitch};
+  };
+  const reach=f=>f.shape==='lozenge'?2*pitch:pitch;
+  const inside=(f,b)=>[b.left,b.right].every(x=>[b.top,b.bottom].every(y=>medallionDistance(f,x,y,pitch)<=-.65*pitch));
+  const fits=f=>Math.abs(f.cx)+f.rx+reach(f)<=grid.width/2-10*pitch&&Math.abs(f.cy)+f.ry+reach(f)<=grid.height/2-10*pitch;
+  const separate=(a,b)=>Math.abs(a.cx-b.cx)>=a.rx+b.rx+reach(a)+reach(b)+4*pitch||Math.abs(a.cy-b.cy)>=a.ry+b.ry+reach(a)+reach(b)+4*pitch;
+  // Keep repeated panels identical or reserve one shared medallion. No partial,
+  // squeezed or overlapping frame and no empty box around a hidden horse.
+  for(const type of [shape,'octagon','compact'].filter((v,i,a)=>a.indexOf(v)===i)){
+    const individual=boxes.map(b=>make(b,type));
+    if(individual.every((f,i)=>fits(f)&&inside(f,boxes[i])&&individual.slice(0,i).every(g=>separate(f,g))))return individual;
+    const shared=make(envelope(boxes),type);
+    if(fits(shared)&&boxes.every(b=>inside(shared,b)))return [shared];
+  }
+  return [];
+}
+function watchMedallion(shot,grid,media,pitch,px,py){
+  if(!shot.medallions){
+    const a=fitWatchMedallions(shot.horses,grid,media,pitch,shot.cue.frameShape||'roundel'),
+      b=fitWatchMedallions(shot.horses,grid,media,pitch,shot.next.frameShape||'octagon');
+    shot.medallions={a,b};
+  }
+  const {a,b}=shot.medallions;
+  const sample=fs=>fs.length?Math.min(...fs.map(f=>medallionDistance(f,px,py,pitch))):null;
+  const da=sample(a),db=sample(b),d=da===null?db:db===null?da:da+(db-da)*shot.p;
+  return d===null?null:d;
+}
+// Counted contour: a one-stitch inside boundary, including the stair corners
+// of the lozenge. Never rely on a thin subpixel stroke skipping chart cells.
+export function watchRail(shot,grid,media,pitch,x,y,d){
+  if(d===null||d>0||d< -2.2*pitch)return false;
+  return d>=-.55*pitch||[[pitch,0],[-pitch,0],[0,.75*pitch],[0,-.75*pitch]].some(([dx,dy])=>watchMedallion(shot,grid,media,pitch,x+dx,y+dy)>0);
 }
 export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   const r=shot.roles,min=Math.min(grid.width,grid.height),px=s.x*pitch,py=s.y*.75*pitch;
@@ -262,7 +298,9 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   }
   const a=designFor(shot.cue,designs),b=designFor(shot.next,designs);
   const role=motifRole(a,b,mx,my,shot.p);
-  let visibleRole=role==='field'&&Math.abs(luminance(r.field)-luminance(r.ground))<44?'border':role,quiet=false,rail=false,underlay=false,plantClear=true;
+  const visibleRole=role==='field'&&Math.abs(luminance(r.field)-luminance(r.ground))<44?'border':role;
+  const presence=shot.horsePresence??1,medallion=presence>0?watchMedallion(shot,grid,media,pitch,px,py):null;
+  let quiet=false,plantClear=medallion===null||medallion>3*pitch;
   for(const horse of watchHorseLayout(shot,grid)){
     const width=horse.size*min,height=width*media.height/media.width;
     // The planner's arrangement remains symmetric in a counted field;
@@ -279,18 +317,19 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
     if(horsePresence<1&&horsePresence<reveal)continue;
     const ink=sampleMask(media,frame,u,v,Math.floor(media.width*pitch/width*.30));
     if(ink>=46)return r.ink;
-    if(panelReveal(shot.frameFrom||shot.cue.horseLayout?.frame,shot.frameTo||shot.next.horseLayout?.frame,shot,px,py,cx,cy,width,height,pitch))rail=true;
-    const inHorse=u>-.04&&u<1.04&&v>-.04&&v<1.04;
-    if(inHorse&&shot.horseLayout?.underneath){underlay=true;if(visibleRole==='border'||visibleRole==='ink')visibleRole='field';}
-    const extent=1-.88*clamp(shot.overlay*3.65,0,1);
-    const inside=((u-.5)/(.58*extent))**4+((v-.5)/(.62*extent))**4;
+    // If fitting is impossible, a close counted silhouette halo is safer than a clipped frame.
     const near=ink>14||localInkGuard(media,frame,u,v,1.35*pitch/width,1.05*pitch/height)>44;
     const closeToInk=(shot.closeRoles||(shot.closeRoles=Object.fromEntries(Object.keys(r).map(k=>[k,Math.abs(luminance(r[k])-luminance(r.ink))<82]))))[visibleRole];
-    if((!underlay&&shot.overlay<.96&&inside<1)||(near&&closeToInk))quiet=true;
+    if(near&&closeToInk)quiet=true;
   }
-  if(rail)return r.border;
+  // Lay the quiet ground before the horse emerges; a continuous narrow rail
+  // follows once present. Horse ink above this branch remains the strongest yarn.
+  if(presence>.72&&watchRail(shot,grid,media,pitch,px,py,medallion))return r.border;
+  if(medallion!==null&&medallion<=0){
+    const onset=.10+.62*(1-clamp(-medallion/(min*.20),0,1));
+    if(presence>=onset)return r.ground;
+  }
   if(quiet)return r.ground;
-  if(underlay)return r[visibleRole];
   const plant=plantClear?botanicalRole(shot,grid,px,py,pitch):0;
   // Reserve the strongest yarn for the horse; Botanical foliage/wood/fruit
   // reuse the same weighted palette, never independent plant colors.
