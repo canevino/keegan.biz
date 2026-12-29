@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T18:04:19.282Z",
+  "updatedAt": "2026-12-29T20:11:22.790Z",
   "baseball": {
     "yankees": {
       "active": true,
@@ -48,7 +48,7 @@
       "active": true,
       "team": "Liverpool",
       "shortName": "Liverpool",
-      "updatedAt": "2026-12-29T07:26:28.630Z",
+      "updatedAt": "2026-12-29T20:11:20.859Z",
       "upcoming": [
         {
           "id": "401879194",
@@ -246,7 +246,7 @@
       "active": true,
       "team": "Hearts",
       "shortName": "Hearts",
-      "updatedAt": "2026-12-29T07:26:28.765Z",
+      "updatedAt": "2026-12-29T20:11:20.980Z",
       "upcoming": [
         {
           "id": "401878291",
@@ -388,13 +388,13 @@
       "active": true,
       "team": "Preston",
       "shortName": "Preston",
-      "updatedAt": "2026-12-29T07:26:28.883Z",
+      "updatedAt": "2026-12-29T20:11:21.139Z",
       "upcoming": [
         {
           "id": "401879667",
           "date": "2026-12-29T19:45:00.000Z",
-          "when": "Tue, Dec 29 · 2:45 PM ET",
-          "status": "scheduled",
+          "when": "live",
+          "status": "live",
           "home": "West Bromwich Albion",
           "away": "Preston North End",
           "competition": "EFL Championship"
@@ -506,7 +506,7 @@
             "rank": 10,
             "team": "Wrexham",
             "points": 35,
-            "played": 23,
+            "played": 24,
             "highlight": false
           },
           {
@@ -532,15 +532,15 @@
           },
           {
             "rank": 14,
-            "team": "Portsmouth",
-            "points": 30,
-            "played": 23,
+            "team": "Blackburn",
+            "points": 32,
+            "played": 24,
             "highlight": false
           },
           {
             "rank": 15,
-            "team": "Blackburn",
-            "points": 29,
+            "team": "Portsmouth",
+            "points": 30,
             "played": 23,
             "highlight": false
           },
@@ -614,7 +614,7 @@
       "active": true,
       "team": "Fiorentina",
       "shortName": "Fiorentina",
-      "updatedAt": "2026-12-29T07:26:28.994Z",
+      "updatedAt": "2026-12-29T20:11:21.260Z",
       "upcoming": [
         {
           "id": "401875014",
@@ -812,12 +812,12 @@
       "active": true,
       "team": "Shakhtar",
       "shortName": "Shakhtar",
-      "updatedAt": "2026-12-29T07:26:30.062Z",
+      "updatedAt": "2026-12-29T20:11:22.211Z",
       "upcoming": [
         {
           "id": "401945284",
-          "date": "2027-01-06T20:00:00.000Z",
-          "when": "Wed, Jan 6",
+          "date": "2027-01-06T14:00:00.000Z",
+          "when": "Wed, Jan 6 · 9:00 AM ET",
           "status": "scheduled",
           "home": "Shakhtar Donetsk",
           "away": "FC Aarau",
@@ -982,7 +982,7 @@
       "active": false,
       "team": "Lithuania",
       "shortName": "Lithuania",
-      "updatedAt": "2026-12-29T07:26:30.406Z",
+      "updatedAt": "2026-12-29T20:11:22.462Z",
       "upcoming": [],
       "standings": null
     },
@@ -990,7 +990,7 @@
       "active": false,
       "team": "Ukraine",
       "shortName": "Ukraine",
-      "updatedAt": "2026-12-29T07:26:30.459Z",
+      "updatedAt": "2026-12-29T20:11:22.556Z",
       "upcoming": [],
       "standings": null
     },
@@ -998,7 +998,7 @@
       "active": false,
       "team": "England",
       "shortName": "England",
-      "updatedAt": "2026-12-29T07:26:30.525Z",
+      "updatedAt": "2026-12-29T20:11:22.713Z",
       "upcoming": [],
       "standings": null
     },
@@ -1006,7 +1006,7 @@
       "active": false,
       "team": "Ireland",
       "shortName": "Ireland",
-      "updatedAt": "2026-12-29T07:26:30.577Z",
+      "updatedAt": "2026-12-29T20:11:22.790Z",
       "upcoming": [],
       "standings": null
     }
