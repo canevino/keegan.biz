@@ -18,17 +18,31 @@ export function loopAt(chart,u,v){
 }
 export function morphPitch(from,to,progress){
   // Discrete allocation budget, smooth, monotone gauge progression.
-  const p=Math.round(easeWatch(progress)*30)/30;
+  const p=Math.round(easeWatch((progress-.10)/.80)*30)/30;
   return from+(to-from)*p;
 }
 export function loopBlend(u,v,progress){
   // Nested coherent contours make the incoming chart grow into the old.
   // The same normalized coordinates remain meaningful as gauge changes.
   if(progress<=0)return 0;if(progress>=1)return 1;
-  const wave=.5+.20*Math.cos(8*u+2.8*v)+.16*Math.sin(7*v-3*u)+.10*Math.cos(16*(u*u+v*v));
-  const onset=.08+.54*clamp(wave,0,1);
-  return easeWatch((progress-onset)/.38);
+  const contour=.5+.5*Math.cos(Math.PI*(u*.70+v*.45));
+  const onset=.12+.28*contour;
+  return easeWatch((progress-onset)/.48);
 }
 
 // One concrete counted yarn at a time. Interrupted charts capture the real tile, not a nested blend.
 export function loopTile(a,b,weight){return !b||weight<.5&&a?a:b;}
+
+// Counted motif cores appear before their edges; departing cores remain
+// until the new motif has formed. Shared foreground remains foreground.
+export function motifLoopBlend(progress,oldForeground,newForeground,oldSupport,newSupport){
+ if(progress<=0)return 0;if(progress>=1)return 1;
+ if(oldForeground===newForeground)return easeWatch(progress);
+ const threshold=oldForeground?.32+.105*oldSupport:.64-.105*newSupport;
+ return progress>=threshold?1:0;
+}
+export function blendYarnColor(a,b,progress){
+ if(progress<=0)return a;if(progress>=1)return b;
+ const t=Math.round(easeWatch(progress)*16)/16;
+ return [0,2,4].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+}
