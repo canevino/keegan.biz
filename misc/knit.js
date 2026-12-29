@@ -23,17 +23,17 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   botanicalOption.disabled=true;
   let botanicalFactory=null,botanicalLoading=null,botanicalCurrent=null,lastBuiltPattern='letter k';
   const newPlant=document.createElement('button');
-  newPlant.type='button';newPlant.textContent='new plant';newPlant.hidden=true;
-  newPlant.setAttribute('aria-label','Generate a different botanical plant');
+  newPlant.type='button';newPlant.textContent='botanical';newPlant.hidden=false;
+  newPlant.setAttribute('aria-label','Open or close botanical settings');
   control('draw').after(newPlant);
   pattern.replaceChildren();
   for (const [label,keys] of Object.entries(categories)) {
     const group=document.createElement('optgroup');
     group.label=label;
     for (const key of keys) group.append(new Option(labelFor(key),key));
-    if(label==='leaves & vines')group.append(botanicalOption);
     pattern.append(group);
   }
+  const botanicalGroup=document.createElement('optgroup');botanicalGroup.label='botanical';botanicalGroup.append(botanicalOption);pattern.append(botanicalGroup);
   pattern.prepend(new Option('k','letter k'));
   pattern.value = 'letter k';
   const channels = hex => [0,2,4].map(i => parseInt(hex.slice(i,i+2),16));
@@ -487,53 +487,65 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   function matchingSnapshot(grid,snapshot){
     return snapshot&&snapshot.width===grid.width&&snapshot.height===grid.height&&snapshot.pitch===pitch&&snapshot.shown.length===grid.cells.length?snapshot.shown:null;
   }
-  // The trace atlas stays unloaded until Stitch itself is opened. The
-  // disabled option cannot enter global randomization before it is ready.
+  // Botanical is an independent settings mode with an atomic async chart commit.
+  let botanicalUI=null,botanicalJob=0,botanicalInFlight=false;
   function loadBotanical(){
     if(botanicalLoading||botanicalFactory)return;
-    botanicalLoading=import('/misc/stitch-botany-chart.js?v=1').then(module=>{
-      if(typeof module.createBotanicalPattern!=='function')throw Error('botanical generator unavailable');
-      botanicalFactory=module.createBotanicalPattern;botanicalOption.disabled=false;
-      botanicalOption.title='';
-    }).catch(()=>{botanicalOption.title='Botanical plant could not be loaded; reload to try again';});
+    botanicalLoading=import('/misc/stitch-botany-study.js?v=1').then(module=>{
+      if(typeof module.createBotanicalStudy!=='function')throw Error('botanical generator unavailable');
+      botanicalFactory=module.createBotanicalStudy;
+      botanicalUI=module.makeBotanicalControls(settings=>requestBotanical(settings),settings=>{
+        const choices=module.BOTANY_CHOICES,pick=a=>a[Math.floor(Math.random()*a.length)],different=(a,current)=>pick(a.filter(v=>v!==current));
+        const next={...settings,species:different(choices.species.map(x=>x[0]),settings.species),geometry:pick(choices.geometry)[0],pattern:pick(choices.pattern)[0],season:pick(choices.season)[0],seed:randomPlantSeed()};
+        requestBotanical(next,{palette:different(catalog.map((_,i)=>String(i+1)),palette.value),texture:different(Array.from(texture.options).map(x=>x.value),texture.value)});
+      });
+      panel.querySelector('.knit-controls').after(botanicalUI.box);
+      botanicalOption.disabled=false;newPlant.title='';syncBotanicalButton();
+    }).catch(()=>{newPlant.title='Botanical plant unavailable; reload to try again';});
   }
+  function randomPlantSeed(){
+    const n=(globalThis.crypto?.getRandomValues?globalThis.crypto.getRandomValues(new Uint32Array(1))[0]:Math.floor(Math.random()*4294967295))>>>0||1;
+    return n===botanicalCurrent?.seed?(n+1)>>>0||1:n;
+  }
+  function botanicalBlocked(){return panel.hidden||!!photo||!!video||!!pending||!!watch||drawingOpen||!!recorder;}
   function syncBotanicalButton(){
-    newPlant.hidden=pattern.value!==BOTANICAL;
-    newPlant.disabled=pattern.disabled||!botanicalFactory||!!photo||!!video||!!pending||!!watch||drawingOpen||!!recorder;
+    if(botanicalBlocked()&&botanicalInFlight)cancelBotanical();
+    newPlant.hidden=false;
+    newPlant.disabled=!botanicalFactory||botanicalBlocked();
+    newPlant.setAttribute('aria-pressed',String(pattern.value===BOTANICAL));
+    if(botanicalUI)botanicalUI.box.hidden=botanicalBlocked()||pattern.value!==BOTANICAL;
   }
-  function renewBotanical(factory=botanicalFactory,seed=null){
-    if(!factory)return false;
-    if(seed===null){
-      seed=(globalThis.crypto?.getRandomValues?globalThis.crypto.getRandomValues(new Uint32Array(1))[0]:Math.floor(Math.random()*4294967295))>>>0||1;
-      if(seed===botanicalCurrent?.seed)seed=(seed+1)>>>0||1;
-    }
+  function cancelBotanical(){botanicalJob++;botanicalInFlight=false;if(botanicalUI)botanicalUI.status.textContent='';}
+  async function requestBotanical(settings,appearance=null){
+    if(!botanicalFactory||botanicalBlocked())return;
+    const job=++botanicalJob, prior=lastBuiltPattern;botanicalInFlight=true;
+    // Keep the last actual swatch visible until the offscreen chart succeeds.
+    if(pattern.value===BOTANICAL&&prior!==BOTANICAL)pattern.value=prior;
+    botanicalUI.box.hidden=false;botanicalUI.status.textContent='weaving…';
     try{
-      const next=factory(seed);
-      if(typeof next?.sample!=='function'||!next.counts?.[1]||!next.counts?.[3])throw Error('empty botanical chart');
-      // Fresh function identities invalidate the actual chart cache. The
-      // captured seed stays fixed through resize, paint, export and Watch.
+      const next=await botanicalFactory(settings);
+      if(job!==botanicalJob||botanicalBlocked())return;
+      if(typeof next?.sample!=='function'||!next.counts||next.counts[1]+next.counts[2]+next.counts[3]<18)throw Error('empty botanical chart');
+      const before=beforeRandomize();
       botanicalCurrent=next;
       designs[BOTANICAL]=(x,y)=>next.sample(x,y,0);
       nativeDesigns[BOTANICAL]=(x,y,t)=>next.sample(x,y,t);
-      newPlant.title='';
-      return true;
+      if(appearance){palette.value=appearance.palette;rotation=0;texture.value=appearance.texture;}
+      pattern.value=BOTANICAL;botanicalUI.set(next.settings);botanicalUI.status.textContent='';
+      changeDesign(before);syncBotanicalButton();
     }catch{
-      newPlant.title='Could not generate a plant; the previous pattern is unchanged';
-      return false;
-    }
-  }
-  function prepareBotanicalSelection(){
-    if(pattern.value!==BOTANICAL)return;
-    if(renewBotanical())return;
-    pattern.value=lastBuiltPattern===BOTANICAL&&!botanicalCurrent?'letter k':lastBuiltPattern;
+      if(job!==botanicalJob)return;
+      botanicalUI.status.textContent='This plant could not be woven at this scale; try another seed or shape.';
+      if(!botanicalCurrent){pattern.value=prior===BOTANICAL?'letter k':prior;}
+    }finally{if(job===botanicalJob)botanicalInFlight=false;}
   }
   newPlant.onclick=()=>{
-    if(newPlant.hidden||newPlant.disabled||pattern.value!==BOTANICAL||drawingOpen||photo||video||pending||watch||recorder)return;
-    const before=beforeRandomize();
-    if(renewBotanical())changeDesign(before);
+    if(newPlant.disabled||botanicalBlocked())return;
+    if(pattern.value===BOTANICAL){cancelBotanical();pattern.value='letter k';changeDesign();return;}
+    requestBotanical({...botanicalUI.state,seed:randomPlantSeed()});
   };
   function different(select) {
-    const options=Array.from(select.options).filter(o=>!o.disabled&&o.value!==select.value && o.value!=='your-pattern');
+    const options=Array.from(select.options).filter(o=>!o.disabled&&o.value!==select.value && o.value!=='your-pattern'&&o.value!==BOTANICAL);
     if(options.length)select.value=options[floor(Math.random()*options.length)].value;
   }
   function changeDesign(before=null) {
@@ -1167,7 +1179,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   };
   close.onclick = () => {
     finish();
-    panel.hidden = true;
+    panel.hidden = true;cancelBotanical();
     if(drawingOpen)closeDrawing();
     if (photo || video || pending) removeMedia();
     panel.classList.remove('is-open');
@@ -1208,7 +1220,8 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     }
     cancelAnimationFrame(update);
     if(event.target===pattern){
-      prepareBotanicalSelection();changeDesign();
+      if(pattern.value===BOTANICAL){requestBotanical({...botanicalUI.state,seed:randomPlantSeed()});return;}
+      cancelBotanical();changeDesign();
     }else if(event.target===texture)changeDesign();
     else update=requestAnimationFrame(()=>{build();draw();});
   };
@@ -1219,7 +1232,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     rotation=0;
     if(drawingOpen)closeDrawing();
     for (const item of [pattern,texture]) if (!item.disabled) different(item);
-    if(!pattern.disabled&&pattern.value===BOTANICAL)prepareBotanicalSelection();
+    cancelBotanical();
     if (!isCustom()) {
       const index=palette.value==='lithuania'?-1:+palette.value-1;
       palette.value=String(1+(index+1+floor(Math.random()*(catalog.length-(index<0?0:1))))%catalog.length);
