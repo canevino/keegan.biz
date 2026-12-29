@@ -1,5 +1,5 @@
-import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, watchYarn } from '/misc/stitch-watch.js?v=watch7';
-import { makeTapestryDirector, projectTapestryLayout } from '/misc/stitch-tapestry-director.js?v=5';
+import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, watchYarn } from '/misc/stitch-watch.js?v=watch8';
+import { makeTapestryDirector, projectTapestryLayout } from '/misc/stitch-tapestry-director.js?v=6';
 import { captureLoopChart, loopAt, morphPitch, loopBlend, loopTile } from '/misc/stitch-watch-transition.js?v=3';
 import { createWatchSound } from '/misc/stitch-watch-sound.js?v=watch2';
 import { finiteRecorderWebm } from '/misc/stitch-webm-duration.js?v=1';
@@ -494,7 +494,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   let botanicalUI=null,botanicalJob=0,botanicalInFlight=false,botanicalRandomizer=null;
   function loadBotanical(){
     if(botanicalLoading||botanicalFactory)return;
-    botanicalLoading=import('/misc/stitch-botany-study.js?v=3').then(module=>{
+    botanicalLoading=import('/misc/stitch-botany-study.js?v=4').then(module=>{
       if(typeof module.createBotanicalStudy!=='function')throw Error('botanical generator unavailable');
       botanicalFactory=module.createBotanicalStudy;botanicalRandomizer=module.randomBotanicalSettings;
       botanicalUI=module.makeBotanicalControls(settings=>requestBotanical(settings),settings=>{
@@ -917,9 +917,15 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     // Actual site Botanical converter. Render the planned plant once, off
     // screen; subsequent Watch frames only sample counted yarn roles.
     const job=(state.botanicalSerial||Promise.resolve()).then(async()=>{
-      const factory=botanicalFactory||(await import('/misc/stitch-botany-study.js?v=3')).createBotanicalStudy;
+      const module=await import('/misc/stitch-botany-study.js?v=4'),factory=botanicalFactory||module.createBotanicalStudy;
       if(watch!==state||state.controller.signal.aborted)return null;
-      const chart=await factory(descriptor,{width:104,height:146,fieldWidth:98,fieldHeight:140});
+      const size={width:104,height:146,fieldWidth:98,fieldHeight:140};let chart=null;
+      if(descriptor.routeStyle==='weave'){
+        try{const a=await factory({...descriptor,weaveStem:0},size);if(watch!==state||state.controller.signal.aborted)return null;
+          const b=await factory({...descriptor,weaveStem:1},size);chart=module.mergeTrainedWeave(a,b);}
+        catch{}
+      }
+      if(!chart&&watch===state&&!state.controller.signal.aborted)chart=await factory({...descriptor,routeStyle:descriptor.routeStyle==='weave'?'perimeter':descriptor.routeStyle},size);
       if(watch===state&&!state.controller.signal.aborted)state.botanicalCharts.set(key,chart);
       return chart;
     }).catch(()=>{if(watch===state)state.botanicalFailed.add(key);return null;}).finally(()=>state.botanicalJobs.delete(key));
@@ -947,10 +953,10 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   }
   function projectWatchShot(shot,grid){
     const viewport={width:grid.width,height:grid.height,pitch:grid.pitch},cue=shot.layoutCue||shot.cue;
-    if(!shot.horsePresence){shot.horses=[];return true;}
+    if(!shot.horsePresence){shot.horses=[];shot.ornaments=[];return true;}
     const actual=projectTapestryLayout(cue,viewport);
     if(!actual)return false;
-    shot.horses=actual.horses;shot.horseLayout=actual.layout;
+    shot.horses=actual.horses;shot.ornaments=actual.ornaments;shot.horseLayout=actual.layout;
     return true;
   }
   function paintWatch(normal,context){
@@ -960,6 +966,14 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     if(!grid||grid.width!==normal.width||grid.height!==normal.height)grid=state[key]=watchGridFor(normal);
     const elapsed=state.elapsed,frame=frameAt(state.media,elapsed),shot=state.director.at(Math.max(0,elapsed-WATCH_DURATION));
     shot.botanicalCharts=state.botanicalCharts;prefetchWatchBotany(state,shot.index);
+    // A missing/late botanical raster never produces a blank swatch; freeze
+    // availability once a cue begins to reveal and retain the real field.
+    if(state.lastBotanicalIndex>shot.index)state.botanicalDecisions?.clear();
+    state.lastBotanicalIndex=shot.index;state.botanicalDecisions??=new Map();
+    const ready=(cue,freeze)=>{if(!cue.botany)return false;const key=botanicalKey(cue.botany),chart=state.botanicalCharts.get(key),valid=!!chart?.data&&chart.data.length===chart.width*chart.height&&chart.data.some(v=>v>0);
+      if(freeze&&!state.botanicalDecisions.has(cue.start))state.botanicalDecisions.set(cue.start,valid);
+      return valid&&(state.botanicalDecisions.get(cue.start)??true);};
+    shot.botanicalReadyFrom=ready(shot.cue,true);shot.botanicalReadyTo=ready(shot.next,shot.p>0);
     const prior=exporting?state.priorExport:state.prior;
     if(elapsed===0&&prior){context.drawImage(prior,0,0,grid.width,grid.height);return;}
     if(!projectWatchShot(shot,grid)){
