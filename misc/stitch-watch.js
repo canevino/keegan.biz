@@ -224,10 +224,24 @@ function sampleMask(media,frame,u,v,radius){
   const r=clamp(radius,0,2);
   return Math.max(at(x,y),at(x+r,y),at(x-r,y),at(x,y+r),at(x,y-r));
 }
-function designRole(cue,grid,px,py,s,mx,my,designs,phase,age){
+// A complete, inset woven frame in physical yarn spacing. Equal pitch
+// offsets on portrait and landscape keep the rails off the cut canvas edge.
+// At the corners use a mirrored diamond rather than a clipped repeat.
+export function watchFrame(grid,s,pitch){
+  const ex=grid.width/(2*pitch)-Math.abs(s.x),ey=grid.height/(2*pitch)-Math.abs(s.y*.75);
+  const edge=Math.min(ex,ey),margin=3,inner=10;
+  if(edge<margin)return {role:'ground',inner};
+  if(edge>=inner)return {role:null,inner};
+  const horizontal=ey<=ex,depth=Math.floor(edge-margin);
+  if(depth===0||depth===inner-margin-1)return {role:'border',inner};
+  if(ex<inner&&ey<inner){
+    return {role:Math.abs(ex-ey)<1.35||Math.abs(ex+ey-(margin+inner))<1.20?'border':'ground',inner};
+  }
+  const along=horizontal?s.x:s.y*.75;
+  return {role:'motif',inner,along:Math.round(along),depth};
+}
+function designRole(cue,grid,px,py,mx,my,designs,phase){
   const nx=px/grid.width,ny=py/grid.height;
-  const outer=Math.abs(nx)>.445||Math.abs(ny)>.445;
-  if(outer)return designs[cue.border](s.x,s.y,0)?'border':'ground';
   // Motifs share a vocabulary within each chapter and interact through
   // changing band/panel boundaries, not an unrelated fullscreen wipe.
   const split=(cue.mode==='band'?Math.abs(ny+.035*Math.sin(phase.x))>.20:
@@ -238,30 +252,62 @@ function designRole(cue,grid,px,py,s,mx,my,designs,phase,age){
   const v=designs[pattern](mx,my,0);
   return v===0?'ground':v===1?'field':v===2?'border':'field';
 }
+export function horseAppearance(horse){
+  // Enter at a legible gauge, gradually introducing the full outline.
+  // A zero-sized secondary pose can no longer produce a lone yarn seed.
+  const weight=Math.round(ease((horse.size-.055)/.19)*3)/3;
+  return {size:Math.max(.30,horse.size),weight};
+}
+function localInkGuard(media,frame,u,v,dx,dy){
+  // Test one and two real yarn pitches around a stroke. Use the original
+  // mask and a narrow cross/diagonal neighborhood, not a rectangular matte.
+  if(u<-dx||u>1+dx||v<-dy||v>1+dy)return 0;
+  let value=0;
+  for(const [a,b] of [[-1,0],[1,0],[0,-1],[0,1],[-.72,-.72],[-.72,.72],[.72,-.72],[.72,.72]]){
+    value=Math.max(value,sampleMask(media,frame,u+a*dx,v+b*dy,1));
+  }
+  return value;
+}
+function revealedColor(shot,base,target,weight){
+  if(weight===1||base===target)return target;
+  const key=base+'/'+target+'/'+weight;
+  const cache=shot.reveals||(shot.reveals=new Map());
+  if(!cache.has(key))cache.set(key,mixColor(base,target,weight));
+  return cache.get(key);
+}
 export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   const r=shot.roles,min=Math.min(grid.width,grid.height),px=s.x*pitch,py=s.y*.75*pitch;
   const mx=Math.round(s.x*shot.phase.scale+shot.phase.x),my=Math.round(s.y*shot.phase.scale+shot.phase.y);
+  const frameRole=watchFrame(grid,s,pitch);
+  if(frameRole.role==='ground'||frameRole.role==='border')return r[frameRole.role];
   // Coherent contour islands rather than per-stitch random switching.
-  // These big curved regions expand and contract with the motif scale and
-  // phase; they keep repeated chart geometry legible during the morph.
   const nx=px/grid.width,ny=py/grid.height;
   const island=clamp(.50+.23*Math.sin(7*nx+4*ny+shot.phase.x*.18)+.17*Math.cos(5*ny-4*nx+shot.phase.y*.22)+.09*Math.sin(11*(nx*nx+ny*ny)),.04,.96);
-  let horseInk=0,quiet=false;
+  const selected=shot.p>island?shot.next:shot.cue;
+  if(frameRole.role==='motif')return designs[selected.border](frameRole.along,frameRole.depth,0)?r.border:r.ground;
+  const role=designRole(selected,grid,px,py,mx,my,designs,shot.phase),base=r[role];
+  let inkWeight=0,groundWeight=0;
   for(const horse of shot.horses){
-    if(horse.size<.025)continue;
-    const width=horse.size*min,height=width*media.height/media.width,cx=horse.x*grid.width,cy=horse.y*grid.height;
+    const appearance=horseAppearance(horse);
+    if(!appearance.weight)continue;
+    const width=appearance.size*min,height=width*media.height/media.width;
+    // Keep meaningful ink within the inside rail even on portrait layouts.
+    const xLimit=Math.max(0,grid.width/2-width/2-(frameRole.inner+1)*pitch);
+    const yLimit=Math.max(0,grid.height/2-height/2-(frameRole.inner+1)*pitch);
+    const cx=clamp(horse.x*grid.width,-xLimit,xLimit),cy=clamp(horse.y*grid.height,-yLimit,yLimit);
     const u=.5+(px-cx)/width,v=.5+(py-cy)/height;
-    horseInk=Math.max(horseInk,sampleMask(media,frame,u,v,Math.floor(media.width*pitch/width*.30)));
+    const ink=sampleMask(media,frame,u,v,Math.floor(media.width*pitch/width*.30));
+    if(ink>=46){inkWeight=Math.max(inkWeight,appearance.weight);continue;}
     const extent=1-.88*shot.overlay;
     const inside=((u-.5)/(.58*extent))**4+((v-.5)/(.62*extent))**4;
-    if(shot.overlay<.96&&inside<1)quiet=true;
+    const near=ink>14||localInkGuard(media,frame,u,v,1.35*pitch/width,1.05*pitch/height)>44;
+    // Preserve the surrounding repeat but reserve contrasting ground
+    // next to pencil strokes, especially in overlapping gold bands.
+    const closeToInk=(shot.closeRoles||(shot.closeRoles=Object.fromEntries(Object.keys(r).map(k=>[k,Math.abs(luminance(r[k])-luminance(r.ink))<82]))))[role];
+    if((shot.overlay<.96&&inside<1)||(near&&closeToInk))
+      groundWeight=Math.max(groundWeight,appearance.weight);
   }
-  if(horseInk>=46)return r.ink;
-  if(shot.overlay>.35&&horseInk>14)return r.ground;
-  if(quiet)return r.ground;
-  const a=designRole(shot.cue,grid,px,py,s,mx,my,designs,shot.phase,shot.age),b=designRole(shot.next,grid,px,py,s,mx,my,designs,shot.phase,shot.age);
-  // Two compatible repeats interleave in moving, rounded contour islands.
-  // Palette, scale, offset, horse pose and aperture all evolve continuously.
-  const role=shot.p>island?b:a;
-  return r[role];
+  if(inkWeight)return revealedColor(shot,base,r.ink,inkWeight);
+  if(groundWeight)return revealedColor(shot,base,r.ground,groundWeight);
+  return base;
 }
