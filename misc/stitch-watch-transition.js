@@ -26,8 +26,8 @@ export function loopBlend(u,v,progress){
   // The same normalized coordinates remain meaningful as gauge changes.
   if(progress<=0)return 0;if(progress>=1)return 1;
   const wave=.5+.20*Math.cos(8*u+2.8*v)+.16*Math.sin(7*v-3*u)+.10*Math.cos(16*(u*u+v*v));
-  const onset=.13+.36*clamp(wave,0,1);
-  return easeWatch((progress-onset)/.40);
+  const onset=.08+.54*clamp(wave,0,1);
+  return easeWatch((progress-onset)/.38);
 }
 
 // One concrete counted yarn at a time. Interrupted charts capture the real tile, not a nested blend.
