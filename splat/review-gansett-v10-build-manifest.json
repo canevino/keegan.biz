@@ -160,7 +160,7 @@
     {
       "path": "index.html",
       "url": "review-next1/index.html",
-      "sha256": "70476a4bd1e7c073b3b7a2441dd021faf1d9051518a14924291741e47ad87065"
+      "sha256": "9f2d3406ab44a82e46742ec1b3fe530e83a54193a37dba70f3889c847148b6a6"
     },
     {
       "path": "mir.js",
@@ -225,12 +225,12 @@
     {
       "path": "ball/index.html",
       "url": "review-next1/ball/index.html",
-      "sha256": "d2cde04304c8d58343cf77a53a2d7d4312ebe21179bb3b4500fbfb32726e0ffb"
+      "sha256": "0602c8fe550932d56782b044bc668064def7e689ac471ae6708c0d08cca30134"
     },
     {
       "path": "cheese/index.html",
       "url": "review-next1/cheese/index.html",
-      "sha256": "789be34d09f4f3618e084265b7bbf2768cce9f9a7850ad7133da336557ddddbb"
+      "sha256": "23af0e4d4a9bf5246da27ab781f292fc17a0733d1bd51b65a0b10a7a148ccc58"
     },
     {
       "path": "engine/solo-route.js",
@@ -240,17 +240,17 @@
     {
       "path": "facej/index.html",
       "url": "review-next1/facej/index.html",
-      "sha256": "0bb86956599bcd4d19ec34dd66ca42641e9284576162a5ccc1bded617ad3de52"
+      "sha256": "ff38e49e1c6fdc9fde24cbd0ab18f7adcb8b78719a9ef1fe64bd843ae6c5022b"
     },
     {
       "path": "gira/index.html",
       "url": "review-next1/gira/index.html",
-      "sha256": "1f9b07b205ffec9463b485bfc4a42cab5132d9625aa5186b0f3a6ef6cf96487a"
+      "sha256": "b3a64fb66c27335c004e32e0e762b71a2f3ef064a9f89710cd6ac0472e106c24"
     },
     {
       "path": "sponge/index.html",
       "url": "review-next1/sponge/index.html",
-      "sha256": "941db4def7450c4f657a3dabb69c9985e0d34e62cce5b5aafd7fc4897c00ea9f"
+      "sha256": "e8fccabdd12922fdc5006206d012905f43aa0e98cb56ce7c4a4a6fbb7c3f8338"
     },
     {
       "path": "style.css",
@@ -260,7 +260,7 @@
     {
       "path": "source.html",
       "url": "review-next1-source.html",
-      "sha256": "6a90529587129c67596f284d20d1f1859fd0eadeb4d27ceacd0d60daa3748bd7"
+      "sha256": "932691d7cee67dd515d82919c64cefb52f5fa7d9bb779ff89a549bed836041a0"
     },
     {
       "path": "privacy.html",
@@ -270,17 +270,17 @@
     {
       "path": "facei/index.html",
       "url": "review-next1/facei/index.html",
-      "sha256": "03acd3375b5a7a903231be462ba55d874841171dd280ddd38b59d4c957cba5d0"
+      "sha256": "f0479c04346c43f88da7edb961769b6dbb985e9b984f9b0ae7ed0350560d708e"
     },
     {
       "path": "facek/index.html",
       "url": "review-next1/facek/index.html",
-      "sha256": "933166a3ff2938ee8b005e7ebb5c959a2a7cc6b3876399946a779f8ef608087a"
+      "sha256": "1100526aa48a3f119e791675cffdf037e07eed9a8ba35657c13b16faeb9aaef9"
     },
     {
       "path": "guinness/index.html",
       "url": "review-next1/guinness/index.html",
-      "sha256": "e5f7a89814be512095270a4cccc7d117aec75df86c61bcbc80f739ee6a51fe27"
+      "sha256": "ae69e0d0e3a35ee885bbb1b110c1a4a66853c7fbc142c68e62bb72b8f73bc0a2"
     },
     {
       "path": "engine/studies.js",
@@ -417,7 +417,7 @@
     "assets/object-manifest-gansett-v10.json": "4a1f3420d1e33bbde73ba25e3969c64e109cdaaccef1308ce079d50705474525",
     "assets/gansett-v10.spz": "36805b20e160eb4bb4e47eacf02dbd3821636bdd042ebabc58c4af5ec4719f2b"
   },
-  "notes": "Isolated, noindex Narragansett V10 solo review only; all other Splat pages unchanged. Exact source/derivative receipts; browser-native appearance pending. EyeUpload1: inherited Advanced response pins refreshed only; this can-specific build and rendering code unchanged. Measured1: inherited Advanced response pins refreshed only; this can-specific build, original effect import and rendering code unchanged. CueLease2: inherited Advanced response pins refreshed only; this can-specific build, original composition and effect imports remain unchanged.",
+  "notes": "Isolated, noindex Narragansett V10 solo review only; all other Splat pages unchanged. Exact source/derivative receipts; browser-native appearance pending. EyeUpload1: inherited Advanced response pins refreshed only; this can-specific build and rendering code unchanged. Measured1: inherited Advanced response pins refreshed only; this can-specific build, original effect import and rendering code unchanged. CueLease2: inherited Advanced response pins refreshed only; this can-specific build, original composition and effect imports remain unchanged. Residence1: inherited Advanced response pins refreshed only; this can-specific build and original effect/composition imports unchanged.",
   "manifestInventory": {
     "room": [
       [
