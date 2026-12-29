@@ -158,22 +158,37 @@ function sampleMask(media,frame,u,v,radius){
 // A complete, inset woven frame in physical yarn spacing. Equal pitch
 // offsets on portrait and landscape keep the rails off the cut canvas edge.
 // At the corners use a mirrored diamond rather than a clipped repeat.
-export function watchFrame(grid,s,pitch){
+// Narrow original counted motifs fitted into the border's seven yarn rows.
+export function watchBorderMotif(style,along,depth,design){
+  const d=depth-3,x=((along%12)+12)%12-6,y=d;
+  if(style==='pearls')return Math.abs(Math.hypot(x*.9,y)-2.3)<=.75;
+  if(style==='hearts'){const h=['0110110','1111111','1111111','0111110','0011100','0001000'];return !!Number(h[depth]?.[x+3]);}
+  if(style==='stars')return Math.abs(x)+Math.abs(y)<=3&&(x===0||y===0||Math.abs(x)===Math.abs(y));
+  if(style==='cartouches')return Math.abs(x)+Math.abs(y)===4||x===0&&Math.abs(y)<=2||y===0&&Math.abs(x)<=2;
+  if(style==='carnation'){const flower=['00100','11111','01110','00100','01110'];return !!Number(flower[depth-1]?.[x+2]);}
+  if(style==='meander'){const stem=Math.round(1.5*Math.sin(along*Math.PI/7));return y===stem||(Math.abs(x)<=2&&Math.abs(y-stem)<=2&&y-stem===Math.sign(x||1)*Math.abs(x));}
+  if(style==='vine')return y===0||Math.abs(y-Math.sign(x)*Math.min(2,Math.abs(x)))<=.5&&Math.abs(x)<=3;
+  if(style==='scallops')return Math.abs(y-(2-2*Math.abs(Math.sin(Math.PI*along/8))))<=.7;
+  return !!design(along,depth,0);
+}
+export function watchFrame(grid,s,pitch,outline='rectangular'){
   const ex=grid.width/(2*pitch)-Math.abs(s.x),ey=grid.height/(2*pitch)-Math.abs(s.y*.75);
-  const edge=Math.min(ex,ey),margin=3,inner=10;
+  const margin=3,inner=10;let edge=Math.min(ex,ey);
+  if(ex<inner&&ey<inner){if(outline==='rounded')edge=Math.min(edge,inner-Math.hypot(inner-ex,inner-ey));else if(outline==='chamfer')edge=Math.min(edge,(ex+ey-5)/Math.SQRT2);}
+  if(outline==='scalloped'&&edge>=margin&&edge<margin+3)edge-=1.35*Math.abs(Math.sin((ey<=ex?s.x:s.y*.75)*Math.PI/9));
   if(edge<margin)return {role:'ground',inner};
   if(edge>=inner)return {role:null,inner};
   const horizontal=ey<=ex,depth=Math.floor(edge-margin);
   if(depth===0||depth===inner-margin-1)return {role:'border',inner};
-  if(ex<inner&&ey<inner){
+  if(ex<inner&&ey<inner&&outline==='rectangular'){
     return {role:Math.abs(ex-ey)<1.35||Math.abs(ex+ey-(margin+inner))<1.20?'border':'ground',inner};
   }
   const along=horizontal?s.x:s.y*.75;
-  return {role:'motif',inner,along:Math.round(along),depth};
+  return {role:'motif',inner,along:Math.round(along),depth,horizontal};
 }
 // The field is one continuous real chart. Trim is confined to the woven rail.
 const blankChart=()=>0;
-function designFor(cue,designs){return cue.botany?blankChart:designs[cue.field];}
+function designFor(cue,designs,ready){return cue.botany&&ready?blankChart:designs[cue.field];}
 const stitchRole=v=>v===0?'ground':v===1?'ink':v===2?'border':'field';
 // Morph repeated motifs at their own edges and cores instead of wiping
 // entire portions of the swatch. Shared foreground cells never disappear;
@@ -203,6 +218,8 @@ function botanicalPlantRole(chart,descriptor,grid,px,py,growth,pitch){
 function botanicalRole(shot,grid,px,py,pitch){
   const plan=shot.botanical,cache=shot.botanicalCharts;if(!plan||!cache)return 0;
   const active=shot.cue.botany&&plan.p<1?plan.from:plan.to;
+  const ready=active===plan.from?shot.botanicalReadyFrom:shot.botanicalReadyTo;
+  if(!ready)return 0;
   const growth=active===plan.from?1-plan.p:plan.p;
   return botanicalPlantRole(cache.get(botanicalKey(active)),active,grid,px,py,growth,pitch);
 }
@@ -220,6 +237,11 @@ function localInkGuard(media,frame,u,v,dx,dy){
 // horse box is wholly inside the quiet field; only a thin counted rail is drawn.
 export function medallionDistance(f,px,py,pitch){
   let x=Math.abs(px-f.cx),y=Math.abs(py-f.cy);
+  if(f.shape==='paisley'){
+    const yn=(py-f.cy)/f.ry,shift=.16*f.rx*Math.sin(Math.PI*clamp(yn,-1,1)),taper=1-.24*clamp(-yn,0,1);
+    return (Math.hypot((px-f.cx-shift)/(f.rx*taper),yn)-1)*Math.min(f.rx,f.ry);
+  }
+  if(f.shape==='ogee'){const yn=y/f.ry,side=f.rx*Math.max(0,1-yn)**.55*(1+.18*Math.sin(Math.PI*Math.min(1,yn)));return Math.max(y-f.ry,x-side);}
   if(f.shape==='roundel'||f.shape==='oval')return (Math.hypot(x/f.rx,y/f.ry)-1)*Math.min(f.rx,f.ry);
   if(f.shape==='arch'){return Math.max(y-f.ry,x-f.rx,((x/f.rx+Math.max(0,(-py+f.cy)/f.ry)) -1.50)/Math.hypot(1/f.rx,1/f.ry));}
   if(f.shape==='quatrefoil'){return (Math.hypot(x/f.rx,y/f.ry)-1+.09*Math.cos(4*Math.atan2(y/f.ry,x/f.rx)))*Math.min(f.rx,f.ry);}
@@ -238,10 +260,10 @@ export function fitWatchMedallions(horses,grid,media,pitch,shape){
   const envelope=bs=>({left:Math.min(...bs.map(b=>b.left)),right:Math.max(...bs.map(b=>b.right)),top:Math.min(...bs.map(b=>b.top)),bottom:Math.max(...bs.map(b=>b.bottom))});
   const make=(b,type)=>{
     const cx=(b.left+b.right)/2,cy=(b.top+b.bottom)/2,hw=(b.right-b.left)/2,hh=(b.bottom-b.top)/2;
-    const factor=type==='roundel'||type==='oval'?1.50:type==='quatrefoil'?1.61:type==='lozenge'?2.12:type==='compact'||type==='woven'?1.15:1.39;
+    const factor=type==='roundel'||type==='oval'?1.50:type==='quatrefoil'?1.61:type==='paisley'?1.82:type==='ogee'?1.72:type==='lozenge'?2.12:type==='compact'||type==='woven'?1.15:1.39;
     return {shape:type,cx,cy,rx:factor*hw+pitch,ry:(type==='oval'?factor*1.17:factor)*hh+pitch};
   };
-  const reach=f=>f.shape==='lozenge'?2*pitch:pitch;
+  const reach=f=>f.shape==='lozenge'?2*pitch:f.shape==='paisley'?pitch+.20*f.rx:pitch;
   const inside=(f,b)=>[b.left,b.right].every(x=>[b.top,b.bottom].every(y=>medallionDistance(f,x,y,pitch)<=-.65*pitch));
   const fits=f=>Math.abs(f.cx)+f.rx+reach(f)<=grid.width/2-10*pitch&&Math.abs(f.cy)+f.ry+reach(f)<=grid.height/2-10*pitch;
   const separate=(a,b)=>Math.abs(a.cx-b.cx)>=a.rx+b.rx+reach(a)+reach(b)+4*pitch||Math.abs(a.cy-b.cy)>=a.ry+b.ry+reach(a)+reach(b)+4*pitch;
@@ -260,7 +282,7 @@ export function fitWatchMedallions(horses,grid,media,pitch,shape){
 function watchMedallion(shot,grid,media,pitch,px,py){
   if(!shot.medallions){
     const shape=(shot.layoutCue||shot.cue).frameShape||'roundel';
-    const a=fitWatchMedallions(shot.horses,grid,media,pitch,shape),b=a;
+    const a=fitWatchMedallions([...shot.horses,...(shot.ornaments||[])],grid,media,pitch,shape),b=a;
     shot.medallions={a,b};
   }
   const {a,b}=shot.medallions;
@@ -278,16 +300,23 @@ const contrastYarn=(a,b)=>{const L=c=>[0,2,4].map(i=>{let v=parseInt(c.slice(i,i
 export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   const r=shot.roles,min=Math.min(grid.width,grid.height),px=s.x*pitch,py=s.y*.75*pitch;
   const mx=s.x,my=s.y;
-  const frameRole=watchFrame(grid,s,pitch);
+  const frameRole=watchFrame(grid,s,pitch,(shot.p<.5?shot.cue:shot.next).outerShape);
   if(frameRole.role==='ground'||frameRole.role==='border')return r[frameRole.role];
   if(frameRole.role==='motif'){
-    const value=motifRole(designs[shot.cue.border],designs[shot.next.border],frameRole.along,frameRole.depth,shot.p);
-    return value==='ground'?r.ground:r.border;
+    const style=c=>c.borderStyle==='carnation'&&!frameRole.horizontal?'woven':c.borderStyle;
+    const a=(x,y)=>Number(watchBorderMotif(style(shot.cue),x,y,designs[shot.cue.border])),b=(x,y)=>Number(watchBorderMotif(style(shot.next),x,y,designs[shot.next.border]));
+    const active=shot.p<.5?shot.cue:shot.next,accent=active.borderStyle==='carnation'&&frameRole.horizontal&&py>0?r.ink:r.border;
+    return motifRole(a,b,frameRole.along,frameRole.depth,shot.p)==='ground'?r.ground:accent;
   }
-  const a=designFor(shot.cue,designs),b=designFor(shot.next,designs);
+  const a=designFor(shot.cue,designs,shot.botanicalReadyFrom),b=designFor(shot.next,designs,shot.botanicalReadyTo);
   const role=motifRole(a,b,mx,my,shot.p);
   const readable=shot.readableRoles||(shot.readableRoles=Object.fromEntries(Object.keys(r).map(k=>[k,k==='ground'||contrastYarn(r[k],r.ground)>=3?k:'ink'])));
-  const visibleRole=readable[role];
+  const active=shot.p<.5?shot.cue:shot.next;
+  let visibleRole=readable[role];
+  if(active.fieldTreatment==='diagonal'&&active.period?.x&&active.period?.y&&role!=='ground'){
+    const band=((Math.floor(mx/active.period.x)+Math.floor(my/active.period.y))%4+4)%4;
+    if(band>=2&&readable.border==='border')visibleRole=visibleRole==='ink'?'border':'ink';
+  }
   const presence=shot.horsePresence??1,medallion=presence>0?watchMedallion(shot,grid,media,pitch,px,py):null;
   let quiet=false,plantClear=medallion===null||medallion>3*pitch;
   for(const horse of watchHorseLayout(shot,grid)){
@@ -304,19 +333,69 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
     if(horsePresence<=0)continue;
     const reveal=Math.min(.96,.18+.65*Math.hypot((u-.5)*1.25,(v-.5)*1.15));
     if(horsePresence<1&&horsePresence<reveal)continue;
-    const ink=sampleMask(media,frame,u,v,Math.floor(media.width*pitch/width*.30));
+    const ink=sampleMask(media,frame,horse.mirror?1-u:u,v,Math.floor(media.width*pitch/width*.30));
     if(ink>=46){
+      // The actual silhouette's low-coverage outside edge remains the strong
+      // ink yarn; genuine chart fill can occupy the denser interior strokes.
+      if(ink<82)return r.ink;
       const name=(shot.layoutCue||shot.cue).horsePattern,chart=designs[name];
       if(chart){const alt=shot.horseAlt===undefined?(shot.horseAlt=['border','field'].find(k=>readable[k]===k&&Math.hypot(...[0,2,4].map(i=>parseInt(r[k].slice(i,i+2),16)-parseInt(r.ink.slice(i,i+2),16)))>=35)||null):shot.horseAlt;if(alt&&chart(mx,my,0))return r[alt];}
       return r.ink;
     }
     // If fitting is impossible, a close counted silhouette halo is safer than a clipped frame.
-    const near=ink>14||localInkGuard(media,frame,u,v,1.35*pitch/width,1.05*pitch/height)>44;
+    const near=ink>14||localInkGuard(media,frame,horse.mirror?1-u:u,v,1.35*pitch/width,1.05*pitch/height)>44;
     const closeToInk=(shot.closeRoles||(shot.closeRoles=Object.fromEntries(Object.keys(r).map(k=>[k,Math.abs(luminance(r[k])-luminance(r.ink))<82]))))[visibleRole];
     if(near&&closeToInk)quiet=true;
   }
   // Lay the quiet ground before the horse emerges; a continuous narrow rail
   // follows once present. Horse ink above this branch remains the strongest yarn.
+  // Alternating counted ornament compartments, or a central floral
+  // cartouche in a cardinal group. Neither ornament can enter a horse box.
+  if(presence>.72){
+    const plan=shot.layoutCue||shot.cue,ornament=designs[plan.ornamentChart];
+    if(ornament){
+      for(const item of shot.ornaments||[]){
+        const x=Math.abs(px-item.x*grid.width),y=Math.abs(py-item.y*grid.height),hw=item.size*min*.43,hh=item.size*min*.43*media.height/media.width;
+        if(x<=hw&&y<=hh&&ornament(Math.round((px-item.x*grid.width)/pitch),Math.round((py-item.y*grid.height)/(.75*pitch)),0))return r.ink;
+      }
+      if(plan.horseLayout?.arrangement==='cardinal'&&shot.medallions?.a?.length===4){
+        const space=Math.min(...shot.medallions.a.map(f=>Math.hypot(Math.max(0,Math.abs(f.cx)-f.rx-(f.shape==='paisley'?.2*f.rx:0)),Math.max(0,Math.abs(f.cy)-f.ry))))-4*pitch;
+        const dist=Math.hypot(px,py),radius=Math.min(space,7*pitch);
+        if(radius>=3*pitch&&dist<=radius){const x=px/radius,y=py/radius,L=plan.centralFlower==='lotus'?((x*x+(y+.24)**2*2.7<.46)||((Math.abs(x)-.46)**2*5+(y+.03)**2*2.8<.55)||(Math.abs(y-.50)<.13&&Math.abs(x)<.63)||(Math.abs(x)<.13&&y>.45&&y<.85)):designs[plan.centralFlower]?.(mx,my,0);if(dist>=radius-pitch||L)return r[readable.border];return r.ground;}
+      }
+    }
+  }
+  // Bounded optional outer ornaments: actual chart motifs in clear, evenly
+  // spaced satellites/corners, or a second nested rail with a real gutter.
+  if(presence>.72&&shot.horses.length===1&&!shot.ornaments?.length){
+    const c=shot.layoutCue||shot.cue,chart=designs[c.ornamentChart],shape=c.fieldTreatment;
+    if(chart&&['orbit','corners','nested'].includes(shape)){
+      if(!shot.fieldDecoration){
+        const fs=shot.medallions?.a||[],f=fs[0];let satellites=[],outer=null;
+        if(f&&shape==='orbit'){
+          const rad=4.5*pitch,R=Math.min(grid.width,grid.height)/2-14*pitch-rad;
+          satellites=Array.from({length:8},(_,i)=>({x:R*Math.cos(i*Math.PI/4),y:R*Math.sin(i*Math.PI/4),rad}));
+          if(satellites.some(o=>Math.abs(o.x)+o.rad>grid.width/2-11*pitch||Math.abs(o.y)+o.rad>grid.height/2-11*pitch||medallionDistance(f,o.x,o.y,pitch)<o.rad+4*pitch)||satellites.some((a,i)=>satellites.slice(0,i).some(b=>Math.hypot(a.x-b.x,a.y-b.y)<a.rad+b.rad+3*pitch)))satellites=[];
+        }
+        if(f&&shape==='corners'){
+          const rad=7*pitch,x=grid.width/2-11*pitch,y=grid.height/2-11*pitch;
+          satellites=[{x,y,rad},{x:-x,y,rad},{x,y:-y,rad},{x:-x,y:-y,rad}];
+          if(satellites.some(o=>medallionDistance(f,o.x,o.y,pitch)<o.rad+4*pitch))satellites=[];
+        }
+        if(f&&shape==='nested'){
+          const h=shot.horses[0],expanded={...h,size:h.size+.10};
+          for(const type of ['quatrefoil','lozenge']){
+            const q=fitWatchMedallions([expanded],grid,media,pitch,type)[0];
+            if(q?.shape===type&&[-1,1].every(x=>[-1,1].every(y=>medallionDistance(q,f.cx+x*f.rx,f.cy+y*f.ry,pitch)<=-3*pitch))){outer=q;break;}
+          }
+        }
+        shot.fieldDecoration={satellites,outer};
+      }
+      const {satellites,outer}=shot.fieldDecoration;
+      for(const o of satellites){const dist=Math.hypot(px-o.x,py-o.y);if(dist<=o.rad){const hit=chart(Math.round((px-o.x)/pitch),Math.round((py-o.y)/(.75*pitch)),0);return dist>=o.rad-pitch||hit?r[readable.border]:r.ground;}}
+      if(outer&&medallion!==null&&medallion>3*pitch){const dist=medallionDistance(outer,px,py,pitch);if(Math.abs(dist)<=.7*pitch)return r[readable.border];}
+    }
+  }
   if(presence>.72&&watchRail(shot,grid,media,pitch,px,py,medallion))return r[readable.border];
   if(medallion!==null&&medallion<=0){
     const onset=.10+.62*(1-clamp(-medallion/(min*.20),0,1));
@@ -327,6 +406,8 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   // Reserve the strongest yarn for the horse; Botanical foliage/wood/fruit
   // reuse the same weighted palette, never independent plant colors.
   if(plant===-1)return r.ground;
+  if(plant===4)return r.ink;
+  if(plant===5)return r.border!==r.ink?r.border:r.field;
   if(plant)return plant===1?r.border:plant===2?r.ink:(Math.abs(luminance(r.field)-luminance(r.ground))>=44?r.field:r.border);
   return r[visibleRole];
 }
