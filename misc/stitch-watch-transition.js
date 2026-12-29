@@ -18,7 +18,7 @@ export function loopAt(chart,u,v){
 }
 export function morphPitch(from,to,progress){
   // Discrete allocation budget, smooth, monotone gauge progression.
-  const p=Math.round(easeWatch((progress-.10)/.80)*30)/30;
+  const p=Math.round(easeWatch((progress-.30)/.70)*30)/30;
   return from+(to-from)*p;
 }
 export function loopBlend(u,v,progress){
