@@ -147,7 +147,7 @@ export function frameAt(media,ms){
 }
 const luminance=c=>.299*parseInt(c.slice(0,2),16)+.587*parseInt(c.slice(2,4),16)+.114*parseInt(c.slice(4),16);
 const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
-export function seedWatch(pattern,colors){let h=2166136261;for(const c of pattern+'|'+colors.join(',')){h=Math.imul(h^c.charCodeAt(0),16777619);}return h>>>0;}
+export function seedWatch(pattern,colors,entropy=0){let h=2166136261^(entropy>>>0);for(const c of pattern+'|'+colors.join(',')){h=Math.imul(h^c.charCodeAt(0),16777619);}return h>>>0;}
 function sampleMask(media,frame,u,v,radius){
   if(u<0||v<0||u>=1||v>=1)return 0;
   const w=media.width,h=media.height,x=clamp(Math.floor(u*w),0,w-1),y=clamp(Math.floor(v*h),0,h-1);
@@ -205,6 +205,17 @@ export function watchHorseLayout(shot,grid){
   return shot.horses;
 }
 export const botanicalKey=d=>d?JSON.stringify(d):'';
+export function botanicalInteriorClear(chart,cue,grid,pitch){
+  if(!chart?.data||!cue?.botany)return false;
+  if(!cue.symbol&&!cue.horseVisible)return true;
+  const side=Math.min(grid.width,grid.height),w=grid.width-24*pitch,h=grid.height-24*pitch;
+  if(w<=0||h<=0)return false;
+  const horse=cue.horseVisible?cue.horseDefinition.size:0;
+  const hw=horse?horse*side*.68+4*pitch:side*.23+4*pitch;
+  const hh=horse?horse*side*(139/192)*.78+4*pitch:side*.23+4*pitch;
+  for(let y=0;y<chart.height;y++)for(let x=0;x<chart.width;x++)if(chart.data[y*chart.width+x]&&Math.abs(((x+.5)/chart.width-.5)*w)<=hw+w/chart.width/2&&Math.abs(((y+.5)/chart.height-.5)*h)<=hh+h/chart.height/2)return false;
+  return true;
+}
 function botanicalPlantRole(chart,descriptor,grid,px,py,growth,pitch){
   if(!chart||!descriptor||growth<=0)return 0;
   const margin=12*pitch,w=grid.width-2*margin,h=grid.height-2*margin,u=.5+px/w,v=.5+py/h;
@@ -220,6 +231,15 @@ function botanicalRole(shot,grid,px,py,pitch){
   const active=shot.cue.botany&&plan.p<1?plan.from:plan.to;
   const ready=active===plan.from?shot.botanicalReadyFrom:shot.botanicalReadyTo;
   if(!ready)return 0;
+  if(shot.botanicalActiveClear===undefined){
+    const chart=cache.get(botanicalKey(active)),w=grid.width-24*pitch,h=grid.height-24*pitch,side=Math.min(grid.width,grid.height);
+    shot.botanicalActiveClear=!!chart&&!shot.horses.some(animal=>{
+      const hw=animal.size*side*.68+4*pitch,hh=animal.size*side*(139/192)*.78+4*pitch,cx=animal.x*grid.width,cy=animal.y*grid.height;
+      for(let y=0;y<chart.height;y++)for(let x=0;x<chart.width;x++)if(chart.data[y*chart.width+x]&&Math.abs(((x+.5)/chart.width-.5)*w-cx)<hw+w/chart.width/2&&Math.abs(((y+.5)/chart.height-.5)*h-cy)<hh+h/chart.height/2)return true;
+      return false;
+    });
+  }
+  if(!shot.botanicalActiveClear)return 0;
   const growth=active===plan.from?1-plan.p:plan.p;
   return botanicalPlantRole(cache.get(botanicalKey(active)),active,grid,px,py,growth,pitch);
 }
@@ -302,10 +322,24 @@ export function watchRail(shot,grid,media,pitch,x,y,d){
   return d>=-.55*pitch||[[pitch,0],[-pitch,0],[0,.75*pitch],[0,-.75*pitch]].some(([dx,dy])=>watchMedallion(shot,grid,media,pitch,x+dx,y+dy)>0);
 }
 const contrastYarn=(a,b)=>{const L=c=>[0,2,4].map(i=>{let v=parseInt(c.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);let x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+export function centralSymbolRole(symbol,designs,px,py,side,time,weight){
+  if(!symbol||weight<=0||!designs[symbol.name])return 0;
+  const phase=time/1500+symbol.phase,grow=symbol.motion==='grow'?.88+.12*Math.sin(phase):1,angle=symbol.motion==='rotate'?.32*Math.sin(phase*.7):0;
+  const radius=side*.16*grow*(.3+.7*ease(weight)),x=(Math.cos(angle)*px+Math.sin(angle)*py)/radius,y=(-Math.sin(angle)*px+Math.cos(angle)*py)/radius;
+  if(Math.abs(x)>1||Math.abs(y)>1)return 0;
+  const f=designs[symbol.name];
+  if(symbol.name==='Alphabet'||symbol.name==='numbers'){const i=Math.floor((x+1)*2.5),j=Math.floor((y+1)*4.5);return i<5&&j<9?f((symbol.index%(symbol.name==='Alphabet'?26:10))*7+1+i,1+j,0):0;}
+  if(symbol.name==='Claddagh')return f(Math.round(x*23),Math.round(y*15),0);
+  return f(Math.round(x*9+8),Math.round(y*8-1),0);
+}
 export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   const r=shot.roles,min=Math.min(grid.width,grid.height),px=s.x*pitch,py=s.y*.75*pitch;
   const mx=s.x,my=s.y;
-  const frameRole=watchFrame(grid,s,pitch,(shot.p<.5?shot.cue:shot.next).outerShape);
+  const aFrame=shot.cue.outerFrame!==false,bFrame=shot.next.outerFrame!==false,frameWeight=(aFrame?1:0)*(1-shot.p)+(bFrame?1:0)*shot.p;
+  const frameRole=frameWeight>.01?watchFrame(grid,s,pitch,(shot.p<.5?shot.cue:shot.next).outerShape):{role:null};
+  // Rails emerge from counted rows, not an opacity wipe. Unframed cloth extends to the edge.
+  if(frameWeight<1&&frameRole.role&&frameRole.role!=='ground'&&frameWeight<.15+.75*Math.min(1,Math.max(0,(frameRole.depth??0)/7)))frameRole.role=null;
+  if(frameWeight<.98&&frameRole.role==='ground')frameRole.role=null;
   if(frameRole.role==='ground'||frameRole.role==='border')return r[frameRole.role];
   if(frameRole.role==='motif'){
     const style=c=>c.borderStyle==='carnation'&&!frameRole.horizontal?'woven':c.borderStyle;
@@ -322,7 +356,7 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
     const band=((Math.floor(mx/active.period.x)+Math.floor(my/active.period.y))%4+4)%4;
     if(band>=2&&readable.border==='border')visibleRole=visibleRole==='ink'?'border':'ink';
   }
-  const presence=shot.horsePresence??1,medallion=presence>0?watchMedallion(shot,grid,media,pitch,px,py):null;
+  const presence=shot.horsePresence??1,innerWeight=(shot.cue.innerFrame!==false?1:0)*(1-shot.p)+(shot.next.innerFrame!==false?1:0)*shot.p,medallion=presence>0&&innerWeight>.01?watchMedallion(shot,grid,media,pitch,px,py):null;
   let quiet=false,plantClear=medallion===null||medallion>3*pitch;
   for(const horse of watchHorseLayout(shot,grid)){
     const width=horse.size*min,height=width*media.height/media.width;
@@ -402,13 +436,16 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
       if(decoration>.65&&outer&&medallion!==null&&medallion>3*pitch){const dist=medallionDistance(outer,px,py,pitch);if(Math.abs(dist)<=.7*pitch)return r[readable.border];}
     }
   }
-  if(presence>.72&&watchRail(shot,grid,media,pitch,px,py,medallion))return r[readable.border];
+  if(presence>.72&&innerWeight>.52&&watchRail(shot,grid,media,pitch,px,py,medallion))return r[readable.border];
   if(medallion!==null&&medallion<=0){
     const onset=.10+.62*(1-clamp(-medallion/(min*.20),0,1));
-    if(presence>=onset)return r.ground;
+    if(presence*innerWeight>=onset)return r.ground;
   }
   if(quiet)return r.ground;
   const plant=plantClear?botanicalRole(shot,grid,px,py,pitch):0;
+  // A symbol occupies a reserved neutral center; choose actual chart cells, not a new image.
+  const sc=shot.p<.5?shot.cue:shot.next,sw=shot.p<.5?1-ease(shot.p*2):ease((shot.p-.5)*2);
+  if(!plant&&plantClear&&sc.symbol&&sw>0&&Math.hypot(px,py)<min*.22){const mark=centralSymbolRole(sc.symbol,designs,px,py,min,shot.age,sw);if(mark)return r[mark===1?'ink':mark===2?'border':'field'];if(Math.hypot(px,py)<min*.18*sw)return r.ground;}
   // Reserve the strongest yarn for the horse; Botanical foliage/wood/fruit
   // reuse the same weighted palette, never independent plant colors.
   if(plant===-1)return r.ground;
