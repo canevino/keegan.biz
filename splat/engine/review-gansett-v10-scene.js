@@ -9,18 +9,18 @@ import {createAccentCycleDiagnostic,accentCycleText} from './review-next1-accent
 import {createCompositionDirector,createVisualTransport,chooseOpeningSubject,createPlannedCompositionDirector,plannedScoreSeed,plannedOpticalTargets,previewPlannedScore} from './review-next1-auto1-composition.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1';
 import {createEffects,asciiStudyStyles,asciiStudyStyleRow} from './review-next1-ui2-effects-emoji1.js?v=emoji1';
 import {preview} from './review7-studies.js?v=84.55.14-ink1-review7-preview1';
-import {vs,fs,postVS,postFS,copyFS,subjectFS,clusterVertexSource} from './review-next1-shaders-stitch6.js?v=r5-762aa9598ac0';
+import {vs,fs,postVS,postFS,copyFS,subjectFS,clusterVertexSource} from './review-next1-shaders-stitch6.js?v=r5-625413bf6903';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
 import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './review7-policy.js?v=84.55.14-ink1-review7-preview1';
 import {faces,activeFace,validateSceneManifest} from './face-library.js?v=84.55.9-sponge1';
-import {createBandLights,trioLights,createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './review-next1-knit1-mix.js?v=r5-35a195a294ac';
+import {createBandLights,trioLights,createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './review-next1-knit1-mix.js?v=r5-625413bf6903';
 import {createPassagePlan,openingHeadView,tableArrivalStart,tableArrivalGeometryMatches,miniRoomExpansionStart,miniRoomExpansionAim,miniRoomFullEye,doorwayArrivalStart,doorwayArrivalAim} from './review-next1-routes.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1';
 import {createCloudGuard} from './cloud-guard.js?v=84.54.3';
 import {createGeometryDirector,createMaterialDirector,neutralGeometry,presentedPeelStep,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=r5-35a195a294ac';
 import {createMusicScore} from './music-score.js?v=84.55.0-audio';
 import {createChoreography,effectAffinity,swellPalette} from './review7-choreography.js?v=84.55.14-ink1-review7-preview1';
 import {createDirector,smoothScene} from './director.js?v=84.54.3';
-import {createPaletteTransition,openingProgress,slew,portraitArrival,createEffectTransition,createCelestialDirector,createSubjectEffects,createLightingDirector,subjectEffectIndices} from './continuity.js?v=84.55.8-i2a-ball1-visual2';
+import {createPaletteTransition,openingProgress,slew,portraitArrival,createEffectTransition,createCelestialDirector,createSubjectEffects,createLightingDirector,subjectEffectIndices} from './continuity.js?v=r5-625413bf6903';
 import {createLightRig,lightFrame} from './lighting.js?v=84.55.8-i2a-ball1-visual2';
 import {createPaletteDeck,paletteRoles} from './wada.js?v=84.54.3';
 import {createArtDirection,musicalProfile,choosePalette,gradeRoles,recipeAffinity,createMusicalPaletteClock} from './art-direction.js?v=84.54.3';
@@ -46,7 +46,7 @@ function simpleObjectGroup(step){return step?.simpleObject?simpleObjectGroups[st
 function simpleObjectPresented(step,frame,counts,budget){const group=simpleObjectGroup(step);if(!group)return true;const threshold=Math.max(1,Math.min(1800,Math.floor(budget*.018)));const slots=frame?.slots||[];const active=slots.map((s,i)=>({s,i})).filter(({s})=>s.opacity>.002);if(active.length!==1)return false;const {s,i}=active[0];return s.group===group&&s.solo===1&&s.opacity>=.95&&s.cloud<=.06&&counts.head===0&&counts.room===0&&!(counts.copies>0)&&counts.objectSlotGroups?.[i]===group&&(counts.objectSlots?.[i]||0)>=threshold;}
 let simpleObjectNotice='',simpleObjectWaitingSince=null;
 function simpleObjectLabel(step){return solo?.label||({gansett:'Gansett',guinness:'Guinness'})[step.slotId]||({11:'Soccer ball',12:'Gira can',13:'Cheese',14:'SpongeBob'})[simpleObjectGroup(step)]||'object';}
-window.splatBuildEvidence?.scene?.('r5-762aa9598ac0-gansett',solo?.slug??null);
+window.splatBuildEvidence?.scene?.('r5-625413bf6903-gansett',solo?.slug??null);
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:0,12:110790,13:0,14:0};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const ordinaryMasterDirector=createCompositionDirector(), readTransport=createVisualTransport();

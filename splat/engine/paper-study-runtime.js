@@ -1,6 +1,6 @@
 // Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only
 // Explicit guided-only wallpaper study. Original source, real remaining shell and paired base.
-import {paperDomains,paperStripPlan,createPaperStripRenderer} from './paper-strip-render.js?v=r5-762aa9598ac0';
+import {paperDomains,paperStripPlan,createPaperStripRenderer} from './paper-strip-render.js?v=r5-625413bf6903';
 export function paperStudySelected(params,authorized,step){
  return authorized===true&&params.getAll('paperPeelStudy').length===1&&params.get('paperPeelStudy')==='1'&&step?.name==='Detached drifting facial sheet'&&step.scene==='head'&&step.mode===8&&step.fullPeel===true&&step.peelStyle===2&&step.vanishPeel===true&&!step.sourceInspection&&!step.cloud&&!step.object&&!step.passage&&step.fx==null&&!step.subjectFx;
 }
