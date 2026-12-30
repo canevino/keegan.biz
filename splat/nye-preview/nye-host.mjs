@@ -1,7 +1,7 @@
 // Silent standalone visual host. No calendar, audio, independent RAF or fake clock. Owner-supplied absolute relative time only.
-import {createFireworks} from './fireworks.mjs';import {createNumeralPainter,yearTargetCells,YEAR_PALETTE} from './numerals.mjs';import {createVideoTapestry} from './video-tapestry.mjs';
-import {createBallYearTransition} from './assets/ball/ball-year.mjs';
-import {createNightRoom} from './night-room.mjs';import {nightPalette,yearPalette,countdownPalette} from './night-palette.mjs';
+import {createFireworks} from './fireworks.mjs';import {createNumeralPainter,yearTargetCells,YEAR_PALETTE} from './numerals.mjs?v=r5-63a4c900c1e3';import {createVideoTapestry} from './video-tapestry.mjs';
+import {createBallYearTransition} from './assets/ball/ball-year.mjs?v=r5-63a4c900c1e3';
+import {createNightRoom} from './night-room.mjs';import {nightPalette,yearPalette,countdownPalette} from './night-palette.mjs?v=r5-63a4c900c1e3';
 const clamp=x=>Math.max(0,Math.min(1,x));const smooth=(a,b,x)=>{let z=clamp((x-a)/(b-a));return z*z*(3-2*z)};
 export function createNyeHost({ball,footage,room,factory=()=>document.createElement('canvas'),diagnosticNoRoom=false}){const procedural=createFireworks(factory),numbers=createNumeralPainter(factory),video=createVideoTapestry(factory),night=createNightRoom(factory);let canvas=null,transition=null,transitionKey='';
  function context(w,h){if(!canvas||canvas.width!==w||canvas.height!==h){canvas=factory();canvas.width=w;canvas.height=h;transition=null;transitionKey='';}let g=canvas.getContext('2d');g.clearRect(0,0,w,h);return g;}

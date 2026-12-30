@@ -1,8 +1,8 @@
 // Isolated NYE visual rehearsal only. One native accepted-frame owner. No UTC, audio, RAF.
 import {createVideoTapestry} from '../nye-preview/video-tapestry.mjs';
-import {createNumeralPainter,yearTargetCells} from '../nye-preview/numerals.mjs';
-import {nightPalette,yearPalette} from '../nye-preview/night-palette.mjs';
-import {createBallYearTransition} from '../nye-preview/assets/ball/ball-year.mjs';
+import {createNumeralPainter,yearTargetCells} from '../nye-preview/numerals.mjs?v=r5-63a4c900c1e3';
+import {nightPalette,yearPalette} from '../nye-preview/night-palette.mjs?v=r5-63a4c900c1e3';
+import {createBallYearTransition} from '../nye-preview/assets/ball/ball-year.mjs?v=r5-63a4c900c1e3';
 import {createBallProvider} from '../nye-preview/ball-provider.mjs';
 import * as footage from '../nye-preview/assets/footage/footage-grid.mjs';
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
