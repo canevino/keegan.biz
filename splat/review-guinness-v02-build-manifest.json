@@ -39,8 +39,8 @@
     "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c"
   },
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
-  "build": "r5-d21bdf6411d2-guinness",
-  "cacheEpoch": "r5-d21bdf6411d2",
+  "build": "r5-63a4c900c1e3-guinness",
+  "cacheEpoch": "r5-63a4c900c1e3",
   "executionStatus": "HOLD: subsequent response probes cannot establish bytes already executing",
   "manifestInventory": {
     "head": [
@@ -361,7 +361,7 @@
     {
       "path": "engine/review-guinness-v02-scene.js",
       "scope": "static-route-graph",
-      "sha256": "65c908706b81a45a6b1bef20d4c8e3457d20d27525e4ff73b92389f7828d7228",
+      "sha256": "f47e6338ad3440f7367defdeee8865dea2cc83cc0a0de542bee4e0ccd1c8cbbb",
       "url": "engine/review-guinness-v02-scene.js?v=r5-d21bdf6411d2"
     },
     {
@@ -577,8 +577,8 @@
     {
       "path": "review-guinness-v02-build-evidence.js",
       "scope": "static-route-graph",
-      "sha256": "635b3377226c99733f9b7500e7b6db47fec8f75b9a58a98ed68d900c6026a976",
-      "url": "review-guinness-v02-build-evidence.js?v=r5-d21bdf6411d2"
+      "sha256": "63f51c271cbd04974a5d71c92bb16413ff5a23201d1fc240054088a536a0c0f6",
+      "url": "review-guinness-v02-build-evidence.js?v=r5-63a4c900c1e3"
     },
     {
       "path": "review-guinness-v02-load-worker.js",
@@ -619,7 +619,7 @@
     {
       "path": "review-next1-privacy.html",
       "scope": "reference",
-      "sha256": "8d957548994467830a051b3ec1c73bb53485ec93abba7385612bc179bc70f492",
+      "sha256": "7b664d86986d1da5c91b4a245ccefbeb0c0263706cdf02dc6d98a808a009c622",
       "url": "review-next1-privacy.html"
     },
     {
@@ -637,31 +637,37 @@
     {
       "path": "review-next1-source.html",
       "scope": "reference",
-      "sha256": "f972a6f0cf7f71caf84a602bd70574651fc7a614ab2de1368b45f9cf76e78c96",
+      "sha256": "5732b6751997af0e925512e240c5cfe2be0c4f7bbae1b59c77c9c6eac1cc4d36",
       "url": "review-next1-source.html?v=r5-33a77677e85c"
     },
     {
       "path": "review-next1-source.html",
       "scope": "reference",
-      "sha256": "f972a6f0cf7f71caf84a602bd70574651fc7a614ab2de1368b45f9cf76e78c96",
+      "sha256": "5732b6751997af0e925512e240c5cfe2be0c4f7bbae1b59c77c9c6eac1cc4d36",
       "url": "review-next1-source.html?v=r5-5451504bf16b"
     },
     {
       "path": "review-next1-source.html",
       "scope": "reference",
-      "sha256": "f972a6f0cf7f71caf84a602bd70574651fc7a614ab2de1368b45f9cf76e78c96",
+      "sha256": "5732b6751997af0e925512e240c5cfe2be0c4f7bbae1b59c77c9c6eac1cc4d36",
+      "url": "review-next1-source.html?v=r5-63a4c900c1e3"
+    },
+    {
+      "path": "review-next1-source.html",
+      "scope": "reference",
+      "sha256": "5732b6751997af0e925512e240c5cfe2be0c4f7bbae1b59c77c9c6eac1cc4d36",
       "url": "review-next1-source.html?v=r5-762aa9598ac0"
     },
     {
       "path": "review-next1-source.html",
       "scope": "reference",
-      "sha256": "f972a6f0cf7f71caf84a602bd70574651fc7a614ab2de1368b45f9cf76e78c96",
+      "sha256": "5732b6751997af0e925512e240c5cfe2be0c4f7bbae1b59c77c9c6eac1cc4d36",
       "url": "review-next1-source.html?v=r5-d21bdf6411d2"
     },
     {
       "path": "review-next1-source.html",
       "scope": "reference",
-      "sha256": "f972a6f0cf7f71caf84a602bd70574651fc7a614ab2de1368b45f9cf76e78c96",
+      "sha256": "5732b6751997af0e925512e240c5cfe2be0c4f7bbae1b59c77c9c6eac1cc4d36",
       "url": "review-next1-source.html?v=r5-e0eb277308cf"
     },
     {
@@ -679,61 +685,61 @@
     {
       "path": "review-next1/ball/index.html",
       "scope": "reference",
-      "sha256": "1c9b0060def26fc7916a98fb91dbefce5c2d4103aee929558d0ff0020f7c729a",
+      "sha256": "2566a7168243012189955df4c72a6d6e6cd254f100c1349fd5f73d653614da75",
       "url": "review-next1/ball/index.html"
     },
     {
       "path": "review-next1/cheese/index.html",
       "scope": "reference",
-      "sha256": "b6e3b94983f30d4e6b6e1b61beab70ca64986a11aaf7168be8a7035b5bcb7279",
+      "sha256": "30cc27c32a1ddfd52bcba8fb5a5ae0963e82a66b705c0d0a22821bff28e95e97",
       "url": "review-next1/cheese/index.html"
     },
     {
       "path": "review-next1/facei/index.html",
       "scope": "reference",
-      "sha256": "418e86ef5ea2c84913973f6a91add5c788d0a9e934397b7b1fbe41a9242a19d0",
+      "sha256": "ff4f8cbeb76002119791a6911413f9cbeb28e825c150648c32d68484d4c1424f",
       "url": "review-next1/facei/index.html"
     },
     {
       "path": "review-next1/facej/index.html",
       "scope": "reference",
-      "sha256": "4f8fda00eb0d97dafcbce22d6ee9a5a2cce4df049cc59cf0697e49c1e3d3d4b2",
+      "sha256": "eeba022a808f38e0e24aaef5aac1cd7c5ed667152366a80f40c62c2be261aea3",
       "url": "review-next1/facej/index.html"
     },
     {
       "path": "review-next1/facek/index.html",
       "scope": "reference",
-      "sha256": "b375641d6f5e8f6552c35a6cc74f6e81298adb7d4507d68b4735da6f0bde92a8",
+      "sha256": "28462b2c016ab228391db3b9d3261c5c8d31863848d0e508903bc9c69c033ac2",
       "url": "review-next1/facek/index.html"
     },
     {
       "path": "review-next1/gansett/index.html",
       "scope": "reference",
-      "sha256": "337c7dd8ad10a46d7528783b0e8a8c3a8903cbc2de33e05e27012ccc0ce8dc08",
+      "sha256": "c6023c790efebd189ee62d651288594174c4d0a2ee54908d9d31cc008fd0b310",
       "url": "review-next1/gansett/index.html"
     },
     {
       "path": "review-next1/gira/index.html",
       "scope": "reference",
-      "sha256": "c2529dfecc2dcc5b7ec9146f1ecb085152cbc52e6e8baaa0f17f5a0ce35a6326",
+      "sha256": "657528190513f1e64673590882d67d7ee1e2c1d1fa86f8a527d5c06250168753",
       "url": "review-next1/gira/index.html"
     },
     {
       "path": "review-next1/guinness-v02/index.html",
       "scope": "static-route-graph",
-      "sha256": "db072365fc31fb7b0b54b878b0e630fdefc87b2ca027560ae6141a49ceaefbfb",
+      "sha256": "f2f221f1b4395b69c7173ffbb14faad64a737b0241988b7346a21ba6ef5a8603",
       "url": "review-next1/guinness-v02/index.html"
     },
     {
       "path": "review-next1/index.html",
       "scope": "reference",
-      "sha256": "fb6c706943394d5aed338ef77d2b8cd44379338caa6f1eff1b07d5bfd8850e9a",
+      "sha256": "60402ff80a32e844766c2107707e8e99f7feb76a7b63e8d4ed2c01eebf51c81b",
       "url": "review-next1/index.html"
     },
     {
       "path": "review-next1/sponge/index.html",
       "scope": "reference",
-      "sha256": "0cec6984759a72eeec21b7dba6b5879055e2a1d113c5730ca946e12e6c51b5f4",
+      "sha256": "dff46ef5090adea42e21df02740e673bc48bf31df5e4c72c129873fc4becd895",
       "url": "review-next1/sponge/index.html"
     },
     {
@@ -966,6 +972,6 @@
       "room": []
     }
   },
-  "sourceArchive": "splat-source-r5-d21bdf6411d2.zip",
-  "sourceCommit": "87545d08fe1c6a0173a14b2861a84e7ffff0022c"
+  "sourceArchive": "splat-source-r5-63a4c900c1e3.zip",
+  "sourceCommit": "19d2ea216e39ed46eb302c447287d291c80e28b2"
 }
