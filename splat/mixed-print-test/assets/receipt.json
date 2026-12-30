@@ -1,0 +1,127 @@
+{
+  "scope": "Actual current source shader on Mesa GLES3 original Ball scan, all 198265 group11 slot9 original IDs per pose; source inspection, no synthetic geometry, fixed 1s poses and offline source-only motion samples, native HOLD",
+  "rows": [
+    {
+      "name": "view-00",
+      "t": 0,
+      "yaw": -18,
+      "sourceRows": 198265,
+      "rgbaSHA": "1aceee9061d8191cb8fc0284e28aff746802b846191728666a3e424d4d839780",
+      "alphaSHA": "69401527537cb1856497aa489c3f61057042dc0c80334de17da4179ddbf344dc",
+      "alpha16": 38806,
+      "bbox": [
+        48,
+        48,
+        274,
+        274
+      ],
+      "edgeAlpha16": 0,
+      "samePoseExact": true,
+      "pngSHA": "06b22a9f47d52646646d29c33a9a7fbae21435b1af616b3b1981a2694b49c4b3"
+    },
+    {
+      "name": "view-10",
+      "t": 10,
+      "yaw": -12,
+      "sourceRows": 198265,
+      "rgbaSHA": "431b76a6813da0ce687476216b77878c5b143b4650a037e892993112e0a0d764",
+      "alphaSHA": "35537d555c9428857d2079b4829c845bb94d48921aab915936a2d299787d917d",
+      "alpha16": 38796,
+      "bbox": [
+        47,
+        48,
+        272,
+        274
+      ],
+      "edgeAlpha16": 0,
+      "pngSHA": "23404196be7344bffd1557477cf71418b34c7efa7ec891a02dd3adfac217bf65"
+    },
+    {
+      "name": "view-20",
+      "t": 20,
+      "yaw": -6,
+      "sourceRows": 198265,
+      "rgbaSHA": "55efec154b57333fd99e8865329899f9c4c4f584bce726a7d2e309c39b48b1fb",
+      "alphaSHA": "de5e8e5b2ed5eef3ec46e523a2e21d5929a8a5d9bc00f32c1aad7cf1d504dadc",
+      "alpha16": 38795,
+      "bbox": [
+        48,
+        48,
+        273,
+        274
+      ],
+      "edgeAlpha16": 0,
+      "pngSHA": "92f3761745fc08fd8296c5cfa06e22d2d6df90e2301ca736064c47422bf7645e"
+    },
+    {
+      "name": "view-30",
+      "t": 30,
+      "yaw": 0,
+      "sourceRows": 198265,
+      "rgbaSHA": "b719f135ff6101c664e19af555859643a4d274d1b42a397ffbf9994c9bb57b68",
+      "alphaSHA": "bdd1beff5de8545746a326d26d4f636dfe750b4c88423b677e4761340f6fb2a6",
+      "alpha16": 38761,
+      "bbox": [
+        48,
+        48,
+        274,
+        274
+      ],
+      "edgeAlpha16": 0,
+      "samePoseExact": true,
+      "pngSHA": "e512331c831eb85dbb4eaa1a6c0efbb1a508618291f7367d71827f7ccff7946d"
+    },
+    {
+      "name": "view-40",
+      "t": 40,
+      "yaw": 6,
+      "sourceRows": 198265,
+      "rgbaSHA": "7bb7ee823995fcae23b9f63f9218a1a8736a328bab34c9ea39b29c9de15ffceb",
+      "alphaSHA": "411972d8b6f04a8d81588551ad8d2ac153fdf18d46c741103459b0ba90b9c9f5",
+      "alpha16": 38782,
+      "bbox": [
+        49,
+        47,
+        273,
+        274
+      ],
+      "edgeAlpha16": 0,
+      "pngSHA": "0646ac7a37bc4a7269ee8b4c045ee5d8bd4161bc7f21ddd449264585ff2e6a5d"
+    },
+    {
+      "name": "view-50",
+      "t": 50,
+      "yaw": 12,
+      "sourceRows": 198265,
+      "rgbaSHA": "68cbf9f75e8b0701e2e55bbae67abfb6f34d2af9b9a189c8cbe582469bb46319",
+      "alphaSHA": "179e938a44f84178e930c4adc53ae5bfd21f40a83ecc8003f8b58782d4527c57",
+      "alpha16": 38828,
+      "bbox": [
+        48,
+        47,
+        273,
+        274
+      ],
+      "edgeAlpha16": 0,
+      "pngSHA": "7b7a73c061602242692bd601a75178fc20513dd1eff31af96c6b1b63e4a0da59"
+    },
+    {
+      "name": "view-60",
+      "t": 60,
+      "yaw": 18,
+      "sourceRows": 198265,
+      "rgbaSHA": "5b761df99e590c93f062c92bb3802531f6046e29d10862a798f86f73b1d867aa",
+      "alphaSHA": "84188a697a65997d89581aa3a0446cadb54da316e926a9edebef8d8969c1b2a5",
+      "alpha16": 38893,
+      "bbox": [
+        49,
+        47,
+        273,
+        273
+      ],
+      "edgeAlpha16": 0,
+      "samePoseExact": true,
+      "pngSHA": "9b6aa8c2e3b1b703e1e53a1240f466dfb9d8b2e19513268ff99deff32f49bb13"
+    }
+  ]
+}
