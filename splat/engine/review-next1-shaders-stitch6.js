@@ -24,6 +24,7 @@ ${roomLightGLSL}
 ${surfaceLightGLSL}
 uniform vec4 objectPos[4],objectStyle[4],objectInfo[4];uniform mat3 objectMatrix[4];uniform vec2 objectFaceFade;
 uniform float neutralGrade;
+uniform bool spongeNaturalAuto;
 vec3 neutralPigment(vec3 src,vec3 irradiance){float gain=relightEnabled?clamp(sqrt(max(0.,dot(irradiance,vec3(.2126,.7152,.0722)))),.55,1.18):1.;return src*min(gain,1./max(.000001,max(src.r,max(src.g,src.b))));}
 void renderObject(uint id,int k,vec4 pp,uvec4 a){
  vec4 os=objectStyle[k],op=objectPos[k],oi=objectInfo[k];if(uint(oi.w)!= (a.w&255u)){gl_Position=vec4(2.,2.,2.,1.);coord=vec2(8.);color=vec4(0.);return;}mat3 M=objectMatrix[k];float seed=rnd(id^0x26c1u),h=os.w;faceSurface=1.-smoothstep(.14,.65,h);vec3 local=pp.xyz*(1.+h*(1.2+1.8*seed))+h*(vec3(rnd(id^0x914u),rnd(id^0x927u),rnd(id^0x939u))-.5)*.65;float tw=oi.z*local.z,ct=cos(tw),st=sin(tw);mat2 tr=mat2(ct,st,-st,ct);local.xy=tr*local.xy;mat3 J=mat3(ct,st,0.,-st,ct,0.,-oi.z*local.y,oi.z*local.x,1.);vec3 p=op.xyz+M*(local*op.w);worldPos=p;groupId=float(a.w&255u);grainId=id;subjectRaw=0.;headContribution=isolationMask.x==4.?((isolationMask.y<.5||int(isolationMask.y)==k+1)?1.:0.):isolationMask.x==0.&&oi.x<.5?1.:0.;
@@ -37,7 +38,7 @@ void renderObject(uint id,int k,vec4 pp,uvec4 a){
    float response=(a.w&255u)==12u?bandLamps.w:bandLamps.y;
    rgb+=mix(ink,vec3(1.,.62,.28),.32)*(.12*response+.08*bandLamps.z*edge)*(1.-h)*relightBlend;
  }
- float nw=neutralGrade*(1.-smoothstep(.08,.60,h));color=vec4(sourceInspection?objectSource:mix(clamp(rgb,0.,1.)*arrivalExposure,neutralPigment(objectSource,neutralLight),nw),alpha);
+ float pigmentFloor=spongeNaturalAuto&&(a.w&255u)==14u?.70:0.;float nw=max(neutralGrade,pigmentFloor)*(1.-smoothstep(.08,.60,h));color=vec4(sourceInspection?objectSource:mix(clamp(rgb,0.,1.)*arrivalExposure,neutralPigment(objectSource,neutralLight),nw),alpha);
 }
 // Measured front-wall aperture masks, in original scan coordinates. Exclude sash/mullions.
 float edgeBox(float x,float lo,float hi){return smoothstep(lo,lo+.018,x)*(1.-smoothstep(hi-.018,hi,x));}
