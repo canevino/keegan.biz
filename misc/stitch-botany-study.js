@@ -1,6 +1,6 @@
 /* General Botanical counted charts: actual same-origin SVG geometry,
    sampled offscreen into finite yarn-role grids, never overlaid on Stitch. */
-import {createBotanyEngine} from './botany-engine.js?v=shared2';
+import {createBotanyEngine} from './botany-engine.js?v=watch21-botany1';
 export const BOTANY_CHOICES={
  species:[['random','mixed plants'],['holly','holly'],['hazel','hazel'],['ivy','ivy'],['hawthorn','hawthorn'],['oak','oak'],['dogrose','dog rose'],['honeysuckle','honeysuckle'],['bramble','bramble'],['fern','fern'],['acanthus','acanthus'],['hybrid','ornamental hybrid']],
  leafForm:[['traced','traced leaves'],['traced-growth','traced growth'],['traced-clusters','clustered growth (study)'],['previous','previous']],

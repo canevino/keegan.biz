@@ -20,10 +20,16 @@ export function merit(c, prior, field, following, contrast) {
 export function schedule(cues,random) {
   let total=0,clock=0;
   cues.forEach((c,i)=>{
-    const draw=random(),long=i%5===3 || draw>.8;
-    c.hold=Math.round(1000*(long?24+6*random():draw<.45?12+4*random():18+4*random()));
+    const draw=random(),detail=random(),long=i%5===3||draw>.8,next=cues[(i+1)%cues.length];
+    const hold=long?24+6*detail:draw<.45?12+4*detail:18+4*detail;
+    // Counted rhythm is still seed-weighted rather than a repeating fixed
+    // timer. Quiet repeats release sooner; rooted or central tableaux get
+    // enough room for the real terminal growth and the horse gait.
+    const focal=!!(c.horseVisible||c.symbol||c.botany);
+    c.hold=Math.round(1000*(c.botany?Math.max(hold,18+5*detail):focal?hold:Math.min(19,9+hold*.32)));
     if(i===0)c.hold=2200;
-    c.change=Math.round(6000+3000*random());
+    const change=random(),rootHandoff=c.botany||next?.botany,soloHandoff=c.horseVisible!==next?.horseVisible;
+    c.change=Math.round(rootHandoff?6900+2700*change:soloHandoff?5800+2600*change:5100+2800*change);
     c.start=total;c.length=c.hold+c.change;c.clock=clock;
     clock+=c.hold;total+=c.length;
     c.anchors=['field',...(c.outerFrame?['perimeter']:[]),...(c.innerFrame?['rail']:[]),

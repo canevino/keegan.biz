@@ -1,6 +1,6 @@
-import { connect, entryPlan, rootFrame } from './stitch-score.js?v=watch19';
+import { connect, entryPlan, rootFrame } from './stitch-score.js?v=watch21-botany1';
 import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, botanicalInteriorClear, watchYarn, watchHorseInk, watchHorseComposite, watchFieldRole } from '/misc/stitch-watch.js?v=watch19';
-import { makeTapestryDirector, projectTapestryLayout, projectTapestryTransition } from '/misc/stitch-tapestry-director.js?v=watch19';
+import { makeTapestryDirector, projectTapestryLayout, projectTapestryTransition } from '/misc/stitch-tapestry-director.js?v=watch21-botany1';
 import { captureLoopChart, loopAt, morphPitch, loopBlend, loopTile, motifLoopBlend, blendYarnColor } from '/misc/stitch-watch-transition.js?v=5';
 import { createWatchSound } from '/misc/stitch-watch-sound.js?v=watch2';
 import { finiteRecorderWebm } from '/misc/stitch-webm-duration.js?v=1';
@@ -497,7 +497,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   let botanicalUI=null,botanicalJob=0,botanicalInFlight=false,botanicalRandomizer=null;
   function loadBotanical(){
     if(botanicalLoading||botanicalFactory)return;
-    botanicalLoading=import('/misc/stitch-botany-study.js?v=4').then(module=>{
+    botanicalLoading=import('/misc/stitch-botany-study.js?v=watch21-botany1').then(module=>{
       if(typeof module.createBotanicalStudy!=='function')throw Error('botanical generator unavailable');
       botanicalFactory=module.createBotanicalStudy;botanicalRandomizer=module.randomBotanicalSettings;
       botanicalUI=module.makeBotanicalControls(settings=>requestBotanical(settings),settings=>{
@@ -953,7 +953,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     // Actual site Botanical converter. Render the planned plant once, off
     // screen; subsequent Watch frames only sample counted yarn roles.
     const job=(state.botanicalSerial||Promise.resolve()).then(async()=>{
-      const module=await import('/misc/stitch-botany-study.js?v=4'),factory=botanicalFactory||module.createBotanicalStudy;
+      const module=await import('/misc/stitch-botany-study.js?v=watch21-botany1'),factory=botanicalFactory||module.createBotanicalStudy;
       if(watch!==state||state.controller.signal.aborted)return null;
       const size={width:104,height:146,fieldWidth:98,fieldHeight:140};let chart=null;
       if(descriptor.routeStyle==='weave'){
@@ -1018,7 +1018,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
       return key;
     });
     const chart={part,role,field,cue};
-    if(ready&&cue.botany)rootFrame(grid,chart,wood,cue.botany);
+    if(ready&&cue.botany){rootFrame(grid,chart,wood,cue.botany);chart.wood=wood;}
     return chart;
   }
   function structuralWatchChart(shot,grid,media,frame,a,b,progress=shot.p,entrySource=null){
@@ -1037,6 +1037,40 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
       return watchHorseComposite(moving,media,frame,grid,cell,grid.pitch,designs,role)||role;
     });
   }
+  // Counted terminal foliage may breathe while the rooted plant rests.
+  // Never recolour/fade a sprite or interrupt the plant's authentic wood:
+  // protect every wood cell and its full path to a root. Only last leaf
+  // tips of unprotected subtrees move through their existing source cells.
+  function botanicalTipPrune(chart,age,hold,grid){
+    if(!chart?.growth||!chart.parent||!chart.wood||!(hold>0))return null;
+    if(!chart.tipMotion){
+      const n=chart.part.length,protectedCells=new Uint8Array(n),depth=new Int16Array(n),branch=new Int32Array(n).fill(-1),groups=new Map();
+      for(const root of chart.roots||[])protectedCells[root]=1;
+      for(let i=0;i<n;i++)if(chart.part[i]===4&&chart.wood[i]){
+        let k=i,count=0;while(k>=0&&!protectedCells[k]&&count++<=n){protectedCells[k]=1;k=chart.parent[k];}
+      }
+      for(let i=0;i<n;i++)if(chart.part[i]===4&&!protectedCells[i]){
+        const path=[];let k=i,count=0;
+        while(k>=0&&chart.part[k]===4&&!protectedCells[k]&&branch[k]<0&&count++<=n){path.push(k);k=chart.parent[k];}
+        if(!path.length)continue;
+        const root=k>=0&&branch[k]>=0?branch[k]:path.at(-1);
+        let d=k>=0&&branch[k]>=0?depth[k]:0;
+        let group=groups.get(root);if(!group){group={root,max:0,ids:[]};groups.set(root,group);}
+        for(let j=path.length-1;j>=0;j--){let q=path[j];branch[q]=root;depth[q]=++d;group.ids.push(q);group.max=Math.max(group.max,d);}
+      }
+      chart.tipMotion={protectedCells,depth,groups:[...groups.values()].filter(g=>g.max>=3)};
+    }
+    const {depth,groups}=chart.tipMotion;
+    const mask=new Uint8Array(chart.part.length),env=Math.max(0,Math.min(1,age/1500,(hold-age)/1500));
+    if(!env)return mask;
+    for(const g of groups){
+      const c=grid.cells[g.root],phase=c.x*.19+c.y*.13,period=5800+900*Math.abs(Math.sin(phase));
+      const wave=.5-.5*Math.cos(age*2*Math.PI/period+phase);
+      const cut=g.max*(1-.42*env*wave);
+      for(const i of g.ids)if(depth[i]>cut)mask[i]=1;
+    }
+    return mask;
+  }
   function watchChart(shot,grid,media,frame){
     if(!shot.botanicalReadyFrom&&(!shot.p||!shot.botanicalReadyTo)){
       grid.bridge=null;grid.rest=null;
@@ -1050,9 +1084,11 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
         grid.rest={cue:shot.cue,chart};
       }
       const a=grid.rest.chart,pose=projectTapestryTransition(a.cue,a.cue,0,{width:grid.width,height:grid.height,pitch:grid.pitch});
+      const tipPrune=a.cue.botany&&shot.botanicalReadyFrom?botanicalTipPrune(a,shot.age,a.cue.hold,grid):null;
       const moving={...shot,cue:a.cue,next:a.cue,horses:pose.horses,horsePresence:pose.presence};
       return a.role.map((role,i)=>{
         const cell=grid.cells[i];
+        if(tipPrune?.[i])role='ground';
         if(a.field[i]&&a.cue.fieldTreatment!=='diagonal')role=watchFieldRole(a.cue,designs,cell.x,cell.y,shot.age,shot.roles,shot.botanicalReadyFrom);
         return watchHorseComposite(moving,media,frame,grid,cell,grid.pitch,designs,role)||role;
       });

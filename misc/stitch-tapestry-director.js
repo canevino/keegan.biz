@@ -1,4 +1,4 @@
-import { merit, schedule } from './stitch-score.js?v=watch19';
+import { merit, schedule } from './stitch-score.js?v=watch21-botany1';
 /* Pure counted-tapestry composition planner. No DOM, media, audio or shared UI changes.
    Splat-style composition leases; Fuji-style remembered motif phrases and planned returns. */
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -93,8 +93,15 @@ export function projectTapestryTransition(cue,next,p,viewport){
  const left=a?.horses||[],right=b?.horses||[],lo=a?.ornaments||[],ro=b?.ornaments||[];
  if(!left.length&&!right.length)return {horses:[],ornaments:[],horseLayout:a?.layout||b?.layout||cue.horseLayout,presence:0};
  if(!left.length||!right.length){
-   const incoming=!left.length,t=incoming?ease((p-.50)/.50):1-ease(p/.50),side=incoming?b:a;
-   return {horses:t>0?side.horses.map(h=>emerging(h,t)):[],ornaments:t>0?side.ornaments.map(h=>emerging(h,t)):[],horseLayout:side.layout,presence:t};
+   const incoming=!left.length,side=incoming?b:a,other=incoming?cue:next;
+   // A single focal animal must not shrink below the legible admitted
+   // stitch width during a quiet repeat-to-horse handoff. Borrow the
+   // existing source silhouette early, or let it release late. Botanical
+   // roots and central symbols retain their exclusive, shorter window.
+   const quiet=side.horses.length===1&&!side.ornaments.length&&!cue.botany&&!next.botany&&!other.symbol;
+   const t=quiet?(incoming?ease((p-.06)/.79):1-ease((p-.12)/.82)):(incoming?ease((p-.50)/.50):1-ease(p/.50));
+   const activeHorse=h=>quiet?{...h,size:Math.min(h.size,Math.max(MIN_HORSE_COLUMNS/(viewportUnits(viewport)?.cells||100),h.size*(.72+.28*ease(t)))),presence:t}:emerging(h,t);
+   return {horses:t>0?side.horses.map(activeHorse):[],ornaments:t>0?side.ornaments.map(h=>emerging(h,t)):[],horseLayout:side.layout,presence:t};
  }
  const pairs=[],unused=right.slice();
  for(const h of left){if(!unused.length)break;let nearest=unused.reduce((best,g)=>horseDistance(h,g)<horseDistance(h,best)?g:best,unused[0]);pairs.push([h,nearest]);unused.splice(unused.indexOf(nearest),1);}
@@ -196,7 +203,14 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
   // Compact frame admission uses physical pitch and preserves >=22 columns
   // for individual animals; narrow devices substitute a readable single.
   const q=1/u.cells,maxSolo=Math.min(2*((u.x/2-12.02*q)/1.15-4*q),2*((u.y/2-12.02*q)/1.15-4*q)/HORSE_ASPECT);
-  const solo=(size,layout)=>{const span=layout==='miniature'?.15:.035,offsetX=pick([0,0,-span,span]),offsetY=pick([0,0,-span*.66,span*.66]);return {kind:'single',rows:1,cols:1,size:Math.max(.12,Math.min(maxSolo,Math.max(size,22*q))),gap:0,weight:1,frame:'heraldic',offsetX,offsetY};};
+  // A narrow coarse lattice can admit a real animal inside the outer
+  // rails even when there is no room for an additional inner medallion.
+  // Do not degrade every planned horse simply because a spare frame fails.
+  const soloMinimum=MIN_HORSE_COLUMNS*q;
+  const unframedSoloMax=Math.min(u.x-2*Math.max(EDGE,10*q),(u.y-2*Math.max(EDGE,10*q))/HORSE_ASPECT);
+  const bareSolo=maxSolo+1e-8<soloMinimum&&unframedSoloMax+1e-8>=soloMinimum;
+  const soloLimit=bareSolo?unframedSoloMax:maxSolo;
+  const solo=(size,layout)=>{const span=layout==='miniature'?.15:.035,offsetX=pick([0,0,-span,span]),offsetY=pick([0,0,-span*.66,span*.66]);return {kind:'single',rows:1,cols:1,size:Math.max(.12,Math.min(soloLimit,Math.max(size,soloMinimum))),gap:0,weight:1,frame:'heraldic',offsetX,offsetY};};
   const grids=[{kind:'grid',rows:2,cols:2,size:.19,gap:.29,weight:2,frame:'panel'},{kind:'grid',rows:2,cols:2,size:.21,gap:.21,weight:3,frame:'panel'},{kind:'grid',rows:2,cols:3,size:.21,gap:.21,weight:1,frame:'panel'},{kind:'grid',rows:3,cols:2,size:.21,gap:.21,weight:1,frame:'panel'}]
     .filter(d=>fits(d,u)&&fitsSharedFrame(d,u)&&d.size+d.gap>=1.15*(d.size+8*q)+8*q&&(d.cols!==3||u.x/u.y>=1.24)&&(d.rows!==3||u.y/u.x>=1.24));
   function gridDefinition(field){
@@ -239,6 +253,7 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
     // A coarse or exceptionally narrow viewport must still play its real
     // textile chart. No invented horse or silently aborted Watch.
     if(!position){layout='free';horseVisible=false;degraded=true;position=emptyPosition();if(central==='none')innerFrame=false;}
+    if(bareSolo&&horseVisible&&horseDefinition.kind==='single')innerFrame=false;
     const arrangement=horseDefinition.arrangement||'regular';
     const possible=frameSets[fam]||frameFamilies,unrecent=possible.filter(f=>!recentFrames.includes(f));
     const weightedShape=pick(unrecent.length?unrecent:possible,f=>fieldTreatment==='nested'&&['woven','octagon'].includes(f)?8:arrangement.includes('staggered')&&['lozenge','ogee'].includes(f)?3:arrangement.includes('alternate')&&['woven','lozenge'].includes(f)?2.3:field.category==='flowers'&&layout==='grid'&&f==='roundel'?3:layout==='hero'&&['compact','woven','arch'].includes(f)?4:1);
