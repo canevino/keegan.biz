@@ -5,14 +5,14 @@ import {unlockTest,selectTestSteps,testSubjectChoices,createVisualTest,testEnvel
 import {createCompositionDirector,createVisualTransport,chooseOpeningSubject} from './review7-composition.js?v=84.55.14-ink1-review7-preview1';
 import {createEffects} from './review7-effects.js?v=84.55.14-ink1-review7-preview1';
 import {preview} from './review7-studies.js?v=84.55.14-ink1-review7-preview1';
-import {vs,fs,postVS,postFS,copyFS,subjectFS} from './review7-shaders.js?v=84.55.14-ink1-review7-preview1';
+import {vs,fs,postVS,postFS,copyFS,subjectFS} from './review7-shaders.js?v=r5-c035447360c9';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
 import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './review7-policy.js?v=84.55.14-ink1-review7-preview1';
 import {faces,activeFace,validateSceneManifest} from './face-library.js?v=84.55.9-sponge1';
 import {createBandLights,trioLights,createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './review7-scene-mix.js?v=84.55.14-ink1-review7-preview1';
 import {createPassagePlan,openingHeadView} from './routes.js?v=84.55.9-sponge1';
 import {createCloudGuard} from './cloud-guard.js?v=84.54.3';
-import {createGeometryDirector,createMaterialDirector,neutralGeometry,presentedPeelStep,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=84.55.9-sponge1';
+import {createGeometryDirector,createMaterialDirector,neutralGeometry,presentedPeelStep,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=r5-c035447360c9';
 import {createMusicScore} from './music-score.js?v=84.55.0-audio';
 import {createChoreography,effectAffinity,swellPalette} from './review7-choreography.js?v=84.55.14-ink1-review7-preview1';
 import {createDirector,smoothScene} from './director.js?v=84.54.3';
@@ -21,7 +21,7 @@ import {createLightRig,lightFrame} from './lighting.js?v=84.55.8-i2a-ball1-visua
 import {createPaletteDeck,paletteRoles} from './wada.js?v=84.54.3';
 import {createArtDirection,musicalProfile,choosePalette,gradeRoles,recipeAffinity,createMusicalPaletteClock} from './art-direction.js?v=84.54.3';
 import {createObjectDirector,presentedObjectFade} from './review7-objects.js?v=84.55.14-ink1-review7-preview1';
-import {createCameraMotion,createCameraIntent,openingCameraPose,passageStep,routePace,frameVisibility,createVisibilityWatch} from './camera-motion.js?v=84.55.1-camera';
+import {createCameraMotion,createCameraIntent,openingCameraPose,passageStep,routePace,frameVisibility,createVisibilityWatch} from './camera-motion.js?v=r5-c035447360c9';
 import {soloRoutes,selectSoloRoute,soloFiles,soloTestSteps,soloObjectOptions,soloObjectFrame} from './review7-solo-route.js?v=84.55.14-ink1-review7-preview1';
 const solo=selectSoloRoute(location.pathname.replace(/^\/splat\/review7\//,'/splat/'));
 const baseObjects=createObjectDirector();
@@ -35,7 +35,7 @@ const objectDirector={
  }
 };
 const selectScopedTests=(category='preview',subject='head')=>solo?soloTestSteps(solo,category,selectTestSteps):selectTestSteps(category,subject);
-window.splatBuildEvidence?.scene?.('84.55.14-ink1-review7-preview1',solo?.slug??null);
+window.splatBuildEvidence?.scene?.('r5-c035447360c9-review7',solo?.slug??null);
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const masterDirector=createCompositionDirector(), readTransport=createVisualTransport();
@@ -764,7 +764,7 @@ function initData(m){ total=m.n; texWidth=Math.min(2048,gl.getParameter(gl.MAX_T
 function effectiveMotion(){return clamp(Number($('motion').value)/100*(visual?.name==='Liquid'?1.35+sceneVariation.flow*.65:1)+fxValue('motionLayer')*.75+(musicArc*.25+dynamicLift*.65)*Number($('motion').value)/100,0,1.25);}
 // A restarted sorter decodes the same ordered manifest. Existing GPU data and audio stay resident.
 function startGeometryWorker(epoch,recovering){
- const w=new Worker('worker.js?v=84.55.9-sponge1');worker=w;clearTimeout(geometryWatchdog);
+ const w=new Worker('worker.js?v=r5-c035447360c9');worker=w;clearTimeout(geometryWatchdog);
  const current=()=>epoch===sceneEpoch&&worker===w&&!failed;
  const onFailure=error=>{if(!current())return;if(ready){if(recovering){clearTimeout(geometryWatchdog);w.terminate();worker=null;sortRestartDeadline=performance.now()+Math.min(8000,1000*2**sortFailures);}else recoverSorter(performance.now());}else fail(error);};
  const arm=()=>{clearTimeout(geometryWatchdog);geometryWatchdog=setTimeout(()=>onFailure('Geometry download or decoding timed out.'),120000);};arm();

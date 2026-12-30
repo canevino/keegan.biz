@@ -1,5 +1,5 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-import {makeJerseyAtlas,jerseyGrid,jerseyPalette} from './jersey-atlas.js?v=r3-jersey1';
+import {makeJerseyAtlas,jerseyGrid,jerseyPalette} from './jersey-atlas.js?v=r5-c035447360c9';
 const roleFS=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
 uniform sampler2D sourceTex;uniform ivec2 origin,viewSize;uniform float pitch;uniform vec3 yarn[6];uniform int yarnCount;
