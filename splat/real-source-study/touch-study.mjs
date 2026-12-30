@@ -34,8 +34,8 @@ function renderEffects(im,t){if(sourceOnly||t<=0||t>=26)return im;const z=t,ente
  if(glyph>0){tmp.putImageData(o,0,0);tmp.font='8px monospace';tmp.textBaseline='top';tmp.globalAlpha=glyph;for(let y=0;y<H;y+=8)for(let x=0;x<W;x+=7){let i=(y*W+x)*4;if(im.data[i+3]<250||Math.sin(x*.021+y*.018)<.15)continue;let l=lum(im.data[i],im.data[i+1],im.data[i+2]);tmp.fillStyle=l>.57?'#f8e8bf':'#291d38';tmp.fillText(' .:+=#%@'[Math.min(7,Math.floor(l*8))],x,y)}tmp.globalAlpha=1;const a=tmp.getImageData(0,0,W,H).data;for(let i=0;i<a.length;i+=4)if(im.data[i+3])for(let j=0;j<3;j++)o.data[i+j]=a[i+j]}
  for(let i=0;i<o.data.length;i+=4){o.data[i+3]=im.data[i+3];if(!im.data[i+3])o.data[i]=o.data[i+1]=o.data[i+2]=0}return o
 }
-try{const native=await load();function paint(){const raw=native.draw(t),result=renderEffects(raw,t);out.putImageData(result,0,0);status.textContent=t.toFixed(1)+' / 26s · '+(sourceOnly?'source only':t<5?'cast / pigment':t<12?'surface flow':t<18?'counted material':t<23?'glyph impressions':'source recovery');lastPaint=t}
- function tick(now){try{if(!paused)t=Math.min(26,t+Math.min(.12,(now-last)/1000));last=now;if(Math.abs(t-lastPaint)>.082||t===26&&lastPaint!==26)paint();requestAnimationFrame(tick)}catch(e){paused=true;status.textContent='Study held: '+e.message}}
+try{const native=await load();function paint(){const raw=native.draw(t),result=raw;out.putImageData(result,0,0);status.textContent=t.toFixed(1)+' / 26s · '+(sourceOnly?'source only':'unmasked geometry');lastPaint=t}
+ function tick(now){try{if(!paused)t=Math.min(26,t+Math.min(.12,(now-last)/1000));last=now;if(Math.abs(t-lastPaint)>.05||t===26&&lastPaint!==26)paint();requestAnimationFrame(tick)}catch(e){paused=true;status.textContent='Study held: '+e.message}}
  document.querySelector('#play').onclick=e=>{paused=!paused;e.target.textContent=paused?'Play':'Pause';last=performance.now()};
  document.querySelector('#replay').onclick=()=>{t=0;last=performance.now();paused=false;document.querySelector('#play').textContent='Pause';paint()};
  document.querySelector('#source').onclick=e=>{sourceOnly=!sourceOnly;e.target.setAttribute('aria-pressed',String(sourceOnly));paint()};
