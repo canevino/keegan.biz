@@ -3,7 +3,7 @@
 import {makeJerseyAtlas} from './jersey-atlas.js';
 import {yearTargetCells} from './numerals.mjs?v=r5-c192223b8490';
 import {nightPalette,yearPalette} from './night-palette.mjs';
-import {createVideoTapestry} from './video-tapestry.mjs?v=r5-c192223b8490';
+import {createVideoTapestry} from './video-tapestry.mjs?v=r5-93d442213725';
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=(a,b,t)=>{let u=clamp((t-a)/(b-a));return u*u*(3-2*u)},hash=(x,y)=>{let u=Math.sin(x*12.9898+y*78.233)*43758.5453;return u-Math.floor(u)};
 export const CODA_DURATION=168.2;
 // Authored crop keys selected from the actual source support quantiles at 12.5 fps.

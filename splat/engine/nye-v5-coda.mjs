@@ -1,6 +1,6 @@
 // Isolated NYE visual rehearsal only. One native accepted-frame owner. No UTC, audio, RAF.
-import {createCodaVisual} from '../nye-preview/coda-v6-visual.mjs?v=r5-c192223b8490';
-import {createVideoTapestry} from '../nye-preview/video-tapestry.mjs?v=r5-c192223b8490';
+import {createCodaVisual} from '../nye-preview/coda-v6-visual.mjs?v=r5-93d442213725';
+import {createVideoTapestry} from '../nye-preview/video-tapestry.mjs?v=r5-93d442213725';
 import {createNumeralPainter,yearTargetCells} from '../nye-preview/numerals.mjs?v=r5-c192223b8490';
 import {nightPalette,yearPalette} from '../nye-preview/night-palette.mjs?v=r5-63a4c900c1e3';
 import {createBallYearTransition} from '../nye-preview/assets/ball/ball-year.mjs?v=r5-63a4c900c1e3';

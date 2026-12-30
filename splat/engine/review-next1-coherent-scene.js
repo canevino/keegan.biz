@@ -82,7 +82,7 @@ function spongeGuideDrawReady(){
  const {s,i}=active[0];
  return s.group===14&&s.solo===1&&s.cloud<=.002&&t.props?.[s.slot]===14&&sortedSubjects.objectSlotGroups?.[i]===14&&(sortedSubjects.objectSlots?.[i]||0)>0;
 }
-window.splatBuildEvidence?.scene?.('r5-5fcd160c597b-advanced',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
+window.splatBuildEvidence?.scene?.('r5-93d442213725-advanced',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const ordinaryMasterDirector=createCompositionDirector(), readTransport=createVisualTransport();
@@ -131,7 +131,7 @@ const routeMaterialOption=roomCandidate?.routeMaterial??null;const routeMaterial
 let routeMaterialBridge=null,routeMaterialMask=null,routeMaterialProgram=null,routeMaterialPalettes=null,routeMaterialSource=null,routeMaterialDrawPlan=null,routeMaterialRawStamp=null,routeMaterialReceipt=null,routeMaterialEntry=null,routeMaterialFailed=false;
 let roomABPlan=null,roomABExpectedTotal=0,roomABReceipt=null,roomABSortEpoch=0,tvSignalRange=null,tvSignalVerified=false,tvSignalStamp=null,tvSignalEntrySeq=0,roomABGeometryRef=null,roomMotionRecord=null,pendingRoomTicket=null,roomMotionEntrySeq=-1;let testSteps=markSimpleSteps(selectScopedTests()),testRun=test?createVisualTest(testSteps,{autoAdvance:false}):null,testState=null,eyeRoomDone=false,lastTestStatus=0,testSettle=0,passage=null,passageRecovery=null,nextPassageAt=38,headHandoff=null,sortedSubjects={head:0,room:0},sortPassageId=0;document.body.classList.toggle('testing',test);$('testToggle').hidden=!test;$('modeToggle').hidden=!test;
 // Explicit audio fixture capture only in Advanced root. Diagnostic failure never affects the renderer.
-let audioTimingTrace=null;if(test&&!solo&&!roomStudy&&params.get('audioTrace')==='1'){try{audioTimingTrace=installAudioTimingTrace({build:'r5-5fcd160c597b-advanced'});}catch(error){console.warn('Optional audio timing trace unavailable',error);}}
+let audioTimingTrace=null;if(test&&!solo&&!roomStudy&&params.get('audioTrace')==='1'){try{audioTimingTrace=installAudioTimingTrace({build:'r5-93d442213725-advanced'});}catch(error){console.warn('Optional audio timing trace unavailable',error);}}
 
 // Loaded only when the Advanced diagnostic is explicitly requested; no default import.
 let cueLeaseTrace=null,cueLeaseUpload=null,cueLeasePost=null;

@@ -48,7 +48,7 @@ function simpleObjectGroup(step){return step?.simpleObject?simpleObjectGroups[st
 function simpleObjectPresented(step,frame,counts,budget){const group=simpleObjectGroup(step);if(!group)return true;const threshold=Math.max(1,Math.min(1800,Math.floor(budget*.018)));const slots=frame?.slots||[];const active=slots.map((s,i)=>({s,i})).filter(({s})=>s.opacity>.002);if(active.length!==1)return false;const {s,i}=active[0];return s.group===group&&s.solo===1&&s.opacity>=.95&&s.cloud<=.06&&counts.head===0&&counts.room===0&&!(counts.copies>0)&&counts.objectSlotGroups?.[i]===group&&(counts.objectSlots?.[i]||0)>=threshold;}
 let simpleObjectNotice='',simpleObjectWaitingSince=null;
 function simpleObjectLabel(step){return solo?.label||({gansett:'Gansett',guinness:'Guinness'})[step.slotId]||({11:'Soccer ball',12:'Gira can',13:'Cheese',14:'SpongeBob'})[simpleObjectGroup(step)]||'object';}
-window.splatBuildEvidence?.scene?.('r5-5fcd160c597b-guinness',solo?.slug??null);
+window.splatBuildEvidence?.scene?.('r5-93d442213725-guinness',solo?.slug??null);
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:0,12:74582,13:0,14:0};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const ordinaryMasterDirector=createCompositionDirector(), readTransport=createVisualTransport();
