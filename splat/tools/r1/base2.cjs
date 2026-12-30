@@ -87,4 +87,3 @@ const badCfg=(label,fn)=>check(label,()=>{let c=cfg();fn(c);assert.throws(()=>cr
  await badReceipt('33 reordered receipt',r=>r.rows.reverse());
  console.log(pass.length+' checks PASS\n'+pass.join('\n'));
 })().catch(e=>{console.error(e);process.exitCode=1});
-

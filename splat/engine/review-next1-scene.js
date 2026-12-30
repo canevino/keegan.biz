@@ -1007,11 +1007,12 @@ function frameCurrent(){
    !failed&&!pendingResize&&!sortRestarting&&!sortDiscard&&ready&&!gl.isContextLost();
 }
 function present(now,b,bands,travelPulse){
- frameTicket=null;
- if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('Invalid draw state');
- if(draw(now,b,bands,travelPulse)!==true)return false;
- if(gl.getError()!==gl.NO_ERROR||gl.isContextLost())throw Error('Frame submission failed');
+ if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR){frameTicket=null;throw Error('Invalid draw state');}
+ if(draw(now,b,bands,travelPulse)!==true){frameTicket=null;chapterFrameReceipt=null;return false;}
+ if(gl.getError()!==gl.NO_ERROR||gl.isContextLost()){frameTicket=null;throw Error('Frame submission failed');}
  frameTicket=residentTicket;
+ chapterFrameReceipt=captureChapter();
+ if(chapterFrameReceipt)chapterQualified=true;
  if(frameCurrent()&&passage&&!passage.settle&&destinationReady(passage.plan.prewarmHead,passage.plan.prewarm)){
   passage.roomReady=true;passage.readyAt=residentTicket.at;
  }
@@ -1325,7 +1326,7 @@ function loop(now){
   // Keep the smoothed master shape intact; room-specific camera decisions use roomShape.
   ensemble=ensembleDirector.update(paused||sampleStep?.ensemble==='serpentStudy'&&(!ready||!guidedSubjectPresented(sampleStep))?0:compositionDt,{allowed:(!sampleStep?.trioTour||trioTourAllowed())&&(masterAuto?masterPlan?.family==='ensemble':!celestialDirector.pending()||ensembleDirector.running()||!!sampleStep?.ensemble)&&!introActive&&!passage&&!sceneState.changing&&!manualMode&&!reduce&&sceneMix[3]>.98&&geometry.headShape<.26&&geometry.peel<.12&&(!testState||sampleStep?.scene==='auto'||!!sampleStep?.ensemble),headScale:sceneMix[2],room:sceneMix[1]>.1,energy:musicStory.energy,texture:musicStory.texture,harmony:musicStory.harmony,grid:audioFrame.g,cue:!!musicStory.major,forced:sampleStep?.ensemble,directed:masterAuto&&masterPlan?.family==='ensemble'?masterPlan:null,beat:musicStory.beat,maxCopies:copyCapacity(),forcedDuration:Math.max(28,(sampleStep?.duration||45)-testSettle-5)});
   if(!passage&&!sceneState.changing&&sceneKind==='portrait'&&sceneMix[1]>.98&&geometry.roomShape<.025&&geometry.headShape<.025&&geometry.roomField.every(x=>Math.abs(x)<.02)&&geometry.roomMatrix.every((x,i)=>Math.abs(x-(i%4===0?1:0))<.02)){ensemble.slots=constrainPortraitCopies(ensemble.slots,subjectPose,sceneMix[2],geometry);}
-  objectFrame=objectDirector.update(paused?0:compositionDt,{reduced:reduce,dissolve:solo?.group?Number($('dissolve').value)/100:0,auto:masterAuto&&!manualMode&&(!sampleStep||sampleStep.scene==='auto'),allowed:(!sampleStep?.eyeStudy||eyeStudyAllowed())&&!introActive&&!passage&&!sceneState.changing&&(!reduce||!!sampleStep?.inspect)&&(!sampleStep?.lightOnly||!!sampleStep?.object)&&geometry.peel<.12&&celestial.amount<.03&&!ensemble.slots.some(c=>c.opacity>.1),slotId:solo?.slug||sampleStep?.slotId,forced:sampleStep?.object,inspect:!!sampleStep?.inspect||!!sampleStep?.eyeStudy,prime:!!simpleObjectGroup(sampleStep),fixedLight:!!sampleStep?.lightOnly,progress:sampleStep?.eyeStudy?clamp((testState.age-testSettle)/36):sampleStep?.inspect?.5:sampleStep?Math.max(0,(testState.age-testSettle)/Math.max(1,sampleStep.duration-testSettle)):0,plan:masterPlan,mix:sceneMix,pose:subjectPose,pupils:activeFace.pupils,geometry,roomOffset:presentedRoomOffset(),roomShape:geometry.roomShape,headShape:geometry.headShape,peel:geometry.peel,beat:musicStory.beat,energy:musicStory.energy});
+  objectFrame=objectDirector.update(paused?0:compositionDt,{reduced:reduce,dissolve:solo?.group?Number($('dissolve').value)/100:0,auto:masterAuto&&!manualMode&&(!sampleStep||sampleStep.scene==='auto'),allowed:(!sampleStep?.eyeStudy||eyeStudyAllowed())&&!introActive&&!passage&&!sceneState.changing&&(!reduce||!!sampleStep?.inspect)&&(!sampleStep?.lightOnly||!!sampleStep?.object)&&geometry.peel<.12&&celestial.amount<.03&&!ensemble.slots.some(c=>c.opacity>.1),slotId:solo?.slug||sampleStep?.slotId,forced:sampleStep?.object,inspect:!!sampleStep?.inspect||!!sampleStep?.eyeStudy,prime:!!simpleObjectGroup(sampleStep),fixedLight:!!sampleStep?.lightOnly,progress:objectProgress(sampleStep,sampleStep?.eyeStudy?clamp((testState.age-testSettle)/36):sampleStep?.inspect?.5:sampleStep?Math.max(0,(testState.age-testSettle)/Math.max(1,sampleStep.duration-testSettle)):0,compositionDt),plan:masterPlan,mix:sceneMix,pose:subjectPose,pupils:activeFace.pupils,geometry,roomOffset:presentedRoomOffset(),roomShape:geometry.roomShape,headShape:geometry.headShape,peel:geometry.peel,beat:musicStory.beat,energy:musicStory.energy});
   presentedFade=presentedObjectFade(objectFrame,sortedSubjects.objectSlots,budget,presentedFade,compositionDt,nonHeadOpening()&&nonHeadOpeningAge()<.20||!!sampleStep?.inspect,sortedSubjects.objectSlotGroups);
    if(sampleStep?.eyeStudy){if(!eyeStudyReady())presentedFade[1]=0;else if(presentedFade[1]>=.95)eyeStudyFullSubmission=true;}
   const autoFilaments=!manualMode&&!introActive&&$('autoPhases').checked?openingBuild()*Math.max((phaseIndex===7||phaseIndex===6? .85: .0)*Math.sin(Math.PI*clamp(scoreProgress)),responseWeight(2)*(.18+.67*smoothstep(.08,.55,visual.shape))+.20*musicStory.texture+.22*artProfile.strings+.13*musicStory.harmony+.15*intent.texture*intent.particles):0;const filamentTarget=paused||reduce||passage?0:sampleStep&&sampleStep.scene!=='auto'&&!introActive?(sampleStep.filament?sampleEnvelope*.95:0):Math.max(Number($('filaments').value)/100,masterGain('texture')*autoFilaments*(.28+.72*smoothstep(.20,.65,visual.shape)));filamentMix=mix(filamentMix,filamentTarget,1-Math.exp(-dt/3.2));
@@ -1551,6 +1552,7 @@ function syncCurated(state){
   c.index=i;c.title.textContent=(i+1)+' / '+c.plan.chapters.length+' · '+chapter.title;
   c.expect.textContent=chapter.expect;c.note.value=c.notes[i]||'';
  }
+ c.play.disabled=paused&&!testRun.finished&&(!guidedSubjectPresented(testState?.step)||testState.index!==i);
  c.play.textContent=testRun.finished?'Replay all':paused?'Play':'Pause';
  c.play.setAttribute('aria-pressed',String(!paused&&!testRun.finished));
  c.prev.disabled=i===0;c.next.disabled=i===c.plan.chapters.length-1;
@@ -1580,7 +1582,7 @@ function startCurated(plan){
  const controls=mk('div');controls.className='choices';
  const button=(name,fn)=>{const el=mk('button',name);el.type='button';el.onclick=fn;return el;};
  const seek=i=>{if(!curatedSession||i<0||i>=testSteps.length)return;const stayPaused=paused;seekTest(i);if(stayPaused&&!paused)$('pauseEffects').onclick();syncCurated();};
- const play=button('Play',()=>{if(!curatedSession||testRun!==curatedSession.runner)return;if(testRun.finished){seekTest(0);if(paused)$('pauseEffects').onclick();}else $('pauseEffects').onclick();syncCurated();});
+ const play=button('Play',()=>{if(!curatedSession||testRun!==curatedSession.runner||paused&&!testRun.finished&&!guidedSubjectPresented(testState?.step))return;if(testRun.finished){seekTest(0);if(paused)$('pauseEffects').onclick();}else $('pauseEffects').onclick();syncCurated();});
  const prev=button('Previous',()=>seek(testRun.index-1)),replay=button('Replay chapter',()=>seek(testRun.index)),next=button('Next / skip',()=>seek(testRun.index+1));controls.append(play,prev,replay,next);
  const noteLabel=mk('label','Notes for this chapter');const note=document.createElement('textarea');note.rows=3;note.placeholder='Pass, fail, or what looks off';noteLabel.append(note);
  const report=document.createElement('textarea');report.rows=8;report.readOnly=true;report.hidden=true;report.setAttribute('aria-label','Copyable review report');
@@ -1779,14 +1781,51 @@ function eyeStudyPairReady(frame,sorted,plan){
 function eyeStudyAllowed(){return !!(test&&testState?.step.eyeStudy&&testState.step.donetskStudy==null&&testState.step.densityStudy==null&&testState.step.branchStudy==null&&testState.step.erosionStudy==null&&testState.step.hexTunnelStudy==null&&testState.step.charcoalStudy==null&&testState.step.spectralStudy==null&&testState.step.landmarkStudy==null&&testState.step.clusterStudy==null&&testState.step.filmLeakStudy==null&&testState.step.miniRoomExpansion==null&&testState.step.doorwayArrival==null&&testState.step.plannedScore==null&&testState.step.landmarkLabels==null&&testState.step.roomZoneStudy==null&&testState.step.trioTour==null&&testState.step.tableArrival==null&&testState.step.object==='ball-eyes'&&!solo&&!reduce&&!manualMode&&!introActive&&!passage&&!sceneState.changing&&ready&&sceneKind==='head'&&sceneMix[1]<.003&&sceneMix[3]>=.998&&geometry.headShape<=.035&&geometry.peel<=.001&&celestial.amount<=.002&&ensemble.strength<=.002&&eyeStudyBudget(budget,headPointCount,objectCounts[11]).allowed);}
 function eyeStudyReady(){return eyeStudyAllowed()&&!sortRestarting&&eyeStudyUploadedSeq>eyeStudyEntrySeq&&eyeStudyPairReady(objectFrame,sortedSubjects,eyeStudyBudget(budget,headPointCount,objectCounts[11]));}
 let eyeStudyFullSubmission=false,eyeStudyEntrySeq=-1,eyeStudyUploadedSeq=-1;
-function guidedSubjectPresented(step){if(step?.roomSignal===true)return step===tvSignalStep&&tvSignalPresented();
- if(simpleObjectGroup(step))return !!visible&&simpleObjectPresented(step,objectFrame,sortedSubjects,budget);
- if(!step?.inspect||step.layerAudit)return true;
- if(!visible)return false;
- if(step.object){const group=step.object.startsWith('sponge')?14:step.object.startsWith('cheese')?13:step.object.startsWith('can')?12:11;return (sortedSubjects.objectSlots||[]).some((n,i)=>n>0&&sortedSubjects.objectSlotGroups?.[i]===group);}
- return (step.scene==='room'||step.scene==='portrait'||step.scene==='interior'?sortedSubjects.room>0:true)&&(step.scene!=='room'?sortedSubjects.head>0:true);
+// A successful submission is evidence of the intended source, never pixel or effect approval.
+let chapterFrameReceipt=null,chapterQualified=false,preRoll=0;
+function objectProgress(step,progress,dt){
+ // Forced props have zero opacity at age zero. Prepare their authored entrance
+ // without awarding chapter time before a matching slot has actually drawn.
+ if(step?.object&&!step.inspect&&!chapterQualified&&!paused&&!reduce)
+  preRoll=Math.min(.13,preRoll+Math.max(0,dt)/Math.max(1,step.duration-testSettle));
+ return Math.max(progress,preRoll);
 }
-function updateTest(dt,now,measured=null){if(!testRun)return null;if(experimentalRun&&paused){experimentalPacing.reset();experimentalReceipt=null;}const holdFinish=!!passage||!!passageRecovery||now<testPassageHoldUntil||plannedScoreMode&&!!masterPlan;const state=experimentalRun?experimentalRun.update(dt,{...experimentalBoundaryInput(measured),ready:experimentalSourceReady(),receipt:experimentalReceipt,paused,interrupted:!!(audibleFrame?.jump||pendingResize||testCameraOverride),holdFinish}):testRun.update(ready&&!paused&&!introActive&&guidedSubjectPresented(testState?.step)?dt:0,{holdFinish});const step=state.step;if(state.entry){
+function captureChapter(){
+ const step=testState?.step;
+ if(!step||!testRun||!frameCurrent()||testRun.index!==testState.index||introActive)return null;
+ const head=sceneMix[3]>=.003&&sortedSubjects.headPrimary>0;
+ const room=sceneMix[1]>=.003&&sortedSubjects.roomBase>0;
+ const dark=lightingLook.spatial?.roomName==='Blackout'&&sceneMix[1]>.5;
+ const cloud=!!step.cloud&&visual?.shape>0;
+ if((dark||cloud)&&step.scene!=='auto'&&!step.cloud&&step.roomLight==null&&!chapterQualified)return null;
+ const has=g=>objectFrame.slots.some((slot,i)=>slot.group===g&&slot.opacity>.002&&sortedSubjects.objectSlots?.[i]>0&&sortedSubjects.objectSlotGroups?.[i]===g);
+ const base=step.scene==='room'?room:step.scene==='head'?head:step.scene==='auto'?head||room||[11,12,13,14].some(has):head&&room;
+ let correct=base;
+ if(step.layerAudit)correct=!!lastLayerReport&&step.layerGroups.some(g=>g===3?sortedSubjects.repair>0:g>=6?sortedSubjects.lights>0:roomSourceLayers.some(l=>l.group===g&&lastLayerReport[l.id]>0));
+ else if(step.passage&&chapterQualified)correct=head||room;
+ else if(step.object){
+  const groups=step.object==='both-room'?[11,12]:[{ball:11,can:12,cheese:13,sponge:14}[step.object.split('-')[0]]];
+  correct=groups.every(has)&&(step.scene!=='room'||room);
+  // After a verified entrance a scripted fade-out can return to its host.
+  if(chapterQualified&&!step.inspect&&testState.age>=testSettle+.84*(step.duration-testSettle)&&base)correct=true;
+ }
+ if(step.roomSignal===true)correct=correct&&step===tvSignalStep&&tvSignalPresented();
+ if(simpleObjectGroup(step))correct=correct&&simpleObjectPresented(step,objectFrame,sortedSubjects,budget);
+ if(step.eyeStudy&&!(chapterQualified&&testState.age>=testSettle+36*.84))correct=correct&&eyeStudyReady();
+ if(step.trioTour)correct=correct&&trioTourPairReady();
+ if(!correct)return null;
+ return Object.freeze({frame:frameTicket,step,run:testRun,index:testState.index,mode:dark?'blackout':cloud?'cloud':'source'});
+}
+function guidedSubjectPresented(step){
+ const r=chapterFrameReceipt;
+ return !!r&&r.step===step&&r.run===testRun&&r.index===testRun?.index&&r.frame===frameTicket&&frameCurrent();
+}
+function chapterTick(dt){
+ if(!ready||paused||introActive||document.hidden||!guidedSubjectPresented(testState?.step))return 0;
+ // The last successful frame can remain on screen at a lower draw rate than RAF.
+ return dt;
+}
+function updateTest(dt,now,measured=null){if(!testRun)return null;if(experimentalRun&&paused){experimentalPacing.reset();experimentalReceipt=null;}const holdFinish=!!passage||!!passageRecovery||now<testPassageHoldUntil||plannedScoreMode&&!!masterPlan;const state=experimentalRun?experimentalRun.update(dt,{...experimentalBoundaryInput(measured),ready:experimentalSourceReady(),receipt:experimentalReceipt,paused,interrupted:!!(audibleFrame?.jump||pendingResize||testCameraOverride),holdFinish}):testRun.update(chapterTick(dt),{holdFinish});const step=state.step;if(state.entry){chapterQualified=false;chapterFrameReceipt=null;preRoll=0;
  if(experimentalRun){experimentalPacing.reset();experimentalReceipt=null;experimentalEntrySeq=sortSeq;experimentalSortSeq=experimentalSortEpoch=-1;testSteps=[step];populateTestSteps();}
  selectPlannedDirector(step);
  simpleObjectWaitingSince=null;

@@ -706,11 +706,12 @@ function frameCurrent(){
    !failed&&!pendingResize&&!sortRestarting&&!sortDiscard&&ready&&!gl.isContextLost();
 }
 function present(now,b,bands,travelPulse){
- frameTicket=null;
- if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('Invalid draw state');
- if(draw(now,b,bands,travelPulse)!==true)return false;
- if(gl.getError()!==gl.NO_ERROR||gl.isContextLost())throw Error('Frame submission failed');
+ if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR){frameTicket=null;throw Error('Invalid draw state');}
+ if(draw(now,b,bands,travelPulse)!==true){frameTicket=null;chapterFrameReceipt=null;return false;}
+ if(gl.getError()!==gl.NO_ERROR||gl.isContextLost()){frameTicket=null;throw Error('Frame submission failed');}
  frameTicket=residentTicket;
+ chapterFrameReceipt=captureChapter();
+ if(chapterFrameReceipt)chapterQualified=true;
  if(frameCurrent()&&passage&&!passage.settle&&destinationReady(passage.plan.prewarmHead,passage.plan.prewarm)){
   passage.roomReady=true;passage.readyAt=residentTicket.at;
  }
@@ -922,7 +923,7 @@ function loop(now){
   // Keep the smoothed master shape intact; room-specific camera decisions use roomShape.
   ensemble=ensembleDirector.update(paused?0:compositionDt,{allowed:(masterAuto?masterPlan?.family==='ensemble':!celestialDirector.pending()||ensembleDirector.running()||!!sampleStep?.ensemble)&&!introActive&&!passage&&!sceneState.changing&&!manualMode&&!reduce&&sceneMix[3]>.98&&geometry.headShape<.26&&geometry.peel<.12&&(!testState||sampleStep?.scene==='auto'||!!sampleStep?.ensemble),headScale:sceneMix[2],room:sceneMix[1]>.1,energy:musicStory.energy,texture:musicStory.texture,harmony:musicStory.harmony,grid:audioFrame.g,cue:!!musicStory.major,forced:sampleStep?.ensemble,directed:masterAuto&&masterPlan?.family==='ensemble'?masterPlan:null,beat:musicStory.beat,maxCopies:copyCapacity(),forcedDuration:Math.max(28,(sampleStep?.duration||45)-testSettle-5)});
   if(!passage&&!sceneState.changing&&sceneKind==='portrait'&&sceneMix[1]>.98&&geometry.roomShape<.025&&geometry.headShape<.025&&geometry.roomField.every(x=>Math.abs(x)<.02)&&geometry.roomMatrix.every((x,i)=>Math.abs(x-(i%4===0?1:0))<.02)){ensemble.slots=constrainPortraitCopies(ensemble.slots,subjectPose,sceneMix[2],geometry);}
-  objectFrame=objectDirector.update(paused?0:compositionDt,{reduced:reduce,dissolve:solo?.group?Number($('dissolve').value)/100:0,auto:masterAuto&&!manualMode&&(!sampleStep||sampleStep.scene==='auto'),allowed:!introActive&&!passage&&!sceneState.changing&&(!reduce||!!sampleStep?.inspect)&&(!sampleStep?.lightOnly||!!sampleStep?.object)&&geometry.peel<.12&&celestial.amount<.03&&!ensemble.slots.some(c=>c.opacity>.1),forced:sampleStep?.object,inspect:!!sampleStep?.inspect,fixedLight:!!sampleStep?.lightOnly,progress:sampleStep?.inspect?.5:sampleStep?Math.max(0,(testState.age-testSettle)/Math.max(1,sampleStep.duration-testSettle)):0,plan:masterPlan,mix:sceneMix,pose:subjectPose,pupils:activeFace.pupils,geometry,roomOffset:presentedRoomOffset(),roomShape:geometry.roomShape,headShape:geometry.headShape,peel:geometry.peel,beat:musicStory.beat,energy:musicStory.energy});
+  objectFrame=objectDirector.update(paused?0:compositionDt,{reduced:reduce,dissolve:solo?.group?Number($('dissolve').value)/100:0,auto:masterAuto&&!manualMode&&(!sampleStep||sampleStep.scene==='auto'),allowed:!introActive&&!passage&&!sceneState.changing&&(!reduce||!!sampleStep?.inspect)&&(!sampleStep?.lightOnly||!!sampleStep?.object)&&geometry.peel<.12&&celestial.amount<.03&&!ensemble.slots.some(c=>c.opacity>.1),forced:sampleStep?.object,inspect:!!sampleStep?.inspect,fixedLight:!!sampleStep?.lightOnly,progress:objectProgress(sampleStep,sampleStep?.inspect?.5:sampleStep?Math.max(0,(testState.age-testSettle)/Math.max(1,sampleStep.duration-testSettle)):0,compositionDt),plan:masterPlan,mix:sceneMix,pose:subjectPose,pupils:activeFace.pupils,geometry,roomOffset:presentedRoomOffset(),roomShape:geometry.roomShape,headShape:geometry.headShape,peel:geometry.peel,beat:musicStory.beat,energy:musicStory.energy});
   presentedFade=presentedObjectFade(objectFrame,sortedSubjects.objectSlots,budget,presentedFade,compositionDt,nonHeadOpening()&&nonHeadOpeningAge()<.20||!!sampleStep?.inspect,sortedSubjects.objectSlotGroups);
   const autoFilaments=!manualMode&&!introActive&&$('autoPhases').checked?openingBuild()*Math.max((phaseIndex===7||phaseIndex===6? .85: .0)*Math.sin(Math.PI*clamp(scoreProgress)),responseWeight(2)*(.18+.67*smoothstep(.08,.55,visual.shape))+.20*musicStory.texture+.22*artProfile.strings+.13*musicStory.harmony+.15*intent.texture*intent.particles):0;const filamentTarget=paused||reduce||passage?0:sampleStep&&sampleStep.scene!=='auto'&&!introActive?(sampleStep.filament?sampleEnvelope*.95:0):Math.max(Number($('filaments').value)/100,masterGain('texture')*autoFilaments*(.28+.72*smoothstep(.20,.65,visual.shape)));filamentMix=mix(filamentMix,filamentTarget,1-Math.exp(-dt/3.2));
   repairSmooth=mix(repairSmooth,repairTarget(),1-Math.exp(-dt*(introActive?3.0:1.45)));geometryAudio=geometryAudio.map((v,i)=>mix(v,audioFrame.b[i]*(protectedArrival()?arrivalEnvelope().material:1),1-Math.exp(-dt*2.6)));smoothedMotion=slew(smoothedMotion,effectiveMotion()*(protectedArrival()?arrivalEnvelope().geometry:1),dt,3,.28);geometryRhythm=geometryRhythm.map((v,i)=>mix(v,(manualMode?Math.max(audioFrame.r[i],i===0?beatAccent:0):i===0?musicStory.space*.32:i===1?musicStory.register*.28:i===2?musicStory.strand*.40:0)*(!manualMode?Math.max(.15,openingBuild()):1),1-Math.exp(-dt*(audioFrame.r[i]>v?7:4))));visual.spin=!introActive&&visual.shape>.001?phase*.028:0; lightingLook=lightingDirector.update(paused?0:compositionDt,{enabled:!manualMode&&!reduce&&!paused&&$('lighting').checked&&$('autoPhases').checked&&(!testState||sampleStep?.scene==='auto'||sampleStep?.lightLook!=null||sampleStep?.portraitLook!=null||sampleStep?.roomLight!=null||!!sampleStep?.forceEyes),active:musicPresence>.10,opening:introActive||nonHeadOpening()&&nonHeadOpeningAge()<12,locked:!!passage||sceneState.changing||!masterPermission('allowLight'),head:sceneMix[3],story:{...musicStory,impactLight:musicStory.impactLight*masterGain('light'),beat:musicStory.beat*masterGain('light')},profile:artProfile,cue:!!musicStory.major||intent.phraseChanged,forced:sampleStep?.lightLook??null,portraitForced:sampleStep?.portraitLook??null,roomForced:sampleStep?.roomLight??null,forceEyes:!!sampleStep?.forceEyes,snap:!!sampleStep?.inspect&&!!sampleStep?.lightOnly});eyeGlow=paused||reduce||!$('lighting').checked?0:lightingLook.eye;const priorColorDrift=glitchColorDrift;visual.glitch=glitchFrame(compositionDt,measured);if(sampleStep&&!sampleStep.openingDemo&&sampleStep.scene!=='auto'&&!introActive){glitchColorDrift=0;visual.glitch=0;}if(!manualMode&&!paused&&!reduce)glitchColorDrift=slew(priorColorDrift,glitchColorDrift,dt,4,.08);renderedDarkness=slew(renderedDarkness,darknessTarget(),dt,manualMode?.25:6,manualMode?2:.10);if(paused||reduce||visual.name==='Still')visual.glitch=0;subjectFx=subjectDirector.update(paused?0:compositionDt,{allowed:!introActive&&!paused&&!reduce&&!manualMode&&$('autoPhases').checked&&$('glitchStyle').value==='auto'&&!passage&&!sceneState.changing&&(sceneMix[1]>.85||sceneMix[3]>.85)&&celestial.amount<.02&&(!testState||sampleStep?.scene==='auto'||!!sampleStep?.subjectFx),weights:fxWeights,story:musicStory,cue:!!musicStory.major||intent.phraseChanged,forced:sampleStep?.subjectFx,forcedEffect:sampleStep?.subjectEffect??null,directed:masterAuto&&masterPlan?.family==='optics'&&subjectEffectIndices.includes(masterPlan.variant)?masterPlan:masterAuto&&masterPlan?.family==='ensemble'&&ensemble.slots.some(c=>c.opacity>.25)?{...masterPlan,variant:[6,9,29,30,39,41,26,14][masterPlan.id%8]}:null,master:masterAuto,head:sceneMix[3]>.40,room:sceneMix[1]>.65,copies:ensemble.slots.filter(c=>c.opacity>.25).length,progress:masterPlan?.progress??(sampleStep?Math.min(1,testState.age/sampleStep.duration):.5),performance:Math.max(frameMean,gpuFrameMs)});if(subjectFx.active&&(ensemble.pile>.10||ensemble.slots.some(c=>c.opacity>.10))&&['copy','region'].includes(subjectFx.scope))subjectFx={...subjectFx,scope:'head',slot:0};if(objectFrame.slots.some(s=>s.opacity>.04)&&!passage&&!paused&&!reduce&&!manualMode&&(sampleStep?.objectEffect!=null||masterAuto&&masterPlan?.family==='optics'&&subjectEffectIndices.includes(masterPlan.variant))){const k=sampleStep?.objectEffect??masterPlan.variant,amount=(sampleStep?.objectEffect!=null?.8:fxWeights[k]||0)*Math.max(...objectFrame.slots.map(s=>s.opacity));if(amount>.003){const h=new Float32Array(43),r=new Float32Array(43),g=Float32Array.from(fxWeights);h[k]=amount;g[k]*=1-Math.max(...objectFrame.slots.map(s=>s.opacity));if(sampleStep?.objectEffect!=null)g.fill(0);subjectFx={active:true,scope:'object',objectSlot:sampleStep?.objectSlot??(masterPlan?.id%2?activeObjectSlot(objectFrame,0):activeObjectSlot(objectFrame,1)),key:'object:'+objectFrame.mode+':'+k+':'+(sampleStep?.objectSlot??(masterPlan?.id%2?activeObjectSlot(objectFrame,0):activeObjectSlot(objectFrame,1))),seed:17,head:h,room:r,global:g,temporal:[12,16,17,42].includes(k)};}}
@@ -1165,13 +1166,48 @@ function advancePassage(dt){
 // Direct guided selection is a test fixture, not an automatic scene transition.
 function setTestView(kind,values){const v=kind==='room'?{eye:[-.65,.68,1.60],aim:[-.65,-2.60,1.45],fov:75}:kind==='portrait'?{eye:[-.65,.68,1.60],aim:[-.65,-.55,1.45],fov:65}:kind==='interior'?headView(0,kind,values[2],0,headPose(0,values),null,null,values[0]):{eye:[-.65,-4.35,1.52],aim:[-.65,-.60,1.48],fov:48};const d=sub(v.aim,v.eye);camera.eye=v.eye.slice();camera.target=v.eye.slice();camera.yaw=camera.wantYaw=Math.atan2(-d[0],-d[1]);camera.pitch=camera.wantPitch=Math.atan2(d[2],Math.hypot(d[0],d[1]));camera.fov=camera.wantFov=v.fov;camera.roll=stuntRoll=stuntPitch=0;camera.velocity=[0,0,0];cameraMotion.reset();}
 function resetInspectionView(){if(!cameraInputAllowed()||!testRun)return;stopAuto();setTestView(sceneKind,sceneMix);keys.clear();sortDirty=true;frameDirty=true;}
-function guidedSubjectPresented(step){
- if(!step?.inspect||step.layerAudit)return true;
- if(!visible)return false;
- if(step.object){const group=step.object.startsWith('sponge')?14:step.object.startsWith('cheese')?13:step.object.startsWith('can')?12:11;return (sortedSubjects.objectSlots||[]).some((n,i)=>n>0&&sortedSubjects.objectSlotGroups?.[i]===group);}
- return (step.scene==='room'||step.scene==='portrait'||step.scene==='interior'?sortedSubjects.room>0:true)&&(step.scene!=='room'?sortedSubjects.head>0:true);
+// A successful submission is evidence of the intended source, never pixel or effect approval.
+let chapterFrameReceipt=null,chapterQualified=false,preRoll=0;
+function objectProgress(step,progress,dt){
+ // Forced props have zero opacity at age zero. Prepare their authored entrance
+ // without awarding chapter time before a matching slot has actually drawn.
+ if(step?.object&&!step.inspect&&!chapterQualified&&!paused&&!reduce)
+  preRoll=Math.min(.13,preRoll+Math.max(0,dt)/Math.max(1,step.duration-testSettle));
+ return Math.max(progress,preRoll);
 }
-function updateTest(dt,now){if(!testRun)return null;const state=testRun.update(ready&&!paused&&!introActive&&guidedSubjectPresented(testState?.step)?dt:0,{holdFinish:!!passage||!!passageRecovery||now<testPassageHoldUntil});const step=state.step;if(state.entry){
+function captureChapter(){
+ const step=testState?.step;
+ if(!step||!testRun||!frameCurrent()||testRun.index!==testState.index||introActive)return null;
+ const head=sceneMix[3]>=.003&&sortedSubjects.headPrimary>0;
+ const room=sceneMix[1]>=.003&&sortedSubjects.roomBase>0;
+ const dark=lightingLook.spatial?.roomName==='Blackout'&&sceneMix[1]>.5;
+ const cloud=!!step.cloud&&visual?.shape>0;
+ if((dark||cloud)&&step.scene!=='auto'&&!step.cloud&&step.roomLight==null&&!chapterQualified)return null;
+ const has=g=>objectFrame.slots.some((slot,i)=>slot.group===g&&slot.opacity>.002&&sortedSubjects.objectSlots?.[i]>0&&sortedSubjects.objectSlotGroups?.[i]===g);
+ const base=step.scene==='room'?room:step.scene==='head'?head:step.scene==='auto'?head||room||[11,12,13,14].some(has):head&&room;
+ let correct=base;
+ if(step.layerAudit)correct=!!lastLayerReport&&step.layerGroups.some(g=>g===3?sortedSubjects.repair>0:g>=6?sortedSubjects.lights>0:roomSourceLayers.some(l=>l.group===g&&lastLayerReport[l.id]>0));
+ else if(step.passage&&chapterQualified)correct=head||room;
+ else if(step.object){
+  const groups=step.object==='both-room'?[11,12]:[{ball:11,can:12,cheese:13,sponge:14}[step.object.split('-')[0]]];
+  correct=groups.every(has)&&(step.scene!=='room'||room);
+  // After a verified entrance a scripted fade-out can return to its host.
+  if(chapterQualified&&!step.inspect&&testState.age>=testSettle+.84*(step.duration-testSettle)&&base)correct=true;
+ }
+
+ if(!correct)return null;
+ return Object.freeze({frame:frameTicket,step,run:testRun,index:testState.index,mode:dark?'blackout':cloud?'cloud':'source'});
+}
+function guidedSubjectPresented(step){
+ const r=chapterFrameReceipt;
+ return !!r&&r.step===step&&r.run===testRun&&r.index===testRun?.index&&r.frame===frameTicket&&frameCurrent();
+}
+function chapterTick(dt){
+ if(!ready||paused||introActive||document.hidden||!guidedSubjectPresented(testState?.step))return 0;
+ // The last successful frame can remain on screen at a lower draw rate than RAF.
+ return dt;
+}
+function updateTest(dt,now){if(!testRun)return null;const state=testRun.update(chapterTick(dt),{holdFinish:!!passage||!!passageRecovery||now<testPassageHoldUntil});const step=state.step;if(state.entry){chapterQualified=false;chapterFrameReceipt=null;preRoll=0;
  testCameraOverride=false;testPassageHoldUntil=0;presentedFade=[0,0];presentedPeel=0;keys.clear();pointers.clear();dragging=false;lastPinch=0;roomArrivalPose=null;sceneHandoff=objectShot=null;visibilityWatch.reset();cameraMotion.reset();cameraIntent.reset();
  cancelPassage(true);passageScreenSpill=0;roomCloudRetired=false;headHandoff=null;viewRecoverUntil=0;eyeRoomDone=false;geometryDirector.reset();geometry=neutralGeometry();cloudGuard.reset();celestialDirector.reset();celestial={values:[0,0,0,0],motion:[0,0,0],amount:0,name:''};ensembleDirector.reset();ensemble={slots:[],strength:0,extent:0,kind:'',fast:0};objectDirector.reset();objectFrame=objectDirector.update(0,{mix:sceneMix,allowed:false});subjectDirector.reset();subjectFx={active:false,global:null};materialDirector.reset();lightingDirector.reset();fxWeights.fill(0);fxTargets.fill(0);fxTransition.reset();opticalPhrasing.reset();opticalSerial=-1;historyValid=false;laneHistoryValid=false;effects?.reset();renderCostScale=1;manualMorph=0;visual=null;filamentMix=0;poseRelease=null;poseClock=0;headClock=step.route??0;portraitShots.reset();roam.leg=null;stunt=null;transition=null;orbitAnchor=null;orbitMix=0;returningOrbit=false;stuntRoll=stuntPitch=0;roomArrivalHold=0;lastManual=-Infinity;autoResumeAt=0;testSettle=0;introActive=false;publicCloudOpening=false;cloudFirstStarted=false;starterBridgeAge=0;introTime=INTRO_END;openingAge=INTRO_END+40;introPresented=false;
  if(step.scene!=='auto'){sceneMixer.adopt(step.scene,layouts[step.scene],step.scene);sceneState=sceneMixer.update(0);sceneKind=sceneState.kind;sceneMix=sceneState.values;subjectPose=headPose(0,sceneMix);repairSmooth=sceneMix[1]>.003?1:0;setTestView(sceneKind,sceneMix);}else sceneMixer.setMode('auto');$('sceneChoice').value=step.scene;

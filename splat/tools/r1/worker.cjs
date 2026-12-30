@@ -36,4 +36,3 @@ gl.bufferSubData=()=>error=1;assert.throws(()=>uploadIds(list));assert.equal(idB
  await run('review-next1-load-worker.js','head','normals.bin');await run('review-next1-load-worker.js','ball','soccer-ball.spz');
  await run('review-next1-load-worker.js','full');await run('review-next1-room-load-worker.js','v39');
 })().catch(e=>{console.error(e);process.exitCode=1});
-
