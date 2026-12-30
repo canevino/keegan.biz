@@ -1,3 +1,4 @@
+import './r1-identity.js?v=r1a';
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
@@ -401,7 +402,24 @@ const paletteTransition=createPaletteTransition(7.5);let paletteTime=0,backgroun
 let idUploadBuffers=[],idUploadIndex=0,idCapacity=[0,0];
 // Density belongs to the uploaded ID list, not the next requested sort.
 let presentedObjectSamples={counts:[],groups:[]};
-function uploadIds(list){if(!idUploadBuffers.length)idUploadBuffers=[idBuffer,gl.createBuffer()];idUploadIndex=1-idUploadIndex;idBuffer=idUploadBuffers[idUploadIndex];gl.bindBuffer(gl.ARRAY_BUFFER,idBuffer);if(list.byteLength>idCapacity[idUploadIndex]){idCapacity[idUploadIndex]=Math.ceil(list.byteLength/262144)*262144;gl.bufferData(gl.ARRAY_BUFFER,idCapacity[idUploadIndex],gl.DYNAMIC_DRAW);}gl.bufferSubData(gl.ARRAY_BUFFER,0,list);}
+function uploadIds(list){
+ if(!(list instanceof Uint32Array)||!list.length||gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('Unsafe upload state');
+ if(!idUploadBuffers.length)idUploadBuffers=[idBuffer,gl.createBuffer()];
+ const next=1-idUploadIndex,target=idUploadBuffers[next];
+ if(!target||target===idBuffer)throw Error('Missing inactive buffer');
+ try{
+  gl.bindBuffer(gl.ARRAY_BUFFER,target);
+  if(list.byteLength>idCapacity[next]){
+   const capacity=Math.ceil(list.byteLength/262144)*262144;
+   gl.bufferData(gl.ARRAY_BUFFER,capacity,gl.DYNAMIC_DRAW);
+   if(gl.getError()!==gl.NO_ERROR||gl.isContextLost())throw Error('Index allocation failed');
+   idCapacity[next]=capacity;
+  }
+  gl.bufferSubData(gl.ARRAY_BUFFER,0,list);
+  if(gl.getError()!==gl.NO_ERROR||gl.isContextLost())throw Error('Index upload failed');
+ }catch(error){idCapacity[next]=0;gl.bindBuffer(gl.ARRAY_BUFFER,idBuffer);throw error;}
+ idBuffer=target;idUploadIndex=next;
+}
 function rawAmount(){if(sceneMix[1]>.003&&(roomArrivalHold>0||passage||sceneState.changing||sceneKind==='interior'))return 0;return Math.max(ease((orbitMix-.10)/.60),visual?.raw||0);}
 function arrivalRepairGate(){return passage||roomArrivalHold>0?1:reduce||manualMode||!musicStarted?1:introActive?easeSine((introTime-8.6)/3.4):1;}
 function repairTarget(){return arrivalRepairGate()*(1-.42*ease(((geometry?.roomShape||0)-.87)/.13));}
@@ -643,20 +661,29 @@ function texture(unit,internal,format,type,data){ gl.activeTexture(gl.TEXTURE0+u
 function initData(m){ total=m.n; texWidth=Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE)); texHeight=Math.ceil(total/texWidth); if(texHeight>gl.getParameter(gl.MAX_TEXTURE_SIZE)) throw Error('GPU texture limit is too small.'); texs=[texture(0,gl.RGBA32F,gl.RGBA,gl.FLOAT,m.positions),texture(1,gl.RGBA32UI,gl.RGBA_INTEGER,gl.UNSIGNED_INT,m.attr),texture(2,gl.RGBA32UI,gl.RGBA_INTEGER,gl.UNSIGNED_INT,m.sh)]; if(gl.getError()!==gl.NO_ERROR) throw Error('GPU allocation failed.'); ready=true;sceneLoading=false;window.roomMusic?.rendererReady?.();$("sceneChoice").disabled=false; $('loadText').textContent='Preparing first view…'; $('progress').value=90; if(!sourceReady())$('loading').hidden=true; sortDirty=true; }
 function effectiveMotion(){return clamp(Number($('motion').value)/100*(visual?.name==='Liquid'?1.35+sceneVariation.flow*.65:1)+fxValue('motionLayer')*.75+(musicArc*.25+dynamicLift*.65)*Number($('motion').value)/100,0,1.25);}
 // A restarted sorter decodes the same ordered manifest. Existing GPU data and audio stay resident.
+let loadSerial=0,residentGeometry=null,activeLoad=null;
 function startGeometryWorker(epoch,recovering){
- const w=new Worker('worker.js?v=84.55.9-sponge1');worker=w;clearTimeout(geometryWatchdog);
+ const serial=++loadSerial,variant='v33';
+ const identity=SplatR1.identity(geometryFiles,epoch,serial,variant,document.baseURI);
+ activeLoad=null;let accepted=false;
+ const w=new Worker('r1-worker.js?v=r1a');worker=w;clearTimeout(geometryWatchdog);
  const current=()=>epoch===sceneEpoch&&worker===w&&!failed;
  const onFailure=error=>{if(!current())return;if(ready){if(recovering){clearTimeout(geometryWatchdog);w.terminate();worker=null;sortRestartDeadline=performance.now()+Math.min(8000,1000*2**sortFailures);}else recoverSorter(performance.now());}else fail(error);};
  const arm=()=>{clearTimeout(geometryWatchdog);geometryWatchdog=setTimeout(()=>onFailure('Geometry download or decoding timed out.'),120000);};arm();
  w.onerror=e=>onFailure('Geometry worker: '+(e.message||'unknown error'));
  w.onmessageerror=()=>onFailure('Geometry worker message could not be decoded.');
- w.onmessage=e=>{if(!current())return;try{const m=e.data;
+ w.onmessage=e=>{if(!current()||e.currentTarget!==w||loadSerial!==serial)return;try{const m=e.data;
   if(m.type==='progress'){arm();if(recovering)sortRestartDeadline=performance.now()+120000;if(!recovering){$('progress').value=m.value;$('loadText').textContent=m.text;}}
-  if(m.type==='data'){clearTimeout(geometryWatchdog);if(recovering){if(m.n!==total)throw Error('Recovered geometry differs from resident scene');sortRestarting=false;sortDirty=true;sortSnapshot=null;lastSort=-Infinity;}else initData(m);}
-  if(m.type==='sort')uploadSort(m);
+  if(m.type==='data'){
+   if(accepted||m.n!==identity.total||!SplatR1.verifyLoadReceipt(identity,m.receipt))throw Error('Unverified decoded geometry');
+   if(recovering&&(!residentGeometry||residentGeometry.sceneEpoch!==epoch||residentGeometry.worker!==identity.worker||JSON.stringify(residentGeometry.rows)!==JSON.stringify(identity.rows)))throw Error('Recovery inventory changed');
+   accepted=true;clearTimeout(geometryWatchdog);if(recovering){if(m.n!==total)throw Error('Recovered geometry differs from resident scene');sortRestarting=false;sortDirty=true;sortSnapshot=null;lastSort=-Infinity;}else {initData(m);residentGeometry=identity;}
+   activeLoad=Object.freeze({owner:w,epoch,serial,identity});
+  }
+  if(m.type==='sort'&&accepted&&activeLoad?.owner===w)uploadSort(m);
   if(m.type==='error')onFailure(m.error);
  }catch(err){onFailure(err);}};
- w.postMessage({type:'load',files:geometryFiles,recovery:recovering});
+ w.postMessage({type:'load',epoch,serial,variant,files:geometryFiles,recovery:recovering});
 }
 function recoverSorter(now){
  if(failed||!geometryFiles)return;
@@ -692,7 +719,9 @@ function uploadSort(m){if(!sortPending||m.seq!==sortSeq)return;const now=perform
  // the destination gate has opened. Retain it and retry, without queuing twice.
  if(passage&&!passage.settle&&passage.roomReady&&sortPassageId===passage.id&&!destinationReady(passage.plan.prewarmHead,passage.plan.prewarm,{head:m.headVisible||0,room:m.roomVisible||0,lights:m.lightVisible||0,repair:m.repairVisible||0})){sortDirty=true;return;}
  if(!passage&&autoView()&&!lastSortWide&&m.visible<Math.min(sceneMix[3]>.1?6500:18000,budget*.025)&&visible>18000&&!headHandoff){lowViewSorts++;sortDirty=true;if(lowViewSorts>=2&&now>=viewRecoverUntil)recoverView(now);return;}else if(!lastSortWide)lowViewSorts=0;
- if(!m.visible){sortDirty=true;emptySorts++;if(emptySorts>=3&&autoView()&&now>=viewRecoverUntil){recoverView(now);emptySorts=0;}return;}emptySorts=0;sortFailures=0;lastLayerReport=m.layerReport||null;sortedSubjects={head:m.headVisible||0,room:m.roomVisible||0,repair:m.repairVisible||0,lights:m.lightVisible||0,copies:m.copyVisible||0,objects:m.objectVisible||0,objectSlots:m.objectSlots||[0,0,0,0],objectSlotGroups:m.objectSlotGroups||[0,0,0,0],peelPrepared:m.peelPrepared||0,peelBase:m.peelBaseVisible||0,peelCore:m.peelCoreVisible||0};if(passage&&!passage.settle&&sortPassageId===passage.id&&destinationReady(passage.plan.prewarmHead,passage.plan.prewarm))passage.roomReady=true;visible=m.visible;coverage=m.coverage||1;frameDirty=true;uploadIds(m.ids);presentedObjectSamples={counts:sortedSubjects.objectSlots,groups:sortedSubjects.objectSlotGroups};if(!$('loading').hidden){$('loading').hidden=true;notice('');}}
+ if(!m.visible){sortDirty=true;emptySorts++;if(emptySorts>=3&&autoView()&&now>=viewRecoverUntil){recoverView(now);emptySorts=0;}return;}if(!(m.ids instanceof Uint32Array)||m.ids.length!==m.visible)throw Error('Invalid index receipt');
+ uploadIds(m.ids);
+ emptySorts=0;sortFailures=0;lastLayerReport=m.layerReport||null;sortedSubjects={head:m.headVisible||0,room:m.roomVisible||0,repair:m.repairVisible||0,lights:m.lightVisible||0,copies:m.copyVisible||0,objects:m.objectVisible||0,objectSlots:m.objectSlots||[0,0,0,0],objectSlotGroups:m.objectSlotGroups||[0,0,0,0],peelPrepared:m.peelPrepared||0,peelBase:m.peelBaseVisible||0,peelCore:m.peelCoreVisible||0};if(passage&&!passage.settle&&sortPassageId===passage.id&&destinationReady(passage.plan.prewarmHead,passage.plan.prewarm))passage.roomReady=true;visible=m.visible;coverage=m.coverage||1;frameDirty=true;presentedObjectSamples={counts:sortedSubjects.objectSlots,groups:sortedSubjects.objectSlotGroups};if(!$('loading').hidden){$('loading').hidden=true;notice('');}}
 function drawSplats(start,count){ if(count<=0) return; gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER,idBuffer); gl.vertexAttribIPointer(0,1,gl.UNSIGNED_INT,4,start*4); gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,count); }
 // Small asynchronous readback of the final rendered image. No full-resolution
 // readback, and never override manual tests or an authored blackout.
@@ -1138,7 +1167,7 @@ async function loadScene(kind){
  if(solo?.group){introTime=INTRO_END;openingAge=INTRO_END+40;}
  const entry=introActive?(isHead()?openingHeadView(0,INTRO_HOLD,INTRO_END,sceneMix[2]).eye:introStart):isHead()?[C[0],C[1]-Math.max(.82,3.05*sceneMix[2]),C[2]+.10*sceneMix[2]]:stations.seat.eye;const arrivalView=introActive?(isHead()?openingHeadView(0,INTRO_HOLD,INTRO_END,sceneMix[2]):{eye:introStart,forward:[0,-Math.cos(-.137),Math.sin(-.137)],fov:66}):null;const initial=openingCameraPose({arrivalView,entry,head:isHead(),seat:stations.seat,center:C,prop:objectFrame.slots.find(p=>p.solo&&p.opacity>.002)});camera.eye=initial.eye.slice();camera.target=initial.eye.slice();camera.yaw=camera.wantYaw=initial.yaw;camera.pitch=camera.wantPitch=initial.pitch;camera.fov=camera.wantFov=initial.fov;camera.station='seat';cameraMotion.reset();cameraIntent.reset();visibilityWatch.reset();if(probeFence){gl.deleteSync(probeFence);probeFence=null;}roomArrivalPose=null;sceneHandoff=objectShot=null;emptySorts=0;blankRecoveryUntil=0;
  const names=isHead()?['inside','front','left','back','right','low']:['seat','room','doorway','back','kitchen','floor'];['seat','room','door','back','kitchen','floor'].forEach((id,i)=>$(id).textContent=names[i]);
- try{const readManifest=path=>fetch('assets/'+path+'?v='+(path==='object-manifest.json'?'84.55.9-sponge1':'84.54.3'),{signal:AbortSignal.timeout(30000)}).then(r=>{if(!r.ok)throw Error('Scene manifest missing: '+path);return r.json();}).then(validateSceneManifest);
+ try{const readManifest=path=>SplatR1.read(path).then(validateSceneManifest);
   const blank={files:[],source_layers:[]};
   const [roomManifest,headManifest,objectManifest]=await Promise.all([
     solo?blank:readManifest('manifest.json'),
@@ -1151,7 +1180,7 @@ async function loadScene(kind){
   headPointCount=headManifest.files.reduce((sum,f)=>sum+f.count,0);
   fixturePointCount=roomManifest.files.reduce((sum,f)=>sum+(f.group>=6&&f.group<=9?f.count:0),0);
   roomSourceLayers=roomManifest.source_layers.map((l,i)=>({...l,id:i+1}));roomSourceCount=roomSourceLayers.reduce((s,l)=>s+l.count,0);lastLayerReport=null;
-  geometryFiles=manifest.files.map(f=>({layers:roomSourceLayers.filter(l=>f.file===`v33-part-${l.part}-${l.group}.spz`).map(({id,count})=>({id,count})),file:new URL('assets/'+f.file+'?v='+f.sha256.slice(0,12),document.baseURI).href,group:f.group,count:f.count,windowBacking:f.synthetic==='window-light-backing',head:f.head===true,normalFile:f.head&&f.file==='maverick-head.spz'?new URL('assets/maverick-head-normals.bin?v=1c11638bfd371788',document.baseURI).href:null,additive:f.group===3}));startGeometryWorker(epoch,false);
+  geometryFiles=manifest.files.map(f=>({bytes:f.bytes,sha256:f.sha256,layers:roomSourceLayers.filter(l=>f.file===`v33-part-${l.part}-${l.group}.spz`).map(({id,count})=>({id,count})),file:new URL('assets/'+f.file+'?v='+f.sha256.slice(0,12),document.baseURI).href,group:f.group,count:f.count,windowBacking:f.synthetic==='window-light-backing',head:f.head===true,normalFile:f.head&&f.file==='maverick-head.spz'?new URL('assets/maverick-head-normals.bin?v=1c11638bfd371788',document.baseURI).href:null,additive:f.group===3}));startGeometryWorker(epoch,false);
  }catch(e){if(epoch===sceneEpoch)fail(e);}
 }
 async function start(){
