@@ -6,13 +6,13 @@ const semantic=/^(section|harmony|instrument-in|instrument-out|rise|fall|layer-i
 const priority=e=>e.type==='drop'?1.18:e.type==='buildup'?.83:e.type==='resolution'?.88:e.type==='section'?1:e.type==='harmony'?.83:e.type.startsWith('instrument-')?.86:e.type.startsWith('layer-')?.72:.76;
 // Only real analyzed events; pre-roll is used for slow visual changes, not for invented beats.
 export function createCueMemory(){
- let cues=[],last=null,serial=null,seen=[];
- return {reset(){cues=[];seen=[];last=null;serial=null;},update(time,events=[],active=true,key=null){
+ let cues=[],last=null,serial=null,seen=[],cueAnchor=null;
+ return {reset(){cues=[];seen=[];last=null;serial=null;cueAnchor=null;},update(time,events=[],active=true,key=null){
   if(!Number.isFinite(time))time=0;
-  if(!active||key!==serial||last!==null&&(time<last-.08||time-last>2)){cues=[];seen=[];last=null;serial=key;}
-  const previous=last;last=time;if(!active)return {major:null,planned:null,anticipation:0,lift:0,withdraw:0,harmonic:0,texture:0};
+  if(!active||key!==serial||last!==null&&(time<last-.05||time-last>.7)){cues=[];seen=[];last=null;serial=key;cueAnchor=null;}
+  const previous=last;last=time;if(!active)return {major:null,planned:null,anticipation:0,lift:0,withdraw:0,harmonic:0,texture:0};if(cueAnchor===null)cueAnchor=time;
   const lo=previous===null?time-.10:previous;
-  for(const e of events){if(!semantic.test(e.type)||!Number.isFinite(e.t)||!(e.strength>=.54)||Number.isFinite(e.confidence)&&e.confidence<.45||e.t<time-.35||e.t>time+18)continue;
+  for(const e of events){if(!semantic.test(e.type)||!Number.isFinite(e.t)||!(e.strength>=.54)||Number.isFinite(e.confidence)&&e.confidence<.45||e.t<Math.max(time-.35,cueAnchor-.001)||e.t>time+18)continue;
    const same=x=>x.type===e.type&&(x.band??-1)===(e.band??-1)&&(x.instrument??'')===(e.instrument??'')&&Math.abs(x.t-e.t)<.8;
    const old=cues.find(same);if(old){old.confirmed=time;if(e.strength>old.strength)old.strength=e.strength;continue;}if(seen.some(same))continue;cues.push({...e,confirmed:time});
   }

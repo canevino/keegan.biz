@@ -70,7 +70,7 @@ export function createCompositionDirector(random = Math.random) {
     if(cue&&t>cue.t+1.6)cue=null;
   }
   const occupancy = register(['portrait','architecture','layered','abstract']);
-  let opticalTurn=0;
+  let opticalTurn=0,lastOrdinarySky=null;
   const choices = new Map(), subjectExposure=register(primarySubjects), subjectSelections=register(primarySubjects);let subjectRecent=[];
   let number=0, current=null, rest=0, recent=[], lastSide=1, sideRun=0,lastAuxiliary=-Infinity,baseShotDue=false;
   let trioTurn=0,fullWait=0,firstFullDue=5+Math.floor(random()*4),shownSerpent=false;
@@ -81,6 +81,15 @@ export function createCompositionDirector(random = Math.random) {
     const previous = choices.get(tag) || {used:[], last:null, featured:false};
     let eligible = pool.filter(x => !previous.used.includes(x));
     if (!eligible.length) { previous.used=[]; eligible=pool.filter(x=>x!==previous.last); }
+    // The head/room pools share the visible sky motif history. A context switch
+    // must not immediately repeat the last sky merely because its local bag is new.
+    const ordinarySky=(tag==='head sky'||tag==='room sky');
+    if(ordinarySky&&lastOrdinarySky!==null&&pool.length>1&&eligible.includes(lastOrdinarySky)){
+      const other=eligible.filter(x=>x!==lastOrdinarySky);
+      // Defer the final remaining bag entry until another motif is shown; do
+      // not erase its eligibility or falsify the bag's no-replacement history.
+      eligible=other.length?other:pool.filter(x=>x!==lastOrdinarySky);
+    }
     if(highlight!==null&&!previous.featured&&(previous.used.length>=1||priority)&&eligible.includes(highlight))eligible=[highlight];
     if(tag==='optics'&&eligible.length&&opticalTurn++%2===0){
       const raster=eligible.filter(k=>[7,8,28].includes(k)), unusual=eligible.filter(k=>unusualOptics.has(k));
@@ -88,7 +97,8 @@ export function createCompositionDirector(random = Math.random) {
     }
     const k = weighted(eligible.length ? eligible : pool, affinity, random);
     if(k===highlight)previous.featured=true;
-    previous.used.push(k); previous.last=k; choices.set(tag,previous);
+    if(!ordinarySky||!previous.used.includes(k))previous.used.push(k); previous.last=k; choices.set(tag,previous);
+    if(ordinarySky)lastOrdinarySky=k;
     return k;
   }
   function pick(input) {
@@ -186,10 +196,15 @@ export function createCompositionDirector(random = Math.random) {
     return {id:++number,subject,family,variant,side:random()<.5?-1:1,count:0,length,age:0,progress:0,dominance:0,cue:'subject evolution',support:'color',target:subject==='room'?'room':'head',sign:1,region:0,axis:0};
   }
   function beginOpening(subject){subjectRecent=[subject];subjectSelections[subject]++;baseShotDue=subject==='head';if(subject==='ball'||subject==='can'||subject==='cheese'||subject==='sponge')current=directPlan(subject,'object','portrait');
-    else if(subject==='abstract')current=directPlan(subject,'celestial',4);
+    else if(subject==='abstract'){
+      // The opening's authored variant and readiness proof are unchanged.
+      // Count that visible candidate in both ordinary sky histories.
+      current=directPlan(subject,'celestial',4);lastOrdinarySky=4;
+      for(const tag of ['head sky','room sky'])choices.set(tag,{used:[4],last:4,featured:true});
+    }
     else if(subject==='room')current=directPlan(subject,'subject','room');
     if(current){current.opening=true;current.phase='enter';}return current;}
-  function reset(){trioTurn=0;current=null;opticalTurn=0;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
+  function reset(){trioTurn=0;current=null;opticalTurn=0;lastOrdinarySky=null;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
     openingDue={ensemble:3+Math.floor(random()*3),celestial:3+Math.floor(random()*3),peel:5};
     for(const k of families)debt[k]=deferred[k]=0;
     for(const k in occupancy)occupancy[k]=0;
