@@ -44,3 +44,14 @@ export function guidedRoomAdditive(step,{lighting=false,source=false,level=0}={}
  if(Object.keys(step).some(k=>!['name','scene','duration','roomLight','lightOnly','clean','inspect','fixedView'].includes(k)&&present(step[k])))return 0;
  return Math.min(.55,Math.max(0,level)*.65);
 }
+
+// The existing effects are post-processing optics. They must not unlock an
+// unrelated raw face recolor. Explicit manual/guided palette behavior remains old.
+export function calmCapturedGrade(input,{enabled=false,owned=false,sourceSHA='',rows=0}={}){
+ const prior=naturalHeadGrade(input);
+ if(!enabled||!owned||sourceSHA!=='9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf'||rows!==116112)return prior;
+ const {step,testRun,source,palette,manual,shape=0,peel=0}=input;
+ const automaticTest=step?.scene==='auto'&&Object.keys(step).every(k=>['name','scene','duration'].includes(k));
+ if(source||step?.sourceInspection||manual||palette!=='auto'||testRun&&!step?.openingDemo&&!automaticTest)return prior;
+ return (1-smooth(.08,.32,shape))*(1-smooth(.02,.20,peel));
+}
