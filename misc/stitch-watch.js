@@ -240,9 +240,22 @@ function botanicalPlantRole(chart,descriptor,grid,px,py,growth,pitch){
   if(u<0||u>=1||v<0||v>=1)return 0;
   // Entire trained chart, one or two connected roots, never cropped to side
   // rectangles or copied as independent plants. Outer woven rails are separate.
-  if(growth<1&&1-v>growth)return 0;
+
   const x=Math.floor(u*chart.width),y=Math.floor(v*chart.height);
-  return chart.data[y*chart.width+x]||0;
+  // Preserve thin stems over the area of a displayed stitch. Only use
+  // occupied source cells. A centre-only sample can cut a branch in two.
+  const dx=chart.width*pitch/w,dy=chart.height*.75*pitch/h;
+  const xs=Math.max(0,Math.ceil(u*chart.width-dx/2-.5));
+  const ys=Math.max(0,Math.ceil(v*chart.height-dy/2-.5));
+  const xe=Math.min(chart.width,u*chart.width+dx/2-.5);
+  const ye=Math.min(chart.height,v*chart.height+dy/2-.5);
+  let mark=chart.data[y*chart.width+x]||0;
+  for(let row=ys;row<ye;row++)for(let col=xs;col<xe;col++){
+    const ink=chart.data[row*chart.width+col];
+    if(ink>=3)return ink;
+    if(ink&&!mark)mark=ink;
+  }
+  return mark;
 }
 function botanicalRole(shot,grid,px,py,pitch){
   const plan=shot.botanical,cache=shot.botanicalCharts;if(!plan||!cache)return 0;
@@ -350,9 +363,35 @@ export function centralSymbolRole(symbol,designs,px,py,side,time,weight){
   if(symbol.name==='Claddagh')return f(Math.round(x*23),Math.round(y*15),0);
   return f(Math.round(x*9+8),Math.round(y*8-1),0);
 }
+// Horse ink is a separate moving counted layer, not a frozen endpoint in
+// the field morph. Test the original mask at every current projected pose.
+export function watchHorseInk(shot,media,frame,grid,s,pitch,designs){
+  const r=shot.roles,min=Math.min(grid.width,grid.height),px=s.x*pitch,py=s.y*.75*pitch;
+  for(const horse of shot.horses||[]){
+    const width=horse.size*min,height=width*media.height/media.width;
+    if(!(width>0))continue;
+    const u=.5+(px-horse.x*grid.width)/width,v=.5+(py-horse.y*grid.height)/height;
+    const presence=horse.presence??shot.horsePresence??1;
+    const reveal=Math.min(.96,.18+.65*Math.hypot((u-.5)*1.25,(v-.5)*1.15));
+    if(presence<=0||presence<1&&presence<reveal)continue;
+    const ink=sampleMask(media,frame,horse.mirror?1-u:u,v,Math.floor(media.width*pitch/width*.30));
+    if(ink<46)continue;
+    if(ink>=82){
+      const a=designs[shot.cue.horsePattern]||blankChart,b=designs[shot.next.horsePattern]||blankChart;
+      const chart=motifRole(a,b,s.x,s.y,shot.p)!=='ground';
+      if(chart){
+        const alt=shot.horseAlt===undefined?(shot.horseAlt=['border','field'].find(k=>contrastYarn(r[k],r.ground)>=3&&Math.hypot(...[0,2,4].map(i=>parseInt(r[k].slice(i,i+2),16)-parseInt(r.ink.slice(i,i+2),16)))>=35)||null):shot.horseAlt;
+        if(alt)return alt;
+      }
+    }
+    return 'ink';
+  }
+  return null;
+}
 export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   const r=shot.roles,min=Math.min(grid.width,grid.height),px=s.x*pitch,py=s.y*.75*pitch;
   const mx=s.x,my=s.y;
+  shot.part=2;
   const aFrame=shot.cue.outerFrame!==false,bFrame=shot.next.outerFrame!==false,frameWeight=(aFrame?1:0)*(1-shot.p)+(bFrame?1:0)*shot.p;
   const frameRole=frameWeight>.01?watchFrame(grid,s,pitch,shot.cue.outerShape,shot.next.outerShape,shot.p):{role:null};
   // Rails emerge from counted rows, not an opacity wipe. Unframed cloth extends to the edge.
@@ -365,6 +404,7 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
     const active=shot.p<.5?shot.cue:shot.next,accent=active.borderStyle==='carnation'&&frameRole.horizontal&&py>0?r.ink:r.border;
     return motifRole(a,b,frameRole.along,frameRole.depth,shot.p)==='ground'?r.ground:accent;
   }
+  shot.part=3;
   const a=designFor(shot.cue,designs,shot.botanicalReadyFrom),b=designFor(shot.next,designs,shot.botanicalReadyTo);
   const role=motifRole(a,b,mx,my,shot.p);
   const readable=shot.readableRoles||(shot.readableRoles=Object.fromEntries(Object.keys(r).map(k=>[k,k==='ground'||contrastYarn(r[k],r.ground)>=3?k:'ink'])));
@@ -388,16 +428,14 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
     const clearance=Math.abs(u-.5)<.68&&Math.abs(v-.5)<.78;
     if(horsePresence>0&&clearance)plantClear=false;
     if(horsePresence<=0)continue;
+    // Keep the dense field away from legs and negative spaces in the small pose.
+    if(active.layout==='miniature'&&Math.hypot((u-.5)/.69,(v-.5)/.76)<1)quiet=true;
     const reveal=Math.min(.96,.18+.65*Math.hypot((u-.5)*1.25,(v-.5)*1.15));
     if(horsePresence<1&&horsePresence<reveal)continue;
     const ink=sampleMask(media,frame,horse.mirror?1-u:u,v,Math.floor(media.width*pitch/width*.30));
-    if(ink>=46){
-      // The actual silhouette's low-coverage outside edge remains the strong
-      // ink yarn; genuine chart fill can occupy the denser interior strokes.
-      if(ink<82)return r.ink;
-      const a=designs[shot.cue.horsePattern]||blankChart,b=designs[shot.next.horsePattern]||blankChart,chart=motifRole(a,b,mx,my,shot.p)!=='ground';
-      if(chart){const alt=shot.horseAlt===undefined?(shot.horseAlt=['border','field'].find(k=>readable[k]===k&&Math.hypot(...[0,2,4].map(i=>parseInt(r[k].slice(i,i+2),16)-parseInt(r.ink.slice(i,i+2),16)))>=35)||null):shot.horseAlt;if(alt&&chart)return r[alt];}
-      return r.ink;
+    if(ink>=46&&!shot.skipHorseInk){
+      const role=watchHorseInk(shot,media,frame,grid,s,pitch,designs);
+      if(role)return r[role];
     }
     // If fitting is impossible, a close counted silhouette halo is safer than a clipped frame.
     const near=ink>14||localInkGuard(media,frame,horse.mirror?1-u:u,v,1.35*pitch/width,1.05*pitch/height)>44;
@@ -472,6 +510,7 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   }
   if(shot.interiorReady&&plantClear&&!plant){
     const mark=botanicalInteriorRole(shot.interiorChart,grid,px,py,pitch,sw);
+    if(mark)shot.part=5;
     if(mark)return r[mark===1?'border':mark===2?'ink':'field'];
   }
   if(!shot.interiorReady&&!plant&&plantClear&&sc.symbol&&sw>0&&Math.hypot(px,py)<min*.34){
@@ -488,6 +527,8 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   }
   // Reserve the strongest yarn for the horse; Botanical foliage/wood/fruit
   // reuse the same weighted palette, never independent plant colors.
+  shot.part=plant?4:1;
+  shot.stem=plant>=3;
   if(plant===-1)return r.ground;
   if(plant===4)return r.ink;
   if(plant===5)return r.border!==r.ink?r.border:r.field;

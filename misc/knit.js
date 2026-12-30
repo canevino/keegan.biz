@@ -1,5 +1,6 @@
-import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, botanicalInteriorClear, watchYarn } from '/misc/stitch-watch.js?v=watch12';
-import { makeTapestryDirector, projectTapestryLayout, projectTapestryTransition } from '/misc/stitch-tapestry-director.js?v=10';
+import { connect, entryPlan, rootFrame } from './stitch-score.js';
+import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, botanicalInteriorClear, watchYarn, watchHorseInk } from '/misc/stitch-watch.js?v=watch14';
+import { makeTapestryDirector, projectTapestryLayout, projectTapestryTransition } from '/misc/stitch-tapestry-director.js?v=11';
 import { captureLoopChart, loopAt, morphPitch, loopBlend, loopTile, motifLoopBlend, blendYarnColor } from '/misc/stitch-watch-transition.js?v=5';
 import { createWatchSound } from '/misc/stitch-watch-sound.js?v=watch2';
 import { finiteRecorderWebm } from '/misc/stitch-webm-duration.js?v=1';
@@ -818,7 +819,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   function discardCanvas(copy){if(copy){copy.width=copy.height=1;}}
   function clearWatchOutro(){
     clearTimeout(outroTimer);
-    if(watchOutro)discardCanvas(watchOutro.canvas);
+    if(watchOutro){discardCanvas(watchOutro.canvas);discardCanvas(watchOutro.restore);}
     watchOutro=null;
   }
   const WATCH_RETURN=3200;
@@ -864,8 +865,12 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   function beginWatchOutro(){
     clearWatchOutro();
     if(!viewer.open||!fullGrid||!watch?.media||reduced.matches)return;
-    const visible=watch.previewMorph||watch.grid;
+    const visible=watch.grid;
     watchOutro={canvas:copyWatchCanvas(preview),from:captureLoopChart(visible,visible?.pitch)||watch.priorChart,start:performance.now(),first:true,displayGrid:null,deferFit:false};
+    if((pausedAt!==null||!moving)&&!photo&&!video){
+      watchOutro.restore=watch.prior;
+      watch.prior=null;
+    }
     // A paused normal generator still needs its short return transition.
     if(!moving||pausedAt!==null||photo){
       const tick=()=>{if(!watchOutro||watch||!viewer.open||document.hidden)return;draw();if(watchOutro)outroTimer=setTimeout(tick,67);};
@@ -889,13 +894,9 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     if(!document.hidden){fitScreen();draw();}animate();
   }
   function watchPitchFor(grid){
-    const budget=Math.sqrt(grid.width*grid.height/(.75*32000));
-    const suitable=Math.min(pitch*.64,Math.min(grid.width,grid.height)/80);
-    return Math.max(budget,suitable);
+    return watch?.priorChart?.pitch ?? pitch;
   }
   function watchGridFor(grid){
-    // Independent fine jersey grid; the normal gauge, type, chart and panel
-    // remain untouched. Bound the denser swatch to ~32k yarn loops.
     const fine=watchPitchFor(grid);
     const result=layout(grid.width,grid.height,fine,'jersey');
     result.pitch=fine;return result;
@@ -915,7 +916,7 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     const priorExport=copyWatchCanvas(canvas),colors=activeYarns().slice();
     const priorExportChart=captureLoopChart(art,pitch);
     const state={prior,priorExport,priorChart,priorExportChart,previewMorph:null,exportMorph:null,elapsed:0,last:performance.now(),paused:false,bank:new Map(),controller:new AbortController(),media:null,deferFit:false,grid:null,exportGrid:null,sourceType:texture.value,botanicalCharts:new Map(),botanicalJobs:new Map(),botanicalFailed:new Set()};
-    try{state.director=makeTapestryDirector({seed:seedWatch(pattern.value,colors,globalThis.crypto?.getRandomValues?globalThis.crypto.getRandomValues(new Uint32Array(1))[0]:Math.floor(Math.random()*4294967296)),initialYarns:colors,initialPattern:pattern.value,palettes:[...wadaPalettes,['006a44','fdb913','c1272d']],designs,categories,viewport:{width:fullGrid.width,height:fullGrid.height,pitch:watchPitchFor(fullGrid)}});}
+    try{state.director=makeTapestryDirector({seed:seedWatch(pattern.value,colors,globalThis.crypto?.getRandomValues?globalThis.crypto.getRandomValues(new Uint32Array(1))[0]:Math.floor(Math.random()*4294967296)),initialYarns:colors,initialPattern:pattern.value,palettes:[...wadaPalettes,['006a44','fdb913','c1272d']],designs,categories,viewport:{width:fullGrid.width,height:fullGrid.height,pitch:priorChart?.pitch??pitch}});}
     catch(error){discardCanvas(prior);discardCanvas(priorExport);watchButton.textContent='try watch again';watchButton.title='Watch could not prepare this swatch';console.warn('Watch preparation failed',error?.message);return;}
     watch=state;transition=null;clearTimeout(timer);video?.pause();
     // Use the same first-party sound. Start both zero/active gain streams
@@ -980,31 +981,100 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     if(!group){if(state.bank.size>=22)state.bank.delete(state.bank.keys().next().value);group=[];state.bank.set(key,group);}
     return group[variant]??(group[variant]=tintTile(atlas[variant],color,width));
   }
-  function projectWatchShot(shot,grid){
+  function endpoint(shot,cue,ready,grid,media,frame,skipHorseInk=false) {
     const viewport={width:grid.width,height:grid.height,pitch:grid.pitch};
-    if((shot.cue.horseVisible&&!projectTapestryLayout(shot.cue,viewport))||(shot.next.horseVisible&&!projectTapestryLayout(shot.next,viewport)))return false;
-    const posed=projectTapestryTransition(shot.cue,shot.next,shot.p,viewport);
-    shot.horses=posed.horses;shot.ornaments=posed.ornaments;shot.horseLayout=posed.horseLayout;shot.horsePresence=posed.presence;
-    return true;
+    // Reserve the plant if the supplemental centre cannot clear its branches.
+    // Never cut the vine back to fit a numeral or a horse.
+    if(ready&&cue.botany&&!botanicalInteriorClear(shot.botanicalCharts.get(botanicalKey(cue.botany)),cue,grid,grid.pitch))
+      cue={...cue,symbol:null,horseVisible:false,innerFrame:false};
+    const pose=cue.horseVisible?projectTapestryLayout(cue,viewport):{horses:[],ornaments:[],layout:cue.horseLayout};
+    if(!pose)return null;
+    const still={cue,next:cue,layoutCue:cue,age:0,p:0,roles:cue.roles,skipHorseInk,
+      horses:pose.horses,ornaments:pose.ornaments,horseLayout:pose.layout,
+      horsePresence:cue.horseVisible?1:0,phase:cue.phase,overlay:0,
+      botanical:{from:cue.botany,to:null,p:0},botanicalCharts:shot.botanicalCharts,
+      botanicalReadyFrom:ready,botanicalReadyTo:ready};
+    const names=Object.keys(cue.roles),part=new Uint8Array(grid.cells.length),wood=new Uint8Array(part.length);
+    const role=grid.cells.map((cell,i)=>{
+      const color=watchYarn(still,media,frame,grid,cell,grid.pitch,designs);
+      const key=names.find(k=>cue.roles[k]===color);
+      if(key!=='ground')part[i]=still.part;
+      if(part[i]===4&&still.stem)wood[i]=1;
+      return key;
+    });
+    const chart={part,role,cue};
+    if(ready&&cue.botany)rootFrame(grid,chart,wood,cue.botany);
+    return chart;
+  }
+  function watchChart(shot,grid,media,frame){
+    if(!shot.p){
+      grid.bridge=null;
+      if(grid.rest?.cue!==shot.cue||grid.rest.frame!==frame){
+        const chart=endpoint(shot,shot.cue,shot.botanicalReadyFrom,grid,media,frame);
+        if(!chart)return null;
+        grid.rest={cue:shot.cue,frame,chart};
+      }
+      return grid.rest.chart.role;
+    }
+    if(grid.bridge?.cue!==shot.cue){
+      const a=endpoint(shot,shot.cue,shot.botanicalReadyFrom,grid,media,frame,true);
+      const b=endpoint(shot,shot.next,shot.botanicalReadyTo,grid,media,frame,true);
+      if(!a||!b)return null;
+      grid.bridge={cue:shot.cue,a,b,...connect(grid,a,b)};
+    }
+    const {a,b,when,clear}=grid.bridge;
+    const pose=projectTapestryTransition(a.cue,b.cue,shot.p,{width:grid.width,height:grid.height,pitch:grid.pitch});
+    const moving={...shot,cue:a.cue,next:b.cue,horses:pose.horses,horsePresence:pose.presence};
+    return when.map((t,i)=>{
+      const next=shot.p>=t,cleared=!next&&clear?.[i]&&shot.p>=clear[i],part=cleared?0:next?b.part[i]:a.part[i];
+      const role=next?b.role[i]:cleared?'ground':a.role[i];
+      // Botanical pixels and the outside rail remain authoritative.
+      return part===4||part===5||part===2?role:watchHorseInk(moving,media,frame,grid,grid.cells[i],grid.pitch,designs)||role;
+    });
   }
   function paintWatch(normal,context){
     const state=watch;if(!state?.media)return;
     const exporting=normal===art,key=exporting?'exportGrid':'grid';
     let grid=state[key];
     if(!grid||grid.width!==normal.width||grid.height!==normal.height)grid=state[key]=watchGridFor(normal);
-    const elapsed=state.elapsed,frame=frameAt(state.media,elapsed),shot=state.director.at(Math.max(0,elapsed-WATCH_DURATION));
+    const elapsed=state.elapsed,shot=state.director.at(elapsed);
     shot.botanicalCharts=state.botanicalCharts;prefetchWatchBotany(state,shot.index);
     // A missing/late botanical raster never produces a blank swatch; freeze
     // availability once a cue begins to reveal and retain the real field.
     if(state.lastBotanicalIndex>shot.index)state.botanicalDecisions?.clear();
     state.lastBotanicalIndex=shot.index;state.botanicalDecisions??=new Map();
-    const ready=(cue,freeze)=>{if(!cue.botany)return false;const key=botanicalKey(cue.botany),chart=state.botanicalCharts.get(key),valid=!!chart?.data&&chart.data.length===chart.width*chart.height&&chart.data.some(v=>v>0)&&botanicalInteriorClear(chart,cue,grid,grid.pitch);
+    const ready=(cue,freeze)=>{if(!cue.botany)return false;const key=botanicalKey(cue.botany),chart=state.botanicalCharts.get(key),valid=!!chart?.data&&chart.data.length===chart.width*chart.height&&chart.data.some(v=>v>0)&&Math.min(grid.width,grid.height)>28*grid.pitch;
       if(freeze&&!state.botanicalDecisions.has(cue.start))state.botanicalDecisions.set(cue.start,valid);
       return valid&&(state.botanicalDecisions.get(cue.start)??true);};
     shot.botanicalReadyFrom=ready(shot.cue,true);shot.botanicalReadyTo=ready(shot.next,shot.p>0);
     const prior=exporting?state.priorExport:state.prior;
-    if(elapsed===0&&prior){context.drawImage(prior,0,0,grid.width,grid.height);return;}
-    if(!projectWatchShot(shot,grid)){
+    const source=exporting?state.priorExportChart:state.priorChart;
+    const opening=source && elapsed<state.director.cues[0].length;
+    if(opening&&!shot.p){
+      context.drawImage(prior,0,0,grid.width,grid.height);
+      return;
+    }
+    const frame=frameAt(state.media,shot.clock);
+    let chart;
+    if(opening){
+      if(!grid.entry){
+        const target=endpoint(shot,shot.next,shot.botanicalReadyTo,grid,state.media,frame,true);
+        if(target){
+          const tiles=grid.cells.map(c=>loopAt(source,c.x*grid.pitch/grid.width,c.y*.75*grid.pitch/grid.height));
+          grid.entry={...entryPlan(grid,tiles,t=>yarnTileInfo.get(t)?.color,target),target};
+        }
+      }
+      chart=grid.entry?.target.role;
+      if(chart){
+        const pose=projectTapestryTransition({...shot.cue,horseVisible:false},grid.entry.target.cue,shot.p,{width:grid.width,height:grid.height,pitch:grid.pitch});
+        const moving={...shot,next:grid.entry.target.cue,horses:pose.horses,horsePresence:pose.presence};
+        grid.entry.motion=moving;
+      }
+    }else{
+      grid.entry=null;
+      chart=watchChart(shot,grid,state.media,frame);
+    }
+    if(!chart){
       // Preserve the admitted group, never crop a procession or shrink it
       // below the legibility floor in the fixed-size PNG export.
       if(exporting){
@@ -1015,21 +1085,14 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
       return;
     }
     context.fillStyle='#1c1017';context.fillRect(0,0,grid.width,grid.height);
-    const width=Math.ceil(grid.pitch*2),morphing=elapsed<WATCH_DURATION;
-    const morphKey=exporting?'exportMorph':'previewMorph',source=exporting?state.priorExportChart:state.priorChart;
-    for(const cell of grid.cells){
-      let color=watchYarn(shot,state.media,frame,grid,cell,grid.pitch,designs);
-      if(morphing&&source){const original=yarnTileInfo.get(loopAt(source,cell.x*grid.pitch/grid.width,cell.y*grid.pitch*.75/grid.height))?.color;
-        if(original){const p=Math.max(0,(elapsed/WATCH_DURATION-.42)/.58);color=blendYarnColor(original,color,p);}}
-      cell.shown=tileForWatch(state,color,cell.variant,grid.pitch);
-    }
-    if(morphing&&renderLoopMorph(state,morphKey,context,source,captureLoopChart(grid,grid.pitch),elapsed/WATCH_DURATION))return;
-    for(const cell of grid.cells)context.drawImage(cell.shown,cell.left,cell.top,width,width);
-    if(morphing)fallbackWatchBlend(context,prior,elapsed/WATCH_DURATION,grid.width,grid.height);
-    else{
-      state[morphKey]=null;
-      discardCanvas(state.prior);discardCanvas(state.priorExport);state.prior=state.priorExport=null;
-      state.priorChart=state.priorExportChart=null;state.morphTint?.clear();state.previewMorphColors=state.exportMorphColors=null;
+    const width=Math.ceil(grid.pitch*2);
+    for(const [i,cell] of grid.cells.entries()){
+      const part=opening?grid.entry.target.part[i]:0;
+      const horse=opening&&part!==2&&part!==4&&part!==5?watchHorseInk(grid.entry.motion,state.media,frame,grid,cell,grid.pitch,designs):null;
+      cell.shown=horse?tileForWatch(state,shot.roles[horse],cell.variant,grid.pitch)
+        : opening&&shot.p<grid.entry.when[i] ? grid.entry.tiles[i]
+        : tileForWatch(state,shot.roles[chart[i]],cell.variant,grid.pitch);
+      context.drawImage(cell.shown,cell.left,cell.top,width,width);
     }
   }
   function animateWatch(){
@@ -1128,7 +1191,13 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     if (fullGrid) {
       paint(fullGrid,previewCtx);
       if(watchOutro){const p=(performance.now()-watchOutro.start)/WATCH_RETURN;
-        if(p>=1){const defer=watchOutro.deferFit;clearWatchOutro();if(defer)queueMicrotask(fitScreen);}
+        if(p>=1){
+          const {deferFit,restore}=watchOutro;
+          if(restore&&restore.width===preview.width&&restore.height===preview.height)
+            previewCtx.drawImage(restore,0,0);
+          clearWatchOutro();
+          if(deferFit)queueMicrotask(fitScreen);
+        }
         else if(watchOutro.first){watchOutro.first=false;previewCtx.drawImage(watchOutro.canvas,0,0,preview.width,preview.height);}
         else if(!renderLoopMorph(watchOutro,'displayGrid',previewCtx,watchOutro.from,captureLoopChart(fullGrid,pitch),p))
           fallbackWatchBlend(previewCtx,watchOutro.canvas,p,preview.width,preview.height);
