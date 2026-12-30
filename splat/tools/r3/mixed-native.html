@@ -1,0 +1,18 @@
+<!doctype html><!-- Synthetic mixed media WebGL fixture, not actual scan reference acceptance. --><canvas id="c" width="480" height="360"></canvas><script type="module">
+import {createEffects} from '../../engine/review-next1-ui2-effects-asciitone1-emoji1.js';
+const cv=document.querySelector('canvas'),W=cv.width,H=cv.height,gl=cv.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true});
+const compile=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh;};
+const link=(v,f)=>{const p=gl.createProgram(),a=compile(gl.VERTEX_SHADER,v),b=compile(gl.FRAGMENT_SHADER,f);gl.attachShader(p,a);gl.attachShader(p,b);gl.linkProgram(p);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p;};
+const vs=`#version 300 es
+precision highp float;out vec2 uv;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
+const eff=createEffects(gl,link,vs,gl.createVertexArray(),()=>({value:0,checked:false}));eff.resize(W,H);gl.disable(gl.BLEND);
+const raw=new Uint8Array(W*H*4),mask=new Uint8Array(raw.length),blank=new Uint8Array(raw.length);
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=(y*W+x)*4;const r=Math.hypot((x-240)/150,(y-180)/130),a=Math.max(0,Math.min(1,(1-r)*18)),c=x<180?[13,17,20]:x<240?[185,60,27]:y>180?[225,180,90]:[65,130,190];raw.set([Math.round(c[0]*a),Math.round(c[1]*a),Math.round(c[2]*a),255],k);mask[k+3]=Math.round(a*255);}
+function upload(data){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,data);return t;}
+const source=upload(raw),coverage=upload(mask),zero=upload(blank);const pix=()=>{const a=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,a);return a;};
+gl.clearColor(.1,.2,.3,1);gl.clear(gl.COLOR_BUFFER_BIT);const prior=pix(),off=eff.renderInkCutout(source,coverage,0,10,false),afterOff=pix(),exactOff=prior.every((v,i)=>v===afterOff[i]); // replaced below with single capture
+const noMask=eff.renderInkCutout(source,zero,1,10,false),empt=pix(),emptyExact=empt.every((v,i)=>v===raw[i]);let t=performance.now(),ok=eff.renderInkCutout(source,coverage,1,10,false);gl.finish();let first=performance.now()-t;const durations=[];
+for(let i=0;i<8;i++){t=performance.now();ok=eff.renderInkCutout(source,coverage,1,10,false)&&ok;gl.finish();durations.push(performance.now()-t);}
+const out=pix();let changed=0,remote=0,edgeOutside=0,paper=0,ink=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=(y*W+x)*4,change=out[k]!==raw[k]||out[k+1]!==raw[k+1]||out[k+2]!==raw[k+2];if(change){changed++;const rr=Math.hypot((x-240)/150,(y-180)/130);if(rr>1.15)remote++;if(!mask[k+3])edgeOutside++;}if(out[k]>190&&out[k+1]>180&&out[k+2]>160)paper++;if(mask[k+3]&&out[k]<45&&out[k+1]<45&&out[k+2]<45)ink++;}
+window.result={ok,off,exactOff,noMask,emptyExact,changed,remote,edgeOutside,paper,ink,firstMs:first,p95Ms:durations.sort((a,b)=>a-b)[Math.ceil(.95*durations.length)-1],error:gl.getError(),available:eff.inkCutoutAvailable(false)};
+</script>
