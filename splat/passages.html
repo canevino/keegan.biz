@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-uUVt7C/GtriIbd3Ndmdba0zp/JQgrjJ/j2xOTjIegQQ='; script-src-attr 'none'; style-src 'sha256-z0C6BDaUhxod+ywNpwkgnDWQnjb6mRaHdzGx/6Hpbw4='; style-src-attr 'none'; connect-src 'none'; media-src 'none'; img-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Splat | abstract studies</title>
+<style>
+:root{color-scheme:dark;--ink:#11110f;--yellow:#fdb913;--green:#006a44;--light-green:#82cda6}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;background:var(--ink);color:var(--yellow);font:14px/1.35 Helvetica,Arial,sans-serif}
+canvas{display:block;width:100%;height:100dvh}canvas[hidden]{display:none!important}
+.controls{position:fixed;z-index:1;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:12px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:rgba(17,17,15,.94)}
+label,button,select{font:inherit;color:var(--yellow)}
+.field{display:flex;align-items:center;gap:8px}
+label{white-space:nowrap}.field label{color:var(--light-green)}
+button,select{background:var(--ink);border:1px solid var(--green);border-radius:0;min-height:44px;padding:8px 12px;cursor:pointer}
+select{max-width:min(48vw,250px)}button:hover,select:hover{border-color:var(--yellow)}button:disabled{opacity:.55;cursor:default}
+:where(button,select,input):focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+input[type=checkbox]{accent-color:var(--yellow);width:18px;height:18px;margin:0 6px 0 0;vertical-align:middle}
+#status{margin:0 0 0 auto;color:var(--light-green);min-width:110px}
+.explain{color:var(--yellow);margin:0;font-size:12px;flex-basis:100%}
+@media(max-width:520px){.field{flex-basis:100%}select{max-width:none;flex:1}#status{margin-left:0;flex-basis:100%}.explain{font-size:12px}}
+</style>
+</head>
+<body>
+<canvas hidden aria-label="Abstract procedural visual study"></canvas>
+<main aria-label="Abstract studies" class="controls">
+  <div class="field"><label for="study">Study</label><select id="study"></select></div>
+  <button id="next" type="button">Randomize</button>
+  <button id="off" type="button">Stop</button>
+  <label for="reduce"><input type="checkbox" id="reduce">Still</label>
+  <p id="status" role="status" aria-live="polite">Loading</p>
+  <p class="explain">Silent visual studies. No room or object scan, music or recording.</p>
+</main>
+<script type="module">
+import {createPassages} from './engine/passages.js';
+import {names} from './engine/passage-plan.js';
+const args=new URLSearchParams(location.search),canvas=document.querySelector('canvas'),select=document.querySelector('#study');
+const reduce=document.querySelector('#reduce'),next=document.querySelector('#next'),off=document.querySelector('#off'),status=document.querySelector('#status');
+reduce.checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
+for(const [i,n] of names.entries())select.add(new Option(n,i));
+select.add(new Option('Sequence (opt-in)',-1));select.value='0';
+let stage=null,stopped=true,contextLost=false,last=0,clock=0;
+function show(value){if(status.textContent!==value)status.textContent=value}
+function setStopped(value){stopped=value;off.textContent=value?'Start':'Stop'}
+function start(){
+ if(!stage||contextLost)return;const recipe=stage.choose(.5,+select.value);
+ if(recipe){setStopped(false);show(names[recipe.i])}
+}
+function stop(){if(stage)stage.off();setStopped(true);show('Stopped')}
+select.onchange=start;next.onclick=start;off.onclick=()=>stopped?start():stop();
+canvas.addEventListener('webglcontextlost',()=>{contextLost=true;setStopped(true);show('Graphics temporarily lost');select.disabled=next.disabled=off.disabled=true});
+canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;select.disabled=next.disabled=off.disabled=false;show('Ready. Press Start')});
+function diagnostic(t){return {energy:.5+.33*Math.sin(t*.34),tempo:112,confidence:.9,bands:[.5+.42*Math.sin(4*t),.5+.42*Math.cos(2*t),.35+.3*Math.sin(9*t)],accent:Math.exp(-10*(t%.54)),phrase:t%4<.12}}
+function run(now){
+ const ms=last?now-last:0;last=now;clock+=Math.min(ms,200)*.001;
+ if(stage&&!contextLost&&!stopped){
+  try{const data=stage.draw(ms,{...diagnostic(clock),reduce:reduce.checked,auto:select.value==='-1',cost:ms});if(data)show(names[data.recipe.i])}
+  catch(e){stage.off();setStopped(true);show('Graphics error. Try Start')}
+ }
+ requestAnimationFrame(run);
+}
+try{stage=createPassages(canvas,Number(args.get('seed')||41));start();requestAnimationFrame(run)}
+catch(e){setStopped(true);select.disabled=next.disabled=off.disabled=reduce.disabled=true;show('WebGL2 unavailable on this device')}
+</script>
+</body>
+</html>
