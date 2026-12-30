@@ -157,6 +157,41 @@ const presets={ambient:[82,0,86,70,42],club:[100,0,100,90,62],dissolve:[92,100,9
 let paused=false; let gpuFrameMs=16.7; let lastActualDraw=0; let historyValid=false; let phaseIndex=0, chapterTime=0, phaseFrom=null, visual=null, manualMorph=0, orbitAngle=0, orbitMix=0, orbitAnchor=null, orbitStyle=0, orbitDirection=1, lastOrbitStyle=-1;
 const C=[-.65,-.55,1.45];let headClock=0,headAngle=-Math.PI/2;const headSeat=[C[0],C[1]-.08,C[2]+.04];let introActive=!reduce,introTime=0;const INTRO_HOLD=.75,INTRO_END=25,INTRO_TRAVEL=INTRO_END-INTRO_HOLD;let roomArrivalHold=0;let introPresented=false;const introStart=[-.65,8.85,2.75],introExitVelocity=[0,-.17,0];let arrivalFinishedAt=-Infinity;let firstArcSign=Math.random()<.5?-1:1;const arrivalEnvelope=()=>portraitArrival(openingAge-INTRO_END);const protectedArrival=()=>openingSubject==='head'&&!introActive&&!manualMode&&!reduce&&isHead()&&openingAge<INTRO_END+15;
 let openingAge=0, musicStarted=false, sourceWaiting=true,publicCloudOpening=false,cloudFirstStarted=false,starterBridgeAge=0;let openingBridgeProof=null,openingBridgeWait=0;
+function createOpeningGradeClock(){
+ let age=0,last=null,proof=null;
+ const reset=()=>{age=0;last=null;proof=null;};
+ return {reset,interrupt(){last=null;},value(){return 1-easeSine((age-8)/12);},observe(now,receipt,candidate){
+  if(!Number.isFinite(now)||!receipt||!Number.isSafeInteger(receipt.epoch)||receipt.epoch<1||!Number.isSafeInteger(receipt.seq)||receipt.seq<1){last=null;return;}
+  if(proof&&proof.epoch!==receipt.epoch)reset();
+  if(!proof){if(!candidate){last=null;return;}proof={subject:candidate,epoch:receipt.epoch,seq:receipt.seq};last=now;return;}
+  if(!Number.isFinite(last)||now<=last||now-last>250){last=now;return;}
+  age=Math.min(20,age+(now-last)/1000);last=now;
+ }};
+}
+const openingGradeClock=createOpeningGradeClock();
+let openingGradeTickActive=false;
+function openingGradeAllowed(){return (!testRun||testState?.step?.openingDemo===true)&&!manualMode&&!paused&&!document.hidden&&$('roomPalette').value==='auto';}
+function openingGradeCandidate(){
+ if(introActive||sceneState.changing)return null;
+ const headReady=()=>sceneMix[3]>=.75&&geometry.headShape<.08&&celestial.amount<.03&&presentedFade[0]<.1&&sortedSubjects.headPrimary>0&&sortedSubjects.head>Math.min(12000,budget*.18);
+ const roomReady=()=>sceneMix[1]>=.75&&geometry.roomShape<.08&&sortedSubjects.roomBase>0;
+ const objectReady=(group,soloOnly)=>objectFrame.slots.some((s,i)=>s.solo&&s.group===group&&s.opacity>=.35&&s.cloud<=.20&&sortedSubjects.objectSlots?.[i]>=Math.max(1,Math.min(1800,Math.floor(budget*.018)))&&sortedSubjects.objectSlotGroups?.[i]===group)&&(soloOnly||presentedFade[0]>=.35);
+ if(solo?.group)return objectReady(solo.group,true)?solo.subject:null;
+ if(testState?.step?.openingDemo||openingSubject==='head'&&requestedScene==='auto'||solo?.group===0)return headReady()?'head':null;
+ if(requestedScene!=='auto')return sceneKind===requestedScene&&(requestedScene==='head'?headReady():requestedScene==='room'||requestedScene==='interior'?roomReady():requestedScene==='portrait'?headReady()&&roomReady():false)?requestedScene:null;
+ if(!openingBridgeProof||openingBridgeProof.epoch!==sceneEpoch||frameTicket.seq<openingBridgeProof.seq)return null;
+ if(openingBridgeProof.mode==='fallback-armed')return frameTicket.seq>openingBridgeProof.seq&&headReady()?'head':null;
+ if(openingBridgeProof.mode!=='submitted'||openingBridgeProof.subject!==openingSubject)return null;
+ const group={ball:11,can:12,cheese:13,sponge:14}[openingSubject];
+ return (openingSubject==='room'?roomReady():openingSubject==='abstract'?celestial.amount>=.30&&sortedSubjects.headPrimary>0:!!group&&objectReady(group,false))?openingSubject:null;
+}
+function observeOpeningGrade(now){
+ if(!openingGradeTickActive||!openingGradeAllowed()||!frameCurrent()||introActive){openingGradeClock.interrupt();return;}
+ const base=sortedSubjects.headPrimary>0||sortedSubjects.roomBase>0||objectFrame.slots.some((slot,i)=>slot.opacity>=.35&&sortedSubjects.objectSlots?.[i]>0&&sortedSubjects.objectSlotGroups?.[i]===slot.group);
+ if(!base){openingGradeClock.interrupt();return;}
+ openingGradeClock.observe(now,{epoch:frameTicket.epoch,seq:frameTicket.seq},openingGradeCandidate());
+}
+
 let silent=false;
 const sourceReady=()=>test||silent||['local','tab','mic','device'].includes(window.roomMusic?.source);
 // Keep the existing camera/opening clock offset for standalone shots. Their
@@ -323,7 +358,7 @@ function preset(name){
 }
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{preset(b.dataset.preset);lastManual=-Infinity;});
 ranges.forEach(k=>$(k).oninput=()=>{frameDirty=true;sortDirty=true;if(!manualMode&&k==='dissolve'&&Number($(k).value)>0){$('autoMove').checked=true;lastManual=-Infinity;} $(k+'Out').value=$(k).value; document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed','false'));});
-$('pauseEffects').onclick=()=>{paused=!paused;if(paused){orbitAnchor=null;orbitMix=0;roam.leg=null;camera.target=camera.eye.slice();camera.velocity=[0,0,0];cameraMotion.reset();camera.wantYaw=camera.yaw;camera.wantPitch=camera.pitch;camera.wantFov=camera.fov;}else{lastManual=-Infinity;roam.leg=null;} $('pauseEffects').setAttribute('aria-pressed',String(paused)); $('pauseEffects').textContent=paused?'resume effects':'pause effects';$('playToggle').textContent=paused?'play':'pause';$('playToggle').setAttribute('aria-pressed',String(!paused));};
+$('pauseEffects').onclick=()=>{openingGradeClock.interrupt();paused=!paused;if(paused){orbitAnchor=null;orbitMix=0;roam.leg=null;camera.target=camera.eye.slice();camera.velocity=[0,0,0];cameraMotion.reset();camera.wantYaw=camera.yaw;camera.wantPitch=camera.pitch;camera.wantFov=camera.fov;}else{lastManual=-Infinity;roam.leg=null;} $('pauseEffects').setAttribute('aria-pressed',String(paused)); $('pauseEffects').textContent=paused?'resume effects':'pause effects';$('playToggle').textContent=paused?'play':'pause';$('playToggle').setAttribute('aria-pressed',String(!paused));};
 $('playToggle').onclick=()=>{if(manualMode){$('pauseEffects').onclick();return;}if(!$('autoPhases').checked){$('autoPhases').checked=true;$('autoMove').checked=true;paused=false;lastManual=-Infinity;roam.leg=null;phaseFrom=visual||chapters[0];chapterTime=0;$('playToggle').textContent='pause';$('playToggle').setAttribute('aria-pressed','true');$('pauseEffects').textContent='pause effects';$('pauseEffects').setAttribute('aria-pressed','false');}else $('pauseEffects').onclick();};$('autoPhases').onchange=()=>{$('autoMove').checked=$('autoPhases').checked;lastManual=-Infinity;roam.leg=null;paused=false;$('playToggle').textContent=$('autoPhases').checked?'pause':'play';$('playToggle').setAttribute('aria-pressed',String($('autoPhases').checked));};
 preset('ambient'); phaseFrom=chapters[0]; $('autoMove').checked=!reduce; $('autoPhases').checked=!reduce;
 
@@ -955,7 +990,7 @@ const loc=new Map(); function u(p,n){ let m=loc.get(p); if(!m){m=new Map(); loc.
 let activeLightFrame=null,passageScreenSpill=0,roomCloudRetired=false;
 const roomZoneAudio=createRoomZoneAudio();let roomZoneSignal=[0,0,0,0];
 function tvSignalPresented(){return !!(roomStudy?.signal==='tv'&&!roomStudy.motion&&roomABGeometryRef===geometryFiles&&roomABReceipt?.integrity===true&&roomABReceipt.variant==='v39'&&roomABReceipt.manifestSHA===roomStudy.sha256&&roomABReceipt.geometryEpoch===sceneEpoch&&roomABReceipt.sorterEpoch===roomABSortEpoch&&tvSignalVerified&&tvSignalStamp?.epoch===sceneEpoch&&tvSignalStamp.sorterEpoch===roomABSortEpoch&&tvSignalStamp.seq>tvSignalEntrySeq&&tvSignalStamp.budget===budget&&!sortRestarting);}
-function uploadLightFrame(program){if(roomStudy?.signal==='tv'){const allowed=!!(tvSignalPresented()&&testRun&&testState?.step===tvSignalStep&&!paused&&!testState.step.sourceInspection&&!solo&&!manualMode&&!reduce&&!introActive&&!passage&&!passageRecovery&&!sceneState.changing&&sceneKind==='room'&&sceneMix[0]>.999&&sceneMix[0]<1.001&&sceneMix[1]>.999&&sceneMix[3]<.001&&!subjectFx.active&&!objectFrame.slots.some(s=>s.opacity>.002)&&Math.hypot(...sub(camera.eye,tvSignalCamera.eye))<.001);gl.uniform4fv(u(program,'tvSurfacePacket'),tvSignalPacket(tvSignalStamp,tvSignalRange,sceneEpoch,roomABSortEpoch,tvSignalEntrySeq,budget,testState?.age,allowed));}const step=testState?.step,source=step?.sourceInspection===true,palette=$('roomPalette').value,preview=!!(testRun&&$('testSequence').value==='preview'&&step?.inspect&&step?.clean&&!step.lightOnly);const neutralGrade=source?0:testRun?(preview?1:0):palette==='natural'?1:manualMode||palette!=='auto'?0:introActive?1:solo?.group===14?1-easeSine((soloEntryAge-8)/12):1-easeSine((openingAge-INTRO_END-8)/12);gl.uniform1i(u(program,'sourceInspection'),source?1:0);gl.uniform1f(u(program,'neutralGrade'),neutralGrade);const f=activeLightFrame;if(!f)return;gl.uniform1i(u(program,'relightEnabled'),!testState?.step.sourceInspection&&$('lighting').checked?1:0);gl.uniform1f(u(program,'relightBlend'),$('lighting').checked&&!testState?.step.sourceInspection?1:0);gl.uniform4fv(u(program,'roomLightPos[0]'),f.positions);gl.uniform4fv(u(program,'roomLightAxis[0]'),f.axes);gl.uniform4fv(u(program,'roomLightPlane[0]'),f.planes);gl.uniform4fv(u(program,'roomLightEnergy[0]'),f.room);gl.uniform4fv(u(program,'portraitLightEnergy[0]'),f.head);gl.uniform2fv(u(program,'relightAmbient'),f.ambient);gl.uniform4fv(u(program,'lightRoomFrame'),[...(presentedRoomOffset()),sceneMix[0]]);}
+function uploadLightFrame(program){if(roomStudy?.signal==='tv'){const allowed=!!(tvSignalPresented()&&testRun&&testState?.step===tvSignalStep&&!paused&&!testState.step.sourceInspection&&!solo&&!manualMode&&!reduce&&!introActive&&!passage&&!passageRecovery&&!sceneState.changing&&sceneKind==='room'&&sceneMix[0]>.999&&sceneMix[0]<1.001&&sceneMix[1]>.999&&sceneMix[3]<.001&&!subjectFx.active&&!objectFrame.slots.some(s=>s.opacity>.002)&&Math.hypot(...sub(camera.eye,tvSignalCamera.eye))<.001);gl.uniform4fv(u(program,'tvSurfacePacket'),tvSignalPacket(tvSignalStamp,tvSignalRange,sceneEpoch,roomABSortEpoch,tvSignalEntrySeq,budget,testState?.age,allowed));}const step=testState?.step,source=step?.sourceInspection===true,palette=$('roomPalette').value,preview=!!(testRun&&$('testSequence').value==='preview'&&step?.inspect&&step?.clean&&!step.lightOnly);const neutralGrade=source?0:testRun&&!step?.openingDemo?(preview?1:0):palette==='natural'?1:manualMode||palette!=='auto'?0:openingGradeClock.value();gl.uniform1i(u(program,'sourceInspection'),source?1:0);gl.uniform1f(u(program,'neutralGrade'),neutralGrade);const f=activeLightFrame;if(!f)return;gl.uniform1i(u(program,'relightEnabled'),!testState?.step.sourceInspection&&$('lighting').checked?1:0);gl.uniform1f(u(program,'relightBlend'),$('lighting').checked&&!testState?.step.sourceInspection?1:0);gl.uniform4fv(u(program,'roomLightPos[0]'),f.positions);gl.uniform4fv(u(program,'roomLightAxis[0]'),f.axes);gl.uniform4fv(u(program,'roomLightPlane[0]'),f.planes);gl.uniform4fv(u(program,'roomLightEnergy[0]'),f.room);gl.uniform4fv(u(program,'portraitLightEnergy[0]'),f.head);gl.uniform2fv(u(program,'relightAmbient'),f.ambient);gl.uniform4fv(u(program,'lightRoomFrame'),[...(presentedRoomOffset()),sceneMix[0]]);}
 function uniforms(p,b,focal){ gl.uniform3fv(u(p,'eye'),camera.eye); gl.uniform3fv(u(p,'rightV'),b.right); gl.uniform3fv(u(p,'upV'),b.up); gl.uniform3fv(u(p,'forwardV'),b.forward); gl.uniform2fv(u(p,'focal'),focal); gl.uniform2f(u(p,'viewport'),cv.width,cv.height); }
 function texture(unit,internal,format,type,data){ gl.activeTexture(gl.TEXTURE0+unit); const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE); gl.texStorage2D(gl.TEXTURE_2D,1,internal,texWidth,texHeight); const rows=Math.floor(total/texWidth); if(rows) gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,texWidth,rows,format,type,data.subarray(0,rows*texWidth*4)); const rem=total%texWidth; if(rem) gl.texSubImage2D(gl.TEXTURE_2D,0,0,rows,rem,1,format,type,data.subarray(rows*texWidth*4)); return t; }
 function initData(m){ total=m.n;landmarkModel=null;if(test&&activeFace.id==='j'&&(!solo||solo.slug==='facej')){try{landmarkModel=buildLandmarkModel(m.positions,m.attr);}catch(error){console.warn('Landmark source unavailable',error);}} texWidth=Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE)); texHeight=Math.ceil(total/texWidth); if(texHeight>gl.getParameter(gl.MAX_TEXTURE_SIZE)) throw Error('GPU texture limit is too small.'); texs=[texture(0,gl.RGBA32F,gl.RGBA,gl.FLOAT,m.positions),texture(1,gl.RGBA32UI,gl.RGBA_INTEGER,gl.UNSIGNED_INT,m.attr),texture(2,gl.RGBA32UI,gl.RGBA_INTEGER,gl.UNSIGNED_INT,m.sh)]; if(gl.getError()!==gl.NO_ERROR) throw Error('GPU allocation failed.'); ready=true;sceneLoading=false;window.roomMusic?.rendererReady?.();$("sceneChoice").disabled=false; $('loadText').textContent='Preparing first view…'; $('progress').value=90; if(!sourceReady())$('loading').hidden=true; sortDirty=true; }
@@ -1012,7 +1047,7 @@ function frameCurrent(){
 }
 function present(now,b,bands,travelPulse){
  if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR){frameTicket=null;throw Error('Invalid draw state');}
- if(draw(now,b,bands,travelPulse)!==true){frameTicket=null;chapterFrameReceipt=null;return false;}
+ if(draw(now,b,bands,travelPulse)!==true){openingGradeClock.interrupt();frameTicket=null;chapterFrameReceipt=null;return false;}
  if(gl.getError()!==gl.NO_ERROR||gl.isContextLost()){frameTicket=null;throw Error('Frame submission failed');}
  frameTicket=residentTicket;
  if(asciiRequested()){
@@ -1031,6 +1066,7 @@ function present(now,b,bands,travelPulse){
  if(chapterFrameReceipt)chapterQualified=true;recordCuratedFrame();
  if(frameCurrent())presentedPeel=residentPeel().peel;peelStatus(now,peelHold?'HOLD: peel pair receipt missing':'');
  if(starterBridgeAge>0&&!openingBridgeProof&&frameCurrent()&&now>=frameTicket.at&&now-frameTicket.at<=8000&&masterPlan?.opening&&masterPlan.subject===openingSubject){const g={ball:11,can:12,cheese:13,sponge:14}[openingSubject],threshold=Math.max(1,Math.min(1800,Math.floor(budget*.018)));const correct=openingSubject==='room'?sceneMix[1]>=.75&&sortedSubjects.roomBase>0&&geometry.roomShape<.08:openingSubject==='abstract'?celestial.amount>=.30&&sortedSubjects.headPrimary>0:!!g&&presentedFade[0]>=.35&&objectFrame.slots.some((s,i)=>s.solo&&s.group===g&&s.opacity>=.35&&s.cloud<=.20&&sortedSubjects.objectSlots?.[i]>=threshold&&sortedSubjects.objectSlotGroups?.[i]===g);if(correct)openingBridgeProof={subject:openingSubject,seq:frameTicket.seq,epoch:sceneEpoch,mode:'submitted'};}
+ observeOpeningGrade(now);
  if(frameCurrent()&&passage&&!passage.settle&&destinationReady(passage.plan.prewarmHead,passage.plan.prewarm)){
   passage.roomReady=true;passage.readyAt=residentTicket.at;
  }
@@ -1402,11 +1438,11 @@ function experimentActiveForDrift(){return !!(experimentalRun||studyPreview||roo
 
 function loop(now){
   if(failed){clearRegistration();return;} requestAnimationFrame(loop); if(document.hidden){clearRegistration();lastFrame=now;return;} try { const elapsed=Math.max(0,now-lastFrame),steps=frameSteps(elapsed);let dt=steps.camera,compositionDt=0;lastFrame=now;
- if(sceneLoading){clearRegistration();lastFrame=now;return;}
+ if(sceneLoading){openingGradeClock.interrupt();clearRegistration();lastFrame=now;return;}
  if(gl&&probeFence)try{pollVisibility(now);}catch(err){console.warn('Visibility probe disabled',err);probeDisabled=true;if(probeFence)gl.deleteSync(probeFence);probeFence=null;}
  if(silent&&['local','tab','mic','device'].includes(window.roomMusic?.source))silent=false;
  const connected=sourceReady();
- if(!connected){clearRegistration();
+ if(!connected){openingGradeClock.interrupt();clearRegistration();
    drawCount=0;activeReportMs=0;reportTime=now;lastReport=now;lastActualDraw=0;qualityGovernor.reset();
    // Keep the last presented frame while waiting for audio; resize on the next draw.
    readTransport(0,null,false);
@@ -1601,6 +1637,7 @@ function loop(now){
   if(ownedPassage){const v=routeFrame;camera.target=v.eye.slice();const d=v.forward;camera.wantYaw=Math.atan2(-d[0],-d[1]);camera.wantPitch=Math.atan2(d[2],Math.hypot(d[0],d[1]));camera.wantFov=v.fov;roam.leg=null;returningOrbit=false;orbitAnchor=null;orbitMix=0;}
 
 
+  openingGradeTickActive=ready&&visible>0&&openingGradeAllowed()&&compositionDt>0&&!audibleFrame.jump;if(!openingGradeTickActive)openingGradeClock.interrupt();
   if(ready&&visible>0&&!paused&&!manualMode)openingAge+=audibleElapsed;
   const arrivalPose=introActive&&ready&&visible>0&&!paused;
   if(arrivalPose){
@@ -1871,7 +1908,7 @@ function changeGuidedTestSubject(){
  startTestSequence();if(choice.index>0)seekTest(choice.index);
 }
 function seekTest(i){if(curatedSession?.runner===testRun)curatedSession.evidence.invalidate('manual seek/replay');retireSort();if(!testRun)startTestSequence();if(experimentalRun){experimentalReceipt=null;experimentalEntrySeq=experimentalSortSeq=experimentalSortEpoch=-1;}testRun.seek(i);$('testStep').value=String(testRun.index);resumeGuided();syncTestControls();}
-function leaveTest(){if(roomStudy)return;closeCurated();experimentalRun=null;experimentalReceipt=null;retireSort();testCameraOverride=false;cancelPassage(true);testRun=null;testState=null;geometryDirector.reset();objectDirector.reset();objectFrame=objectDirector.update(0,{mix:sceneMix,allowed:false});resumeGuided();sceneMixer.setMode(solo?'head':'auto');$('sceneChoice').value='auto';syncTestControls();sortDirty=true;}
+function leaveTest(){openingGradeClock.reset();if(roomStudy)return;closeCurated();experimentalRun=null;experimentalReceipt=null;retireSort();testCameraOverride=false;cancelPassage(true);testRun=null;testState=null;geometryDirector.reset();objectDirector.reset();objectFrame=objectDirector.update(0,{mix:sceneMix,allowed:false});resumeGuided();sceneMixer.setMode(solo?'head':'auto');$('sceneChoice').value='auto';syncTestControls();sortDirty=true;}
 if(test&&!solo){const box=document.createElement('p');box.textContent='Room comparison: ';for(const [v,label] of [['v33','V33 original'],['v39','V39 main'],['tableArrival','V39 tabletop test'],['doorwayArrival','V39 doorway test'],['mini','V39 miniature-room expansion'],['tv','V39 procedural TV signal'],['','Regular Advanced']]){const a=document.createElement('a'),q=new URLSearchParams('test');if(v==='tv'){q.set('roomStudy','v39');q.set('roomSignal','tv');if(['700000','1200000'].includes(params.get('budget')))q.set('budget',params.get('budget'));}else if(['tableArrival','doorwayArrival','mini'].includes(v)){q.set('roomStudy','v39');q.set('roomMotion',v);if(['700000','1200000'].includes(params.get('budget')))q.set('budget',params.get('budget'));}else{if(v)q.set('roomStudy',v);if(params.has('budget'))q.set('budget',params.get('budget'));}a.href='/splat/review-next1/?'+q.toString();a.textContent=label;box.append(a,document.createTextNode('  '));}$('testAdvanced').append(box);}if(test){if(!roomStudy&&!solo&&activeFace.id==='j'&&['/splat/review-next1/','/splat/review-next1/index.html','/splat/review-next1/palette/','/splat/review-next1/palette/index.html'].includes(location.pathname))$('testSequence').add(new Option('Experimental material score','material-score'));if(roomStudy?.motion||roomStudy?.signal)$('testGuided').open=true;$('testPanel').insertBefore($('sceneChoice').parentElement,$('testSubjectLabel'));installAsciiStylePicker();$('testBackground').onchange=()=>{historyValid=false;effects?.reset();frameDirty=true;};populateTestSubjects();populateSimpleEffects();populateTestSteps();syncTestControls();$('testGuided').ontoggle=switchTestMode;$('testSimpleEffect').onchange=()=>startSimpleEffect($('testSimpleEffect').value);$('testSequence').onchange=()=>{populateTestSubjects();startTestSequence();};$('testSubject').onchange=changeGuidedTestSubject;$('testStep').onchange=()=>seekTest(Number($('testStep').value));$('testPrev').onclick=()=>seekTest(testRun.index-1);$('testNext').onclick=()=>seekTest(testRun.index+1);$('testReplay').onclick=()=>simpleTestMode&&!testRun?startSimpleEffect(rememberedSimpleEffect):seekTest(testRun?.index??(Number($('testStep').value)||0));$('testFind').oninput=updateTestSearch;$('testFind').onkeydown=e=>{if(e.key!=='Enter')return;const matches=matchingTestIndices($('testFind').value),exact=matches.find(i=>guidedTestLabel(testSteps[i]).toLowerCase()===$('testFind').value.trim().toLowerCase());if(exact!=null||matches.length===1){e.preventDefault();chooseNamedTest(exact??matches[0]);}};$('testStitch').onclick=runStitchTest;$('testResetView').onclick=resetInspectionView;$('testAdvance').onchange=()=>testRun?.setAutoAdvance(!simpleTestMode&&$('testAdvance').checked);$('testExit').onclick=()=>testRun?leaveTest():startTestSequence();}
 
 function reconcileRoomCloudHistory(sampleStep){
@@ -2032,7 +2069,7 @@ function chapterTick(dt){
  // The last successful frame can remain on screen at a lower draw rate than RAF.
  return dt;
 }
-function updateTest(dt,now,measured=null){if(!testRun)return null;const ev=curatedSession?.runner===testRun?curatedSession.evidence:null,before=ev?testState:null;if(ev&&(paused||document.hidden))ev.pause();const evDt=ev?chapterTick(dt):null;if(experimentalRun&&paused){experimentalPacing.reset();experimentalReceipt=null;}const holdFinish=!!passage||!!passageRecovery||now<testPassageHoldUntil||plannedScoreMode&&!!masterPlan;const state=experimentalRun?experimentalRun.update(dt,{...experimentalBoundaryInput(measured),ready:experimentalSourceReady(),receipt:asciiRequested()?(asciiReceiptCurrent()&&experimentalReceipt?.ascii===asciiOpticalReceipt?experimentalReceipt:null):experimentalReceipt,paused,interrupted:!!(audibleFrame?.jump||pendingResize||testCameraOverride),holdFinish}):testRun.update(ev?evDt:chapterTick(dt),{holdFinish});if(ev)ev.tick(before,state,evDt,paused,document.hidden);const step=state.step;if(state.entry){chapterQualified=false;chapterFrameReceipt=null;preRoll=0;
+function updateTest(dt,now,measured=null){if(!testRun)return null;const ev=curatedSession?.runner===testRun?curatedSession.evidence:null,before=ev?testState:null;if(ev&&(paused||document.hidden))ev.pause();const evDt=ev?chapterTick(dt):null;if(experimentalRun&&paused){experimentalPacing.reset();experimentalReceipt=null;}const holdFinish=!!passage||!!passageRecovery||now<testPassageHoldUntil||plannedScoreMode&&!!masterPlan;const state=experimentalRun?experimentalRun.update(dt,{...experimentalBoundaryInput(measured),ready:experimentalSourceReady(),receipt:asciiRequested()?(asciiReceiptCurrent()&&experimentalReceipt?.ascii===asciiOpticalReceipt?experimentalReceipt:null):experimentalReceipt,paused,interrupted:!!(audibleFrame?.jump||pendingResize||testCameraOverride),holdFinish}):testRun.update(ev?evDt:chapterTick(dt),{holdFinish});if(ev)ev.tick(before,state,evDt,paused,document.hidden);const step=state.step;if(state.entry){openingGradeClock.reset();chapterQualified=false;chapterFrameReceipt=null;preRoll=0;
  if(experimentalRun){experimentalPacing.reset();experimentalReceipt=null;experimentalEntrySeq=sortSeq;experimentalSortSeq=experimentalSortEpoch=-1;testSteps=[step];populateTestSteps();}
  selectPlannedDirector(step);
  simpleObjectWaitingSince=null;
@@ -2049,6 +2086,7 @@ function updateTest(dt,now,measured=null){if(!testRun)return null;const ev=curat
  syncCurated(state);return state;}
 
 async function loadScene(kind){
+ openingGradeClock.reset();
  soloEntryAge=0;
  const epoch=++sceneEpoch;landmarkModel=null;sceneLoading=true;ready=false;visible=0;sortPending=false;sortDiscard=false;sortRestarting=false;sortRestarts=0;sortFailures=0;geometryFiles=null;sortSnapshot=null;sortDirty=true;historyValid=false;laneHistoryValid=false;effects?.reset();
  $('sceneChoice').disabled=true;$('loading').hidden=false;$('progress').value=0;$('loadText').textContent='Loading '+(solo?.group?solo.label:isHead()?'head':'living room')+'…';
@@ -2107,5 +2145,5 @@ cv.addEventListener('webglcontextlost',e=>{effects?.disposeMotion();effects?.dis
 cv.addEventListener('webglcontextrestored',()=>{$('loadText').textContent='Graphics restored. Reload to reconnect audio and rebuild the scene.';$('retry').hidden=false;});
 
 let hiddenAt=null;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearRegistration();hiddenAt=performance.now();keys.clear();pointers.clear();dragging=false;return;}const now=performance.now(),gap=Math.max(0,now-(hiddenAt??lastFrame));hiddenAt=null;if(roam.leg)roam.leg.start+=gap;if(transition)transition.start+=gap;lastFrame=now;lastActualDraw=0;fpsWindowStart=now;fpsWindowDraws=0;fpsWorstGap=0;lastFpsDraw=0;reportTime=lastReport=now;drawCount=0;activeReportMs=0;qualityGovernor.reset();historyValid=false;laneHistoryValid=false;effects?.reset();visibilityWatch.reset();if(probeFence&&!gl?.isContextLost()){gl.deleteSync(probeFence);probeFence=null;}sortDirty=true;frameDirty=true;resize();});
+document.addEventListener('visibilitychange',()=>{openingGradeClock.interrupt();if(document.hidden){clearRegistration();hiddenAt=performance.now();keys.clear();pointers.clear();dragging=false;return;}const now=performance.now(),gap=Math.max(0,now-(hiddenAt??lastFrame));hiddenAt=null;if(roam.leg)roam.leg.start+=gap;if(transition)transition.start+=gap;lastFrame=now;lastActualDraw=0;fpsWindowStart=now;fpsWindowDraws=0;fpsWorstGap=0;lastFpsDraw=0;reportTime=lastReport=now;drawCount=0;activeReportMs=0;qualityGovernor.reset();historyValid=false;laneHistoryValid=false;effects?.reset();visibilityWatch.reset();if(probeFence&&!gl?.isContextLost()){gl.deleteSync(probeFence);probeFence=null;}sortDirty=true;frameDirty=true;resize();});
 start();
