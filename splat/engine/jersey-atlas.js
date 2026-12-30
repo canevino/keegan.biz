@@ -90,7 +90,9 @@ export function jerseySample(samples,palette){if(samples.length!==5||palette.len
 export function jerseyGrid(width,height,pitch){
  if(!Number.isSafeInteger(width)||width<1||!Number.isSafeInteger(height)||height<1||!Number.isFinite(pitch)||pitch<4||pitch>40)throw Error('invalid jersey grid');
  const cols=Math.ceil(width/pitch/2)+1,rows=Math.ceil(height/pitch/1.5)+1;
- const nx=2*cols+1,ny=2*rows+1,placement=new Int32Array(nx*ny*4);
+ const nx=2*cols+1,ny=2*rows+1,cells=nx*ny;
+ if(!Number.isSafeInteger(cells)||cells<1||cells>1048576)throw Error('jersey placement capacity');
+ const placement=new Int32Array(cells*4);
  for(let j=-rows;j<=rows;j++)for(let i=-cols;i<=cols;i++){const k=((j+rows)*nx+i+cols)*4,c=jerseyCell(width,height,pitch,i,j);placement.set([c.left,c.top,c.variant,1],k);}
  return {cols,rows,nx,ny,placement};
 }
