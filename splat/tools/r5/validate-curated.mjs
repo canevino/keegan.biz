@@ -36,6 +36,7 @@ function validate(plan,run,provenance){
  ok(plan.chapters.every(c=>c.allowBlackout===false||(c.id===18&&c.allowBlackout===true)),'PLAN_BLACKOUT');
  ok(typeof run?.id==='string'&&run.id.length>0&&run.route===plan.route&&provenance?.run===run.id,'RUN_ROUTE');
  ok(/^[a-f0-9]{40}$/.test(plan.source||'')&&provenance?.source===plan.source&&sha(plan.renderer)&&provenance?.renderer===plan.renderer&&sha(plan.worker)&&sha(plan.manifest)&&sha(plan.archive)&&sha(provenance?.releaseReceipt)&&sha(plan.releaseReceipt)&&provenance.releaseReceipt===plan.releaseReceipt,'RELEASE_IDENTITY');
+ const runtime=plan.runtimeURLs;ok(runtime&&typeof runtime.cacheEpoch==='string'&&['sceneModuleURL','buildEvidenceScriptURL','evidenceModuleURL'].every(k=>typeof runtime[k]==='string'&&run.runtime?.[k]===runtime[k]&&new URL(runtime[k]).searchParams.get('v')===runtime.cacheEpoch)&&typeof runtime.workerURL==='string'&&new URL(runtime.workerURL).searchParams.get('v')===runtime.cacheEpoch,'EXECUTING_URL_IDENTITY');
  ok(same(plan.registry?.core,Array.from({length:43},(_,i)=>i))&&same(plan.registry?.combos,['Datamosh / RGB / fragments','Directional sorting / linewarp','Recursive folds / refraction','Glyphs / dither','Blur / bloom','Conflict study: threshold / negative','Conflict study: glyph / halftone','Conflict study: datamosh / sorting','Conflict study: folds / lens']),'REGISTRY_PLAN');
  if(!ok(Array.isArray(run.events)&&run.events.length<=200000&&!run.invalid?.length,'RUN_INVALID'))return {status:'FAIL',errors,native:'HOLD'};
  const loads=new Map(),frames=new Map(),caps=new Map(),ages=D.map(()=>0);let active=null,lastOrd=0,lastAt=-Infinity,lastFrame=-1,lastTickAt=-Infinity,currentChapter=1,firstTickAt=null,lastTick=null,pngTotal=0;
@@ -43,7 +44,7 @@ function validate(plan,run,provenance){
   if(!ok(e.run===run.id&&integer(e.ord)&&e.ord===lastOrd+1&&finite(e.at)&&e.at>=lastAt,'EVENT_ORDER'))continue;
   lastOrd=e.ord;lastAt=e.at;
   if(e.kind==='load'){
-   ok(typeof e.owner==='number'&&integer(e.load)&&integer(e.epoch)&&!loads.has(e.owner+':'+e.load)&&provenance?.workers?.[e.owner]===plan.worker&&same(plan.assetRows,e.assets)&&e.manifest===plan.manifest,'LOAD_IDENTITY');loads.set(e.owner+':'+e.load,e);active=null;
+   ok(typeof e.owner==='number'&&integer(e.load)&&integer(e.epoch)&&!loads.has(e.owner+':'+e.load)&&provenance?.workers?.[e.owner]===plan.worker&&same(plan.assetRows,e.assets)&&e.manifest===plan.manifest&&e.workerURL===runtime?.workerURL&&e.cacheEpoch===runtime?.cacheEpoch,'LOAD_IDENTITY');loads.set(e.owner+':'+e.load,e);active=null;
   }else if(e.kind==='retire')active=null;
   else if(e.kind==='upload'){
    const l=loads.get(e.owner+':'+e.load);ok(l&&l.epoch===e.epoch&&integer(e.generation)&&integer(e.request)&&integer(e.visible)&&e.visible>0&&e.uploadOK===true,'UPLOAD_RECEIPT');if(active)ok(e.request>active.request&&e.generation>=active.generation,'UPLOAD_ORDER');active=e;

@@ -1,11 +1,11 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
 // Local opted-in curated capture. Actual checked main renderer only; no network upload or native acceptance flag.
-export function createCuratedEvidence(plan,route,{clock=()=>performance.now(),id=()=>crypto.randomUUID(),capture=canvas=>canvas.toDataURL('image/png')}={}){
- const run={id:id(),route,events:[],invalid:[]},owners=new WeakMap(),registered=new Set(),captured=new Set();let serial=0,ownerSerial=0,lastFrame=null,pngChars=0;
+export function createCuratedEvidence(plan,route,{clock=()=>performance.now(),id=()=>crypto.randomUUID(),capture=canvas=>canvas.toDataURL('image/png'),sceneModuleURL=null,buildEvidenceScriptURL=null}={}){
+ const run={id:id(),route,runtime:{sceneModuleURL,buildEvidenceScriptURL,evidenceModuleURL:import.meta.url},events:[],invalid:[]},owners=new WeakMap(),registered=new Set(),captured=new Set();let serial=0,ownerSerial=0,lastFrame=null,pngChars=0;
  const invalidate=reason=>{if(run.invalid.length<32&&!run.invalid.includes(reason))run.invalid.push(reason);};
  function add(kind,data={}){if(run.events.length>=200000){invalidate('event cap');return null;}const e={kind,...data,run:run.id,ord:++serial,at:clock()};run.events.push(e);return e;}
  function ownerOf(w){if(!w||typeof w!=='object')throw Error('worker owner');if(!owners.has(w))owners.set(w,++ownerSerial);return owners.get(w);}
- function upload(t,active){try{const owner=ownerOf(active.owner),key=owner+':'+active.serial;if(!registered.has(key)){registered.add(key);add('load',{owner,load:active.serial,epoch:active.epoch,assets:JSON.parse(JSON.stringify(active.identity.rows)),manifest:active.identity.manifestSHA256});}if(t.load!==active||t.worker!==undefined&&t.worker!==active.owner||t.epoch!==active.epoch||t.serial!==active.serial)throw Error('upload owner');add('upload',{owner,load:active.serial,epoch:t.epoch,generation:t.generation,request:t.seq,visible:t.count,uploadOK:true});lastFrame=null;}catch(e){invalidate('upload receipt error');}}
+ function upload(t,active){try{const owner=ownerOf(active.owner),key=owner+':'+active.serial;if(!registered.has(key)){registered.add(key);add('load',{owner,load:active.serial,epoch:active.epoch,assets:JSON.parse(JSON.stringify(active.identity.rows)),manifest:active.identity.manifestSHA256,workerURL:active.runtime?.workerURL??null,cacheEpoch:active.runtime?.cacheEpoch??null});}if(t.load!==active||t.worker!==undefined&&t.worker!==active.owner||t.epoch!==active.epoch||t.serial!==active.serial)throw Error('upload owner');add('upload',{owner,load:active.serial,epoch:t.epoch,generation:t.generation,request:t.seq,visible:t.count,uploadOK:true});lastFrame=null;}catch(e){invalidate('upload receipt error');}}
  function retire(){add('retire');lastFrame=null;}
  function pause(){lastFrame=null;}
  function canTick(index){return !!lastFrame&&lastFrame.chapter===index+1&&clock()-lastFrame.at<=500;}

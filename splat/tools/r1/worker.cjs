@@ -3,7 +3,7 @@ const root=__dirname+'/../../',base='https://example.invalid/splat/';
 const read=f=>fs.readFileSync(root+f,'utf8');
 const scene=read('engine/review-next1-scene.js');
 async function run(script,which,bad=''){
- const url=base+script;
+ const url=base+script+'?v=r1-fixture';
  let resolve;const done=new Promise(r=>resolve=r);
  const ctx=vm.createContext({AbortController,AbortSignal,TextDecoder,Response,URL,Blob,DecompressionStream,TransformStream,crypto,performance,setTimeout,clearTimeout,console,location:{href:url},
  fetch:async u=>{const file=new URL(u,base).pathname.slice(7);const buf=fs.readFileSync(root+file);if(file.endsWith(bad)&&bad)buf[0]^=1;return new Response(buf)},
@@ -21,7 +21,7 @@ async function run(script,which,bad=''){
  ctx.onmessage({data:{type:'load',files,epoch:5,serial:1,variant:v,recovery:true}});
  const m=await done;
  if(bad){assert.match(m.error,/SHA/);console.log('rejected',bad);return}
- assert.equal(m.type,'data',m.error);assert(api.verifyLoadReceipt(identity,m.receipt));assert.equal(m.n,identity.total);
+ assert.equal(m.type,'data',m.error);assert(api.verifyLoadReceipt(identity,m.receipt));assert(api.verifyWorkerRuntime(m.receipt,url));assert(!api.verifyWorkerRuntime({...m.receipt,workerURL:base+'wrong.js?v=r1-fixture'},url));assert(!api.verifyWorkerRuntime({...m.receipt,cacheEpoch:'stale'},url));assert(!api.verifyWorkerRuntime(m.receipt,url.replace('r1-fixture','r1-other')));const {workerURL,cacheEpoch,...oldReceipt}=m.receipt;assert(!api.verifyWorkerRuntime(oldReceipt,url));assert.equal(m.n,identity.total);
  console.log(script,which,m.n,'verified');
 }
 const upload=scene.slice(scene.indexOf('function uploadIds('),scene.indexOf('// A paired-eye'));

@@ -55,7 +55,7 @@ function simpleObjectGroup(step){return step?.simpleObject?simpleObjectGroups[st
 function simpleObjectPresented(step,frame,counts,budget){const group=simpleObjectGroup(step);if(!group)return true;const threshold=Math.max(1,Math.min(1800,Math.floor(budget*.018)));const slots=frame?.slots||[];const active=slots.map((s,i)=>({s,i})).filter(({s})=>s.opacity>.002);if(active.length!==1)return false;const {s,i}=active[0];return s.group===group&&s.solo===1&&s.opacity>=.95&&s.cloud<=.06&&counts.head===0&&counts.room===0&&!(counts.copies>0)&&counts.objectSlotGroups?.[i]===group&&(counts.objectSlots?.[i]||0)>=threshold;}
 let simpleObjectNotice='',simpleObjectWaitingSince=null;
 function simpleObjectLabel(step){return solo?.label||({gansett:'Gansett',guinness:'Guinness'})[step.slotId]||({11:'Soccer ball',12:'Gira can',13:'Cheese',14:'SpongeBob'})[simpleObjectGroup(step)]||'object';}
-window.splatBuildEvidence?.scene?.('84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-palette1-effectpick1-asciitone1-testcase1-combined1-curated1',solo?.slug??null);
+window.splatBuildEvidence?.scene?.('84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-palette1-effectpick1-asciitone1-testcase1-combined1-curated1',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const ordinaryMasterDirector=createCompositionDirector(), readTransport=createVisualTransport();
@@ -966,7 +966,7 @@ function startGeometryWorker(epoch,recovering){
  const serial=++loadSerial,variant=roomStudy?.variant||'v33';
  const identity=SplatR1.identity(geometryFiles,epoch,serial,variant,document.baseURI);
  activeLoad=null;let accepted=false;
- const w=new Worker(roomStudy?'review-next1-room-load-worker.js?v=r1a':'review-next1-load-worker.js?v=r1a');worker=w;if(roomStudy){roomABSortEpoch++;roomABReceipt=null;tvSignalStamp=null;if(!recovering)tvSignalVerified=false;roomABGeometryRef=null;roomMotionRecord=null;window.__roomAB={variant:roomStudy.variant,integrity:false,geometryEpoch:epoch,sorterEpoch:roomABSortEpoch};}clearTimeout(geometryWatchdog);
+ const workerPath=roomStudy?'review-next1-room-load-worker.js?v=r1a':'review-next1-load-worker.js?v=r1a';const workerURL=new URL(workerPath,document.baseURI).href;const w=new Worker(workerURL);worker=w;if(roomStudy){roomABSortEpoch++;roomABReceipt=null;tvSignalStamp=null;if(!recovering)tvSignalVerified=false;roomABGeometryRef=null;roomMotionRecord=null;window.__roomAB={variant:roomStudy.variant,integrity:false,geometryEpoch:epoch,sorterEpoch:roomABSortEpoch};}clearTimeout(geometryWatchdog);
  const current=()=>epoch===sceneEpoch&&worker===w&&!failed;
  const onFailure=error=>{if(!current())return;if(ready){if(recovering){clearTimeout(geometryWatchdog);w.terminate();worker=null;sortRestartDeadline=performance.now()+Math.min(8000,1000*2**sortFailures);}else recoverSorter(performance.now());}else fail(error);};
  const arm=()=>{clearTimeout(geometryWatchdog);geometryWatchdog=setTimeout(()=>onFailure('Geometry download or decoding timed out.'),120000);};arm();
@@ -976,10 +976,10 @@ function startGeometryWorker(epoch,recovering){
   if(m.type==='download'&&Number.isFinite(m.loaded)&&m.loaded>0){arm();if(recovering)sortRestartDeadline=performance.now()+120000;else $('loadText').textContent='Receiving geometry · '+(m.loaded/1048576).toFixed(1)+' MB in active asset';}
   if(m.type==='progress'){arm();if(recovering)sortRestartDeadline=performance.now()+120000;if(!recovering){$('progress').value=m.value;$('loadText').textContent=m.text;}}
   if(m.type==='data'){
-   if(accepted||m.n!==identity.total||!SplatR1.verifyLoadReceipt(identity,m.receipt))throw Error('Unverified decoded geometry');
+   if(accepted||m.n!==identity.total||!SplatR1.verifyLoadReceipt(identity,m.receipt)||!SplatR1.verifyWorkerRuntime(m.receipt,workerURL))throw Error('Unverified decoded geometry');
    if(recovering&&(!residentGeometry||residentGeometry.sceneEpoch!==epoch||residentGeometry.worker!==identity.worker||JSON.stringify(residentGeometry.rows)!==JSON.stringify(identity.rows)))throw Error('Recovery inventory changed');
    accepted=true;clearTimeout(geometryWatchdog);if(roomStudy?.signal==='tv'){if(!recovering)tvSignalVerified=tvSignalDecodedRange(tvSignalRange,m);if(!tvSignalVerified)throw Error('TV source range mismatch');}if(roomStudy){const files=geometryFiles.filter(f=>f.roomABVerified);if(!roomReceiptMatch(files,m.roomReceipts,roomABExpectedTotal,m.n))throw Error('Room A/B decoded inventory mismatch');roomABGeometryRef=geometryFiles;roomABReceipt={variant:roomStudy.variant,motion:roomStudy.motion,optional:[],manifestSHA:roomStudy.sha256,integrity:true,geometryEpoch:epoch,sorterEpoch:roomABSortEpoch,decodedTotal:m.n,room:m.roomReceipts,routeEligibility:roomStudy.motion?'Qualified source route; waiting for actual fresh sorter submission':'HOLD: fixed comparison only; no candidate movement acceptance'};window.__roomAB=roomABReceipt;}if(recovering){if(m.n!==total)throw Error('Recovered geometry differs from resident scene');sortRestarting=false;sortDirty=true;sortSnapshot=null;lastSort=-Infinity;}else {initData(m);residentGeometry=identity;}
-   activeLoad=Object.freeze({owner:w,epoch,serial,identity,map:inventory(identity)});
+   activeLoad=Object.freeze({owner:w,epoch,serial,identity,runtime:Object.freeze({workerURL:m.receipt.workerURL,cacheEpoch:m.receipt.cacheEpoch}),map:inventory(identity)});
   }
   if(m.type==='sort'&&accepted&&activeLoad?.owner===w)uploadSort(m);
   if(m.type==='error')onFailure(m.error);
@@ -1796,7 +1796,7 @@ function startCurated(plan){
  root.append(heading,title,time,expect,detail,controls,mk('p','Pause holds the clock. Replay or skip makes this a partial evidence run. Notes and results stay on this page.'),resultLabel,noteLabel,reportButton,evidenceButton,report,exit);
  const panelNode=$('testPanel'),head=panelNode.querySelector('.panelhead');if(head)head.after(root);else panelNode.prepend(root);
  const hidden=['testSubjectLabel','testSimple','testGuided','testAdvanced','testExit'].map(id=>{const el=$(id);return [el,el.hidden];});
- curatedSession={plan,runner:testRun,root,title,expect,time,detail,play,prev,next,result,results,note,notes,index:-1,hidden,evidence:createCuratedEvidence(plan,location.pathname+location.search)};
+ curatedSession={plan,runner:testRun,root,title,expect,time,detail,play,prev,next,result,results,note,notes,index:-1,hidden,evidence:createCuratedEvidence(plan,location.pathname+location.search,{sceneModuleURL:import.meta.url,buildEvidenceScriptURL:window.splatBuildEvidence?.snapshot?.().runtime?.buildEvidenceScriptURL??null})};
  if(!paused)$('pauseEffects').onclick();
  syncTestControls();syncCurated();panel('test');
 }

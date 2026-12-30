@@ -47,6 +47,7 @@ function verifyLoadReceipt(identity,receipt){
  if(receipt.worker!==identity.worker||receipt.sceneEpoch!==identity.sceneEpoch||receipt.loadSerial!==identity.loadSerial||receipt.manifestSHA256!==identity.manifestSHA256||receipt.total!==identity.total||!Array.isArray(receipt.rows)||receipt.rows.length!==identity.rows.length)return false;
  try{return receipt.rows.every((r,i)=>own(r,'index')&&r.index===i&&own(r,'row')&&eq(normalizeRow(r.row),identity.rows[i]));}catch{return false;}
 }
+function verifyWorkerRuntime(receipt,expectedURL){try{const expected=new URL(expectedURL),actual=new URL(receipt?.workerURL),epoch=actual.searchParams.get('v');return own(receipt,'workerURL')&&own(receipt,'cacheEpoch')&&expected.href===actual.href&&!!epoch&&actual.searchParams.getAll('v').length===1&&receipt.cacheEpoch===epoch;}catch{return false;}}
 const digest=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');
 async function read(path){
  if(!own(pins,path))fail('Unknown manifest');
@@ -84,7 +85,7 @@ function install(){
  };
  postMessage=(m,transfer)=>{
   if(m.type==='data'){
-   const receipt={...job.identity,rows};
+   const workerURL=location.href,cacheEpoch=new URL(workerURL).searchParams.get('v');const receipt={...job.identity,rows,workerURL,cacheEpoch};
    if(m.n!==job.identity.total||!verifyLoadReceipt(job.identity,receipt))fail('Incomplete load');
    m={...m,receipt};ready=true;
   }
@@ -105,5 +106,5 @@ function install(){
   }catch(err){report(err);}
  };
 }
-return Object.freeze({read,identity,verifyLoadReceipt,install});
+return Object.freeze({read,identity,verifyLoadReceipt,verifyWorkerRuntime,install});
 })();
