@@ -29,8 +29,8 @@
     "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c"
   },
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
-  "build": "r5-e0eb277308cf-root",
-  "cacheEpoch": "r5-e0eb277308cf",
+  "build": "r5-762aa9598ac0-root",
+  "cacheEpoch": "r5-762aa9598ac0",
   "executionStatus": "HOLD: subsequent response probes cannot establish bytes already executing",
   "manifestInventory": {
     "head": [
@@ -289,19 +289,19 @@
     {
       "path": "ball/index.html",
       "scope": "static-route-graph",
-      "sha256": "a0e81d647a0cd3557d52e1088278069c0dc6185429aaaef0e70a7966ccefc5db",
+      "sha256": "cbd4083a7837c2133fac1fcbde89de0a60773cffbd0bea9e192edb98187c6e7f",
       "url": "ball/index.html"
     },
     {
       "path": "build-evidence.js",
       "scope": "static-route-graph",
-      "sha256": "0d60788b83506273fa1724587b8783751ac8d1a426b56f96c7ac2080cf15467f",
-      "url": "build-evidence.js?v=r5-e0eb277308cf"
+      "sha256": "e9a9d62825b4cac509a9ad454cc79c00950f5abbf4df9abc4a742a5b8699e110",
+      "url": "build-evidence.js?v=r5-762aa9598ac0"
     },
     {
       "path": "cheese/index.html",
       "scope": "static-route-graph",
-      "sha256": "9908586962e4988d30492ec8f288f279bc82694c468d162c460f73fc6afd8d6e",
+      "sha256": "9ef9065363ec2fe3eecc1fb1505aabf046e7ab6c404c567e1cd0cb92207f7d28",
       "url": "cheese/index.html"
     },
     {
@@ -379,8 +379,8 @@
     {
       "path": "engine/guided-particle-study.js",
       "scope": "static-route-graph",
-      "sha256": "9f9012d9dce8433e90113141afa7596d7d9a465a5f3175f3520465c788891f28",
-      "url": "engine/guided-particle-study.js?v=r5-35a195a294ac"
+      "sha256": "bb86b4e4d4cdae927b899ef55a65515c1804cf18208f176eff37eb6ecab570b5",
+      "url": "engine/guided-particle-study.js?v=r5-762aa9598ac0"
     },
     {
       "path": "engine/lighting.js",
@@ -445,8 +445,8 @@
     {
       "path": "engine/scene.js",
       "scope": "static-route-graph",
-      "sha256": "c4a188deaa7e899ceaf327de86c840203c35890cc97c1eac4d24c56f4aa54bfd",
-      "url": "engine/scene.js?v=r5-e0eb277308cf"
+      "sha256": "07215dbfe445839abbdfd0866c555f0c1c3ffb1fd591292a14bfc1d1be2cfb79",
+      "url": "engine/scene.js?v=r5-762aa9598ac0"
     },
     {
       "path": "engine/shaders.js",
@@ -463,8 +463,8 @@
     {
       "path": "engine/sorter.js",
       "scope": "static-route-graph",
-      "sha256": "9530bc3b5f87af0c6ad5a7658e932c50df084a2a121e91113074ed4d9da78777",
-      "url": "engine/sorter.js?v=r5-e0eb277308cf"
+      "sha256": "561398a9da651abee3fab734a276d3837b420df0144f0ce088dd56248514670d",
+      "url": "engine/sorter.js?v=r5-762aa9598ac0"
     },
     {
       "path": "engine/visual-test.js",
@@ -493,19 +493,19 @@
     {
       "path": "facej/index.html",
       "scope": "static-route-graph",
-      "sha256": "61c40c8121b692b0754ee3def18244866811ca6b616807ce33e788ad4b8aaf78",
+      "sha256": "5d125ed797d38283b73faa0a08eb5067ecbdc1dfc559490b0b5f0e34f66a7253",
       "url": "facej/index.html"
     },
     {
       "path": "gira/index.html",
       "scope": "static-route-graph",
-      "sha256": "ff91d905f54b476bef9a03186612feedcad28feb65f34ad580bb415e17887c8a",
+      "sha256": "7aa9345cceca1d7ed657177d343ca7c760d36e24a37c7faa91adc68313a25651",
       "url": "gira/index.html"
     },
     {
       "path": "index.html",
       "scope": "static-route-graph",
-      "sha256": "53796b18cf8d938484a9dc0843240dbe62a8c1d8e511d10058d18c1851a73882",
+      "sha256": "4e6de216481b527ced7886bd3d031fb06c00b168fbcfa00723551ed12247e738",
       "url": "index.html"
     },
     {
@@ -589,14 +589,14 @@
     {
       "path": "privacy.html",
       "scope": "reference",
-      "sha256": "df5e50e80e1f77f227d2a036e8c38d7e7a19c21bfbe5e992f76c5fec3631e0f6",
+      "sha256": "e602b16c3d2aa17a93dca59390ef0b2fdb6cf07d46910cf3a2afc1909c642e63",
       "url": "privacy.html"
     },
     {
       "path": "r1-worker.js",
       "scope": "static-route-graph",
-      "sha256": "1448c77c5bedca19e9b114d8a7c8c52fa7b629b35084a905b44a4ded9a5ff333",
-      "url": "r1-worker.js?v=r5-e0eb277308cf"
+      "sha256": "c7f028a7b939cb58e9d3b68fec83e07afde7504c76d4e61d380eedfbde2506a1",
+      "url": "r1-worker.js?v=r5-762aa9598ac0"
     },
     {
       "path": "rhythm-worker.js",
@@ -607,19 +607,25 @@
     {
       "path": "scene.js",
       "scope": "static-route-graph",
-      "sha256": "311aba5bd8a2d58d65a33098cb90a09609d3fde517bb1fef361686cd374d4599",
-      "url": "scene.js?v=r5-e0eb277308cf"
+      "sha256": "e722457036c71f270e4b3d5ab5729a9bc9906cfec17187dd2d6b88a534bc96da",
+      "url": "scene.js?v=r5-762aa9598ac0"
     },
     {
       "path": "source.html",
       "scope": "reference",
-      "sha256": "148112d34693bf0ddd607af92bcc6e85d3b44555edebc3dd1acf4431a3bdf677",
+      "sha256": "aa18cf0f9f0a90ff7cfcbefb6570a5bad2eec7c34d28b74a1f9861fa956e039b",
+      "url": "source.html?v=r5-762aa9598ac0"
+    },
+    {
+      "path": "source.html",
+      "scope": "reference",
+      "sha256": "aa18cf0f9f0a90ff7cfcbefb6570a5bad2eec7c34d28b74a1f9861fa956e039b",
       "url": "source.html?v=r5-e0eb277308cf"
     },
     {
       "path": "sponge/index.html",
       "scope": "static-route-graph",
-      "sha256": "2c34fc3749bb9e751eddbf50316940748bbb2bb67d417bb989151e34affb6f15",
+      "sha256": "d3898edd5d7ffa671b5775d8acb249730effb5c94687f7324d3f886e8486fac8",
       "url": "sponge/index.html"
     },
     {
@@ -643,8 +649,8 @@
     {
       "path": "worker.js",
       "scope": "reference",
-      "sha256": "cc75d7cb28bd913f4f79039a1bb904a47a16fb145bd8e9b3afeae92ea768c286",
-      "url": "worker.js?v=r5-e0eb277308cf"
+      "sha256": "c9d8c219c8cd2dec0acae58b6c61e01c7225004c4f6fb75c4ddba9bd945b9a3c",
+      "url": "worker.js?v=r5-762aa9598ac0"
     }
   ],
   "routeBuild": "root",
@@ -720,6 +726,6 @@
       "room": []
     }
   },
-  "sourceArchive": "splat-source-r5-e0eb277308cf.zip",
-  "sourceCommit": "f768afb62d421329f6ec1d74c222fe9bdb0eb575"
+  "sourceArchive": "splat-source-r5-762aa9598ac0.zip",
+  "sourceCommit": "26128faa59453e89e04fe41cbac52bcaaa60d492"
 }
