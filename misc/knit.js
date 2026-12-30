@@ -864,12 +864,19 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
   }
   function beginWatchOutro(){
     clearWatchOutro();
-    if(!viewer.open||!fullGrid||!watch?.media||reduced.matches)return;
+    if(!viewer.open||!fullGrid||!watch||reduced.matches||(!watch.media&&!watch.returnOriginal))return;
     const visible=watch.grid;
     watchOutro={canvas:copyWatchCanvas(preview),from:captureLoopChart(visible,visible?.pitch)||watch.priorChart,start:performance.now(),first:true,displayGrid:null,deferFit:false};
     if((pausedAt!==null||!moving)&&!photo&&!video){
-      watchOutro.restore=watch.prior;
-      watch.prior=null;
+      // Reentry can use the partial exit image for the next entrance, but
+      // the paused ordinary swatch still owns the eventual return endpoint.
+      if(watch.returnOriginal){
+        watchOutro.restore=watch.returnOriginal;
+        watch.returnOriginal=null;
+      }else{
+        watchOutro.restore=watch.prior;
+        watch.prior=null;
+      }
     }
     // A paused normal generator still needs its short return transition.
     if(!moving||pausedAt!==null||photo){
@@ -881,7 +888,8 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     const state=watch;if(!state)return null;
     watch=null;clearTimeout(timer);state.controller.abort();
     try{state.sound?.dispose();}catch{}
-    discardCanvas(state.prior);discardCanvas(state.priorExport);
+    discardCanvas(state.prior);discardCanvas(state.priorExport);discardCanvas(state.returnOriginal);
+    state.returnOriginal=null;
     state.bank.clear();state.media=null;state.grid=null;state.exportGrid=null;
     state.priorChart=state.priorExportChart=state.previewMorph=state.exportMorph=null;
     state.botanicalCharts?.clear();state.botanicalJobs?.clear();
@@ -907,6 +915,10 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     cancelBotanical();
     const previousMorph=watchOutro?.displayGrid;
     const priorChart=previousMorph?captureLoopChart(previousMorph,previousMorph.pitch):watchOutro?.from||captureLoopChart(fullGrid,pitch);
+    // Transfer the return endpoint before disposing the interrupted outro.
+    // The entrance chart and copy still describe what is actually visible.
+    const returnOriginal=watchOutro?.restore||null;
+    if(watchOutro)watchOutro.restore=null;
     clearWatchOutro();
     // Copy the ACTUAL visible pixels, including a partly revealed random
     // pattern, current texture, density, or local media frame. Nothing
@@ -915,9 +927,11 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     paint(art,ctx);
     const priorExport=copyWatchCanvas(canvas),colors=activeYarns().slice();
     const priorExportChart=captureLoopChart(art,pitch);
-    const state={prior,priorExport,priorChart,priorExportChart,previewMorph:null,exportMorph:null,elapsed:0,last:performance.now(),paused:false,bank:new Map(),controller:new AbortController(),media:null,deferFit:false,grid:null,exportGrid:null,sourceType:texture.value,botanicalCharts:new Map(),botanicalJobs:new Map(),botanicalFailed:new Set()};
+    const state={prior,priorExport,returnOriginal,priorChart,priorExportChart,previewMorph:null,exportMorph:null,elapsed:0,last:performance.now(),paused:false,bank:new Map(),controller:new AbortController(),media:null,deferFit:false,grid:null,exportGrid:null,sourceType:texture.value,botanicalCharts:new Map(),botanicalJobs:new Map(),botanicalFailed:new Set()};
     try{state.director=makeTapestryDirector({seed:seedWatch(pattern.value,colors,globalThis.crypto?.getRandomValues?globalThis.crypto.getRandomValues(new Uint32Array(1))[0]:Math.floor(Math.random()*4294967296)),initialYarns:colors,initialPattern:pattern.value,palettes:[...wadaPalettes,['006a44','fdb913','c1272d']],designs,categories,viewport:{width:fullGrid.width,height:fullGrid.height,pitch:priorChart?.pitch??pitch}});}
-    catch(error){discardCanvas(prior);discardCanvas(priorExport);watchButton.textContent='try watch again';watchButton.title='Watch could not prepare this swatch';console.warn('Watch preparation failed',error?.message);return;}
+    catch(error){discardCanvas(prior);discardCanvas(priorExport);
+      if(returnOriginal?.width===preview.width&&returnOriginal.height===preview.height)previewCtx.drawImage(returnOriginal,0,0);
+      discardCanvas(returnOriginal);watchButton.textContent='try watch again';watchButton.title='Watch could not prepare this swatch';console.warn('Watch preparation failed',error?.message);return;}
     watch=state;transition=null;clearTimeout(timer);video?.pause();
     // Use the same first-party sound. Start both zero/active gain streams
     // inside this explicit click and let real metadata drive the crossfade.
