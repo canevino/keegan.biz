@@ -1,11 +1,11 @@
-import {guidedParticleStep,particleShape,particleCamera,particleSortMatch,particleFastSort} from './guided-particle-study.js?v=r5-35a195a294ac';
-import {createCuratedEvidence} from './curated-evidence.js?v=r5-e0eb277308cf';
+import {guidedParticleStep,particleShape,particleCamera,particleSortMatch,particleFastSort} from './guided-particle-study.js?v=r5-762aa9598ac0';
+import {createCuratedEvidence} from './curated-evidence.js?v=r5-762aa9598ac0';
 import {inventory,inspectIds,sameOwner} from './r1-presentation.js?v=r5-35a195a294ac';
 import './r1-identity.js?v=r5-35a195a294ac';
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
-import {resolveTestCase,locateTestCase} from './review-next1-test-case.js?v=testcase1-combined1-curated1';
+import {resolveTestCase,locateTestCase} from './review-next1-test-case.js?v=r5-762aa9598ac0';
 import {curatedPlan,curatedReport} from './review-next1-curated.js?v=r5-35a195a294ac';
 import {planGuidedSubjectChange} from './review-next1-guided-effect-selection.js?v=effectpick1';
 import {installAudioTimingTrace} from './review-next1-audio-timing-trace.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1';
@@ -16,7 +16,7 @@ import {createAccentCycleDiagnostic,accentCycleText} from './review-next1-accent
 import {createCompositionDirector,createVisualTransport,chooseOpeningSubject,createPlannedCompositionDirector,plannedScoreSeed,createPlannedPalettePolicy,plannedOpticalTargets,previewPlannedScore} from './review-next1-auto1-composition-palette1.js?v=r5-35a195a294ac';
 import {createEffects,asciiStudyStyles,asciiStudyStyleRow} from './review-next1-ui2-effects-asciitone1-emoji1.js?v=r5-e0eb277308cf';
 import {preview} from './review7-studies.js?v=84.55.14-ink1-review7-preview1';
-import {vs,fs,postVS,postFS,copyFS,subjectFS,clusterVertexSource} from './review-next1-shaders-stitch6.js?v=r5-e0eb277308cf';
+import {vs,fs,postVS,postFS,copyFS,subjectFS,clusterVertexSource} from './review-next1-shaders-stitch6.js?v=r5-762aa9598ac0';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
 import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './review7-policy.js?v=84.55.14-ink1-review7-preview1';
 import {faces,activeFace,validateSceneManifest} from './face-library.js?v=84.55.9-sponge1';
@@ -55,7 +55,7 @@ function simpleObjectGroup(step){return step?.simpleObject?simpleObjectGroups[st
 function simpleObjectPresented(step,frame,counts,budget){const group=simpleObjectGroup(step);if(!group)return true;const threshold=Math.max(1,Math.min(1800,Math.floor(budget*.018)));const slots=frame?.slots||[];const active=slots.map((s,i)=>({s,i})).filter(({s})=>s.opacity>.002);if(active.length!==1)return false;const {s,i}=active[0];return s.group===group&&s.solo===1&&s.opacity>=.95&&s.cloud<=.06&&counts.head===0&&counts.room===0&&!(counts.copies>0)&&counts.objectSlotGroups?.[i]===group&&(counts.objectSlots?.[i]||0)>=threshold;}
 let simpleObjectNotice='',simpleObjectWaitingSince=null;
 function simpleObjectLabel(step){return solo?.label||({gansett:'Gansett',guinness:'Guinness'})[step.slotId]||({11:'Soccer ball',12:'Gira can',13:'Cheese',14:'SpongeBob'})[simpleObjectGroup(step)]||'object';}
-window.splatBuildEvidence?.scene?.('r5-e0eb277308cf-palette',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
+window.splatBuildEvidence?.scene?.('r5-762aa9598ac0-palette',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const ordinaryMasterDirector=createCompositionDirector(), readTransport=createVisualTransport();
@@ -99,7 +99,7 @@ $('layerPicker').onchange = () => {
 const params=new URLSearchParams(location.search);
 const test=await unlockTest(params);if(!test){const live=solo?.placeholderFor??solo?.slug??'';document.body.replaceChildren();location.replace('/splat/'+(live?live+'/':''));await new Promise(()=>{});}let roomStudy;try{roomStudy=roomStudySelection(params,location,test,solo);}catch(e){document.body.textContent=e.message;throw e;}let roomABPlan=null,roomABExpectedTotal=0,roomABReceipt=null,roomABSortEpoch=0,tvSignalRange=null,tvSignalVerified=false,tvSignalStamp=null,tvSignalEntrySeq=0,roomABGeometryRef=null,roomMotionRecord=null,pendingRoomTicket=null,roomMotionEntrySeq=-1;let testSteps=markSimpleSteps(selectScopedTests()),testRun=test?createVisualTest(testSteps,{autoAdvance:false}):null,testState=null,eyeRoomDone=false,lastTestStatus=0,testSettle=0,passage=null,passageRecovery=null,nextPassageAt=38,headHandoff=null,sortedSubjects={head:0,room:0},sortPassageId=0;document.body.classList.toggle('testing',test);$('testToggle').hidden=!test;$('modeToggle').hidden=!test;
 // Explicit audio fixture capture only in Advanced root. Diagnostic failure never affects the renderer.
-let audioTimingTrace=null;if(test&&!solo&&!roomStudy&&params.get('audioTrace')==='1'){try{audioTimingTrace=installAudioTimingTrace({build:'r5-e0eb277308cf-palette'});}catch(error){console.warn('Optional audio timing trace unavailable',error);}}
+let audioTimingTrace=null;if(test&&!solo&&!roomStudy&&params.get('audioTrace')==='1'){try{audioTimingTrace=installAudioTimingTrace({build:'r5-762aa9598ac0-palette'});}catch(error){console.warn('Optional audio timing trace unavailable',error);}}
 
 // Loaded only when the Advanced diagnostic is explicitly requested; no default import.
 let cueLeaseTrace=null,cueLeaseUpload=null,cueLeasePost=null;
@@ -1001,7 +1001,7 @@ function startGeometryWorker(epoch,recovering){
  const serial=++loadSerial,variant=roomStudy?.variant||'v33';
  const identity=SplatR1.identity(geometryFiles,epoch,serial,variant,document.baseURI);
  activeLoad=null;let accepted=false;
- const workerPath=roomStudy?'review-next1-room-load-worker.js?v=r5-e0eb277308cf':'review-next1-load-worker.js?v=r5-e0eb277308cf';const workerURL=new URL(workerPath,document.baseURI).href;const w=new Worker(workerURL);worker=w;if(roomStudy){roomABSortEpoch++;roomABReceipt=null;tvSignalStamp=null;if(!recovering)tvSignalVerified=false;roomABGeometryRef=null;roomMotionRecord=null;window.__roomAB={variant:roomStudy.variant,integrity:false,geometryEpoch:epoch,sorterEpoch:roomABSortEpoch};}clearTimeout(geometryWatchdog);
+ const workerPath=roomStudy?'review-next1-room-load-worker.js?v=r5-762aa9598ac0':'review-next1-load-worker.js?v=r5-762aa9598ac0';const workerURL=new URL(workerPath,document.baseURI).href;const w=new Worker(workerURL);worker=w;if(roomStudy){roomABSortEpoch++;roomABReceipt=null;tvSignalStamp=null;if(!recovering)tvSignalVerified=false;roomABGeometryRef=null;roomMotionRecord=null;window.__roomAB={variant:roomStudy.variant,integrity:false,geometryEpoch:epoch,sorterEpoch:roomABSortEpoch};}clearTimeout(geometryWatchdog);
  const current=()=>epoch===sceneEpoch&&worker===w&&!failed;
  const onFailure=error=>{if(!current())return;if(ready){if(recovering){clearTimeout(geometryWatchdog);w.terminate();worker=null;sortRestartDeadline=performance.now()+Math.min(8000,1000*2**sortFailures);}else recoverSorter(performance.now());}else fail(error);};
  const arm=()=>{clearTimeout(geometryWatchdog);geometryWatchdog=setTimeout(()=>onFailure('Geometry download or decoding timed out.'),120000);};arm();
