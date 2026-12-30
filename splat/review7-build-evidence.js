@@ -1,7 +1,7 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
 // On-demand identity checks; no audio access, extra fetches or frame probes during playback.
 (()=>{
- const build='84.55.14-ink1-review7-preview1', evidence={build,sceneBuild:null,manifest:null,state:null,contextEvents:[]};
+ const build='r5-18a195f9895f-review7', evidence={build,sceneBuild:null,manifest:null,state:null,contextEvents:[]};
  const status=()=>document.getElementById('buildStatus');
  const show=()=>{if(status())status().textContent=`V${build} · scene ${evidence.sceneBuild||'not reported'}`;};
  const copy=x=>JSON.parse(JSON.stringify(x));

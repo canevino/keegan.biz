@@ -1,3 +1,3 @@
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-importScripts('engine/geometry-kernel.js?v=84.54.3','engine/decoder.js?v=84.55.9-sponge1','engine/sorter.js?v=84.54.3');
+importScripts('engine/geometry-kernel.js?v=r5-18a195f9895f','engine/decoder.js?v=r5-18a195f9895f','engine/sorter.js?v=r5-18a195f9895f');
 onmessage=e=>{const m=e.data;try{if(m.type==='load')decode(m.files,m.recovery===true).catch(e=>postMessage({type:'error',error:e.message}));else if(m.type==='sort')sort(m);}catch(e){postMessage({type:'error',error:e.message});}};

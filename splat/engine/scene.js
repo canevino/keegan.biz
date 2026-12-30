@@ -1,20 +1,20 @@
-import {guidedParticleStep,particleShape,particleCamera} from './guided-particle-study.js?v=r5-particle1';
-import {inventory,inspectIds,sameOwner} from './r1-presentation.js?v=r1a';
-import './r1-identity.js?v=r1a';
+import {guidedParticleStep,particleShape,particleCamera} from './guided-particle-study.js?v=r5-18a195f9895f';
+import {inventory,inspectIds,sameOwner} from './r1-presentation.js?v=r5-18a195f9895f';
+import './r1-identity.js?v=r5-18a195f9895f';
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 import {unlockTest,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope} from './visual-test.js?v=84.55.9-sponge1';
-import {createCompositionDirector,createVisualTransport,chooseOpeningSubject} from './composition.js?v=84.55.9-sponge1';
+import {createCompositionDirector,createVisualTransport,chooseOpeningSubject} from './composition.js?v=r5-18a195f9895f';
 import {createEffects} from './effects.js?v=84.55.8-i2a-ball1-visual2';
-import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=84.55.9-sponge1';
+import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=r5-18a195f9895f';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
 import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './policy.js?v=84.55.8-i2a-ball1-visual2';
 import {faces,activeFace,validateSceneManifest} from './face-library.js?v=84.55.9-sponge1';
-import {createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './scene-mix.js?v=84.55.9-sponge1';
+import {createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './scene-mix.js?v=r5-18a195f9895f';
 import {createPassagePlan,openingHeadView} from './routes.js?v=84.55.9-sponge1';
 import {createCloudGuard} from './cloud-guard.js?v=84.54.3';
-import {createGeometryDirector,createMaterialDirector,neutralGeometry,peelNeutral,peelRequest,verifyPeelProof,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=84.55.9-sponge1';
+import {createGeometryDirector,createMaterialDirector,neutralGeometry,peelNeutral,peelRequest,verifyPeelProof,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=r5-18a195f9895f';
 import {createMusicScore} from './music-score.js?v=84.55.0-audio';
 import {createChoreography,effectAffinity,swellPalette} from './choreography.js?v=84.54.3';
 import {createDirector,smoothScene} from './director.js?v=84.54.3';
@@ -23,7 +23,7 @@ import {createLightRig,lightFrame} from './lighting.js?v=84.55.8-i2a-ball1-visua
 import {createPaletteDeck,paletteRoles} from './wada.js?v=84.54.3';
 import {createArtDirection,musicalProfile,choosePalette,gradeRoles,recipeAffinity,createMusicalPaletteClock} from './art-direction.js?v=84.54.3';
 import {createObjectDirector,presentedObjectFade} from './objects.js?v=84.55.9-sponge1';
-import {createCameraMotion,createCameraIntent,openingCameraPose,checkedPassageStep,protectedAbstraction,routePace,frameVisibility,createVisibilityWatch} from './camera-motion.js?v=r2-camera';
+import {createCameraMotion,createCameraIntent,openingCameraPose,checkedPassageStep,protectedAbstraction,routePace,frameVisibility,createVisibilityWatch} from './camera-motion.js?v=r5-18a195f9895f';
 import {soloRoutes,selectSoloRoute,soloFiles,soloTestSteps,soloObjectOptions,soloObjectFrame} from './solo-route.js?v=84.55.9-sponge1';
 const solo=selectSoloRoute(location.pathname);
 const baseObjects=createObjectDirector();
@@ -37,7 +37,7 @@ const objectDirector={
  }
 };
 const selectScopedTests=(category='preview',subject='head')=>solo?soloTestSteps(solo,category,selectTestSteps):selectTestSteps(category,subject);
-window.splatBuildEvidence?.scene?.('84.55.9-sponge1',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
+window.splatBuildEvidence?.scene?.('r5-18a195f9895f-root',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const masterDirector=createCompositionDirector(), readTransport=createVisualTransport();
@@ -668,7 +668,7 @@ function startGeometryWorker(epoch,recovering){
  const serial=++loadSerial,variant='v33';
  const identity=SplatR1.identity(geometryFiles,epoch,serial,variant,document.baseURI);
  activeLoad=null;let accepted=false;
- const workerPath='r1-worker.js?v=r1a';const workerURL=new URL(workerPath,document.baseURI).href;const w=new Worker(workerURL);worker=w;clearTimeout(geometryWatchdog);
+ const workerPath='r1-worker.js?v=r5-18a195f9895f';const workerURL=new URL(workerPath,document.baseURI).href;const w=new Worker(workerURL);worker=w;clearTimeout(geometryWatchdog);
  const current=()=>epoch===sceneEpoch&&worker===w&&!failed;
  const onFailure=error=>{if(!current())return;if(ready){if(recovering){clearTimeout(geometryWatchdog);w.terminate();worker=null;sortRestartDeadline=performance.now()+Math.min(8000,1000*2**sortFailures);}else recoverSorter(performance.now());}else fail(error);};
  const arm=()=>{clearTimeout(geometryWatchdog);geometryWatchdog=setTimeout(()=>onFailure('Geometry download or decoding timed out.'),120000);};arm();
