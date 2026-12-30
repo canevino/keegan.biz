@@ -4,14 +4,14 @@
 
 import {frameSteps,renderSize} from './policy.js';
 import {plan,cabinet,clamp} from './passage-plan.js';
-import {postVS,surface,composite} from './passage-art.js';
+import {postVS,surface,composite,nightPrint} from './passage-art.js';
 
 // Ownership contract: supply a dedicated overlay canvas. Never borrow the scan GL context.
-export function createPassages(canvas,seed=1){
+export function createPassages(canvas,seed=1,{nightPrintStudy=false}={}){
  const gl=canvas.getContext('webgl2',{alpha:false,depth:false,antialias:false});
  if(!gl)throw Error('WebGL2 unavailable');
  const director=plan(seed);
- let art,post,targets=[],recipe,physics,active=false,age=0,t=0,fade=0,scale=.78,pressure=0,quiet=0;
+ let art,post,print,targets=[],recipe,physics,active=false,age=0,t=0,fade=0,scale=.78,pressure=0,quiet=0;
  function program(source){
   const p=gl.createProgram();
   for(const [type,src] of [[gl.VERTEX_SHADER,postVS],[gl.FRAGMENT_SHADER,source]]){
@@ -33,7 +33,7 @@ export function createPassages(canvas,seed=1){
   const [w,h]=renderSize(canvas.clientWidth||innerWidth,canvas.clientHeight||innerHeight,devicePixelRatio,scale);
   if(targets.length&&w===canvas.width&&h===canvas.height)return;
   release();canvas.width=w;canvas.height=h;fade=2;
-  for(let i=0;i<3;i++){
+  for(let i=0;i<(nightPrintStudy?4:3);i++){
    const tex=gl.createTexture(),fb=gl.createFramebuffer();
    gl.bindTexture(gl.TEXTURE_2D,tex);
    gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,w,h);
@@ -79,14 +79,15 @@ export function createPassages(canvas,seed=1){
   quiet=silent?quiet+dt:0;
   const step=reduce?0:dt*(silent?Math.max(0,1-quiet/1.6):1);
   t+=step*(confidence>.65?Math.max(.6,Math.min(1.45,tempo/115)):1);
-  if(!silent)age+=dt;
+  if(!silent&&(!reduce||!nightPrintStudy||recipe.i!==1))age+=dt;
   if(auto&&!silent&&fade>=2&&age>=recipe.seconds*(reduce?1.6:1)&&(phrase||age>recipe.seconds*(reduce?1.6:1)+4))choose(e);
   fade+=dt;
-  const [prev,dest,still]=targets;
-  gl.bindFramebuffer(gl.FRAMEBUFFER,dest.fb);gl.useProgram(art.p);
+  const [prev,dest,still,raw]=targets;
+  const printActive=nightPrintStudy&&recipe.i===1;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,printActive?raw.fb:dest.fb);gl.useProgram(art.p);
   bind(0,prev.tex);bind(1,null);
   const u=art.loc;
-  gl.uniform1i(u('previous'),0);gl.uniform1i(u('family'),recipe.i);
+  gl.uniform1i(u('previous'),0);gl.uniform1i(u('family'),recipe.i);gl.uniform1f(u('nightMotionStudy'),printActive&&!reduce?1:0);
   gl.uniform2f(u('res'),canvas.width,canvas.height);
   gl.uniform4f(u('design'),...recipe.axes.slice(0,4));gl.uniform4f(u('look'),...recipe.axes.slice(4));
   gl.uniform4f(u('clockData'),t,reduce?.45:Math.min(1,age/recipe.seconds),recipe.seed,step);
@@ -94,6 +95,14 @@ export function createPassages(canvas,seed=1){
   gl.uniform4f(u('features'),...f);
   if(recipe.i===12)gl.uniform3fv(u('discs[0]'),physics(step,t,f[3]));
   gl.drawArrays(gl.TRIANGLES,0,3);
+  if(printActive){
+   gl.bindFramebuffer(gl.FRAMEBUFFER,dest.fb);gl.useProgram(print.p);bind(0,raw.tex);
+   const u=print.loc;
+   gl.uniform1i(u('current'),0);gl.uniform2f(u('res'),canvas.width,canvas.height);
+   gl.uniform4f(u('design'),...recipe.axes.slice(0,4));
+   gl.uniform4f(u('clockData'),reduce?8:t,reduce?.45:Math.min(1,age/recipe.seconds),recipe.seed,step);
+   gl.uniform1f(u('amount'),1);gl.drawArrays(gl.TRIANGLES,0,3);
+  }
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(post.p);
   bind(0,still.tex);bind(1,dest.tex);
   gl.uniform1i(post.loc('previous'),0);gl.uniform1i(post.loc('current'),1);
@@ -103,13 +112,13 @@ export function createPassages(canvas,seed=1){
   return {recipe,age,t,scale,fade};
  }
  function off(){canvas.hidden=true;active=false;release();age=t=fade=pressure=0;scale=.78}
- function init(){art=program(surface);post=program(composite);off()}
+ function init(){art=program(surface);post=program(composite);if(nightPrintStudy)print=program(nightPrint);off()}
  function lost(e){e.preventDefault();canvas.hidden=true;active=false;targets=[]}
  init();
  canvas.addEventListener('webglcontextlost',lost);
  canvas.addEventListener('webglcontextrestored',init);
  return {choose,draw,off,history:director.history,dispose(){
-  off();gl.deleteProgram(art.p);gl.deleteProgram(post.p);
+  off();gl.deleteProgram(art.p);gl.deleteProgram(post.p);if(print)gl.deleteProgram(print.p);
   canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',init);
  }};
 }

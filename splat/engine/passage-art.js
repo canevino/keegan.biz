@@ -36,7 +36,129 @@ vec3 hue(float k){return .54+.46*cos(k+vec3(0,2,4));}
 `;
 export const surface=common+`
 uniform int family;
+uniform float nightMotionStudy;
 uniform vec3 discs[18];
+// Night Department: bounded local analytic architecture. These are four
+// distinct spatial topologies, not recolors of the prior skyline. No scan or
+// shared renderer inputs. Explicitly no beat flashes; fixed pale anchor.
+struct NightHit{float t;vec3 p;vec3 n;float mat;float zone;};
+void nightBox(vec3 ro,vec3 rd,vec3 center,vec3 extent,float mat,float zone,inout NightHit nh){
+ vec3 inv=1./(sign(rd+vec3(1e-7))*max(abs(rd),vec3(1e-5)));
+ vec3 a=(center-extent-ro)*inv,b=(center+extent-ro)*inv;
+ vec3 lo=min(a,b),hi=max(a,b);
+ float front=max(lo.x,max(lo.y,lo.z)),back=min(hi.x,min(hi.y,hi.z));
+ float k=front>.015?front:back;
+ if(back<max(front,.015)||k>=nh.t)return;
+ vec3 w=ro+rd*k,z=(w-center)/extent,h=abs(z);
+ vec3 normal=h.x>=h.y&&h.x>=h.z?vec3(sign(z.x),0,0):h.y>=h.z?vec3(0,sign(z.y),0):vec3(0,0,sign(z.z));
+ nh=NightHit(k,w,normal,mat,zone);
+}
+float nightStrip(float u,float center,float width){return 1.-smoothstep(width,width+.016,abs(u-center));}
+vec3 nightDepartment(){
+ int L=int(layoutID);
+ vec2 q=(uv-.5)*2.;q.x*=res.x/res.y;
+ vec3 ro,aim;
+ float drift=sin(time*.10),offset=(shape-1.5)*.14;
+ if(L==0){ro=vec3(.16*drift+offset,1.73,3.-.7*sin(time*.09));aim=vec3(0,1.95,-12);}
+ else if(L==1){ro=vec3(.95*drift+offset,1.9,4.8);aim=vec3(.15,3.0,-9);}
+ else if(L==2){ro=vec3(.20*drift,1.0,.10*cos(time*.07));aim=vec3(.3,10.9,-.65);}
+ else{ro=vec3(-4.2+.65*drift+offset,2.08,4.4);aim=vec3(1.1,2.25,-10);}
+ // Choreography is only enabled for the private Night print edition.
+ // Two overlapping smooth movement segments, deliberate lead-in and hold;
+ // positions are continuous (including first and last phase derivative).
+ if(nightMotionStudy>.5){
+  float approach=smoothstep(.08,.48,phase),slide=smoothstep(.32,.80,phase),settle=smoothstep(.78,.98,phase);
+  if(L==0){ro=vec3(-.42+1.14*slide-.23*settle,1.72+.18*approach,3.1-2.45*approach);aim=vec3(.12+.23*slide,2.02,-12.);}
+  else if(L==1){ro=vec3(-.95+2.05*slide-.25*settle,1.85+.13*approach,5.1-1.52*approach);aim=vec3(.2+1.5*slide,3.0,-9.);}
+  else if(L==2){ro=vec3(-.50+.82*slide,1.1+1.03*approach,.18+.34*slide);aim=vec3(.3,10.9,-.65);}
+  else{ro=vec3(-4.45+1.52*slide-.28*settle,2.08,4.65-1.47*approach);aim=vec3(1.1+.5*slide,2.25,-10.);}
+ }
+ vec3 f=normalize(aim-ro),right=normalize(cross(f,abs(f.y)>.9?vec3(0,0,-1):vec3(0,1,0))),up=cross(right,f);
+ vec3 rd=normalize(f+q.x*.66*right+q.y*.66*up);
+ NightHit H=NightHit(80.,vec3(0),vec3(0),0.,0.);
+ if(L==0){
+  nightBox(ro,rd,vec3(0,2.65,-8),vec3(2.65,2.65,13),0.,0.,H);
+  // Five stable sets of structural jambs, not moving windows.
+  for(int i=0;i<5;i++){
+   float j=float(i);float z=1.-j*4.1;
+   nightBox(ro,rd,vec3(-2.40,2.65,z),vec3(.25,2.65,.16),1.,1.,H);
+   nightBox(ro,rd,vec3(2.40,2.65,z),vec3(.25,2.65,.16),1.,2.,H);
+   nightBox(ro,rd,vec3(0,4.95,z),vec3(2.4,.18,.16),1.,3.,H);
+  }
+  nightBox(ro,rd,vec3(0,1.95,-20.94),vec3(.56,1.92,.035),2.,3.,H);
+ }else if(L==1){
+  nightBox(ro,rd,vec3(0,3.65,-7),vec3(8.6,3.65,13),0.,0.,H);
+  for(int i=0;i<5;i++){
+   float j=float(i),x=-6.8+j*3.4;
+   nightBox(ro,rd,vec3(x,3.65,-4.3),vec3(.34,3.65,.39),1.,mod(j,4.),H);
+   nightBox(ro,rd,vec3(x,4.5,-19.94),vec3(.82,1.54,.042),3.,mod(j,4.),H);
+  }
+  nightBox(ro,rd,vec3(5.0,1.6,-19.92),vec3(.54,1.58,.035),2.,3.,H);
+ }else if(L==2){
+  nightBox(ro,rd,vec3(0,6.25,0),vec3(4.4,6.25,4.4),0.,0.,H);
+  // Nested ledges and rectangular openings; viewed upward from shaft floor.
+  for(int i=0;i<4;i++){
+   float j=float(i),h=3.1+j*2.3,w=3.45-j*.31,p=.54+j*.18;
+   nightBox(ro,rd,vec3(0,h,-w),vec3(w,.16,p),1.,0.,H);
+   nightBox(ro,rd,vec3(0,h,w),vec3(w,.16,p),1.,1.,H);
+   nightBox(ro,rd,vec3(-w,h,0),vec3(p,.16,w),1.,2.,H);
+   nightBox(ro,rd,vec3(w,h,0),vec3(p,.16,w),1.,3.,H);
+  }
+  nightBox(ro,rd,vec3(.30,12.43,-.65),vec3(.68,.04,1.52),2.,3.,H);
+ }else{
+  nightBox(ro,rd,vec3(0,3.2,-7),vec3(8,3.2,13),0.,0.,H);
+  // A partially concealing, oblique wall with a permanently lit seam.
+  nightBox(ro,rd,vec3(-3.0,2.8,-1),vec3(2.4,2.8,.25),1.,1.,H);
+  nightBox(ro,rd,vec3(-.55,2.8,-.72),vec3(.049,2.56,.025),2.,3.,H);
+  nightBox(ro,rd,vec3(3.5,2.95,-8.5),vec3(.27,2.95,6.0),1.,2.,H);
+  for(int i=0;i<3;i++)nightBox(ro,rd,vec3(3.20,1.+float(i)*1.75,-8.8),vec3(.04,.075,5.25),3.,float(i),H);
+ }
+ if(H.t>=79.)return vec3(.014,.018,.024);
+ vec3 w=H.p,n=H.n;
+ float floorFace=step(.5,abs(n.y))*step(n.y,.0); // room floor outward normal -Y
+ float ceilFace=step(.5,n.y);
+ float side=step(.5,abs(n.x));
+ float facing=abs(dot(n,rd));
+ vec3 base=vec3(.060,.077,.091)*(0.66+.34*facing);
+ base+=side*vec3(.014,.014,.011)+floorFace*vec3(.032,.030,.022)+ceilFace*vec3(.009,.013,.016);
+ float depth=exp(-.032*H.t);
+ // Restrained fixed material variation; zones change on slow smooth envelopes.
+ vec3 cool=mix(vec3(.16,.27,.32),vec3(.12,.23,.31),palette/5.);
+ vec3 warm=mix(vec3(.36,.27,.12),vec3(.34,.32,.22),palette/5.);
+ float migration=.35+.35*sin(time*.09+H.zone*1.3+shape*.3);
+ if(nightMotionStudy>.5){
+  // Lighting pools migrate through fixed world positions. Slow broad envelope
+  // with longer held aperture; no beat-triggered white luminance change.
+  float lead=smoothstep(.04,.52,phase),returnLight=smoothstep(.61,.94,phase);
+  migration=.15+.68*lead-.29*returnLight+.10*sin(H.zone*1.3+shape*.3);
+ }
+ float band=exp(-pow((side*w.z*.23+(1.-side)*w.x*.24)-migration,2.)*.74);
+ float zoneBass=clamp(bass,0.,1.)*.035,zoneMid=clamp(mid,0.,1.)*.024,zoneHigh=clamp(high,0.,1.)*.012;
+ base+=cool*(.18+zoneMid)*band+warm*(.21+zoneBass)*floorFace;
+ // Slow, surface-bound pools give walls a readable material and depth.
+ float uplight=exp(-pow((w.y-.9-migration*.4)/1.25,2.));
+ float grazingBand=exp(-pow((w.y-2.6-migration*.65)/.55,2.));
+ if(L!=2&&H.mat<2.)base+=cool*(.10+zoneMid)*uplight*(1.-floorFace)+warm*.13*grazingBand*side;
+ if(L==3&&H.mat==1.)base+=warm*.38*exp(-abs(w.x+.58)*.88)*step(-1.5,w.z)*exp(-pow((w.y-2.6)/2.2,2.));
+ float seams=1.-smoothstep(.006,.022,abs(fract((side>.5?w.z:w.x)*.50)-.5));
+ base*=1.-seams*.13;
+ if(H.mat==1.)base+=mix(cool,warm,mod(H.zone,2.))*(.22+zoneHigh)*(.35+.65*band);
+ if(H.mat==2.)base=vec3(.63,.60,.48)*(.89+.04*band); // persistent anchor
+ if(H.mat==3.)base=mix(cool,warm,mod(H.zone,2.))*(.87+.18*migration+zoneMid);
+ if(L==0&&side>.5&&H.mat==0.){
+  float marks=nightStrip(fract((w.z+1.)/4.1),.07,.013);
+  float yband=step(.46,w.y)*step(w.y,4.35);
+  base+=mix(cool,warm,step(0.,w.x))*(.40+zoneHigh)*marks*yband;
+ }
+ if(L!=2&&floorFace>.5){
+  float reflected=exp(-pow(w.x/(L==0?.6:2.0),2.))*exp(-.035*abs(w.z+8.));
+  base+=mix(cool,warm,.35)*reflected*(.42+zoneBass);
+ }
+ float surfaceNoise=hash(floor(w.xy*63.+w.z*19.)+seed);
+ base*=.94+.12*surfaceNoise;
+ return min(base*(.74+.26*depth),vec3(.76));
+}
+
 void main(){
  vec2 p=(uv-.5)*2.*res/res.y;
  p*=min(1.,res.x/res.y)*.25+.75;
@@ -65,21 +187,7 @@ void main(){
   c=mix(c,A*step(.48,k)+B*k*.6,smoothstep(.79,.98,phase));
   c=mix(ink,c,smoothstep(.0,.055,z));
  }else if(family==1){
-  for(int j=0;j<3;j++){
-   float h=float(j),scale=1.5+h*.67+shape*.18;
-   vec2 q=vec2((x+.19*h)*scale,y+.2*h);
-   float id=floor(q.x),u=fract(q.x),roof=hash(vec2(id+h*42.,seed))*1.25-.17-.25*h;
-   float v=roof-y-abs(u-.63)*.22;
-   if(v>0.&&u<.966){
-    vec2 grid=vec2(u*9.,v*14.);
-    float zone=mod(id+2.*h,4.);
-    float impulse=zone<1.?bass:zone<2.?mid:zone<3.?high:hit;
-    float light=smoothstep(.62,.77,hash(floor(grid)+id*7.)+.21*sin(t*(zone+.5)+id+floor(grid.y)*.42)+impulse*.42);
-    vec2 w=abs(fract(grid)-.5);
-    float window=1.-smoothstep(.24,.34,max(w.x,w.y));
-    c=(vec3(.07,.078,.135)+mix(vec3(1.,.31,.05),A,zone*.23)*light*(window+.11))*(u<.63?1.:.48);
-   }
-  }
+  c=nightDepartment();
  }else if(family==2){
   vec2 q=turn(.21*(shape-1.5))*p;
   float spine=q.y-.46*sin(q.x*2.7+t*.34)-.08*cos(q.x*6.);
@@ -199,3 +307,68 @@ void main(){
  outColor=vec4(sqrt(mix(a*a,b*b,u)),1.);
 }`;
 
+
+// Night Department, separate editorial print pass. Bayer and 5x7 glyph data
+// adapted from Splat engine/shaders.js; sorting uses bounded local color ranks,
+// never generated bands. All samples come from this study's current raw target.
+export const nightPrint=common+`
+uniform sampler2D current;
+uniform float amount;
+float luminance(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+float bayer(vec2 p){ivec2 q=ivec2(mod(floor(p),4.));int a=((q.x^q.y)&1)*2+(q.y&1);int b=(((q.x>>1)^(q.y>>1))&1)*2+((q.y>>1)&1);return (float(4*a+b)+.5)/16.;}
+float glyphMask(int i,ivec2 p){
+ if(p.x<0||p.x>4||p.y<0||p.y>6)return 0.;
+ int rows[56]=int[56](0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,4,0,0,4,0,0,4,4,31,4,4,0,0,17,10,4,10,17,0,10,31,10,10,31,10,0,14,17,23,21,23,16,14,31,31,31,31,31,31,31);
+ return float((rows[clamp(i,0,7)*7+p.y]>>(4-p.x))&1);
+}
+vec3 sourceAt(vec2 p){return texelFetch(current,ivec2(clamp(floor(p),vec2(0),res-1.)),0).rgb;}
+void main(){
+ vec2 p=gl_FragCoord.xy;vec3 raw=sourceAt(p);
+ if(amount<=.0001){outColor=vec4(raw,1);return;}
+ float l=luminance(raw),unit=max(1.,floor(res.y/280.));
+ float intro=smoothstep(0.,.16,phase);
+ // Continuous composition envelopes: print arrival, line diffusion, glyph
+ // editorial detail, then clear halftone. No beat flash or phase jump.
+ float sweep=smoothstep(.07,.32,phase)*(1.-smoothstep(.51,.78,phase));
+ float glyphCue=smoothstep(.34,.54,phase)*(1.-smoothstep(.74,.91,phase));
+ float sortCue=smoothstep(.16,.32,phase)*(1.-smoothstep(.52,.74,phase));
+ float coordinate=mix(p.y,p.x,step(.5,mod(layoutID,2.)));
+ vec2 axis=mod(layoutID,2.)<.5?vec2(0,unit):vec2(unit,0);
+ float rank=mod(floor(coordinate/unit),8.);
+ vec2 begin=p-rank*axis;
+ vec3 order[8];float lowest=1.,highest=0.;
+ for(int i=0;i<8;i++){order[i]=sourceAt(begin+float(i)*axis);float v=luminance(order[i]);lowest=min(lowest,v);highest=max(highest,v);}
+ for(int i=0;i<7;i++)for(int j=0;j<7-i;j++)if(luminance(order[j])>luminance(order[j+1])){vec3 v=order[j];order[j]=order[j+1];order[j+1]=v;}
+ // Mask rank sorting to actual contrast runs, not aperture or empty dark.
+ float contrast=smoothstep(.014,.073,highest-lowest);
+ float pass=contrast*smoothstep(.025,.055,l)*(1.-smoothstep(.25,.43,l));
+ float runWeight=pass*sortCue*(.22+.61*sweep);
+ vec3 sorted=mix(raw,order[int(rank)],runWeight);
+ float tone=clamp((luminance(sorted)-.015)*5.5,0.,1.);
+ vec3 black=vec3(.021,.028,.046),blue=vec3(.045,.21,.35),ochre=vec3(.80,.38,.10),paper=vec3(.93,.86,.65);
+ float warm=smoothstep(-.023,.016,sorted.r-sorted.b);
+ vec3 midInk=mix(blue,ochre,warm);
+ vec2 dotp=floor(p/unit);
+ float b=bayer(dotp);
+ float stepTone=floor(tone*3.+b)/3.;
+ vec3 printCol=mix(black,midInk,smoothstep(0.,.62,stepTone));
+ printCol=mix(printCol,paper,smoothstep(.59,1.,stepTone));
+ // Asymmetric line-screen extends from the actual light pools; reserve the
+ // brightest apertures in unbroken paper, rather than overprinting them.
+ float bright=smoothstep(.24,.43,l);
+ float glyphPitch=8.*unit;
+ vec2 cell=floor(p/glyphPitch),glyphPos=mod(floor(p/unit),8.)-vec2(1,0);
+ vec3 cellColor=sourceAt((cell+.5)*glyphPitch);
+ float ct=clamp((luminance(cellColor)-.018)*5.8,0.,1.);
+ float glyph=glyphMask(int(floor(ct*6.99)),ivec2(glyphPos));
+ float side=mod(layoutID,2.)<.5?uv.x:uv.y;
+ float glyphFront=.38+.22*smoothstep(.40,.71,phase);
+ float field=smoothstep(glyphFront-.19,glyphFront+.05,side)*(1.-smoothstep(.83,.98,side));
+ float glyphWeight=field*glyphCue*smoothstep(.025,.06,l)*(1.-bright);
+ vec3 glyphCol=mix(black,mix(midInk,paper,.40),glyph);
+ printCol=mix(printCol,glyphCol,.8*glyphWeight);
+ printCol=mix(printCol,paper,bright);
+ float grain=hash(floor(p)+seed)-.5;
+ printCol+=grain*.026*(1.-bright);
+ outColor=vec4(mix(raw,clamp(printCol,0.,1.),amount*intro),1.);
+}`;

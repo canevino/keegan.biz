@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-uUVt7C/GtriIbd3Ndmdba0zp/JQgrjJ/j2xOTjIegQQ='; script-src-attr 'none'; style-src 'sha256-z0C6BDaUhxod+ywNpwkgnDWQnjb6mRaHdzGx/6Hpbw4='; style-src-attr 'none'; connect-src 'none'; media-src 'none'; img-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SDVaW1yZBfJy6tmcxEqtlpyiQmW0qu6hDCQ+2gL2JM4='; script-src-attr 'none'; style-src 'sha256-z0C6BDaUhxod+ywNpwkgnDWQnjb6mRaHdzGx/6Hpbw4='; style-src-attr 'none'; connect-src 'none'; media-src 'none'; img-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Splat | abstract studies</title>
 <style>
 :root{color-scheme:dark;--ink:#11110f;--yellow:#fdb913;--green:#006a44;--light-green:#82cda6}
@@ -41,7 +41,7 @@ const args=new URLSearchParams(location.search),canvas=document.querySelector('c
 const reduce=document.querySelector('#reduce'),next=document.querySelector('#next'),off=document.querySelector('#off'),status=document.querySelector('#status');
 reduce.checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
 for(const [i,n] of names.entries())select.add(new Option(n,i));
-select.add(new Option('Sequence (opt-in)',-1));select.value='0';
+select.add(new Option('Sequence (opt-in)',-1));select.value=args.get('nightPrint')==='1'?'1':'0';
 let stage=null,stopped=true,contextLost=false,last=0,clock=0;
 function show(value){if(status.textContent!==value)status.textContent=value}
 function setStopped(value){stopped=value;off.textContent=value?'Start':'Stop'}
@@ -62,7 +62,7 @@ function run(now){
  }
  requestAnimationFrame(run);
 }
-try{stage=createPassages(canvas,Number(args.get('seed')||41));start();requestAnimationFrame(run)}
+try{stage=createPassages(canvas,Number(args.get('seed')||41),{nightPrintStudy:args.get('nightPrint')==='1'});start();requestAnimationFrame(run)}
 catch(e){setStopped(true);select.disabled=next.disabled=off.disabled=reduce.disabled=true;show('WebGL2 unavailable on this device')}
 </script>
 </body>

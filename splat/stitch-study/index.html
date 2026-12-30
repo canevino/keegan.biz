@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VfmPPMiNkIVXvdI6HEeyfHITM7WqxrHPp4zByxt/JVE='; script-src-attr 'none'; style-src 'sha256-INja43cYi+pkaumlNptN9fl2eVs5X3psGB7Gm1GmiOU='; style-src-attr 'none'; img-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'"><title>Counted stitch · isolated source study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070706;color:#fdb913;font:16px/1.45 Arial,sans-serif}main{width:min(100%,760px);margin:auto;padding:18px}h1{font-size:22px;margin:0 0 6px;font-weight:500}p{font-size:13px;margin:0 0 10px;color:#aaa}canvas{display:block;width:100%;height:auto;background:#000;max-width:640px;margin:auto}nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button{background:#11110f;border:1px solid #63734f;color:#fdb913;padding:10px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#006a44;color:#fff}button:focus-visible{outline:2px solid #fdb913}output{display:block;color:#b2ad8d;font-size:13px}.swatch{display:inline-block;width:25px;height:12px;margin-right:3px}footer{font-size:12px;color:#b0b0a8;margin-top:12px}
+</style>
+<main><h1>Counted stitch / fixed scan study</h1><p>Unlisted isolated visual diagnostic. Old J placeholder, single source viewpoint. Synthetic energy cues; no music, no live Splat director.</p>
+<canvas id="view" width="640" height="640" aria-label="Counted stitch visual"></canvas>
+<nav aria-label="visual mode"><button data-mode="source">Source</button><button data-mode="portrait">Stitch</button><button data-mode="botany">Plant</button><button data-mode="tapestry" aria-pressed="true">Tapestry</button><button id="toggle">Pause</button><button id="reset">Restart</button></nav><output id="status" role="status">Loading source…</output><div id="palette" aria-label="six measured yarn colors"></div>
+<footer>Plant is a separate counted chart derived from the existing Botany source; it does not alter the scan. The fixed source cannot rotate. Live geometry, true audio, and native-browser performance are not yet qualified.</footer></main>
+<script type="module">
+import {createStudy} from './render.mjs';
+try {
+const img=new Image();img.src='./source/old-j-raw.png';await img.decode();
+const chart=await fetch('./source/chart.json').then(r=>{if(!r.ok)throw Error('missing chart');return r.json()});
+const study=createStudy(img,chart,()=>document.createElement('canvas')),view=document.querySelector('#view'),ctx=view.getContext('2d');let mode='tapestry',playing=true,t=0,last=performance.now(),draw=-1;
+function swatches(mode){const root=document.querySelector('#palette');root.replaceChildren();for(const color of mode==='tapestry'?study.richPalette:study.palette){const a=document.createElement('span');a.className='swatch';a.style.background='#'+color;a.title='#'+color;root.append(a)}}swatches(mode);
+function paint(){const q=study.render(t,mode);ctx.clearRect(0,0,640,640);ctx.drawImage(q.canvas,0,0);document.querySelector('#status').textContent=mode==='source'?'Unmodified fixed scan reference':q.f.phrase+' · energy '+q.f.energy.toFixed(2)+' · '+t.toFixed(1)+'s · '+(mode==='botany'?'independent plant chart':(mode==='tapestry'?'six planned yarn roles; four scan tones':q.roles.length+' source-measured yarn roles'));draw=t}
+function tick(now){if(playing)t+=(now-last)/1000;last=now;if(t-draw>.11)paint();requestAnimationFrame(tick)}
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;swatches(mode);for(const x of document.querySelectorAll('[data-mode]'))x.setAttribute('aria-pressed',String(x===b));paint()};
+document.querySelector('#toggle').onclick=e=>{playing=!playing;e.target.textContent=playing?'Pause':'Play';last=performance.now()};
+document.querySelector('#reset').onclick=()=>{t=0;last=performance.now();paint()};document.addEventListener('visibilitychange',()=>{if(document.hidden){playing=false;document.querySelector('#toggle').textContent='Play';}});paint();requestAnimationFrame(tick);
+}catch(e){document.querySelector('#status').textContent='Study held: '+e.message;console.error(e)}
+</script></html>
