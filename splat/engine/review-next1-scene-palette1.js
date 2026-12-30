@@ -1,4 +1,4 @@
-import {guidedParticleStep,particleShape,particleCamera} from './guided-particle-study.js?v=r5-35a195a294ac';
+import {guidedParticleStep,particleShape,particleCamera,particleSortMatch,particleFastSort} from './guided-particle-study.js?v=r5-35a195a294ac';
 import {createCuratedEvidence} from './curated-evidence.js?v=r5-e0eb277308cf';
 import {inventory,inspectIds,sameOwner} from './r1-presentation.js?v=r5-35a195a294ac';
 import './r1-identity.js?v=r5-35a195a294ac';
@@ -1045,8 +1045,15 @@ function frameCurrent(){
  return !peelHold&&!!t&&t===residentTicket&&sameOwner(t,sortOwner())&&t.buffer===idBuffer&&t.count===visible&&visible>0&&
    !failed&&!pendingResize&&!sortRestarting&&!sortDiscard&&ready&&!gl.isContextLost();
 }
-function present(now,b,bands,travelPulse){
+function particlePresentationCurrent(){
+ const active=guidedParticleStep(testState?.step)&&!introActive&&!passage&&!passageRecovery;
+ if(!active)return true;
+ const t=residentTicket,owned=!!t&&sameOwner(t,sortOwner())&&t.buffer===idBuffer&&t.count===visible&&visible>0&&!failed&&!pendingResize&&!sortRestarting&&!sortDiscard&&ready&&!gl.isContextLost();
+ return particleSortMatch(testState.step,t,geometry.headShape,owned);
+ }
+ function present(now,b,bands,travelPulse){
  if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR){frameTicket=null;throw Error('Invalid draw state');}
+ if(!particlePresentationCurrent()){sortDirty=true;frameTicket=null;chapterFrameReceipt=null;return false;}
  if(draw(now,b,bands,travelPulse)!==true){openingGradeClock.interrupt();frameTicket=null;chapterFrameReceipt=null;return false;}
  if(gl.getError()!==gl.NO_ERROR||gl.isContextLost()){frameTicket=null;throw Error('Frame submission failed');}
  frameTicket=residentTicket;
@@ -1079,15 +1086,15 @@ function requestSort(now,b){
  if(peelHold&&sceneMix[3]<.003)peelHold=null;
  const tanY=Math.tan(camera.fov*Math.PI/360),tanX=tanY*cv.width/cv.height;
  const snapshot=[...camera.eye,camera.yaw,camera.pitch+stuntPitch,camera.fov,visual?.shape||0,visual?.spin||0,visual?.ring||0,visual?.ribbon||0,repairAmount(),camera.roll+stuntRoll,...sceneMix,...subjectPose.offset,...subjectPose.rotation,...geometry.headMatrix,...celestial.values,...celestial.motion,ensemble.pile||0,ensemble.pileFill||0,ensemble.pileSpread||0,...ensemble.slots.flatMap(c=>[...c.offset,c.scale,c.opacity,c.stretchX,c.stretchZ]),...geometry.roomMatrix,...geometry.headField,...geometry.roomField,...geometry.architecture,roomWarpAmount(),...geometry.region,...geometry.shift,...geometry.regional,...objectFrame.slots.flatMap(s=>[...s.center,...s.matrix,s.size,s.opacity,s.cloud,s.twist,s.group]),geometry.peel,residentPeel().peel,geometry.peelFade||0,geometry.peelStyle||0,geometry.peelRelease||0,geometry.headShape,geometry.roomShape,...(presentedRoomOffset()),introActive?1:0];
- const change=!sortSnapshot||snapshot.some((v,i)=>Math.abs(v-sortSnapshot[i])>(i===5?.9:i===6?.045:i>=12?.025:.06));
- if(!sortDirty&&!change&&!((geometry.peel>.001||residentPeel().peel>.0001||isHead()&&sceneMix[1]<.003&&introActive)))return;if(now-lastSort<(passage?Math.max(100,Math.min(260,frameMean*5)):(geometry.peel>.001||residentPeel().peel>.0001||isHead()&&sceneMix[1]<.003&&introActive)?Math.max(75,Math.min(150,frameMean*3)):Math.max(220,Math.min(750,frameMean*10))))return;
+ const fastParticle=particleFastSort(testState?.step,sortMs)&&!introActive&&!passage&&!passageRecovery;const change=!sortSnapshot||snapshot.some((v,i)=>Math.abs(v-sortSnapshot[i])>(i===5?.9:i===6?(fastParticle?.017:.045):i>=12?.025:.06));
+ if(!sortDirty&&!change&&!((geometry.peel>.001||residentPeel().peel>.0001||isHead()&&sceneMix[1]<.003&&introActive)))return;if(now-lastSort<(passage?Math.max(100,Math.min(260,frameMean*5)):(geometry.peel>.001||residentPeel().peel>.0001||isHead()&&sceneMix[1]<.003&&introActive)?Math.max(75,Math.min(150,frameMean*3)):(fastParticle?Math.max(75,Math.min(180,frameMean*4)):Math.max(220,Math.min(750,frameMean*10)))))return;
  sortSnapshot=snapshot;sortDirty=false;sortDiscard=false;sortPending=true;lastSort=now;
  const audit=testState?.step.layerAudit?testState.step:null;const requestBudget=audit?.fullSource?roomSourceCount+fixturePointCount:introActive?Math.min(budget,Math.round(mix(850000,budget,easeSine((introTime-3)/7)))):budget;
  const wideView=!!roomStudy?.motion||roomStudy?.signal==='tv'||!!(testState?.step.trioTour&&trioTourAllowed())||!!simpleObjectGroup(testState?.step)||!!audit?.fullSource||celestial.amount>.002||!!passage||sceneState.changing||introActive&&isHead()||(!isHead()&&!introActive&&(!!stunt||(openingAge>=nextStunt-4))&&orbitMix<.35);
  lastSortWide=wideView;const lead=clamp(sortMs/1000*.55,.10,.65);
  const sortingMix=sceneMix.slice();const targetLayout=layouts[sceneState.targetKind]||layouts.head,prewarmLayout=!passage&&(roomStudy?.motion==='miniRoomExpansion'||sceneState.changing&&targetLayout[1]>.05),prewarmLayoutHead=!passage&&(roomStudy?.motion==='miniRoomExpansion'||sceneState.changing&&targetLayout[3]>.05);if(passage?.plan.prewarm||prewarmLayout)sortingMix[1]=Math.max(.004,sortingMix[1]);if(passage?.plan.prewarmHead||prewarmLayoutHead)sortingMix[3]=Math.max(.004,sortingMix[3]);if(passage)sortPassageId=passage.id;else sortPassageId=0;if(simpleObjectGroup(testState?.step))sortingMix[3]=0;
  const oldPeel=residentPeel(),closing=!!peelHold&&(peelHold.attempts>=6||now-peelHold.since>=2000),peelTuple=sceneMix[3]<.003?peelNeutral:paused?oldPeel:peelRequest(oldPeel,closing?peelNeutral:geometry,Math.max(.016,Math.min(.2,(now-(residentTicket?.at??now))/1000)));const peelTarget=closing||peelTuple.peelStyle!==geometry.peelStyle?peelTuple.peel:Math.max(peelTuple.peel,geometry.peel);
- requestTicket=Object.freeze({...sortOwner(),seq:sortSeq+1,limit:requestBudget,peelTuple,
+ requestTicket=Object.freeze({...sortOwner(),seq:sortSeq+1,limit:requestBudget,peelTuple,...(guidedParticleStep(testState?.step)&&!introActive&&!passage&&!passageRecovery?{particleShape:geometry.headShape}:{}),
   copies:ensemble.slots.map(c=>c.opacity>.002),pile:ensemble.pile>.002,
   props:Object.fromEntries(objectFrame.slots.filter(s=>s.opacity>.002).map(s=>[s.slot,s.group]))});
  try{worker.postMessage({type:'sort',objects:objectFrame.slots,objectHeadFade:objectFrame.headFade,sceneMix:sortingMix,headOffset:subjectPose.offset,headRotation:subjectPose.rotation,headCopies:ensemble.slots,pile:ensemble.pile||0,pileFill:ensemble.pileFill||0,pileSpread:ensemble.pileSpread||0,celestial:celestial.values,celestialMotion:celestial.motion,geometry:{...geometry,...peelTuple,peelTarget},roomWarpAmount:roomWarpAmount(),wideView,arrival:introActive||starterBridgeAge>0&&openingSubject!=='abstract',roomOffset:presentedRoomOffset(),surfaceClip:presentedSurfaceClip(),prewarmRoom:!!passage?.plan.prewarm||prewarmLayout,prewarmHead:!!passage?.plan.prewarmHead||prewarmLayoutHead,seq:++sortSeq,eye:camera.eye.map((v,i)=>v+camera.velocity[i]*(passage||introActive?0:lead)),...b,tanX,tanY,budget:requestBudget,auditLayers:!!audit||!!roomStudy?.motion,windowBacking:!!roomStudy?.motion||roomStudy?.signal==='tv'||(!audit||!!roomStudy)&&$('lighting').checked&&fxValue('glow')>.001,mask:audit?Array.from({length:10},(_,i)=>audit.layerGroups.includes(i)):[true,$('exterior').checked,$('captured').checked,$('backing').checked,false,false,$('lighting').checked,$('lighting').checked,$('lighting').checked,$('lighting').checked],repair:roomStudy?.motion||roomStudy?.signal==='tv'?1:introActive&&introTime>5.5?Math.max(.015,repairAmount()):repairAmount(),clean:$('clean').checked,shape:visual?.shape||0,spin:visual?.spin||0,ring:visual?.ring||0,ribbon:visual?.ribbon||0,phase});}catch(err){console.warn(err);recoverSorter(now);}
@@ -1521,6 +1528,8 @@ function loop(now){
   if(!paused){geometry=geometryDirector.update(compositionDt,{enabled:!reduce,shape:visual.shape,manual:manualMode||!$('autoPhases').checked||$('dissolveView').value!=='auto'||Number($('dissolve').value)>0,opening:introActive||(sampleStep?.mode==null&&protectedArrival()&&arrivalEnvelope().geometry<1),changing:sceneState.changing||(!masterAuto&&(!sampleStep||sampleStep.scene==='auto')&&(celestialDirector.pending()||sceneMix[3]>.98&&ensembleDirector.pending()&&budget*(sceneMix[1]>.003?.35:1)>=348336))||(musicStory.drop&&musicStory.impactLane==='space'),mixValues:sceneMix,profile:artProfile,story:{...musicStory,pressure:musicStory.pressure*masterGain('geometry'),impactGeometry:musicStory.impactGeometry*masterGain('geometry'),drop:musicStory.drop&&musicStory.impactLane==='geometry',impact:musicStory.impactGeometry||0},cue:!!musicStory.major||musicStory.drop&&musicStory.impactLane==='geometry'||intent.phraseChanged&&intent.drama>.64,phaseIndex,motion:Number($('motion').value)/100,forced:passage||passageRecovery||celestial.amount>.002?{mode:-1}:masterAuto?directedGeometry(masterPlan):sampleStep&&sampleStep.scene!=='auto'?{mode:sampleStep.mode??-1,target:sampleStep.target||'head',region:sampleStep.region,compressAll:sampleStep.compressAll,fullPeel:sampleStep.fullPeel,peelStyle:sampleStep.peelStyle||0,vanishPeel:sampleStep.vanishPeel,progress:sampleStep.peelProgress??clamp((testState.age-testSettle)/Math.max(1,sampleStep.duration-testSettle))}:null});if(reduce){geometry.headShape=geometry.roomShape=visual.shape;}if(sampleStep&&sampleStep.scene!=='auto'&&!introActive){geometry.headShape=geometry.roomShape=visual.shape;if(sampleStep.cloudTarget){geometry.headShape=sampleStep.cloudTarget==='head'?visual.shape:0;geometry.roomShape=sampleStep.cloudTarget==='room'?visual.shape:0;geometry.mode=sampleStep.cloudTarget+' only / dissolution';}if(sampleStep.mode===6){const melt=sampleEnvelope*.15;geometry.headShape=sampleStep.target==='head'?melt:0;geometry.roomShape=sampleStep.target==='room'?melt:0;}if(sampleStep.material){geometry.skin=.15+.8*Math.sin(Math.PI*testState.age/sampleStep.duration)**2;geometry.hair=1-geometry.skin;}}}
   // Guided floor-only standing pattern: use the existing shared architecture kernel.
   if(!paused&&!reduce&&!manualMode&&sampleStep?.nodalStudy&&sceneKind==='room'&&sceneMix[1]>.98&&sceneMix[3]<.003&&!passage&&!passageRecovery&&!introActive){const a=nodalStudyAmplitude(testState.age);geometry.architecture=Math.abs(a)>.0001?[14,a]:[0,0];geometry.mode=Math.abs(a)>.0001?'floor wave':'still';geometry.target='room';}
+  // The isolated particle study uses a fixed head scale and a fixed camera.
+  if(guidedParticles)geometry.growth=1;
   // The public opening cloud belongs to the outgoing head, never the room.
   if((publicCloudOpening&&introActive||starterBridgeAge>0)&&!passage&&!passageRecovery&&!testState&&!manualMode&&!reduce)geometry.roomShape=0;
   if(passage&&routeFrame){
@@ -2004,7 +2013,7 @@ function advancePassage(dt){
 
 // Direct guided selection is a test fixture, not an automatic scene transition.
 function setTestView(kind,values,tableArrival=false,miniRoomExpansion=false,doorwayArrival=false,particles=false){const v=particles?particleCamera(values[2],cv.width/cv.height):roomStudy?.signal==='tv'&&kind==='room'?tvSignalCamera:doorwayArrival&&kind==='room'?{eye:doorwayArrivalStart.slice(),aim:doorwayArrivalAim.slice(),fov:roomStudy?.motion?60:61}:miniRoomExpansion&&kind==='interior'?{eye:miniRoomExpansionStart.slice(),aim:miniRoomExpansionAim.slice(),fov:61}:tableArrival&&kind==='room'?{eye:tableArrivalStart.slice(),aim:[-.65,-.55,.775],fov:60}:kind==='room'?{eye:[-.65,.68,1.60],aim:[-.65,-2.60,1.45],fov:75}:kind==='portrait'?{eye:[-.65,.68,1.60],aim:[-.65,-.55,1.45],fov:65}:kind==='interior'?headView(0,kind,values[2],0,headPose(0,values),null,null,values[0]):{eye:[-.65,-4.35,1.52],aim:[-.65,-.60,1.48],fov:48};const d=sub(v.aim,v.eye);camera.eye=v.eye.slice();camera.target=v.eye.slice();camera.yaw=camera.wantYaw=Math.atan2(-d[0],-d[1]);camera.pitch=camera.wantPitch=Math.atan2(d[2],Math.hypot(d[0],d[1]));camera.fov=camera.wantFov=v.fov;camera.roll=stuntRoll=stuntPitch=0;camera.velocity=[0,0,0];cameraMotion.reset();}
-function resetInspectionView(){if(!cameraInputAllowed()||!testRun)return;stopAuto();setTestView(sceneKind,sceneMix);keys.clear();sortDirty=true;frameDirty=true;}
+function resetInspectionView(){if(!cameraInputAllowed()||!testRun)return;stopAuto();setTestView(sceneKind,sceneMix,false,false,false,guidedParticleStep(testState?.step));keys.clear();sortDirty=true;frameDirty=true;}
 // Guided-only calibrated over-pupil study. Mirror the existing sorter allocation exactly.
 function eyeStudyBudget(budget,headCount,ballCount){
  if(!Number.isSafeInteger(budget)||!Number.isSafeInteger(headCount)||!Number.isSafeInteger(ballCount)||budget<=0||headCount<=0||ballCount<=0)return {allowed:false,each:0};
@@ -2032,7 +2041,7 @@ function objectProgress(step,progress,dt){
 }
 function captureChapter(){
  const step=testState?.step;
- if(!step||!testRun||!frameCurrent()||testRun.index!==testState.index||introActive)return null;
+ if(!step||!testRun||!frameCurrent()||testRun.index!==testState.index||introActive||!particlePresentationCurrent())return null;
  const head=sceneMix[3]>=.003&&sortedSubjects.headPrimary>0;
  const room=sceneMix[1]>=.003&&sortedSubjects.roomBase>0;
  const dark=lightingLook.spatial?.roomName==='Blackout'&&sceneMix[1]>.5;
