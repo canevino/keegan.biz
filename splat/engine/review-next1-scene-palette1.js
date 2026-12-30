@@ -931,7 +931,7 @@ function experimentalBoundaryInput(measured){
  // Only fresh measured broad spectral energy, not a score/meter/instrument classifier.
  const energy=live?clamp(.45*b[0]+.35*b[1]+.20*b[2]):.42;
  return {musicPresent:live,time:live?audibleFrame.time:null,energy,jump:!!audibleFrame?.jump,performance:experimentalPacing.diagnostics(),
- available:{knit:!!postProgram&&!!headContributionTarget?.tex,ascii:effects?.asciiStudyAvailable?.()===true,print:effects?.inkCutoutAvailable?.(true)===true,charcoal:effects?.charcoalStudyAvailable?.()===true,metal:effects?.erosionStudyAvailable?.()===true,donetsk:effects?.donetskStudyAvailable?.()===true,density:effects?.densityStudyAvailable?.()===true,branches:effects?.branchStudyAvailable?.()===true,hex:effects?.hexTunnelStudyAvailable?.()===true,spectral:effects?.spectralStudyAvailable?.()===true,film:effects?.filmLeakStudyAvailable?.()===true,rain:effects?.glyphRainAvailable?.()===true}};
+ available:{knit:effects?.jerseyAvailable?.()===true,ascii:effects?.asciiStudyAvailable?.()===true,print:effects?.inkCutoutAvailable?.(true)===true,charcoal:effects?.charcoalStudyAvailable?.()===true,metal:effects?.erosionStudyAvailable?.()===true,donetsk:effects?.donetskStudyAvailable?.()===true,density:effects?.densityStudyAvailable?.()===true,branches:effects?.branchStudyAvailable?.()===true,hex:effects?.hexTunnelStudyAvailable?.()===true,spectral:effects?.spectralStudyAvailable?.()===true,film:effects?.filmLeakStudyAvailable?.()===true,rain:effects?.glyphRainAvailable?.()===true}};
 }
 function experimentalPostReceipt(kind){
  if(!experimentalRun||experimentalRun.fault||!experimentalSourceReady()||!testState)return;
@@ -1080,7 +1080,7 @@ function jerseyResidentReady(step=testState?.step,t=residentTicket){
 function makeJerseyFramePlan(){
  const step=testState?.step;if(!jerseyRequested(step))return null;
  const amount=reconstructionFrame(testState,phase)?.amount,t=residentTicket;
- const allow=Number.isFinite(amount)&&amount>.001&&amount<=1&&step.clean===true&&!experimentalRun&&!roomStudy&&!paused&&!reduce&&!introActive&&!manualMode&&!passage&&!passageRecovery&&!sceneState.changing&&!subjectFx.active&&jerseyResidentReady(step,t)&&effects?.jerseyAvailable?.()===true;
+ const allow=Number.isFinite(amount)&&amount>.001&&amount<=1&&step.clean===true&&(!experimentalRun||experimentalSourceReady())&&!roomStudy&&!paused&&!reduce&&!introActive&&!manualMode&&!passage&&!passageRecovery&&!sceneState.changing&&!subjectFx.active&&jerseyResidentReady(step,t)&&effects?.jerseyAvailable?.()===true;
  return {step,amount,t,allow,kind:paletteKind(step),source:sceneTarget.tex};
 }
 function jerseyPost(plan,bg,pal){
@@ -1091,7 +1091,7 @@ function jerseyPost(plan,bg,pal){
  if(bg||plan?.allow)compositePreviewSource(bg||pal.bg);else experimentalSourceFallback();
  historyValid=false;laneHistoryValid=false;effects?.reset();
  jerseyPostOutcome=Number.isFinite(plan?.amount)&&plan.amount<=.001&&plan.t===jerseyRawTicket&&jerseyResidentReady(plan.step,plan.t)?'source':'blocked';
- if(jerseyPostOutcome==='blocked'){$('testProgress').textContent=effects?.jerseyAvailable?.()===false?'Jersey unavailable on this graphics context.':'Waiting for checked Jersey source';if(effects?.jerseyAvailable?.()!==false)frameDirty=true;}else experimentalPostReceipt('source');
+ if(jerseyPostOutcome==='blocked'){$('testProgress').textContent=effects?.jerseyAvailable?.()===false?'Jersey unavailable on this graphics context.':'Waiting for checked Jersey source';if(experimentalRun&&effects?.jerseyAvailable?.()===false)experimentalPostReceipt('source');if(effects?.jerseyAvailable?.()!==false)frameDirty=true;}else experimentalPostReceipt('source');
 }
 
 function captureMotionUpload(m){
