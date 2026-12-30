@@ -7,7 +7,75 @@ function peelPairProof(out,headIds,baseHeadIds,positions,amount,weight){
  const needed=new Uint32Array(shell);let written=0;for(let slot=0;slot<9;slot++){const f=slots[slot];if(!f)continue;for(let j=0;j<count;j++){if(!(f[j]&1))continue;const k=(hs+j)*4,w=weight(positions[k]+.65,positions[k+1]+.55,positions[k+2]-1.45,amount);if(!Number.isFinite(w))return {ok:false,reason:'nonfinite mask'};if(w>.0001){required++;if(slot===0)mainRequired++;needed[written++]=((hs+j)|(slot<<24))>>>0;if(!(f[j]&2))missing++;}}}
  return {ok:missing===0&&duplicates===0&&mainShell>0,shell,base,required,missing,mainShell,mainRequired,duplicates,needed:needed.subarray(0,written),amount};
 }
-function sort(m){if(!positions)return;const {eye,right,up,forward,tanX,tanY,budget:requestedBudget,mask,seq,shape=0,spin=0,ring=0,ribbon=0,repair=1,wideView=false,prewarmRoom=false,prewarmHead=false,arrival=false,roomOffset=[0,0,0],geometry=null,sceneMix=[1,1,1,0],headOffset=[0,0,0],headRotation=[1,0,0,0,1,0,0,0,1],headCopies=[],celestial=[0,0,0,0],celestialMotion=[0,0],roomWarpAmount=0,phase=0}=m;
+// The isolated, fixed-pose particle chapter has no room, peels, props,
+// stars or copy transforms. Keep the ordinary source order and depth bucket
+// formula, but avoid the generic per-point scene/feature dispatch. Every
+// other request (including any non-neutral/malformed state) uses sort().
+let particleRows=null;
+// The decode owns immutable source arrays. Lay out just the head shell in
+// existing sampling order once per head inventory. Avoid random gathers from
+// the full room arrays during every recovery sort; no new point nor reordering.
+function guidedParticleRows(){
+ if(particleRows?.owner===headSampleIds)return particleRows;
+ const rows=new Float32Array(headSampleIds.length*8),groupRows=new Uint8Array(headSampleIds.length);
+ for(let j=0;j<headSampleIds.length;j++){
+  const i=headSampleIds[j],k=i*4,q=i*3,o=j*8;
+  if(i>0xffffff||i>=positions.length/4||subjects[i]!==1)throw Error('Invalid guided source shell');
+  rows[o]=positions[k];rows[o+1]=positions[k+1];rows[o+2]=positions[k+2];rows[o+3]=positions[k+3];rows[o+4]=cloud[q];rows[o+5]=cloud[q+1];rows[o+6]=cloud[q+2];rows[o+7]=morphSeed[i];groupRows[j]=groups[i];
+ }
+ return particleRows={owner:headSampleIds,rows,groupRows};
+}
+function tryGuidedParticleSort(m){
+ if(m.guidedParticleSort!==true||m.arrival||m.serpentFacing||m.paperStudy||m.prewarmRoom||m.prewarmHead||m.auditLayers||!Number.isFinite(m.pile)||m.pile<0||m.pile>.002)return false;
+ const g=m.geometry,S=m.sceneMix,R=m.headRotation,O=m.headOffset;
+ const finite=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(Number.isFinite);
+ const zero=(a,n)=>finite(a,n)&&a.every(x=>x===0);
+ const identity=a=>finite(a,9)&&a.every((x,i)=>x===(i%4===0?1:0));
+ if(!g||!finite(S,4)||S[1]<0||S[1]>=.003||S[3]<.003||S[3]>1||S[2]<=0||!identity(g.headMatrix)||!zero(g.headField,2)||!zero(g.regional,3)||!finite(g.shift,4)||g.shift[3]!==0||g.peel!==0||(g.peelTarget??0)!==0||!finite(R,9)||!finite(O,3)||
+    !Number.isFinite(g.headShape)||g.headShape<0||g.headShape>.96||g.headShape!==m.shape||m.spin!==0||m.ring!==0||m.ribbon!==0||!zero(m.celestial,4)||
+    !Array.isArray(m.headCopies)||m.headCopies.some(c=>!Number.isFinite(c.opacity)||c.opacity>.002)||!Array.isArray(m.objects)||m.objects.some(c=>!Number.isFinite(c.opacity)||c.opacity>.002)||
+    !finite(m.eye,3)||!finite(m.right,3)||!finite(m.up,3)||!finite(m.forward,3)||!Number.isFinite(m.tanX)||!Number.isFinite(m.tanY)||!Array.isArray(m.mask)||
+    !Number.isSafeInteger(m.seq)||!Number.isSafeInteger(m.budget)||m.budget<0)return false;
+ const fullBudget=Math.min(m.budget,ids.length,keys.length),limit=Math.min(fullBudget,headSampleIds.length),rawCount=positions.length/4,scale=S[2],shape=g.headShape;
+ const [ex,ey,ez]=m.eye,[fx,fy,fz]=m.forward,[rx,ry,rz]=m.right,[ux,uy,uz]=m.up,fovX=m.tanX+1.5,fovY=m.tanY+1.3,wideView=m.wideView;
+ const {rows,groupRows}=guidedParticleRows();let n=0;counts.fill(0);
+ for(let j=0;j<limit;j++){
+  const i=headSampleIds[j],group=groupRows[j],k=j*8;if(!m.mask[group])continue;
+  let px=rows[k],py=rows[k+1],pz=rows[k+2];
+  if(shape>.001&&group<=3){let t=clamp((shape-rows[k+7])/.52,0,1);t=t*t*(3-2*t);if(t>0){
+   const tx=rows[k+4],ty=rows[k+5],tz=rows[k+6];
+   px+=(-.65+tx-px)*t;py+=(-.55+ty-py)*t;pz+=(1.45+tz-pz)*t;
+  }}
+  const X=(px+.65)*scale,Y=(py+.55)*scale,Z=(pz-1.45)*scale;
+  px=-.65+R[0]*X+R[3]*Y+R[6]*Z+O[0];py=-.55+R[1]*X+R[4]*Y+R[7]*Z+O[1];pz=1.45+R[2]*X+R[5]*Y+R[8]*Z+O[2];
+  const x=px-ex,y=py-ey,z=pz-ez,d=x*fx+y*fy+z*fz,extent=.65+Math.min(2.0,rows[k+3]*scale*3);
+  if(d>32||d< -16||(!wideView&&(d<.025*Math.max(.12,Math.min(1,scale))||Math.abs(x*rx+y*ry+z*rz)>d*fovX+extent||Math.abs(x*ux+y*uy+z*uz)>d*fovY+extent)))continue;
+  const key=clamp(Math.floor((d+16)*1365),0,65535);
+  if(n>=fullBudget||!Number.isInteger(i)||i<0||i>=rawCount||i>0xffffff||subjects[i]!==1||!Number.isInteger(key)||key<0||key>65535)throw Error('Invalid guided sorter emission');
+  ids[n]=i;keys[n]=key;counts[key]++;n++;
+ }
+ let off=0;for(let k=65535;k>=0;k--){offsets[k]=off;off+=counts[k];}
+ const out=new Uint32Array(n);for(let j=0;j<n;j++)out[offsets[keys[j]]++]=ids[j];
+ postMessage({type:'sort',ids:out,seq:m.seq,visible:n,peelProof:null,baseRoomVisible:0,layerReport:null,objectVisible:0,objectSlots:[0,0,0,0],objectSlotGroups:[0,0,0,0],peelPrepared:0,peelBaseVisible:0,peelCoreVisible:0,peelShellVisible:n,headVisible:n,roomVisible:0,repairVisible:0,lightVisible:0,copyVisible:0,coverage:1},[out.buffer]);
+ return true;
+}
+function sortNeutralWideRoom(list,count,limit,n,fullBudget,rawCount,skip,ranked,windowList,mask,scale,roomOffset,eye,forward){
+ const [ox,oy,oz]=roomOffset,[ex,ey,ez]=eye,[fx,fy,fz]=forward;
+ let base=0,scanned=0,room=0,repair=0,light=0;
+ for(let j=skip;j<count&&n<limit;j++){const i=list[j],g=groups[i],k=i*4;if(ranked)scanned++;
+  if(!mask[g]&&!windowList)continue;
+  const px=positions[k],py=positions[k+1],pz=positions[k+2];
+  if(g<6&&scale<.25&&(px< -3.20||px>1.85||py< -3.20||py>1.40||pz< -.10||pz>3.30))continue;
+  const X=(px+.65)*scale,Y=(py+.55)*scale,Z=(pz-1.45)*scale;
+  const x=-.65+X+ox-ex,y=-.55+Y+oy-ey,z=1.45+Z+oz-ez,d=x*fx+y*fy+z*fz;
+  if(d>32||d< -16)continue;
+  const key=clamp(Math.floor((d+16)*1365),0,65535);
+  if(n>=fullBudget||!Number.isInteger(i)||i<0||i>=rawCount||i>0xffffff||!Number.isInteger(key)||key<0||key>65535)throw Error('Invalid sorter emission');
+  ids[n]=i;keys[n]=key;counts[key]++;n++;room++;if(g===3)repair++;if(g>=6&&g<=9)light++;if(ranked)base++;
+ }
+ return {n,base,scanned,room,repair,light};
+}
+function sort(m){if(!positions)return;if(tryGuidedParticleSort(m))return;const {eye,right,up,forward,tanX,tanY,budget:requestedBudget,mask,seq,shape=0,spin=0,ring=0,ribbon=0,repair=1,wideView=false,prewarmRoom=false,prewarmHead=false,arrival=false,roomOffset=[0,0,0],geometry=null,sceneMix=[1,1,1,0],headOffset=[0,0,0],headRotation=[1,0,0,0,1,0,0,0,1],headCopies=[],celestial=[0,0,0,0],celestialMotion=[0,0],roomWarpAmount=0,phase=0}=m;
  const fullBudget=Number.isSafeInteger(requestedBudget)&&requestedBudget>=0?Math.min(requestedBudget,ids.length,keys.length):0;
  const rawCount=positions.length/4;
  function checkPoint(i,key){
@@ -41,6 +109,17 @@ function sort(m){if(!positions)return;const {eye,right,up,forward,tanX,tanY,budg
  let peelBaseVisible=0,peelCoreVisible=0,peelShellVisible=0;
  for(const {list,copy,core=false,selection=null} of entries){const priorityRepair=list===repairIds&&repairStep===0;if(list===repairIds)repairStep++;const repairQuota=priorityRepair?Math.min(list.length,Math.floor((budget-n)*.52)):0;if(priorityRepair)priorityCount=repairQuota;
  const limit=selection?Math.min(copy?budget-reserve:headLimit,n+selection.length):priorityRepair?n+repairQuota:budget;
+ // Wide passage requests admit every room row in the same ranked order and
+ // depth slab. In a neutral room, avoid the general transform path's per-row
+ // head/copy checks, allocation, extent and frustum math. Never skip points
+ // based on speculative visibility, and never change budget or scene timing.
+ if(wideView&&!selection&&!copy&&!core&&(list===extraIds||list===windowIds||list===repairIds||list===rankedBase)&&
+    Number.isFinite(sceneMix[0])&&Number.isFinite(sceneMix[1])&&sceneMix[1]>=.003&&!hasArch&&!roomWarp&&(geometry?.roomShape??shape)<=.001&&(arrival||!(celestial[1]>.0001))){
+   const r=sortNeutralWideRoom(list,priorityRepair?repairQuota:list.length,limit,n,fullBudget,rawCount,
+      list===repairIds&&!priorityRepair?priorityCount:0,list===rankedBase,list===windowIds,mask,sceneMix[0],roomOffset,eye,forward);
+   n=r.n;scanned+=r.scanned;base+=r.base;roomVisible+=r.room;repairVisible+=r.repair;lightVisible+=r.light;
+   continue;
+ }
  for(let j=0;j<(selection?selection.length:priorityRepair?repairQuota:list.length)&&n<limit;j++){if(list===repairIds&&!priorityRepair&&j<priorityCount)continue;const i=selection?selection[j]:list[j],g=groups[i],k=i*4;if(list===rankedBase)scanned++;const head=subjects[i]>0,baseLayer=subjects[i]===2,localShape=baseLayer?0:head?(geometry?.headShape??shape):(geometry?.roomShape??shape),scale=head?sceneMix[2]*(copy?.scale??1):sceneMix[0],opacity=head?sceneMix[3]*(copy?.opacity??1):sceneMix[1];if(opacity<.003)continue;if(!mask[g]&&list!==windowIds)continue;
  let px=positions[k],py=positions[k+1],pz=positions[k+2];if(!head&&g<6&&scale<.25&&(px< -3.20||px>1.85||py< -3.20||py>1.40||pz< -.10||pz>3.30))continue;if(!head&&hasArch){let q=clamp((localShape-.02)/.23,0,1);const gate=roomMeltGate*(1-q*q*(3-2*q));G.architecturePoint(px,py,pz,archMode,archAmount*gate,roomWarpAmount*gate,phase,warped);px=warped[0];py=warped[1];pz=warped[2];}if(baseLayer){const x=px+.65,y=py+.55,z=pz-1.45;G.innerPoint(x,y,z,peel,peelStyle,core,rnd(i^0x26c1),warped);px=warped[0]-.65;py=warped[1]-.55;pz=warped[2]+1.45;}if(arrival&&head&&localShape>0){const q=i*3;G.arrivalPoint(px+.65,py+.55,pz-1.45,localShape,cloud[q],cloud[q+1],cloud[q+2],warped);px=warped[0]-.65;py=warped[1]-.55;pz=warped[2]+1.45;}else if(localShape>.001&&g<=3){let t=clamp((localShape-morphSeed[i])/.52,0,1);t=t*t*(3-2*t);if(t>0){const q=i*3;let tx=cloud[q],ty=cloud[q+1],tz=cloud[q+2];if(ring>.001||ribbon>.001){const rho=Math.hypot(tx,ty),ax=tx/Math.max(.0001,rho),ay=ty/Math.max(.0001,rho);if(ring>.001){const r=1.65+.46*tz;tx=tx*(1-ring)+ax*r*ring;ty=ty*(1-ring)+ay*r*ring;tz=tz*(1-ring)+.48*(rho-1.3)*ring;}if(ribbon>.001){const rho2=rho, r=.60+.95*Math.abs(tz)+.15*rho2,c=Math.cos(tz*1.7),s=Math.sin(tz*1.7),x=ax*r,y=ay*r;tx=tx*(1-ribbon)+(c*x-s*y)*ribbon;ty=ty*(1-ribbon)+(s*x+c*y)*ribbon;tz*=1+.22*ribbon;}}px+=( -.65+cs*tx-sn*ty-px)*t;py+=(-.55+sn*tx+cs*ty-py)*t;pz+=(1.45+tz-pz)*t;}}
  const starAmount=!arrival&&!baseLayer&&g<3?(head?celestial[0]:celestial[1]):0;if(starAmount>.0001){const q=i*3;G.celestialPoint(px+.65,py+.55,pz-1.45,cloud[q],cloud[q+1],cloud[q+2],rnd(i),rnd(i^0x26c1),starAmount,celestial[2],celestial[3],celestialMotion[0],celestialMotion[1],warped,celestialMotion[2]||0);px=warped[0]-.65;py=warped[1]-.55;pz=warped[2]+1.45;}let lx=px+.65,ly=py+.55,lz=pz-1.45;if(head?headWarp:roomWarp){G.warp(lx,ly,lz,head?hm:rm,head?hf:rf,region,shift,head,baseLayer,(m.paperStudy===true&&head&&!baseLayer?0:peel),warped,peelStyle,regional,head&&!baseLayer&&peel>.0001?[positions[k]+.65,positions[k+1]+.55,positions[k+2]-1.45]:null,peelRelease);lx=warped[0];ly=warped[1];lz=warped[2];}const X=lx*scale*(copy?.stretchX??1),Y=ly*scale,Z=lz*scale*(copy?.stretchZ??1);const R=oriented&&copy?copy.rotation:headRotation,co=copy?.offset||[0,0,0];if(head){px=-.65+R[0]*X+R[3]*Y+R[6]*Z+headOffset[0]+co[0];py=-.55+R[1]*X+R[4]*Y+R[7]*Z+headOffset[1]+co[1];pz=1.45+R[2]*X+R[5]*Y+R[8]*Z+headOffset[2]+co[2];}else{px=-.65+X+roomOffset[0];py=-.55+Y+roomOffset[1];pz=1.45+Z+roomOffset[2];}const x=px-ex,y=py-ey,z=pz-ez,d=x*fx+y*fy+z*fz,extent=.65+Math.min(2.0,positions[k+3]*scale*(headWarp&&head||roomWarp&&!head?5:3));if(d>32||d< -16||(!(wideView||!head&&g>=6&&g<=9||head&&(arrival||peel>.001))&&(d<.025*Math.max(.12,Math.min(1,scale))||Math.abs(x*rx+y*ry+z*rz)>d*fovX+extent||Math.abs(x*ux+y*uy+z*uz)>d*fovY+extent)))continue;const key=clamp(Math.floor((d+16)*1365),0,65535);checkPoint(i,key);ids[n]=core?(i|0x10000000)>>>0:copy?(i|(copy.slot<<24))>>>0:i;keys[n]=key;counts[key]++;n++;if(copy)copyVisible++;if(head&&!copy){if(core)peelCoreVisible++;else if(baseLayer)peelBaseVisible++;else peelShellVisible++;}if(head)headVisible++;else{roomVisible++;if(g===3)repairVisible++;if(g>=6&&g<=9)lightVisible++;}if(list===rankedBase)base++;}}

@@ -572,9 +572,9 @@ void main(){
  int id=int(floor(density*15.+.5));
  vec2 local=clamp(vec2(f.x,1.-f.y),vec2(.0125),vec2(.9875));
  vec4 icon=texture(glyphs,(vec2(float(id),float(glyphRow))+local)/vec2(20.,8.));float letter=icon.a;
- vec3 glyph=mix(ink,icon.rgb,step(.5,emojiOriginal))*letter*coverage*clamp(support/.12,0.,1.);
+ vec3 glyph=mix(ink,icon.rgb,step(.5,emojiOriginal))*letter*coverage*clamp(support/.025,0.,1.);
  if(!colored){outColor=vec4(mix(original,glyph,a),1.);return;}
- float glyphCoverage=letter*coverage*clamp(support/.12,0.,1.);
+ float glyphCoverage=letter*coverage*clamp(support/.025,0.,1.);
  vec3 result=mix(original,glyph,a)+previewBg*(1.-mix(source.a,glyphCoverage,a));
  outColor=vec4(clamp(result,0.,1.),1.);
 }`;
@@ -607,9 +607,9 @@ void main(){
  for(int i=0;i<16;i++){float e=abs(glyphCoverage[i]-target);if(e<best){best=e;id=i;}}
  vec2 local=clamp(vec2(f.x,1.-f.y),vec2(.0125),vec2(.9875));
  vec4 icon=texture(glyphs,(vec2(float(id),float(glyphRow))+local)/vec2(20.,8.));float letter=icon.a;
- vec3 glyph=mix(hue,icon.rgb,step(.5,emojiOriginal))*letter*clamp(support/.12,0.,1.);
+ vec3 glyph=mix(hue,icon.rgb,step(.5,emojiOriginal))*letter*clamp(support/.025,0.,1.);
  if(!colored){outColor=vec4(mix(original,glyph,a),1.);return;}
- float actualCoverage=letter*clamp(support/.12,0.,1.);
+ float actualCoverage=letter*clamp(support/.025,0.,1.);
  vec3 result=mix(original,glyph,a)+previewBg*(1.-mix(source.a,actualCoverage,a));
  outColor=vec4(clamp(result,0.,1.),1.);
 }`;
@@ -631,6 +631,115 @@ void main(){vec3 seed=texture(coarse,uv).rgb;vec2 d=(seed.xy-.5)*4.*reach/size;v
  for(int it=0;it<3;it++){float xx=0.,xy=0.,yy=0.,xt=0.,yt=0.,err=0.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 p=uv+vec2(float(i),float(j))*px*2.;vec2 q=p+d;float gx=(prevLum(q+vec2(px.x,0.))-prevLum(q-vec2(px.x,0.)))*.5;float gy=(prevLum(q+vec2(0.,px.y))-prevLum(q-vec2(0.,px.y)))*.5;float delta=lum(sampleAt(p))-prevLum(q);xx+=gx*gx;xy+=gx*gy;yy+=gy*gy;xt+=gx*delta;yt+=gy*delta;err+=abs(delta);}float det=(xx+.012)*(yy+.012)-xy*xy;vec2 stepV=vec2((yy+.012)*xt-xy*yt,(xx+.012)*yt-xy*xt)/max(det,1e-6);d+=clamp(stepV,vec2(-2.),vec2(2.))*px;d=clamp(d,-2.*reach*px,2.*reach*px);quality=clamp(1.-err/9.*3.,0.,1.)*smoothstep(.0001,.007,xx+yy);}
  quality*=mix(.45,1.,seed.z);d*=smoothstep(.04,.28,quality);outColor=vec4(clamp(d*size/(4.*reach)+.5,0.,1.),quality,1.);}
 `;
+const driftFieldFS=header+`
+uniform sampler2D previousFlow;uniform float hasPrior,frameStep;
+void main(){
+ vec3 current=texture(image,uv).rgb,older=texture(previousFlow,uv).rgb;
+ float confidence=older.z*pow(.968,max(.2,frameStep))*hasPrior;
+ // P-frame repetition: retain an earlier measured vector when the current
+ // correspondence fails. It expires; this is intentional stale data, not
+ // a claim that the earlier displacement matches the new image.
+ vec2 a=current.xy-.5,b=older.xy-.5;
+ bool inconsistent=confidence>.18&&current.z<.60&&length(b)>.012&&(dot(a,b)<0.||length(a)>3.*length(b));
+ bool useCurrent=current.z>.13 && (length(a)>.012||confidence<.12)&&!inconsistent;
+ outColor=vec4(useCurrent?current:vec3(older.xy,confidence),1.);
+}
+`;
+const driftMoshFS=header+`
+uniform sampler2D memory,flow,previous,previousFlow;uniform float amount,hold,smear,decay,reach,seed,age,historyLimit,fade,frameStep,gopLength;
+uniform vec2 fieldSize;uniform float previousFlowReady;
+vec3 yc(vec3 c){return vec3(dot(c,vec3(.25,.5,.25)),c.r-c.b,c.g-(c.r+c.b)*.5);}
+vec3 rgb(vec3 c){return vec3(c.x+.5*c.y-.5*c.z,c.x+.5*c.z,c.x-.5*c.y-.5*c.z);}
+bool inFrame(vec2 p){return all(greaterThanEqual(p,vec2(.5)/size))&&all(lessThanEqual(p,1.-vec2(.5)/size));}
+vec3 clipRGB(vec3 c){return clamp(rgb(c),0.,1.);}
+void main(){
+ vec2 pix=gl_FragCoord.xy;
+ vec3 fresh=sampleAt(uv);
+ float strength=clamp(amount*fade,0.,1.),phase=mod(max(age,0.),gopLength),gop=floor(max(age,0.)/gopLength);
+ // An actual I-picture, or a completed fade, recovers the exact current source.
+ if(strength<=.001||phase<.16){outColor=vec4(fresh,1.);return;}
+ vec3 raw=texture(flow,uv).rgb,stale=texture(previousFlow,uv).rgb;
+ vec2 v=(raw.xy-.5)*4.*reach,held=(stale.xy-.5)*4.*reach;
+ float rawConf=raw.z,staleConf=stale.z*previousFlowReady;
+ bool rawMoves=rawConf>.105&&length(v)>.30;
+ bool canRepeat=staleConf>.075&&length(held)>.32;
+ vec2 measured=rawMoves?v:vec2(0.);
+ // A low-confidence cut may reuse a previously measured P-vector. Motion
+ // vectors stay in source pixel units and are never inferred from the art.
+ vec2 cellCenter=(floor(uv*fieldSize)+.5)/fieldSize;float localResidual=length(sampleAt(cellCenter)-texture(previous,cellCenter).rgb);
+ bool repeated=canRepeat&&(localResidual>.13||!rawMoves);
+ vec2 direction=repeated?held:(rawMoves?v:vec2(0.));
+ bool horizontal=abs(direction.x)>=abs(direction.y);
+ vec2 axis=horizontal?vec2(1.,0.):vec2(0.,1.);
+ float longitudinal=dot(pix,axis),transverse=dot(pix,axis.yx);
+ float laneWidth=2.+5.*hash(vec2(floor(transverse/24.),gop+seed));
+ float lane=floor(transverse/laneWidth),spanLen=max(54.,dot(size,axis)*.65),offset=39.*hash(vec2(lane,gop));
+ float span=floor((longitudinal+offset)/spanLen);
+ // Repeated P-slices use an actual measured vector selected along the same
+ // ribbon. This keeps contiguous luma pixels coherent rather than changing
+ // displacement on every adjacent dense-field pixel.
+ vec2 origin=axis*((span+.5)*spanLen-offset)+axis.yx*((lane+.5)*laneWidth);
+ float score=-1.;
+ for(int i=-2;i<=2;i++){
+  vec2 probe=bound((origin+axis*(float(i)*spanLen*.19))/size);
+  vec3 r=texture(flow,probe).rgb,h=texture(previousFlow,probe).rgb;
+  vec3 m=repeated?h:r;
+  vec2 q=(m.xy-.5)*4.*reach;
+  bool compatible=length(q)>.32&&(abs(q.x)>=abs(q.y))==horizontal&&(length(direction)<.32||dot(direction,q)>0.);
+  float confidence=m.z*(repeated?previousFlowReady:1.);
+  if(compatible&&confidence>.12&&confidence>score){score=confidence;v=q;}
+ }
+ if(score>0.)direction=v;
+ float speed=length(direction);
+ // Slice-correlated error concealment rather than randomly missing square blocks.
+ float rank=hash(vec2(lane,span+floor(seed)*.37+gop*11.));
+ float activity=max(smoothstep(.15,1.2,speed),smoothstep(.06,.28,localResidual));
+ float carry=clamp(strength*(.67+.30*hold)*mix(.30,1.,activity),0.,min(.98,historyLimit+.04));
+ // Deliberate P-frame repetition accumulates a directional streak through
+ // the corrupted decoder history. Repetition amount is fixed per slice/GOP.
+ float repeats=1.+floor((1.+3.*smear)*strength*mix(.52,1.20,hash(vec2(lane,gop+7.))));
+ vec2 d=round(direction*repeats);
+ // Integer pixel prediction, with chroma on an older even-addressed sample.
+ vec2 q=uv+d/size;
+ if(!inFrame(q)||rank>=carry||(!rawMoves&&!canRepeat&&localResidual<.018)){outColor=vec4(fresh,1.);return;}
+ // One contiguous slice is refreshed at a time; keyframes are the real reset.
+ float laneRefresh=mod(abs(lane+5.*span),23.);
+ if(laneRefresh==mod(floor(phase*5.),23.)&&decay>.02){outColor=vec4(fresh,1.);return;}
+ vec3 old=yc(texelFetch(memory,ivec2(q*size),0).rgb);
+ vec2 chromaPix=floor((pix+d*mix(1.,1.16,strength))*.5)*2.+.5;
+ vec2 qc=clamp(chromaPix/size,vec2(.5)/size,1.-vec2(.5)/size);
+ vec3 chroma=yc(texelFetch(memory,ivec2(qc*size),0).rgb);
+ // Packet loss is correlated along a strip, not every decoded pixel.
+ bool chromaPacketLost=hash(vec2(lane+31.,span+gop))<.34*strength;
+ if(chromaPacketLost)old.yz=chroma.yz;
+ vec2 rawQ=clamp(uv+round(measured)/size,vec2(.5)/size,1.-vec2(.5)/size);
+ vec3 residual=yc(fresh)-yc(texture(previous,rawQ).rgb);
+ // P-picture residuals belong to the clean preceding image, not to the
+ // intentionally damaged reference. Mismatch creates luma and chroma drift.
+ float quantY=mix(.012,.075,strength),quantC=mix(.025,.18,strength);
+ vec3 quant=vec3(quantY,quantC,quantC);
+ vec3 residualQ=round(residual/quant)*quant;
+ float sliceGain=hash(vec2(lane+13.,span+gop));
+ float freshY=yc(fresh).x;
+ // Suppress a P residual on a dropped-I cut or repeated-vector slice rather
+ // than burn an outline into the decoder memory on every iteration.
+ // Repeated P-pictures commonly lose all residual data. Only intact
+ // residual packets may update the decoded color, preserving coherent
+ // stale image texture on the remaining strips.
+ bool residualIntact=hash(vec2(lane+73.,span+gop*3.))<mix(.90,.22,strength);
+ float residualGain=(residualIntact?1.:0.)*(1.-.72*strength)*(1.-smoothstep(.04,.20,localResidual))*mix(.72,1.,sliceGain);
+ vec3 adj=clamp(residualQ*residualGain,vec3(-.027,-.045,-.045),vec3(.040,.045,.045));
+ vec3 decoded=old+adj;
+ // Empty reference support is an intra-refresh decision: use the true new
+ // source intact, instead of dimming it or fabricating a dark replacement.
+ if(freshY>.10&&(old.x<.064||decoded.x<freshY*.49)){outColor=vec4(fresh,1.);return;}
+ // A moving old strip may extend over the now-empty source. Repeating an
+ // unreceived P residual transports that old pigment instead of erasing it.
+ if(freshY<.08&&old.x>.10)decoded=old;
+ outColor=vec4(clipRGB(decoded),1.);
+}
+`;
+
 const hardMoshFS=header+`
 uniform sampler2D memory,flow,previous;uniform float amount,hold,smear,decay,reach,seed,age,historyLimit,fade,frameStep;uniform vec2 fieldSize;
 void main(){
@@ -758,9 +867,22 @@ void main(){vec2 px=1./size;vec3 src=baseAt(uv),processed=sampleAt(uv);float l=l
  vec3 ink=mix(paletteA,paletteB,patchMask);vec3 graded=mix(c,c*(.55+ink*1.35),stain*.60);graded+=edge*ink*.12*stain;
  float cellH=mix(4.,48.,glyphSize);vec2 grid=max(vec2(1.),floor(size/vec2(cellH*.58,cellH)));vec2 center=(floor(uv*grid)+.5)/grid;float dist=length((center-glyphOrigin)*vec2(size.x/size.y,1.));float farthest=length(max(glyphOrigin,1.-glyphOrigin)*vec2(size.x/size.y,1.));float radius=glyphSpread*(farthest+.20);float glyphGate=smoothstep(.02,.90,glyphSpread)*smoothstep(.018,.38,glyphStrength);float keep=clamp(anchor*(.36+.32*islands+.26*edge),0.,.88)*(1.-max(glyphGate,smoothstep(0.,.36,halftoneStrength)));vec3 result=mix(processed,graded,keep);result=mix(vec3(lum(result)),result,1.+.65*beatSaturation)*(1.+.22*beatIllumination);outColor=vec4(result,1.);}
 `;
-export function createEffects(gl,link,vs,vao,$,hardMosh=false){const jersey=createJerseyRenderer(gl,link,vs,vao);let jerseyFailed=false;const programs=Object.fromEntries(Object.entries({flow:flowFS,dense:denseFS,mosh:hardMosh?hardMoshFS:moshFS,sort:sortFS,autoSort:autoSortFS,sortApply:sortApplyFS,blend:blendFS,blur:blurFS,finish:finishFS,copy:copyFS,memory:memoryFS,room:roomFS}).map(([k,v])=>[k,link(vs,v)]));const {glyphs,glyphSdf,asciiCoverage}=atlas(gl),blueNoise=makeNoise(gl);let w=1,h=1,buf={},valid=false,mi=0,lastSection=-1,lastRenderClock=null,moshAge=0,ordinaryMoshOwnerToken=null,gi=0,glyphValid=false,glyphGrid="",lastGlyphTime=0,glyphSpread=0,glyphOrigin=[.5,.5],glyphActive=false,glyphPaper=0;const loc=new Map();const U=(p,k)=>{let m=loc.get(p);if(!m){m=new Map();loc.set(p,m);}if(!m.has(k))m.set(k,gl.getUniformLocation(p,k));return m.get(k);};function target(w,h,nearest=false){let tex=gl.createTexture(),fb;try{if(!tex)throw Error('texture');gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,nearest?gl.NEAREST:gl.LINEAR);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);fb=gl.createFramebuffer();if(!fb)throw Error('framebuffer');gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Effect framebuffer incomplete');return {tex,fb,w,h};}catch(e){if(!gl.isContextLost()){if(fb)gl.deleteFramebuffer(fb);if(tex)gl.deleteTexture(tex);}throw e;}}
- function resize(W,H){jersey.reset();jerseyFailed=false;codecReset();for(const a of Object.values(buf)){gl.deleteTexture(a.tex);gl.deleteFramebuffer(a.fb);}w=W;h=H;const sw=Math.max(1,Math.round(w*.5)),sh=Math.max(1,Math.round(h*.5)),sortScale=Math.min(.5,480/w,320/h),sortW=Math.max(1,Math.round(w*sortScale)),sortH=Math.max(1,Math.round(h*sortScale));buf={previous:target(w,h),m0:target(w,h),m1:target(w,h),flow:target(Math.max(1,Math.ceil(w/16)),Math.max(1,Math.ceil(h/16))),dense:target(Math.max(1,Math.ceil(w/4)),Math.max(1,Math.ceil(h/4))),small:target(sortW,sortH,true),sorted:target(sortW,sortH,true),autoSmall:target(Math.max(1,Math.round(sortW*.60)),Math.max(1,Math.round(sortH*.60)),true),autoSorted:target(Math.max(1,Math.round(sortW*.60)),Math.max(1,Math.round(sortH*.60)),true),sortedFull:target(w,h),autoBlurA:target(sw,sh),autoBlurB:target(sw,sh),blurMix:target(w,h),finish:target(w,h),finalStage:target(w,h),roomComposite:target(w,h),diffusion:target(Math.max(1,Math.round(w*Math.min(1,320/w,240/h))),Math.max(1,Math.round(h*Math.min(1,320/w,240/h))),true)};glyphValid=false;glyphGrid="";valid=false;mi=0;gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
- function run(name,tex,out,sz,values={},textures={}){const p=programs[name];if(name==='copy')values={beatSaturation:0,beatIllumination:0,...values};gl.bindFramebuffer(gl.FRAMEBUFFER,out?.fb||null);gl.viewport(0,0,out?.w||w,out?.h||h);gl.useProgram(p);gl.bindVertexArray(vao);let unit=5;for(const [k,t] of Object.entries({image:tex,...textures})){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(U(p,k),unit++);}gl.uniform2f(U(p,'size'),...sz);for(const [k,v] of Object.entries(values)){let l=U(p,k);if(k==='fx[0]'||k==='glyphCoverage[0]')gl.uniform1fv(l,v);else if(Array.isArray(v)){if(v.length===2)gl.uniform2fv(l,v);else gl.uniform3fv(l,v);}else if(['vertical','order','metric','runLength','glyphRow','ditherMode','keyframe','diagnostic','previousFlowReady'].includes(k))gl.uniform1i(l,v);else gl.uniform1f(l,v);}gl.drawArrays(gl.TRIANGLES,0,3);}
+export function createEffects(gl,link,vs,vao, $,hardMosh=false,driftMosh=false){const jersey=createJerseyRenderer(gl,link,vs,vao);let jerseyFailed=false;const programs=Object.fromEntries(Object.entries({flow:flowFS,dense:denseFS,mosh:hardMosh?hardMoshFS:moshFS,sort:sortFS,autoSort:autoSortFS,sortApply:sortApplyFS,blend:blendFS,blur:blurFS,finish:finishFS,copy:copyFS,memory:memoryFS,room:roomFS}).map(([k,v])=>[k,link(vs,v)]));const {glyphs,glyphSdf,asciiCoverage}=atlas(gl),blueNoise=makeNoise(gl);let w=1,h=1,buf={},valid=false,mi=0,lastSection=-1,lastRenderClock=null,moshAge=0,ordinaryMoshOwnerToken=null,gi=0,glyphValid=false,glyphGrid="",lastGlyphTime=0,glyphSpread=0,glyphOrigin=[.5,.5],glyphActive=false,glyphPaper=0;const loc=new Map();const U=(p,k)=>{let m=loc.get(p);if(!m){m=new Map();loc.set(p,m);}if(!m.has(k))m.set(k,gl.getUniformLocation(p,k));return m.get(k);};function target(w,h,nearest=false){let tex=gl.createTexture(),fb;try{if(!tex)throw Error('texture');gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,nearest?gl.NEAREST:gl.LINEAR);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);fb=gl.createFramebuffer();if(!fb)throw Error('framebuffer');gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Effect framebuffer incomplete');return {tex,fb,w,h};}catch(e){if(!gl.isContextLost()){if(fb)gl.deleteFramebuffer(fb);if(tex)gl.deleteTexture(tex);}throw e;}}
+ function resize(W,H){resetDrift();jersey.reset();jerseyFailed=false;codecReset();for(const a of Object.values(buf)){gl.deleteTexture(a.tex);gl.deleteFramebuffer(a.fb);}w=W;h=H;const sw=Math.max(1,Math.round(w*.5)),sh=Math.max(1,Math.round(h*.5)),sortScale=Math.min(.5,480/w,320/h),sortW=Math.max(1,Math.round(w*sortScale)),sortH=Math.max(1,Math.round(h*sortScale));buf={previous:target(w,h),m0:target(w,h),m1:target(w,h),flow:target(Math.max(1,Math.ceil(w/16)),Math.max(1,Math.ceil(h/16))),dense:target(Math.max(1,Math.ceil(w/4)),Math.max(1,Math.ceil(h/4))),small:target(sortW,sortH,true),sorted:target(sortW,sortH,true),autoSmall:target(Math.max(1,Math.round(sortW*.60)),Math.max(1,Math.round(sortH*.60)),true),autoSorted:target(Math.max(1,Math.round(sortW*.60)),Math.max(1,Math.round(sortH*.60)),true),sortedFull:target(w,h),autoBlurA:target(sw,sh),autoBlurB:target(sw,sh),blurMix:target(w,h),finish:target(w,h),finalStage:target(w,h),roomComposite:target(w,h),diffusion:target(Math.max(1,Math.round(w*Math.min(1,320/w,240/h))),Math.max(1,Math.round(h*Math.min(1,320/w,240/h))),true)};glyphValid=false;glyphGrid="";valid=false;mi=0;gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
+ let driftReady=false,driftIndex=0;
+ function resetDrift(){driftReady=false;driftIndex=0;}
+ function driftField(raw,frameStep){
+  if(!driftMosh)return raw.tex;
+  if(!buf.drift0||buf.drift0.w!==raw.w||buf.drift0.h!==raw.h){
+   for(const k of ['drift0','drift1']){if(buf[k]){gl.deleteTexture(buf[k].tex);gl.deleteFramebuffer(buf[k].fb);delete buf[k];}}
+   buf.drift0=target(raw.w,raw.h);buf.drift1=target(raw.w,raw.h);resetDrift();
+  }
+  programs.driftField??=link(vs,driftFieldFS);
+  const src=buf['drift'+driftIndex],dst=buf['drift'+(1-driftIndex)];
+  run('driftField',raw.tex,dst,[w,h],{hasPrior:driftReady?1:0,frameStep},{previousFlow:driftReady?src.tex:raw.tex});
+  driftReady=true;driftIndex=1-driftIndex;return dst.tex;
+ }
+ function run(name,tex,out,sz,values={},textures={}){const p=programs[name];if(name==='copy')values={beatSaturation:0,beatIllumination:0,...values};gl.bindFramebuffer(gl.FRAMEBUFFER,out?.fb||null);gl.viewport(0,0,out?.w||w,out?.h||h);gl.useProgram(p);gl.bindVertexArray(vao);let unit=5;for(const [k,t] of Object.entries({image:tex,...textures})){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(U(p,k),unit++);}gl.uniform2f(U(p,'size'),...sz);for(const [k,v] of Object.entries(values)){let l=U(p,k);if(k==='fx[0]'||k==='glyphCoverage[0]')gl.uniform1fv(l,v);else if(Array.isArray(v)){if(v.length===2)gl.uniform2fv(l,v);else gl.uniform3fv(l,v);}else if(['vertical','order','metric','runLength','glyphRow','ditherMode','keyframe','diagnostic','previousFlowReady'].includes(k)&&!(driftMosh&&k==='previousFlowReady'))gl.uniform1i(l,v);else gl.uniform1f(l,v);}gl.drawArrays(gl.TRIANGLES,0,3);}
 let asciiStudyFailed=false,asciiToneFailed=false;
 function asciiStudyAvailable(){return !asciiStudyFailed;}
 function renderAsciiStudy(tex,coverage,amount,style='ascii',previewBg=[0,0,0],gauge=1){
@@ -917,7 +1039,7 @@ function rawLease(gl) {
   return {enter,prior,submit,invalidate,dispose(){disposed=true;invalidate();}};
 }
 const lease=rawLease(gl);let needsPrior=false,lastSort=null;let codecFailed=false,codecActive=false,codecIndex=0,codecClock=null,codecAge=-1,codecOwner=null;
-function codecReset(){lease.invalidate();needsPrior=false;codecActive=false;codecIndex=0;codecClock=null;codecAge=-1;codecOwner=null;}
+function codecReset(){resetDrift();lease.invalidate();needsPrior=false;codecActive=false;codecIndex=0;codecClock=null;codecAge=-1;codecOwner=null;}
 function codecAvailable(){return !codecFailed;}
 
 function renderCodecStudy(tex,amount,age,clock,owner,ticket){
@@ -936,14 +1058,15 @@ function renderCodecStudy(tex,amount,age,clock,owner,ticket){
    for(const dst of [buf.m0,buf.m1,buf.previous,null])run('copy',tex,dst,[w,h]);
   }else{
    programs.fine??=link(vs,header+"\nuniform sampler2D previous;uniform vec2 fieldSize;uniform float reach;\nfloat localCost(vec2 center,vec2 d){\n float err=0.;\n for(int j=0;j<5;j++){\n  vec2 off=j==0?vec2(0.):j==1?vec2(-3.,-3.):j==2?vec2(3.,-3.):j==3?vec2(-3.,3.):vec2(3.,3.);\n  vec2 p=center+off/size;\n  err+=abs(lum(sampleAt(p))-lum(texture(previous,bound(p+d/size)).rgb));\n }\n return err+.018*length(d)/max(reach,1.);\n}\nvoid main(){\n vec2 center=(floor(uv*fieldSize)+.5)/fieldSize,best=vec2(0.);\n float zeroCost=localCost(center,best),cost=zeroCost,energy=0.;\n float centerLum=lum(sampleAt(center));\n for(int j=1;j<5;j++){\n  vec2 off=j==1?vec2(-3.,-3.):j==2?vec2(3.,-3.):j==3?vec2(-3.,3.):vec2(3.,3.);\n  energy+=abs(lum(sampleAt(center+off/size))-centerLum);\n }\n for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){\n  vec2 d=vec2(float(x),float(y))*reach;\n  float e=localCost(center,d);if(e<cost){cost=e;best=d;}\n }\n // Bounded second search around both zero and coarse winner.\n // At reach=8, capture 2px motion without pretending a coarse 8px hop.\n vec2 coarse=best;float stepPx=max(1.,reach*.25);\n for(int k=0;k<2;k++)for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){\n  vec2 d=(k==0?vec2(0.):coarse)+vec2(float(x),float(y))*stepPx;\n  d=clamp(d,vec2(-2.*reach),vec2(2.*reach));\n  float e=localCost(center,d);if(e<cost){cost=e;best=d;}\n }\n float confidence=smoothstep(.015,.15,energy)*clamp(1.-cost*.8,0.,1.);\n if(length(best)>0.)confidence*=smoothstep(.012,.12,max(0.,zeroCost-cost));\n outColor=vec4(best/(4.*reach)+.5,confidence,1.);\n}\n");
-   programs.predict??=link(vs,header+(hardMosh?"\nuniform sampler2D memory,flow,previous,previousFlow;\nuniform float amount,age,reach;\nuniform vec2 fieldSize;\nuniform int keyframe,previousFlowReady,diagnostic;\nfloat residualAt(vec2 p,vec2 d){\n float e=0.;\n for(int j=0;j<5;j++){\n  vec2 off=j==0?vec2(0.):j==1?vec2(-3.,-3.):j==2?vec2(3.,-3.):j==3?vec2(-3.,3.):vec2(3.,3.);\n  vec2 loc=p+off/size;\n  e+=abs(lum(sampleAt(loc))-lum(texture(previous,bound(loc+d/size)).rgb));\n }\n return e/5.;\n}\nbool validBlock(vec2 center,vec2 d){\n vec2 halfBlock=.5/fieldSize;\n return all(greaterThanEqual(center-halfBlock+d/size,vec2(0.)))&&all(lessThanEqual(center+halfBlock+d/size,vec2(1.)));\n}\n\nuint blockRank(ivec2 b,uint gop){\n // Stable uint arithmetic, no time-varying per-pixel noise.\n uint x=uint(b.x/2)*73856093u ^ uint(b.y/2)*19349663u ^ gop*83492791u;\n x^=x>>16u;x*=2246822519u;x^=x>>13u;x*=3266489917u;x^=x>>16u;\n return x&255u;\n}\nbool lostBlock(ivec2 b,float strength,float t,int state){\n // First 250 ms of each six-second GOP is an unconditionally fresh frame.\n // Whole 2x2 macroblock clusters retain loss throughout the GOP.\n uint gop=uint(floor(max(t,0.)/6.));\n float phase=mod(max(t,0.),6.);\n if(phase<.25||state==0||strength<=0.)return false;\n uint threshold=uint(floor(clamp(strength,0.,1.)*218.));\n // One striped recovery lane every half second, staggered across clusters.\n int lane=(b.x+3*b.y)&7;\n return blockRank(b,gop)<threshold&&lane!=int(floor(phase*2.))%8;\n}\nvoid main(){\n vec2 block=floor(uv*fieldSize),center=(block+.5)/fieldSize;\n vec3 fresh=sampleAt(uv);int state=0;vec2 d=vec2(0.);\n vec3 mv=texture(flow,center).rgb;\n vec2 cur=round((mv.xy-.5)*4.*reach);\n float zeroError=residualAt(center,vec2(0.));\n float curError=residualAt(center,cur);\n bool moving=length(cur)>0.;\n bool reliable=mv.z>=.12&&curError<.075&&(!moving||zeroError-curError>.018)&&validBlock(center,cur);\n if(reliable){state=moving?2:1;d=cur;}\n // A one-frame prior measured vector can be rescued only by a new,\n // independent match against the current and preceding *unprocessed* source.\n // No previous repaired vector is carried and no zero-motion assumption.\n if(!reliable&&previousFlowReady==1){\n  vec3 past=texture(previousFlow,center).rgb;\n  vec2 prior=round((past.xy-.5)*4.*reach);\n  float oldError=residualAt(center,prior);\n  if(past.z>=.20&&length(prior)>0.&&oldError<.04&&zeroError-oldError>.035&&validBlock(center,prior)){\n   state=3;d=prior;\n  }\n }\n ivec2 pixel=ivec2(gl_FragCoord.xy),b=ivec2(block);\n ivec2 q=pixel+ivec2(d);\n bool valid=all(greaterThanEqual(q,ivec2(0)))&&all(lessThan(q,ivec2(size)));\n // At a strong intentional predictive loss, an unmatched high-residual block may retain its last decoded samples (concealment, not a claimed measured motion vector).\n bool conceal=state==0&&amount>.78&&zeroError>.14&&curError>.10&&lum(texture(memory,bound(center)).rgb)>.055&&validBlock(center,vec2(0.))&&lostBlock(b,amount*.70,age,1);\n bool predict=keyframe==0&&(lostBlock(b,amount,age,state)||conceal)&&valid;\n // Foreground guard at the actual decoded pixel, not just the block center.\n if(predict && lum(fresh)>.10 && lum(texelFetch(memory,q,0).rgb)<=.055)predict=false;\n if(diagnostic==1){outColor=vec4(float(predict?state:0)/3.,(d.x+2.*reach)/(4.*reach),(d.y+2.*reach)/(4.*reach),1.);return;}\n // Integer displaced decoded history, no fresh/old translucency or RGB smear.\n outColor=vec4(predict?texelFetch(memory,q,0).rgb:fresh,1.);\n}":"\nuniform sampler2D memory,flow,previous,previousFlow;\nuniform float amount,age,reach;\nuniform vec2 fieldSize;\nuniform int keyframe,previousFlowReady,diagnostic;\nfloat residualAt(vec2 p,vec2 d){\n float e=0.;\n for(int j=0;j<5;j++){\n  vec2 off=j==0?vec2(0.):j==1?vec2(-3.,-3.):j==2?vec2(3.,-3.):j==3?vec2(-3.,3.):vec2(3.,3.);\n  vec2 loc=p+off/size;\n  e+=abs(lum(sampleAt(loc))-lum(texture(previous,bound(loc+d/size)).rgb));\n }\n return e/5.;\n}\nbool validBlock(vec2 center,vec2 d){\n vec2 halfBlock=.5/fieldSize;\n return all(greaterThanEqual(center-halfBlock+d/size,vec2(0.)))&&all(lessThanEqual(center+halfBlock+d/size,vec2(1.)));\n}\n\nuint blockRank(ivec2 b,uint gop){\n // Stable uint arithmetic, no time-varying per-pixel noise.\n uint x=uint(b.x/2)*73856093u ^ uint(b.y/2)*19349663u ^ gop*83492791u;\n x^=x>>16u;x*=2246822519u;x^=x>>13u;x*=3266489917u;x^=x>>16u;\n return x&255u;\n}\nbool lostBlock(ivec2 b,float strength,float t,int state){\n // First 250 ms of each six-second GOP is an unconditionally fresh frame.\n // Whole 2x2 macroblock clusters retain loss throughout the GOP.\n uint gop=uint(floor(max(t,0.)/6.));\n float phase=mod(max(t,0.),6.);\n if(phase<.25||state==0||strength<=0.)return false;\n uint threshold=uint(floor(clamp(strength,0.,1.)*218.));\n // One striped recovery lane every half second, staggered across clusters.\n int lane=(b.x+3*b.y)&7;\n return blockRank(b,gop)<threshold&&lane!=int(floor(phase*2.))%8;\n}\nvoid main(){\n vec2 block=floor(uv*fieldSize),center=(block+.5)/fieldSize;\n vec3 fresh=sampleAt(uv);int state=0;vec2 d=vec2(0.);\n vec3 mv=texture(flow,center).rgb;\n vec2 cur=round((mv.xy-.5)*4.*reach);\n float zeroError=residualAt(center,vec2(0.));\n float curError=residualAt(center,cur);\n bool moving=length(cur)>0.;\n bool reliable=mv.z>=.12&&curError<.075&&(!moving||zeroError-curError>.018)&&validBlock(center,cur);\n if(reliable){state=moving?2:1;d=cur;}\n // A one-frame prior measured vector can be rescued only by a new,\n // independent match against the current and preceding *unprocessed* source.\n // No previous repaired vector is carried and no zero-motion assumption.\n if(!reliable&&previousFlowReady==1){\n  vec3 past=texture(previousFlow,center).rgb;\n  vec2 prior=round((past.xy-.5)*4.*reach);\n  float oldError=residualAt(center,prior);\n  if(past.z>=.20&&length(prior)>0.&&oldError<.04&&zeroError-oldError>.035&&validBlock(center,prior)){\n   state=3;d=prior;\n  }\n }\n ivec2 pixel=ivec2(gl_FragCoord.xy),b=ivec2(block);\n ivec2 q=pixel+ivec2(d);\n bool valid=all(greaterThanEqual(q,ivec2(0)))&&all(lessThan(q,ivec2(size)));\n bool predict=keyframe==0&&lostBlock(b,amount,age,state)&&valid;\n if(diagnostic==1){outColor=vec4(float(predict?state:0)/3.,(d.x+2.*reach)/(4.*reach),(d.y+2.*reach)/(4.*reach),1.);return;}\n // Integer displaced decoded history, no fresh/old translucency or RGB smear.\n outColor=vec4(predict?texelFetch(memory,q,0).rgb:fresh,1.);\n}"));
+   programs.predict??=link(vs,driftMosh?driftMoshFS:header+(hardMosh?"\nuniform sampler2D memory,flow,previous,previousFlow;\nuniform float amount,age,reach;\nuniform vec2 fieldSize;\nuniform int keyframe,previousFlowReady,diagnostic;\nfloat residualAt(vec2 p,vec2 d){\n float e=0.;\n for(int j=0;j<5;j++){\n  vec2 off=j==0?vec2(0.):j==1?vec2(-3.,-3.):j==2?vec2(3.,-3.):j==3?vec2(-3.,3.):vec2(3.,3.);\n  vec2 loc=p+off/size;\n  e+=abs(lum(sampleAt(loc))-lum(texture(previous,bound(loc+d/size)).rgb));\n }\n return e/5.;\n}\nbool validBlock(vec2 center,vec2 d){\n vec2 halfBlock=.5/fieldSize;\n return all(greaterThanEqual(center-halfBlock+d/size,vec2(0.)))&&all(lessThanEqual(center+halfBlock+d/size,vec2(1.)));\n}\n\nuint blockRank(ivec2 b,uint gop){\n // Stable uint arithmetic, no time-varying per-pixel noise.\n uint x=uint(b.x/2)*73856093u ^ uint(b.y/2)*19349663u ^ gop*83492791u;\n x^=x>>16u;x*=2246822519u;x^=x>>13u;x*=3266489917u;x^=x>>16u;\n return x&255u;\n}\nbool lostBlock(ivec2 b,float strength,float t,int state){\n // First 250 ms of each six-second GOP is an unconditionally fresh frame.\n // Whole 2x2 macroblock clusters retain loss throughout the GOP.\n uint gop=uint(floor(max(t,0.)/6.));\n float phase=mod(max(t,0.),6.);\n if(phase<.25||state==0||strength<=0.)return false;\n uint threshold=uint(floor(clamp(strength,0.,1.)*218.));\n // One striped recovery lane every half second, staggered across clusters.\n int lane=(b.x+3*b.y)&7;\n return blockRank(b,gop)<threshold&&lane!=int(floor(phase*2.))%8;\n}\nvoid main(){\n vec2 block=floor(uv*fieldSize),center=(block+.5)/fieldSize;\n vec3 fresh=sampleAt(uv);int state=0;vec2 d=vec2(0.);\n vec3 mv=texture(flow,center).rgb;\n vec2 cur=round((mv.xy-.5)*4.*reach);\n float zeroError=residualAt(center,vec2(0.));\n float curError=residualAt(center,cur);\n bool moving=length(cur)>0.;\n bool reliable=mv.z>=.12&&curError<.075&&(!moving||zeroError-curError>.018)&&validBlock(center,cur);\n if(reliable){state=moving?2:1;d=cur;}\n // A one-frame prior measured vector can be rescued only by a new,\n // independent match against the current and preceding *unprocessed* source.\n // No previous repaired vector is carried and no zero-motion assumption.\n if(!reliable&&previousFlowReady==1){\n  vec3 past=texture(previousFlow,center).rgb;\n  vec2 prior=round((past.xy-.5)*4.*reach);\n  float oldError=residualAt(center,prior);\n  if(past.z>=.20&&length(prior)>0.&&oldError<.04&&zeroError-oldError>.035&&validBlock(center,prior)){\n   state=3;d=prior;\n  }\n }\n ivec2 pixel=ivec2(gl_FragCoord.xy),b=ivec2(block);\n ivec2 q=pixel+ivec2(d);\n bool valid=all(greaterThanEqual(q,ivec2(0)))&&all(lessThan(q,ivec2(size)));\n // At a strong intentional predictive loss, an unmatched high-residual block may retain its last decoded samples (concealment, not a claimed measured motion vector).\n bool conceal=state==0&&amount>.78&&zeroError>.14&&curError>.10&&lum(texture(memory,bound(center)).rgb)>.055&&validBlock(center,vec2(0.))&&lostBlock(b,amount*.70,age,1);\n bool predict=keyframe==0&&(lostBlock(b,amount,age,state)||conceal)&&valid;\n // Foreground guard at the actual decoded pixel, not just the block center.\n if(predict && lum(fresh)>.10 && lum(texelFetch(memory,q,0).rgb)<=.055)predict=false;\n if(diagnostic==1){outColor=vec4(float(predict?state:0)/3.,(d.x+2.*reach)/(4.*reach),(d.y+2.*reach)/(4.*reach),1.);return;}\n // Integer displaced decoded history, no fresh/old translucency or RGB smear.\n outColor=vec4(predict?texelFetch(memory,q,0).rgb:fresh,1.);\n}":"\nuniform sampler2D memory,flow,previous,previousFlow;\nuniform float amount,age,reach;\nuniform vec2 fieldSize;\nuniform int keyframe,previousFlowReady,diagnostic;\nfloat residualAt(vec2 p,vec2 d){\n float e=0.;\n for(int j=0;j<5;j++){\n  vec2 off=j==0?vec2(0.):j==1?vec2(-3.,-3.):j==2?vec2(3.,-3.):j==3?vec2(-3.,3.):vec2(3.,3.);\n  vec2 loc=p+off/size;\n  e+=abs(lum(sampleAt(loc))-lum(texture(previous,bound(loc+d/size)).rgb));\n }\n return e/5.;\n}\nbool validBlock(vec2 center,vec2 d){\n vec2 halfBlock=.5/fieldSize;\n return all(greaterThanEqual(center-halfBlock+d/size,vec2(0.)))&&all(lessThanEqual(center+halfBlock+d/size,vec2(1.)));\n}\n\nuint blockRank(ivec2 b,uint gop){\n // Stable uint arithmetic, no time-varying per-pixel noise.\n uint x=uint(b.x/2)*73856093u ^ uint(b.y/2)*19349663u ^ gop*83492791u;\n x^=x>>16u;x*=2246822519u;x^=x>>13u;x*=3266489917u;x^=x>>16u;\n return x&255u;\n}\nbool lostBlock(ivec2 b,float strength,float t,int state){\n // First 250 ms of each six-second GOP is an unconditionally fresh frame.\n // Whole 2x2 macroblock clusters retain loss throughout the GOP.\n uint gop=uint(floor(max(t,0.)/6.));\n float phase=mod(max(t,0.),6.);\n if(phase<.25||state==0||strength<=0.)return false;\n uint threshold=uint(floor(clamp(strength,0.,1.)*218.));\n // One striped recovery lane every half second, staggered across clusters.\n int lane=(b.x+3*b.y)&7;\n return blockRank(b,gop)<threshold&&lane!=int(floor(phase*2.))%8;\n}\nvoid main(){\n vec2 block=floor(uv*fieldSize),center=(block+.5)/fieldSize;\n vec3 fresh=sampleAt(uv);int state=0;vec2 d=vec2(0.);\n vec3 mv=texture(flow,center).rgb;\n vec2 cur=round((mv.xy-.5)*4.*reach);\n float zeroError=residualAt(center,vec2(0.));\n float curError=residualAt(center,cur);\n bool moving=length(cur)>0.;\n bool reliable=mv.z>=.12&&curError<.075&&(!moving||zeroError-curError>.018)&&validBlock(center,cur);\n if(reliable){state=moving?2:1;d=cur;}\n // A one-frame prior measured vector can be rescued only by a new,\n // independent match against the current and preceding *unprocessed* source.\n // No previous repaired vector is carried and no zero-motion assumption.\n if(!reliable&&previousFlowReady==1){\n  vec3 past=texture(previousFlow,center).rgb;\n  vec2 prior=round((past.xy-.5)*4.*reach);\n  float oldError=residualAt(center,prior);\n  if(past.z>=.20&&length(prior)>0.&&oldError<.04&&zeroError-oldError>.035&&validBlock(center,prior)){\n   state=3;d=prior;\n  }\n }\n ivec2 pixel=ivec2(gl_FragCoord.xy),b=ivec2(block);\n ivec2 q=pixel+ivec2(d);\n bool valid=all(greaterThanEqual(q,ivec2(0)))&&all(lessThan(q,ivec2(size)));\n bool predict=keyframe==0&&lostBlock(b,amount,age,state)&&valid;\n if(diagnostic==1){outColor=vec4(float(predict?state:0)/3.,(d.x+2.*reach)/(4.*reach),(d.y+2.*reach)/(4.*reach),1.);return;}\n // Integer displaced decoded history, no fresh/old translucency or RGB smear.\n outColor=vec4(predict?texelFetch(memory,q,0).rgb:fresh,1.);\n}"));
    const field=prior===buf.flow?(buf.rawB??=target(buf.flow.w,buf.flow.h)):buf.flow;
    const prev=buf['m'+codecIndex],next=buf['m'+(1-codecIndex)];
    const params={fieldSize:[field.w,field.h],reach:8};
    run('fine',tex,field,[w,h],params,{previous:buf.previous.tex});
+   const driftPrior=driftMosh?driftField(field,Math.max(.2,Math.min(3,delta*30))):null;
    run('predict',tex,next,[w,h],{...params,amount:Math.min(1,amount),age,
-     previousFlowReady:prior?1:0,keyframe:0,diagnostic:0},
-     {memory:prev.tex,flow:field.tex,previous:buf.previous.tex,previousFlow:prior?.tex??field.tex});
+     previousFlowReady:driftMosh?1:(prior?1:0),keyframe:0,diagnostic:0,...(driftMosh?{hold:.95,smear:.86,decay:.30,seed:19,historyLimit:.97,fade:1,frameStep:Math.max(.2,Math.min(3,delta*30)),gopLength:6}:{} )},
+     {memory:prev.tex,flow:field.tex,previous:buf.previous.tex,previousFlow:driftPrior??prior?.tex??field.tex});
    run('copy',tex,buf.previous,[w,h]);
    run('copy',next.tex,null,[w,h]);
    lease.submit(owner,clock,field);
@@ -959,6 +1082,7 @@ function disposeMotion(){
  lease.dispose();codecReset();codecFailed=true;
  if(!gl.isContextLost()){
   if(buf.rawB){gl.deleteTexture(buf.rawB.tex);gl.deleteFramebuffer(buf.rawB.fb);}
+  if(driftMosh){for(const k of ['drift0','drift1'])if(buf[k]){gl.deleteTexture(buf[k].tex);gl.deleteFramebuffer(buf[k].fb);delete buf[k];}if(programs.driftField){loc.delete(programs.driftField);gl.deleteProgram(programs.driftField);delete programs.driftField;}}
   for(const k of ['fine','predict'])if(programs[k]){loc.delete(programs[k]);gl.deleteProgram(programs[k]);delete programs[k];}
  }
  delete buf.rawB;
@@ -973,5 +1097,5 @@ function disposeMotion(){
  if(diffuse){const d=buf.diffusion;run('copy',src,d,[w,h]);d.scratch??={bytes:new Uint8Array(d.w*d.h*4),values:new Float32Array(d.w*d.h*3),output:new Uint8Array(d.w*d.h*4)};const bytes=d.scratch.bytes;gl.bindFramebuffer(gl.FRAMEBUFFER,d.fb);gl.readPixels(0,0,d.w,d.h,gl.RGBA,gl.UNSIGNED_BYTE,bytes);const levels=Math.max(2,Math.round(2+18*(1-fx[7])));const result=diffuseRGBA(bytes,d.w,d.h,levels,dm,d.scratch);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,d.tex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,d.w,d.h,gl.RGBA,gl.UNSIGNED_BYTE,result);src=d.tex;}
  if(hasGlyph){const cell=4+44*value('glyphSize'),gw=Math.max(1,Math.floor(w/(cell*.58))),gh=Math.max(1,Math.floor(h/cell)),key=gw+':'+gh;if(glyphGrid!==key){for(const k of ['glyph0','glyph1'])if(buf[k]){gl.deleteTexture(buf[k].tex);gl.deleteFramebuffer(buf[k].fb);}buf.glyph0=target(gw,gh);buf.glyph1=target(gw,gh);glyphGrid=key;glyphValid=false;gi=0;}const old=buf['glyph'+gi],next=buf['glyph'+(1-gi)],memory=value('glyphMemory');const clock=Number.isFinite(ctx.clock)?ctx.clock:ctx.time;const dt=glyphActive?Math.max(0,Math.min(.5,clock-lastGlyphTime)):0;lastGlyphTime=clock;if(!glyphActive){glyphOrigin=(ctx.printStudy||morphStudy)?[.5,.5]:[.16+.68*Math.random(),.16+.68*Math.random()];glyphSpread=0;glyphPaper=0;glyphActive=true;}glyphSpread=Math.min(1,glyphSpread+dt/4.4);run('memory',src,next,[w,h],{cellStep:[1/gw,1/gh],amount:!glyphValid||memory===0?1:1-Math.exp(-dt/(.05+memory*.26))},{previous:glyphValid?old.tex:src});gi=1-gi;glyphValid=true;const only=new Float32Array(43);only[8]=fx[8];run('finish',src,afterBlur?buf.finalStage:destination,[w,h],{...finish,'fx[0]':only,memoryReady:1,glyphSpread,glyphOrigin,glyphPaper:(ctx.printStudy||morphStudy)?0:Number($('glyphPaper').value)||0},{...common,glyphMemory:next.tex});src=afterBlur?buf.finalStage.tex:destination.tex;}else{glyphValid=false;glyphActive=false;glyphSpread=0;if(diffuse&&!afterBlur){run('copy',src,destination,[w,h]);src=destination.tex;}}
  if(afterBlur){const b=blur(src,(.5+value('blurRadius')*15)*blurStrength,ctx.manual);run('blend',src,destination,[w,h],{amount:blurStrength},{other:b});src=destination.tex;}if(anchored)run('room',src,null,[w,h],{anchor,bend:ctx.roomArt[0],stain:ctx.roomArt[1],repeatAmt:ctx.roomArt[2],time:ctx.time,glyphSpread,glyphOrigin,glyphSize:value('glyphSize'),glyphStrength:fx[8],halftoneStrength:fx[27],paletteA:ctx.colors[0],paletteB:ctx.colors[1],paletteC:ctx.colors[2],beatSaturation:ctx.beatSaturation||0,beatIllumination:ctx.beatIllumination||0},{room:ctx.room});else run('copy',src,null,[w,h],{beatSaturation:ctx.beatSaturation||0,beatIllumination:ctx.beatIllumination||0});gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);}
- return {disposeMotion,disposeJersey:()=>jersey.dispose(),resize,render,jerseyAvailable:()=>!jerseyFailed,renderJerseyStudy(tex,amount,kind,bg,fine=false){if(jerseyFailed||!(amount>.001))return false;const ok=jersey.render(tex,w,h,amount,kind,bg,fine);if(!ok)jerseyFailed=true;return ok;},renderAsciiStudy,asciiStudyAvailable,renderInkCutout,inkCutoutAvailable,renderGlyphRain,glyphRainAvailable,renderCodecStudy,codecAvailable,renderDonetskStudy,donetskStudyAvailable,renderDensityStudy,densityStudyAvailable,renderBranchStudy,branchStudyAvailable,renderFilmLeakStudy,filmLeakStudyAvailable,renderErosionStudy,erosionStudyAvailable,renderHexTunnelStudy,hexTunnelStudyAvailable,renderCharcoalStudy,charcoalStudyAvailable,renderSpectralStudy,spectralStudyAvailable,reset(){codecReset();valid=false;glyphValid=false;glyphActive=false;glyphSpread=0;lastRenderClock=null;moshAge=0;ordinaryMoshOwnerToken=null;}};
+ return {disposeMotion,disposeJersey:()=>jersey.dispose(),resize,render,jerseyAvailable:()=>!jerseyFailed,renderJerseyStudy(tex,amount,kind,bg,fine=false,roleCount=6,measured=null){if(jerseyFailed||!(amount>.001))return false;const ok=jersey.render(tex,w,h,amount,kind,bg,fine,roleCount,measured);if(!ok)jerseyFailed=true;return ok;},renderAsciiStudy,asciiStudyAvailable,renderInkCutout,inkCutoutAvailable,renderGlyphRain,glyphRainAvailable,renderCodecStudy,codecAvailable,renderDonetskStudy,donetskStudyAvailable,renderDensityStudy,densityStudyAvailable,renderBranchStudy,branchStudyAvailable,renderFilmLeakStudy,filmLeakStudyAvailable,renderErosionStudy,erosionStudyAvailable,renderHexTunnelStudy,hexTunnelStudyAvailable,renderCharcoalStudy,charcoalStudyAvailable,renderSpectralStudy,spectralStudyAvailable,reset(){codecReset();valid=false;glyphValid=false;glyphActive=false;glyphSpread=0;lastRenderClock=null;moshAge=0;ordinaryMoshOwnerToken=null;}};
 }

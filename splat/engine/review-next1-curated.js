@@ -56,7 +56,7 @@ const specs=[
   "category": "preview",
   "subject": "sponge",
   "title": "SpongeBob",
-  "expect": "Correct scan, stable identity, no face.",
+  "expect": "Correct scan, one full turn, readable lettering without glare.",
   "row": {
    "name": "SpongeBob",
    "scene": "head",

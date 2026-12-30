@@ -57,3 +57,19 @@ export function restoreParticleBackbuffer(gl,hold,width,height){
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(hold.fb);gl.deleteRenderbuffer(hold.rb);if(scissor)gl.enable(gl.SCISSOR_TEST);
  }
 }
+
+// One existing in-flight sort at a time. Start early on *real, current* shape
+// displacement; avoid the old extra 220–750ms wait after slower replies.
+// Stationary shape stays stationary and never requests a synthetic future age.
+// Extremely slow measured sorts fall back to the old cadence rather than
+// endlessly requesting already-stale work.
+export const PARTICLE_SORT_STEP=.022;
+export function particleSortDemand(step,shape,snapshotShape,sortMs){
+ return guidedParticleStep(step)&&Number.isFinite(sortMs)&&sortMs>=0&&sortMs<350&&Number.isFinite(shape)&&shape>=0&&shape<=.96&&
+ (!Number.isFinite(snapshotShape)||Math.abs(shape-snapshotShape)>=PARTICLE_SORT_STEP);
+}
+export function particleSortInterval(step,frameMean,sortMs){
+ if(!guidedParticleStep(step)||!Number.isFinite(sortMs)||sortMs<0||sortMs>=350)return null;
+ const dt=Number.isFinite(frameMean)?Math.max(0,frameMean):16.7;
+ return Math.max(100,Math.min(180,dt*2.5));
+}

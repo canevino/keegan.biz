@@ -3,6 +3,19 @@
 // Source: misc/knit.js blob 09b7d108b606340d0c7809bc1731d29e1e7f5266.
 const {sin,cos,floor}=Math;
 const PALETTES=[["211b1b","493637","80554d","b78068","dbc3a9","eee2d0"],["101b23","434951","727c7e","006a44","b8beb2","f5f0db"],["172b21","315d3a","b47b25","a43c29","ddbe6c","f2e9ce"],["231519","604030","9d6630","cda43d","e7cf95","fff1d8"],["25262a","626e36","ba8d26","e9bf36","f4e49e","f4ece0"],["201b22","4c463e","846b4f","a5885d","bcb49b","f2e1c1"],["15201d","414743","704933","ac8657","cebda5","f4e5c6"],["28231b","55332b","bc4535","d8ad56","d4c9ac","f9f1db"]];
+// Each richer material retains the original six yarns, adds two measured
+// intermediate/secondary shades, and never samples original source pixels
+// into the displayed cloth. Cache-stable during motion and scene continuity.
+const RICH_EXTRAS=[
+ ['a16d5b','ca9a80'], // portrait: midwarm skin and lit cheek
+ ['68716c','d8ddd7'], // ball: midgrey seams and pale panels
+ ['815b35','d18c49'], // Gira: gold/brown printing and highlights
+ ['815744','d9b76a'], // cheese: warm details and intermediate gold
+ ['d8a63d','d3d8bc'], // SpongeBob: bright yellow and pale labels
+ ['665b52','dac7a6'], // room: neutral shadows and warm timber
+ ['665c58','d7a574'], // Guinness: printed brown and gold details
+ ['87533c','e8d099'] // Narragansett: intermediate red/brown and gold
+];
   function yarn(purl, variant, size, createCanvas) {
     const tile = createCanvas();
     tile.width = tile.height = size;
@@ -73,7 +86,7 @@ const PALETTES=[["211b1b","493637","80554d","b78068","dbc3a9","eee2d0"],["101b23
   }
 
 export function makeJerseyAtlas(pitch, yarns, createCanvas=()=>document.createElement('canvas')) {
- if(!Number.isFinite(pitch)||pitch<4||pitch>40||!Array.isArray(yarns)||yarns.length<4||yarns.length>6||!yarns.every(x=>typeof x==="string"&&/^[0-9a-f]{6}$/i.test(x))||new Set(yarns.map(x=>x.toLowerCase())).size!==yarns.length)throw Error("invalid jersey atlas");
+ if(!Number.isFinite(pitch)||pitch<4||pitch>40||!Array.isArray(yarns)||yarns.length<4||yarns.length>8||!yarns.every(x=>typeof x==="string"&&/^[0-9a-f]{6}$/i.test(x))||new Set(yarns.map(x=>x.toLowerCase())).size!==yarns.length)throw Error("invalid jersey atlas");
  const size=Math.min(320,Math.max(80,40*Math.ceil(pitch/20))), tileWidth=Math.min(size,Math.ceil(2*pitch)), stride=tileWidth+2;
  const base=Array.from({length:6},(_,i)=>yarn(false,i,size,createCanvas));
  const canvas=createCanvas();canvas.width=6*stride;canvas.height=yarns.length*stride;const g=canvas.getContext('2d');
@@ -86,7 +99,7 @@ export function makeJerseyAtlas(pitch, yarns, createCanvas=()=>document.createEl
 }
 export function jerseyCell(width,height,pitch,x,y){const noise=sin(x*37.3+y*83.7)*43758.5453,r=noise-floor(noise);return {x,y,variant:floor(6*((r*13)%1)),left:Math.round(width/2+pitch*(x-1+.03*sin(noise))),top:Math.round(height/2+pitch*(.75*y-1+.025*cos(noise))),tileWidth:Math.ceil(2*pitch)};}
 export function jerseyNeighbors(width,height,pitch,px,py){const x=Math.round((px-width/2)/pitch),y=Math.round((py-height/2)/(.75*pitch));const result=[];for(let j=y+2;j>=y-2;j--)for(let i=x-1;i<=x+1;i++){const c=jerseyCell(width,height,pitch,i,j);if(px>=c.left&&px<c.left+c.tileWidth&&py>=c.top&&py<c.top+c.tileWidth)result.push(c);}return result;}
-export function jerseySample(samples,palette){if(samples.length!==5||palette.length<4||palette.length>6)throw Error("invalid counted inputs");const weights=[2,1,1,1,1];let alpha=0,sum=[0,0,0];for(let i=0;i<5;i++){const s=samples[i];if(s.length!==4||!s.every(Number.isFinite)||s.some(x=>x<0||x>1)||s.slice(0,3).some(x=>x>s[3]+1/255))throw Error("not premultiplied RGBA");alpha+=s[3]*weights[i];for(let k=0;k<3;k++)sum[k]+=s[k]*weights[i];}if(alpha<1.5)return {role:-1,coverage:alpha/6};const color=sum.map(x=>Math.min(1,x/alpha));let role=-1,best=Infinity;for(let i=0;i<palette.length;i++){const d=color.map((x,k)=>x-palette[i][k]),l=d[0]*.2126+d[1]*.7152+d[2]*.0722,cost=.75*d[0]**2+1.1*d[1]**2+.65*d[2]**2+1.4*l*l;if(cost<best){best=cost;role=i}}return {role,coverage:alpha/6};}
+export function jerseySample(samples,palette){if(samples.length!==5||palette.length<4||palette.length>8)throw Error("invalid counted inputs");const weights=[2,1,1,1,1];let alpha=0,sum=[0,0,0];for(let i=0;i<5;i++){const s=samples[i];if(s.length!==4||!s.every(Number.isFinite)||s.some(x=>x<0||x>1)||s.slice(0,3).some(x=>x>s[3]+1/255))throw Error("not premultiplied RGBA");alpha+=s[3]*weights[i];for(let k=0;k<3;k++)sum[k]+=s[k]*weights[i];}if(alpha<1.5)return {role:-1,coverage:alpha/6};const color=sum.map(x=>Math.min(1,x/alpha));let role=-1,best=Infinity;for(let i=0;i<palette.length;i++){const d=color.map((x,k)=>x-palette[i][k]),l=d[0]*.2126+d[1]*.7152+d[2]*.0722,cost=.75*d[0]**2+1.1*d[1]**2+.65*d[2]**2+1.4*l*l;if(cost<best){best=cost;role=i}}return {role,coverage:alpha/6};}
 export function jerseyGrid(width,height,pitch){
  if(!Number.isSafeInteger(width)||width<1||!Number.isSafeInteger(height)||height<1||!Number.isFinite(pitch)||pitch<4||pitch>40)throw Error('invalid jersey grid');
  const cols=Math.ceil(width/pitch/2)+1,rows=Math.ceil(height/pitch/1.5)+1;
@@ -101,4 +114,5 @@ export function jerseyComposite(source,sewn,bg,amount){
  const a=source[3]*(1-amount)+sewn[3]*amount;
  return [...source.slice(0,3).map((v,i)=>Math.max(0,Math.min(1,v*(1-amount)+sewn[i]*amount+bg[i]*(1-a)))),1];
 }
-export function jerseyPalette(kind){if(!Number.isInteger(kind)||kind<0||kind>=8)throw Error('invalid jersey palette');return PALETTES[kind].slice();}
+export function jerseyPalette(kind,count=6){if(!Number.isInteger(kind)||kind<0||kind>=8||![4,6,8].includes(count))throw Error('invalid jersey palette');const base=PALETTES[kind];return count===4?[base[0],base[2],base[3],base[5]]:count===8?[...base,...RICH_EXTRAS[kind]]:base.slice();}
+export function richJerseyRoleCount(kind){if(!Number.isInteger(kind)||kind<0||kind>=8)throw Error('invalid jersey palette');return kind===1?6:8;}

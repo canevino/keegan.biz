@@ -11,7 +11,24 @@ export function createPaletteTransition(seconds=20){let from=null,target=null,el
 export function portraitArrival(age){const t=Math.max(0,age);return {clock:ease((t-.15)/5.8),camera:ease((t-.35)/11.5),material:ease((t-1.1)/13.5),effects:ease((t-.6)/10.5),geometry:ease((t-4.2)/14.5),scene:ease((t-6.5)/11.5)};}
 // Two continuous stages keep a target switch from instantly changing visible velocity.
 // Releases are slightly longer than attacks so effect families can hand off without obvious popping.
-export function createEffectTransition(count=43){const inner=new Float64Array(count),out=new Float64Array(count);return {reset(values=[]){for(let i=0;i<count;i++)inner[i]=out[i]=values[i]||0;},update(values,dt,profiles,quick=false){dt=Math.max(0,Math.min(.2,dt));for(let i=0;i<count;i++){const target=clamp(values[i]||0),p=profiles[i],rising=target>inner[i],seconds=quick? 1.35 : (rising?Math.max(3.4,p.attack*.88):Math.max(4.8,p.release*.94));inner[i]=slew(inner[i],target,dt,seconds*.58,quick?.55:.19);out[i]=slew(out[i],inner[i],dt,seconds*.52,quick?.50:.16);}return out;}};}
+export function createEffectTransition(count=43){const inner=new Float64Array(count),out=new Float64Array(count);
+ // Estimate from the actual unscaled two-stage state; do not advance or reset the renderer clock.
+ function drainETA(dt,profiles,quick=false,horizon=8,threshold=.025){
+  if(!Number.isFinite(dt)||dt<1/240||dt>.2||!Number.isFinite(horizon)||horizon<=0||horizon>12||!Number.isFinite(threshold)||threshold<=0||profiles?.length!==count)return Infinity;
+  const a=inner.slice(),b=out.slice(),active=[];
+  for(let k=0;k<count;k++){const p=profiles[k];if(!Number.isFinite(a[k])||!Number.isFinite(b[k])||a[k]<0||b[k]<0||!p||!Number.isFinite(p.release)||!Number.isFinite(p.salience))return Infinity;
+   // Do not shorten the tail of a strong treatment, even when the public visible weight is capped by quality.
+   if((a[k]>.025||b[k]>.025)&&p.salience>.75)return Infinity;if(a[k]>=threshold||b[k]>=threshold)active.push(k);}
+  const settled=()=>active.every(k=>a[k]<threshold&&b[k]<threshold);
+  if(settled())return 0;
+  for(let t=dt;t<=horizon+1e-9;t+=dt){
+   for(const k of active){if(a[k]<threshold&&b[k]<threshold)continue;const seconds=quick?1.35:Math.max(4.8,profiles[k].release*.94);
+    a[k]=slew(a[k],0,dt,seconds*.58,quick?.55:.19);b[k]=slew(b[k],a[k],dt,seconds*.52,quick?.50:.16);}
+   if(settled())return t;
+  }
+  return Infinity;
+ }
+ return {drainETA,reset(values=[]){for(let i=0;i<count;i++)inner[i]=out[i]=values[i]||0;},update(values,dt,profiles,quick=false){dt=Math.max(0,Math.min(.2,dt));for(let i=0;i<count;i++){const target=clamp(values[i]||0),p=profiles[i],rising=target>inner[i],seconds=quick? 1.35 : (rising?Math.max(3.4,p.attack*.88):Math.max(4.8,p.release*.94));inner[i]=slew(inner[i],target,dt,seconds*.58,quick?.55:.19);out[i]=slew(out[i],inner[i],dt,seconds*.52,quick?.50:.16);}return out;}};}
 
 export const celestialNames=['Galactic band','Constellation portrait','Layered star fields','Spiral filaments','Nebula dust','Tidal clusters'];
 export function createCelestialDirector(random=Math.random){
@@ -132,20 +149,21 @@ export function createAutoJerseyLease({enabled=false,random=Math.random}={}){
  const finiteWeights=w=>w?.length===43&&Array.from(w).every(x=>Number.isFinite(x)&&x>=0);
  const quiet=w=>finiteWeights(w)&&Array.from(w).every(x=>x<=.002);
  const clear=()=>{lease=null;credit=false;frame=null;};
- const snap=()=>Object.freeze({held:!!lease,phase:lease?.phase||'ordinary',attempted:lastPlan,amount:lease?.amount||0,id:lease?.id??null,plan:lease?.plan??null});
+ const snap=()=>Object.freeze({held:!!lease,phase:lease?.phase||'ordinary',attempted:lastPlan,amount:lease?.amount||0,id:lease?.id??null,plan:lease?.plan??null, ...(lease?.subjectKey?{subjectKey:lease.subjectKey}:{})});
  function reset(){clear();lastPlan=null;cooldown=0;}
  function update(dt,s={}){
   frame=null;const d=Math.max(0,Math.min(.2,Number.isFinite(dt)?dt:0));
   if(!enabled)return snap();
   if(!s.safe||!s.owner||!Number.isSafeInteger(s.plan)||!Number.isFinite(s.remaining)||!finiteWeights(s.weights)||!finiteWeights(s.accents)||!Number.isInteger(s.kind)||s.kind<0||s.kind>7){clear();return snap();}
+  const subjectKey=s.subjectKey??null;if(subjectKey!==null&&(typeof subjectKey!=='string'||!subjectKey)){clear();return snap();}
   const prior=credit;credit=false;cooldown=Math.max(0,cooldown-d);
-  if(lease&&(lease.owner!==s.owner||lease.plan!==s.plan||lease.kind!==s.kind)){clear();return snap();}
+  if(lease&&(lease.owner!==s.owner||lease.plan!==s.plan||lease.kind!==s.kind||lease.subjectKey!==subjectKey)){clear();return snap();}
   if(!lease){
    if(d<=0||!s.eligible||lastPlan===s.plan||s.reserved!==true&&cooldown>0||s.remaining<10||s.local||s.weights.some(v=>v>.025)||!finiteWeights(s.accents)||s.accents.some(v=>v>.001))return snap();
    lastPlan=s.plan;
    const p=.24+.24*Math.max(0,Math.min(1,Number.isFinite(s.texture)?s.texture:0));
    if(s.reserved!==true&&random()>=p)return snap();
-   lease={id:++serial,plan:s.plan,owner:s.owner,kind:s.kind,phase:'drain',drain:0,age:0,pending:0,amount:0};cooldown=65;
+   lease={id:++serial,plan:s.plan,owner:s.owner,kind:s.kind,subjectKey,phase:'drain',drain:0,age:0,pending:0,amount:0};cooldown=65;
   }
   const l=lease;
   if(l.phase==='drain'){
@@ -166,7 +184,7 @@ export function createAutoJerseyLease({enabled=false,random=Math.random}={}){
  }
  function begin(ticket,source,{current,quietWeights,local=false}={}){
   frame=null;if(!lease||lease.phase!=='material'||!ticket||!source||!current||!quietWeights||local)return null;
-  frame=Object.freeze({lease:lease.id,plan:lease.plan,ticket,source,kind:lease.kind,amount:lease.amount});
+  frame=Object.freeze({lease:lease.id,plan:lease.plan,ticket,source,kind:lease.kind,...(lease.subjectKey?{subjectKey:lease.subjectKey}:{}),amount:lease.amount});
   return frame;
  }
  function accept(plan,ticket,source,{current,raw,rendered}={}){
@@ -174,4 +192,22 @@ export function createAutoJerseyLease({enabled=false,random=Math.random}={}){
   frame=null;credit=true;return true;
  }
  return {update,reset,abort:clear,begin,accept,snapshot:snap};
+}
+
+/* Optional quiet optical handoff. Only accelerate an already chosen outgoing phrase when its
+ finite natural drain misses this structural lease, but a modest quick drain can finish in time.
+ No new optical recipe, seed, effect weight, or owner is created here. */
+export function quietHandoffDrain({eligible=false,plan,mix,phrase,weights,targets,accents,dt,profiles,transition,frameMs}={}){
+ if(!eligible||!plan||!mix||!phrase?.pending||mix.phase!=='hold'||mix.allowOpticalChange!==true||!Array.isArray(phrase.support)||
+  !['portrait','subject'].includes(plan.family)||plan.materialStudy==='counted-jersey'||plan.auxiliary||plan.opening||
+  !Number.isFinite(plan.length)||!Number.isFinite(plan.age)||plan.length<=0||plan.age<0||
+  !Number.isFinite(dt)||dt<1/240||dt>.2||!Number.isFinite(frameMs)||frameMs<0||frameMs>=36||
+  ![weights,targets,accents].every(a=>a?.length===43&&Array.from(a).every(v=>Number.isFinite(v)&&v>=0))||
+  profiles?.length!==43||typeof transition?.drainETA!=='function')return false;
+ const remaining=.70*plan.length-plan.age;
+ if(remaining<=.20||remaining>8||Math.max(...weights)>.45||targets.some(v=>v!==0)||accents.some(v=>v>.001)||
+  weights.some((v,k)=>v>.025&&profiles[k]?.salience>.75)||
+  [phrase.lead,...(Array.isArray(phrase.support)?phrase.support:[])].some(k=>!Number.isInteger(k)||k<0||k>=43||!Number.isFinite(profiles[k]?.salience)||profiles[k].salience>.75))return false;
+ const fast=transition.drainETA(dt,profiles,true,8,.025);
+ return fast+.20<=remaining&&transition.drainETA(dt,profiles,false,8,.025)>remaining;
 }

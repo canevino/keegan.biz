@@ -2,7 +2,7 @@
 import {makeJerseyAtlas,jerseyGrid,jerseyPalette} from './jersey-atlas.js?v=r5-35a195a294ac';
 const roleFS=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
-uniform sampler2D sourceTex;uniform ivec2 origin,viewSize;uniform float pitch;uniform vec3 yarn[6];uniform int yarnCount;
+uniform sampler2D sourceTex;uniform ivec2 origin,viewSize;uniform float pitch;uniform vec3 yarn[8];uniform int yarnCount;
 out vec4 outColor;
 vec4 sampleScene(vec2 p){
  if(any(lessThan(p,vec2(0.)))||any(greaterThanEqual(p,vec2(viewSize))))return vec4(0.);
@@ -15,7 +15,7 @@ void main(){
  vec4 s=2.*sampleScene(center)+sampleScene(center+vec2(d.x,0.))+sampleScene(center-vec2(d.x,0.))+sampleScene(center+vec2(0.,d.y))+sampleScene(center-vec2(0.,d.y));
  if(s.a<1.5){outColor=vec4(0.,s.a/6.,0.,1.);return;}
  vec3 rgb=min(vec3(1.),s.rgb/s.a);float best=1e20;int role=-1;
- for(int i=0;i<6;i++){if(i>=yarnCount)break;vec3 e=rgb-yarn[i];float l=dot(e,vec3(.2126,.7152,.0722));float cost=dot(e*e,vec3(.75,1.1,.65))+1.4*l*l;if(cost<best){best=cost;role=i;}}
+ for(int i=0;i<8;i++){if(i>=yarnCount)break;vec3 e=rgb-yarn[i];float l=dot(e,vec3(.2126,.7152,.0722));float cost=dot(e*e,vec3(.75,1.1,.65))+1.4*l*l;if(cost<best){best=cost;role=i;}}
  outColor=vec4(float(role+1)/255.,s.a/6.,0.,1.);
 }`;
 const compositeFS=`#version 300 es
@@ -31,7 +31,7 @@ void main(){
   ivec2 c=nearest+ivec2(i,j)+origin;if(any(lessThan(c,ivec2(0)))||any(greaterThanEqual(c,gridSize)))continue;
   ivec4 pos=texelFetch(placementTex,c,0);ivec2 q=p-pos.xy;
   if(pos.w!=1||any(lessThan(q,ivec2(0)))||any(greaterThanEqual(q,ivec2(tileWidth))))continue;
-  vec4 rc=texelFetch(roleTex,c,0);int role=int(floor(rc.r*255.+.5))-1;if(role<0||role>=6)continue;
+  vec4 rc=texelFetch(roleTex,c,0);int role=int(floor(rc.r*255.+.5))-1;if(role<0||role>=8)continue;
   vec4 tile=texelFetch(atlasTex,ivec2(1+pos.z*stride+q.x,1+role*stride+q.y),0)*rc.g;
   sewn=tile+sewn*(1.-tile.a);
  }
@@ -60,10 +60,10 @@ export function createJerseyRenderer(gl,link,vs,vao,{atlasFactory=makeJerseyAtla
   for(const [k,on] of s.flags)on?gl.enable(k):gl.disable(k);
  }
  function texture(unit,tex){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);gl.bindSampler(unit,null);}
- function allocate(W,H,pitch,kind){
-  const key=[W,H,pitch,kind].join(':');if(r?.key===key)return r;
+ function allocate(W,H,pitch,kind,roleCount,measured){
+  const key=[W,H,pitch,kind,roleCount,...(measured||[])].join(':');if(r?.key===key)return r;
   const a={key};try{
-   const colors=jerseyPalette(kind),g=gridFactory(W,H,pitch),atlas=atlasFactory(pitch,colors);
+   const colors=measured||jerseyPalette(kind,roleCount),g=gridFactory(W,H,pitch),atlas=atlasFactory(pitch,colors);
    const max=gl.getParameter(gl.MAX_TEXTURE_SIZE);if(Math.max(g.nx,g.ny,atlas.canvas.width,atlas.canvas.height)>max)throw Error('jersey texture capacity');
    Object.assign(a,g,{tileWidth:atlas.tileWidth,stride:atlas.stride,colors:colors.flatMap(c=>c.match(/../g).map(v=>parseInt(v,16)/255))});
    gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,null);
@@ -77,13 +77,14 @@ export function createJerseyRenderer(gl,link,vs,vao,{atlasFactory=makeJerseyAtla
   }catch(e){release(a);throw e;}
   release(r);r=a;return r;
  }
- function render(source,W,H,amount,kind,bg=[0,0,0],fine=false){
-  if(!source||!Number.isSafeInteger(W)||W<=0||!Number.isSafeInteger(H)||H<=0||!Number.isFinite(amount)||amount<=.001||amount>1||!Number.isInteger(kind)||kind<0||kind>7||!Array.isArray(bg)||bg.length!==3||bg.some(v=>!Number.isFinite(v)||v<0||v>1)||lost())return false;
+ function render(source,W,H,amount,kind,bg=[0,0,0],fine=false,roleCount=6,measured=null){
+  if(!source||!Number.isSafeInteger(W)||W<=0||!Number.isSafeInteger(H)||H<=0||!Number.isFinite(amount)||amount<=.001||amount>1||!Number.isInteger(kind)||kind<0||kind>7||![4,6,8].includes(roleCount)||!Array.isArray(bg)||bg.length!==3||bg.some(v=>!Number.isFinite(v)||v<0||v>1)||lost())return false;
+  if(measured!==null&&(!Array.isArray(measured)||kind!==0||measured.length!==roleCount||new Set(measured).size!==roleCount||!measured.every(x=>typeof x==='string'&&/^[0-9a-f]{6}$/.test(x))))return false;
   let state,ok=false;try{
    checked('jersey preexisting GL error');state=snapshot();
    for(const [k] of state.flags)gl.disable(k);gl.colorMask(true,true,true,true);gl.bindVertexArray(vao);
    if(!programs){const created=[];try{for(const fs of [roleFS,compositeFS]){const p=link(vs,fs);if(!p)throw Error('jersey shader unavailable');created.push(p);checked('jersey shader link');}programs=created;}catch(e){for(const p of created)if(!lost())gl.deleteProgram(p);throw e;}}
-   const pitch=fine===true?Math.max(5,Math.min(9,H/135)):Math.max(6,Math.min(10,H/111)),a=allocate(W,H,pitch,kind);
+   const pitch=fine===true?Math.max(5,Math.min(9,H/135)):Math.max(6,Math.min(10,H/111)),a=allocate(W,H,pitch,kind,roleCount,measured);
    if([a.atlas,a.placement,a.role].includes(source))throw Error('jersey feedback source');
    const uniform=(p,k)=>gl.getUniformLocation(p,k);
    const setCommon=p=>{gl.useProgram(p);texture(0,source);gl.uniform1i(uniform(p,'sourceTex'),0);gl.uniform2i(uniform(p,'origin'),a.cols,a.rows);gl.uniform2i(uniform(p,'viewSize'),W,H);gl.uniform1f(uniform(p,'pitch'),pitch);};

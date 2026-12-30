@@ -119,8 +119,8 @@ export function createPassagePlan(variant,side,start){
    const exitVel=[0,.036,0],crossEnd=add(roomAt(paneExit,mini),alignedOffset),paneCenter=add(roomAt(pane,mini),alignedOffset);
    // Align in the exterior approach volume, not while passing the sash. The
    // following straight segment actually intersects the calibrated pane.
-   const approachLocal=[pane[0],-3.08,pane[2]],approachPoint=add(roomAt(approachLocal,mini),alignedOffset);
-   const alignTime=5.2,approachV=[0,.018,0];
+   const approachLocal=[pane[0],start.nearWindowStudy===true?-3.075:-3.08,pane[2]],approachPoint=add(roomAt(approachLocal,mini),alignedOffset);
+   const alignTime=5.2,approachV=[0,start.nearWindowStudy===true?.009:.018,0];
    append('Align outside calibrated window',alignTime,approachPoint,[0,1,0],{scene:[mini,1,startScale,.015],kind:'room',angle:59,endVelocity:approachV,offsetTo:alignedOffset});
    marks.windowEnter=time;
    const throughTime=6.2, crossStart=approachPoint.slice();
@@ -169,7 +169,7 @@ export function createPassagePlan(variant,side,start){
 
 function reverseWindow(side,start){
  const pose=start.pose||{rotation:identity,offset:[0,0,0]},front=add(add(center,pose.offset||[0,0,0]),rotate([side*.45,-3.0,.20],pose.rotation||identity));
- const fwd=createPassagePlan('window',side,{eye:front,forward:unit(sub(center,front)),velocity:[0,0,0],pose,mix:HEAD.slice(),fov:48});
+ const fwd=createPassagePlan('window',side,{eye:front,forward:unit(sub(center,front)),velocity:[0,0,0],pose,mix:HEAD.slice(),fov:48,nearWindowStudy:start.nearWindowStudy});
  // Start the reversal at the full-size window-side room position, not after
  // the forward route has turned to look back. The exact same room transform
  // and anatomical center are used in reverse.
@@ -180,7 +180,7 @@ function reverseWindow(side,start){
    // Before crossing the pupil, face along the reverse path. After crossing,
    // gradually turn back toward the now-visible portrait; no 180-degree cut.
    const retreat=mul(f.forward,-1),look=unit(sub(face,f.eye));
-   const forward=mixGaze(retreat,look,soft((crossing-f.age)/6));
+   const forward=mixGaze(retreat,look,soft(start.nearWindowStudy===true?(crossing+6-f.age)/10:(crossing-f.age)/6));
    return {...f,forward,aim:add(f.eye,mul(forward,2)),kind:f.values[3]>.50?'head':'room',targetKind:'head'};
  };
  const revFirst=reversed(last),revLast=reversed(fwd.sample(0)),look=unit(sub(face,front));

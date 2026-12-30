@@ -24,8 +24,15 @@ ${roomLightGLSL}
 ${surfaceLightGLSL}
 uniform vec4 objectPos[4],objectStyle[4],objectInfo[4];uniform mat3 objectMatrix[4];uniform vec2 objectFaceFade;
 uniform float neutralGrade;
+uniform float headNaturalGrade;
+uniform float guidedRoomAdditive;
 uniform bool spongeNaturalAuto;
 vec3 neutralPigment(vec3 src,vec3 irradiance){float gain=relightEnabled?clamp(sqrt(max(0.,dot(irradiance,vec3(.2126,.7152,.0722)))),.55,1.18):1.;return src*min(gain,1./max(.000001,max(src.r,max(src.g,src.b))));}
+vec3 naturalHeadPigment(vec3 src,vec3 irradiance,float confidence){
+ float l=max(0.,dot(irradiance,vec3(.2126,.7152,.0722)));
+ float gain=relightEnabled?mix(1.,clamp(sqrt(l),.78,1.13),.65*clamp(confidence,0.,1.)):1.;
+ return src*min(gain,1./max(.000001,max(src.r,max(src.g,src.b))));
+}
 void renderObject(uint id,int k,vec4 pp,uvec4 a){
  vec4 os=objectStyle[k],op=objectPos[k],oi=objectInfo[k];if(uint(oi.w)!= (a.w&255u)){gl_Position=vec4(2.,2.,2.,1.);coord=vec2(8.);color=vec4(0.);return;}mat3 M=objectMatrix[k];float seed=rnd(id^0x26c1u),h=os.w;faceSurface=1.-smoothstep(.14,.65,h);vec3 local=pp.xyz*(1.+h*(1.2+1.8*seed))+h*(vec3(rnd(id^0x914u),rnd(id^0x927u),rnd(id^0x939u))-.5)*.65;float tw=oi.z*local.z,ct=cos(tw),st=sin(tw);mat2 tr=mat2(ct,st,-st,ct);local.xy=tr*local.xy;mat3 J=mat3(ct,st,0.,-st,ct,0.,-oi.z*local.y,oi.z*local.x,1.);vec3 p=op.xyz+M*(local*op.w);worldPos=p;groupId=float(a.w&255u);grainId=id;subjectRaw=0.;headContribution=isolationMask.x==4.?((isolationMask.y<.5||int(isolationMask.y)==k+1)?1.:0.):isolationMask.x==0.&&oi.x<.5?1.:0.;
  vec3 v=view(p-eye);float alpha=float(a.x>>24u)/255.*os.x;if(v.z<.01||v.z>32.||alpha<.002){gl_Position=vec4(2.,2.,2.,1.);coord=vec2(8.);color=vec4(0.);return;}
@@ -103,6 +110,10 @@ void main(){
  float filament=filamentAmount*(1.-starWeight*.88)*(1.-stableMelt)*(a.w<=3u?1.:0.)*(subjectHead?mix(.45,1.,smoothstep(.20,.65,shape)):1.);if(filament>.004){float amount=clamp(filament*(.65+.35*seed2),0.,1.);vec3 tangent=normalize(flow+vec3(.22,.12,.32));tangent=deform*tangent;if(subjectHead)tangent=headRotation*(tangent*instanceStretch);vec2 strand=jac(view(tangent*(.025+.095*amount+.022*filamentBeat)*subjectScale),v);float L=max(length(strand),.001);strand*=min(1.,12./L);float keep=1.-.93*amount;xx=xx*keep+strand.x*strand.x*amount;yy=yy*keep+strand.y*strand.y*amount;xy=xy*keep+strand.x*strand.y*amount;alpha*=mix(1.,.62,amount);}
  float mid=(xx+yy)*.5, rad=sqrt(max(0.,(xx-yy)*(xx-yy)*.25+xy*xy)); float l1=max(.27,mid+rad), l2=max(.27,mid-rad); vec2 axis=abs(xy)>.00001?normalize(vec2(l1-yy,xy)):(xx>=yy?vec2(1.,0.):vec2(0.,1.)); vec2 ortho=vec2(-axis.y,axis.x);
  float maxRadius=min(mix(92.,66.,visualMode)*qualityScale,viewport.y*.24);maxRadius=mix(maxRadius,4.5+4.*tear,detach);maxRadius=mix(maxRadius,min(maxRadius,13.),(arrival&&subjectHead?detach:smoothstep(.12,.35,shape)));maxRadius=mix(maxRadius,max(maxRadius,21.*qualityScale),filament);maxRadius=mix(maxRadius,celestial.z==4.?2.0+8.0*nebulaDensity(dustP)*pow(1.-seed3,2.)+3.*starBright:2.1+3.8*starBright,starWeight);if(a.w==5u)maxRadius=min(maxRadius,22.);if(a.w>=6u&&a.w<=9u)maxRadius=min(65.*qualityScale,viewport.y*.18); if(clean&&(!subjectHead||!arrival)&&localShape<.12&&subjectRawMix<.65)maxRadius=mix(min(maxRadius,48.*qualityScale),maxRadius,smoothstep(.06,.45,v.z)); vec2 e1=axis*min(maxRadius,3.*sqrt(l1)); vec2 e2=ortho*min(maxRadius,3.*sqrt(l2)); vec2 corner=vec2((gl_VertexID&1)==0?-1.:1.,(gl_VertexID&2)==0?-1.:1.); vec2 center=projected;vec2 pixel=center+corner.x*e1+corner.y*e2; gl_Position=vec4(pixel*2./viewport,0.,1.); coord=corner*3.;if(subjectHead&&dot(surfaceClip.xyz,surfaceClip.xyz)>.5){vec2 footprint=corner.x*e1+corner.y*e2;vec3 wp=rightV*(footprint.x*v.z/focal.x)+upV*(footprint.y*v.z/focal.y);clipDistance+=dot(wp,surfaceClip.xyz);}
+ // Guided particle recovery keeps the original captured pigment at every
+ // position and shape. Skip expensive normal/light/palette shading entirely
+ // for this isolated shell; opacity, sorting and geometry remain unchanged.
+ if(guidedParticle&&subjectHead&&!baseLayer&&!piled&&slot==0u){color=vec4(sourceRGB,alpha);return;}
  // The normal is estimated from the transported Gaussian tangent plane, not from view direction.
  float normalConfidence=0.,twoSided=0.;vec3 normal=vec3(0,0,1);if(relightEnabled&&a.w<6u)normal=surfaceNormal(orig,rawScale,scale,q,w,aq,bq,cq,subjectHead,headRotation,normalBits,normalConfidence,twoSided);
  vec3 rp=roomLightPoint(p);float inRoom=roomLightBounds(rp);
@@ -125,7 +136,7 @@ void main(){
  // embers remain derived scan material with restrained, source-relative accents.
  if(peelStyle>=3.)rgb=mix(rgb,rgb*mix(vec3(1.),tintB,.28),deepReveal*.28);
  if(core){vec3 accent=mix(tintA,tintC,seed2);vec3 inner=sourceRGB*.79+accent*(.08+.18*l);rgb=mix(rgb,relightEnabled?mix(inner,lightTone(inner,irradiance),relightBlend):inner,.32);if(peelStyle==4.)rgb+=accent*(.06+.24*pow(seed3,5.))*deepReveal;}
- }rgb=mix(rgb,clamp(rgb*.72+tintB*.28,0.,1.),instanceTint);if(starWeight>.0001){vec3 st=mix(mix(tintA,tintC,seed2),vec3(.90,.94,1.),.65+.30*starBright);if(celestial.z==4.)st=mix(mix(tintA,tintC,nebulaDensity(dustP))*.70,vec3(.91,.93,1.),pow(seed3,9.));if(celestial.z==1.&&seed<.67)st=seed<.23?mix(vec3(1.,.85,.66),tintC,.20):mix(vec3(.64,.80,.97),tintA,.15);rgb=mix(rgb,st*((celestial.z==1.&&seed<.67?.66:.38)+.62*starBright+.16*celestialMotion.y),starWeight);}if(slot>0u){float gray=dot(rgb,vec3(.2126,.7152,.0722));rgb=mix(rgb,vec3(gray),instanceMaterial.x*.78);rgb+=instanceMaterial.y*.28*mix(tintA,tintC,seed)*smoothstep(.18,.78,gray);float ink=smoothstep(.10,.84,.45*hairMask+.30*masks.y+.22*(1.-sourceLum)+.13*smoothstep(-.6,.55,h.x));rgb*=1.-instanceMaterial.z*.23*ink;}float nw=neutralGrade*(1.-smoothstep(.08,.60,localShape));color=vec4(sourceInspection?sourceRGB:mix(clamp(rgb,0.,1.)*arrivalExposure,neutralPigment(sourceRGB,irradiance),nw),alpha);return;
+ }rgb=mix(rgb,clamp(rgb*.72+tintB*.28,0.,1.),instanceTint);if(starWeight>.0001){vec3 st=mix(mix(tintA,tintC,seed2),vec3(.90,.94,1.),.65+.30*starBright);if(celestial.z==4.)st=mix(mix(tintA,tintC,nebulaDensity(dustP))*.70,vec3(.91,.93,1.),pow(seed3,9.));if(celestial.z==1.&&seed<.67)st=seed<.23?mix(vec3(1.,.85,.66),tintC,.20):mix(vec3(.64,.80,.97),tintA,.15);rgb=mix(rgb,st*((celestial.z==1.&&seed<.67?.66:.38)+.62*starBright+.16*celestialMotion.y),starWeight);}if(slot>0u){float gray=dot(rgb,vec3(.2126,.7152,.0722));rgb=mix(rgb,vec3(gray),instanceMaterial.x*.78);rgb+=instanceMaterial.y*.28*mix(tintA,tintC,seed)*smoothstep(.18,.78,gray);float ink=smoothstep(.10,.84,.45*hairMask+.30*masks.y+.22*(1.-sourceLum)+.13*smoothstep(-.6,.55,h.x));rgb*=1.-instanceMaterial.z*.23*ink;}float nw=neutralGrade*(1.-smoothstep(.08,.60,localShape));float hn=headNaturalGrade*(1.-smoothstep(.08,.60,localShape))*(core?0.:1.);vec3 standard=mix(clamp(rgb,0.,1.)*arrivalExposure,neutralPigment(sourceRGB,irradiance),nw);color=vec4(sourceInspection?sourceRGB:mix(standard,naturalHeadPigment(sourceRGB,irradiance,normalConfidence),hn),alpha);return;
  }
  if(windowBacking){int wi=orig.x<-.8?3:4;float fade=(1.-smoothstep(.06,.70,localDissolution))*(1.-smoothstep(.04,.65,celestial.y));color=vec4(windowRadiance(orig,wi),alpha*fade*relightBlend*smoothstep(.005,.18,roomLightEnergy[wi].w));return;}
  if(sourceInspection&&a.w<=3u){color=vec4(inspectedRGB,alpha);return;}
@@ -148,7 +159,7 @@ void main(){
    // Keep all existing additive geometry. Only its radiance now comes from the same
    // calibrated active sources as the room. Radiance uses the transformed room-space fixture frame.
    vec3 light=relightEnabled?roomEmission(rp,int(a.w)-6):vec3(0.);float e=max(light.r,max(light.g,light.b));rgb=mix(light/max(.10,e),vec3(1.),.08)*(.28+.40*min(1.,e));
-   alpha*=glowAmount>0.?pow(glowAmount,.75)*min(.70,.30*e)*(1.-smoothstep(.40,.86,max(localDissolution,celestial.y)))*(1.-.10*subjectRawMix):0.;
+   float fixtureGlow=max(glowAmount,guidedRoomAdditive);alpha*=fixtureGlow>0.?pow(fixtureGlow,.75)*min(.70,.30*e)*(1.-smoothstep(.40,.86,max(localDissolution,celestial.y)))*(1.-.10*subjectRawMix):0.;
  }
  // Restrict the optical image to captured splats inside each frame.
  if(opticalStrength>.002 && (a.w==0u||a.w==2u) && localShape<.1){
