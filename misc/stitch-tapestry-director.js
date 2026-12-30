@@ -1,4 +1,4 @@
-import { merit, schedule } from './stitch-score.js?v=watch16';
+import { merit, schedule } from './stitch-score.js?v=watch19';
 /* Pure counted-tapestry composition planner. No DOM, media, audio or shared UI changes.
    Splat-style composition leases; Fuji-style remembered motif phrases and planned returns. */
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -226,7 +226,9 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
     let horseVisible=layout!=='free',degraded=false;
     const central=plant?pick(['horse','symbol','plant motif'],v=>v==='horse'?3:2):layout==='free'&&!opening?pick(['none','symbol'],v=>v==='none'?3:2):'none';
     if(plant&&central==='horse'){horseVisible=true;Object.assign(horseDefinition,solo(.26,'hero'),{offsetX:0,offsetY:0});}
-    const fam=familyFor(field.category),framed=!opening&&random()>(fam==='abstract'?.62:.18),outerFrame=framed&&random()<.67,innerFrame=framed&&(!outerFrame||random()<(field.density>.52?.22:.48))&&(!plant||central!=='horse');
+    const fam=familyFor(field.category),framed=!opening&&random()>(fam==='abstract'?.62:.18),outerFrame=framed&&random()<.67,innerFrameChosen=framed&&(!outerFrame||random()<(field.density>.52?.22:.48))&&(!plant||central!=='horse');
+    const needsMiniatureMedallion=!plant&&layout==='miniature'&&horseVisible&&field.density>=.30&&contrastRatio(roles.ink,roles.field)<4.5;
+    let innerFrame=needsMiniatureMedallion||innerFrameChosen&&(horseVisible||central!=='none')&&(layout!=='miniature'||(!outerFrame&&field.density<.46));
     const glyphName=central==='plant motif'?'Ivy':pick(['Alphabet','numbers','Claddagh']);
     const symbol=central==='symbol'||central==='plant motif'?{name:glyphName,index:Math.floor(random()*(glyphName==='numbers'?10:26)),motion:pick(['still','still','still','grow','rotate']),phase:random()*Math.PI*2}:null;
     const period=['steps & zigzags','tiles & patchwork','checks & plaids'].includes(field.category)?tilePeriod(designs[field.name]):null;
@@ -236,10 +238,11 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
     let position=horseVisible?horseCoordinates(horseDefinition,viewport,mode,variation):emptyPosition();
     // A coarse or exceptionally narrow viewport must still play its real
     // textile chart. No invented horse or silently aborted Watch.
-    if(!position){layout='free';horseVisible=false;degraded=true;position=emptyPosition();}
+    if(!position){layout='free';horseVisible=false;degraded=true;position=emptyPosition();if(central==='none')innerFrame=false;}
     const arrangement=horseDefinition.arrangement||'regular';
     const possible=frameSets[fam]||frameFamilies,unrecent=possible.filter(f=>!recentFrames.includes(f));
-    const shape=pick(unrecent.length?unrecent:possible,f=>fieldTreatment==='nested'&&['woven','octagon'].includes(f)?8:arrangement.includes('staggered')&&['lozenge','ogee'].includes(f)?3:arrangement.includes('alternate')&&['woven','lozenge'].includes(f)?2.3:field.category==='flowers'&&layout==='grid'&&f==='roundel'?3:layout==='hero'&&['compact','woven','arch'].includes(f)?4:1);
+    const weightedShape=pick(unrecent.length?unrecent:possible,f=>fieldTreatment==='nested'&&['woven','octagon'].includes(f)?8:arrangement.includes('staggered')&&['lozenge','ogee'].includes(f)?3:arrangement.includes('alternate')&&['woven','lozenge'].includes(f)?2.3:field.category==='flowers'&&layout==='grid'&&f==='roundel'?3:layout==='hero'&&['compact','woven','arch'].includes(f)?4:1);
+    const shape=needsMiniatureMedallion?'compact':weightedShape;
     recentFrames.push(shape);if(recentFrames.length>3)recentFrames.shift();
     const {horses,ornaments,layout:horseLayout}=position;
     const ornamentChart=pick(fam==='garden'?['rosette','block flowers','petal discs','pomegranates','berry boughs']:fam==='heritage'?['baltic star','trefoil knot','fair isle grove']:['baltic star','trefoil knot','fair isle grove']);

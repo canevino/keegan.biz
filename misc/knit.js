@@ -1,6 +1,6 @@
-import { connect, entryPlan, rootFrame } from './stitch-score.js?v=watch16';
-import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, botanicalInteriorClear, watchYarn, watchHorseInk, watchHorseComposite, watchFieldRole } from '/misc/stitch-watch.js?v=watch16';
-import { makeTapestryDirector, projectTapestryLayout, projectTapestryTransition } from '/misc/stitch-tapestry-director.js?v=watch16';
+import { connect, entryPlan, rootFrame } from './stitch-score.js?v=watch19';
+import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, botanicalInteriorClear, watchYarn, watchHorseInk, watchHorseComposite, watchFieldRole } from '/misc/stitch-watch.js?v=watch19';
+import { makeTapestryDirector, projectTapestryLayout, projectTapestryTransition } from '/misc/stitch-tapestry-director.js?v=watch19';
 import { captureLoopChart, loopAt, morphPitch, loopBlend, loopTile, motifLoopBlend, blendYarnColor } from '/misc/stitch-watch-transition.js?v=5';
 import { createWatchSound } from '/misc/stitch-watch-sound.js?v=watch2';
 import { finiteRecorderWebm } from '/misc/stitch-webm-duration.js?v=1';
@@ -1021,7 +1021,27 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     if(ready&&cue.botany)rootFrame(grid,chart,wood,cue.botany);
     return chart;
   }
+  function structuralWatchChart(shot,grid,media,frame,a,b,progress=shot.p,entrySource=null){
+    const viewport={width:grid.width,height:grid.height,pitch:grid.pitch};
+    const pose=projectTapestryTransition(a,b,progress,viewport);
+    const active=progress<.5?a:b;
+    const moving={...shot,cue:a,next:b,p:progress,layoutCue:active,
+      horses:pose.horses,ornaments:pose.ornaments,horseLayout:pose.horseLayout,horsePresence:pose.presence,
+      flowTime:shot.clock,structural:true,skipHorseInk:true,entrySource};
+    // Render the geometric rail and live ornament from the current pose.
+    // Endpoint charts cannot follow a moving horse, which was the old
+    // source of disconnected medallions and frozen decorative frames.
+    const byColor=new Map(Object.entries(shot.roles).reverse().map(([k,v])=>[v,k]));
+    return grid.cells.map(cell=>{
+      const role=byColor.get(watchYarn(moving,media,frame,grid,cell,grid.pitch,designs))||'ground';
+      return watchHorseComposite(moving,media,frame,grid,cell,grid.pitch,designs,role)||role;
+    });
+  }
   function watchChart(shot,grid,media,frame){
+    if(!shot.botanicalReadyFrom&&(!shot.p||!shot.botanicalReadyTo)){
+      grid.bridge=null;grid.rest=null;
+      return structuralWatchChart(shot,grid,media,frame,shot.cue,shot.p?shot.next:shot.cue);
+    }
     if(!shot.p){
       grid.bridge=null;
       if(grid.rest?.cue!==shot.cue){
@@ -1090,11 +1110,20 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
           const colors=[...new Set(grid.entry.colors)].filter(c=>/^[0-9a-f]{6}$/i.test(c));
           const foreground=colors.filter(c=>c!==grid.entry.ground).sort((a,b)=>d(b,grid.entry.ground)-d(a,grid.entry.ground));
           grid.entry.carriedRoles=new Map([[grid.entry.ground,'ground']]);
-          if(foreground.length)grid.entry.carriedRoles.set(foreground.shift(),'ink');
-          foreground.forEach(c=>grid.entry.carriedRoles.set(c,['field','border','ink'].sort((a,b)=>d(c,target.cue.roles[a])-d(c,target.cue.roles[b]))[0]));
+          if(foreground.length)grid.entry.carriedRoles.set(foreground.shift(),target.cue.horseVisible?'field':'ink');
+          foreground.forEach(c=>grid.entry.carriedRoles.set(c,(target.cue.horseVisible?['field','border']:['field','border','ink']).sort((a,b)=>d(c,target.cue.roles[a])-d(c,target.cue.roles[b]))[0]));
+          grid.entry.sourceRoles=grid.entry.tiles.map(tile=>grid.entry.carriedRoles.get(yarnTileInfo.get(tile)?.color)||'ground');
+          const byCell=new Map(grid.cells.map((cell,i)=>[cell.x+65536*cell.y,grid.entry.sourceRoles[i]]));
+          grid.entry.sourceSampler=(x,y)=>byCell.get(x+65536*y)||'ground';
         }
       }
       chart=grid.entry?.target.role;
+      if(chart&&!shot.botanicalReadyTo){
+        // Plan the first live frame on the same lattice as the original
+        // swatch, retaining source motifs as the rail and horse emerge.
+        chart=structuralWatchChart(shot,grid,state.media,frame,{...shot.cue,horseVisible:false},grid.entry.target.cue,shot.p,grid.entry.sourceSampler);
+        grid.entry.live=true;
+      }
       if(chart){
         const pose=projectTapestryTransition({...shot.cue,horseVisible:false},grid.entry.target.cue,shot.p,{width:grid.width,height:grid.height,pitch:grid.pitch});
         const moving={...shot,next:grid.entry.target.cue,horses:pose.horses,horsePresence:pose.presence};
@@ -1117,11 +1146,11 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     context.fillStyle='#1c1017';context.fillRect(0,0,grid.width,grid.height);
     const width=Math.ceil(grid.pitch*2);
     for(const [i,cell] of grid.cells.entries()){
-      const original=opening&&shot.p<grid.entry.when[i];
+      const original=opening&&(grid.entry.live?shot.p<.30&&chart[i]===grid.entry.sourceRoles[i]:shot.p<grid.entry.when[i]);
       const info=original?yarnTileInfo.get(grid.entry.tiles[i]):null;
       const carriedRole=info&&grid.entry.carriedRoles.get(info.color);
-      const carryColor=carriedRole?blendYarnColor(info.color,shot.roles[carriedRole],Math.max(0,Math.min(1,(shot.p-.05)/.64))):info?.color;
-      const horse=opening?watchHorseComposite(grid.entry.motion,state.media,frame,grid,cell,grid.pitch,designs,chart[i],carryColor):null;
+      const carryColor=carriedRole?blendYarnColor(info.color,shot.roles[carriedRole],Math.max(0,Math.min(1,grid.entry.live?shot.p/.30:(shot.p-.05)/.64))):info?.color;
+      const horse=opening&&original?watchHorseComposite(grid.entry.motion,state.media,frame,grid,cell,grid.pitch,designs,chart[i],carryColor):null;
       cell.shown=horse?tileForWatch(state,shot.roles[horse],cell.variant,grid.pitch)
         : original ? (carryColor&&carryColor!==info.color?tileForWatch(state,carryColor,info.variant,grid.pitch):grid.entry.tiles[i])
         : tileForWatch(state,shot.roles[chart[i]],cell.variant,grid.pitch);

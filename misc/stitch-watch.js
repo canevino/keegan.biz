@@ -137,7 +137,8 @@ export async function loadWatchFrames(signal){
       if(f.dispose)fill(f.x,f.y,f.w,f.h);
     }
     assert(result.some(f=>f.mask.some(v=>v>110)),'empty horse chart');
-    return {frames:result,width:SAMPLE_W,height:SAMPLE_H,total:model.total};
+    const bounds={left:1,right:0,top:1,bottom:0};for(const f of result)for(let y=0;y<SAMPLE_H;y++)for(let x=0;x<SAMPLE_W;x++)if(f.mask[y*SAMPLE_W+x]>=46){bounds.left=Math.min(bounds.left,x/SAMPLE_W);bounds.right=Math.max(bounds.right,(x+1)/SAMPLE_W);bounds.top=Math.min(bounds.top,y/SAMPLE_H);bounds.bottom=Math.max(bounds.bottom,(y+1)/SAMPLE_H);}
+    return {frames:result,width:SAMPLE_W,height:SAMPLE_H,total:model.total,inkBounds:bounds};
   } finally{c.width=c.height=sample.width=sample.height=1;}
 }
 export function frameAt(media,ms){
@@ -171,21 +172,23 @@ export function watchBorderMotif(style,along,depth,design){
   if(style==='scallops')return Math.abs(y-(2-2*Math.abs(Math.sin(Math.PI*along/8))))<=.7;
   return !!design(along,depth,0);
 }
-export function watchFrame(grid,s,pitch,outline='rectangular',nextOutline=outline,progress=0){
+export function watchFrame(grid,s,pitch,outline='rectangular',nextOutline=outline,progress=0,motion=null,admission=1){
   const ex=grid.width/(2*pitch)-Math.abs(s.x),ey=grid.height/(2*pitch)-Math.abs(s.y*.75);
   const margin=3,inner=10;
   const distance=shape=>{let edge=Math.min(ex,ey);
     if(ex<inner&&ey<inner){if(shape==='rounded')edge=Math.min(edge,inner-Math.hypot(inner-ex,inner-ey));else if(shape==='chamfer')edge=Math.min(edge,(ex+ey-5)/Math.SQRT2);}
     if(shape==='scalloped'&&edge>=margin&&edge<margin+3)edge-=1.35*Math.abs(Math.sin((ey<=ex?s.x:s.y*.75)*Math.PI/9));return edge;};
-  const a=distance(outline),b=distance(nextOutline),edge=a+(b-a)*progress;
+  const a=distance(outline),b=distance(nextOutline);
+  // A rail follows a real contour. Entering/leaving rails travel from the
+  // cloth edge; a live wave shifts the existing knitted rows, not opacity.
+  const along=ey<=ex?s.x:s.y*.75,edge=a+(b-a)*progress+10*(1-admission)+(motion===null?0:.32*Math.sin(motion+along*.055));
   if(edge<margin)return {role:'ground',inner};
   if(edge>=inner)return {role:null,inner};
   const horizontal=ey<=ex,depth=Math.floor(edge-margin);
   if(depth===0||depth===inner-margin-1)return {role:'border',inner};
-  if(ex<inner&&ey<inner&&outline==='rectangular'){
+  if(ex<inner&&ey<inner&&outline==='rectangular'&&nextOutline==='rectangular'){
     return {role:Math.abs(ex-ey)<1.35||Math.abs(ex+ey-(margin+inner))<1.20?'border':'ground',inner};
   }
-  const along=horizontal?s.x:s.y*.75;
   return {role:'motif',inner,along:Math.round(along),depth,horizontal};
 }
 // The field is one continuous real chart. Trim is confined to the woven rail.
@@ -211,12 +214,25 @@ export function fieldYarnRole(cue,role,roles){
 }
 // Move an existing counted repeat by at most one stitch, not the grid or
 // the frame. A local motif edge morph avoids a screen-wide one-cell jump.
+// An actual repeated chart shifts through adjacent counted columns/rows.
+// The moving edge travels along the textile; a local phase prevents every
+// repeat switching its old and new stitch on the same screen-wide tick.
+function fieldSampler(cue,designs,age,ready){
+ const f=designFor(cue,designs,ready)||blankChart,m=cue.fieldMotion;
+ if(!m||ready&&cue.botany)return f;
+ const phase=2*Math.PI*Math.max(0,age)/Math.max(10000,m.period*.70);
+ const offset=Math.sin(phase)*(1.1+.75*m.amplitude);
+ const n=Math.floor(offset),fraction=offset-n,axis=m.axis;
+ const a=(x,y)=>f(x+(axis==='x'?n:0),y+(axis==='y'?n:0),0);
+ const b=(x,y)=>f(x+(axis==='x'?n+1:0),y+(axis==='y'?n+1:0),0);
+ const keys=['ground','ink','border','field'];
+ return (x,y)=>keys.indexOf(motifRole(a,b,x,y,clamp(fraction+.16*Math.sin(phase+x*.08+y*.10)*Math.sin(Math.PI*fraction),0,1)));
+}
 export function watchFieldRole(cue,designs,x,y,age,roles,ready=false){
- const f=designFor(cue,designs,ready);if(!f)return 'ground';
- const m=cue.fieldMotion,phase=m?Math.sin(Math.max(0,age)/m.period*Math.PI*2)*m.amplitude:0;
- const dx=m?.axis==='x'?Math.sign(phase):0,dy=m?.axis==='y'?Math.sign(phase):0;
- const shifted=(a,b,t)=>f(a+dx,b+dy,t),raw=Math.abs(phase)<.001?stitchRole(f(x,y,0)):motifRole(f,shifted,x,y,Math.abs(phase));
- return fieldYarnRole(cue,raw,roles);
+ return fieldYarnRole(cue,stitchRole(fieldSampler(cue,designs,age,ready)(x,y)),roles);
+}
+function travellingProgress(p,x,y){
+ return clamp(p+.18*Math.sin(Math.PI*p)*(.66*Math.sin(.065*x+.08*y)+.34*Math.sin(.13*x-.11*y)),0,1);
 }
 export function watchHorseLayout(shot,grid){
   // The aspect-aware director owns every location and group topology.
@@ -321,8 +337,9 @@ export function medallionDistance(f,px,py,pitch){
 }
 export function fitWatchMedallions(horses,grid,media,pitch,shape){
   if(!horses?.length)return [];
-  const min=Math.min(grid.width,grid.height),ratio=media.height/media.width,clear=4*pitch;
+  const min=Math.min(grid.width,grid.height),ratio=media.height/media.width,tight=media.countTight&&media.inkBounds,clear=(tight?2.5:4)*pitch;
   const boxes=horses.map(h=>{const hw=h.size*min/2,hh=hw*ratio,cx=h.x*grid.width,cy=h.y*grid.height;
+    if(tight){const b=media.inkBounds,lo=h.mirror?1-b.right:b.left,hi=h.mirror?1-b.left:b.right;return {left:cx+(lo-.5)*2*hw-clear,right:cx+(hi-.5)*2*hw+clear,top:cy+(b.top-.5)*2*hh-clear,bottom:cy+(b.bottom-.5)*2*hh+clear};}
     return {left:cx-hw-clear,right:cx+hw+clear,top:cy-hh-clear,bottom:cy+hh+clear};});
   const envelope=bs=>({left:Math.min(...bs.map(b=>b.left)),right:Math.max(...bs.map(b=>b.right)),top:Math.min(...bs.map(b=>b.top)),bottom:Math.max(...bs.map(b=>b.bottom))});
   const make=(b,type)=>{
@@ -350,7 +367,8 @@ function watchMedallion(shot,grid,media,pitch,px,py){
   if(!shot.medallions){
     const active=[...shot.horses,...(shot.ornaments||[])],shape=(shot.layoutCue||shot.cue).frameShape||'roundel';
     const matched=shot.cue.horseVisible&&shot.next.horseVisible,from=matched?shot.cue.frameShape:shape,to=matched?shot.next.frameShape:shape;
-    const fit=type=>fitWatchMedallions(active,grid,media,pitch,type).map(f=>{
+    const fittingMedia=shot.structural?{...media,countTight:true}:media;
+    const fit=type=>fitWatchMedallions(active,grid,fittingMedia,pitch,type).map(f=>{
       const nearest=active.reduce((best,h)=>Math.hypot(h.x*grid.width-f.cx,h.y*grid.height-f.cy)<Math.hypot(best.x*grid.width-f.cx,best.y*grid.height-f.cy)?h:best,active[0]);
       const presence=nearest?.presence??shot.horsePresence??1;return {...f,presence};
     });
@@ -360,13 +378,18 @@ function watchMedallion(shot,grid,media,pitch,px,py){
   const {a,b}=shot.medallions;
   const sample=fs=>fs.length?Math.min(...fs.map(f=>medallionDistance(f,px,py,pitch)+(1-f.presence)*Math.min(f.rx,f.ry)*.65)):null;
   const da=sample(a),db=sample(b),d=da===null?db:db===null?da:da+(db-da)*shot.p;
-  return d===null?null:d;
+  if(d===null)return null;
+  // Keep the contour on the admitted live horse, with a half-stitch
+  // breathing shape; expand only, so the existing clearance survives.
+  const breath=shot.structural?.19*pitch*(1+Math.sin((shot.flowTime??shot.age)/1450+Math.atan2(py,px)*2)):0;
+  return d-breath;
 }
 // Counted contour: a one-stitch inside boundary, including the stair corners
 // of the lozenge. Never rely on a thin subpixel stroke skipping chart cells.
-export function watchRail(shot,grid,media,pitch,x,y,d){
+export function watchRail(shot,grid,media,pitch,x,y,d,offset=0){
+  if(shot.structural)return d!==null&&d>=-1.10*pitch&&d<=.20*pitch;
   if(d===null||d>0||d< -2.2*pitch)return false;
-  return d>=-.55*pitch||[[pitch,0],[-pitch,0],[0,.75*pitch],[0,-.75*pitch]].some(([dx,dy])=>watchMedallion(shot,grid,media,pitch,x+dx,y+dy)>0);
+  return d>=-.55*pitch||[[pitch,0],[-pitch,0],[0,.75*pitch],[0,-.75*pitch]].some(([dx,dy])=>watchMedallion(shot,grid,media,pitch,x+dx,y+dy)+offset>0);
 }
 const contrastYarn=(a,b)=>{const L=c=>[0,2,4].map(i=>{let v=parseInt(c.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);let x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
 export function centralSymbolRole(symbol,designs,px,py,side,time,weight){
@@ -433,23 +456,56 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   const mx=s.x,my=s.y;
   shot.part=2;
   const aFrame=shot.cue.outerFrame!==false,bFrame=shot.next.outerFrame!==false,frameWeight=(aFrame?1:0)*(1-shot.p)+(bFrame?1:0)*shot.p;
-  const frameRole=frameWeight>.01?watchFrame(grid,s,pitch,shot.cue.outerShape,shot.next.outerShape,shot.p):{role:null};
-  // Rails emerge from counted rows, not an opacity wipe. Unframed cloth extends to the edge.
-  if(frameWeight<1&&frameRole.role&&frameRole.role!=='ground'&&frameWeight<.15+.75*Math.min(1,Math.max(0,(frameRole.depth??0)/7)))frameRole.role=null;
-  if(frameWeight<.98&&frameRole.role==='ground')frameRole.role=null;
+  const structural=shot.structural===true,t=shot.flowTime??shot.age;
+  const shapeA=aFrame?shot.cue.outerShape:shot.next.outerShape,shapeB=bFrame?shot.next.outerShape:shot.cue.outerShape;
+  const frameRole=frameWeight>.01?watchFrame(grid,s,pitch,structural?shapeA:shot.cue.outerShape,structural?shapeB:shot.next.outerShape,shot.p,structural?t/1700:null,structural?frameWeight:1):{role:null};
+  if(!structural){
+    if(frameWeight<1&&frameRole.role&&frameRole.role!=='ground'&&frameWeight<.15+.75*Math.min(1,Math.max(0,(frameRole.depth??0)/7)))frameRole.role=null;
+    if(frameWeight<.98&&frameRole.role==='ground')frameRole.role=null;
+  }
   if(frameRole.role==='ground'||frameRole.role==='border')return r[frameRole.role];
   if(frameRole.role==='motif'){
+    const busy=c=>structural&&(c.fieldDensity??0)>=.40;
     const style=c=>c.borderStyle==='carnation'&&!frameRole.horizontal?'woven':c.borderStyle;
-    const a=(x,y)=>Number(watchBorderMotif(style(shot.cue),x,y,designs[shot.cue.border])),b=(x,y)=>Number(watchBorderMotif(style(shot.next),x,y,designs[shot.next.border]));
+    // Busy fields use the two continuous counted rails and a quiet gutter.
+    // The ornamental middle rows belong to calmer fields and return
+    // motif-by-motif as the next palette and chart settle.
+    const a=(x,y)=>busy(shot.cue)?0:Number(watchBorderMotif(style(shot.cue),x,y,designs[shot.cue.border])),b=(x,y)=>busy(shot.next)?0:Number(watchBorderMotif(style(shot.next),x,y,designs[shot.next.border]));
     const active=shot.p<.5?shot.cue:shot.next,accent=active.borderStyle==='carnation'&&frameRole.horizontal&&py>0?r.ink:r.border;
-    return motifRole(a,b,frameRole.along,frameRole.depth,shot.p)==='ground'?r.ground:accent;
+    if(!structural)return motifRole(a,b,frameRole.along,frameRole.depth,shot.p)==='ground'?r.ground:accent;
+    // The motif itself slides along the surviving rail. Style changes are
+    // locally phased along the perimeter rather than a complete repaint.
+    const flow=.90*Math.sin(t/1700+frameRole.along*.055),step=Math.floor(flow),fraction=flow-step;
+    const from=(x,y)=>Number(motifRole((i,j)=>a(i+step,j),(i,j)=>a(i+step+1,j),x,y,fraction)!=='ground');
+    const to=(x,y)=>Number(motifRole((i,j)=>b(i+step,j),(i,j)=>b(i+step+1,j),x,y,fraction)!=='ground');
+    return motifRole(from,to,frameRole.along,frameRole.depth,travellingProgress(shot.p,frameRole.along,frameRole.depth))==='ground'?r.ground:accent;
   }
   shot.part=3;
-  const a=designFor(shot.cue,designs,shot.botanicalReadyFrom),b=designFor(shot.next,designs,shot.botanicalReadyTo);
-  const role=motifRole(a,b,mx,my,shot.p);
+  let a=designFor(shot.cue,designs,shot.botanicalReadyFrom),b=designFor(shot.next,designs,shot.botanicalReadyTo);
+  if(structural){
+    if(!shot.fieldSamplers){
+      const keys=['ground','ink','border','field'];
+      const f=fieldSampler(shot.cue,designs,shot.age,shot.botanicalReadyFrom);
+      // Start the incoming chart at its next age zero. Preserve field yarn
+      // weights individually, so switching layout can't recolor the whole cloth.
+      const g=shot.cue===shot.next?f:fieldSampler(shot.next,designs,0,shot.botanicalReadyTo);
+      const mapped=(sampler,cue)=>{
+        const cache=new Map();
+        return (x,y)=>{const key=x+65536*y;
+          if(!cache.has(key))cache.set(key,keys.indexOf(fieldYarnRole(cue,stitchRole(sampler(x,y)),r)));
+          return cache.get(key);
+        };
+      };
+      const fA=shot.entrySource?(x,y)=>keys.indexOf(shot.entrySource(x,y)):mapped(f,shot.cue),fB=shot.cue===shot.next?fA:mapped(g,shot.next);
+      shot.fieldSamplers=[fA,fB];
+    }
+    [a,b]=shot.fieldSamplers;
+  }
+  const fieldProgress=shot.entrySource?clamp((shot.p-.16)/.84,0,1):shot.p;
+  const role=motifRole(a,b,mx,my,structural?travellingProgress(fieldProgress,mx,my):shot.p);
   const readable=shot.readableRoles||(shot.readableRoles=Object.fromEntries(Object.keys(r).map(k=>[k,k==='ground'||contrastYarn(r[k],r.ground)>=3?k:'ink'])));
   const active=shot.p<.5?shot.cue:shot.next;
-  let visibleRole=fieldYarnRole(active,role,r);
+  let visibleRole=structural?role:fieldYarnRole(active,role,r);
   if(active.fieldTreatment==='diagonal'&&active.period?.x&&active.period?.y&&role!=='ground'){
     const band=((Math.floor(mx/active.period.x)+Math.floor(my/active.period.y))%4+4)%4;
     if(band>=2&&readable.border==='border')visibleRole=visibleRole==='ink'?'border':active.horseVisible?'field':'ink';
@@ -469,9 +525,18 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
     if(horsePresence>0&&clearance)plantClear=false;
     if(horsePresence<=0)continue;
     // Keep the dense field away from legs and negative spaces in the small pose.
-    if(active.layout==='miniature'&&Math.hypot((u-.5)/.69,(v-.5)/.76)<1)quiet=true;
+    if(active.layout==='miniature'&&!structural&&Math.hypot((u-.5)/.69,(v-.5)/.76)<1)quiet=true;
+    // An unframed miniature uses the live one-stitch contrast guard in
+    // watchHorseComposite, not an oversized solid matte that merges with
+    // nearby repeated motifs and creates an amorphous blotch.
     const reveal=Math.min(.96,.18+.65*Math.hypot((u-.5)*1.25,(v-.5)*1.15));
     if(horsePresence<1&&horsePresence<reveal)continue;
+    if(shot.skipHorseInk){
+      // Keep the counted repeat in the immediate authentic silhouette
+      // neighborhood; its existing foreground is a quieter fifth yarn,
+      // not erased into a geometric matte. Distant field cells stay exact.
+      continue;
+    }
     const ink=sampleMask(media,frame,horse.mirror?1-u:u,v,Math.floor(media.width*pitch/width*.30));
     if(ink>=46&&!shot.skipHorseInk){
       const role=watchHorseInk(shot,media,frame,grid,s,pitch,designs);
@@ -532,10 +597,26 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
       if(decoration>.65&&outer&&medallion!==null&&medallion>3*pitch){const dist=medallionDistance(outer,px,py,pitch);if(Math.abs(dist)<=.7*pitch)return r[readable.border];}
     }
   }
-  if(presence>.72&&innerWeight>.52&&watchRail(shot,grid,media,pitch,px,py,medallion))return r[readable.border];
-  if(medallion!==null&&medallion<=0){
-    const onset=.10+.62*(1-clamp(-medallion/(min*.20),0,1));
-    if(presence*innerWeight>=onset)return r.ground;
+  if(structural){
+    // A new frame begins around an already readable horse, then travels
+    // outward from its actual fitted centre. Never clear an empty future box.
+    const w=presence*innerWeight;
+    if(medallion!==null&&w>.30){
+      const frames=[...(shot.medallions?.a||[]),...(shot.medallions?.b||[])];
+      const radius=Math.max(pitch,...frames.map(f=>Math.min(f.rx,f.ry)));
+      // From an unframed cue, the actual counted contour grows from its
+      // centre. At admission the offset exceeds its inradius, so no sudden
+      // giant outline or empty rectangle can appear in a single frame.
+      const growth=ease((w-.30)/.70),offset=(1-growth)*(radius+pitch),edge=medallion+offset;
+      if(watchRail(shot,grid,media,pitch,px,py,edge,offset))return r[readable.border];
+      if(edge<=0)return r.ground;
+    }
+  }else{
+    if(presence>.72&&innerWeight>.52&&watchRail(shot,grid,media,pitch,px,py,medallion))return r[readable.border];
+    if(medallion!==null&&medallion<=0){
+      const onset=.10+.62*(1-clamp(-medallion/(min*.20),0,1));
+      if(presence*innerWeight>=onset)return r.ground;
+    }
   }
   if(quiet)return r.ground;
   const plant=plantClear?botanicalRole(shot,grid,px,py,pitch):0;
