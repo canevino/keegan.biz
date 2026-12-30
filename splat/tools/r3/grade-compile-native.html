@@ -1,0 +1,9 @@
+<!doctype html><!-- Real shader compile/link only; no actual scene visual certification. --><canvas id="c" width="64" height="64"></canvas><script type="module">
+import * as root from '../../engine/shaders.js';
+import * as adv from '../../engine/review-next1-shaders-stitch6.js';
+const gl=document.querySelector('canvas').getContext('webgl2');
+const report=[];
+function compile(type,source){const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);const ok=gl.getShaderParameter(sh,gl.COMPILE_STATUS),log=gl.getShaderInfoLog(sh);if(!ok)throw Error(log);return sh;}
+function link(name,vs,fs){try{const a=compile(gl.VERTEX_SHADER,vs),b=compile(gl.FRAGMENT_SHADER,fs),p=gl.createProgram();gl.attachShader(p,a);gl.attachShader(p,b);gl.linkProgram(p);const ok=gl.getProgramParameter(p,gl.LINK_STATUS);report.push({name,ok,log:gl.getProgramInfoLog(p),neutralUniform:gl.getUniformLocation(p,'neutralGrade')!==null});gl.deleteProgram(p);gl.deleteShader(a);gl.deleteShader(b);}catch(e){report.push({name,ok:false,error:e.message});}}
+link('ordinary',root.vs,root.fs);link('advanced',adv.vs,adv.fs);link('advanced cluster',adv.clusterVertexSource(),adv.fs);window.result={report,error:gl.getError()};
+</script>
