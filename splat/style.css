@@ -74,7 +74,7 @@ body:not(.testing) .test-only,body:not(.testing) #modeToggle,body:not(.testing) 
 #watchOnly{border:1px solid currentColor;padding:9px 14px;margin:4px 0 14px}#musicPanel:where(:not([hidden])) ~ #sourceGate,body:has(#musicPanel:not([hidden])) #sourceGate{display:none}#editVisuals{margin-right:14px}#liveInput details{margin-top:12px}
 
 /* Black Splat chrome: only interface color, independent of the rendered scene. */
-:root{--site-green:#006a44;--site-red:#c1272d;--site-yellow:#fdb913;--chrome-black:#000;--chrome-green:#00a66a;--chrome-red:#f05d63;--chrome-yellow:var(--site-yellow);--chrome-muted:#bcbcbc;--chrome-line:#383838;--ink:var(--chrome-green);--accent:var(--chrome-yellow);color-scheme:dark}
+:root{--site-green:#006a44;--site-yellow:#fdb913;--chrome-black:#000;--chrome-green:#00a66a;--chrome-yellow:var(--site-yellow);--chrome-muted:#bcbcbc;--chrome-line:#383838;--ink:var(--chrome-green);--accent:var(--chrome-yellow);color-scheme:dark}
 header{color:var(--chrome-green);text-shadow:0 1px 6px #000}
 header a{background:var(--chrome-black);color:var(--chrome-green)}
 footer{color:var(--chrome-green);text-shadow:0 1px 5px #000}
@@ -89,7 +89,7 @@ label select,.inputrow input,#musicPanel select,#effectsPanel select,#testPanel 
 #musicPanel .primary-action:is(:hover,:focus-visible,[aria-pressed=true],[aria-expanded=true]):not(:disabled),#musicPanel button.primary-action:not(:disabled):is(:hover,:focus-visible,[aria-pressed=true],[aria-expanded=true]),#testPanel #testReplay:is(:hover,:focus-visible):not(:disabled){background:var(--chrome-black);color:var(--chrome-green)}
 :is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading) button:is(:hover,[aria-pressed=true],[aria-expanded=true]):not(:disabled),#queue li button[aria-current=true]{color:var(--chrome-yellow)}
 #musicPanel .source-tabs button[aria-pressed=true],#queue li button[aria-current=true],footer nav button[aria-pressed=true],body.testing #testPanel button[aria-pressed=true]{color:var(--chrome-yellow)}
-#retry,#clearAudio:not(:disabled),#cancelAnalysis,#stopInput:not(:disabled),#testPanel #testExit,aside button[data-close]{color:var(--chrome-red)}
+#retry,#clearAudio:not(:disabled),#cancelAnalysis,#stopInput:not(:disabled),#testPanel #testExit,aside button[data-close]{color:var(--chrome-green)}
 #retry:hover,#clearAudio:hover:not(:disabled),#cancelAnalysis:hover,#stopInput:hover:not(:disabled),#testPanel #testExit:hover,aside button[data-close]:hover{color:var(--chrome-yellow)}
 #musicPanel .primary-action:disabled,#testPanel #testReplay:disabled{background:var(--chrome-black);color:#888}
 :is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading) button:disabled{color:#888}
@@ -100,3 +100,20 @@ input[type=range],input[type=checkbox],progress{accent-color:var(--chrome-yellow
 .beat-readout i{background:var(--chrome-black);border-color:#888}
 .beat-readout i[data-active="true"]{background:var(--chrome-yellow);border-color:var(--chrome-yellow)}
 body:has(#sourceGate:not([hidden])) #loading{background:var(--chrome-black)}
+
+/* Final Splat chrome: yellow is the main text, green is the secondary signal.
+   Scene palettes, rendered color, artist swatches and geometry are unchanged. */
+:root{--chrome-black:#000;--chrome-yellow:#fdb913;--chrome-green:#00a66a;--chrome-ink:var(--chrome-yellow);--chrome-muted:#91ac95;--chrome-line:#294f3d;--ink:var(--chrome-yellow);--accent:var(--chrome-green)}
+header,footer,header a{color:var(--chrome-yellow)}
+footer nav,#musicPanel,#effectsPanel,#testPanel,.panelhead,#sourceGate,#loading,#notice{--ink:var(--chrome-yellow);--muted:var(--chrome-muted);--accent:var(--chrome-green);background:var(--chrome-black);color:var(--chrome-yellow)}
+#musicPanel .source-line,#musicPanel .analysis-overview h2,#musicPanel #debugMapping,#debugModel,#musicPanel details>summary,#effectsPanel details>summary,#musicPanel code,#effectsPanel code,#testPanel code{color:var(--chrome-yellow)}
+#musicPanel #scoreState,#testPanel #testProgress,#testMetrics{color:var(--chrome-muted)}
+#musicPanel select,#effectsPanel select,#testPanel select,body.testing #testPanel label select,body.testing #testFind,.inputrow input,#testPanel textarea{color:var(--chrome-yellow);background:var(--chrome-black);border:1px solid var(--chrome-line);border-radius:0;padding-inline:8px}
+#testPanel textarea::placeholder,#testFind::placeholder{color:var(--chrome-muted)}
+:is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading) button:not(:disabled){color:var(--chrome-yellow)}
+:is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading) button:is(:hover,[aria-pressed=true],[aria-expanded=true]):not(:disabled),#musicPanel .source-tabs button[aria-pressed=true],#queue li button[aria-current=true],body.testing #testPanel button[aria-pressed=true]{color:var(--chrome-green);text-decoration:none}
+#retry,#clearAudio:not(:disabled),#cancelAnalysis,#stopInput:not(:disabled),#testPanel #testExit,aside button[data-close]{color:var(--chrome-green)}
+#musicPanel .primary-action:disabled,#testPanel #testReplay:disabled,:is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading) button:disabled{color:#76917c}
+:is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading) :is(button,a,input,select,summary,textarea):focus-visible,header a:focus-visible{outline:2px solid var(--chrome-yellow);outline-offset:3px}
+input[type=range],input[type=checkbox],progress{accent-color:var(--chrome-yellow)}
+#testCurrent,#chapterStatus{color:var(--chrome-yellow)}
