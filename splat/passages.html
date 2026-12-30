@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-dH2Dfave3RUfzsB0hvwnSTvVqds3k7e2dQKAchD7RY8='; script-src-attr 'none'; style-src 'sha256-z0C6BDaUhxod+ywNpwkgnDWQnjb6mRaHdzGx/6Hpbw4='; style-src-attr 'none'; connect-src 'none'; media-src 'none'; img-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-dH2Dfave3RUfzsB0hvwnSTvVqds3k7e2dQKAchD7RY8='; script-src-attr 'none'; style-src 'sha256-NMDE2VXi8tUnAwE7hy++vJorcUMLgDhlKpCLMT96O+A='; style-src-attr 'none'; connect-src 'none'; media-src 'none'; img-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Splat | abstract studies</title>
 <style>
 :root{color-scheme:dark;--ink:#11110f;--yellow:#fdb913;--green:#006a44;--light-green:#82cda6}
@@ -22,6 +22,132 @@ input[type=checkbox]{accent-color:var(--yellow);width:18px;height:18px;margin:0 
 #status{margin:0 0 0 auto;color:var(--light-green);min-width:110px}
 .explain{color:var(--yellow);margin:0;font-size:12px;flex-basis:100%}
 @media(max-width:520px){.field{flex-basis:100%}select{max-width:none;flex:1}#status{margin-left:0;flex-basis:100%}.explain{font-size:12px}}
+
+/* Splat UI chrome only — no drawing-surface, artist palette or swatch changes. */
+:root {
+  color-scheme: dark;
+  --ui-black: #000;
+  --ui-white: #fff;
+  --ui-green: #27c783;
+  --ui-focus: #65eda7;
+  --ui-primary: #006a44;
+  --ui-primary-hover: #08754d;
+  --ui-muted: #c2cdc7;
+  --ui-disabled: #a5b3aa;
+  --ui-line: #367c57;
+  /* Legacy UI token aliases preserve the layout cascade without using yellow. */
+  --chrome-black: var(--ui-black);
+  --chrome-ink: var(--ui-white);
+  --chrome-yellow: var(--ui-white);
+  --chrome-green: var(--ui-green);
+  --chrome-muted: var(--ui-muted);
+  --chrome-line: var(--ui-line);
+  --yellow: var(--ui-white);
+  --green: var(--ui-green);
+  --light-green: var(--ui-green);
+}
+body { color: var(--ui-white); background: var(--ui-black); }
+body :is(header, footer, header a, footer nav, #musicPanel, #effectsPanel,
+  #testPanel, #sourceGate, #loading, #notice, .panelhead, #controls, .controls) {
+  color: var(--ui-white);
+}
+body :is(footer, footer nav, #musicPanel, #effectsPanel, #testPanel, #sourceGate,
+  #loading, #notice, .panelhead, #controls, .controls) {
+  background-color: var(--ui-black);
+}
+body :is(h1, h2, label, legend, #time, #elapsed, #testCurrent, #error, [role="alert"]) {
+  color: var(--ui-white);
+}
+body :is(.note, .explain, .test-help, #testMetrics, #testProgress, #testCameraHint,
+  #scoreState, #modelSummary, .source-line, .status span+span) {
+  color: var(--ui-muted);
+}
+body :is(#status, #activeSource, #chapterStatus, #answer, dt) {
+  color: var(--ui-green);
+}
+body #musicPanel #activeSource { color: var(--ui-green); }
+body #testPanel #testCurrent, body.testing #testCurrent { color: var(--ui-white); }
+body a { color: var(--ui-white); }
+body a:hover { color: var(--ui-green); }
+body button { color: var(--ui-white); }
+body :is(#controls, .controls, main nav, fieldset) button,
+body :is(.controls, main nav, fieldset) button:first-child {
+  background-color: var(--ui-black);
+  border-color: var(--ui-line);
+  color: var(--ui-white);
+}
+body :is(#controls, .controls, #musicPanel, #effectsPanel, #testPanel) select,
+body.testing #testPanel label select,
+body.testing #testFind,
+body #testPanel input:not([type=checkbox]):not([type=range]),
+body .inputrow input,
+body #testPanel textarea {
+  color: var(--ui-white);
+  background-color: var(--ui-black);
+  border-color: var(--ui-line);
+  color-scheme: dark;
+}
+body option { color: var(--ui-white); background-color: var(--ui-black); }
+body :is(footer nav, #musicPanel, #effectsPanel, #testPanel, #sourceGate,
+  #loading, #controls, .controls, main nav, fieldset) button:is(:hover,[aria-pressed=true],[aria-expanded=true]):not(:disabled),
+body #queue li button[aria-current=true] {
+  color: var(--ui-green);
+  text-decoration: none;
+}
+body :is(#controls, .controls, main nav, fieldset) button:hover:not(:disabled),
+body :is(#controls, .controls) select:hover {
+  border-color: var(--ui-green);
+}
+body #musicPanel button.primary-action:not(:disabled),
+body.testing #testPanel #testReplay:not(:disabled),
+body #connectMusic:not(:disabled),
+body #controls #play:not(:disabled),
+body .controls #play:not(:disabled),
+body .controls #run:not(:disabled),
+body .controls #next:not(:disabled),
+body :is(#controls,.controls,main nav) button[aria-pressed=true]:not(:disabled) {
+  background-color: var(--ui-primary);
+  color: var(--ui-white);
+  border-color: var(--ui-green);
+  text-decoration: none;
+}
+body #musicPanel button.primary-action:is(:hover,:focus-visible,[aria-pressed=true],[aria-expanded=true]):not(:disabled),
+body.testing #testPanel #testReplay:is(:hover,:focus-visible):not(:disabled),
+body #connectMusic:is(:hover,:focus-visible):not(:disabled),
+body #controls #play:is(:hover,:focus-visible):not(:disabled),
+body .controls :is(#play,#run,#next):is(:hover,:focus-visible):not(:disabled),
+body :is(#controls,.controls,main nav) button[aria-pressed=true]:is(:hover,:focus-visible):not(:disabled) {
+  background-color: var(--ui-primary-hover);
+  color: var(--ui-white);
+}
+body :is(#retry,#clearAudio,#cancelAnalysis,#stopInput,#testExit,aside button[data-close]):not(:disabled) {
+  color: var(--ui-green);
+}
+body :is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading,
+  #controls,.controls,main nav,fieldset) button:disabled,
+body :is(.controls,main nav,fieldset) button:first-child:disabled,
+body.testing #testPanel button:disabled,
+body #musicPanel button.primary-action:disabled,
+body.testing #testPanel #testReplay:disabled {
+  color: var(--ui-disabled);
+  background-color: var(--ui-black);
+  opacity: 1;
+  text-decoration: none;
+}
+body select:disabled { color: var(--ui-disabled); opacity: 1; }
+body :is(button,a,input,select,summary,textarea):focus-visible,
+body :is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading,#controls,.controls)
+  :is(button,a,input,select,summary,textarea):focus-visible,
+body.testing #testPanel :is(button,select,input,summary,textarea):focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 3px;
+}
+body #view:focus-visible { outline-color: var(--ui-focus) !important; }
+body :is(input[type=range],input[type=checkbox],progress), body #scrub { accent-color: var(--ui-green); }
+body .beat-readout i { background-color: var(--ui-black); border-color: var(--ui-line); }
+body .beat-readout i[data-active=true] { background-color: var(--ui-green); border-color: var(--ui-green); }
+body #hide { background-color: var(--ui-black); color: var(--ui-white); border-color: var(--ui-line); }
+body #error, body [role="alert"] { color: var(--ui-white); }
 </style>
 </head>
 <body>

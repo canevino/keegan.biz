@@ -11,8 +11,8 @@ export function serpentFacing(ensemble,baseline){
  const weight=clamp(ensemble?.serpentView||0);
  if(weight<.002||!['snake','serpentStudy',''].includes(ensemble?.kind)||!Array.isArray(ensemble?.slots)||ensemble.pile>.002)return null;
  // Keep the exact slot identities. A retiring copy contributes its last visible center.
- const compact=ensemble.compactSerpent===true;const centers=[{slot:0,index:0,offset:[0,0,0]}];
- for(let i=0;i<Math.min(8,ensemble.slots.length);i++){const s=ensemble.slots[i];if(s.opacity>.002&&finite3(s.offset))centers.push({slot:i+1,index:compact?-(i+1):serpentSignedIndex(i+1),offset:s.offset.slice()});}
+ const compact=ensemble.compactSerpent===true;const frontAxis=normal(baseline.slice(3,6).map(x=>-x));const centers=[{slot:0,index:0,offset:[0,0,0]}];
+ for(let i=0;i<Math.min(8,ensemble.slots.length);i++){const s=ensemble.slots[i];if(finite3(s.offset)&&(s.opacity>.002||compact&&frontAxis&&dot(s.offset,frontAxis)<-.03))centers.push({slot:i+1,index:compact?-(i+1):serpentSignedIndex(i+1),offset:s.offset.slice()});}
  centers.sort((a,b)=>a.index-b.index);
  if(centers.length<2)return null;
  const front=normal(baseline.slice(3,6).map(x=>-x)),up=normal(baseline.slice(6,9)),baseRight=normal(baseline.slice(0,3));if(!front||!up||!baseRight)return null;
@@ -21,7 +21,7 @@ export function serpentFacing(ensemble,baseline){
   const c=centers[i],prev=centers[i-1]||c,next=centers[i+1]||c;
   let tangent=normal(sub(next.offset,prev.offset));
   if(!tangent||dot(tangent,front)<.10)continue; // never flip toward a backward or degenerate curve.
-  const f=normal(front.map((x,j)=>x*(1-weight)+tangent[j]*weight));if(!f)continue;
+  const turn=compact?.72*weight:weight;const f=normal(front.map((x,j)=>x*(1-turn)+tangent[j]*turn));if(!f)continue;
   let right=normal(cross(up,f));if(!right)right=normal(baseRight.map((x,j)=>x-f[j]*dot(baseRight,f)));if(!right)continue;
   const u=normal(cross(f,right));if(!u)continue;
   const R=[...right,...f.map(x=>-x),...u];rotations[c.slot]=R;tangents.push({slot:c.slot,index:c.index,tangent,front:f});
@@ -45,7 +45,7 @@ export function serpentCameraFrame(view,ensemble,pose,aspect,scale=1){
  const phase=Number.isFinite(ensemble.compactSerpentPhase)?clamp(ensemble.compactSerpentPhase):0;
  const arc=compact?q((phase-.22)/.25)*q((.87-phase)/.23):0;
  const sideSign=ensemble.compactSerpentSign===-1?1:-1;
- const theta=sideSign*(.09+1.13*arc)*weight,forward=compact?Math.cos(theta):1,side=compact?Math.sin(theta):2.15*weight;
+ const theta=sideSign*(.045+.78*arc)*weight,forward=compact?Math.cos(theta):1,side=compact?Math.sin(theta):2.15*weight;
  const away=normal([-forward*R[3]+side*R[0]+.10*R[6],-forward*R[4]+side*R[1]+.10*R[7],-forward*R[5]+side*R[2]+.10*R[8]]);if(!away)return null;
  const right=normal(cross(away,[0,0,1]));if(!right)return null;const up=normal(cross(right,away));if(!up)return null;
  const ease=x=>{x=clamp(x);return .5-.5*Math.cos(Math.PI*x);};

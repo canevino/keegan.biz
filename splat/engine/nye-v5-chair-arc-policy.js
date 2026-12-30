@@ -29,9 +29,9 @@ export function ballFrameMatches(frame,p){const b=chairBallPose(p),s=frame?.slot
 export function ballResident(m){return !!m&&Number.isInteger(m.objectSlots?.[0])&&m.objectSlots[0]>=Math.floor(BALL.count*.25)&&m.objectSlots[0]<=BALL.count&&m.objectSlots.slice(1).every(n=>n===0)&&m.objectSlotGroups?.[0]===11&&m.objectSlotGroups.slice(1).every(n=>n===0)&&m.objects===m.objectSlots[0];}
 export function uniqueBallRows(ids,map,expected){
  if(!(ids instanceof Uint32Array)||!(map?.groups instanceof Uint8Array)||!Number.isSafeInteger(expected)||expected<Math.floor(BALL.count*.25)||expected>BALL.count)return false;
- const seen=new Set();
- for(const id of ids){const slot=id>>>24,i=id&0xffffff;if(slot===9){if(map.groups[i]!==11||seen.has(i))return false;seen.add(i);}else if(slot>=10&&slot<=12)return false;}
- return seen.size===expected;
+ const seen=new Uint8Array(Math.ceil(map.groups.length/8));let count=0;
+ for(const id of ids){const slot=id>>>24,i=id&0xffffff;if(slot===9){if(map.groups[i]!==11)return false;const k=i>>>3,mask=1<<(i&7);if(seen[k]&mask)return false;seen[k]|=mask;count++;}else if(slot>=10&&slot<=12)return false;}
+ return count===expected;
 }
 
 // Preview only: advance from the previous ACCEPTED source request time,

@@ -175,22 +175,6 @@ const specs=[
  },
  {
   "id": 11,
-  "category": "effects",
-  "subject": "head",
-  "title": "Mixed-media ink",
-  "expect": "Bounded irregular contours; object still readable.",
-  "row": {
-   "name": "Ragged ink / paper cutout",
-   "scene": "head",
-   "duration": 36,
-   "inspect": true,
-   "inkCutoutStudy": 46,
-   "clean": true,
-   "fixedView": true
-  }
- },
- {
-  "id": 12,
   "category": "geometry",
   "subject": "head",
   "title": "Geometry / peel",
@@ -204,7 +188,7 @@ const specs=[
   }
  },
  {
-  "id": 13,
+  "id": 12,
   "category": "abstraction",
   "subject": "head",
   "title": "Particles / recovery",
@@ -217,7 +201,7 @@ const specs=[
   }
  },
  {
-  "id": 14,
+  "id": 13,
   "category": "crossings",
   "subject": "head",
   "title": "Eye → window → room",
@@ -232,7 +216,7 @@ const specs=[
   }
  },
  {
-  "id": 15,
+  "id": 14,
   "category": "lighting",
   "subject": "room",
   "title": "Room practical lighting",
@@ -248,7 +232,7 @@ const specs=[
   }
  },
  {
-  "id": 16,
+  "id": 15,
   "category": "lighting",
   "subject": "room",
   "title": "Room window lighting",
@@ -264,7 +248,7 @@ const specs=[
   }
  },
  {
-  "id": 17,
+  "id": 16,
   "category": "layers",
   "subject": "room",
   "title": "Room layer support",
@@ -289,7 +273,7 @@ const specs=[
   }
  },
  {
-  "id": 18,
+  "id": 17,
   "category": "visual",
   "subject": "head",
   "title": "Automatic director",
@@ -301,7 +285,7 @@ const specs=[
   }
  },
  {
-  "id": 19,
+  "id": 18,
   "category": "preview",
   "subject": "head",
   "title": "Clean recovery",

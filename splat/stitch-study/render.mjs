@@ -23,6 +23,30 @@ export function features(t){
  const z=((t%32)+32)%32,energy=z<8?.10+.10*Math.sin(z*Math.PI/8):z<16?.10+.68*Math.sin((z-8)*Math.PI/8):z<22?.10+.38*Math.sin((z-16)*Math.PI/6):.10+.06*Math.sin((z-22)*Math.PI/10);
  return {energy,phase:(t%0.65)/.65,phrase:z<8?'quiet':z<16?'rise':z<22?'hold':'rest'};
 }
+// Chart topology is the original Botany raster; role 3 is woody growth, role 1 foliage.
+// Reveal whole stitches along 8-connected paths from each real component's lowest woody cell.
+// No alpha tween, no guessed bridge or invented cell; branch junctions must be revealed first.
+export function plantRevealOrder(chart){
+ const {width:w,height:h,data}=chart,n=w*h;
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||!data||data.length!==n)throw Error('invalid plant chart');
+ const order=new Float64Array(n);order.fill(Infinity);const seen=new Uint8Array(n);
+ const occupied=i=>data[i]>0,neighbors=(i,fn)=>{const x=i%w,y=Math.floor(i/w);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if((dx||dy)&&x+dx>=0&&x+dx<w&&y+dy>=0&&y+dy<h){const k=i+dx+dy*w;if(occupied(k))fn(k,dx&&dy?Math.SQRT2:1);}}};
+ for(let i=0;i<n;i++)if(occupied(i)&&!seen[i]){
+  const component=[i];seen[i]=1;
+  for(let p=0;p<component.length;p++)neighbors(component[p],k=>{if(!seen[k]){seen[k]=1;component.push(k)}});
+  let roots=component.filter(k=>data[k]===3);if(!roots.length)roots=component;
+  const root=roots.reduce((a,b)=>Math.floor(b/w)>Math.floor(a/w)||(Math.floor(b/w)===Math.floor(a/w)&&b<a)?b:a);
+  // Dijkstra over real chart cells. Prefer the known woody role, but permit real overlapping leaf cells.
+  const pending=new Set(component);order[root]=0;
+  while(pending.size){let k=-1,best=Infinity;for(const p of pending)if(order[p]<best){best=order[p];k=p}if(k<0)throw Error('disconnected plant component');
+   pending.delete(k);neighbors(k,(j,d)=>{if(pending.has(j))order[j]=Math.min(order[j],best+d*(data[j]===3?1:2.3))});
+  }
+  const end=Math.max(1,...component.map(k=>order[k]));for(const k of component)order[k]/=end;
+ }
+ return order;
+}
+export function plantRevealPhase(t){const z=((t%32)+32)%32;const smooth=u=>u*u*(3-2*u);return z<14?smooth(z/14):z<24?1:smooth((32-z)/8)}
+
 export function createStudy(image,chart,factory){
  const make=()=>{const c=factory();c.width=W;c.height=H;return c};
  const source=make(),g=source.getContext('2d');
@@ -42,6 +66,7 @@ export function createStudy(image,chart,factory){
  const rr=cloth.getContext('2d'),ff=frame.getContext('2d'),gg=out.getContext('2d');
  const tile=(c,role,variant,x,y,a=atlas)=>c.drawImage(a.canvas,1+variant*a.stride,1+role*a.stride,a.tileWidth,a.tileWidth,x,y,a.tileWidth,a.tileWidth);
  const ground=make(),groundContext=ground.getContext('2d');groundContext.fillStyle='#'+richPalette[4];groundContext.fillRect(0,0,W,H);for(let k=placement.length-4;k>=0;k-=4)tile(groundContext,4,placement[k+2],placement[k],placement[k+1],richAtlas);
+ const plantOrder=plantRevealOrder(chart);
  const plantSafe=new Uint8Array(chart.width*chart.height);for(let j=0;j<chart.height;j++)for(let i=0;i<chart.width;i++){const x=Math.round((W-chart.width*P)/2+i*P),y=Math.round((H-chart.height*.75*P)/2+j*.75*P);let touches=false;for(let yy=Math.max(0,y);yy<Math.min(H,y+2*P);yy++)for(let xx=Math.max(0,x);xx<Math.min(W,x+2*P);xx++)if(raw[(yy*W+xx)*4+3])touches=true;plantSafe[j*chart.width+i]=touches?0:1;}
  function render(t,mode='portrait'){
   const f=features(t);rr.clearRect(0,0,W,H);ff.clearRect(0,0,W,H);gg.clearRect(0,0,W,H);
@@ -88,12 +113,12 @@ export function createStudy(image,chart,factory){
   }
   if(mode==='botany'||mode==='tapestry'){
    // Independent canonical plant chart, not source content. No overlap with scan footprint.
-   const z=t%32,smooth=u=>u*u*(3-2*u);const growth=.28+.72*(z<14?smooth(z/14):z<24?1:smooth((32-z)/8));
+   const growth=plantRevealPhase(t);
    for(let j=0;j<chart.height;j++)for(let i=0;i<chart.width;i++){
-    const role=chart.data[j*chart.width+i],front=growth-(1-j/chart.height),fade=clamp(front*12+.5);if(!role||fade<=0)continue;
+    const role=chart.data[j*chart.width+i];if(!role||plantOrder[j*chart.width+i]>growth)continue;
     const x=Math.round((W-chart.width*P)/2+i*P),y=Math.round((H-chart.height*.75*P)/2+j*.75*P);
     if(mode==='tapestry'&&!plantSafe[j*chart.width+i])continue;
-    const k=rich?[0,5,3,2][role]:[0,4,5,2][role]||3;ff.globalAlpha=fade;tile(ff,k,(i*19+j*7)%6,x,y,activeAtlas);ff.globalAlpha=1;botanicalCells++;
+    const k=rich?[0,5,3,2][role]:[0,4,5,2][role]||3;tile(ff,k,(i*19+j*7)%6,x,y,activeAtlas);botanicalCells++;
    }
    if(rich){const im=ff.getImageData(0,0,W,H);for(let i=0;i<raw.length;i+=4)if(raw[i+3]){im.data[i+3]=0;im.data[i]=im.data[i+1]=im.data[i+2]=0}ff.putImageData(im,0,0)}
    gg.drawImage(frame,0,0);

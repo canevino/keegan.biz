@@ -1,7 +1,133 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VfmPPMiNkIVXvdI6HEeyfHITM7WqxrHPp4zByxt/JVE='; script-src-attr 'none'; style-src 'sha256-INja43cYi+pkaumlNptN9fl2eVs5X3psGB7Gm1GmiOU='; style-src-attr 'none'; img-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'"><title>Counted stitch · isolated source study</title>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VfmPPMiNkIVXvdI6HEeyfHITM7WqxrHPp4zByxt/JVE='; script-src-attr 'none'; style-src 'sha256-f60ORrrklo6KQYfYE07tKrfua0wy6jadk1hlgB1ISVg='; style-src-attr 'none'; img-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'"><title>Counted stitch · isolated source study</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#070706;color:#fdb913;font:16px/1.45 Arial,sans-serif}main{width:min(100%,760px);margin:auto;padding:18px}h1{font-size:22px;margin:0 0 6px;font-weight:500}p{font-size:13px;margin:0 0 10px;color:#aaa}canvas{display:block;width:100%;height:auto;background:#000;max-width:640px;margin:auto}nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button{background:#11110f;border:1px solid #63734f;color:#fdb913;padding:10px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#006a44;color:#fff}button:focus-visible{outline:2px solid #fdb913}output{display:block;color:#b2ad8d;font-size:13px}.swatch{display:inline-block;width:25px;height:12px;margin-right:3px}footer{font-size:12px;color:#b0b0a8;margin-top:12px}
+
+/* Splat UI chrome only — no drawing-surface, artist palette or swatch changes. */
+:root {
+  color-scheme: dark;
+  --ui-black: #000;
+  --ui-white: #fff;
+  --ui-green: #27c783;
+  --ui-focus: #65eda7;
+  --ui-primary: #006a44;
+  --ui-primary-hover: #08754d;
+  --ui-muted: #c2cdc7;
+  --ui-disabled: #a5b3aa;
+  --ui-line: #367c57;
+  /* Legacy UI token aliases preserve the layout cascade without using yellow. */
+  --chrome-black: var(--ui-black);
+  --chrome-ink: var(--ui-white);
+  --chrome-yellow: var(--ui-white);
+  --chrome-green: var(--ui-green);
+  --chrome-muted: var(--ui-muted);
+  --chrome-line: var(--ui-line);
+  --yellow: var(--ui-white);
+  --green: var(--ui-green);
+  --light-green: var(--ui-green);
+}
+body { color: var(--ui-white); background: var(--ui-black); }
+body :is(header, footer, header a, footer nav, #musicPanel, #effectsPanel,
+  #testPanel, #sourceGate, #loading, #notice, .panelhead, #controls, .controls) {
+  color: var(--ui-white);
+}
+body :is(footer, footer nav, #musicPanel, #effectsPanel, #testPanel, #sourceGate,
+  #loading, #notice, .panelhead, #controls, .controls) {
+  background-color: var(--ui-black);
+}
+body :is(h1, h2, label, legend, #time, #elapsed, #testCurrent, #error, [role="alert"]) {
+  color: var(--ui-white);
+}
+body :is(.note, .explain, .test-help, #testMetrics, #testProgress, #testCameraHint,
+  #scoreState, #modelSummary, .source-line, .status span+span) {
+  color: var(--ui-muted);
+}
+body :is(#status, #activeSource, #chapterStatus, #answer, dt) {
+  color: var(--ui-green);
+}
+body #musicPanel #activeSource { color: var(--ui-green); }
+body #testPanel #testCurrent, body.testing #testCurrent { color: var(--ui-white); }
+body a { color: var(--ui-white); }
+body a:hover { color: var(--ui-green); }
+body button { color: var(--ui-white); }
+body :is(#controls, .controls, main nav, fieldset) button,
+body :is(.controls, main nav, fieldset) button:first-child {
+  background-color: var(--ui-black);
+  border-color: var(--ui-line);
+  color: var(--ui-white);
+}
+body :is(#controls, .controls, #musicPanel, #effectsPanel, #testPanel) select,
+body.testing #testPanel label select,
+body.testing #testFind,
+body #testPanel input:not([type=checkbox]):not([type=range]),
+body .inputrow input,
+body #testPanel textarea {
+  color: var(--ui-white);
+  background-color: var(--ui-black);
+  border-color: var(--ui-line);
+  color-scheme: dark;
+}
+body option { color: var(--ui-white); background-color: var(--ui-black); }
+body :is(footer nav, #musicPanel, #effectsPanel, #testPanel, #sourceGate,
+  #loading, #controls, .controls, main nav, fieldset) button:is(:hover,[aria-pressed=true],[aria-expanded=true]):not(:disabled),
+body #queue li button[aria-current=true] {
+  color: var(--ui-green);
+  text-decoration: none;
+}
+body :is(#controls, .controls, main nav, fieldset) button:hover:not(:disabled),
+body :is(#controls, .controls) select:hover {
+  border-color: var(--ui-green);
+}
+body #musicPanel button.primary-action:not(:disabled),
+body.testing #testPanel #testReplay:not(:disabled),
+body #connectMusic:not(:disabled),
+body #controls #play:not(:disabled),
+body .controls #play:not(:disabled),
+body .controls #run:not(:disabled),
+body .controls #next:not(:disabled),
+body :is(#controls,.controls,main nav) button[aria-pressed=true]:not(:disabled) {
+  background-color: var(--ui-primary);
+  color: var(--ui-white);
+  border-color: var(--ui-green);
+  text-decoration: none;
+}
+body #musicPanel button.primary-action:is(:hover,:focus-visible,[aria-pressed=true],[aria-expanded=true]):not(:disabled),
+body.testing #testPanel #testReplay:is(:hover,:focus-visible):not(:disabled),
+body #connectMusic:is(:hover,:focus-visible):not(:disabled),
+body #controls #play:is(:hover,:focus-visible):not(:disabled),
+body .controls :is(#play,#run,#next):is(:hover,:focus-visible):not(:disabled),
+body :is(#controls,.controls,main nav) button[aria-pressed=true]:is(:hover,:focus-visible):not(:disabled) {
+  background-color: var(--ui-primary-hover);
+  color: var(--ui-white);
+}
+body :is(#retry,#clearAudio,#cancelAnalysis,#stopInput,#testExit,aside button[data-close]):not(:disabled) {
+  color: var(--ui-green);
+}
+body :is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading,
+  #controls,.controls,main nav,fieldset) button:disabled,
+body :is(.controls,main nav,fieldset) button:first-child:disabled,
+body.testing #testPanel button:disabled,
+body #musicPanel button.primary-action:disabled,
+body.testing #testPanel #testReplay:disabled {
+  color: var(--ui-disabled);
+  background-color: var(--ui-black);
+  opacity: 1;
+  text-decoration: none;
+}
+body select:disabled { color: var(--ui-disabled); opacity: 1; }
+body :is(button,a,input,select,summary,textarea):focus-visible,
+body :is(footer nav,#musicPanel,#effectsPanel,#testPanel,#sourceGate,#loading,#controls,.controls)
+  :is(button,a,input,select,summary,textarea):focus-visible,
+body.testing #testPanel :is(button,select,input,summary,textarea):focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 3px;
+}
+body #view:focus-visible { outline-color: var(--ui-focus) !important; }
+body :is(input[type=range],input[type=checkbox],progress), body #scrub { accent-color: var(--ui-green); }
+body .beat-readout i { background-color: var(--ui-black); border-color: var(--ui-line); }
+body .beat-readout i[data-active=true] { background-color: var(--ui-green); border-color: var(--ui-green); }
+body #hide { background-color: var(--ui-black); color: var(--ui-white); border-color: var(--ui-line); }
+body #error, body [role="alert"] { color: var(--ui-white); }
 </style>
 <main><h1>Counted stitch / fixed scan study</h1><p>Unlisted isolated visual diagnostic. Old J placeholder, single source viewpoint. Synthetic energy cues; no music, no live Splat director.</p>
 <canvas id="view" width="640" height="640" aria-label="Counted stitch visual"></canvas>

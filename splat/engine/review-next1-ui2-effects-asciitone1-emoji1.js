@@ -945,12 +945,9 @@ function renderAsciiStudy(tex,coverage,amount,style='ascii',previewBg=[0,0,0],ga
 }
 let inkCutoutFailed=false;
 let printPlateFailed=false;
-function inkCutoutAvailable(plate=false){return plate?!printPlateFailed:!inkCutoutFailed;}
-function renderInkCutout(tex,coverage,amount,age,plate=false){
- if(plate){if(printPlateFailed||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age))return false;if(!programs.printPlate){try{programs.printPlate=link(vs,printPlateFS);}catch(error){printPlateFailed=true;console.warn('Print plate shader unavailable',error);return false;}}run('printPlate',tex,null,[w,h],{inkAmount:Math.min(1,amount),inkAge:Math.max(0,Math.min(36,age))},{coverageTex:coverage});return true;}
- if(inkCutoutFailed||!tex||!coverage||tex===coverage||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age)||gl.isContextLost())return false;
- try{if(gl.getError()!==gl.NO_ERROR)throw Error('Mixed media source GL error');if(!programs.inkCutout)programs.inkCutout=link(vs,inkCutoutFS);if(!programs.inkCutout)throw Error('Mixed media shader unavailable');run('inkCutout',tex,null,[w,h],{inkAmount:Math.min(1,amount),inkAge:Math.max(0,Math.min(36,age))},{coverageTex:coverage});if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('Mixed media draw failed');return true;}catch(error){inkCutoutFailed=true;console.warn('Mixed media unavailable',error);return false;}
-}
+// Mixed media ID46 (ink and print plate) retired. Original shader remains in Git history.
+function inkCutoutAvailable(){return false;}
+function renderInkCutout(){return false;}
 let donetskStudyFailed=false;
 function donetskStudyAvailable(){return !donetskStudyFailed;}
 function renderDonetskStudy(tex,coverage,amount,age){

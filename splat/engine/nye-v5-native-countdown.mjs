@@ -8,8 +8,8 @@ export const countdownCue=seconds=>{
  // A single localized brightness pulse at each count, never the room itself.
  // Last ten pulse grows stronger; full-screen optics evolve continuously, no repeated whole-frame flashes.
  const frac=seconds-Math.floor(seconds),pulse=remaining===0?0:(1-ease(frac/.27))*(remaining<=10?1:.15),weights=new Float32Array(43);
- weights[7]=.07+.22*build+.10*last;weights[6]=.012+.038*build+.025*last;weights[4]=.025+.09*ease((seconds-25)/35);
- return Object.freeze({seconds,remaining,text:remaining===0?'2027':String(remaining).padStart(2,'0'),build,pulse,brightness:1+.38*pulse,roomExposure:1-.72*ease((seconds-35)/25),weights});
+ const rise=(a,b)=>ease((seconds-a)/(b-a)),phrase=(a,b,c,d)=>rise(a,b)*(1-rise(c,d));weights[6]=.36*phrase(0,6,14,23)+.16*rise(49,58);weights[30]=.34*phrase(2,10,15,24);weights[25]=.48*phrase(9,17,24,32);weights[7]=.80*phrase(17,25,34,43)+.65*rise(46,58);weights[8]=.86*phrase(29,37,42,49);weights[4]=.42*rise(44,57);const jerseyAmount=.97*rise(41,56);
+ return Object.freeze({seconds,remaining,text:remaining===0?'2027':String(remaining).padStart(2,'0'),build,pulse,brightness:1+.24*pulse,roomExposure:.88-.26*rise(4,25)-.26*rise(25,46)-.18*rise(46,60),jerseyAmount,weights});
 };
 export function ballScreen(p,w,h){const b=chairBallPose(p);if(!b||!(w>0&&h>0))return null;const f=h/(2*Math.tan(Math.PI/6)),cy=Math.cos(p.yaw),sy=Math.sin(p.yaw),cp=Math.cos(p.pitch),sp=Math.sin(p.pitch),F=[-sy*cp,-cy*cp,sp],R=[-cy,sy,0],U=[R[1]*F[2],-R[0]*F[2],R[0]*F[1]-R[1]*F[0]],d=b.center.map((x,i)=>x-p.eye[i]),dot=(a,c)=>a.reduce((v,x,i)=>v+x*c[i],0),z=dot(d,F);
  return {x:w/2+f*dot(d,R)/z,y:h/2-f*dot(d,U)/z,r:f*.143/Math.sqrt(z*z-.143*.143)};
@@ -33,7 +33,7 @@ export function createNativeCountdownOverlay(createCanvas=()=>document.createEle
    const w=cv.width,h=cv.height,b=ballScreen(pose,w,h),out=ensure(),rect=cv.getBoundingClientRect();if(!(rect.width>0&&rect.height>0)||!b){clear();return null;}
    out.style.left=rect.left+'px';out.style.top=rect.top+'px';out.style.width=rect.width+'px';out.style.height=rect.height+'px';out.style.display='block';
    if(out.width!==w||out.height!==h){out.width=w;out.height=h;painter.reset();last=null;}
-   const glyph=painter.draw(w,h,cue.text,'archivo-black',cue.remaining===0?'year':'countdown',(cue.remaining===0?yearPalette:countdownPalette)('midnight'),{time:pose.seconds-60,layout:'center'}),placement={dx:0,dy:0,bounds:glyph.bounds},box=placement.bounds;
+   const glyph=painter.draw(w,h,cue.text,'archivo-black',cue.remaining===0?'year':'countdown',(cue.remaining===0?yearPalette:countdownPalette)('midnight'),{time:pose.seconds-60,layout:'top-center',ball:b}),placement={dx:0,dy:0,bounds:glyph.bounds},box=placement.bounds;
    if(box.x<0||box.y<0||box.x+box.width>w||box.y+box.height>h||!outsideBall(box,b,9)){clear();return null;}
    const g=out.getContext('2d');g.clearRect(0,0,w,h);g.save();g.filter='brightness('+cue.brightness.toFixed(3)+')';g.drawImage(glyph.canvas,placement.dx,placement.dy);g.restore();
    last=Object.freeze({key,seconds:pose.seconds,text:cue.text,bounds:box,ball:b,cells:glyph.cells,font:glyph.family,brightness:cue.brightness,pulse:glyph.pulse??null,stage:glyph.stage??null,opticalCells:glyph.opticalCells??null,accentCells:glyph.accentCells??null});return last;

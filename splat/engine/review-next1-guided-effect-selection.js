@@ -8,13 +8,13 @@ const presentation = new Set([
   'object', 'slotId', 'simpleObject', 'simplePreview'
 ]);
 const studies = Object.freeze({
-  stitchEffect: [43,44], asciiStudy: [45], inkCutoutStudy: [46],
+  stitchEffect: [43,44], asciiStudy: [45],
   glyphRainStudy: [47], codecStudy: [48], donetskStudy: [49],
   densityStudy: [50], branchStudy: [51], erosionStudy: [53],
   hexTunnelStudy: [54], charcoalStudy: [55], landmarkStudy: [57],
   spectralStudy: [58], filmLeakStudy: [60]
 });
-const field = new Set([...presentation, 'fx', 'fxCombo', 'printPlate',
+const field = new Set([...presentation, 'fx', 'fxCombo',
   'landmarkLabels', ...Object.keys(studies)]);
 const has = (o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const basic = x=>Number.isInteger(x)&&x>=0&&x<=42;
@@ -26,7 +26,6 @@ export function guidedEffectKey(step) {
   if(owners.length !== 1)return null;
   const owner=owners[0],id=step[owner];
   if(has(step,'fxCombo')&&owner!=='fx' ||
-     has(step,'printPlate')&&owner!=='inkCutoutStudy' ||
      has(step,'landmarkLabels')&&owner!=='landmarkStudy')return null;
   if(owner==='fx'){
     if(!basic(id))return null;
@@ -40,8 +39,7 @@ export function guidedEffectKey(step) {
     return 'fx:'+id+':'+JSON.stringify(c);
   }
   if(!studies[owner].includes(id))return null;
-  const variant=owner==='inkCutoutStudy'?'printPlate':
-    owner==='landmarkStudy'?'landmarkLabels':null;
+  const variant=owner==='landmarkStudy'?'landmarkLabels':null;
   if(variant&&has(step,variant)&&typeof step[variant]!=='boolean')return null;
   return owner+':'+id+(variant&&step[variant]===true?':'+variant:'');
 }

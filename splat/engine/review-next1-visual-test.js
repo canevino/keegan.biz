@@ -57,7 +57,7 @@ export function selectTestSteps(category='preview',subject='head'){
  if(category==='effects')return [...effectProfiles.map((fx,i)=>subjectStep(fx.name,subject,22,{fx:i,clean:true,fixedView:true})),...[
  ['Datamosh / RGB / fragments',17,[[20,.38],[22,.32]]],['Directional sorting / linewarp',18,[[24,.38]]],['Recursive folds / refraction',13,[[14,.30]]],['Glyphs / dither',8,[[7,.32]]],['Blur / bloom',26,[[29,.45]]],
  ['Conflict study: threshold / negative',11,[[3,.50]]],['Conflict study: glyph / halftone',8,[[27,.50]]],['Conflict study: datamosh / sorting',17,[[18,.45]]],['Conflict study: folds / lens',13,[[40,.45]]]
- ].map(([name,fx,fxCombo])=>subjectStep(name,subject,28,{fx,fxCombo,clean:true,fixedView:true})),subjectStep('Stitch',subject,32,{stitchEffect:stitchEffectId,clean:true,fixedView:true}),subjectStep('Knit reconstruction',subject,32,{stitchEffect:crossStitchEffectId,clean:true,fixedView:true}),...(['head','ball','can','cheese','sponge'].includes(subject)?[subjectStep('ASCII reconstruction',subject,32,{asciiStudy:asciiStudyId,clean:true,fixedView:true}),subjectStep('Ragged ink / paper cutout',subject,36,{inkCutoutStudy:inkCutoutStudyId,clean:true,fixedView:true}),subjectStep('Falling glyphs / source-cell rain',subject,56,{glyphRainStudy:glyphRainStudyId,clean:true,fixedView:true}),subjectStep('Silver / cobalt print plate',subject,36,{inkCutoutStudy:inkCutoutStudyId,printPlate:true,clean:true,fixedView:true}),subjectStep('Datamosh / predictive macroblock loss',subject,36,{codecStudy:codecStudyId,clean:true,fixedView:false}),subjectStep('Donetsk embroidery / double cross',subject,36,{donetskStudy:donetskStudyId,clean:true,fixedView:true}),subjectStep('Optical density / radiograph',subject,36,{densityStudy:densityStudyId,clean:true,fixedView:true}),subjectStep('Calligraphic branches',subject,40,{branchStudy:branchStudyId,clean:true,fixedView:true}),subjectStep('Film edge / halation and scratches',subject,36,{filmLeakStudy:filmLeakStudyId,clean:true,fixedView:true}),subjectStep('Metal / acid etching',subject,36,{erosionStudy:erosionStudyId,clean:true,fixedView:true}),subjectStep('Hex glyph tunnel',subject,40,{hexTunnelStudy:hexTunnelStudyId,clean:true,fixedView:true}),subjectStep('Charcoal / dry brush filaments',subject,36,{charcoalStudy:charcoalStudyId,clean:true,fixedView:true}),subjectStep('Spectral lobes / independent sheets',subject,36,{spectralStudy:spectralStudyId,clean:true,fixedView:true})]:[]),...(subject==='head'?[subjectStep('Tracked facial landmarks',subject,36,{landmarkStudy:landmarkStudyId,clean:true,fixedView:false}),subjectStep('Tracked facial lettering',subject,36,{landmarkStudy:landmarkStudyId,landmarkLabels:true,clean:true,fixedView:false})]:[])];
+ ].map(([name,fx,fxCombo])=>subjectStep(name,subject,28,{fx,fxCombo,clean:true,fixedView:true})),subjectStep('Stitch',subject,32,{stitchEffect:stitchEffectId,clean:true,fixedView:true}),subjectStep('Knit reconstruction',subject,32,{stitchEffect:crossStitchEffectId,clean:true,fixedView:true}),...(['head','ball','can','cheese','sponge'].includes(subject)?[subjectStep('ASCII reconstruction',subject,32,{asciiStudy:asciiStudyId,clean:true,fixedView:true}),subjectStep('Falling glyphs / source-cell rain',subject,56,{glyphRainStudy:glyphRainStudyId,clean:true,fixedView:true}),subjectStep('Datamosh / predictive macroblock loss',subject,36,{codecStudy:codecStudyId,clean:true,fixedView:false}),subjectStep('Donetsk embroidery / double cross',subject,36,{donetskStudy:donetskStudyId,clean:true,fixedView:true}),subjectStep('Optical density / radiograph',subject,36,{densityStudy:densityStudyId,clean:true,fixedView:true}),subjectStep('Calligraphic branches',subject,40,{branchStudy:branchStudyId,clean:true,fixedView:true}),subjectStep('Film edge / halation and scratches',subject,36,{filmLeakStudy:filmLeakStudyId,clean:true,fixedView:true}),subjectStep('Metal / acid etching',subject,36,{erosionStudy:erosionStudyId,clean:true,fixedView:true}),subjectStep('Hex glyph tunnel',subject,40,{hexTunnelStudy:hexTunnelStudyId,clean:true,fixedView:true}),subjectStep('Charcoal / dry brush filaments',subject,36,{charcoalStudy:charcoalStudyId,clean:true,fixedView:true}),subjectStep('Spectral lobes / independent sheets',subject,36,{spectralStudy:spectralStudyId,clean:true,fixedView:true})]:[]),...(subject==='head'?[subjectStep('Tracked facial landmarks',subject,36,{landmarkStudy:landmarkStudyId,clean:true,fixedView:false}),subjectStep('Tracked facial lettering',subject,36,{landmarkStudy:landmarkStudyId,landmarkLabels:true,clean:true,fixedView:false})]:[])];
  if(category==='lighting'){
    if(subject==='room')return lightingSteps.filter(v=>v.scene==='room').map(v=>({...v,inspect:true}));
    if(subject==='portrait')return lightingSteps.filter(v=>v.scene==='portrait').map(v=>({...v,inspect:true}));
@@ -85,7 +85,8 @@ export function doorwaySpillFrame(frame,age,enabled=true,reduced=false){
  pos.splice(28,4,-3.35,0,1.55,.62);axes.splice(28,4,1,0,0,.34);room.splice(28,4,...cold.map((c,i)=>c+(amber[i]-c)*warm),3.2*gain);
  return {...frame,positions:pos,axes,room};
 }
-export function createVisualTest(steps=visualSteps,{autoAdvance=true}={}){let index=0,age=0,running=true,changed=true,finished=false;const seek=i=>{index=Math.max(0,Math.min(steps.length-1,i));age=0;changed=true;finished=false;running=true;};return {update(dt,{holdFinish=false}={}){if(running&&!finished&&!changed){age+=Math.max(0,Math.min(.2,dt));if(age>=steps[index].duration&&!holdFinish){if(!autoAdvance||index===steps.length-1){age=steps[index].duration;finished=true;running=false;}else seek(index+1);}}const step=steps[index],entry=changed;changed=false;return {step,index,age,entry,running,finished,count:steps.length};},seek,setAutoAdvance(on){autoAdvance=!!on;if(autoAdvance&&finished&&index<steps.length-1)seek(index+1);},toggle(){if(finished){seek(index);}else running=!running;},stop(){running=false;},get index(){return index;},get running(){return running;},get finished(){return finished;}};}
+export function retiredMixedMediaStep(step){return !!step&&(Object.hasOwn(step,'inkCutoutStudy')||Object.hasOwn(step,'printPlate')||step.fx===46||step.subjectEffect===46||step.objectEffect===46||Array.isArray(step.fxCombo)&&step.fxCombo.some(p=>Array.isArray(p)&&p[0]===46));}
+export function createVisualTest(steps=visualSteps,{autoAdvance=true}={}){if(!Array.isArray(steps)||steps.some(retiredMixedMediaStep))throw Error('Retired mixed-media guide');let index=0,age=0,running=true,changed=true,finished=false;const seek=i=>{index=Math.max(0,Math.min(steps.length-1,i));age=0;changed=true;finished=false;running=true;};return {update(dt,{holdFinish=false}={}){if(running&&!finished&&!changed){age+=Math.max(0,Math.min(.2,dt));if(age>=steps[index].duration&&!holdFinish){if(!autoAdvance||index===steps.length-1){age=steps[index].duration;finished=true;running=false;}else seek(index+1);}}const step=steps[index],entry=changed;changed=false;return {step,index,age,entry,running,finished,count:steps.length};},seek,setAutoAdvance(on){autoAdvance=!!on;if(autoAdvance&&finished&&index<steps.length-1)seek(index+1);},toggle(){if(finished){seek(index);}else running=!running;},stop(){running=false;},get index(){return index;},get running(){return running;},get finished(){return finished;}};}
 // One private guided study. The source stays intact; only existing image-derived treatments change.
 const printStudyPhases=Object.freeze([
  {palette:'silver',fx:[[27,.28]]},
@@ -119,8 +120,7 @@ export function nodalStudyAmplitude(age){
 export const inkCutoutStudyId=46;
 export function inkCutoutStudyFrame(age){
  if(!Number.isFinite(age)||age<0)return {id:inkCutoutStudyId,age:0,amount:0};
- const a=Math.min(36,age),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
- return {id:inkCutoutStudyId,age:a,amount:e((a-3)/5)*e((31-a)/6)};
+ return {id:inkCutoutStudyId,age:Math.min(36,age),amount:0}; // Retired; original remains in Git history.
 }
 export const glyphRainStudyId=47;
 export function glyphRainStudyFrame(age){
@@ -315,7 +315,6 @@ const pacingUnsafe=(input,limit)=>Number.isFinite(limit)&&Array.isArray(input.pe
 const experimentalMaterials=Object.freeze([
  Object.freeze({key:'knit',id:44,field:'stitchEffect',duration:32,frame:crossStitchEffectFrame,moods:['quiet','steady'],cooldown:65,owner:'main post shader',cost:'moderate'}),
  Object.freeze({key:'ascii',id:45,field:'asciiStudy',duration:32,frame:asciiStudyFrame,moods:['steady','peak'],cooldown:65,owner:'ASCII source reconstruction',cost:'moderate'}),
- Object.freeze({key:'print',id:46,field:'inkCutoutStudy',plate:true,duration:36,frame:inkCutoutStudyFrame,moods:['steady','peak'],cooldown:65,owner:'print plate source reconstruction',cost:'moderate'}),
  Object.freeze({key:'charcoal',id:55,field:'charcoalStudy',duration:36,frame:charcoalStudyFrame,moods:['steady','peak'],cooldown:65,owner:'charcoal source reconstruction',cost:'moderate'}),
  Object.freeze({key:'metal',id:53,field:'erosionStudy',duration:36,frame:erosionStudyFrame,moods:['peak'],cooldown:65,owner:'metal source reconstruction',cost:'moderate'}),
  Object.freeze({key:'donetsk',id:49,field:'donetskStudy',duration:36,frame:donetskStudyFrame,moods:['quiet','steady'],cooldown:90,owner:'Donetsk source reconstruction',cost:'moderate',pacingLimit:34}),
@@ -327,11 +326,11 @@ const experimentalMaterials=Object.freeze([
  Object.freeze({key:'rain',id:47,field:'glyphRainStudy',duration:56,frame:glyphRainStudyFrame,moods:['steady','peak'],cooldown:120,owner:'falling glyph source-cell reconstruction',cost:'high',pacingLimit:26})
 ]);
 const expOwnerFields=experimentalMaterials.map(c=>c.field);
-const expFields=new Set(['name','scene','duration','inspect','clean','fixedView','printPlate',...expOwnerFields]);
+const expFields=new Set(['name','scene','duration','inspect','clean','fixedView',...expOwnerFields]);
 export function experimentalMaterialRegistry(){
  const guides=selectTestSteps('effects','head');
  return experimentalMaterials.map(c=>{
-  const matches=guides.filter(s=>s[c.field]===c.id&&(c.field==='inkCutoutStudy'?s.printPlate===true:s.printPlate==null)&&s.scene==='head'&&s.clean===true&&s.inspect===true&&s.fixedView===true&&s.duration===c.duration&&Object.keys(s).every(k=>expFields.has(k)));
+  const matches=guides.filter(s=>s[c.field]===c.id&&s.printPlate==null&&s.scene==='head'&&s.clean===true&&s.inspect===true&&s.fixedView===true&&s.duration===c.duration&&Object.keys(s).every(k=>expFields.has(k)));
   const valid=matches.length===1&&Object.keys(matches[0]).filter(k=>expOwnerFields.includes(k)).length===1;
   return Object.freeze({...c,step:valid?Object.freeze({...matches[0]}):null,testReady:valid,autoAllowed:false,nativeApproved:false});
  });
@@ -364,7 +363,7 @@ export function createExperimentalMaterialScore(seed=0x53434f52){
   let picked=null;
   if(phase==='recovery'&&used<limit&&possible.length){
    const fresh=possible.filter(c=>!seen.has(c.key)),pool=fresh.length?fresh:possible;
-   const weights=pool.map(c=>mood==='quiet'?1:mood==='peak'&&['metal','print','density','hex','spectral','rain'].includes(c.key)?2:1);
+   const weights=pool.map(c=>mood==='quiet'?1:mood==='peak'&&['metal','density','hex','spectral','rain'].includes(c.key)?2:1);
    let cursor=random()*weights.reduce((a,b)=>a+b,0);picked=pool.find((_,i)=>(cursor-=weights[i])<0)||pool.at(-1);
   }
   if(picked){phase='effect';used++;seen.add(picked.key);last.set(picked.key,clock);return record(picked.key,picked.step,mood,'weighted source-tested guide',reasons,picked.owner);}

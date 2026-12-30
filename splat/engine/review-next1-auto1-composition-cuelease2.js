@@ -70,7 +70,7 @@ export const plannedScoreRegistry=Object.freeze({
  subjects:Object.freeze(['head','room','ball','can','cheese','sponge','abstract']),
  effects:Object.freeze({quiet:Object.freeze([0,6,15,31,33,39]),steady:Object.freeze([0,1,2,6,7,15,20,24,25,27,28,29,30,31,33,39,41]),peak:Object.freeze([0,4,6,7,13,15,20,22,24,25,27,28,29,30,33,36,37,38,39,40,41])}),
  variants:Object.freeze({headGeometry:Object.freeze([0,1,2,4,5,7,9,10,11,20,21,22]),roomGeometry:Object.freeze([0,1,2,4,5,11,13,14]),formations:Object.freeze(['row','echo','snake']),headSky:Object.freeze([0,1,4]),roomSky:Object.freeze([0,4]),clouds:Object.freeze(['cloud','ring']),headRoutes:Object.freeze(['window']),roomRoutes:Object.freeze(['windowReverse'])}),
- heldStudies:Object.freeze(['stitch-overlay','knit','ASCII reconstruction','ragged ink','falling glyphs','print plate','predictive datamosh','Donetsk embroidery','optical density','calligraphic branches','paired eyes','charcoal','hex glyph tunnel','regional voxel material','room-specific image tear']),
+ heldStudies:Object.freeze(['stitch-overlay','knit','ASCII reconstruction','falling glyphs','predictive datamosh','Donetsk embroidery','optical density','calligraphic branches','paired eyes','charcoal','hex glyph tunnel','regional voxel material','room-specific image tear']),
 });
 export const plannedScoreSeed=raw=>typeof raw==='string'&&/^\d{1,10}$/.test(raw)&&Number(raw)<=0xffffffff?Number(raw):0x53434f52;
 function plannedRandom(seed){let state=seed>>>0;return ()=>{state=(state+0x6D2B79F5)>>>0;let t=state;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}

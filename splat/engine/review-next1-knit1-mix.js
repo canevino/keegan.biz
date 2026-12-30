@@ -120,10 +120,10 @@ export function createHeadEnsemble(random=Math.random){
      // existing source-space head scale and the original scan instances.
      const lag=(j-1)*.020,wave=u*.17;
      if(event.kind==='serpentStudy')reveal=ease((progress-lag)/.20)*ease((1-progress-lag)/.16);
-     const arch=.83*(1-Math.cos(j*.68)),sway=.14*(Math.sin(j*.72+wave)-Math.sin(wave));
-     x=sign*(arch+sway)*s; y=j*.56*s*spread;
-     z=(.30*Math.sin(j*.66)+.06*(Math.sin(j*.61-wave)+Math.sin(wave)))*s;
-     scale=Math.max(.82,.995-j*.016);
+     const arch=.30*(1-Math.cos(j*.52)),sway=.05*(Math.sin(j*.56+wave)-Math.sin(wave));
+     x=sign*(arch+sway)*s; y=j*.50*s*spread;
+     z=(.10*Math.sin(j*.52)+.025*(Math.sin(j*.50-wave)+Math.sin(wave)))*s;
+     scale=Math.max(.88,.995-j*.010);
    }else{
      if(event.kind==='serpentStudy')reveal=ease((progress-.045*(k-1))/.20)*ease((1-progress-.055*(k-1))/.16);
      const wave=u*.20, bend=Math.sin(along*.79+wave)-Math.sin(wave),prop=pulse*Math.sin(along*.9-wave*2);

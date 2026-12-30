@@ -42,12 +42,12 @@ export async function createBallDrop({loadImage=defaultImage,makeCanvas=makeDefa
  }
  function render(t,width,height){
   if(!Number.isFinite(t)||!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1)throw Error('invalid Ball draw');
-  t=clamp(t,0,60);if((width>=height?'desktop':'portrait')!==mode)throw Error('Room camera mode changed; prepare same-mode provider before presentation');const camera=cameraAt(t,mode);let index=Math.round(t);if(cameraAt(index,mode).key!==camera.key){let best=Infinity;for(let i=0;i<=60;i++)if(cameraAt(i,mode).key===camera.key&&Math.abs(i-t)<best){best=Math.abs(i-t);index=i;}}const sourceCamera=cameraAt(index,mode),v=renderView(index),w1=ease((t-8)/12),w2=ease((t-23)/12),w3=ease((t-38)/22);
+  t=clamp(t,0,60);if((width>=height?'desktop':'portrait')!==mode)throw Error('Room camera mode changed; prepare same-mode provider before presentation');const camera=cameraAt(t,mode);let index=Math.round(t);if(cameraAt(index,mode).key!==camera.key){let best=Infinity;for(let i=0;i<=60;i++)if(cameraAt(i,mode).key===camera.key&&Math.abs(i-t)<best){best=Math.abs(i-t);index=i;}}const sourceCamera=cameraAt(index,mode),v=renderView(index),w1=ease((t-2)/10),w2=ease((t-18)/12),w3=ease((t-34)/26),registration=.38*ease((t-1)/8)*(1-ease((t-16)/10));
   const data=og.createImageData(S,S),a=data.data;let textileCells=0;
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){let k=y*S+x,i=k*4,m=v.mask[k];a[i+3]=m;if(!m)continue;
    const cellX=Math.floor(x/P),cellY=Math.floor(y/(P*.75)),rank=.26+.46*(1-y/S)+.08*Math.sin(cellX*.32+cellY*.24)+.06*Math.cos(cellX*.17-cellY*.31);
    const sewing=w3===0?0:w3===1?1:ease((w3-rank+.17)/.34);if(sewing>.5)textileCells++;
-   for(let j=0;j<3;j++){const raw=v.raw[i+j],d=raw+(v.dither[i+j]-raw)*w1,q=d+(v.ascii[i+j]-d)*w2;a[i+j]=q+(v.sewn[i+j]-q)*sewing;}
+   for(let j=0;j<3;j++){const shift=j===0?-2:j===2?2:0,xx=x+shift,neighbor=xx>=0&&xx<S?(y*S+xx):k,owned=v.mask[neighbor]>=Math.min(200,m),raw=v.raw[i+j]+(owned?v.raw[neighbor*4+j]-v.raw[i+j]:0)*registration,d=raw+(v.dither[i+j]-raw)*w1,q=d+(v.ascii[i+j]-d)*w2;a[i+j]=q+(v.sewn[i+j]-q)*sewing;}
   }
   og.putImageData(data,0,0);
   const canvas=make(width,height),ctx=canvas.getContext('2d'),cover=Math.max(width/camera.w,height/camera.h),ox=(width-camera.w*cover)/2,oy=(height-camera.h*cover)/2,cx=ox+camera.x*cover,cy=oy+camera.y*cover,radius=camera.radius*cover;

@@ -7,7 +7,7 @@ export function coherentEnabled(params,test,solo,hardMosh){
 export function ownerSame(a,b){return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>Object.is(v,b[i]));}
 export function receiptCurrent(r,current){return !!r&&!!current&&r.ticket===current.ticket&&r.serial===current.serial&&r.clearSerial===r.serial&&r.support===current.support&&r.source===current.source&&r.width===current.width&&r.height===current.height&&ownerSame(r.owner,current.owner)&&current.eligible===true&&current.rawSuccess===true;}
 export function createCoherentStudy(gl,link,vs,vao){
- const reset=()=>{valid=false;last=null;owner=null;};let valid=false,last=null,owner=null,broken=false,resources=null,idx=0;
+ const reset=()=>{valid=false;last=null;owner=null;motionAccepted=false;};let valid=false,last=null,owner=null,broken=false,resources=null,idx=0,motionAccepted=false,analysisFrames=0;
  let programs=null;try{if(!gl.getExtension('EXT_color_buffer_float'))throw Error('float targets unavailable');programs=Object.fromEntries(Object.entries(GLSL).map(([k,f])=>[k,link(vs,f)]));}catch(e){broken=true;}
  function deleteResources(){if(!resources)return;for(const x of resources.textures)gl.deleteTexture(x);for(const x of resources.fbos)gl.deleteFramebuffer(x);resources=null;reset();}
  function allocate(w,h){
@@ -26,14 +26,21 @@ export function createCoherentStudy(gl,link,vs,vao){
   try{
    if(gl.isEnabled(gl.SCISSOR_TEST)||!Array.from(gl.getParameter(gl.COLOR_WRITEMASK)).every(Boolean)){reset();return null;}
    const r=resources?.w===plan.width&&resources.h===plan.height?resources:allocate(plan.width,plan.height);
-   if(!valid||!ownerSame(owner,plan.owner)||last===null||clock<=last||clock-last>.25){valid=false;idx=0;seedState(r,clock);}
+   if(!valid||!ownerSame(owner,plan.owner)||last===null||clock<=last||clock-last>.25){valid=false;motionAccepted=false;idx=0;seedState(r,clock);}
    gl.disable(gl.BLEND);const j=1-idx,cur=r.clean[j],prev=r.clean[idx],out=r.out[j];
+   // Analyze genuine current source at a bounded ~12Hz, rather than resetting low-res
+   // prediction on every subpixel render. Every intermediate frame is still freshly
+   // composed from its current verified source, never a reused full-frame image.
+   if(valid&&clock-last<.080){const os=r.state[idx];run(programs.compose,out,[['scene',plan.source],['raw',plan.support],['anchor',r.out[idx].tex[1]],['nextX',os.tex[0]],['nextY',os.tex[1]]],{size:[r.w,r.h],small:[r.sw,r.sh]});if(gl.getError()!==gl.NO_ERROR||gl.isContextLost()){broken=true;reset();return null;}return out.tex[0];}
    gl.bindFramebuffer(gl.READ_FRAMEBUFFER,sourceFB);oldSourceRead=gl.getParameter(gl.READ_BUFFER);gl.readBuffer(gl.COLOR_ATTACHMENT1);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,cur.fb);gl.drawBuffers([gl.COLOR_ATTACHMENT0]);gl.blitFramebuffer(0,0,r.w,r.h,0,0,r.sw,r.sh,gl.COLOR_BUFFER_BIT,gl.NEAREST);
    const u={size:[r.sw,r.sh],fieldSize:[r.fw,r.fh],reach:13.04},p=[['image',cur.tex[0]],['previous',prev.tex[0]]];
    if(valid){run(programs.flowFS,r.flow,p,u);run(programs.denseFS,r.dense,[...p,['coarse',r.flow.tex[0]]],u);run(programs.match,r.matches,[['nowRaw',cur.tex[0]],['prevRaw',prev.tex[0]],['dense',r.dense.tex[0]]],{size:u.size,grid:[r.gw,r.gh],reach:13.04});}
    // Keyframe reset path never uses uninitialized matches; fit shader exits before texelFetch on that branch.
    const ns=r.state[j],os=r.state[idx];
    run(programs.fit,ns,[['matches',r.matches.tex[0]],['prevX',os.tex[0]],['prevY',os.tex[1]]],{size:u.size,grid:[r.gw,r.gh],clock,reset:valid?0:1});
+   // One 1x1 float witness per analysis tick; positive means accepted
+   // prediction, not a claim that every visible pixel was corrupted.
+   const witness=new Float32Array(4);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,ns.fb);gl.readBuffer(gl.COLOR_ATTACHMENT0);gl.readPixels(0,0,1,1,gl.RGBA,gl.FLOAT,witness);if(gl.getError()!==gl.NO_ERROR||gl.isContextLost()){broken=true;reset();return null;}motionAccepted=Number.isFinite(witness[3])&&witness[3]>0;analysisFrames++;
    run(programs.compose,out,[['scene',plan.source],['raw',plan.support],['anchor',r.out[idx].tex[1]],['nextX',ns.tex[0]],['nextY',ns.tex[1]]],{size:[r.w,r.h],small:u.size});
    if(gl.getError()!==gl.NO_ERROR||gl.isContextLost()){broken=true;reset();return null;}
    idx=j;valid=true;owner=plan.owner.slice();last=clock;return out.tex[0];
@@ -44,5 +51,5 @@ export function createCoherentStudy(gl,link,vs,vao){
    for(let i=0;i<bindings.length;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,bindings[i]);}gl.activeTexture(oldActive);if(blend)gl.enable(gl.BLEND);else gl.disable(gl.BLEND);
   }
  }
- return {get available(){return !broken;},render,reset,dispose:deleteResources};
+ return {get available(){return !broken;},get motionAccepted(){return motionAccepted;},get analysisFrames(){return analysisFrames;},render,reset,dispose:deleteResources};
 }
