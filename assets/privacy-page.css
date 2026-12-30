@@ -1,0 +1,4 @@
+/* Privacy page only: preserve the previous inline layout and permit short-screen scrolling. */
+body { overflow-y: auto; }
+#privacy-content { max-width: 620px; margin: 48px auto; padding: 0 22px; }
+#privacy-content h1 { font-size: 25px; font-weight: normal; }
