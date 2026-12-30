@@ -2,7 +2,7 @@ import {densityEnabled,densitySourceId,densityStamp,densityGains} from './object
 import {spongeGuideSelected,spongeGuideTurn} from './sponge-guide.js?v=r5-5451504bf16b';
 import {measuredHeadYarns} from './jersey-head-yarns.js?v=r5-5451504bf16b';
 let capturedHeadYarns=null;
-import {naturalHeadGrade,guidedRoomAdditive} from './head-pigment-policy.js?v=r5-5451504bf16b';
+import {naturalHeadGrade,guidedRoomAdditive} from './head-pigment-policy.js?v=r5-d21bdf6411d2';
 import {guidedParticleStep,particleShape,particleCamera,particleSortMatch,particleSortDemand,particleSortInterval,particleResizeMatch,captureParticleBackbuffer,restoreParticleBackbuffer} from './guided-particle-study.js?v=r5-5451504bf16b';
 import {createCuratedEvidence} from './curated-evidence.js?v=r5-762aa9598ac0';
 import {inventory,inspectIds,sameOwner} from './r1-presentation.js?v=r5-35a195a294ac';
@@ -14,7 +14,7 @@ import {resolveTestCase,locateTestCase} from './review-next1-test-case.js?v=r5-6
 import {curatedPlan,curatedReport} from './review-next1-curated.js?v=r5-5451504bf16b';
 import {planGuidedSubjectChange} from './review-next1-guided-effect-selection.js?v=effectpick1';
 import {installAudioTimingTrace} from './review-next1-audio-timing-trace.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1';
-import {V33,V39,roomStudySelection,roomStudyStep,tvSignalStep,tvSignalCamera,tvSignalSourceRange,tvSignalDecodedRange,tvSignalSortStamp,tvSignalPacket,tvSignalShader,selectRoomManifest,readRoomManifest,verifiedRoomFiles,roomReceiptMatch,exactMotionHead,roomMotionStudyRow,roomMotionSortRecord,roomMotionRecordFresh} from './review-next1-room-ab.js?v=r5-33a77677e85c';
+import {V33,V39,roomStudySelection,roomStudyStep,tvSignalStep,tvSignalCamera,tvSignalSourceRange,tvSignalDecodedRange,tvSignalSortStamp,tvSignalPacket,tvSignalShader,selectRoomManifest,readRoomManifest,verifiedRoomFiles,roomReceiptMatch,exactMotionHead,roomMotionStudyRow,roomMotionSortRecord,roomMotionRecordFresh} from './review-next1-room-ab.js?v=r5-d21bdf6411d2';
 import {buildLandmarkModel,landmarkVertices,landmarkLabelVertices,createLandmarkRenderer} from './review-next1-landmark-study.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1';
 import {unlockTest,visualSteps,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope,printStudyFrame,nodalStudyAmplitude,tvSignalStudyFrame,windowLeakStudyFrame,roomZoneStudyKind,roomZoneStudyEligible,createRoomZoneAudio,roomZoneStudyFrame,stitchEffectFrame,stitchEffectId,crossStitchEffectFrame,crossStitchEffectId,glyphMorphStudyFrame,paperFiberStudyFrame,asciiStudyFrame,asciiStudyId,inkCutoutStudyFrame,inkCutoutStudyId,glyphRainStudyFrame,glyphRainStudyId,codecStudyId,codecStudyFrame,donetskStudyId,donetskStudyFrame,densityStudyId,densityStudyFrame,branchStudyId,branchStudyFrame,erosionStudyId,erosionStudyFrame,hexTunnelStudyId,hexTunnelStudyFrame,charcoalStudyId,charcoalStudyFrame,spectralStudyId,spectralStudyFrame,landmarkStudyId,landmarkStudyFrame,clusterStudyId,clusterStudyFrame,doorwaySpillFrame,filmLeakStudyId,filmLeakStudyFrame,previewExperimentalMaterialScore,createExperimentalMaterialRunner,createExperimentalPacing} from './review-next1-visual-test.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix15-glyph-score1';
 import {createAccentCycleDiagnostic,accentCycleText} from './review-next1-accent-cycle.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1';
@@ -72,7 +72,7 @@ function spongeGuideDrawReady(){
  const {s,i}=active[0];
  return s.group===14&&s.solo===1&&s.cloud<=.002&&t.props?.[s.slot]===14&&sortedSubjects.objectSlotGroups?.[i]===14&&(sortedSubjects.objectSlots?.[i]||0)>0;
 }
-window.splatBuildEvidence?.scene?.('r5-33a77677e85c-palette',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
+window.splatBuildEvidence?.scene?.('r5-d21bdf6411d2-palette',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const ordinaryMasterDirector=createCompositionDirector(), readTransport=createVisualTransport();
@@ -116,7 +116,7 @@ $('layerPicker').onchange = () => {
 const params=new URLSearchParams(location.search);
 const test=await unlockTest(params);const objectDensityStudy=densityEnabled(params,test);const continuousOpticsStudy=test===true&&!solo&&params.getAll('continuousOpticsStudy').length===1&&params.get('continuousOpticsStudy')==='1';const hardMoshStudy=test===true&&!solo&&params.getAll("hardMoshStudy").length===1&&params.get("hardMoshStudy")==="1";if(!test){const live=solo?.placeholderFor??solo?.slug??'';document.body.replaceChildren();location.replace('/splat/'+(live?live+'/':''));await new Promise(()=>{});}let roomStudy;try{roomStudy=roomStudySelection(params,location,test,solo);}catch(e){document.body.textContent=e.message;throw e;}let roomABPlan=null,roomABExpectedTotal=0,roomABReceipt=null,roomABSortEpoch=0,tvSignalRange=null,tvSignalVerified=false,tvSignalStamp=null,tvSignalEntrySeq=0,roomABGeometryRef=null,roomMotionRecord=null,pendingRoomTicket=null,roomMotionEntrySeq=-1;let testSteps=markSimpleSteps(selectScopedTests()),testRun=test?createVisualTest(testSteps,{autoAdvance:false}):null,testState=null,eyeRoomDone=false,lastTestStatus=0,testSettle=0,passage=null,passageRecovery=null,nextPassageAt=38,headHandoff=null,sortedSubjects={head:0,room:0},sortPassageId=0;document.body.classList.toggle('testing',test);$('testToggle').hidden=!test;$('modeToggle').hidden=!test;
 // Explicit audio fixture capture only in Advanced root. Diagnostic failure never affects the renderer.
-let audioTimingTrace=null;if(test&&!solo&&!roomStudy&&params.get('audioTrace')==='1'){try{audioTimingTrace=installAudioTimingTrace({build:'r5-33a77677e85c-palette'});}catch(error){console.warn('Optional audio timing trace unavailable',error);}}
+let audioTimingTrace=null;if(test&&!solo&&!roomStudy&&params.get('audioTrace')==='1'){try{audioTimingTrace=installAudioTimingTrace({build:'r5-d21bdf6411d2-palette'});}catch(error){console.warn('Optional audio timing trace unavailable',error);}}
 
 // Loaded only when the Advanced diagnostic is explicitly requested; no default import.
 let cueLeaseTrace=null,cueLeaseUpload=null,cueLeasePost=null;

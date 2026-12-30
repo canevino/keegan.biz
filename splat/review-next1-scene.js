@@ -5,5 +5,5 @@
 // for all other requests. Authorization remains inside the chosen renderer.
 const p=new URLSearchParams(location.search);
 const explicit=['/splat/review-next1/','/splat/review-next1/index.html'].includes(location.pathname)&&p.has('test')&&p.getAll('testCase').length===1&&p.get('testCase')==='coherent-datamosh'&&p.getAll('coherentMoshStudy').length===1&&p.get('coherentMoshStudy')==='1'&&Array.from(p.keys()).every(k=>['test','testCase','coherentMoshStudy'].includes(k));
-if(explicit)await import('./engine/review-next1-coherent-scene.js?v=coherent-advanced-v4');
-else await import('./engine/review-next1-scene.js?v=r5-33a77677e85c');
+if(explicit)await import('./engine/review-next1-coherent-scene.js?v=r5-d21bdf6411d2');
+else await import('./engine/review-next1-scene.js?v=r5-d21bdf6411d2');
