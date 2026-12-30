@@ -1,417 +1,27 @@
 {
-  "build": "84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-palette1-effectpick1-asciitone1-testcase1-combined1-curated1",
-  "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
-  "probe": [
-    {
-      "path": "assets/head-manifest.json",
-      "url": "assets/head-manifest.json?v=84.54.3",
-      "sha256": "39905769fcf07139d078a422261d9c25b5e3c6f477e143623589fcaef2b0dd19"
-    },
-    {
-      "path": "assets/manifest.json",
-      "url": "assets/manifest.json?v=84.54.3",
-      "sha256": "541eb860fe2be942d9ca39a470d11abb7d840d911856285161f0cf77828ee546"
-    },
-    {
-      "path": "assets/object-manifest.json",
-      "url": "assets/object-manifest.json?v=84.55.9-sponge1",
-      "sha256": "bd2b5e173bb7de5866cbbf554333320986f7cfa9b0a76cd685679d6d90210635"
-    },
-    {
-      "path": "audible-grid.js",
-      "url": "review-next1-audible-grid.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9",
-      "sha256": "6b5961fdcf3697c86a593b923ab6494ab0212bc205e5c5b3dc5ff69d41f49c08"
-    },
-    {
-      "path": "audio-timeline.js",
-      "url": "audio-timeline.js?v=84.55.5-audio",
-      "sha256": "cb645e92c99ecdcabfa3b7fa4408609469422c87a1ea0716db4ac805e913046b"
-    },
-    {
-      "path": "audio-worklet.js",
-      "url": "audio-worklet.js?v=84.55.0-audio",
-      "sha256": "7633cb8b51d4cf455f30648b0e6a77733bdad32f22584552895f630f9e837dd9"
-    },
-    {
-      "path": "build-evidence.js",
-      "url": "review-next1-build-evidence-palette1.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-palette1-effectpick1-asciitone1-testcase1-combined1-curated1",
-      "sha256": "a96e8db7a1c60c7a724625f198802b71db3318c948ca7d8c46fda4ffb6360ce1"
-    },
-    {
-      "path": "engine/art-direction.js",
-      "url": "engine/art-direction.js?v=84.54.3",
-      "sha256": "903e89b0a32e57578e9cb75f31eda64a3f99d748efcefd420b36ea28543e8262"
-    },
-    {
-      "path": "engine/camera-motion.js",
-      "url": "engine/camera-motion.js?v=84.55.1-camera",
-      "sha256": "c25bb3c139a1a0bf37ea9918d879492bbba5c69778ec95ffbdabe263c83a805c"
-    },
-    {
-      "path": "engine/choreography.js",
-      "url": "engine/review7-choreography.js?v=84.55.14-ink1-review7-preview1",
-      "sha256": "7f4825c83f06e7f143a28ba66b2c337366fd550612bff62e1a77302c6e1415e3"
-    },
-    {
-      "path": "engine/cloud-guard.js",
-      "url": "engine/cloud-guard.js?v=84.54.3",
-      "sha256": "7c07b2fa7d39987b77b0e3d9108f969aff08de02170fd67b14f5916fef4a2fb0"
-    },
-    {
-      "path": "engine/composition.js",
-      "url": "engine/review-next1-auto1-composition-palette1.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-palette1",
-      "sha256": "d7d2560edf6fbfbf4464c6eb3c7500724926c3aebb75162628e4b142e6ffc47b"
-    },
-    {
-      "path": "engine/continuity.js",
-      "url": "engine/continuity.js?v=84.55.8-i2a-ball1-visual2",
-      "sha256": "c749750faa78c42ab25dafeccf96efa9f36610b1fcfbd9ac20fd8603fa552ef6"
-    },
-    {
-      "path": "engine/decoder.js",
-      "url": "engine/decoder.js?v=84.55.9-sponge1",
-      "sha256": "2ae3d9899810c684f108eed6e104de957cbbe6d84c6b8cc45966714f23ea6417"
-    },
-    {
-      "path": "engine/director.js",
-      "url": "engine/director.js?v=84.54.3",
-      "sha256": "d1d1a1ac89bae0fca4149a61c4059ce0157797a64850653e76cfdf4b2a3084eb"
-    },
-    {
-      "path": "engine/effects.js",
-      "url": "engine/review-next1-ui2-effects-asciitone1-emoji1.js?v=asciitone1-emoji1",
-      "sha256": "05cfb2de9739ad660f47813474b3374a0e4537b43328a1878a2edbfdde030efc"
-    },
-    {
-      "path": "engine/face-library.js",
-      "url": "engine/face-library.js?v=84.55.9-sponge1",
-      "sha256": "ff412574dc94e645122e6aef1d87a7f7008d07f0f7c6480dea7aa49dc23fdbef"
-    },
-    {
-      "path": "engine/geometry-director.js",
-      "url": "engine/geometry-director.js?v=84.55.9-sponge1",
-      "sha256": "2fc9f917f1f876294053c416aec272eeba9372cad604b9fc140bc5009d0c8cc4"
-    },
-    {
-      "path": "engine/geometry-kernel.js",
-      "url": "engine/geometry-kernel.js?v=84.54.3",
-      "sha256": "af08c89c6c8e126a27c4abcf07423eebf2a4b0741c062d445ee1c774e9f7b3a8"
-    },
-    {
-      "path": "engine/lighting.js",
-      "url": "engine/lighting.js?v=84.55.8-i2a-ball1-visual2",
-      "sha256": "962c7c122101833ce7af30815711393af27a5a2b1abd00b818db9869330ba0f3"
-    },
-    {
-      "path": "engine/music-score.js",
-      "url": "engine/music-score.js?v=84.55.0-audio",
-      "sha256": "7c6e650d4272828be51e69a783e2ae2636d338b6c45765b3067d1bf184ccae86"
-    },
-    {
-      "path": "engine/objects.js",
-      "url": "engine/review7-objects.js?v=84.55.14-ink1-review7-preview1",
-      "sha256": "d1cf87d50ac7472f49632107458df58afab3a2b01bd9b31706748b322e569942"
-    },
-    {
-      "path": "engine/opening.js",
-      "url": "engine/opening.js?v=84.54.3",
-      "sha256": "b538a18a892e7cdc7514cf0f7afd17d7cba55640a57c6924c9287b78eafcf616"
-    },
-    {
-      "path": "engine/policy.js",
-      "url": "engine/review7-policy.js?v=84.55.14-ink1-review7-preview1",
-      "sha256": "7bd37202f4556f9eded4dea0be23352efc87dee2fe67f0df67f337d7ac2be145"
-    },
-    {
-      "path": "engine/routes.js",
-      "url": "engine/review-next1-routes.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
-      "sha256": "0436f7ff46569f822bd606bc676a06513438997938b137168413f2a1311e07c1"
-    },
-    {
-      "path": "engine/scene-mix.js",
-      "url": "engine/review-next1-knit1-mix.js?v=84.55.14-ink1-review-next1-ui2-knit1",
-      "sha256": "8e69e9b8a0a1ebc734a85659b85150e810784085a993a00fb716660981ace23f"
-    },
-    {
-      "path": "engine/scene.js",
-      "url": "engine/review-next1-scene-palette1.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-palette1-effectpick1-asciitone1-testcase1-combined1-curated1",
-      "sha256": "37b80fff6545630f1b4774767fe37c91caa5909cbd53156b8b090825b39f30df"
-    },
-    {
-      "path": "engine/shaders.js",
-      "url": "engine/review-next1-shaders-stitch6.js?v=stitch6-1",
-      "sha256": "acbe03e650ae046156b79a79e33dd8004cb6e8ac15a77158425e284aa0c1f79f"
-    },
-    {
-      "path": "engine/sorter.js",
-      "url": "engine/sorter.js?v=84.54.3",
-      "sha256": "a4d98f64f28da8eeb4bff16531962367ca25052dc7ec9aff4eb58a3b425a147f"
-    },
-    {
-      "path": "engine/visual-test.js",
-      "url": "engine/review-next1-visual-test.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix15-glyph-score1",
-      "sha256": "6518c9f8d385a2c3eaf9cd6df37a8e987906e2289906a64a50935c965eac4d22"
-    },
-    {
-      "path": "engine/wada.js",
-      "url": "engine/wada.js?v=84.54.3",
-      "sha256": "18b847cc5fb9dbb3972d8a44bd27f7f16ec3fc0c0585fe095a9db3ff4518e235"
-    },
-    {
-      "path": "essentia-adapter.js",
-      "url": "essentia-adapter.js?v=84.54.3",
-      "sha256": "5bec83d8904235acff7030418dbfaa48ed7664c6fce3ffacafdf84101f6f52bb"
-    },
-    {
-      "path": "essentia-worker.js",
-      "url": "essentia-worker.js?v=84.54.3",
-      "sha256": "7135763614e311801a0979b96739390c4b5e86ccf1b7c0f26e470942747f0157"
-    },
-    {
-      "path": "index.html",
-      "url": "review-next1/palette/index.html",
-      "sha256": "d7e1c27dc88d43ff378cedb5858c2aea4ad298c103518d1f7a5353385b6fc7de"
-    },
-    {
-      "path": "mir.js",
-      "url": "mir.js?v=84.54.3",
-      "sha256": "a829e29a47a3da24a909c8e29dcf86cfb9eee06fec3da152a14eb886ca2ae077"
-    },
-    {
-      "path": "model-client.js",
-      "url": "model-client.js?v=84.54.3",
-      "sha256": "a328af8f7604cb8a3a1464c5b7f4a11479e815bec8cefe36c356c8985a7f1fcd"
-    },
-    {
-      "path": "model-timeline.js",
-      "url": "model-timeline.js?v=84.54.3",
-      "sha256": "36da517f85976e6ed34fe40cdc9e68018f1c63bb72dba87de0eef76c441fe869"
-    },
-    {
-      "path": "music-structure.js",
-      "url": "music-structure.js?v=84.54.3",
-      "sha256": "d08c4ea56cbc18de43c663d45267c18af97f0f0a02f3f7e4462a1ebbee7bba49"
-    },
-    {
-      "path": "music.js",
-      "url": "review-next1-music.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1",
-      "sha256": "0ec56826c9715c933f1e08a8ec5d9c6e29b99ef34df6978ebce8fa902398f4b5"
-    },
-    {
-      "path": "musical-context.js",
-      "url": "musical-context.js?v=84.54.3",
-      "sha256": "6b3c52c08a861bed2779c104fd13455d0b95aaba391fafa53cf929624e8a4961"
-    },
-    {
-      "path": "musical-events.js",
-      "url": "review-next1-musical-events.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9",
-      "sha256": "8aad5279074cb96afd4581ef1a6b504a779d27dc60d839147525e9aa329fe466"
-    },
-    {
-      "path": "native-rhythm-worker.js",
-      "url": "native-rhythm-worker.js?v=84.54.3",
-      "sha256": "2cf6ea90f495ec3337d3952a0b6e28252b0efbbe3720572f803cae7c33f61725"
-    },
-    {
-      "path": "rhythm-worker.js",
-      "url": "review-next1-rhythm-worker.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9",
-      "sha256": "0ca3f49b671fdcd5473e350b2421c65ba29c87c26d812f961f89669de50ace19"
-    },
-    {
-      "path": "scene.js",
-      "url": "review-next1-scene-palette1.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-palette1-effectpick1-asciitone1-testcase1-combined1-curated1",
-      "sha256": "dcc487b7f3fd49f3ca7b63e2ab8a2bbfe4f89793f39a73985fa43c79786002a7"
-    },
-    {
-      "path": "structure.js",
-      "url": "structure.js?v=84.54.3",
-      "sha256": "20e17d4d276af892d549d8fe1444beb8e2534e6b8c9d8b16c43f5aa2a4d5abd7"
-    },
-    {
-      "path": "track-analysis.js",
-      "url": "review-next1-track-analysis.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9",
-      "sha256": "cbb72d463fa9621c8044e45d52405bc0723511390170195b1108b8a2414de90d"
-    },
-    {
-      "path": "review-next1-load-worker.js",
-      "url": "review-next1-load-worker.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1",
-      "sha256": "b0d8672c312470e9349f305b18ba008969c60cd241d815cc5367bf815d3bbe9f"
-    },
-    {
-      "path": "ball/index.html",
-      "url": "review-next1/ball/index.html",
-      "sha256": "cc97d9969b25d71ca7a00a42de3541cb2f836fb5b4b516b3c7d77a93bc13c645"
-    },
-    {
-      "path": "cheese/index.html",
-      "url": "review-next1/cheese/index.html",
-      "sha256": "d2919bc95dc7c28b806eb530db81efbbcaa047ce409fe5e0cd440d99d8c7b267"
-    },
-    {
-      "path": "engine/solo-route.js",
-      "url": "engine/review7-solo-route.js?v=84.55.14-ink1-review7-preview1",
-      "sha256": "b654b51eebaf8bd1d84f433bfa317cbd6df4d9313867b8f8d3f0d5048080c835"
-    },
-    {
-      "path": "facej/index.html",
-      "url": "review-next1/facej/index.html",
-      "sha256": "7358c7538e54527513109ab7a7ae561fbf8d1a4d1cf2e2d0ff61f9a8ead555b8"
-    },
-    {
-      "path": "gira/index.html",
-      "url": "review-next1/gira/index.html",
-      "sha256": "026ab753541bd986233b5a5d72215dd619f2357a1f71492ce6f8c41a12f5ad39"
-    },
-    {
-      "path": "sponge/index.html",
-      "url": "review-next1/sponge/index.html",
-      "sha256": "86e07a4e8ee63e3aef277be5b83310f95e1165ce047a1cd2747afb4865cfe551"
-    },
-    {
-      "path": "style.css",
-      "url": "review7-style.css?v=84.55.14-ink1-review7-preview1",
-      "sha256": "7d19d95c0c320bde75314400c82f998c4ad1c73b36ba0c22ce81c8251ef97eba"
-    },
-    {
-      "path": "source.html",
-      "url": "review-next1-source-palette1.html",
-      "sha256": "ee67039865238a8d198b5d310763b85870356794968abdadef5fe11afb3a6a46"
-    },
-    {
-      "path": "privacy.html",
-      "url": "review-next1-privacy.html",
-      "sha256": "91f113161b2d2b7f7aad7d47921f4d5301ef5534847c4fb89bacc2c9ff0f7e5a"
-    },
-    {
-      "path": "facei/index.html",
-      "url": "review-next1/facei/index.html",
-      "sha256": "41f48c0bd8e4d943df611d48c0a9f66ac0ede5f02b515d0fd37d72bb353ca8e4"
-    },
-    {
-      "path": "facek/index.html",
-      "url": "review-next1/facek/index.html",
-      "sha256": "f56dec63dbcdb117a31d7f6a3d9c6f658b5dc2dd7f06f9da10943d5049f512b4"
-    },
-    {
-      "path": "gansett/index.html",
-      "url": "review-next1/gansett/index.html",
-      "sha256": "9481e82fb4439467deb1bd2684adb2a5e68f95b7eadf2d801198f14cf626389c"
-    },
-    {
-      "path": "guinness/index.html",
-      "url": "review-next1/guinness/index.html",
-      "sha256": "8afbe4ed7b2dcdbb538a272c4353845df208c187c3309a7fdb31e37c8a5448df"
-    },
-    {
-      "path": "engine/studies.js",
-      "url": "engine/review7-studies.js?v=84.55.14-ink1-review7-preview1",
-      "sha256": "d1ef55b12fbee9e48fe195e1194e0940b20a81a7ce821dcd519938ddb5fac16e"
-    },
-    {
-      "path": "native-rhythm.js",
-      "url": "native-rhythm.js?v=84.54.3",
-      "sha256": "259a96ef885bb6d5003da31e8de5fc4157e7730e055ded60e4da1ad5fd64f60f"
-    },
-    {
-      "path": "review-next1-test-ui.css",
-      "url": "review-next1-test-ui.css?v=review-next1-ui2-brand1-black1",
-      "sha256": "ba3edf4cb2be8ea508a7720fe21c8fa15b4d124b3398a85d85bc6c90651a98e4"
-    },
-    {
-      "path": "engine/review-next1-landmark-study.js",
-      "url": "engine/review-next1-landmark-study.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
-      "sha256": "7ae31afe307f67e395d18f73987a1d7984e9fbaef691b70d6add0350e3c3275d"
-    },
-    {
-      "path": "engine/review-next1-accent-cycle.js",
-      "url": "engine/review-next1-accent-cycle.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
-      "sha256": "9f069efaec4648d08c0cc5d6d1c4640f52db5edfef5452dc4bb7278f39f674fd"
-    },
-    {
-      "path": "engine/review-next1-score-enrollment.js",
-      "url": "engine/review-next1-score-enrollment.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
-      "sha256": "dcf8eb62fd22cc0588c632340e2f72f5590176c72e464bb3720b9c98c8576bd1"
-    },
-    {
-      "path": "engine/review-next1-room-ab.js",
-      "url": "engine/review-next1-room-ab.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix13-room-mini-tv1",
-      "sha256": "726a4ba4439e8314f53c847cc7508ad7b00c71916774986e021179308a102844"
-    },
-    {
-      "path": "engine/review-next1-room-ab-decoder.js",
-      "url": "engine/review-next1-room-ab-decoder.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
-      "sha256": "e115da7e23b7edb4c8bb597b24eeb9173d8da4dd5d89157ff78a69fc1bd712bf"
-    },
-    {
-      "path": "review-next1-room-load-worker.js",
-      "url": "review-next1-room-load-worker.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1",
-      "sha256": "2c639a4516e66219d1be297da46a23593fe7404e47066ed5dd420209387e5a3d"
-    },
-    {
-      "path": "assets/manifest-room-v39-main.json",
-      "url": "assets/manifest-room-v39-main.json?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1",
-      "sha256": "8da1b8c8a18795dbc163ed5d18cedf22618adc0f81e52e8ab08b8c08b505ce64"
-    },
-    {
-      "path": "engine/review-next1-download.js",
-      "url": "engine/review-next1-download.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1",
-      "sha256": "17ada933f7c505de4eebd9febbfaa5c97fd9d53724ec55ccc28eeafa3b8558ef"
-    },
-    {
-      "path": "engine/review-next1-audio-timing-trace.js",
-      "url": "engine/review-next1-audio-timing-trace.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1",
-      "sha256": "8d1fee06c7a2d20604209564e076b785db16aa47b8f4e5e9a84ff8e6bfad0433"
-    },
-    {
-      "path": "engine/review-next1-cue-lease-trace.js",
-      "url": "engine/review-next1-cue-lease-trace.js?v=cue-lease-review2-eyeupload1-measured1",
-      "sha256": "7c244d3b41a3010cdc316ba13360ea0250f55a64e3321e626fab681ddc4dfdac"
-    },
-    {
-      "path": "tools/grade-cue-lease-cpu.mjs",
-      "url": "tools/grade-cue-lease-cpu-palette1.mjs?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-palette1",
-      "sha256": "294c7077e49ed763f0eaf290f1e7dad2ed782d61e9a2086a019da397e49ad60b"
-    },
-    {
-      "path": "tools/review-planned-palette-dec29.mjs",
-      "url": "tools/review-planned-palette-dec29.mjs",
-      "sha256": "eeb61fde27c62bf07e84f392b4bd8db09fd73e6dbe9ca518e1f4a6a9f4f1addb"
-    },
-    {
-      "path": "engine/guided-effect-selection.js",
-      "url": "engine/review-next1-guided-effect-selection.js?v=effectpick1",
-      "sha256": "3261c4aed61e03abf2b88758f49f28ac4789fb0a08f08a5c1827a03df11c4e3a"
-    },
-    {
-      "path": "engine/ascii-tone-calibration.js",
-      "url": "engine/review-next1-ascii-tone-calibration.js?v=asciitone1",
-      "sha256": "dec7ca2b5a675a6cb5ddd2f9ebd38f40e9b1a6a4de96f2f2db52e835cb7d88b2"
-    },
-    {
-      "path": "engine/test-case.js",
-      "url": "engine/review-next1-test-case.js?v=testcase1-combined1",
-      "sha256": "7e0f6c9214be80c29597ee8790febbdfe663a27ce9a56d90f8672381d93bab8e"
-    },
-    {
-      "path": "engine/curated.js",
-      "url": "engine/review-next1-curated.js?v=curated1",
-      "sha256": "e4e9bf40206dd9341b2c45033ccf96f4a5ef339682a69c828bf31abd63bce680"
-    }
-  ],
   "assets": {
     "assets/cheese-v4.spz": "8d7c5d61dd759c49575c1f805a3f12e676d7c52fe030f5fac640622b89f8deb3",
     "assets/gira-can.spz": "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
     "assets/hat-light.spz": "3ac8ba47c48708971663ec1ec54300d467fddc32a095d3c4b54d9ed20e7eb2f5",
     "assets/head-manifest.json": "39905769fcf07139d078a422261d9c25b5e3c6f477e143623589fcaef2b0dd19",
     "assets/kick-light.spz": "26cbb0e6bc314cbf45ec4ed4be95cd31794b4bbfc2369a7b918b1c739b3f0f6a",
+    "assets/manifest-room-v39-main.json": "8da1b8c8a18795dbc163ed5d18cedf22618adc0f81e52e8ab08b8c08b505ce64",
     "assets/manifest.json": "541eb860fe2be942d9ca39a470d11abb7d840d911856285161f0cf77828ee546",
     "assets/maverick-head-normals.bin": "1c11638bfd371788a4b0629a85b45d93d90fcaa49497901267fbd597f7b5b350",
     "assets/maverick-head.spz": "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
     "assets/object-manifest.json": "bd2b5e173bb7de5866cbbf554333320986f7cfa9b0a76cd685679d6d90210635",
     "assets/preview.jpg": "b568011a47488a3adaa45f28fec688002b00511d9b4bce3783e2b1a92158568f",
     "assets/room-haze.spz": "ac0c40b881d276672563bd106e5e6dcd3039c6cb3e07d5f9a93e8f8dfe9057af",
+    "assets/room-v39-part-1-g0.spz": "19023070fb5128eb478644e147be47bf2e630642ffd5fd429395a654396d4b9b",
+    "assets/room-v39-part-1-g2.spz": "15eb91cba859d2e4b24c061a1db6d21d92e73110dbf583dbd3cc7a3dd351c7ca",
+    "assets/room-v39-part-2-g0.spz": "ce329dabefb091ee22c29d0a16bdb79467d9a2a3e3a65117a6cabf719a12c266",
+    "assets/room-v39-part-3-g2.spz": "d19388150b5334ad21e5a0ae3fddfab70cddd468c8f35c34d891b1099e0710be",
+    "assets/room-v39-part-3-g3.spz": "f6d2e9977073f8043fb5974c482d1808f8b09902cbd5a5d50bb9a922d32783be",
+    "assets/room-v39-part-4-g2.spz": "ce4afed6ba4ffdcd05650d928e141242190d35c378112a2293e13de6c41bbc97",
+    "assets/room-v39-part-4-g3.spz": "2b740cce7bebbeceb39139035fe96ecbecfaf529d5ae81a2a7313456d591f858",
     "assets/snare-light.spz": "065bcaa0695146b499baefa148a4e337a7a0fd54c9c33588fb264fa4300a389c",
     "assets/soccer-ball.spz": "560ee57b2f72fe5732efe127ed5f260d118197ec5298ea027cbbf5e4beeeade1",
+    "assets/sponge-v13.spz": "775cf33855760ae5def7afc5553a17e78df48b772f404316ececac445dc4c0b1",
     "assets/v33-part-1-0.spz": "9270f983b9578754f7d7eba6f6de82d5e1e0e7df0b3bcf8d498ab69ba87c309c",
     "assets/v33-part-1-1.spz": "df3f9b2feb7853f4825bd79183467814becd4fe1fb70ed3840fe139e44d4065c",
     "assets/v33-part-1-2.spz": "5b2fb355f9e8f217092f78c43b9bf529662761740aab523202b6810b60fd8989",
@@ -424,66 +34,57 @@
     "assets/v33-part-3-1.spz": "718cafc5255be4e5099f36386c90578939ec3f28abe371fd0f4445bc5b3ff31e",
     "assets/v33-part-3-2.spz": "1024911f04c7e1b577acc3be1b802857c42a497492785066455ba8c4f4610912",
     "assets/v33-part-3-3.spz": "f280270704176c5f95378be500eacebfdd27e404894bcf8ace2e97f2207cdcc8",
-    "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c",
-    "assets/sponge-v13.spz": "775cf33855760ae5def7afc5553a17e78df48b772f404316ececac445dc4c0b1",
-    "assets/manifest-room-v39-main.json": "8da1b8c8a18795dbc163ed5d18cedf22618adc0f81e52e8ab08b8c08b505ce64",
-    "assets/room-v39-part-1-g0.spz": "19023070fb5128eb478644e147be47bf2e630642ffd5fd429395a654396d4b9b",
-    "assets/room-v39-part-1-g2.spz": "15eb91cba859d2e4b24c061a1db6d21d92e73110dbf583dbd3cc7a3dd351c7ca",
-    "assets/room-v39-part-2-g0.spz": "ce329dabefb091ee22c29d0a16bdb79467d9a2a3e3a65117a6cabf719a12c266",
-    "assets/room-v39-part-3-g2.spz": "d19388150b5334ad21e5a0ae3fddfab70cddd468c8f35c34d891b1099e0710be",
-    "assets/room-v39-part-3-g3.spz": "f6d2e9977073f8043fb5974c482d1808f8b09902cbd5a5d50bb9a922d32783be",
-    "assets/room-v39-part-4-g2.spz": "ce4afed6ba4ffdcd05650d928e141242190d35c378112a2293e13de6c41bbc97",
-    "assets/room-v39-part-4-g3.spz": "2b740cce7bebbeceb39139035fe96ecbecfaf529d5ae81a2a7313456d591f858"
+    "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c"
   },
-  "notes": [
-    "Solo1 with V13 independent group 14, visual-only playback, local files and shared audio. No bundled recordings.",
-    "Private review2 source candidate: 19-file cumulative review plus cache/probe identity alignment; no release or executed-byte, rendered, native or audio acceptance. Original asset and inventory pins retained. Optional model/vendor dependency chain remains outside response probes.",
-    "Private review4-focus-audio: exact review2 plus two alias display labels, keyboard focus recovery, and audio source-switch race guard. Source coherence only; no rendered or native acceptance.",
-    "Private review5-passage-layer: exact review4 plus fresh native passage destination gate and late confirmed live spectral-layer cue timing. Source coherence only; no rendered or native acceptance.",
-    "Private review6-portrait-study: exact review5 plus one guided-only Portrait / material sequence using existing effects. Source coherence only; no rendered or native acceptance.",
-    "Private review7-scenes-floor: exact review6 plus Testing Scenes disclosure and one guided-only Room / standing pattern using the existing shared geometry kernel. Source coherence only; no rendered or native acceptance.",
-    "Public Testing-only preview adapter for exact source Review7. Review7-prefixed code and preview HTML use separate paths; original public playback and shared asset files remain unchanged. Subsequent response checks only; no native certification.",
-    "Corresponding source archive metadata only: new downloadable Review7 preview source; current public preview code, ordinary playback, and all asset pins unchanged. Archive checksum is in the external release receipt.",
-    "Separate advanced Testing preview source candidate: early shared trio optical lane, guided TV temporal monochrome illumination, guided Stitch ID43. Existing Testing preview and normal playback remain untouched. Review7 is the native-safe fallback. No new assets or native acceptance.",
-    "Advanced Testing mobile UI only: subject and test type first, named test search, Try Stitch shortcut, replay/navigation, collapsed Advanced controls and mobile CSS. Existing 53 guided optical cases, 43 automatic effects, original auth, shader and underlying scene behavior unchanged. 174 extracted DOM checks; physical browser/mobile layout, audio and native visuals unverified. Existing normal and older Testing preview remain unchanged.",
-    "Advanced UI2: stable named preview and isolated cross-stitch/ASCII reconstruction, software/source tests only. Baseline and original Review7 unchanged.",
-    "Simple prop selection shows only the selected group; source/fixture verification, native device acceptance pending.",
-    "Advanced Testing Knit1: Misc-inspired V-loop reconstruction replaces ID44 X treatment, guided serpent and glyph transition added; existing object1 safeguards and auto43 unchanged. Software/source verification only.",
-    "Advanced Testing Knit2: smaller V-loop gauge, eight ASCII styles, visible Run after free playback, optional vivid backgrounds for neutral/44/45 only. All prior guides, object1 safeguards and auto43 unchanged. Software/source verification only.",
-    "Advanced Testing Auto1: ordinary per-object 4 intact / 1 cloud bag and group/slot-matched exposure accounting. Existing other automatic profiles, guided tests and renderer safeguards unchanged. Source/controller tests only.",
-    "Advanced Testing Mix1: guided Paper fiber A/B, contour/halftone/tiles recovery and ragged ink cutout ID46 on supported subjects. Existing Auto1, 43 automatic effects and current direct selectors preserved. Linked source and independent software shader checks only; native appearance and coverage MRT remain unverified.",
-    "Advanced Testing Mix2: guided falling source-cell glyph rain ID47 and localized window light accent. Prior Mix1, Auto1, original auto43 and direct selector unchanged. Source and independently rendered synthetic software shader checks only; native appearance and MRT remain unverified.",
-    "Advanced Testing Mix3: guided silver/cobalt print plate (explicit ink46 variant) and predictive macroblock loss ID48. Prior Mix2, Auto1, original auto43 and direct selector unchanged. Source and independently rendered synthetic software shader checks only; actual appearance remains unaccepted.",
-    "Advanced Testing Mix4 guided-only additions: Donetsk-inspired original double-cross reconstruction ID49, projected optical density ID50 without geometric depth, calligraphic branching ID51, calibrated paired soccer-ball over-pupil reveal, and visual/live room frequency-zone lighting. Prior automatic scheduling, shader and scan/audio asset pins preserved. Source and synthetic rendering tests, not native acceptance.",
-    "Advanced Testing Mix5 adds guided-only metal/acid ID53, hex glyph tunnel ID54, charcoal ID55, synthetic projected spectral sheets ID58, the paired three-face focused camera tour, and Advanced-only conservative pitch-pattern recurrence diagnostics. All previous auto and original asset/shader pins preserved. Source/software tests are not true scan depth, native scan appearance or audible acceptance.",
-    "Advanced Testing Mix6: FACE J source-anchored landmarks and separate monoline labels ID57, actual source-local lazy regional voxel material ID59, isolated measured tabletop/deeper arrival route fork, and observed odd pulse accent-cycle diagnostic. No automatic change; old shared routes and shader strings unchanged. Gaussian visibility/clearance are proxies; native appearance, audio and performance remain open.",
-    "Advanced Testing Mix7: explicit opt-in Combined Planned musical score with deterministic seeded lease selection and a separately labeled silent replay example; actual rhythm evidence required. All ordinary auto and previous guided rows preserved. Thirty unbound capability records included as inert source only; no automatic enrollment of unapproved recipes, native audio or visual claims.",
-    "Advanced Testing Mix8: measured mini-room expansion, measured kitchen doorway with virtual spatial spill, and film plane edge ID60 with coverage-aware halation. Guided only; preserves Mix7 planned score and 43 ordinary auto effects. Native validation remains open.",
-    "Advanced Testing Mix9: same-meter phase reanchor only on confirmed causal evidence; four isolated Advanced audio forks and matched route/worker caches. Normal and Review7 files unchanged. No native or gapless claims.",
-    "Advanced Testing Mix10-room1: explicit fixed V33 / V39 main comparison, no optional feathers and no candidate movement. V33 default unchanged. Actual decoder/sorter and exact source-byte evidence; native WebGL and appearance remain open.",
-    "Advanced Testing Mix11-room-motion1: explicit V39 main tabletop and doorway, actual current decoder/sorter receipt and named-layer identity, tested budgets only, bounded safe recovery. Static V39/V33 and all prior ordinary automatic/V33/audio behavior unchanged; no optional feathers, native render or full candidate playback.",
-    "Advanced Testing Mix12-material-score1: explicit FACE J experimental guided score, five original material owners, measured/silent boundary selection and full recovery with current worker and actual post receipts. Prior ordinary and guided routes unchanged; no additional assets or native proof.",
-    "Advanced Testing Mix13-room-mini-tv1: mutually exclusive V39 main miniature-room expansion and stationary procedural TV screen support signal, exact current decoder and named sorter receipts, both qualified budgets, normal V33 and all earlier guides/directors unchanged. No image UV, optional feathers, new assets or native proof.",
-    "Advanced Testing Mix14-expanded-score1: eleven eligible original FACE J source-aware guide owners, six extra owners cadence-gated, full duration and exclusive 30s source recovery, film zero receipt, sustained slow fallback. All earlier room tests, planned score, ordinary 43 and assets preserved; timers are estimates, no native proof.",
-    "Advanced Testing Mix15-glyph-score1: twelve possible experimental FACE J material owners; new falling glyph rain original 56s guide with eight atlas rows, 120s cooldown, high cadence filter, zero and source recovery. Previous eleven owners remain exact when unavailable. All earlier room tests, ordinary 43, planned score and assets unchanged; no native proof.",
-    "Advanced Testing Mix16-codec-owner1: predictive datamosh source ownership correction, reseed both histories before read, explicit seed vs history pass, GL/context/throw fail-closed. Guide only (not enrolled), unchanged normal/Review7 music, ordinary/expanded/room guides and all assets. No native proof.",
-    "Advanced Mix16 load1 candidate: receiving bytes extends per-asset inactivity timeout with an independent 15-minute cap; positive transfer reports refresh the current geometry watchdog without altering completed-file percentage. All scans, point counts, SHA checks and decoder/sorter inputs remain unchanged. Two worker buffer/receipt comparisons and loopback throttled/failure transfer tests passed; native and real WAN acceptance remain open. Development branch only; corresponding-source release archive has not been rebuilt.",
-    "Advanced Load1 Cue1 development candidate: ordinary composition director no longer accepts a forecast or structural event in the exact discontinuity frame. A fresh next-frame event still works. Existing planned score behavior, selection/leases, visual treatments, audio files and scan pins unchanged. 92,483 source-level assertions including 92,160 no-jump plan/control/diagnostic equality checks; no native audio/visual evidence. Branch only.",
-    "Advanced Queue1/Trace1 development candidate: preserves the Load1 download and Cue1 transport repairs and Queue1 retired-audio controls. Opt-in root ?test&audioTrace=1 captures actual CPU-submitted draw markers plus existing estimated audible clock for the 112-second permitted click fixture; no audio recorded or uploaded, no extra GL reads, no claim of physical timing, no changes to default composition or shared files. Synthetic 26,287 source/mock checks include all 218 cue opportunities through the 150 BPM segment. Source archive synchronized; no native or live deployment.",
-    "Trace1 independent offline grading companion: original 218-cue CSV identity, strict complete-frame schema, one-to-one causal corroborated attack matching, unique serial advances, observed tempo, estimated frame delay/drift, unexpected attacks and actual submitted uniform values. Missing cues never count as tempo evidence. 45 synthetic control assertions passed. Grader reports no native acceptance; no runtime changes.",
-    "Brand1 Advanced-only opt-in interface candidate: uses exactly keegan.biz shared paper/ink/red/green/yellow colors in control chrome, preserves black drawing surface and all scene/scan/effect/audio color palettes, ordinary/Review7 baseline CSS remains byte-identical. Simplifies typography casing and adds high-contrast controls/diagnostics. All derived site UI colors verified; exact cache/manifest/source archive synchronized, native appearance remains unverified. Development only; after native acceptance adapt same brand chrome to ordinary routes. Latest user feedback: decorative underlines and dropdown rules removed; selected controls use meaningful weight/color and retain keyboard focus.",
-    "Advanced EyeUpload1 review only: paired-eye study checks exact positive Uint32Array sorter identity and GPU upload/context success before publishing a pupil mask; failure preserves previous resident buffer and original pupils. Ordinary playback, scan assets, shaders, cue attribution, cue lease trace, and can-specific runtimes unchanged. Native visual acceptance not established.",
-    "Advanced Measured1 review only: exact guided ID48 predictive macroblock history now decodes the preceding-source field without artificial 1.45 amplification. The dedicated effect fork preserves old effect module and all can-specific imports/ordinary FX17; EyeUpload1 retained. No native visual acceptance.",
-    "Advanced CueLease2 review only: correct observed cue attribution and opt-in version-2 CPU receipt. Current accepted typed ordinary sorter upload and GL/context checks, exact owner/session/sequence/epoch/buffer/visible identity; no pending sort, unsupported special studies fail closed and eye guard preserved. No stale receipt or prior weight qualification. Default selectors and normal/can-specific composition modules unchanged. No native visual, audio or GPU completion proof.",
-    "Advanced Residence1 review only: planned subject/object and spatial window crossings share the same 65-second minimum residence clock. Prior silent fixture demonstrated 18 premature rotations. Tested planned sequences now respect residence while ordinary selection, can imports and actual rendering remain unchanged. Source/coarse assumed-ready numerical evidence is not native audiovisual acceptance.",
-    "Palette1 isolated Advanced root only: deterministic one palette change per eligible planned-score lease; prior root and all aliases/runtime files remain byte-identical. Review-only, no native aesthetic or audiovisual acceptance.",
-    "EffectPick1 review candidate only: semantic identity on Advanced Effects subject switch, neutral Preview if unavailable. No renderer/auto/audio changes. Corresponding-source archive and native browser proof pending; do not publish this candidate.",
-    "AsciiTone1 source-only consolidation of EffectPick1. ID45 only, measures all eight existing atlas rows; invalid rows, calibrated compile/draw error return to prior shader; context loss is fail-neutral. Prior source ZIPs do not correspond. Native browser/GPU/real font and archive checks HOLD; not for publication.",
-    "TestCase1 review-only allowlisted exact existing test recipes on canonical/palette after existing unlock/start; guided selection held until Replay/Play, audio panel only, unknown neutral fallback. No file/audio action or normal/solo runtime change. Prior source ZIPs not current; native and corresponding archive verification HOLD.",
-    "Exact source checks; native rendering, live deployment and matching source archive pending.",
-    "Curated1 source-only review: 19 exact chapters, local notes, explicit playback; native acceptance pending."
-  ],
+  "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
+  "build": "r5-c035447360c9-palette",
+  "cacheEpoch": "r5-c035447360c9",
+  "executionStatus": "HOLD: subsequent response probes cannot establish bytes already executing",
   "manifestInventory": {
+    "head": [
+      [
+        "maverick-head.spz",
+        0,
+        116112,
+        "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
+        null,
+        null
+      ]
+    ],
+    "objects": [
+      [
+        "soccer-ball.spz",
+        11,
+        198265,
+        "560ee57b2f72fe5732efe127ed5f260d118197ec5298ea027cbbf5e4beeeade1",
+        "Soccer_Ball_Filled.ply",
+        "3f2ca7d48b5f8106b7482acf6f1499e0618c92505d52feca2afe9718af56b06d"
+      ],
+      [
+        "gira-can.spz",
+        12,
+        134403,
+        "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
+        "Gira_Can_Cylindrical.ply",
+        "8acad7a9709bb393b358c0073cb20301aba822d33259df92396a4bd2803d89f1"
+      ],
+      [
+        "cheese-v4.spz",
+        13,
+        62082,
+        "8d7c5d61dd759c49575c1f805a3f12e676d7c52fe030f5fac640622b89f8deb3",
+        "cheese_final_v4_label_clarity.ply",
+        "f1ac475d1c220893b6b69ccc7057fcf5295c572dbfba83228054b1312166514a"
+      ],
+      [
+        "sponge-v13.spz",
+        14,
+        71038,
+        "775cf33855760ae5def7afc5553a17e78df48b772f404316ececac445dc4c0b1",
+        "SpongeBob_V13_Bikini_Bottom_Lettering.ply",
+        "454ae5fde0722c0cb2e1903c981f685f5cba1f32bae23e67700b52a1c458c960"
+      ]
+    ],
     "room": [
       [
         "v33-part-1-0.spz",
@@ -621,7 +222,633 @@
         null,
         null
       ]
-    ],
+    ]
+  },
+  "notes": [
+    "Solo1 with V13 independent group 14, visual-only playback, local files and shared audio. No bundled recordings.",
+    "Private review2 source candidate: 19-file cumulative review plus cache/probe identity alignment; no release or executed-byte, rendered, native or audio acceptance. Original asset and inventory pins retained. Optional model/vendor dependency chain remains outside response probes.",
+    "Private review4-focus-audio: exact review2 plus two alias display labels, keyboard focus recovery, and audio source-switch race guard. Source coherence only; no rendered or native acceptance.",
+    "Private review5-passage-layer: exact review4 plus fresh native passage destination gate and late confirmed live spectral-layer cue timing. Source coherence only; no rendered or native acceptance.",
+    "Private review6-portrait-study: exact review5 plus one guided-only Portrait / material sequence using existing effects. Source coherence only; no rendered or native acceptance.",
+    "Private review7-scenes-floor: exact review6 plus Testing Scenes disclosure and one guided-only Room / standing pattern using the existing shared geometry kernel. Source coherence only; no rendered or native acceptance.",
+    "Public Testing-only preview adapter for exact source Review7. Review7-prefixed code and preview HTML use separate paths; original public playback and shared asset files remain unchanged. Subsequent response checks only; no native certification.",
+    "Corresponding source archive metadata only: new downloadable Review7 preview source; current public preview code, ordinary playback, and all asset pins unchanged. Archive checksum is in the external release receipt.",
+    "Separate advanced Testing preview source candidate: early shared trio optical lane, guided TV temporal monochrome illumination, guided Stitch ID43. Existing Testing preview and normal playback remain untouched. Review7 is the native-safe fallback. No new assets or native acceptance.",
+    "Advanced Testing mobile UI only: subject and test type first, named test search, Try Stitch shortcut, replay/navigation, collapsed Advanced controls and mobile CSS. Existing 53 guided optical cases, 43 automatic effects, original auth, shader and underlying scene behavior unchanged. 174 extracted DOM checks; physical browser/mobile layout, audio and native visuals unverified. Existing normal and older Testing preview remain unchanged.",
+    "Advanced UI2: stable named preview and isolated cross-stitch/ASCII reconstruction, software/source tests only. Baseline and original Review7 unchanged.",
+    "Simple prop selection shows only the selected group; source/fixture verification, native device acceptance pending.",
+    "Advanced Testing Knit1: Misc-inspired V-loop reconstruction replaces ID44 X treatment, guided serpent and glyph transition added; existing object1 safeguards and auto43 unchanged. Software/source verification only.",
+    "Advanced Testing Knit2: smaller V-loop gauge, eight ASCII styles, visible Run after free playback, optional vivid backgrounds for neutral/44/45 only. All prior guides, object1 safeguards and auto43 unchanged. Software/source verification only.",
+    "Advanced Testing Auto1: ordinary per-object 4 intact / 1 cloud bag and group/slot-matched exposure accounting. Existing other automatic profiles, guided tests and renderer safeguards unchanged. Source/controller tests only.",
+    "Advanced Testing Mix1: guided Paper fiber A/B, contour/halftone/tiles recovery and ragged ink cutout ID46 on supported subjects. Existing Auto1, 43 automatic effects and current direct selectors preserved. Linked source and independent software shader checks only; native appearance and coverage MRT remain unverified.",
+    "Advanced Testing Mix2: guided falling source-cell glyph rain ID47 and localized window light accent. Prior Mix1, Auto1, original auto43 and direct selector unchanged. Source and independently rendered synthetic software shader checks only; native appearance and MRT remain unverified.",
+    "Advanced Testing Mix3: guided silver/cobalt print plate (explicit ink46 variant) and predictive macroblock loss ID48. Prior Mix2, Auto1, original auto43 and direct selector unchanged. Source and independently rendered synthetic software shader checks only; actual appearance remains unaccepted.",
+    "Advanced Testing Mix4 guided-only additions: Donetsk-inspired original double-cross reconstruction ID49, projected optical density ID50 without geometric depth, calligraphic branching ID51, calibrated paired soccer-ball over-pupil reveal, and visual/live room frequency-zone lighting. Prior automatic scheduling, shader and scan/audio asset pins preserved. Source and synthetic rendering tests, not native acceptance.",
+    "Advanced Testing Mix5 adds guided-only metal/acid ID53, hex glyph tunnel ID54, charcoal ID55, synthetic projected spectral sheets ID58, the paired three-face focused camera tour, and Advanced-only conservative pitch-pattern recurrence diagnostics. All previous auto and original asset/shader pins preserved. Source/software tests are not true scan depth, native scan appearance or audible acceptance.",
+    "Advanced Testing Mix6: FACE J source-anchored landmarks and separate monoline labels ID57, actual source-local lazy regional voxel material ID59, isolated measured tabletop/deeper arrival route fork, and observed odd pulse accent-cycle diagnostic. No automatic change; old shared routes and shader strings unchanged. Gaussian visibility/clearance are proxies; native appearance, audio and performance remain open.",
+    "Advanced Testing Mix7: explicit opt-in Combined Planned musical score with deterministic seeded lease selection and a separately labeled silent replay example; actual rhythm evidence required. All ordinary auto and previous guided rows preserved. Thirty unbound capability records included as inert source only; no automatic enrollment of unapproved recipes, native audio or visual claims.",
+    "Advanced Testing Mix8: measured mini-room expansion, measured kitchen doorway with virtual spatial spill, and film plane edge ID60 with coverage-aware halation. Guided only; preserves Mix7 planned score and 43 ordinary auto effects. Native validation remains open.",
+    "Advanced Testing Mix9: same-meter phase reanchor only on confirmed causal evidence; four isolated Advanced audio forks and matched route/worker caches. Normal and Review7 files unchanged. No native or gapless claims.",
+    "Advanced Testing Mix10-room1: explicit fixed V33 / V39 main comparison, no optional feathers and no candidate movement. V33 default unchanged. Actual decoder/sorter and exact source-byte evidence; native WebGL and appearance remain open.",
+    "Advanced Testing Mix11-room-motion1: explicit V39 main tabletop and doorway, actual current decoder/sorter receipt and named-layer identity, tested budgets only, bounded safe recovery. Static V39/V33 and all prior ordinary automatic/V33/audio behavior unchanged; no optional feathers, native render or full candidate playback.",
+    "Advanced Testing Mix12-material-score1: explicit FACE J experimental guided score, five original material owners, measured/silent boundary selection and full recovery with current worker and actual post receipts. Prior ordinary and guided routes unchanged; no additional assets or native proof.",
+    "Advanced Testing Mix13-room-mini-tv1: mutually exclusive V39 main miniature-room expansion and stationary procedural TV screen support signal, exact current decoder and named sorter receipts, both qualified budgets, normal V33 and all earlier guides/directors unchanged. No image UV, optional feathers, new assets or native proof.",
+    "Advanced Testing Mix14-expanded-score1: eleven eligible original FACE J source-aware guide owners, six extra owners cadence-gated, full duration and exclusive 30s source recovery, film zero receipt, sustained slow fallback. All earlier room tests, planned score, ordinary 43 and assets preserved; timers are estimates, no native proof.",
+    "Advanced Testing Mix15-glyph-score1: twelve possible experimental FACE J material owners; new falling glyph rain original 56s guide with eight atlas rows, 120s cooldown, high cadence filter, zero and source recovery. Previous eleven owners remain exact when unavailable. All earlier room tests, ordinary 43, planned score and assets unchanged; no native proof.",
+    "Advanced Testing Mix16-codec-owner1: predictive datamosh source ownership correction, reseed both histories before read, explicit seed vs history pass, GL/context/throw fail-closed. Guide only (not enrolled), unchanged normal/Review7 music, ordinary/expanded/room guides and all assets. No native proof.",
+    "Advanced Mix16 load1 candidate: receiving bytes extends per-asset inactivity timeout with an independent 15-minute cap; positive transfer reports refresh the current geometry watchdog without altering completed-file percentage. All scans, point counts, SHA checks and decoder/sorter inputs remain unchanged. Two worker buffer/receipt comparisons and loopback throttled/failure transfer tests passed; native and real WAN acceptance remain open. Development branch only; corresponding-source release archive has not been rebuilt.",
+    "Advanced Load1 Cue1 development candidate: ordinary composition director no longer accepts a forecast or structural event in the exact discontinuity frame. A fresh next-frame event still works. Existing planned score behavior, selection/leases, visual treatments, audio files and scan pins unchanged. 92,483 source-level assertions including 92,160 no-jump plan/control/diagnostic equality checks; no native audio/visual evidence. Branch only.",
+    "Advanced Queue1/Trace1 development candidate: preserves the Load1 download and Cue1 transport repairs and Queue1 retired-audio controls. Opt-in root ?test&audioTrace=1 captures actual CPU-submitted draw markers plus existing estimated audible clock for the 112-second permitted click fixture; no audio recorded or uploaded, no extra GL reads, no claim of physical timing, no changes to default composition or shared files. Synthetic 26,287 source/mock checks include all 218 cue opportunities through the 150 BPM segment. Source archive synchronized; no native or live deployment.",
+    "Trace1 independent offline grading companion: original 218-cue CSV identity, strict complete-frame schema, one-to-one causal corroborated attack matching, unique serial advances, observed tempo, estimated frame delay/drift, unexpected attacks and actual submitted uniform values. Missing cues never count as tempo evidence. 45 synthetic control assertions passed. Grader reports no native acceptance; no runtime changes.",
+    "Brand1 Advanced-only opt-in interface candidate: uses exactly keegan.biz shared paper/ink/red/green/yellow colors in control chrome, preserves black drawing surface and all scene/scan/effect/audio color palettes, ordinary/Review7 baseline CSS remains byte-identical. Simplifies typography casing and adds high-contrast controls/diagnostics. All derived site UI colors verified; exact cache/manifest/source archive synchronized, native appearance remains unverified. Development only; after native acceptance adapt same brand chrome to ordinary routes. Latest user feedback: decorative underlines and dropdown rules removed; selected controls use meaningful weight/color and retain keyboard focus.",
+    "Advanced EyeUpload1 review only: paired-eye study checks exact positive Uint32Array sorter identity and GPU upload/context success before publishing a pupil mask; failure preserves previous resident buffer and original pupils. Ordinary playback, scan assets, shaders, cue attribution, cue lease trace, and can-specific runtimes unchanged. Native visual acceptance not established.",
+    "Advanced Measured1 review only: exact guided ID48 predictive macroblock history now decodes the preceding-source field without artificial 1.45 amplification. The dedicated effect fork preserves old effect module and all can-specific imports/ordinary FX17; EyeUpload1 retained. No native visual acceptance.",
+    "Advanced CueLease2 review only: correct observed cue attribution and opt-in version-2 CPU receipt. Current accepted typed ordinary sorter upload and GL/context checks, exact owner/session/sequence/epoch/buffer/visible identity; no pending sort, unsupported special studies fail closed and eye guard preserved. No stale receipt or prior weight qualification. Default selectors and normal/can-specific composition modules unchanged. No native visual, audio or GPU completion proof.",
+    "Advanced Residence1 review only: planned subject/object and spatial window crossings share the same 65-second minimum residence clock. Prior silent fixture demonstrated 18 premature rotations. Tested planned sequences now respect residence while ordinary selection, can imports and actual rendering remain unchanged. Source/coarse assumed-ready numerical evidence is not native audiovisual acceptance.",
+    "Palette1 isolated Advanced root only: deterministic one palette change per eligible planned-score lease; prior root and all aliases/runtime files remain byte-identical. Review-only, no native aesthetic or audiovisual acceptance.",
+    "EffectPick1 review candidate only: semantic identity on Advanced Effects subject switch, neutral Preview if unavailable. No renderer/auto/audio changes. Corresponding-source archive and native browser proof pending; do not publish this candidate.",
+    "AsciiTone1 source-only consolidation of EffectPick1. ID45 only, measures all eight existing atlas rows; invalid rows, calibrated compile/draw error return to prior shader; context loss is fail-neutral. Prior source ZIPs do not correspond. Native browser/GPU/real font and archive checks HOLD; not for publication.",
+    "TestCase1 review-only allowlisted exact existing test recipes on canonical/palette after existing unlock/start; guided selection held until Replay/Play, audio panel only, unknown neutral fallback. No file/audio action or normal/solo runtime change. Prior source ZIPs not current; native and corresponding archive verification HOLD.",
+    "Exact source checks; native rendering, live deployment and matching source archive pending.",
+    "Curated1 source-only review: 19 exact chapters, local notes, explicit playback; native acceptance pending."
+  ],
+  "parent_bridge_sha256": "bc9d2f83fc9eef9b1e20c204dd9888d1b8391e34d547f08dee6a3bcaf92fcb2a",
+  "parent_cheese1_sha256": "b711aa42a23f4e7569f913632db17ff487b0646525e1283836a3f202dd047c4e",
+  "parent_i1_sha256": "d108cbdc7cf10c8487d58f9359a482919065f72d64b91d1a3901b6357f00bd75",
+  "parent_safe1_overlay_sha256": "d934bed0609e0626077e557f2ac106de5112991dce00263c3509c86b0ca5c065",
+  "probe": [
+    {
+      "path": "assets/head-manifest.json",
+      "scope": "reference",
+      "sha256": "39905769fcf07139d078a422261d9c25b5e3c6f477e143623589fcaef2b0dd19",
+      "url": "assets/head-manifest.json?v=39905769fcf0"
+    },
+    {
+      "path": "assets/head-manifest.json",
+      "scope": "reference",
+      "sha256": "39905769fcf07139d078a422261d9c25b5e3c6f477e143623589fcaef2b0dd19",
+      "url": "assets/head-manifest.json?v=84.54.3"
+    },
+    {
+      "path": "assets/manifest-room-v39-main.json",
+      "scope": "reference",
+      "sha256": "8da1b8c8a18795dbc163ed5d18cedf22618adc0f81e52e8ab08b8c08b505ce64",
+      "url": "assets/manifest-room-v39-main.json?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1"
+    },
+    {
+      "path": "assets/manifest.json",
+      "scope": "reference",
+      "sha256": "541eb860fe2be942d9ca39a470d11abb7d840d911856285161f0cf77828ee546",
+      "url": "assets/manifest.json?v=541eb860fe2b"
+    },
+    {
+      "path": "assets/manifest.json",
+      "scope": "reference",
+      "sha256": "541eb860fe2be942d9ca39a470d11abb7d840d911856285161f0cf77828ee546",
+      "url": "assets/manifest.json?v=84.54.3"
+    },
+    {
+      "path": "assets/object-manifest.json",
+      "scope": "reference",
+      "sha256": "bd2b5e173bb7de5866cbbf554333320986f7cfa9b0a76cd685679d6d90210635",
+      "url": "assets/object-manifest.json?v=84.55.9-sponge1"
+    },
+    {
+      "path": "assets/object-manifest.json",
+      "scope": "reference",
+      "sha256": "bd2b5e173bb7de5866cbbf554333320986f7cfa9b0a76cd685679d6d90210635",
+      "url": "assets/object-manifest.json?v=bd2b5e173bb7"
+    },
+    {
+      "path": "audio-timeline.js",
+      "scope": "static-route-graph",
+      "sha256": "cb645e92c99ecdcabfa3b7fa4408609469422c87a1ea0716db4ac805e913046b",
+      "url": "audio-timeline.js?v=84.55.5-audio"
+    },
+    {
+      "path": "audio-worklet.js",
+      "scope": "static-route-graph",
+      "sha256": "7633cb8b51d4cf455f30648b0e6a77733bdad32f22584552895f630f9e837dd9",
+      "url": "audio-worklet.js?v=84.55.0-audio"
+    },
+    {
+      "path": "engine/art-direction.js",
+      "scope": "static-route-graph",
+      "sha256": "903e89b0a32e57578e9cb75f31eda64a3f99d748efcefd420b36ea28543e8262",
+      "url": "engine/art-direction.js?v=84.54.3"
+    },
+    {
+      "path": "engine/camera-motion.js",
+      "scope": "static-route-graph",
+      "sha256": "2b2e65a4c0f84d622e3ced96ed4f43ef788981e3cea04794da02e8fc1233559a",
+      "url": "engine/camera-motion.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/cloud-guard.js",
+      "scope": "static-route-graph",
+      "sha256": "7c07b2fa7d39987b77b0e3d9108f969aff08de02170fd67b14f5916fef4a2fb0",
+      "url": "engine/cloud-guard.js?v=84.54.3"
+    },
+    {
+      "path": "engine/continuity.js",
+      "scope": "static-route-graph",
+      "sha256": "c749750faa78c42ab25dafeccf96efa9f36610b1fcfbd9ac20fd8603fa552ef6",
+      "url": "engine/continuity.js?v=84.55.8-i2a-ball1-visual2"
+    },
+    {
+      "path": "engine/curated-evidence.js",
+      "scope": "static-route-graph",
+      "sha256": "7b4817839b1ae16342f87efaff3c546749334f1632672ba8fc013224aa5e392f",
+      "url": "engine/curated-evidence.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/decoder.js",
+      "scope": "static-route-graph",
+      "sha256": "4a3e0d9ec6788ee9978a98b9ffaaf7ee28ce2c8af31901c0bf9f0771b7ba3058",
+      "url": "engine/decoder.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/director.js",
+      "scope": "static-route-graph",
+      "sha256": "d1d1a1ac89bae0fca4149a61c4059ce0157797a64850653e76cfdf4b2a3084eb",
+      "url": "engine/director.js?v=84.54.3"
+    },
+    {
+      "path": "engine/face-library.js",
+      "scope": "static-route-graph",
+      "sha256": "ff412574dc94e645122e6aef1d87a7f7008d07f0f7c6480dea7aa49dc23fdbef",
+      "url": "engine/face-library.js?v=84.55.9-sponge1"
+    },
+    {
+      "path": "engine/geometry-director.js",
+      "scope": "static-route-graph",
+      "sha256": "a32bb5cffe09ccc92968ff4c8e79625c56ce128e82d9666fd0d34d70a317c958",
+      "url": "engine/geometry-director.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/geometry-kernel.js",
+      "scope": "static-route-graph",
+      "sha256": "72cf7536fcbb3efc840d5b487fc65851f63416b39e603af28d98e02b79d9f893",
+      "url": "engine/geometry-kernel.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/guided-particle-study.js",
+      "scope": "static-route-graph",
+      "sha256": "9f9012d9dce8433e90113141afa7596d7d9a465a5f3175f3520465c788891f28",
+      "url": "engine/guided-particle-study.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/jersey-atlas.js",
+      "scope": "static-route-graph",
+      "sha256": "88df41adc0c6a4abc889889a66fac7ce112309c3d69872787e6d99001103cf51",
+      "url": "engine/jersey-atlas.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/jersey-render.js",
+      "scope": "static-route-graph",
+      "sha256": "813448aba9b50832f95ae171711bd3912f0324ac050714d0cd7767cd97f625b4",
+      "url": "engine/jersey-render.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/lighting.js",
+      "scope": "static-route-graph",
+      "sha256": "962c7c122101833ce7af30815711393af27a5a2b1abd00b818db9869330ba0f3",
+      "url": "engine/lighting.js?v=84.55.8-i2a-ball1-visual2"
+    },
+    {
+      "path": "engine/music-score.js",
+      "scope": "static-route-graph",
+      "sha256": "7c6e650d4272828be51e69a783e2ae2636d338b6c45765b3067d1bf184ccae86",
+      "url": "engine/music-score.js?v=84.55.0-audio"
+    },
+    {
+      "path": "engine/opening.js",
+      "scope": "static-route-graph",
+      "sha256": "b538a18a892e7cdc7514cf0f7afd17d7cba55640a57c6924c9287b78eafcf616",
+      "url": "engine/opening.js?v=84.54.3"
+    },
+    {
+      "path": "engine/r1-identity.js",
+      "scope": "static-route-graph",
+      "sha256": "6b4362a1d1ce67af45f5205d1ea66cda0cc33df8371ef5b39c8b57dab562e429",
+      "url": "engine/r1-identity.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/r1-presentation.js",
+      "scope": "static-route-graph",
+      "sha256": "7aa6ecf0a2f4cc716c0982387e5aa9faa57c85e178e3cc702a792f8adf95cc66",
+      "url": "engine/r1-presentation.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/review-next1-accent-cycle.js",
+      "scope": "static-route-graph",
+      "sha256": "9f069efaec4648d08c0cc5d6d1c4640f52db5edfef5452dc4bb7278f39f674fd",
+      "url": "engine/review-next1-accent-cycle.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1"
+    },
+    {
+      "path": "engine/review-next1-ascii-tone-calibration.js",
+      "scope": "static-route-graph",
+      "sha256": "dec7ca2b5a675a6cb5ddd2f9ebd38f40e9b1a6a4de96f2f2db52e835cb7d88b2",
+      "url": "engine/review-next1-ascii-tone-calibration.js?v=asciitone1"
+    },
+    {
+      "path": "engine/review-next1-audio-timing-trace.js",
+      "scope": "static-route-graph",
+      "sha256": "8d1fee06c7a2d20604209564e076b785db16aa47b8f4e5e9a84ff8e6bfad0433",
+      "url": "engine/review-next1-audio-timing-trace.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1"
+    },
+    {
+      "path": "engine/review-next1-auto1-composition-palette1.js",
+      "scope": "static-route-graph",
+      "sha256": "5b118fcbadbde2bc0f78be01074922b89f2edec228b5d9a0c9fafd0013645bd2",
+      "url": "engine/review-next1-auto1-composition-palette1.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/review-next1-cue-lease-trace.js",
+      "scope": "static-route-graph",
+      "sha256": "7c244d3b41a3010cdc316ba13360ea0250f55a64e3321e626fab681ddc4dfdac",
+      "url": "engine/review-next1-cue-lease-trace.js?v=cue-lease-review2-eyeupload1-measured1"
+    },
+    {
+      "path": "engine/review-next1-curated.js",
+      "scope": "static-route-graph",
+      "sha256": "3b601ccdc285dca22e1d3fa0dfb20ab5929f1ae8f5dcf59ae90b2a19481c9f3a",
+      "url": "engine/review-next1-curated.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/review-next1-download.js",
+      "scope": "reference",
+      "sha256": "17ada933f7c505de4eebd9febbfaa5c97fd9d53724ec55ccc28eeafa3b8558ef",
+      "url": "engine/review-next1-download.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1"
+    },
+    {
+      "path": "engine/review-next1-download.js",
+      "scope": "static-route-graph",
+      "sha256": "17ada933f7c505de4eebd9febbfaa5c97fd9d53724ec55ccc28eeafa3b8558ef",
+      "url": "engine/review-next1-download.js?v=r1a"
+    },
+    {
+      "path": "engine/review-next1-guided-effect-selection.js",
+      "scope": "static-route-graph",
+      "sha256": "3261c4aed61e03abf2b88758f49f28ac4789fb0a08f08a5c1827a03df11c4e3a",
+      "url": "engine/review-next1-guided-effect-selection.js?v=effectpick1"
+    },
+    {
+      "path": "engine/review-next1-knit1-mix.js",
+      "scope": "static-route-graph",
+      "sha256": "9a1d5714b01446d31869d5266aa6d16faf22e54edff55e893bc2a7e16e0e0c47",
+      "url": "engine/review-next1-knit1-mix.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/review-next1-landmark-study.js",
+      "scope": "static-route-graph",
+      "sha256": "7ae31afe307f67e395d18f73987a1d7984e9fbaef691b70d6add0350e3c3275d",
+      "url": "engine/review-next1-landmark-study.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1"
+    },
+    {
+      "path": "engine/review-next1-room-ab-decoder.js",
+      "scope": "static-route-graph",
+      "sha256": "415546d188409453aeb3f38d3e276817309026620851eb2599a2207f6c0bae4e",
+      "url": "engine/review-next1-room-ab-decoder.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/review-next1-room-ab.js",
+      "scope": "static-route-graph",
+      "sha256": "999fa6fcd96c5e0d74ec883ea4e6bb78470a029ab57e9a2d3c620a71126f0044",
+      "url": "engine/review-next1-room-ab.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/review-next1-routes.js",
+      "scope": "static-route-graph",
+      "sha256": "0436f7ff46569f822bd606bc676a06513438997938b137168413f2a1311e07c1",
+      "url": "engine/review-next1-routes.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1"
+    },
+    {
+      "path": "engine/review-next1-scene-palette1.js",
+      "scope": "static-route-graph",
+      "sha256": "6a35457c5ce9774061a88eb263d9ddb5f29630020a3411281d5908e8a6702e3f",
+      "url": "engine/review-next1-scene-palette1.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/review-next1-score-enrollment.js",
+      "scope": "reference",
+      "sha256": "dcf8eb62fd22cc0588c632340e2f72f5590176c72e464bb3720b9c98c8576bd1",
+      "url": "engine/review-next1-score-enrollment.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1"
+    },
+    {
+      "path": "engine/review-next1-shaders-stitch6.js",
+      "scope": "static-route-graph",
+      "sha256": "340ad75ad52512b13cb6d3bebb3568b9d6298e643aa1556f76d88714476a44ed",
+      "url": "engine/review-next1-shaders-stitch6.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/review-next1-test-case.js",
+      "scope": "reference",
+      "sha256": "7e0f6c9214be80c29597ee8790febbdfe663a27ce9a56d90f8672381d93bab8e",
+      "url": "engine/review-next1-test-case.js?v=testcase1-combined1"
+    },
+    {
+      "path": "engine/review-next1-test-case.js",
+      "scope": "static-route-graph",
+      "sha256": "7e0f6c9214be80c29597ee8790febbdfe663a27ce9a56d90f8672381d93bab8e",
+      "url": "engine/review-next1-test-case.js?v=testcase1-combined1-curated1"
+    },
+    {
+      "path": "engine/review-next1-ui2-effects-asciitone1-emoji1.js",
+      "scope": "static-route-graph",
+      "sha256": "fd5b94f3e49dbe9b57c5e1a742482fa73d4fe86ff420c078b35ad9b4705f8284",
+      "url": "engine/review-next1-ui2-effects-asciitone1-emoji1.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/review-next1-visual-test.js",
+      "scope": "static-route-graph",
+      "sha256": "6518c9f8d385a2c3eaf9cd6df37a8e987906e2289906a64a50935c965eac4d22",
+      "url": "engine/review-next1-visual-test.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix15-glyph-score1"
+    },
+    {
+      "path": "engine/review7-choreography.js",
+      "scope": "static-route-graph",
+      "sha256": "7f4825c83f06e7f143a28ba66b2c337366fd550612bff62e1a77302c6e1415e3",
+      "url": "engine/review7-choreography.js?v=84.55.14-ink1-review7-preview1"
+    },
+    {
+      "path": "engine/review7-objects.js",
+      "scope": "static-route-graph",
+      "sha256": "d1cf87d50ac7472f49632107458df58afab3a2b01bd9b31706748b322e569942",
+      "url": "engine/review7-objects.js?v=84.55.14-ink1-review7-preview1"
+    },
+    {
+      "path": "engine/review7-policy.js",
+      "scope": "static-route-graph",
+      "sha256": "7bd37202f4556f9eded4dea0be23352efc87dee2fe67f0df67f337d7ac2be145",
+      "url": "engine/review7-policy.js?v=84.55.14-ink1-review7-preview1"
+    },
+    {
+      "path": "engine/review7-solo-route.js",
+      "scope": "static-route-graph",
+      "sha256": "b654b51eebaf8bd1d84f433bfa317cbd6df4d9313867b8f8d3f0d5048080c835",
+      "url": "engine/review7-solo-route.js?v=84.55.14-ink1-review7-preview1"
+    },
+    {
+      "path": "engine/review7-studies.js",
+      "scope": "static-route-graph",
+      "sha256": "d1ef55b12fbee9e48fe195e1194e0940b20a81a7ce821dcd519938ddb5fac16e",
+      "url": "engine/review7-studies.js?v=84.55.14-ink1-review7-preview1"
+    },
+    {
+      "path": "engine/sorter.js",
+      "scope": "static-route-graph",
+      "sha256": "44f216e7b0bd8ff78a10b00a057ce0b1d8cfadfe2b1ddf3a13b0ffab46f8f05e",
+      "url": "engine/sorter.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "engine/wada.js",
+      "scope": "static-route-graph",
+      "sha256": "18b847cc5fb9dbb3972d8a44bd27f7f16ec3fc0c0585fe095a9db3ff4518e235",
+      "url": "engine/wada.js?v=84.54.3"
+    },
+    {
+      "path": "essentia-adapter.js",
+      "scope": "static-route-graph",
+      "sha256": "5bec83d8904235acff7030418dbfaa48ed7664c6fce3ffacafdf84101f6f52bb",
+      "url": "essentia-adapter.js?v=84.54.3"
+    },
+    {
+      "path": "essentia-worker.js",
+      "scope": "static-route-graph",
+      "sha256": "7135763614e311801a0979b96739390c4b5e86ccf1b7c0f26e470942747f0157",
+      "url": "essentia-worker.js?v=84.54.3"
+    },
+    {
+      "path": "mir.js",
+      "scope": "static-route-graph",
+      "sha256": "a829e29a47a3da24a909c8e29dcf86cfb9eee06fec3da152a14eb886ca2ae077",
+      "url": "mir.js"
+    },
+    {
+      "path": "mir.js",
+      "scope": "static-route-graph",
+      "sha256": "a829e29a47a3da24a909c8e29dcf86cfb9eee06fec3da152a14eb886ca2ae077",
+      "url": "mir.js?v=84.54.3"
+    },
+    {
+      "path": "model-client.js",
+      "scope": "static-route-graph",
+      "sha256": "a328af8f7604cb8a3a1464c5b7f4a11479e815bec8cefe36c356c8985a7f1fcd",
+      "url": "model-client.js?v=84.54.3"
+    },
+    {
+      "path": "model-engine.js",
+      "scope": "static-route-graph",
+      "sha256": "ccd9de76486b5407ecb76f91b664220e5a5d996fa95d13372950986bf24d1236",
+      "url": "model-engine.js?v=84.54.3"
+    },
+    {
+      "path": "model-features.js",
+      "scope": "static-route-graph",
+      "sha256": "db84864f46e08472256709837d63d8769869dfba68b1516105335a0ccd0741f3",
+      "url": "model-features.js?v=84.54.3"
+    },
+    {
+      "path": "model-timeline.js",
+      "scope": "static-route-graph",
+      "sha256": "36da517f85976e6ed34fe40cdc9e68018f1c63bb72dba87de0eef76c441fe869",
+      "url": "model-timeline.js?v=84.54.3"
+    },
+    {
+      "path": "model-worker.js",
+      "scope": "static-route-graph",
+      "sha256": "96ad9a3a45d69af48b8b31509bc2069de279b2f5abe36a4c7ea422112fd3dbb1",
+      "url": "model-worker.js?v=84.54.3"
+    },
+    {
+      "path": "music-structure.js",
+      "scope": "static-route-graph",
+      "sha256": "d08c4ea56cbc18de43c663d45267c18af97f0f0a02f3f7e4462a1ebbee7bba49",
+      "url": "music-structure.js?v=84.54.3"
+    },
+    {
+      "path": "musical-context.js",
+      "scope": "static-route-graph",
+      "sha256": "6b3c52c08a861bed2779c104fd13455d0b95aaba391fafa53cf929624e8a4961",
+      "url": "musical-context.js?v=84.54.3"
+    },
+    {
+      "path": "native-rhythm-worker.js",
+      "scope": "static-route-graph",
+      "sha256": "2cf6ea90f495ec3337d3952a0b6e28252b0efbbe3720572f803cae7c33f61725",
+      "url": "native-rhythm-worker.js?v=84.54.3"
+    },
+    {
+      "path": "native-rhythm.js",
+      "scope": "static-route-graph",
+      "sha256": "259a96ef885bb6d5003da31e8de5fc4157e7730e055ded60e4da1ad5fd64f60f",
+      "url": "native-rhythm.js?v=84.54.3"
+    },
+    {
+      "path": "review-next1-audible-grid.js",
+      "scope": "static-route-graph",
+      "sha256": "6b5961fdcf3697c86a593b923ab6494ab0212bc205e5c5b3dc5ff69d41f49c08",
+      "url": "review-next1-audible-grid.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9"
+    },
+    {
+      "path": "review-next1-build-evidence-palette1.js",
+      "scope": "static-route-graph",
+      "sha256": "24ba105315c33cffe7e0ba08936751ecf6ec907f1c98ec3ce31ba3caf5887d07",
+      "url": "review-next1-build-evidence-palette1.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "review-next1-load-worker.js",
+      "scope": "static-route-graph",
+      "sha256": "141eb695c09efb70d268a57809915859488f36a6f41172374c20d83012a05fc3",
+      "url": "review-next1-load-worker.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "review-next1-music.js",
+      "scope": "static-route-graph",
+      "sha256": "3819edee8f0f1008eedaf4997603da89ee6eb98c66e5c7f1a76f44262eb7ceca",
+      "url": "review-next1-music.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "review-next1-musical-events.js",
+      "scope": "static-route-graph",
+      "sha256": "8aad5279074cb96afd4581ef1a6b504a779d27dc60d839147525e9aa329fe466",
+      "url": "review-next1-musical-events.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9"
+    },
+    {
+      "path": "review-next1-privacy.html",
+      "scope": "reference",
+      "sha256": "38e1c625eb6127fc903b101c855e0687c1d7d59fe27ece33c25b5bb61e63e497",
+      "url": "review-next1-privacy.html"
+    },
+    {
+      "path": "review-next1-rhythm-worker.js",
+      "scope": "static-route-graph",
+      "sha256": "7f568ec22c008ad975025291e8e759f947eebc21920748d1eef3b47b9acd49b3",
+      "url": "review-next1-rhythm-worker.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "review-next1-room-load-worker.js",
+      "scope": "static-route-graph",
+      "sha256": "41f1121e4e22f5631650c909b95a852a52f999b3bb3ecf80f78708e54a94f9da",
+      "url": "review-next1-room-load-worker.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "review-next1-scene-palette1.js",
+      "scope": "static-route-graph",
+      "sha256": "ccf75f0327322ab79b8cb966a9e358a8732c7d2d648a79d30ca75b82ba814939",
+      "url": "review-next1-scene-palette1.js?v=r5-c035447360c9"
+    },
+    {
+      "path": "review-next1-source-palette1.html",
+      "scope": "reference",
+      "sha256": "ba352475bd5b60e59de007862b12341a38683120d796b0b2072efdaaa3ecd2b0",
+      "url": "review-next1-source-palette1.html"
+    },
+    {
+      "path": "review-next1-source-palette1.html",
+      "scope": "reference",
+      "sha256": "ba352475bd5b60e59de007862b12341a38683120d796b0b2072efdaaa3ecd2b0",
+      "url": "review-next1-source-palette1.html?v=r5-c035447360c9"
+    },
+    {
+      "path": "review-next1-test-ui.css",
+      "scope": "static-route-graph",
+      "sha256": "189a7ed28045c2f011186fbb8eff3de38772a2bb3acdd158b32710b95c1999a2",
+      "url": "review-next1-test-ui.css?v=r5-c035447360c9"
+    },
+    {
+      "path": "review-next1-track-analysis.js",
+      "scope": "static-route-graph",
+      "sha256": "cbb72d463fa9621c8044e45d52405bc0723511390170195b1108b8a2414de90d",
+      "url": "review-next1-track-analysis.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9"
+    },
+    {
+      "path": "review-next1/ball/index.html",
+      "scope": "reference",
+      "sha256": "d8dfcdff321a607613e30a1cff8c4c12ae4a5c3a696a2506d35476ee35303364",
+      "url": "review-next1/ball/index.html"
+    },
+    {
+      "path": "review-next1/cheese/index.html",
+      "scope": "reference",
+      "sha256": "974d4358f7f33d93dc0e5695057ef5151d20eacf7d1aced089c5a1a2d34a02dc",
+      "url": "review-next1/cheese/index.html"
+    },
+    {
+      "path": "review-next1/facei/index.html",
+      "scope": "reference",
+      "sha256": "91102772d9305cfc873406aa0eefa5ef85ef45d9aac93a4f88c79b832e3e1d5a",
+      "url": "review-next1/facei/index.html"
+    },
+    {
+      "path": "review-next1/facej/index.html",
+      "scope": "reference",
+      "sha256": "45e4926a64a21988e482802c34461e168f268c59ddd715058f80f12e05a37127",
+      "url": "review-next1/facej/index.html"
+    },
+    {
+      "path": "review-next1/facek/index.html",
+      "scope": "reference",
+      "sha256": "cb08f9c45137aab96a183704488787faf7530c8f0cf8dc85aa743d49ebd27abf",
+      "url": "review-next1/facek/index.html"
+    },
+    {
+      "path": "review-next1/gansett/index.html",
+      "scope": "reference",
+      "sha256": "64af5f184d70ffc39d9f64bc7d21014119359536f80b2b7af05bdd5fa2c83c13",
+      "url": "review-next1/gansett/index.html"
+    },
+    {
+      "path": "review-next1/gira/index.html",
+      "scope": "reference",
+      "sha256": "740ac9b86c873574b4fd3fb093096a58debd308dffa5f9d28df0802a96bd0af9",
+      "url": "review-next1/gira/index.html"
+    },
+    {
+      "path": "review-next1/guinness/index.html",
+      "scope": "reference",
+      "sha256": "41bae854801bdb5eba2436fafdb9423a2a14dbc47e408ecc4c423fce52f5b2a0",
+      "url": "review-next1/guinness/index.html"
+    },
+    {
+      "path": "review-next1/palette/index.html",
+      "scope": "static-route-graph",
+      "sha256": "c71613c2245945bee5f57ab772402cd4c9b3ffdff81b1de9deec72f495def014",
+      "url": "review-next1/palette/index.html"
+    },
+    {
+      "path": "review-next1/sponge/index.html",
+      "scope": "reference",
+      "sha256": "84d8bfa36dbf49b270e4391e7fb0bbd57c2d978b38e5aac5ae27d9d74a7e745a",
+      "url": "review-next1/sponge/index.html"
+    },
+    {
+      "path": "review7-style.css",
+      "scope": "static-route-graph",
+      "sha256": "7d19d95c0c320bde75314400c82f998c4ad1c73b36ba0c22ce81c8251ef97eba",
+      "url": "review7-style.css?v=84.55.14-ink1-review7-preview1"
+    },
+    {
+      "path": "structure.js",
+      "scope": "static-route-graph",
+      "sha256": "20e17d4d276af892d549d8fe1444beb8e2534e6b8c9d8b16c43f5aa2a4d5abd7",
+      "url": "structure.js?v=84.54.3"
+    },
+    {
+      "path": "tools/grade-cue-lease-cpu-palette1.mjs",
+      "scope": "reference",
+      "sha256": "294c7077e49ed763f0eaf290f1e7dad2ed782d61e9a2086a019da397e49ad60b",
+      "url": "tools/grade-cue-lease-cpu-palette1.mjs?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1-brand1-eyeupload1-measured1-cuelease2-residence1-palette1"
+    },
+    {
+      "path": "tools/review-planned-palette-dec29.mjs",
+      "scope": "reference",
+      "sha256": "eeb61fde27c62bf07e84f392b4bd8db09fd73e6dbe9ca518e1f4a6a9f4f1addb",
+      "url": "tools/review-planned-palette-dec29.mjs"
+    }
+  ],
+  "roomABInventory": {
     "head": [
       [
         "maverick-head.spz",
@@ -665,141 +892,7 @@
         "SpongeBob_V13_Bikini_Bottom_Lettering.ply",
         "454ae5fde0722c0cb2e1903c981f685f5cba1f32bae23e67700b52a1c458c960"
       ]
-    ]
-  },
-  "parent_i1_sha256": "d108cbdc7cf10c8487d58f9359a482919065f72d64b91d1a3901b6357f00bd75",
-  "parent_bridge_sha256": "bc9d2f83fc9eef9b1e20c204dd9888d1b8391e34d547f08dee6a3bcaf92fcb2a",
-  "parent_cheese1_sha256": "b711aa42a23f4e7569f913632db17ff487b0646525e1283836a3f202dd047c4e",
-  "parent_safe1_overlay_sha256": "d934bed0609e0626077e557f2ac106de5112991dce00263c3509c86b0ca5c065",
-  "soloInventory": {
-    "facej": {
-      "room": [],
-      "head": [
-        [
-          "maverick-head.spz",
-          0,
-          116112,
-          "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
-          null,
-          null
-        ]
-      ],
-      "objects": []
-    },
-    "ball": {
-      "room": [],
-      "head": [],
-      "objects": [
-        [
-          "soccer-ball.spz",
-          11,
-          198265,
-          "560ee57b2f72fe5732efe127ed5f260d118197ec5298ea027cbbf5e4beeeade1",
-          "Soccer_Ball_Filled.ply",
-          "3f2ca7d48b5f8106b7482acf6f1499e0618c92505d52feca2afe9718af56b06d"
-        ]
-      ]
-    },
-    "gira": {
-      "room": [],
-      "head": [],
-      "objects": [
-        [
-          "gira-can.spz",
-          12,
-          134403,
-          "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
-          "Gira_Can_Cylindrical.ply",
-          "8acad7a9709bb393b358c0073cb20301aba822d33259df92396a4bd2803d89f1"
-        ]
-      ]
-    },
-    "cheese": {
-      "room": [],
-      "head": [],
-      "objects": [
-        [
-          "cheese-v4.spz",
-          13,
-          62082,
-          "8d7c5d61dd759c49575c1f805a3f12e676d7c52fe030f5fac640622b89f8deb3",
-          "cheese_final_v4_label_clarity.ply",
-          "f1ac475d1c220893b6b69ccc7057fcf5295c572dbfba83228054b1312166514a"
-        ]
-      ]
-    },
-    "sponge": {
-      "room": [],
-      "head": [],
-      "objects": [
-        [
-          "sponge-v13.spz",
-          14,
-          71038,
-          "775cf33855760ae5def7afc5553a17e78df48b772f404316ececac445dc4c0b1",
-          "SpongeBob_V13_Bikini_Bottom_Lettering.ply",
-          "454ae5fde0722c0cb2e1903c981f685f5cba1f32bae23e67700b52a1c458c960"
-        ]
-      ]
-    },
-    "facei": {
-      "room": [],
-      "head": [
-        [
-          "maverick-head.spz",
-          0,
-          116112,
-          "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
-          null,
-          null
-        ]
-      ],
-      "objects": []
-    },
-    "facek": {
-      "room": [],
-      "head": [
-        [
-          "maverick-head.spz",
-          0,
-          116112,
-          "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
-          null,
-          null
-        ]
-      ],
-      "objects": []
-    },
-    "gansett": {
-      "room": [],
-      "head": [],
-      "objects": [
-        [
-          "gira-can.spz",
-          12,
-          134403,
-          "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
-          "Gira_Can_Cylindrical.ply",
-          "8acad7a9709bb393b358c0073cb20301aba822d33259df92396a4bd2803d89f1"
-        ]
-      ]
-    },
-    "guinness": {
-      "room": [],
-      "head": [],
-      "objects": [
-        [
-          "gira-can.spz",
-          12,
-          134403,
-          "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
-          "Gira_Can_Cylindrical.ply",
-          "8acad7a9709bb393b358c0073cb20301aba822d33259df92396a4bd2803d89f1"
-        ]
-      ]
-    }
-  },
-  "roomABInventory": {
+    ],
     "room": [
       [
         "room-v39-part-1-g0.spz",
@@ -953,50 +1046,137 @@
         null,
         null
       ]
-    ],
-    "head": [
-      [
-        "maverick-head.spz",
-        0,
-        116112,
-        "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
-        null,
-        null
-      ]
-    ],
-    "objects": [
-      [
-        "soccer-ball.spz",
-        11,
-        198265,
-        "560ee57b2f72fe5732efe127ed5f260d118197ec5298ea027cbbf5e4beeeade1",
-        "Soccer_Ball_Filled.ply",
-        "3f2ca7d48b5f8106b7482acf6f1499e0618c92505d52feca2afe9718af56b06d"
-      ],
-      [
-        "gira-can.spz",
-        12,
-        134403,
-        "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
-        "Gira_Can_Cylindrical.ply",
-        "8acad7a9709bb393b358c0073cb20301aba822d33259df92396a4bd2803d89f1"
-      ],
-      [
-        "cheese-v4.spz",
-        13,
-        62082,
-        "8d7c5d61dd759c49575c1f805a3f12e676d7c52fe030f5fac640622b89f8deb3",
-        "cheese_final_v4_label_clarity.ply",
-        "f1ac475d1c220893b6b69ccc7057fcf5295c572dbfba83228054b1312166514a"
-      ],
-      [
-        "sponge-v13.spz",
-        14,
-        71038,
-        "775cf33855760ae5def7afc5553a17e78df48b772f404316ececac445dc4c0b1",
-        "SpongeBob_V13_Bikini_Bottom_Lettering.ply",
-        "454ae5fde0722c0cb2e1903c981f685f5cba1f32bae23e67700b52a1c458c960"
-      ]
     ]
-  }
+  },
+  "routeBuild": "palette",
+  "soloInventory": {
+    "ball": {
+      "head": [],
+      "objects": [
+        [
+          "soccer-ball.spz",
+          11,
+          198265,
+          "560ee57b2f72fe5732efe127ed5f260d118197ec5298ea027cbbf5e4beeeade1",
+          "Soccer_Ball_Filled.ply",
+          "3f2ca7d48b5f8106b7482acf6f1499e0618c92505d52feca2afe9718af56b06d"
+        ]
+      ],
+      "room": []
+    },
+    "cheese": {
+      "head": [],
+      "objects": [
+        [
+          "cheese-v4.spz",
+          13,
+          62082,
+          "8d7c5d61dd759c49575c1f805a3f12e676d7c52fe030f5fac640622b89f8deb3",
+          "cheese_final_v4_label_clarity.ply",
+          "f1ac475d1c220893b6b69ccc7057fcf5295c572dbfba83228054b1312166514a"
+        ]
+      ],
+      "room": []
+    },
+    "facei": {
+      "head": [
+        [
+          "maverick-head.spz",
+          0,
+          116112,
+          "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
+          null,
+          null
+        ]
+      ],
+      "objects": [],
+      "room": []
+    },
+    "facej": {
+      "head": [
+        [
+          "maverick-head.spz",
+          0,
+          116112,
+          "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
+          null,
+          null
+        ]
+      ],
+      "objects": [],
+      "room": []
+    },
+    "facek": {
+      "head": [
+        [
+          "maverick-head.spz",
+          0,
+          116112,
+          "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
+          null,
+          null
+        ]
+      ],
+      "objects": [],
+      "room": []
+    },
+    "gansett": {
+      "head": [],
+      "objects": [
+        [
+          "gira-can.spz",
+          12,
+          134403,
+          "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
+          "Gira_Can_Cylindrical.ply",
+          "8acad7a9709bb393b358c0073cb20301aba822d33259df92396a4bd2803d89f1"
+        ]
+      ],
+      "room": []
+    },
+    "gira": {
+      "head": [],
+      "objects": [
+        [
+          "gira-can.spz",
+          12,
+          134403,
+          "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
+          "Gira_Can_Cylindrical.ply",
+          "8acad7a9709bb393b358c0073cb20301aba822d33259df92396a4bd2803d89f1"
+        ]
+      ],
+      "room": []
+    },
+    "guinness": {
+      "head": [],
+      "objects": [
+        [
+          "gira-can.spz",
+          12,
+          134403,
+          "d5a95c1f904f77d0090c5c0d87a5b3d13e81040f186232f75d5694abc84b5532",
+          "Gira_Can_Cylindrical.ply",
+          "8acad7a9709bb393b358c0073cb20301aba822d33259df92396a4bd2803d89f1"
+        ]
+      ],
+      "room": []
+    },
+    "sponge": {
+      "head": [],
+      "objects": [
+        [
+          "sponge-v13.spz",
+          14,
+          71038,
+          "775cf33855760ae5def7afc5553a17e78df48b772f404316ececac445dc4c0b1",
+          "SpongeBob_V13_Bikini_Bottom_Lettering.ply",
+          "454ae5fde0722c0cb2e1903c981f685f5cba1f32bae23e67700b52a1c458c960"
+        ]
+      ],
+      "room": []
+    }
+  },
+  "sourceArchive": "splat-source-r5-c035447360c9.zip",
+  "sourceCommit": "3d753ebc5a16dc16f103f22310a51e0cc8195304"
 }
