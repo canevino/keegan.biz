@@ -29,8 +29,8 @@
     "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c"
   },
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
-  "build": "r5-625413bf6903-root",
-  "cacheEpoch": "r5-625413bf6903",
+  "build": "r5-5451504bf16b-root",
+  "cacheEpoch": "r5-5451504bf16b",
   "executionStatus": "HOLD: subsequent response probes cannot establish bytes already executing",
   "manifestInventory": {
     "head": [
@@ -289,19 +289,19 @@
     {
       "path": "ball/index.html",
       "scope": "static-route-graph",
-      "sha256": "7d9d8176b11233f5211b70e23b4f4114ae9b42ec6096bf557e71043bd1755e3d",
+      "sha256": "27cd95ab0c0df0c939e9e525e4d39846b2098887b82723f4696ef484734833b5",
       "url": "ball/index.html"
     },
     {
       "path": "build-evidence.js",
       "scope": "static-route-graph",
-      "sha256": "abd05a7b35d097898814a21e2e02ec30258598116912916d0cd5e298e337b534",
-      "url": "build-evidence.js?v=r5-625413bf6903"
+      "sha256": "269a49bdbe8bf4e404654e8c5520d6bbaeab096e6ee48400a0771e6bb29ef446",
+      "url": "build-evidence.js?v=r5-5451504bf16b"
     },
     {
       "path": "cheese/index.html",
       "scope": "static-route-graph",
-      "sha256": "1124c689fd66ccd49624c9255d300cc89756dfe78da4e1208edef32702ccb0b4",
+      "sha256": "5414cd006ebfc173e33355893b5bd7d8dade6af995cd803e90131e12fdd282ae",
       "url": "cheese/index.html"
     },
     {
@@ -337,8 +337,8 @@
     {
       "path": "engine/continuity.js",
       "scope": "static-route-graph",
-      "sha256": "a8bf5a0846eedefee99703c139ff39a1ab896dc847a1be0528d1b61372d42a28",
-      "url": "engine/continuity.js?v=r5-625413bf6903"
+      "sha256": "d4699d546b7247bcfbd0d2c32683c31c392e52363f6ff4f4dc584b186e094a2e",
+      "url": "engine/continuity.js?v=r5-5451504bf16b"
     },
     {
       "path": "engine/decoder.js",
@@ -351,6 +351,12 @@
       "scope": "static-route-graph",
       "sha256": "d1d1a1ac89bae0fca4149a61c4059ce0157797a64850653e76cfdf4b2a3084eb",
       "url": "engine/director.js?v=84.54.3"
+    },
+    {
+      "path": "engine/effects.js",
+      "scope": "reference",
+      "sha256": "42a6e8934df14975b0b4f82528ec3870e47ad31951654ca488ab3947ae87ea35",
+      "url": "engine/effects.js?v=84.55.8-i2a-ball1-visual2"
     },
     {
       "path": "engine/effects.js",
@@ -379,8 +385,14 @@
     {
       "path": "engine/guided-particle-study.js",
       "scope": "static-route-graph",
-      "sha256": "49e6499eb60a4b835b900f8869f11a7890777e16e9d591ef838ee24147255e3a",
-      "url": "engine/guided-particle-study.js?v=r5-625413bf6903"
+      "sha256": "20c7fca7d7475659ecddc52b5fb31cca131508267070eb438a18f3880348fe2f",
+      "url": "engine/guided-particle-study.js?v=r5-5451504bf16b"
+    },
+    {
+      "path": "engine/head-pigment-policy.js",
+      "scope": "static-route-graph",
+      "sha256": "e4297bcfb012bf02df817f1c29e285f5a40ed49cfcca2ca44adb929fc4d09d8a",
+      "url": "engine/head-pigment-policy.js?v=r5-5451504bf16b"
     },
     {
       "path": "engine/lighting.js",
@@ -433,8 +445,8 @@
     {
       "path": "engine/routes.js",
       "scope": "static-route-graph",
-      "sha256": "2a82578a02738809bb6d3fe4870c366a8ae2bb1128209e31dd978b46f04fd4ee",
-      "url": "engine/routes.js?v=84.55.9-sponge1"
+      "sha256": "da588765b90646838f812512ab6d240f38b8d7f8dddfd2aac106b1cd1c29c8b0",
+      "url": "engine/routes.js?v=r5-5451504bf16b"
     },
     {
       "path": "engine/scene-mix.js",
@@ -445,14 +457,14 @@
     {
       "path": "engine/scene.js",
       "scope": "static-route-graph",
-      "sha256": "c9d9448249adf600655a0c131c4d56e68d55f51f0e9ea275aa09fa5e89b4d353",
-      "url": "engine/scene.js?v=r5-625413bf6903"
+      "sha256": "e6b18737919e025d1710eaddfd49d9b979bfc78a236b11e5bed20ec461e100f2",
+      "url": "engine/scene.js?v=r5-5451504bf16b"
     },
     {
       "path": "engine/shaders.js",
       "scope": "static-route-graph",
-      "sha256": "a637ca56e700ce3674d67a740112deec8c4f879fbc06533ab1dcb39065c99f4e",
-      "url": "engine/shaders.js?v=r5-e0eb277308cf"
+      "sha256": "fa9d70911252a54e4e9bebd83ed3a16bdaaed8866fb9c213b38c6c0bd10029cd",
+      "url": "engine/shaders.js?v=r5-5451504bf16b"
     },
     {
       "path": "engine/solo-route.js",
@@ -463,8 +475,8 @@
     {
       "path": "engine/sorter.js",
       "scope": "static-route-graph",
-      "sha256": "561398a9da651abee3fab734a276d3837b420df0144f0ce088dd56248514670d",
-      "url": "engine/sorter.js?v=r5-762aa9598ac0"
+      "sha256": "7e1224ba800352457d1c83b970c7a9f9d53826c7054319a2d8bc6d04c638e77b",
+      "url": "engine/sorter.js?v=r5-5451504bf16b"
     },
     {
       "path": "engine/visual-test.js",
@@ -493,19 +505,19 @@
     {
       "path": "facej/index.html",
       "scope": "static-route-graph",
-      "sha256": "0249a4471e956002c1112113a0f0d8873934c14c884ab6938c78ad0738904790",
+      "sha256": "de5551d57bf806dd8befda659f93e4c91c6a43e3084f93575a5113890dd116fb",
       "url": "facej/index.html"
     },
     {
       "path": "gira/index.html",
       "scope": "static-route-graph",
-      "sha256": "b582e3ba808a57f58ffd8ae0ab143c50460f584ffbc6cce266f182b25f9129a1",
+      "sha256": "ce54665c6ef1bad7268755c4fb75bf66aa69494425a7766d8c6eb7d907c77acd",
       "url": "gira/index.html"
     },
     {
       "path": "index.html",
       "scope": "static-route-graph",
-      "sha256": "74a94b954ec2a5260c7a1dc3fe137a6dfd0f1ef8d1dbb6b54dc722e7214f103e",
+      "sha256": "2a673b528aebd146460f33392cd07574ada408b9a54e2822cf6a92922bceaf3c",
       "url": "index.html"
     },
     {
@@ -558,6 +570,12 @@
     },
     {
       "path": "music.js",
+      "scope": "reference",
+      "sha256": "0d338aeddd109e006062ddbab3a355c75a6c5e9c567b93a7cf0a43a11884e290",
+      "url": "music.js?v=r5-35a195a294ac"
+    },
+    {
+      "path": "music.js",
       "scope": "static-route-graph",
       "sha256": "0d338aeddd109e006062ddbab3a355c75a6c5e9c567b93a7cf0a43a11884e290",
       "url": "music.js?v=r5-625413bf6903"
@@ -589,14 +607,14 @@
     {
       "path": "privacy.html",
       "scope": "reference",
-      "sha256": "391e7f102d24ca008b943ca79cb27e8ff7206bc906fdd5a011ba9e4b9576800b",
+      "sha256": "48484204228e8e2a446d895f165e44d418da77f5b3c6da5374477b53e282f060",
       "url": "privacy.html"
     },
     {
       "path": "r1-worker.js",
       "scope": "static-route-graph",
-      "sha256": "c7f028a7b939cb58e9d3b68fec83e07afde7504c76d4e61d380eedfbde2506a1",
-      "url": "r1-worker.js?v=r5-762aa9598ac0"
+      "sha256": "e77d8859701c0ee91cb690e36ebdc2d10173494c03111576f012e95f09e1f94b",
+      "url": "r1-worker.js?v=r5-5451504bf16b"
     },
     {
       "path": "rhythm-worker.js",
@@ -607,31 +625,31 @@
     {
       "path": "scene.js",
       "scope": "static-route-graph",
-      "sha256": "4a11026c636f072832d0199de0fc05f56c86d5f959546f9bfb8846426061db1b",
-      "url": "scene.js?v=r5-625413bf6903"
+      "sha256": "2bdade612f5be04f305bff79b9a5bd163cfeed24b833401ea43701ab67cdfae8",
+      "url": "scene.js?v=r5-5451504bf16b"
     },
     {
       "path": "source.html",
       "scope": "reference",
-      "sha256": "e875597563b438d204fcc42fc35686fcf0010fb536300662c47c0366301119a6",
-      "url": "source.html?v=r5-625413bf6903"
+      "sha256": "00ec56c3444c5e49779f32d03510bb034baefe7a2e3008a23775c72b93ed9320",
+      "url": "source.html?v=r5-5451504bf16b"
     },
     {
       "path": "source.html",
       "scope": "reference",
-      "sha256": "e875597563b438d204fcc42fc35686fcf0010fb536300662c47c0366301119a6",
+      "sha256": "00ec56c3444c5e49779f32d03510bb034baefe7a2e3008a23775c72b93ed9320",
       "url": "source.html?v=r5-762aa9598ac0"
     },
     {
       "path": "source.html",
       "scope": "reference",
-      "sha256": "e875597563b438d204fcc42fc35686fcf0010fb536300662c47c0366301119a6",
+      "sha256": "00ec56c3444c5e49779f32d03510bb034baefe7a2e3008a23775c72b93ed9320",
       "url": "source.html?v=r5-e0eb277308cf"
     },
     {
       "path": "sponge/index.html",
       "scope": "static-route-graph",
-      "sha256": "2091d7054f2059b5fa7fddbeaf465f9ff9236a5f5d8c75a5850e21138b728e94",
+      "sha256": "0b6452013aa3d892195a18db6981440e13b5369b97e16064e2c431d7fe8767c4",
       "url": "sponge/index.html"
     },
     {
@@ -655,8 +673,8 @@
     {
       "path": "worker.js",
       "scope": "reference",
-      "sha256": "c9d8c219c8cd2dec0acae58b6c61e01c7225004c4f6fb75c4ddba9bd945b9a3c",
-      "url": "worker.js?v=r5-762aa9598ac0"
+      "sha256": "d8f9b297e5ec1249d0d4f228874dbdb67240d8edc9dc5ca344fb8922428486b2",
+      "url": "worker.js?v=r5-5451504bf16b"
     }
   ],
   "routeBuild": "root",
@@ -732,6 +750,6 @@
       "room": []
     }
   },
-  "sourceArchive": "splat-source-r5-625413bf6903.zip",
-  "sourceCommit": "fef2a0a74b56d19a60cab7c3d429efcf120bd231"
+  "sourceArchive": "splat-source-r5-5451504bf16b.zip",
+  "sourceCommit": "b78dc38e19363c2b96c68cea04a1a449cb32844c"
 }

@@ -29,8 +29,8 @@
     "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c"
   },
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
-  "build": "r5-625413bf6903-review7",
-  "cacheEpoch": "r5-625413bf6903",
+  "build": "r5-5451504bf16b-review7",
+  "cacheEpoch": "r5-5451504bf16b",
   "executionStatus": "HOLD: subsequent response probes cannot establish bytes already executing",
   "manifestInventory": {
     "head": [
@@ -282,8 +282,8 @@
     {
       "path": "engine/continuity.js",
       "scope": "static-route-graph",
-      "sha256": "a8bf5a0846eedefee99703c139ff39a1ab896dc847a1be0528d1b61372d42a28",
-      "url": "engine/continuity.js?v=r5-625413bf6903"
+      "sha256": "d4699d546b7247bcfbd0d2c32683c31c392e52363f6ff4f4dc584b186e094a2e",
+      "url": "engine/continuity.js?v=r5-5451504bf16b"
     },
     {
       "path": "engine/decoder.js",
@@ -354,8 +354,8 @@
     {
       "path": "engine/review7-objects.js",
       "scope": "static-route-graph",
-      "sha256": "d1cf87d50ac7472f49632107458df58afab3a2b01bd9b31706748b322e569942",
-      "url": "engine/review7-objects.js?v=84.55.14-ink1-review7-preview1"
+      "sha256": "6630bb7c1b800f3a03a1b450b7e919a28c6a9337e6b0de2ce3cd74b9c8a8df75",
+      "url": "engine/review7-objects.js?v=r5-5451504bf16b"
     },
     {
       "path": "engine/review7-policy.js",
@@ -372,8 +372,8 @@
     {
       "path": "engine/review7-scene.js",
       "scope": "static-route-graph",
-      "sha256": "e21ffb59fb8da0585daff5fdde949c1e9963e7f49141512b25d41edb36a0e7a3",
-      "url": "engine/review7-scene.js?v=r5-625413bf6903"
+      "sha256": "3953a76ece85f08dcce02baca0511dfb146cbb5978669d69fbda5e5258659a0c",
+      "url": "engine/review7-scene.js?v=r5-5451504bf16b"
     },
     {
       "path": "engine/review7-shaders.js",
@@ -402,14 +402,14 @@
     {
       "path": "engine/routes.js",
       "scope": "static-route-graph",
-      "sha256": "2a82578a02738809bb6d3fe4870c366a8ae2bb1128209e31dd978b46f04fd4ee",
-      "url": "engine/routes.js?v=84.55.9-sponge1"
+      "sha256": "da588765b90646838f812512ab6d240f38b8d7f8dddfd2aac106b1cd1c29c8b0",
+      "url": "engine/routes.js?v=r5-5451504bf16b"
     },
     {
       "path": "engine/sorter.js",
       "scope": "static-route-graph",
-      "sha256": "561398a9da651abee3fab734a276d3837b420df0144f0ce088dd56248514670d",
-      "url": "engine/sorter.js?v=r5-762aa9598ac0"
+      "sha256": "7e1224ba800352457d1c83b970c7a9f9d53826c7054319a2d8bc6d04c638e77b",
+      "url": "engine/sorter.js?v=r5-5451504bf16b"
     },
     {
       "path": "engine/wada.js",
@@ -510,8 +510,14 @@
     {
       "path": "review7-build-evidence.js",
       "scope": "static-route-graph",
-      "sha256": "f350f19aa9d3fa9ed377d859dbedb069bf9a17d32bd8e9891a1ba2df5dd2f842",
-      "url": "review7-build-evidence.js?v=r5-625413bf6903"
+      "sha256": "a4db3b89d40a938e1a616dfb7f226fc993389c1f4498a01bee47ed65daaf7308",
+      "url": "review7-build-evidence.js?v=r5-5451504bf16b"
+    },
+    {
+      "path": "review7-music.js",
+      "scope": "reference",
+      "sha256": "7bf964a214fa215ab7746bbb577f539d7fddec734aafeaf15f759bd57bca1158",
+      "url": "review7-music.js?v=r5-35a195a294ac"
     },
     {
       "path": "review7-music.js",
@@ -522,31 +528,31 @@
     {
       "path": "review7-privacy.html",
       "scope": "reference",
-      "sha256": "589a21e6573f55260fa8e295bbe18551b7eefe904526343bcaaddee4a5e337fd",
+      "sha256": "9187e1bde6553a7e135de350687604a935597a04b9ac2c9aebdf8d2c2ae2c1aa",
       "url": "review7-privacy.html"
     },
     {
       "path": "review7-scene.js",
       "scope": "static-route-graph",
-      "sha256": "e6cd863c456a999d58f8e63a9991e1f3de7c92b47dbceafcaaa691f005d697b3",
-      "url": "review7-scene.js?v=r5-625413bf6903"
+      "sha256": "1205ca4c4a6a3914496853f6cf4ee5bd4f1d9bea40cfbabee1747a6a264fc03b",
+      "url": "review7-scene.js?v=r5-5451504bf16b"
     },
     {
       "path": "review7-source.html",
       "scope": "reference",
-      "sha256": "709bd0a8d275a45ec5cbc2bb8f18ce08de87cad1f582f09e27a8a976f05f7159",
-      "url": "review7-source.html?v=r5-625413bf6903"
+      "sha256": "a8a7315ae3258dfa63791f14766f87f8d13ec2fb614e21c74e5f7e0ac6d65653",
+      "url": "review7-source.html?v=r5-5451504bf16b"
     },
     {
       "path": "review7-source.html",
       "scope": "reference",
-      "sha256": "709bd0a8d275a45ec5cbc2bb8f18ce08de87cad1f582f09e27a8a976f05f7159",
+      "sha256": "a8a7315ae3258dfa63791f14766f87f8d13ec2fb614e21c74e5f7e0ac6d65653",
       "url": "review7-source.html?v=r5-762aa9598ac0"
     },
     {
       "path": "review7-source.html",
       "scope": "reference",
-      "sha256": "709bd0a8d275a45ec5cbc2bb8f18ce08de87cad1f582f09e27a8a976f05f7159",
+      "sha256": "a8a7315ae3258dfa63791f14766f87f8d13ec2fb614e21c74e5f7e0ac6d65653",
       "url": "review7-source.html?v=r5-e0eb277308cf"
     },
     {
@@ -564,61 +570,61 @@
     {
       "path": "review7/ball/index.html",
       "scope": "static-route-graph",
-      "sha256": "f8504411b87c87f57635701fca1f82e892fc41ba9e42fca7822d42ce968ea013",
+      "sha256": "1c2ed23cfa4fc116c080fe113efb0d44ef313e97bb07a718f6ac8e56190a0c9f",
       "url": "review7/ball/index.html"
     },
     {
       "path": "review7/cheese/index.html",
       "scope": "static-route-graph",
-      "sha256": "0a5530f8a82bfed7a90d8492a34385d118d7058335de7364a6dbd63614192ad4",
+      "sha256": "ced9d92079505e5d1e7f0cd11f49d14eba74de56704b25e8e8f9b0aab67c7710",
       "url": "review7/cheese/index.html"
     },
     {
       "path": "review7/facei/index.html",
       "scope": "static-route-graph",
-      "sha256": "777ae213fdfe9a4d6c27aaf36c96f4fd3c5bfa8c8233546e5ec1a1bd835b5847",
+      "sha256": "175a74f901e151cb9dbcee7074a49b82cdae2c787c82e9dbeda4564344185431",
       "url": "review7/facei/index.html"
     },
     {
       "path": "review7/facej/index.html",
       "scope": "static-route-graph",
-      "sha256": "eb330ae773feab19b03b92b712f50aa7ea20842044b201c0adbbfa4d086444e3",
+      "sha256": "be791df6dbfa69db388c69b00ed82b02ac2bfad76bd20424af567ce7c84c9513",
       "url": "review7/facej/index.html"
     },
     {
       "path": "review7/facek/index.html",
       "scope": "static-route-graph",
-      "sha256": "944d81f9b7b3299065658908d7bb34af14e00bff531fd84aad0b200b5d06a0d6",
+      "sha256": "7e20356db5b54c57b90f5b355ac55490762b09d4ca166f8db2d9cd93c252d791",
       "url": "review7/facek/index.html"
     },
     {
       "path": "review7/gansett/index.html",
       "scope": "static-route-graph",
-      "sha256": "a5e51cf73035bab22b54df4c3af7f736156c9f153bd61e06ed55b9463396a6bf",
+      "sha256": "34179b856397e89fc031c152f8648e5a7d020c527233b0a74713c15807cd7cb2",
       "url": "review7/gansett/index.html"
     },
     {
       "path": "review7/gira/index.html",
       "scope": "static-route-graph",
-      "sha256": "cce89e15d16b9da9aea35b3b1f6d0b1ce36cd05223ccaa5563c6dc3ea30aea64",
+      "sha256": "b14fd7de70789c5a447194b95c633eea9606fc2f983916644bb0e8bfb933c437",
       "url": "review7/gira/index.html"
     },
     {
       "path": "review7/guinness/index.html",
       "scope": "static-route-graph",
-      "sha256": "bb1be4ae74c19075d7919ca9140b547a7d36bbcc7c9d4bb0cf5b26b1cb61190e",
+      "sha256": "9b58c3ce961bbc1692c66470f7e9d7a3d2cc702fda0e77644961953151d18002",
       "url": "review7/guinness/index.html"
     },
     {
       "path": "review7/index.html",
       "scope": "static-route-graph",
-      "sha256": "60587f1ec4d84882782d7225db313112787c71eab567f3a83ff7e700e97c381c",
+      "sha256": "f9a56bfc96daac4c34092e5fbb2ee619dff5d055f7cb485d441a6fab8b342239",
       "url": "review7/index.html"
     },
     {
       "path": "review7/sponge/index.html",
       "scope": "static-route-graph",
-      "sha256": "9cf1b33f12269de4cafc6772aff4e4e00cce4accaaa26a5b87360292127e0541",
+      "sha256": "b64ead392b45b57f690233f4bef52509dc2681cccca37326884a31c38063ca44",
       "url": "review7/sponge/index.html"
     },
     {
@@ -636,8 +642,8 @@
     {
       "path": "worker.js",
       "scope": "static-route-graph",
-      "sha256": "c9d8c219c8cd2dec0acae58b6c61e01c7225004c4f6fb75c4ddba9bd945b9a3c",
-      "url": "worker.js?v=r5-762aa9598ac0"
+      "sha256": "d8f9b297e5ec1249d0d4f228874dbdb67240d8edc9dc5ca344fb8922428486b2",
+      "url": "worker.js?v=r5-5451504bf16b"
     }
   ],
   "routeBuild": "review7",
@@ -769,6 +775,6 @@
       "room": []
     }
   },
-  "sourceArchive": "splat-source-r5-625413bf6903.zip",
-  "sourceCommit": "fef2a0a74b56d19a60cab7c3d429efcf120bd231"
+  "sourceArchive": "splat-source-r5-5451504bf16b.zip",
+  "sourceCommit": "b78dc38e19363c2b96c68cea04a1a449cb32844c"
 }
