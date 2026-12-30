@@ -729,8 +729,9 @@ export function createEffects(gl,link,vs,vao,$){const jersey=createJerseyRendere
  function run(name,tex,out,sz,values={},textures={}){const p=programs[name];if(name==='copy')values={beatSaturation:0,beatIllumination:0,...values};gl.bindFramebuffer(gl.FRAMEBUFFER,out?.fb||null);gl.viewport(0,0,out?.w||w,out?.h||h);gl.useProgram(p);gl.bindVertexArray(vao);let unit=5;for(const [k,t] of Object.entries({image:tex,...textures})){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(U(p,k),unit++);}gl.uniform2f(U(p,'size'),...sz);for(const [k,v] of Object.entries(values)){let l=U(p,k);if(k==='fx[0]'||k==='glyphCoverage[0]')gl.uniform1fv(l,v);else if(Array.isArray(v)){if(v.length===2)gl.uniform2fv(l,v);else gl.uniform3fv(l,v);}else if(['vertical','order','metric','runLength','glyphRow','ditherMode','keyframe','diagnostic','previousFlowReady'].includes(k))gl.uniform1i(l,v);else gl.uniform1f(l,v);}gl.drawArrays(gl.TRIANGLES,0,3);}
 let asciiStudyFailed=false,asciiToneFailed=false;
 function asciiStudyAvailable(){return !asciiStudyFailed;}
-function renderAsciiStudy(tex,coverage,amount,style='ascii',previewBg=[0,0,0]){
- const row=asciiStudyStyleRow(style);if(asciiStudyFailed||row<0||!Number.isFinite(amount)||amount<=0)return false;
+function renderAsciiStudy(tex,coverage,amount,style='ascii',previewBg=[0,0,0],gauge=1){
+ const row=asciiStudyStyleRow(style);if(asciiStudyFailed||row<0||!Number.isFinite(amount)||amount<=0||!tex||!coverage||!glyphs||gl.isContextLost())return false;
+ const cellPx=Math.max(6,Math.min(24,Math.max(8,Math.min(18,h/48))*(Number.isFinite(gauge)?Math.max(.8,Math.min(1.35,gauge)):1)));
  const bg=Array.isArray(previewBg)&&previewBg.length===3&&previewBg.every(v=>Number.isFinite(v)&&v>=0&&v<=1)?previewBg:[0,0,0];
  const calibrated=asciiCoverage?.[row];
  if(gl.isContextLost())return false;
@@ -738,15 +739,20 @@ function renderAsciiStudy(tex,coverage,amount,style='ascii',previewBg=[0,0,0]){
   if(!tex||!coverage)return false;
   try{
    if(!programs.asciiTone)programs.asciiTone=link(vs,asciiToneFS);
-   run('asciiTone',tex,null,[w,h],{asciiAmount:Math.min(1,amount),cellPx:Math.max(8,Math.min(18,h/48)),glyphRow:row,previewBg:bg,emojiOriginal:style==="emoji-original"?1:0,'glyphCoverage[0]':calibrated},{glyphs,coverageTex:coverage});
+   run('asciiTone',tex,null,[w,h],{asciiAmount:Math.min(1,amount),cellPx,glyphRow:row,previewBg:bg,emojiOriginal:style==="emoji-original"?1:0,'glyphCoverage[0]':calibrated},{glyphs,coverageTex:coverage});
    if(gl.isContextLost())return false;
    if(gl.getError()!==gl.NO_ERROR)throw Error('Calibrated ASCII draw failed');
    return true;
   }catch(error){asciiToneFailed=true;console.warn('Calibrated ASCII unavailable; using original',error);if(gl.isContextLost())return false;}
  }
- if(!programs.asciiStudy){try{programs.asciiStudy=link(vs,asciiReplaceFS);}catch(error){asciiStudyFailed=true;console.warn('ASCII shader unavailable',error);return false;}}
- run('asciiStudy',tex,null,[w,h],{asciiAmount:Math.min(1,amount),cellPx:Math.max(8,Math.min(18,h/48)),glyphRow:row,previewBg:bg,emojiOriginal:style==="emoji-original"?1:0},{glyphs,coverageTex:coverage});
- return true;
+ try{
+  if(gl.isContextLost())return false;
+  if(!programs.asciiStudy)programs.asciiStudy=link(vs,asciiReplaceFS);
+  run('asciiStudy',tex,null,[w,h],{asciiAmount:Math.min(1,amount),cellPx,glyphRow:row,previewBg:bg,emojiOriginal:style==="emoji-original"?1:0},{glyphs,coverageTex:coverage});
+  if(gl.isContextLost())return false;
+  if(gl.getError()!==gl.NO_ERROR)throw Error('ASCII draw failed');
+  return true;
+ }catch(error){asciiStudyFailed=true;console.warn('ASCII shader unavailable',error);return false;}
 }
 let inkCutoutFailed=false;
 let printPlateFailed=false;
