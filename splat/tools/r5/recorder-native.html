@@ -1,0 +1,13 @@
+<!doctype html><!-- Synthetic canvas/PNG/receipt lifecycle exercise; no real source or native viewer acceptance. --><canvas id="c" width="16" height="16"></canvas><script type="module">
+import {createCuratedEvidence} from '../../engine/curated-evidence.js';
+let t=0;const r=createCuratedEvidence({chapters:[{step:{duration:30}}]},'/fixture/',{clock:()=>t,id:()=> 'synthetic-recorder'});
+const owner={},active={owner,serial:1,epoch:1,identity:{rows:[{file:'fixture',sha256:'a'.repeat(64)}],manifestSHA256:'b'.repeat(64)}},ticket={load:active,worker:owner,epoch:1,serial:1,generation:1,seq:1,count:30};
+r.upload(ticket,active);const beforeUploadTick=r.canTick(0);
+const cv=document.querySelector('#c'),g=cv.getContext('2d');g.fillStyle='#fdb913';g.fillRect(0,0,16,16);
+const state={index:0,age:1.8,running:true,finished:false},meta={frame:1,mode:'source',intentional:false,contextLost:false,captureAllowed:true,scene:'head',subject:'j',requestedFx:[],glLost:()=>false};
+t=100;r.frame(ticket,state,meta,cv);const afterDraw=r.canTick(0);
+t=116;r.tick(state,{...state,age:1.816},.016,false,false);
+r.pause();const afterPause=r.canTick(0);
+t=200;r.frame(ticket,{...state,age:1.816},{...meta,frame:2},cv);const resumed=r.canTick(0);t=800;const stale=r.canTick(0);r.retire();const retired=r.canTick(0);
+const e=await r.evidence();window.result={beforeUploadTick,afterDraw,afterPause,resumed,stale,retired,events:e.events,invalid:e.invalid};
+</script>
