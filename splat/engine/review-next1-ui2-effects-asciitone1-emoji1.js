@@ -274,12 +274,20 @@ void main(){
  vec2 grid=rot*p/pitch,tile=floor(grid)+.5;vec2 samplePx=transpose(rot)*tile*pitch;
  float cellA=occ(samplePx/size);float dotTone=cellA>.035?inkTone(samplePx/size):l;
  float dotRadius=.08+.40*sqrt(clamp(1.-dotTone,0.,1.));float dotMask=1.-smoothstep(dotRadius-.065,dotRadius+.065,length(fract(grid)-.5));
- float seam=uv.x-.52+.12*(uv.y-.5)+.045*sin(uv.y*11.)+.024*(grain(p/30.)-.5);
- float screenRegion=smoothstep(-.07,.08,seam)*smoothstep(.12,.36,l)*(1.-smoothstep(.83,.98,l));
- vec3 screenInk=mix(sheet,mix(vec3(.055,.085,.12),ink,.46),dotMask);vec3 printed=mix(ink,screenInk,screenRegion*.86);
- // Local torn paper strip actually covers the underlying ink.
- float stripCenter=.10+.025*sin(uv.y*9.+.5);float strip=1.-smoothstep(.008,.027,abs(seam-stripCenter+tear.x/size.x));
- float stripGate=smoothstep(.28,.45,uv.y)*(1.-smoothstep(.77,.90,uv.y));float paperOcclusion=strip*stripGate*smoothstep(.22,.6,l);
+ // Broader source-tone neighborhoods form cut-paper islands rather than a viewport split.
+ vec2 span=vec2(size.y*.045)/size;
+ vec2 offsets[4]=vec2[4](vec2(span.x,0.),vec2(-span.x,0.),vec2(0.,span.y),vec2(0.,-span.y));
+ float totalTone=l*2.,totalWeight=2.;
+ for(int i=0;i<4;i++){vec2 qUV=uv+offsets[i];float w=maskAt(qUV);totalTone+=inkTone(qUV)*w;totalWeight+=w;}
+ float localTone=totalTone/totalWeight;
+ vec2 field=p/max(size.y,1.)+vec2(.006*sin(t*.09),.006*cos(t*.08));
+ float island=grain(field*7.+vec2(12.,38.))*.68+grain(field*13.+vec2(31.,8.))*.32;
+ float cut=localTone*.65+island*.35;
+ float screenRegion=smoothstep(.34,.39,cut)*(1.-smoothstep(.58,.66,cut))*smoothstep(.42,.59,island)*smoothstep(.10,.24,l)*(1.-smoothstep(.84,.98,l));
+ vec3 screenInk=mix(sheet,mix(vec3(.055,.085,.12),ink,.46),dotMask);vec3 printed=mix(ink,screenInk,screenRegion*.91);
+ // Thin paper fragments follow selected tonal island boundaries, not a fixed vertical strip.
+ float strip=1.-smoothstep(.007,.022,abs(cut-.57));
+ float paperOcclusion=strip*smoothstep(.62,.75,island)*smoothstep(.34,.54,l);
  printed=mix(printed,sheet*.91,paperOcclusion*.80);
  vec2 d=vec2(scale*1.7)/size;
  float edge=smoothstep(.06,.63,a-min(min(occ(uv+vec2(d.x,0.)),occ(uv-vec2(d.x,0.))),min(occ(uv+vec2(0.,d.y)),occ(uv-vec2(0.,d.y)))));
