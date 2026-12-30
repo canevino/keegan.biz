@@ -57,9 +57,15 @@ export function createBallYearTransition({ball,width,height,target,makeCanvas=()
   return {canvas:out,stage:'explosion',matched:T.length,sourceCells:S.length,yearCells:T.length,phase:p};
  }
  function dissolve(progress){
- const p=clamp(progress);if(p===0)return {canvas:endpoint,stage:'year',remaining:T.length};g.clearRect(0,0,width,height);if(p===1)return {canvas:out,stage:'dissolved',remaining:0};let remaining=0;
- for(const c of T.slice().sort((a,b)=>b.y-a.y||b.x-a.x)){const v=Math.sin(c.x*12.9898+c.y*78.233)*43758.5453,rank=v-Math.floor(v),local=clamp((rank-p+.15)/.15);if(local<=0)continue;g.globalAlpha=local;targetTile(g,c,c.x,c.y,1);remaining++;}
- g.globalAlpha=1;return {canvas:out,stage:'dissolve',remaining};
+ const p=clamp(progress);if(p===0)return {canvas:endpoint,stage:'year',remaining:T.length,moved:0};g.clearRect(0,0,width,height);if(p===1)return {canvas:out,stage:'dissolved',remaining:0,moved:T.length};
+ const minY=Math.min(...T.map(c=>c.y)),maxY=Math.max(...T.map(c=>c.y)),minX=Math.min(...T.map(c=>c.x)),maxX=Math.max(...T.map(c=>c.x));let remaining=0,moved=0;
+ // The actual glyph cells release in a connected lower-to-upper course wave, then flow outward and down.
+ for(const c of T.slice().sort((a,b)=>b.y-a.y||b.x-a.x)){
+  const u=(c.x-minX)/Math.max(1,maxX-minX),v=(c.y-minY)/Math.max(1,maxY-minY),wave=.07+.57*(1-v)+.09*Math.sin(u*Math.PI*4)**2,start=Math.min(.79,wave),q=ease(clamp((p-start)/(1-start))),drift=q*q,fade=1-ease((q-.70)/.30);
+  if(fade<=0)continue;const left=c.x-width/2,group=Math.floor((c.x-minX)/(target.pitch*4)),dx=left*.48*drift+Math.sin(group*.91)*target.pitch*5*drift,dy=height*(.24*drift+.06*q),scale=1-.38*ease((q-.5)/.5);
+  const x=c.x+dx,y=c.y+dy,r=q>.6?(group%4===0?4:3):c.role;g.globalAlpha=fade;targetTile(g,r===c.role?c:{...c,role:r},x,y,scale);remaining++;if(q>.005)moved++;
+ }
+ g.globalAlpha=1;return {canvas:out,stage:'dispersal',remaining,moved};
  }
  return {render,dissolve,endpoint,mapping,receipt:{sourceCells:S.length,targetCells:T.length,assigned:T.length,unused:S.length-T.length,supportedPixels:supported,partitionExact,sourceRoleCount:f.cells.reduce((a,c)=>(a[c.role]=(a[c.role]||0)+1,a),{}),targetPitch:target.pitch,sourcePitch:f.pitch}};
 }

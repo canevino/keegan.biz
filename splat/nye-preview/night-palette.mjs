@@ -6,3 +6,5 @@ export const NIGHT_PALETTES=Object.freeze({
 });
 export const nightPalette=id=>NIGHT_PALETTES[id]||NIGHT_PALETTES.midnight;
 export const yearPalette=id=>{let p=nightPalette(id);return [p[0],p[4],p[5],p[3],p[1],p[2]];};
+
+export const countdownPalette=id=>{let p=yearPalette(id);p[2]='f8ebce';p[3]='e5a747';return p;};
