@@ -1,0 +1,22 @@
+<!doctype html><!-- Synthetic direct renderer exercise, not protected-route or real scan acceptance. --><canvas id="c" width="240" height="160"></canvas><script type="module">
+import {createEffects} from '../../engine/review-next1-ui2-effects-asciitone1-emoji1.js';
+const cv=document.querySelector('canvas'),W=cv.width,H=cv.height,gl=cv.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true});
+const compile=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh;};
+const link=(v,f)=>{const p=gl.createProgram(),a=compile(gl.VERTEX_SHADER,v),b=compile(gl.FRAGMENT_SHADER,f);gl.attachShader(p,a);gl.attachShader(p,b);gl.linkProgram(p);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p;};
+const vs=`#version 300 es
+precision highp float;out vec2 uv;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
+const eff=createEffects(gl,link,vs,gl.createVertexArray(),()=>({value:0,checked:false}));eff.resize(W,H);gl.disable(gl.BLEND);
+const source=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,source);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+const data=new Uint8Array(W*H*4),pixels=new Uint8Array(data.length);
+const owner=[{}, {}, 0, {},'j',source,'0:0','idle',null];
+function raw(i){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=(y*W+x)*4,n=x-i*2;
+ const box=n>20&&n<160&&y>20&&y<140;const cell=((Math.floor(n/8)+Math.floor(y/8))&1);
+ const c=box?(cell?[225,35,25]:[35,200,110]):[10,25,70];data.set([...c,255],k);}
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,source);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
+}
+const frame=()=>new Promise(requestAnimationFrame);const counts={},samples=[];let changed=0,seedExact=false,holdExact=null;
+for(let i=0;i<45;i++){await frame();raw(i);const result=eff.renderCodecStudy(source,.9,10+i/30,1+i/30,owner,{eligible:true,frame:i+1,sortEpoch:1,sortPending:i%3===0});counts[result]=(counts[result]||0)+1;if(i%6===0||i===44){gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,pixels);let d=0;for(let k=0;k<pixels.length;k+=4)if(pixels[k]!==data[k]||pixels[k+1]!==data[k+1]||pixels[k+2]!==data[k+2])d++;samples.push({i,result,changed:d});changed=Math.max(changed,d);if(i===0)seedExact=d===0;}}
+gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,pixels);const old=pixels.slice();const d=eff.renderCodecStudy(source,.9,10+44/30,1+44/30,owner,{eligible:true,frame:46,sortEpoch:1,sortPending:true});
+gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,pixels);holdExact=old.every((v,i)=>v===pixels[i]);
+window.result={counts,samples,peakChanged:changed,seedExact,duplicate:d,holdExact,available:eff.codecAvailable(),error:gl.getError()};
+</script>
