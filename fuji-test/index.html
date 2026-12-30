@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-LcFO5Sk1ZrcqZ14ZR9TeS9AQcISw9WdZvE7uiG912aI=' 'sha256-XUEWpKuQAyohkBZO0nFW7q2i6TwXgrK8JgQZo0TqTI4='; script-src-attr 'none'; style-src 'self' 'sha256-1S/ev6TqaKE4/KET5p7W/xeUlJAF4/oWo2ur30+0gvk=' 'sha256-K6eZV5GtYbrYGSTP3IFEbQ4Ysx+vGbX9TdeHzlIsubI='; style-src-attr 'none'; img-src 'self'; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>fuji test | keegan.biz</title>
   <meta name="description" content="Fuji rehearsal test: verified score playback and the original interactive photograph.">
@@ -221,13 +222,15 @@
 .photo-how-card h3{letter-spacing:0;line-height:1.2;margin-right:48px}
 .photo-how-card p{font-size:16px;line-height:1.45}
 :is(.photo-action-link,.photo-how-close,#fuji-interactive):focus-visible{outline:2px solid #006a44;outline-offset:3px}
+
+.fuji-home-link{font:400 14px Helvetica,Arial,sans-serif;color:#c1272d;text-decoration:none}
 </style></head>
 <body>
 
 <div class="page-shell" id="page-shell">
 
 <main class="photo-page">
-    <header class="photo-header"><h1 class="photo-title" id="photo-title">fuji test</h1><a href="/" style="font:400 14px Helvetica,Arial,sans-serif;color:#c1272d;text-decoration:none">keegan.biz</a></header>
+    <header class="photo-header"><h1 class="photo-title" id="photo-title">fuji test</h1><a href="/" class="fuji-home-link">keegan.biz</a></header>
 
     <section class="photo-canvas" aria-label="Photography">
       <figure class="fuji-interactive" id="fuji-interactive" tabindex="0" aria-label="Interactive landscape photograph with architectural drawing and generative sound" aria-description="Press Enter or Space to advance the photograph and music.">
