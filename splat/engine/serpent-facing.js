@@ -11,8 +11,8 @@ export function serpentFacing(ensemble,baseline){
  const weight=clamp(ensemble?.serpentView||0);
  if(weight<.002||!['snake','serpentStudy',''].includes(ensemble?.kind)||!Array.isArray(ensemble?.slots)||ensemble.pile>.002)return null;
  // Keep the exact slot identities. A retiring copy contributes its last visible center.
- const centers=[{slot:0,index:0,offset:[0,0,0]}];
- for(let i=0;i<Math.min(8,ensemble.slots.length);i++){const s=ensemble.slots[i];if(s.opacity>.002&&finite3(s.offset))centers.push({slot:i+1,index:serpentSignedIndex(i+1),offset:s.offset.slice()});}
+ const compact=ensemble.compactSerpent===true;const centers=[{slot:0,index:0,offset:[0,0,0]}];
+ for(let i=0;i<Math.min(8,ensemble.slots.length);i++){const s=ensemble.slots[i];if(s.opacity>.002&&finite3(s.offset))centers.push({slot:i+1,index:compact?-(i+1):serpentSignedIndex(i+1),offset:s.offset.slice()});}
  centers.sort((a,b)=>a.index-b.index);
  if(centers.length<2)return null;
  const front=normal(baseline.slice(3,6).map(x=>-x)),up=normal(baseline.slice(6,9)),baseRight=normal(baseline.slice(0,3));if(!front||!up||!baseRight)return null;
@@ -26,7 +26,7 @@ export function serpentFacing(ensemble,baseline){
   const u=normal(cross(f,right));if(!u)continue;
   const R=[...right,...f.map(x=>-x),...u];rotations[c.slot]=R;tangents.push({slot:c.slot,index:c.index,tangent,front:f});
  }
- return tangents.length?{primary:rotations[0],copies:rotations.slice(1),tangents,weight,spacing:1+1.55*weight,copyScale:1-.12*weight}:null;
+ return tangents.length?{primary:rotations[0],copies:rotations.slice(1),tangents,weight,spacing:compact?1:1+1.55*weight,copyScale:compact?1:1-.12*weight}:null;
 }
 export function properFacingMatrix(R,tol=1e-5){
  if(!Array.isArray(R)||R.length!==9||!R.every(Number.isFinite))return false;
@@ -38,14 +38,22 @@ export function properFacingMatrix(R,tol=1e-5){
 // The extra projection margin accounts for Gaussian support. A new scan must be re-qualified.
 export function serpentCameraFrame(view,ensemble,pose,aspect,scale=1){
  if(!finite3(view?.aim)||!finite3(view?.eye)||!Number.isFinite(view.fov)||view.fov<=0||view.fov>=160||!properFacingMatrix(pose?.rotation)||!finite3(pose?.offset)||!Number.isFinite(aspect)||aspect<=0||!Number.isFinite(scale)||scale<=0||!Array.isArray(ensemble?.slots))return null;
- const weight=clamp(ensemble.serpentView||0),side=2.15*weight,R=pose.rotation,away=normal([-R[3]+side*R[0]+.10*R[6],-R[4]+side*R[1]+.10*R[7],-R[5]+side*R[2]+.10*R[8]]);if(!away)return null;
+ const weight=clamp(ensemble.serpentView||0),compact=ensemble.compactSerpent===true,R=compact&&properFacingMatrix(ensemble.leadRotation)?ensemble.leadRotation:pose.rotation;
+ const q=x=>{x=clamp(x);return x*x*x*(10+x*(-15+6*x));};
+ // Establish the front, reveal the joined profile with one long orbit,
+ // rest at the side, then return to the lead before leaving the formation.
+ const phase=Number.isFinite(ensemble.compactSerpentPhase)?clamp(ensemble.compactSerpentPhase):0;
+ const arc=compact?q((phase-.22)/.25)*q((.87-phase)/.23):0;
+ const sideSign=ensemble.compactSerpentSign===-1?1:-1;
+ const theta=sideSign*(.09+1.13*arc)*weight,forward=compact?Math.cos(theta):1,side=compact?Math.sin(theta):2.15*weight;
+ const away=normal([-forward*R[3]+side*R[0]+.10*R[6],-forward*R[4]+side*R[1]+.10*R[7],-forward*R[5]+side*R[2]+.10*R[8]]);if(!away)return null;
  const right=normal(cross(away,[0,0,1]));if(!right)return null;const up=normal(cross(right,away));if(!up)return null;
  const ease=x=>{x=clamp(x);return .5-.5*Math.cos(Math.PI*x);};
  // A nearly invisible incoming or outgoing copy should not jerk the camera target.
  const subjects=[{offset:[0,0,0],radius:1.50*scale}];
  for(const s of ensemble.slots){if(!finite3(s.offset)||![s.opacity,s.scale,s.stretchX??1,s.stretchZ??1].every(Number.isFinite)||s.scale<=0)return null;const w=ease((s.opacity-.002)/.178);if(w<=0)continue;subjects.push({offset:s.offset.map(x=>x*w),radius:s.scale*scale*1.50*Math.max(1,s.stretchX??1,s.stretchZ??1)*w});}
- const mid=[0,1,2].map(i=>(Math.min(...subjects.map(s=>s.offset[i]))+Math.max(...subjects.map(s=>s.offset[i])))*.5),focus=[-.65,-.55,1.45].map((x,i)=>x+pose.offset[i]+mid[i]),tan=Math.tan(view.fov*Math.PI/360);
+ const mid=[0,1,2].map(i=>(Math.min(...subjects.map(s=>s.offset[i]))+Math.max(...subjects.map(s=>s.offset[i])))*.5*(compact?.58+.42*arc:1)),focus=[-.65,-.55,1.45].map((x,i)=>x+pose.offset[i]+mid[i]),tan=Math.tan(view.fov*Math.PI/360);
  let radius=3.4;for(const s of subjects){const p=sub(s.offset,mid),r=s.radius;radius=Math.max(radius,dot(p,away)+r+1.12*Math.max((Math.abs(dot(p,right))+r)/(tan*aspect),(Math.abs(dot(p,up))+r)/tan));}
  const w=ease((ensemble.strength||0)/.48),mix=(a,b)=>a.map((x,i)=>x+(b[i]-x)*w);
- return {aim:mix(view.aim,focus),eye:mix(view.eye,focus.map((x,i)=>x+away[i]*radius)),fov:view.fov,radius,weight:w};
+ return {aim:mix(view.aim,focus),eye:mix(view.eye,focus.map((x,i)=>x+away[i]*radius)),fov:view.fov,radius,weight:w,...(compact?{arc,phase,angle:theta}: {})};
 }

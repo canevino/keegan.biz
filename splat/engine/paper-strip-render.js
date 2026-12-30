@@ -1,58 +1,73 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-/* Private, unattached optical effect study. A temporary screen-derived membrane,
-   not reconstructed scan geometry; actual source-capture integration is pending. */
+/* One source-projected facial mask. The existing captured face footprint is
+   the only optical material: no duplicate scan rows, new facial features,
+   split panels, or reconstructed missing points. All motion is one pose. */
 const keys=[
-[0,[[0,1,0,0,0],[0,1,0,0,0]]],[.16,[[.30,1,0,0,0],[.45,1,0,0,0]]],
-[.34,[[.70,.8,0,0,0],[1.55,.40,0,0,0]]],[.51,[[1.50,.48,0,0,0],[2.05,.42,0,0,0]]],
-[.63,[[1.8,.47,0,0,0],[1.25,.75,120,-8,2.5]]],[.745,[[.77,1,145,8,2.78],[.65,1.1,170,-18,2.85]]],
-[.82,[[.85,.9,115,5,2.25],[.75,.95,133,-15,2.35]]],[.91,[[.9,.7,0,0,0],[1.5,.47,0,0,0]]],
-[1,[[0,1,0,0,0],[0,1,0,0,0]]]];
+ [0,[0,0,0,0,0,0]],
+ [.16,[.025,-.01,.05,.10,-.015,.018]],
+ [.34,[.16,-.05,.32,.29,-.06,.08]],
+ [.51,[.48,-.06,.62,.17,-.085,.14]],
+ [.63,[.77,-.048,.90,.10,-.10,.19]],
+ [.745,[.91,-.035,1.00,.04,-.12,.22]],
+ [.82,[.75,-.038,.75,.11,-.085,.16]],
+ [.91,[.24,-.026,.27,.15,-.035,.08]],
+ [1,[0,0,0,0,0,0]]
+];
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=x=>Math.max(0,Math.min(1,x));
 function requireTrue(x,m){if(!x)throw new Error(m);}
 const boundsValid=(b,w,h)=>Array.isArray(b)&&b.length===4&&b.every(Number.isInteger)&&b[0]>=0&&b[1]>=0&&b[2]<=w&&b[3]<=h&&b[2]>b[0]&&b[3]>b[1];
-export function paperSeam(y,domain){const scale=Math.min(domain.width,domain.height)/384;return domain.seamX+scale*(3*Math.sin(y/scale*.075)+2*Math.sin(y/scale*.21));}
 export function paperDomains(pixels,width,height){
  requireTrue(Number.isInteger(width)&&Number.isInteger(height)&&width>0&&height>0&&width<=8192&&height<=8192&&pixels instanceof Uint8Array&&pixels.length===width*height*4,'source pixels/dimensions');
  let full=[width,height,0,0];let n=0;for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(pixels[(y*width+x)*4+3]){full[0]=Math.min(full[0],x);full[1]=Math.min(full[1],y);full[2]=Math.max(full[2],x+1);full[3]=Math.max(full[3],y+1);n++;}
- requireTrue(n>0,'empty source support');let d={width,height,seamX:(full[0]+full[2])/2,full};let b=[[width,height,0,0],[width,height,0,0]],count=[0,0];
- for(let y=full[1];y<full[3];y++)for(let x=full[0];x<full[2];x++)if(pixels[(y*width+x)*4+3]){let i=x<paperSeam(y,d)?0:1,q=b[i];q[0]=Math.min(q[0],x);q[1]=Math.min(q[1],y);q[2]=Math.max(q[2],x+1);q[3]=Math.max(q[3],y+1);count[i]++;}
- requireTrue(count.every(x=>x>0)&&count[0]+count[1]===n&&b.every(a=>boundsValid(a,width,height)),'invalid source panel support');
- return Object.freeze({...d,full:Object.freeze(full),bounds:Object.freeze(b.map(x=>Object.freeze(x))),count:Object.freeze(count)});
+ requireTrue(n>0&&boundsValid(full,width,height),'empty source support');
+ return Object.freeze({width,height,full:Object.freeze(full),bounds:Object.freeze([Object.freeze(full.slice())]),count:Object.freeze([n])});
 }
 export function paperStripPlan(u,domain){
- requireTrue(Number.isFinite(u)&&domain&&Array.isArray(domain.bounds)&&domain.bounds.length===2,'study frame plan');u=clamp(u);
+ requireTrue(Number.isFinite(u)&&domain&&Array.isArray(domain.bounds)&&domain.bounds.length===1,'study frame plan');u=clamp(u);
  requireTrue(domain.bounds.every(x=>boundsValid(x,domain.width,domain.height)),'plan bounds');
- let state=keys[0][1];for(let i=1;i<keys.length;i++){let [a,x]=keys[i-1],[b,y]=keys[i];if(u>=a&&u<=b){let t=clamp((u-a)/(b-a));t=t*t*(3-2*t);state=x.map((s,j)=>s.map((v,k)=>lerp(v,y[j][k],t)));break;}}
- let scale=Math.min(domain.width,domain.height)/384;
- return Object.freeze({u,bypass:u===0||u===1,domain,panels:Object.freeze(domain.bounds.map((b,i)=>{
-  let [theta,r,dx,dy,yaw]=state[i],w=b[2]-b[0],h=b[3]-b[1];
-  return Object.freeze({panel:i,bounds:b,shape:Object.freeze([b[2],Math.max(8*scale,r*w),theta,0]),shift:Object.freeze([dx*scale,dy*scale]),yaw,cam:900*scale,cols:Math.min(128,w),rows:Math.min(192,h)});
- }))});
+ let state=keys[0][1];for(let i=1;i<keys.length;i++){let [a,x]=keys[i-1],[b,y]=keys[i];if(u>=a&&u<=b){let t=clamp((u-a)/(b-a));t=t*t*(3-2*t);state=x.map((v,k)=>lerp(v,y[k],t));break;}}
+ const b=domain.full,w=b[2]-b[0],h=b[3]-b[1],cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;
+ const [dx,dy,yaw,pitch,roll,lift]=state;
+ // Preserve room for the detached, face-shaped membrane on narrow and wide screens.
+ // If the full trajectory cannot fit, move upward rather than cropping a mask.
+ const safeRight=Math.max(0,domain.width-cx-w*.61-3),wanted=dx*w,shiftX=Math.min(safeRight,wanted);
+ const safeUp=Math.max(0,cy-h*.63-3),shiftY=-Math.min(safeUp,-dy*h+Math.max(0,wanted-shiftX)*.64);
+ return Object.freeze({u,bypass:u===0||u===1,domain,panels:Object.freeze([Object.freeze({panel:0,bounds:b,shape:Object.freeze([lift*w,pitch,roll,Math.min(w,h)*.10*clamp(u/.22)*clamp((1-u)/.17)]),shift:Object.freeze([shiftX,shiftY]),yaw,cam:6*Math.max(w,h),cols:Math.min(128,w),rows:Math.min(192,h)})])});
 }
 export const paperVS=`#version 300 es
 precision highp float;uniform vec4 bounds,shape;uniform vec2 shift,size;uniform int cols,rows;uniform float yaw,cam;out vec2 texel;out float fold;
 void main(){
  int id=gl_VertexID/6,k=gl_VertexID%6,c=id%cols,r=id/cols;
- ivec2 o=(k==0||k==3)?ivec2(0,0):k==1?ivec2(0,1):k==2||k==4?ivec2(1,0):ivec2(1,1);
- if(k==3)o=ivec2(1,0);if(k==4)o=ivec2(0,1);
+ ivec2 o=(k==0)?ivec2(0,0):k==1||k==4?ivec2(0,1):k==2||k==3?ivec2(1,0):ivec2(1,1);
  vec2 uv=mix(bounds.xy,bounds.zw,vec2(float(c+o.x)/float(cols),float(r+o.y)/float(rows)));texel=uv;
- float hinge=shape.x,R=max(1.,shape.y),theta=shape.z;
- float dist=max(0.,hinge-uv.x),a=min(dist/R,theta),tail=max(0.,dist-R*theta);
- float xcurl=hinge-R*sin(a)-tail*cos(a),y=uv.y,z=R*(1.-cos(a))+tail*sin(a);
- float center=.5*(bounds.x+bounds.z),xx=xcurl-center;float sy=sin(yaw),cy=cos(yaw),x=center+cy*xx+sy*z;
- z=cy*z-sy*xx;vec2 pos=vec2(x,y)+shift;float d=max(cam*.4,cam-z);
- gl_Position=vec4((pos.x-size.x*.5)/(size.x*.5)*cam,-(pos.y-size.y*.5)/(size.y*.5)*cam,-z*.65,d);fold=a;
+ vec2 center=.5*(bounds.xy+bounds.zw),halfSpan=.5*(bounds.zw-bounds.xy);
+ vec2 local=uv-center,n=local/halfSpan;
+ // A single shallow convex optical membrane turns away from its lower edge.
+ // The source pixels remain attached to their original UVs through the lift.
+ float dz=shape.x+shape.w*max(0.,1.-dot(n,n*vec2(1.,.72)));
+ float cp=cos(shape.y),sp=sin(shape.y),side=local.y-halfSpan.y;
+ vec3 p=vec3(local.x,halfSpan.y+cp*side+sp*dz,-sp*side+cp*dz);
+ float cy=cos(yaw),sy=sin(yaw);
+ p=vec3(cy*p.x+sy*p.z,p.y,cy*p.z-sy*p.x);
+ float cr=cos(shape.z),sr=sin(shape.z);p.xy=mat2(cr,sr,-sr,cr)*p.xy;
+ float d=max(cam*.6,cam-p.z);vec2 fixedCenter=center+shift;vec2 pos=(fixedCenter-size*.5)/(.5*size);
+ gl_Position=vec4(pos.x*d+p.x*cam/(.5*size.x),-pos.y*d-p.y*cam/(.5*size.y),-p.z*.65,d);
+ fold=length(vec2(shape.y,yaw))+abs(n.x)*shape.w/max(1.,halfSpan.x);
 }`;
 export const paperFS=`#version 300 es
-precision highp float;precision highp int;uniform sampler2D sourceUV;uniform vec2 size;uniform int panel,witness,material,sourceBottomUp;uniform float seamX;in vec2 texel;in float fold;layout(location=0)out vec4 color;
+precision highp float;precision highp int;uniform sampler2D sourceUV;uniform vec2 size;uniform int witness,material,sourceBottomUp;in vec2 texel;in float fold;layout(location=0)out vec4 color;
 void main(){ivec2 p=ivec2(floor(texel));if(any(lessThan(p,ivec2(0)))||any(greaterThanEqual(p,ivec2(size))))discard;
- float f=min(size.x,size.y)/384.,seam=seamX+f*(3.*sin(float(p.y)/f*.075)+2.*sin(float(p.y)/f*.21));
- if((panel==0&&float(p.x)>=seam)||(panel==1&&float(p.x)<seam))discard;
  ivec2 texelP=sourceBottomUp==1?ivec2(p.x,int(size.y)-1-p.y):p;vec4 s=texelFetch(sourceUV,texelP,0);if(s.a<=0.)discard;
  if(witness==1){int id=1+p.x+int(size.x)*p.y;color=vec4(float(id&255),float((id>>8)&255),float((id>>16)&255),255.)/255.;return;}
  vec3 rgb=clamp(s.rgb/max(s.a,1./255.),0.,1.);float lum=dot(rgb,vec3(.2126,.7152,.0722));bool back=!gl_FrontFacing;
- if(material==1){vec3 paper=mix(vec3(.92,.89,.80),vec3(.66,.62,.51),.20*(1.-lum));float frontInk=smoothstep(.30,1.4,fold)*.42;rgb=back?mix(paper,rgb,.09):mix(rgb,paper,frontInk);}
- float light=.85+.15*abs(cos(fold-.35));rgb*=material==1?light:1.;color=vec4(clamp(rgb,0.,1.)*s.a,s.a);
+ // Keep the real face pigment visible on the entire front. Only a genuinely
+ // back-facing region may show the unprinted dark mask backing.
+ if(material==1&&back)rgb=mix(vec3(.16,.15,.14),vec3(.32,.30,.27),lum);
+ ivec2 hi=ivec2(size)-1;
+ float neighbor=min(min(texelFetch(sourceUV,clamp(texelP+ivec2(1,0),ivec2(0),hi),0).a,texelFetch(sourceUV,clamp(texelP-ivec2(1,0),ivec2(0),hi),0).a),min(texelFetch(sourceUV,clamp(texelP+ivec2(0,1),ivec2(0),hi),0).a,texelFetch(sourceUV,clamp(texelP-ivec2(0,1),ivec2(0),hi),0).a));
+ float rim=smoothstep(.05,.45,s.a-neighbor)*smoothstep(.1,.5,fold);
+ if(material==1)rgb=mix(rgb,vec3(.15,.13,.12),.55*rim);
+ float light=1.-.14*clamp(fold,0.,1.);rgb*=material==1?light:1.;color=vec4(clamp(rgb,0.,1.)*s.a,s.a);
 }`;
 /* Caller owns the actual current source texture and its independently checked receipt.
    One separate RGBA+depth target; no implicit state changes at neutral endpoints. The caller must supply an actual capture receipt and a live independent owner/read serial. Pixels passed to paperDomains are top-down; actual GL source texture may be bottom-up (explicit receipt flag). */
@@ -80,9 +95,9 @@ export function createPaperStripRenderer(gl){
   try{
    init();const out=make(w,h);requireTrue(source!==out.tex,'feedback loop');if(!current())return null;
    gl.bindFramebuffer(gl.FRAMEBUFFER,out.fb);gl.viewport(0,0,w,h);gl.useProgram(program);gl.bindVertexArray(vao);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,source);gl.bindSampler(0,null);gl.disable(gl.BLEND);for(const k of [gl.SCISSOR_TEST,gl.CULL_FACE,gl.STENCIL_TEST,gl.DITHER,gl.RASTERIZER_DISCARD,gl.POLYGON_OFFSET_FILL])gl.disable(k);gl.colorMask(true,true,true,true);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-   const U=n=>gl.getUniformLocation(program,n);gl.uniform1i(U('sourceUV'),0);gl.uniform2f(U('size'),w,h);gl.uniform1f(U('seamX'),plan.domain.seamX);gl.uniform1i(U('witness'),0);gl.uniform1i(U('material'),1);gl.uniform1i(U('sourceBottomUp'),receipt.sourceBottomUp?1:0);
+   const U=n=>gl.getUniformLocation(program,n);gl.uniform1i(U('sourceUV'),0);gl.uniform2f(U('size'),w,h);gl.uniform1i(U('witness'),0);gl.uniform1i(U('material'),1);gl.uniform1i(U('sourceBottomUp'),receipt.sourceBottomUp?1:0);
    for(const p of plan.panels){
-    gl.uniform1i(U('panel'),p.panel);gl.uniform4fv(U('bounds'),p.bounds);gl.uniform4fv(U('shape'),p.shape);gl.uniform2fv(U('shift'),p.shift);gl.uniform1f(U('yaw'),p.yaw);gl.uniform1f(U('cam'),p.cam);gl.uniform1i(U('cols'),p.cols);gl.uniform1i(U('rows'),p.rows);gl.drawArrays(gl.TRIANGLES,0,p.cols*p.rows*6);
+    gl.uniform4fv(U('bounds'),p.bounds);gl.uniform4fv(U('shape'),p.shape);gl.uniform2fv(U('shift'),p.shift);gl.uniform1f(U('yaw'),p.yaw);gl.uniform1f(U('cam'),p.cam);gl.uniform1i(U('cols'),p.cols);gl.uniform1i(U('rows'),p.rows);gl.drawArrays(gl.TRIANGLES,0,p.cols*p.rows*6);
    }
    if(gl.getError()!==gl.NO_ERROR||gl.isContextLost()||!current())return null;
    return Object.freeze({texture:out.tex,width:w,height:h,receipt,plan});

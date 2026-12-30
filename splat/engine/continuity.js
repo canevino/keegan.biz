@@ -49,7 +49,7 @@ export function createSubjectEffects(random=Math.random){
    const selectedSlot=scope==='copy'?Math.max(1,Math.min(copies,slot||1+Math.floor(random()*copies))):0;
    return {scope,variant,key,slot:selectedSlot,region:region??[0,1,2,3,6,7,8][Math.floor(random()*7)],paired,secondary:localSupport[Math.floor(random()*localSupport.length)],seed:random()*1024,level:0};
  }
- return {reset,update(dt,{allowed=false,weights=[],story={},cue=false,forced='',forcedEffect=null,directed=null,master=false,performance=17,head=true,room=true,copies=0,progress=1}={}){
+ return {reset,update(dt,{allowed=false,weights=[],story={},cue=false,forced='',forcedEffect=null,directed=null,master=false,globalMosh=false,performance=17,head=true,room=true,copies=0,progress=1}={}){
    dt=Math.max(0,Math.min(.2,Number.isFinite(dt)?dt:0));age+=dt;
    const expensive=[12,16,17,18,42].includes(directed?.variant??choice?.variant);const enabled=allowed&&(!master||!!directed||!!forced)&&(performance<(expensive?(gain>.1?58:48):(gain>.1?76:65))||!!forced);
    const available={head,room,copies};let wanted=null;
@@ -64,7 +64,7 @@ export function createSubjectEffects(random=Math.random){
        }
        if(copies&&head&&['copy','region'].includes(scope))scope='head';
        const variant=forcedEffect??(forced?null:directed.variant);
-       pending=choose(scope,variant,key,{...available,region:directed?.region,paired:!forced&&head&&room&&['head','room'].includes(scope)&&random()<.28});if(pending)pending.kind=forced?'guided':directed.family;
+       pending=globalMosh&&!forced&&variant===17?null:choose(scope,variant,key,{...available,region:directed?.region,paired:!forced&&head&&room&&['head','room'].includes(scope)&&random()<.28});if(pending)pending.kind=forced?'guided':directed.family;
      }
      wanted=pending;until=age+dt;next=age+8;
    }else if(enabled&&!master){
@@ -88,7 +88,7 @@ export function createSubjectEffects(random=Math.random){
    if(choice.variant!=null&&subjectEffectSet.has(choice.variant)){
      const k=choice.variant;const level=target?(choice.kind==='guided'? .78 : choice.kind==='ensemble'? .58*Math.max(0,Math.sin(Math.PI*progress)) : weights[k]||0):choice.level;choice.level=slew(choice.level,level,dt,.85,.65);lane[k]=clamp(choice.level*gain);
    }else if(choice.kind==='guided'){for(const [k,v] of [[6,.52],[9,.38],[29,.35],[24,.26],[11,.25],[25,.15],[30,.14],[16,.36]])lane[k]=v*gain;}
-   else for(const k of subjectEffectIndices)lane[k]=clamp((weights[k]||0)*gain);
+   else for(const k of subjectEffectIndices)if(!globalMosh||k!==17)lane[k]=clamp((weights[k]||0)*gain);
    if(choice.paired&&lane.some(v=>v>.025))other[choice.secondary]=.22*gain*Math.max(.35,Math.sin(Math.PI*progress));
    if(!lane.some(v=>v>.003))return result;
    const global=Float32Array.from({length:43},(_,k)=>weights[k]||0);
@@ -124,4 +124,54 @@ export function createLightingDirector(random=Math.random){
  const e=enabled&&!opening&&head>.05&&(forceEyes||active&&!locked&&age<eyeUntil)?(forceEyes?.85:eyeLevel):0;eye=slew(eye,e,dt,e>eye?3.2:3.5,.20);role=slew(role,eyeRole,dt,2.2,.28);
  const spatial=rig.update(dt,{enabled,opening,locked,cue,story,profile,roomForced:roomForced??forced,headForced:portraitForced,snap});
  return {spatial,values:[...value.slice(0,3),Math.min(1,value[3]+accent*.72)],eye,eyeRole:role,name:lightingLooks[forced===null?chosen:forced]||lightingLooks[0],accent};}};
+}
+
+/* Opt-in counted Jersey material lease. No ordinary mixer index. */
+export function createAutoJerseyLease({enabled=false,random=Math.random}={}){
+ let lease=null,lastPlan=null,cooldown=0,serial=0,credit=false,frame=null;
+ const finiteWeights=w=>w?.length===43&&Array.from(w).every(x=>Number.isFinite(x)&&x>=0);
+ const quiet=w=>finiteWeights(w)&&Array.from(w).every(x=>x<=.002);
+ const clear=()=>{lease=null;credit=false;frame=null;};
+ const snap=()=>Object.freeze({held:!!lease,phase:lease?.phase||'ordinary',attempted:lastPlan,amount:lease?.amount||0,id:lease?.id??null,plan:lease?.plan??null});
+ function reset(){clear();lastPlan=null;cooldown=0;}
+ function update(dt,s={}){
+  frame=null;const d=Math.max(0,Math.min(.2,Number.isFinite(dt)?dt:0));
+  if(!enabled)return snap();
+  if(!s.safe||!s.owner||!Number.isSafeInteger(s.plan)||!Number.isFinite(s.remaining)||!finiteWeights(s.weights)||!finiteWeights(s.accents)||!Number.isInteger(s.kind)||s.kind<0||s.kind>7){clear();return snap();}
+  const prior=credit;credit=false;cooldown=Math.max(0,cooldown-d);
+  if(lease&&(lease.owner!==s.owner||lease.plan!==s.plan||lease.kind!==s.kind)){clear();return snap();}
+  if(!lease){
+   if(d<=0||!s.eligible||lastPlan===s.plan||s.reserved!==true&&cooldown>0||s.remaining<10||s.local||s.weights.some(v=>v>.025)||!finiteWeights(s.accents)||s.accents.some(v=>v>.001))return snap();
+   lastPlan=s.plan;
+   const p=.24+.24*Math.max(0,Math.min(1,Number.isFinite(s.texture)?s.texture:0));
+   if(s.reserved!==true&&random()>=p)return snap();
+   lease={id:++serial,plan:s.plan,owner:s.owner,kind:s.kind,phase:'drain',drain:0,age:0,pending:0,amount:0};cooldown=65;
+  }
+  const l=lease;
+  if(l.phase==='drain'){
+   l.drain+=d;
+   if(s.remaining<6||l.drain>4){clear();return snap();}
+   if(!s.local&&quiet(s.weights)&&s.accents.every(v=>v<=.001)){l.phase='material';l.age=0;}
+   return snap();
+  }
+  if(!quiet(s.weights)||s.local||s.accents.some(v=>v>.001)){clear();return snap();}
+  // Progress only on a prior accepted final present; deadline uses real director clock.
+  l.pending=Math.min(.2,l.pending+d);if(prior){l.age+=l.pending;l.pending=0;}
+  // Smooth fixed material envelope, release before known phase deadline.
+  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+  const a=ease(l.age/1.8)*ease(Math.min((6-l.age)/1.8,(s.remaining-.12)/1.8));
+  l.amount=a;
+  if(l.age>=6||s.remaining<=.12){clear();return snap();}
+  return snap();
+ }
+ function begin(ticket,source,{current,quietWeights,local=false}={}){
+  frame=null;if(!lease||lease.phase!=='material'||!ticket||!source||!current||!quietWeights||local)return null;
+  frame=Object.freeze({lease:lease.id,plan:lease.plan,ticket,source,kind:lease.kind,amount:lease.amount});
+  return frame;
+ }
+ function accept(plan,ticket,source,{current,raw,rendered}={}){
+  if(!plan||plan!==frame||!lease||plan.lease!==lease.id||plan.plan!==lease.plan||plan.ticket!==ticket||plan.source!==source||!current||!raw||!rendered)return false;
+  frame=null;credit=true;return true;
+ }
+ return {update,reset,abort:clear,begin,accept,snapshot:snap};
 }

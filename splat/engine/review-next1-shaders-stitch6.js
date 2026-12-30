@@ -24,7 +24,7 @@ ${roomLightGLSL}
 ${surfaceLightGLSL}
 uniform vec4 objectPos[4],objectStyle[4],objectInfo[4];uniform mat3 objectMatrix[4];uniform vec2 objectFaceFade;
 uniform float neutralGrade;
-uniform int paperPeelPass;
+uniform int paperPeelPass;uniform float paperMaskReveal;
 uniform bool spongeNaturalAuto;
 vec3 neutralPigment(vec3 src,vec3 irradiance){float gain=relightEnabled?clamp(sqrt(max(0.,dot(irradiance,vec3(.2126,.7152,.0722)))),.55,1.18):1.;return src*min(gain,1./max(.000001,max(src.r,max(src.g,src.b))));}
 void renderObject(uint id,int k,vec4 pp,uvec4 a){
@@ -84,11 +84,26 @@ void main(){
 
  float cloudAlpha=.16+.72*pow(seed2,1.3); alpha=mix(alpha,cloudAlpha,(arrival&&subjectHead?smoothstep(.38,.94,localShape):smoothstep(.01,.52,localShape))); if(a.w==5u)alpha*=1.-smoothstep(.16,.72,localDissolution); if(repair>.5){float reveal=min(repairMix,arrivalRepairGate);alpha*=mix(sourceAdditive?.82:0.,1.,smoothstep(seed2*.25,.58+seed2*.42,reveal))*mix(1.-smoothstep(.50,.91,localDissolution),1.-smoothstep(.85,1.,localDissolution),sourceAdditive?1.:0.);}/* Captured group 0 detail participates in cloud morph; repair gate applies only to inferred groups. */ if(a.w==5u)alpha*=1.-smoothstep(.60,.96,localDissolution); alpha*=(1.-min(vanish,(a.w>=6u&&a.w<=9u)?.30:.76))*(1.-.06*sin(3.14159265*localShape));if(a.w==0u&&(orig.x< -2.91||orig.x>1.55||orig.y< -2.93||orig.y>1.15||orig.z<.12||orig.z>3.08))alpha*=1.-isolate*.22;if(a.w==1u)alpha*=mix(1.,1.28,smoothstep(.03,.72,localShape));if(a.w<3u)alpha*=mix(1.,.88,subjectRawMix);
  vec3 cloudP=target-centerWorld;float radius=length(cloudP);float az=atan(cloudP.y,cloudP.x+1e-6);float spiral=.5+.5*cos(az*3.0+radius*2.1-cloudP.z*2.8+phase*.24);float knots=.5+.5*sin(cloudP.z*3.9+az*2.0-phase*.19);float structure=mix(.12+.88*(localShape>.001?nebulaDensity(cloudP):0.),.06+.94*pow(spiral,1.65)*(.16+.84*pow(knots,.8)),arrival?0.:max(ringMix,ribbonMix));float density=mix(.60,1.,structure);float densityCut=mix(1.,density,smoothstep(.55,.99,localShape));if(arrival&&subjectHead)densityCut=mix(.65,1.,densityCut);alpha*=mix(.08,1.,smoothstep(seed3-.055,seed3+.055,densityCut));
- if(!subjectHead&&a.w<6u){float outside=max(max(max(-3.20-orig.x,orig.x-1.85),max(-3.20-orig.y,orig.y-1.40)),max(-.10-orig.z,orig.z-3.30));subjectOpacity*=mix(1.-smoothstep(-.15,.05,outside),1.,smoothstep(.25,.60,subjectScale));}if(subjectHead){alpha*=1.-objectFaceFade.x;if(!piled&&slot==0u){vec3 p0=orig-sceneCenter;float maskEye=max(1.-smoothstep(.09,.155,length(p0-vec3(-.376,-.590,.078))),1.-smoothstep(.09,.155,length(p0-vec3(.220,-.612,.097))));alpha*=1.-objectFaceFade.y*maskEye;}}vec3 canonical=orig-sceneCenter;float sheetPeel=subjectHead&&!piled?peel:0.;float peelMask=peelWeight(canonical,sheetPeel);vec3 lifted=peelMask>0.?peelPoint(canonical,sheetPeel,peelStyle,peelRelease):canonical;float reveal=peelClearance(lifted-canonical,peelMask,pp.w);float deepReveal=baseLayer&&peelStyle>=3.?innerReveal(canonical,sheetPeel)*reveal:0.;
+ if(!subjectHead&&a.w<6u){float outside=max(max(max(-3.20-orig.x,orig.x-1.85),max(-3.20-orig.y,orig.y-1.40)),max(-.10-orig.z,orig.z-3.30));subjectOpacity*=mix(1.-smoothstep(-.15,.05,outside),1.,smoothstep(.25,.60,subjectScale));}if(subjectHead){alpha*=1.-objectFaceFade.x;if(!piled&&slot==0u){vec3 p0=orig-sceneCenter;float maskEye=max(1.-smoothstep(.09,.155,length(p0-vec3(-.376,-.590,.078))),1.-smoothstep(.09,.155,length(p0-vec3(.220,-.612,.097))));alpha*=1.-objectFaceFade.y*maskEye;}}vec3 canonical=orig-sceneCenter;float sheetPeel=subjectHead&&!piled?peel:0.;float peelMask=peelWeight(canonical,sheetPeel);vec3 lifted=peelMask>0.?peelPoint(canonical,sheetPeel,peelStyle,peelRelease):canonical;float reveal=peelClearance(lifted-canonical,peelMask,pp.w);
+ // Anatomically bounded frontal mask only in the guided optical study.
+ // The canonical hair/ear masks come from the existing captured head, not
+ // a screen-space rectangle, and maximal old peel support proves every pair.
+ if(paperPeelPass==1||paperPeelPass==2){
+  vec4 fm;vec2 fe;faceMasks(canonical,fm,fe);
+  float y=(canonical.z+.22)/.86;
+  float width=.73*(1.-.23*smoothstep(.25,1.,-y));
+  float oval=length(vec2((canonical.x+.065)/width,y));
+  float frontal=1.-smoothstep(-.30,-.04,canonical.y);
+  float edge=1.-smoothstep(.94,1.035,oval);
+  float border=(1.-smoothstep(.13,.48,fm.x))*(1.-smoothstep(.18,.50,fe.y));
+  float paired=smoothstep(0.,.03,peelWeight(canonical,2.));
+  reveal=edge*frontal*border*paired*clamp(paperMaskReveal,0.,1.);
+ }
+ float deepReveal=baseLayer&&peelStyle>=3.?innerReveal(canonical,sheetPeel)*reveal:0.;
  // Only an actually cleared part of the scan receives its paired underlayer.
  // No ghost duplicate at the hinge; the detached sheet loses opacity only once clear.
  if(baseLayer){alpha*=reveal*(1.-smoothstep(.15,.55,subjectShapes.x))*(1.-smoothstep(.05,.42,celestial.x));if(core)alpha*=smoothstep(.025,.40,deepReveal)*(peelStyle==4.?.52:.36);else if(peelStyle>=3.)alpha*=1.-.24*smoothstep(.12,.65,deepReveal);}
- else if(subjectHead&&!piled){if(paperPeelPass==1)alpha*=smoothstep(.08,.92,reveal);else if(paperPeelPass==2)alpha*=1.-smoothstep(.08,.92,reveal);else if(paperPeelPass==0)alpha*=1.-peelFade*reveal*smoothstep(1.4,1.9,sheetPeel);}
+ else if(subjectHead&&!piled){if(paperPeelPass==1)alpha*=reveal;else if(paperPeelPass==2)alpha*=1.-reveal;else if(paperPeelPass==0)alpha*=1.-peelFade*reveal*smoothstep(1.4,1.9,sheetPeel);}
  float starAmount=(!arrival&&!baseLayer&&a.w<3u)?(subjectHead?celestial.x:celestial.y):0.;float starWeight=celestialWeight(starAmount,celestial.z,seed);float starBright=pow(seed3,6.);vec3 dustP=vec3(0.);if(starAmount>.0001){dustP=cloudTarget(id);p=centerWorld+celestialPoint(p-centerWorld,dustP,seed,seed2,starAmount,celestial.z,celestial.w,celestialMotion.x,celestialMotion.y,celestialMotion.z);float sparkle=.86+.14*sin(phase*.55+seed2*6.283);float starAlpha=(subjectHead?.095:.050)+(subjectHead?.84:.64)*starBright;
  if(celestial.z==1.){starAlpha=.022+.80*pow(seed3,9.);alpha*=1.-.70*smoothstep(.1,.95,starAmount); }else if(celestial.z>=4.){float density=nebulaDensity(dustP),veil=smoothstep(.06,.65,density);starAlpha=.004+.24*veil*pow(seed3,1.6)+.49*pow(seed3,23.);if(celestial.z==5.)starAlpha*=.65+.55*celestialMotion.z;}alpha=mix(alpha,starAlpha*sparkle,starWeight);}
  if(baseLayer)p=sceneCenter+innerPoint(canonical,sheetPeel,peelStyle,core,seed2);else if(subjectHead&&!piled&&paperPeelPass==0)p+=lifted-canonical;
@@ -139,7 +154,7 @@ void main(){
    vec3 lamp=slot==2u?tintA:(slot==1u?tintC:tintB);
    rgb+=glow*(.105*rgb+.10*mix(lamp,vec3(1.,.67,.34),.36)*clamp(sourceLum*2.,0.,1.));
  }
- if(paperPeelPass==2&&baseLayer&&!core&&!sourceInspection){float paperNW=neutralGrade*(1.-smoothstep(.08,.60,localShape));vec3 originalBase=mix(clamp(rgb,0.,1.)*arrivalExposure,neutralPigment(sourceRGB,irradiance),paperNW);vec3 plaster=clamp(vec3(.52,.49,.40)+vec3(.36,.37,.33)*sqrt(sourceLum),0.,1.);color=vec4(mix(originalBase,plaster,.9*smoothstep(.08,.92,reveal)),alpha);return;}
+ if(paperPeelPass==2&&baseLayer&&!core&&!sourceInspection){float paperNW=neutralGrade*(1.-smoothstep(.08,.60,localShape));vec3 originalBase=mix(clamp(rgb,0.,1.)*arrivalExposure,neutralPigment(sourceRGB,irradiance),paperNW);vec3 matte=vec3(.20,.19,.17)+vec3(.12,.115,.105)*sqrt(sourceLum);color=vec4(mix(originalBase,matte,.96*smoothstep(.08,.92,reveal)),alpha);return;}
  float nw=neutralGrade*(1.-smoothstep(.08,.60,localShape));color=vec4(sourceInspection?sourceRGB:mix(clamp(rgb,0.,1.)*arrivalExposure,neutralPigment(sourceRGB,irradiance),nw),alpha);return;
  }
  if(windowBacking){int wi=orig.x<-.8?3:4;float fade=(1.-smoothstep(.06,.70,localDissolution))*(1.-smoothstep(.04,.65,celestial.y));float lane=orig.z+(wi==3?0.:.42);

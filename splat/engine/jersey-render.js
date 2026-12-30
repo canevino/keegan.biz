@@ -77,13 +77,13 @@ export function createJerseyRenderer(gl,link,vs,vao,{atlasFactory=makeJerseyAtla
   }catch(e){release(a);throw e;}
   release(r);r=a;return r;
  }
- function render(source,W,H,amount,kind,bg=[0,0,0]){
+ function render(source,W,H,amount,kind,bg=[0,0,0],fine=false){
   if(!source||!Number.isSafeInteger(W)||W<=0||!Number.isSafeInteger(H)||H<=0||!Number.isFinite(amount)||amount<=.001||amount>1||!Number.isInteger(kind)||kind<0||kind>7||!Array.isArray(bg)||bg.length!==3||bg.some(v=>!Number.isFinite(v)||v<0||v>1)||lost())return false;
   let state,ok=false;try{
    checked('jersey preexisting GL error');state=snapshot();
    for(const [k] of state.flags)gl.disable(k);gl.colorMask(true,true,true,true);gl.bindVertexArray(vao);
    if(!programs){const created=[];try{for(const fs of [roleFS,compositeFS]){const p=link(vs,fs);if(!p)throw Error('jersey shader unavailable');created.push(p);checked('jersey shader link');}programs=created;}catch(e){for(const p of created)if(!lost())gl.deleteProgram(p);throw e;}}
-   const pitch=Math.max(6,Math.min(10,H/111)),a=allocate(W,H,pitch,kind);
+   const pitch=fine===true?Math.max(5,Math.min(9,H/135)):Math.max(6,Math.min(10,H/111)),a=allocate(W,H,pitch,kind);
    if([a.atlas,a.placement,a.role].includes(source))throw Error('jersey feedback source');
    const uniform=(p,k)=>gl.getUniformLocation(p,k);
    const setCommon=p=>{gl.useProgram(p);texture(0,source);gl.uniform1i(uniform(p,'sourceTex'),0);gl.uniform2i(uniform(p,'origin'),a.cols,a.rows);gl.uniform2i(uniform(p,'viewSize'),W,H);gl.uniform1f(uniform(p,'pitch'),pitch);};
