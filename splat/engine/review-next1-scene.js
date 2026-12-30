@@ -1743,7 +1743,7 @@ function syncCurated(state){
  const i=testRun.index,chapter=c.plan.chapters[i];if(!chapter)return;
  if(c.index!==i){
   c.index=i;c.title.textContent=(i+1)+' / '+c.plan.chapters.length+' · '+chapter.title;
-  c.expect.textContent=chapter.expect;c.note.value=c.notes[i]||'';
+  c.expect.textContent=chapter.expect;c.note.value=c.notes[i]||'';c.result.value=c.results[i]||'unreviewed';
  }
  c.play.disabled=paused&&!testRun.finished&&(!guidedSubjectPresented(testState?.step)||testState.index!==i);
  c.play.textContent=testRun.finished?'Replay all':paused?'Play':'Pause';
@@ -1779,15 +1779,16 @@ function startCurated(plan){
  const prev=button('Previous',()=>seek(testRun.index-1)),replay=button('Replay chapter',()=>seek(testRun.index)),next=button('Next / skip',()=>seek(testRun.index+1));controls.append(play,prev,replay,next);
  const noteLabel=mk('label','Notes for this chapter');const note=document.createElement('textarea');note.rows=3;note.placeholder='Pass, fail, or what looks off';noteLabel.append(note);
  const report=document.createElement('textarea');report.rows=8;report.readOnly=true;report.hidden=true;report.setAttribute('aria-label','Copyable review report');
- const notes=Array(plan.chapters.length).fill('');
+ const notes=Array(plan.chapters.length).fill(''),results=Array(plan.chapters.length).fill('unreviewed');
+ const resultLabel=mk('label','Result for this chapter'),result=document.createElement('select');for(const [id,name] of [['unreviewed','Not reviewed'],['pass','Pass'],['fail','Fail']])result.add(new Option(name,id));resultLabel.append(result);result.onchange=()=>{if(curatedSession&&curatedSession.index>=0&&['unreviewed','pass','fail'].includes(result.value))results[curatedSession.index]=result.value;};
  note.oninput=()=>{if(curatedSession)notes[curatedSession.index]=note.value;};
- const evidenceButton=button('Save evidence',async()=>{const c=curatedSession;if(!c)return;evidenceButton.disabled=true;try{const json=await c.evidence.evidence();const url=URL.createObjectURL(new Blob([JSON.stringify(json)],{type:'application/json'}));const a=mk('a');a.href=url;a.download='splat-curated-evidence.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){c.evidence.invalidate('export error');c.detail.textContent='Evidence export failed';}finally{evidenceButton.disabled=false;}});
- const reportButton=button('Show all notes',()=>{report.value=(roomCandidate?'V39 main candidate · '+V39+'\n':'V33 · '+V33+'\n')+curatedReport(plan.chapters,notes);report.hidden=false;report.focus();report.select();});
+ const evidenceButton=button('Save evidence',async()=>{const c=curatedSession;if(!c)return;evidenceButton.disabled=true;try{const json=await c.evidence.evidence();json.observations=c.plan.chapters.map((chapter,i)=>({chapter:i+1,title:chapter.title,result:c.results[i],notes:c.notes[i]}));const url=URL.createObjectURL(new Blob([JSON.stringify(json)],{type:'application/json'}));const a=mk('a');a.href=url;a.download='splat-curated-evidence.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){c.evidence.invalidate('export error');c.detail.textContent='Evidence export failed';}finally{evidenceButton.disabled=false;}});
+ const reportButton=button('Show all notes',()=>{report.value=(roomCandidate?'V39 main candidate · '+V39+'\n':'V33 · '+V33+'\n')+curatedReport(plan.chapters,notes.map((note,i)=>'Result: '+results[i]+(note?'\n'+note:'')));report.hidden=false;report.focus();report.select();});
  const exit=button(roomCandidate?'Return to V33 review':'Individual tests',()=>{if(roomCandidate){location.assign('/splat/review-next1/?test&testCase=curated');return;}closeCurated();$('testSequence').value='preview';populateTestSubjects();startTestSequence();panel('test');});
- root.append(heading,title,time,expect,detail,controls,mk('p','Pause holds the chapter clock; some effects may return to the clean source. Replay to review again. Notes stay here until you leave this page.'),noteLabel,reportButton,evidenceButton,report,exit);
+ root.append(heading,title,time,expect,detail,controls,mk('p','Pause holds the clock. Replay or skip makes this a partial evidence run. Notes and results stay on this page.'),resultLabel,noteLabel,reportButton,evidenceButton,report,exit);
  const panelNode=$('testPanel'),head=panelNode.querySelector('.panelhead');if(head)head.after(root);else panelNode.prepend(root);
  const hidden=['testSubjectLabel','testSimple','testGuided','testAdvanced','testExit'].map(id=>{const el=$(id);return [el,el.hidden];});
- curatedSession={plan,runner:testRun,root,title,expect,time,detail,play,prev,next,note,notes,index:-1,hidden,evidence:createCuratedEvidence(plan,location.pathname+location.search)};
+ curatedSession={plan,runner:testRun,root,title,expect,time,detail,play,prev,next,result,results,note,notes,index:-1,hidden,evidence:createCuratedEvidence(plan,location.pathname+location.search)};
  if(!paused)$('pauseEffects').onclick();
  syncTestControls();syncCurated();panel('test');
 }
