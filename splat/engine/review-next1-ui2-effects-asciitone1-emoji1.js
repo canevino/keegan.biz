@@ -249,29 +249,42 @@ void main(){
 const inkCutoutFS=header+`
 uniform sampler2D coverageTex;
 uniform float inkAmount,inkAge;
-float occ(vec2 p){return texture(coverageTex,bound(p)).a;}
-float pigmentLum(vec2 p){float a=occ(p);return a>.035?lum(clamp(texture(image,bound(p)).rgb/a,0.,1.)):0.;}
+float occ(vec2 p){if(any(lessThan(p,vec2(0.)))||any(greaterThan(p,vec2(1.))))return 0.;return texture(coverageTex,bound(p)).a;}
+float grain(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
+float inkTone(vec2 p){float a=occ(p);return a>.035?lum(clamp(texture(image,bound(p)).rgb/a,0.,1.)):0.;}
+vec3 paperTint(vec2 p){float fiber=grain(p/vec2(2.,11.)),tooth=grain(p/vec2(3.,3.));return clamp(vec3(.92,.895,.81)+vec3(.047*(fiber-.5)+.025*(tooth-.5)),0.,1.);}
+float maskAt(vec2 p){return smoothstep(.035,.25,occ(p));}
 void main(){
  ivec2 px=ivec2(gl_FragCoord.xy);vec3 original=texelFetch(image,px,0).rgb;float a=texelFetch(coverageTex,px,0).a,amount=clamp(inkAmount,0.,1.);
  if(amount<=0.){outColor=vec4(original,1.);return;}
- if(a<=0.){outColor=vec4(original*(1.-amount),1.);return;}
- vec3 source=clamp(original/max(a,.003),0.,1.);
- float l=lum(source),time=clamp(inkAge,0.,36.)*7.,epoch=floor(time),between=smoothstep(0.,1.,fract(time));
- vec2 cell=floor(gl_FragCoord.xy/5.);float boil=mix(hash(cell+vec2(epoch*3.1,17.)),hash(cell+vec2((epoch+1.)*3.1,17.)),between);
- float radius=1.2+2.6*boil;vec2 x=vec2(radius,0.)/size,y=vec2(0.,radius)/size;
- float ax=occ(uv+x),bx=occ(uv-x),ay=occ(uv+y),by=occ(uv-y);
- float innerRim=smoothstep(.04,.55,a-min(min(ax,bx),min(ay,by)));
- float ix=abs(pigmentLum(uv+x)-pigmentLum(uv-x))*min(ax,bx),iy=abs(pigmentLum(uv+y)-pigmentLum(uv-y))*min(ay,by);
- float drawing=smoothstep(.09,.37,max(ix,iy))*smoothstep(.08,.65,a);
- float grain=hash(gl_FragCoord.xy+vec2(23.,71.)),quant=clamp(floor(l*5.+.5)/5.,0.,1.);
- vec3 chroma=l>.015?source/l:vec3(0.);vec3 pigment=clamp(chroma*quant,0.,1.);
- float pale=smoothstep(.13,.75,l);
- vec3 paper=pigment*(.82+.18*grain)+vec3(.10,.085,.060)*pale*grain;
- vec3 rim=mix(paper,vec3(.80,.71,.56),pale*.63);
- paper=mix(paper,rim,innerRim*(.54+.30*boil));
- paper=mix(paper,pigment*.22,drawing*.76);
- vec3 result=clamp(paper,0.,1.)*a;
- outColor=vec4(mix(original,result,amount),1.);
+ vec2 p=gl_FragCoord.xy;float t=clamp(inkAge,0.,36.),scale=clamp(size.y/650.,.65,1.6);
+ // Separate displaced silhouette stencils; stable coarse irregularity.
+ vec2 rough=vec2(grain(p/13.+vec2(13.,7.)),grain(p/17.+vec2(32.,3.)))-.5;
+ vec2 tear=(rough*5.+vec2(sin(p.y*.08),cos(p.x*.073)))*scale;
+ vec2 drift=vec2(.85*sin(t*.19),.65*cos(t*.14))*scale;
+ float back=maskAt((p-vec2(5.,-3.)*scale-tear*.7-drift)/size);
+ float paper=maskAt((p+vec2(2.8,2.)*scale+tear+drift)/size);
+ float cover=smoothstep(.025,.28,a);
+ if(max(cover,max(back,paper))<=0.){outColor=vec4(original,1.);return;}
+ vec3 src=clamp(original/max(a,.003),0.,1.);float l=lum(src);vec3 sheet=paperTint(p),col=original;
+ col=mix(col,vec3(.075,.21,.40),back*.88);col=mix(col,sheet,paper*.94);
+ // Solid ink beside selective rotated screen tones.
+ vec3 q=clamp(floor(src*5.+.5)/5.,0.,1.);vec3 ink=mix(vec3(.045,.042,.038),q,.69);
+ float pitch=clamp(size.y/108.,4.2,9.);mat2 rot=mat2(.9063,.4226,-.4226,.9063);
+ vec2 grid=rot*p/pitch,tile=floor(grid)+.5;vec2 samplePx=transpose(rot)*tile*pitch;
+ float cellA=occ(samplePx/size);float dotTone=cellA>.035?inkTone(samplePx/size):l;
+ float dotRadius=.08+.40*sqrt(clamp(1.-dotTone,0.,1.));float dotMask=1.-smoothstep(dotRadius-.065,dotRadius+.065,length(fract(grid)-.5));
+ float seam=uv.x-.52+.12*(uv.y-.5)+.045*sin(uv.y*11.)+.024*(grain(p/30.)-.5);
+ float screenRegion=smoothstep(-.07,.08,seam)*smoothstep(.12,.36,l)*(1.-smoothstep(.83,.98,l));
+ vec3 screenInk=mix(sheet,mix(vec3(.055,.085,.12),ink,.46),dotMask);vec3 printed=mix(ink,screenInk,screenRegion*.86);
+ // Local torn paper strip actually covers the underlying ink.
+ float stripCenter=.10+.025*sin(uv.y*9.+.5);float strip=1.-smoothstep(.008,.027,abs(seam-stripCenter+tear.x/size.x));
+ float stripGate=smoothstep(.28,.45,uv.y)*(1.-smoothstep(.77,.90,uv.y));float paperOcclusion=strip*stripGate*smoothstep(.22,.6,l);
+ printed=mix(printed,sheet*.91,paperOcclusion*.80);
+ vec2 d=vec2(scale*1.7)/size;
+ float edge=smoothstep(.06,.63,a-min(min(occ(uv+vec2(d.x,0.)),occ(uv-vec2(d.x,0.))),min(occ(uv+vec2(0.,d.y)),occ(uv-vec2(0.,d.y)))));
+ printed=mix(printed,vec3(.08,.065,.055),edge*.58);col=mix(col,printed,cover*.94);
+ outColor=vec4(mix(original,clamp(col,0.,1.),amount),1.);
 }`;
 // Original Donetsk-inspired embroidery reconstruction (not a reproduction of any chart).
 // Fixed screen-space counted cells, source tone and silhouette; X crossed by an upright +.
@@ -740,10 +753,8 @@ let printPlateFailed=false;
 function inkCutoutAvailable(plate=false){return plate?!printPlateFailed:!inkCutoutFailed;}
 function renderInkCutout(tex,coverage,amount,age,plate=false){
  if(plate){if(printPlateFailed||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age))return false;if(!programs.printPlate){try{programs.printPlate=link(vs,printPlateFS);}catch(error){printPlateFailed=true;console.warn('Print plate shader unavailable',error);return false;}}run('printPlate',tex,null,[w,h],{inkAmount:Math.min(1,amount),inkAge:Math.max(0,Math.min(36,age))},{coverageTex:coverage});return true;}
- if(inkCutoutFailed||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age))return false;
- if(!programs.inkCutout){try{programs.inkCutout=link(vs,inkCutoutFS);}catch(error){inkCutoutFailed=true;console.warn('Ink cutout shader unavailable',error);return false;}}
- run('inkCutout',tex,null,[w,h],{inkAmount:Math.min(1,amount),inkAge:Math.max(0,Math.min(36,age))},{coverageTex:coverage});
- return true;
+ if(inkCutoutFailed||!tex||!coverage||tex===coverage||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age)||gl.isContextLost())return false;
+ try{if(gl.getError()!==gl.NO_ERROR)throw Error('Mixed media source GL error');if(!programs.inkCutout)programs.inkCutout=link(vs,inkCutoutFS);if(!programs.inkCutout)throw Error('Mixed media shader unavailable');run('inkCutout',tex,null,[w,h],{inkAmount:Math.min(1,amount),inkAge:Math.max(0,Math.min(36,age))},{coverageTex:coverage});if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('Mixed media draw failed');return true;}catch(error){inkCutoutFailed=true;console.warn('Mixed media unavailable',error);return false;}
 }
 let donetskStudyFailed=false;
 function donetskStudyAvailable(){return !donetskStudyFailed;}
