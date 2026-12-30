@@ -39,8 +39,8 @@
     "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c"
   },
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
-  "build": "r5-5451504bf16b-guinness",
-  "cacheEpoch": "r5-5451504bf16b",
+  "build": "r5-33a77677e85c-guinness",
+  "cacheEpoch": "r5-33a77677e85c",
   "executionStatus": "HOLD: subsequent response probes cannot establish bytes already executing",
   "manifestInventory": {
     "head": [
@@ -343,8 +343,14 @@
     {
       "path": "engine/music-score.js",
       "scope": "static-route-graph",
-      "sha256": "7c6e650d4272828be51e69a783e2ae2636d338b6c45765b3067d1bf184ccae86",
-      "url": "engine/music-score.js?v=84.55.0-audio"
+      "sha256": "5836275edba26676549be81209efcffe331f664887610945e874a33b7e6d9b95",
+      "url": "engine/music-score.js?v=r5-33a77677e85c"
+    },
+    {
+      "path": "engine/object-density-study.js",
+      "scope": "static-route-graph",
+      "sha256": "317be87f8f936fde9e5d3ba4de3491293fbced24c354189c56e4e94e913c6cd3",
+      "url": "engine/object-density-study.js?v=r5-33a77677e85c"
     },
     {
       "path": "engine/opening.js",
@@ -355,8 +361,8 @@
     {
       "path": "engine/review-guinness-v02-scene.js",
       "scope": "static-route-graph",
-      "sha256": "29855fad25b203f08ed51bc18f8522e5277e0c0662458454fa6f418511f1fd53",
-      "url": "engine/review-guinness-v02-scene.js?v=r5-5451504bf16b"
+      "sha256": "2dec32424d474bdd60cc9af41fbea5730fa493bb9ea091a5d659d3e67e83bf0a",
+      "url": "engine/review-guinness-v02-scene.js?v=r5-33a77677e85c"
     },
     {
       "path": "engine/review-next1-accent-cycle.js",
@@ -373,8 +379,8 @@
     {
       "path": "engine/review-next1-auto1-composition.js",
       "scope": "static-route-graph",
-      "sha256": "2961945bd17aea4d7456889ebfcddb6185674a35c2b4a30d523645b064f7426d",
-      "url": "engine/review-next1-auto1-composition.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1"
+      "sha256": "b30ecbbe7c3693237962d9fb793d9401b94b7aa1fa278d63383d7e96a6e0c86f",
+      "url": "engine/review-next1-auto1-composition.js?v=r5-33a77677e85c"
     },
     {
       "path": "engine/review-next1-download.js",
@@ -409,8 +415,8 @@
     {
       "path": "engine/review-next1-room-ab.js",
       "scope": "static-route-graph",
-      "sha256": "999fa6fcd96c5e0d74ec883ea4e6bb78470a029ab57e9a2d3c620a71126f0044",
-      "url": "engine/review-next1-room-ab.js?v=r5-35a195a294ac"
+      "sha256": "8f792c13ffb42253be0e5755ca92105cf29768bc05259a5f7ecee05070b62c64",
+      "url": "engine/review-next1-room-ab.js?v=r5-33a77677e85c"
     },
     {
       "path": "engine/review-next1-routes.js",
@@ -427,8 +433,8 @@
     {
       "path": "engine/review-next1-shaders-stitch6.js",
       "scope": "static-route-graph",
-      "sha256": "cfe3f4c0fd794239ee7e2be0f97545987372bbf388a973e12abb2fbe553838a5",
-      "url": "engine/review-next1-shaders-stitch6.js?v=r5-5451504bf16b"
+      "sha256": "7a1e418d7e6ee84603c5ff38061d0cd6f9768890da8defa74ad3fa64be2b2518",
+      "url": "engine/review-next1-shaders-stitch6.js?v=r5-33a77677e85c"
     },
     {
       "path": "engine/review-next1-ui2-effects-emoji1.js",
@@ -445,8 +451,8 @@
     {
       "path": "engine/review7-choreography.js",
       "scope": "static-route-graph",
-      "sha256": "7f4825c83f06e7f143a28ba66b2c337366fd550612bff62e1a77302c6e1415e3",
-      "url": "engine/review7-choreography.js?v=84.55.14-ink1-review7-preview1"
+      "sha256": "b4854ff2b14aab36ded20b433444eb8d678a275aec3fe519a96bed690b2f0b4f",
+      "url": "engine/review7-choreography.js?v=r5-33a77677e85c"
     },
     {
       "path": "engine/review7-objects.js",
@@ -471,6 +477,12 @@
       "scope": "static-route-graph",
       "sha256": "d1ef55b12fbee9e48fe195e1194e0940b20a81a7ce821dcd519938ddb5fac16e",
       "url": "engine/review7-studies.js?v=84.55.14-ink1-review7-preview1"
+    },
+    {
+      "path": "engine/route-material-policy.js",
+      "scope": "static-route-graph",
+      "sha256": "565c4d222507e63decc466f7045e1b83e72bf16c98f7131cac625b5eb8225953",
+      "url": "engine/route-material-policy.js?v=r5-33a77677e85c"
     },
     {
       "path": "engine/sorter.js",
@@ -565,8 +577,8 @@
     {
       "path": "review-guinness-v02-build-evidence.js",
       "scope": "static-route-graph",
-      "sha256": "3690966e9592a250e7e7fcc9a42425e948f06507fe5eaaec9680863dba963315",
-      "url": "review-guinness-v02-build-evidence.js?v=r5-5451504bf16b"
+      "sha256": "c63781fd9b110447fb85c072ba5c423801a3fe5b81a52f6ab8b000e7d537bd72",
+      "url": "review-guinness-v02-build-evidence.js?v=r5-33a77677e85c"
     },
     {
       "path": "review-guinness-v02-load-worker.js",
@@ -577,8 +589,8 @@
     {
       "path": "review-guinness-v02-scene.js",
       "scope": "static-route-graph",
-      "sha256": "7b5810923f3c38d4facef0265a5922f8e8d573b841a7f5e8792bc5319d018841",
-      "url": "review-guinness-v02-scene.js?v=r5-5451504bf16b"
+      "sha256": "dd253a7e9495020ba06096442f4f1992e2d90777ac2dc2d73b5a673146250bb9",
+      "url": "review-guinness-v02-scene.js?v=r5-33a77677e85c"
     },
     {
       "path": "review-next1-audible-grid.js",
@@ -594,15 +606,9 @@
     },
     {
       "path": "review-next1-music.js",
-      "scope": "reference",
-      "sha256": "d258acf0c43704eae1867f371aa3f682b440cf0a852921c27daf050853ed2a69",
-      "url": "review-next1-music.js?v=r5-35a195a294ac"
-    },
-    {
-      "path": "review-next1-music.js",
       "scope": "static-route-graph",
-      "sha256": "d258acf0c43704eae1867f371aa3f682b440cf0a852921c27daf050853ed2a69",
-      "url": "review-next1-music.js?v=r5-625413bf6903"
+      "sha256": "af0a5e20f9e65aa45a2eba2de6ac653b9ecf850a094cdefd729490f87344d729",
+      "url": "review-next1-music.js?v=r5-33a77677e85c"
     },
     {
       "path": "review-next1-musical-events.js",
@@ -613,7 +619,7 @@
     {
       "path": "review-next1-privacy.html",
       "scope": "reference",
-      "sha256": "d035dec07730dc5be8beae50f120d40aee60d53ca4ba9181cec49ef388ae2a06",
+      "sha256": "98c93b0538d2bf10d3a9ad099b7c14d81ffcbe29250a51511b8b2a7974d04577",
       "url": "review-next1-privacy.html"
     },
     {
@@ -631,19 +637,25 @@
     {
       "path": "review-next1-source.html",
       "scope": "reference",
-      "sha256": "da6bced0ab5e96c498ce2eff92c884bcc4e4986098fd736e0b3365fbb4f7cc24",
+      "sha256": "5febf955bb2b707c52bcf34176bd3d63d247c2b3af671646c25e39cf93444acf",
+      "url": "review-next1-source.html?v=r5-33a77677e85c"
+    },
+    {
+      "path": "review-next1-source.html",
+      "scope": "reference",
+      "sha256": "5febf955bb2b707c52bcf34176bd3d63d247c2b3af671646c25e39cf93444acf",
       "url": "review-next1-source.html?v=r5-5451504bf16b"
     },
     {
       "path": "review-next1-source.html",
       "scope": "reference",
-      "sha256": "da6bced0ab5e96c498ce2eff92c884bcc4e4986098fd736e0b3365fbb4f7cc24",
+      "sha256": "5febf955bb2b707c52bcf34176bd3d63d247c2b3af671646c25e39cf93444acf",
       "url": "review-next1-source.html?v=r5-762aa9598ac0"
     },
     {
       "path": "review-next1-source.html",
       "scope": "reference",
-      "sha256": "da6bced0ab5e96c498ce2eff92c884bcc4e4986098fd736e0b3365fbb4f7cc24",
+      "sha256": "5febf955bb2b707c52bcf34176bd3d63d247c2b3af671646c25e39cf93444acf",
       "url": "review-next1-source.html?v=r5-e0eb277308cf"
     },
     {
@@ -655,67 +667,67 @@
     {
       "path": "review-next1-track-analysis.js",
       "scope": "static-route-graph",
-      "sha256": "cbb72d463fa9621c8044e45d52405bc0723511390170195b1108b8a2414de90d",
-      "url": "review-next1-track-analysis.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9"
+      "sha256": "8e27dfcdb2f020aaf0de3ae62b2137cd97cabe1c37e8b155a5d8e79657008a09",
+      "url": "review-next1-track-analysis.js?v=r5-33a77677e85c"
     },
     {
       "path": "review-next1/ball/index.html",
       "scope": "reference",
-      "sha256": "d6b7420b35268f305871bd9a9673b596599c0c3f6247d728db3e708dc8ce346d",
+      "sha256": "15578b1310ba122701a3e07d23f13691e6ef253d55d42719239f4093b57f5673",
       "url": "review-next1/ball/index.html"
     },
     {
       "path": "review-next1/cheese/index.html",
       "scope": "reference",
-      "sha256": "6e7aeba08d6ff6e1ed71910e942ca87e5c864e721f9bfc4a36ad92b964d20127",
+      "sha256": "d4eb14d2e48e6f0e6db0aa1d4568e5b13ee7a95b32dbe8560fada360311bef30",
       "url": "review-next1/cheese/index.html"
     },
     {
       "path": "review-next1/facei/index.html",
       "scope": "reference",
-      "sha256": "a466d5133070ea8311e96517a17659d53bd3e1a2f04f0b68b5886789f1e44e69",
+      "sha256": "dd426a604b4ac6741d897d13073933fc4bec4e124bfad7affcf7d13d79a6a852",
       "url": "review-next1/facei/index.html"
     },
     {
       "path": "review-next1/facej/index.html",
       "scope": "reference",
-      "sha256": "54fcf55cf20b49fd1d9d3a2494e4ada11d2d0e1068b5be434d5d20dce96b45f1",
+      "sha256": "c473ccf69a914031ae2d4830761bdadab2334d2d7656c1cc634b0d58c622df47",
       "url": "review-next1/facej/index.html"
     },
     {
       "path": "review-next1/facek/index.html",
       "scope": "reference",
-      "sha256": "317da63cb8e5dc8f9631773ef22a7beef4c301f973526854c50282ea8c23ec14",
+      "sha256": "ccd3dff87139775d518ddd90d719066758590797df928f677e252b6b5d99580a",
       "url": "review-next1/facek/index.html"
     },
     {
       "path": "review-next1/gansett/index.html",
       "scope": "reference",
-      "sha256": "1e56f39981f0623766591ccc37888da2326c7b16bb2679aa316fa6a042f56893",
+      "sha256": "66cc7f602b13aae151532a7b13554353298a15ec94fb0198e08fd063a3c2f8eb",
       "url": "review-next1/gansett/index.html"
     },
     {
       "path": "review-next1/gira/index.html",
       "scope": "reference",
-      "sha256": "2964f32324ff5b360407604836bbb9b21dd161cc1a261bb79f7b319a327e412d",
+      "sha256": "8382ab4415f6c8bf5d7041b5955a046ded0de70b8583980b371f23785d99ba8f",
       "url": "review-next1/gira/index.html"
     },
     {
       "path": "review-next1/guinness-v02/index.html",
       "scope": "static-route-graph",
-      "sha256": "dd723af3701046ee262532409877113b6eb3381a6392afacc7bd175a18247d2f",
+      "sha256": "79d591da51bfb5717684a61830107a515d7f889d1e45beb2ecf574d55b79fcd4",
       "url": "review-next1/guinness-v02/index.html"
     },
     {
       "path": "review-next1/index.html",
       "scope": "reference",
-      "sha256": "e477c4596b91641a0837e5922107cb567090d0770b9d56a886ea64923c002a65",
+      "sha256": "ed586251eea0c0919fe32aaf78aece288ad7c359f064f61dbcae7a1a373c3811",
       "url": "review-next1/index.html"
     },
     {
       "path": "review-next1/sponge/index.html",
       "scope": "reference",
-      "sha256": "305d82939b3120378561c9b47b829abfe13461da6a01a052a0ab01a8300d3a3c",
+      "sha256": "f19d87c9d6c4ca91a47e0637c03646acf0052cdef7d5436d9240d4d201c2909a",
       "url": "review-next1/sponge/index.html"
     },
     {
@@ -727,8 +739,8 @@
     {
       "path": "structure.js",
       "scope": "static-route-graph",
-      "sha256": "20e17d4d276af892d549d8fe1444beb8e2534e6b8c9d8b16c43f5aa2a4d5abd7",
-      "url": "structure.js?v=84.54.3"
+      "sha256": "86fef901f89dc87a7b1c68ea004615ac71c1bdaaf435815205a5c474d88f06a4",
+      "url": "structure.js?v=r5-33a77677e85c"
     }
   ],
   "roomABInventory": {
@@ -948,6 +960,6 @@
       "room": []
     }
   },
-  "sourceArchive": "splat-source-r5-5451504bf16b.zip",
-  "sourceCommit": "b78dc38e19363c2b96c68cea04a1a449cb32844c"
+  "sourceArchive": "splat-source-r5-33a77677e85c.zip",
+  "sourceCommit": "e2965dfb11b4a76ce6c0da556cce89f9d1f39579"
 }
