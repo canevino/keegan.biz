@@ -1,5 +1,5 @@
-import {naturalHeadGrade,guidedRoomAdditive} from './head-pigment-policy.js';
-import {guidedParticleStep,particleShape,particleCamera,particleSortMatch,particleSortDemand,particleSortInterval,particleResizeMatch,captureParticleBackbuffer,restoreParticleBackbuffer} from './guided-particle-study.js?v=r5-625413bf6903';
+import {naturalHeadGrade,guidedRoomAdditive} from './head-pigment-policy.js?v=r5-5451504bf16b';
+import {guidedParticleStep,particleShape,particleCamera,particleSortMatch,particleSortDemand,particleSortInterval,particleResizeMatch,captureParticleBackbuffer,restoreParticleBackbuffer} from './guided-particle-study.js?v=r5-5451504bf16b';
 import {inventory,inspectIds,sameOwner} from './r1-presentation.js?v=r5-35a195a294ac';
 import './r1-identity.js?v=r5-35a195a294ac';
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
@@ -8,18 +8,18 @@ import './r1-identity.js?v=r5-35a195a294ac';
 import {unlockTest,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope} from './visual-test.js?v=84.55.9-sponge1';
 import {createCompositionDirector,createVisualTransport,chooseOpeningSubject} from './composition.js?v=r5-35a195a294ac';
 import {createEffects} from './effects.js?v=r5-625413bf6903';
-import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=r5-e0eb277308cf';
+import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=r5-5451504bf16b';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
 import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './policy.js?v=84.55.8-i2a-ball1-visual2';
 import {faces,activeFace,validateSceneManifest} from './face-library.js?v=84.55.9-sponge1';
 import {createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './scene-mix.js?v=r5-35a195a294ac';
-import {createPassagePlan,openingHeadView} from './routes.js?v=84.55.9-sponge1';
+import {createPassagePlan,openingHeadView} from './routes.js?v=r5-5451504bf16b';
 import {createCloudGuard} from './cloud-guard.js?v=84.54.3';
 import {createGeometryDirector,createMaterialDirector,neutralGeometry,peelNeutral,peelRequest,verifyPeelProof,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=r5-35a195a294ac';
 import {createMusicScore} from './music-score.js?v=84.55.0-audio';
 import {createChoreography,effectAffinity,swellPalette} from './choreography.js?v=84.54.3';
 import {createDirector,smoothScene} from './director.js?v=84.54.3';
-import {createPaletteTransition,openingProgress,slew,portraitArrival,createEffectTransition,quietHandoffDrain,createCelestialDirector,createSubjectEffects,createLightingDirector,subjectEffectIndices} from './continuity.js?v=r5-625413bf6903';
+import {createPaletteTransition,openingProgress,slew,portraitArrival,createEffectTransition,quietHandoffDrain,createCelestialDirector,createSubjectEffects,createLightingDirector,subjectEffectIndices} from './continuity.js?v=r5-5451504bf16b';
 import {createLightRig,lightFrame} from './lighting.js?v=84.55.8-i2a-ball1-visual2';
 import {createPaletteDeck,paletteRoles} from './wada.js?v=84.54.3';
 import {createArtDirection,musicalProfile,choosePalette,gradeRoles,recipeAffinity,createMusicalPaletteClock} from './art-direction.js?v=84.54.3';
@@ -38,7 +38,7 @@ const objectDirector={
  }
 };
 const selectScopedTests=(category='preview',subject='head')=>solo?soloTestSteps(solo,category,selectTestSteps):selectTestSteps(category,subject);
-window.splatBuildEvidence?.scene?.('r5-625413bf6903-root',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
+window.splatBuildEvidence?.scene?.('r5-5451504bf16b-root',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const masterDirector=createCompositionDirector(), readTransport=createVisualTransport();
@@ -724,7 +724,7 @@ function startGeometryWorker(epoch,recovering){
  const serial=++loadSerial,variant='v33';
  const identity=SplatR1.identity(geometryFiles,epoch,serial,variant,document.baseURI);
  activeLoad=null;let accepted=false;
- const workerPath='r1-worker.js?v=r5-762aa9598ac0';const workerURL=new URL(workerPath,document.baseURI).href;const w=new Worker(workerURL);worker=w;clearTimeout(geometryWatchdog);
+ const workerPath='r1-worker.js?v=r5-5451504bf16b';const workerURL=new URL(workerPath,document.baseURI).href;const w=new Worker(workerURL);worker=w;clearTimeout(geometryWatchdog);
  const current=()=>epoch===sceneEpoch&&worker===w&&!failed;
  const onFailure=error=>{if(!current())return;if(ready){if(recovering){clearTimeout(geometryWatchdog);w.terminate();worker=null;sortRestartDeadline=performance.now()+Math.min(8000,1000*2**sortFailures);}else recoverSorter(performance.now());}else fail(error);};
  const arm=()=>{clearTimeout(geometryWatchdog);geometryWatchdog=setTimeout(()=>onFailure('Geometry download or decoding timed out.'),120000);};arm();

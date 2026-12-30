@@ -1,4 +1,4 @@
-import {createJerseyRenderer} from './jersey-render.js?v=r5-625413bf6903';
+import {createJerseyRenderer} from './jersey-render.js?v=r5-5451504bf16b';
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */

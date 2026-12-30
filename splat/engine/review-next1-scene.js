@@ -1,8 +1,8 @@
-import {spongeGuideSelected,spongeGuideTurn} from './sponge-guide.js?v=r5-625413bf6903';
-import {measuredHeadYarns} from './jersey-head-yarns.js';
+import {spongeGuideSelected,spongeGuideTurn} from './sponge-guide.js?v=r5-5451504bf16b';
+import {measuredHeadYarns} from './jersey-head-yarns.js?v=r5-5451504bf16b';
 let capturedHeadYarns=null;
-import {naturalHeadGrade,guidedRoomAdditive} from './head-pigment-policy.js';
-import {guidedParticleStep,particleShape,particleCamera,particleSortMatch,particleSortDemand,particleSortInterval,particleResizeMatch,captureParticleBackbuffer,restoreParticleBackbuffer} from './guided-particle-study.js?v=r5-625413bf6903';
+import {naturalHeadGrade,guidedRoomAdditive} from './head-pigment-policy.js?v=r5-5451504bf16b';
+import {guidedParticleStep,particleShape,particleCamera,particleSortMatch,particleSortDemand,particleSortInterval,particleResizeMatch,captureParticleBackbuffer,restoreParticleBackbuffer} from './guided-particle-study.js?v=r5-5451504bf16b';
 import {createCuratedEvidence} from './curated-evidence.js?v=r5-762aa9598ac0';
 import {inventory,inspectIds,sameOwner} from './r1-presentation.js?v=r5-35a195a294ac';
 import './r1-identity.js?v=r5-35a195a294ac';
@@ -10,36 +10,36 @@ import './r1-identity.js?v=r5-35a195a294ac';
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 import {resolveTestCase,locateTestCase} from './review-next1-test-case.js?v=r5-625413bf6903';
-import {curatedPlan,curatedReport} from './review-next1-curated.js?v=r5-35a195a294ac';
+import {curatedPlan,curatedReport} from './review-next1-curated.js?v=r5-5451504bf16b';
 import {planGuidedSubjectChange} from './review-next1-guided-effect-selection.js?v=effectpick1';
 import {installAudioTimingTrace} from './review-next1-audio-timing-trace.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix16-codec-owner1-load1-cue1-queue1-trace1';
 import {V33,V39,roomCandidateSelection,roomStudySelection,roomStudyStep,tvSignalStep,tvSignalCamera,tvSignalSourceRange,tvSignalDecodedRange,tvSignalSortStamp,tvSignalPacket,tvSignalShader,selectRoomManifest,readRoomManifest,verifiedRoomFiles,roomReceiptMatch,exactMotionHead,roomMotionStudyRow,roomMotionSortRecord,roomMotionRecordFresh} from './review-next1-room-ab.js?v=r5-35a195a294ac';
 import {buildLandmarkModel,landmarkVertices,landmarkLabelVertices,createLandmarkRenderer} from './review-next1-landmark-study.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1';
 import {unlockTest,visualSteps,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope,printStudyFrame,nodalStudyAmplitude,tvSignalStudyFrame,windowLeakStudyFrame,roomZoneStudyKind,roomZoneStudyEligible,createRoomZoneAudio,roomZoneStudyFrame,stitchEffectFrame,stitchEffectId,crossStitchEffectFrame,crossStitchEffectId,glyphMorphStudyFrame,paperFiberStudyFrame,asciiStudyFrame,asciiStudyId,inkCutoutStudyFrame,inkCutoutStudyId,glyphRainStudyFrame,glyphRainStudyId,codecStudyId,codecStudyFrame,donetskStudyId,donetskStudyFrame,densityStudyId,densityStudyFrame,branchStudyId,branchStudyFrame,erosionStudyId,erosionStudyFrame,hexTunnelStudyId,hexTunnelStudyFrame,charcoalStudyId,charcoalStudyFrame,spectralStudyId,spectralStudyFrame,landmarkStudyId,landmarkStudyFrame,clusterStudyId,clusterStudyFrame,doorwaySpillFrame,filmLeakStudyId,filmLeakStudyFrame,previewExperimentalMaterialScore,createExperimentalMaterialRunner,createExperimentalPacing} from './review-next1-visual-test.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix15-glyph-score1';
 import {createAccentCycleDiagnostic,accentCycleText} from './review-next1-accent-cycle.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1';
-import {createCompositionDirector,createVisualTransport,chooseOpeningSubject,createPlannedCompositionDirector,plannedScoreSeed,plannedOpticalTargets,previewPlannedScore} from './review-next1-auto1-composition-cuelease2.js?v=r5-625413bf6903';
-import {createEffects,asciiStudyStyles,asciiStudyStyleRow} from './review-next1-ui2-effects-asciitone1-emoji1.js?v=r5-625413bf6903';
+import {createCompositionDirector,createVisualTransport,chooseOpeningSubject,createPlannedCompositionDirector,plannedScoreSeed,plannedOpticalTargets,previewPlannedScore} from './review-next1-auto1-composition-cuelease2.js?v=r5-5451504bf16b';
+import {createEffects,asciiStudyStyles,asciiStudyStyleRow} from './review-next1-ui2-effects-asciitone1-emoji1.js?v=r5-5451504bf16b';
 import {preview} from './review7-studies.js?v=84.55.14-ink1-review7-preview1';
 import {serpentFacing,serpentCameraFrame} from './serpent-facing.js?v=r5-625413bf6903';
 import {paperStudySelected,paperStudyCamera,paperProgress,paperStudyLease,createGuidedPaperRuntime} from './paper-study-runtime.js?v=r5-625413bf6903';
-import {vs,fs,postVS,postFS,copyFS,subjectFS,clusterVertexSource} from './review-next1-shaders-stitch6.js?v=r5-625413bf6903';
+import {vs,fs,postVS,postFS,copyFS,subjectFS,clusterVertexSource} from './review-next1-shaders-stitch6.js?v=r5-5451504bf16b';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
 import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './review7-policy.js?v=84.55.14-ink1-review7-preview1';
 import {faces,activeFace,validateSceneManifest} from './face-library.js?v=84.55.9-sponge1';
 import {createBandLights,trioLights,createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './review-next1-knit1-mix.js?v=r5-625413bf6903';
-import {createPassagePlan,openingHeadView,tableArrivalStart,tableArrivalGeometryMatches,miniRoomExpansionStart,miniRoomExpansionAim,miniRoomFullEye,doorwayArrivalStart,doorwayArrivalAim} from './review-next1-routes.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1';
+import {createPassagePlan,openingHeadView,tableArrivalStart,tableArrivalGeometryMatches,miniRoomExpansionStart,miniRoomExpansionAim,miniRoomFullEye,doorwayArrivalStart,doorwayArrivalAim} from './review-next1-routes.js?v=r5-5451504bf16b';
 import {createCloudGuard} from './cloud-guard.js?v=84.54.3';
 import {createGeometryDirector,createMaterialDirector,neutralGeometry,peelNeutral,peelRequest,verifyPeelProof,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=r5-35a195a294ac';
 import {createMusicScore} from './music-score.js?v=84.55.0-audio';
 import {createChoreography,effectAffinity,swellPalette} from './review7-choreography.js?v=84.55.14-ink1-review7-preview1';
 import {createDirector,smoothScene} from './director.js?v=84.54.3';
-import {richJerseyRoleCount} from './jersey-atlas.js?v=jersey-rich1';
-import {jerseyObjectStamp,jerseyObjectSource} from './jersey-object-source.js?v=jersey-rich1';
-import {createAutoJerseyLease,createPaletteTransition,openingProgress,slew,portraitArrival,createEffectTransition,quietHandoffDrain,createCelestialDirector,createSubjectEffects,createLightingDirector,subjectEffectIndices} from './continuity.js?v=r5-625413bf6903';
+import {richJerseyRoleCount} from './jersey-atlas.js?v=r5-5451504bf16b';
+import {jerseyObjectStamp,jerseyObjectSource} from './jersey-object-source.js?v=r5-5451504bf16b';
+import {createAutoJerseyLease,createPaletteTransition,openingProgress,slew,portraitArrival,createEffectTransition,quietHandoffDrain,createCelestialDirector,createSubjectEffects,createLightingDirector,subjectEffectIndices} from './continuity.js?v=r5-5451504bf16b';
 import {createLightRig,lightFrame} from './lighting.js?v=84.55.8-i2a-ball1-visual2';
 import {createPaletteDeck,paletteRoles} from './wada.js?v=84.54.3';
 import {createArtDirection,musicalProfile,choosePalette,gradeRoles,recipeAffinity,createMusicalPaletteClock} from './art-direction.js?v=84.54.3';
-import {createObjectDirector,presentedObjectFade} from './review7-objects.js?v=84.55.14-ink1-review7-preview1';
+import {createObjectDirector,presentedObjectFade} from './review7-objects.js?v=r5-5451504bf16b';
 import {createCameraMotion,createCameraIntent,openingCameraPose,checkedPassageStep,protectedAbstraction,routePace,frameVisibility,createVisibilityWatch} from './camera-motion.js?v=r5-35a195a294ac';
 import {soloRoutes,selectSoloRoute,soloFiles,soloTestSteps,soloObjectOptions,soloObjectFrame} from './review7-solo-route.js?v=84.55.14-ink1-review7-preview1';
 const solo=selectSoloRoute(location.pathname.replace(/^\/splat\/review-next1\//,'/splat/'));
@@ -75,7 +75,7 @@ function spongeGuideDrawReady(){
  const {s,i}=active[0];
  return s.group===14&&s.solo===1&&s.cloud<=.002&&t.props?.[s.slot]===14&&sortedSubjects.objectSlotGroups?.[i]===14&&(sortedSubjects.objectSlots?.[i]||0)>0;
 }
-window.splatBuildEvidence?.scene?.('r5-625413bf6903-advanced',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
+window.splatBuildEvidence?.scene?.('r5-5451504bf16b-advanced',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const ordinaryMasterDirector=createCompositionDirector(), readTransport=createVisualTransport();
@@ -119,7 +119,7 @@ $('layerPicker').onchange = () => {
 const params=new URLSearchParams(location.search);
 const test=await unlockTest(params);const continuousOpticsStudy=test===true&&!solo&&params.getAll('continuousOpticsStudy').length===1&&params.get('continuousOpticsStudy')==='1';const fineJerseyStudy=test===true&&!solo&&['/splat/review-next1/','/splat/review-next1/index.html'].includes(location.pathname)&&params.getAll('fineJerseyStudy').length===1&&params.get('fineJerseyStudy')==='1';const richJerseyStudy=test===true&&!solo&&['/splat/review-next1/','/splat/review-next1/index.html'].includes(location.pathname)&&params.getAll('richJerseyStudy').length===1&&params.get('richJerseyStudy')==='1';const autoJerseyLease=createAutoJerseyLease({enabled:test===true&&!solo&&params.getAll('autoJerseyStudy').length===1&&params.get('autoJerseyStudy')==='1'});const driftMoshStudy=test===true&&!solo&&['/splat/review-next1/','/splat/review-next1/index.html'].includes(location.pathname)&&params.getAll("driftMoshStudy").length===1&&params.get("driftMoshStudy")==="1";const hardMoshStudy=test===true&&!solo&&params.getAll("hardMoshStudy").length===1&&params.get("hardMoshStudy")==="1";if(!test){const live=solo?.placeholderFor??solo?.slug??'';document.body.replaceChildren();location.replace('/splat/'+(live?live+'/':''));await new Promise(()=>{});}let roomStudy,roomCandidate;try{roomStudy=roomStudySelection(params,location,test,solo);roomCandidate=roomCandidateSelection(params,location,test,solo);}catch(e){document.body.textContent=e.message;throw e;}const roomSourceSelection=roomStudy||roomCandidate;let roomABPlan=null,roomABExpectedTotal=0,roomABReceipt=null,roomABSortEpoch=0,tvSignalRange=null,tvSignalVerified=false,tvSignalStamp=null,tvSignalEntrySeq=0,roomABGeometryRef=null,roomMotionRecord=null,pendingRoomTicket=null,roomMotionEntrySeq=-1;let testSteps=markSimpleSteps(selectScopedTests()),testRun=test?createVisualTest(testSteps,{autoAdvance:false}):null,testState=null,eyeRoomDone=false,lastTestStatus=0,testSettle=0,passage=null,passageRecovery=null,nextPassageAt=38,headHandoff=null,sortedSubjects={head:0,room:0},sortPassageId=0;document.body.classList.toggle('testing',test);$('testToggle').hidden=!test;$('modeToggle').hidden=!test;
 // Explicit audio fixture capture only in Advanced root. Diagnostic failure never affects the renderer.
-let audioTimingTrace=null;if(test&&!solo&&!roomStudy&&params.get('audioTrace')==='1'){try{audioTimingTrace=installAudioTimingTrace({build:'r5-625413bf6903-advanced'});}catch(error){console.warn('Optional audio timing trace unavailable',error);}}
+let audioTimingTrace=null;if(test&&!solo&&!roomStudy&&params.get('audioTrace')==='1'){try{audioTimingTrace=installAudioTimingTrace({build:'r5-5451504bf16b-advanced'});}catch(error){console.warn('Optional audio timing trace unavailable',error);}}
 
 // Loaded only when the Advanced diagnostic is explicitly requested; no default import.
 let cueLeaseTrace=null,cueLeaseUpload=null,cueLeasePost=null;
@@ -1043,7 +1043,7 @@ function startGeometryWorker(epoch,recovering){
  const serial=++loadSerial,variant=roomSourceSelection?.variant||'v33';
  const identity=SplatR1.identity(geometryFiles,epoch,serial,variant,document.baseURI);
  activeLoad=null;let accepted=false;
- const workerPath=roomSourceSelection?'review-next1-room-load-worker.js?v=r5-762aa9598ac0':'review-next1-load-worker.js?v=r5-762aa9598ac0';const workerURL=new URL(workerPath,document.baseURI).href;const w=new Worker(workerURL);worker=w;if(roomSourceSelection){roomABSortEpoch++;roomABReceipt=null;tvSignalStamp=null;if(!recovering)tvSignalVerified=false;roomABGeometryRef=null;roomMotionRecord=null;window.__roomAB={variant:roomSourceSelection.variant,integrity:false,geometryEpoch:epoch,sorterEpoch:roomABSortEpoch};}clearTimeout(geometryWatchdog);
+ const workerPath=roomSourceSelection?'review-next1-room-load-worker.js?v=r5-5451504bf16b':'review-next1-load-worker.js?v=r5-5451504bf16b';const workerURL=new URL(workerPath,document.baseURI).href;const w=new Worker(workerURL);worker=w;if(roomSourceSelection){roomABSortEpoch++;roomABReceipt=null;tvSignalStamp=null;if(!recovering)tvSignalVerified=false;roomABGeometryRef=null;roomMotionRecord=null;window.__roomAB={variant:roomSourceSelection.variant,integrity:false,geometryEpoch:epoch,sorterEpoch:roomABSortEpoch};}clearTimeout(geometryWatchdog);
  const current=()=>epoch===sceneEpoch&&worker===w&&!failed;
  const onFailure=error=>{if(!current())return;if(ready){if(recovering){clearTimeout(geometryWatchdog);w.terminate();worker=null;sortRestartDeadline=performance.now()+Math.min(8000,1000*2**sortFailures);}else recoverSorter(performance.now());}else fail(error);};
  const arm=()=>{clearTimeout(geometryWatchdog);geometryWatchdog=setTimeout(()=>onFailure('Geometry download or decoding timed out.'),120000);};arm();
