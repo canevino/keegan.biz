@@ -29,8 +29,8 @@
     "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c"
   },
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
-  "build": "r5-8661776f6833-root",
-  "cacheEpoch": "r5-8661776f6833",
+  "build": "r5-e0eb277308cf-root",
+  "cacheEpoch": "r5-e0eb277308cf",
   "executionStatus": "HOLD: subsequent response probes cannot establish bytes already executing",
   "manifestInventory": {
     "head": [
@@ -289,19 +289,19 @@
     {
       "path": "ball/index.html",
       "scope": "static-route-graph",
-      "sha256": "cda53335dca48105e9f3d4dd28f582d10c289c492622d2f9db18259d3682adbc",
+      "sha256": "a0e81d647a0cd3557d52e1088278069c0dc6185429aaaef0e70a7966ccefc5db",
       "url": "ball/index.html"
     },
     {
       "path": "build-evidence.js",
       "scope": "static-route-graph",
-      "sha256": "6311275ade00bf7daec132636ebcf94b8af5e7dff29649fb7cbe31f666705cd2",
-      "url": "build-evidence.js?v=r5-8661776f6833"
+      "sha256": "0d60788b83506273fa1724587b8783751ac8d1a426b56f96c7ac2080cf15467f",
+      "url": "build-evidence.js?v=r5-e0eb277308cf"
     },
     {
       "path": "cheese/index.html",
       "scope": "static-route-graph",
-      "sha256": "667e36d702da8a1efd433d47abb487a1c776a077791876407b6e08c5dd40dedc",
+      "sha256": "9908586962e4988d30492ec8f288f279bc82694c468d162c460f73fc6afd8d6e",
       "url": "cheese/index.html"
     },
     {
@@ -344,7 +344,7 @@
       "path": "engine/decoder.js",
       "scope": "static-route-graph",
       "sha256": "db373521fc7cc2ad484a21224b07037f7af7a98bbc5b051600a7742789e7509b",
-      "url": "engine/decoder.js?v=r5-8661776f6833"
+      "url": "engine/decoder.js?v=r5-e0eb277308cf"
     },
     {
       "path": "engine/director.js",
@@ -445,14 +445,14 @@
     {
       "path": "engine/scene.js",
       "scope": "static-route-graph",
-      "sha256": "82b9c92f5520ca8597a200d5d27063b98d61fcea7f67f22eb95f482574a629ee",
-      "url": "engine/scene.js?v=r5-8661776f6833"
+      "sha256": "c4a188deaa7e899ceaf327de86c840203c35890cc97c1eac4d24c56f4aa54bfd",
+      "url": "engine/scene.js?v=r5-e0eb277308cf"
     },
     {
       "path": "engine/shaders.js",
       "scope": "static-route-graph",
       "sha256": "a637ca56e700ce3674d67a740112deec8c4f879fbc06533ab1dcb39065c99f4e",
-      "url": "engine/shaders.js?v=r5-8661776f6833"
+      "url": "engine/shaders.js?v=r5-e0eb277308cf"
     },
     {
       "path": "engine/solo-route.js",
@@ -464,7 +464,7 @@
       "path": "engine/sorter.js",
       "scope": "static-route-graph",
       "sha256": "9530bc3b5f87af0c6ad5a7658e932c50df084a2a121e91113074ed4d9da78777",
-      "url": "engine/sorter.js?v=r5-8661776f6833"
+      "url": "engine/sorter.js?v=r5-e0eb277308cf"
     },
     {
       "path": "engine/visual-test.js",
@@ -493,19 +493,19 @@
     {
       "path": "facej/index.html",
       "scope": "static-route-graph",
-      "sha256": "e24a7b5dd6f368a46b99721a385bc229a78bad316d7cfeed849235583c4bdc53",
+      "sha256": "61c40c8121b692b0754ee3def18244866811ca6b616807ce33e788ad4b8aaf78",
       "url": "facej/index.html"
     },
     {
       "path": "gira/index.html",
       "scope": "static-route-graph",
-      "sha256": "e3a5af7d579f12378f026d217d7ba7a71f0d046ee145a7eb15438ce8e100254f",
+      "sha256": "ff91d905f54b476bef9a03186612feedcad28feb65f34ad580bb415e17887c8a",
       "url": "gira/index.html"
     },
     {
       "path": "index.html",
       "scope": "static-route-graph",
-      "sha256": "f4dcac66bbf784a58bc68a19e46f47f3457e9fb8702ee53a46b76e19187472fe",
+      "sha256": "53796b18cf8d938484a9dc0843240dbe62a8c1d8e511d10058d18c1851a73882",
       "url": "index.html"
     },
     {
@@ -589,14 +589,14 @@
     {
       "path": "privacy.html",
       "scope": "reference",
-      "sha256": "4204759cc91666cb351a3f55a8d802db9fb5b0c4b131b2b6d33489d365511b00",
+      "sha256": "df5e50e80e1f77f227d2a036e8c38d7e7a19c21bfbe5e992f76c5fec3631e0f6",
       "url": "privacy.html"
     },
     {
       "path": "r1-worker.js",
       "scope": "static-route-graph",
-      "sha256": "106cb1a8f07eeb5d7eb2301a7712cf23b424da4567e3774ede10973d2d56a25d",
-      "url": "r1-worker.js?v=r5-8661776f6833"
+      "sha256": "1448c77c5bedca19e9b114d8a7c8c52fa7b629b35084a905b44a4ded9a5ff333",
+      "url": "r1-worker.js?v=r5-e0eb277308cf"
     },
     {
       "path": "rhythm-worker.js",
@@ -607,19 +607,19 @@
     {
       "path": "scene.js",
       "scope": "static-route-graph",
-      "sha256": "e4fe780eae67215f0b7dd9a37e5e59ec7824e37933dbe4e43187da8efac2336d",
-      "url": "scene.js?v=r5-8661776f6833"
+      "sha256": "311aba5bd8a2d58d65a33098cb90a09609d3fde517bb1fef361686cd374d4599",
+      "url": "scene.js?v=r5-e0eb277308cf"
     },
     {
       "path": "source.html",
       "scope": "reference",
-      "sha256": "7414302da076902869eca87e6e66a21b7aa2f976b9d08f4d35f5631a8f75c94b",
-      "url": "source.html?v=r5-8661776f6833"
+      "sha256": "148112d34693bf0ddd607af92bcc6e85d3b44555edebc3dd1acf4431a3bdf677",
+      "url": "source.html?v=r5-e0eb277308cf"
     },
     {
       "path": "sponge/index.html",
       "scope": "static-route-graph",
-      "sha256": "9aba34859f3bc4f6a7a8c31d77bccd87ebdc3b0f6a0f69eb06250883833eab57",
+      "sha256": "2c34fc3749bb9e751eddbf50316940748bbb2bb67d417bb989151e34affb6f15",
       "url": "sponge/index.html"
     },
     {
@@ -643,8 +643,8 @@
     {
       "path": "worker.js",
       "scope": "reference",
-      "sha256": "9394a0bf1f9cfc9f50974db08294c433f1d2dd2807045712847fc14a3edf457c",
-      "url": "worker.js?v=r5-8661776f6833"
+      "sha256": "cc75d7cb28bd913f4f79039a1bb904a47a16fb145bd8e9b3afeae92ea768c286",
+      "url": "worker.js?v=r5-e0eb277308cf"
     }
   ],
   "routeBuild": "root",
@@ -720,6 +720,6 @@
       "room": []
     }
   },
-  "sourceArchive": "splat-source-r5-8661776f6833.zip",
-  "sourceCommit": "f492b29f37c4c8911c6d5fdf4a8a2a49f192bd0b"
+  "sourceArchive": "splat-source-r5-e0eb277308cf.zip",
+  "sourceCommit": "f768afb62d421329f6ec1d74c222fe9bdb0eb575"
 }
