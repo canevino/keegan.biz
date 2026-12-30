@@ -1,4 +1,4 @@
-import {routeMaterialSelection} from './route-material-policy.js?v=route-material-private1';
+import {routeMaterialSelection} from './route-material-policy.js?v=r5-33a77677e85c';
 /* Fixed Advanced room A/B. V33 default. V39 main only, no optional feather support. */
 export const V33='541eb860fe2be942d9ca39a470d11abb7d840d911856285161f0cf77828ee546',V39='8da1b8c8a18795dbc163ed5d18cedf22618adc0f81e52e8ab08b8c08b505ce64';
 const isSha=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x),pos=x=>Number.isSafeInteger(x)&&x>0;

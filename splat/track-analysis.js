@@ -2,7 +2,7 @@
  * Modified 2026-12-08 (V79). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 /* Local full-track analysis in a worker. Audio never leaves the browser. */
-importScripts('mir.js?v=84.54.3','structure.js?v=84.54.3','musical-events.js?v=84.54.3','music-structure.js?v=84.54.3','musical-context.js?v=84.54.3','native-rhythm.js?v=84.54.3','model-client.js?v=84.54.3','model-timeline.js?v=84.54.3','audible-grid.js?v=84.55.0-audio');
+importScripts('mir.js?v=84.54.3','structure.js?v=r5-33a77677e85c','musical-events.js?v=84.54.3','music-structure.js?v=84.54.3','musical-context.js?v=84.54.3','native-rhythm.js?v=84.54.3','model-client.js?v=84.54.3','model-timeline.js?v=84.54.3','audible-grid.js?v=84.55.0-audio');
 let deep=null,nativeAPI=null;try{self.exports={};importScripts('vendor/essentia/essentia-wasm.umd.js?v=84.10','vendor/essentia/essentia.js-core.umd.js?v=84.10','essentia-adapter.js?v=84.54.3');deep=SplatEssentia.create(self.exports.EssentiaWASM,self.Essentia);nativeAPI=new self.Essentia(self.exports.EssentiaWASM);}catch(e){console.warn('Local analysis: Essentia unavailable',e);}
 // Work revision 2026-12-13. A long mixed-tempo window can hide a short
 // final section. Offer an independent candidate only after digital silence.

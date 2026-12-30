@@ -2,7 +2,7 @@
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 import {unlockTest,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope,printStudyFrame,nodalStudyAmplitude} from './review7-visual-test.js?v=84.55.14-ink1-review7-preview1';
-import {createCompositionDirector,createVisualTransport,chooseOpeningSubject} from './review7-composition.js?v=84.55.14-ink1-review7-preview1';
+import {createCompositionDirector,createVisualTransport,chooseOpeningSubject} from './review7-composition.js?v=r5-33a77677e85c';
 import {createEffects} from './review7-effects.js?v=84.55.14-ink1-review7-preview1';
 import {preview} from './review7-studies.js?v=84.55.14-ink1-review7-preview1';
 import {vs,fs,postVS,postFS,copyFS,subjectFS} from './review7-shaders.js?v=r5-35a195a294ac';
@@ -13,8 +13,8 @@ import {createBandLights,trioLights,createSceneMix,createHeadEnsemble,celestialF
 import {createPassagePlan,openingHeadView} from './routes.js?v=r5-5451504bf16b';
 import {createCloudGuard} from './cloud-guard.js?v=84.54.3';
 import {createGeometryDirector,createMaterialDirector,neutralGeometry,presentedPeelStep,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=r5-35a195a294ac';
-import {createMusicScore} from './music-score.js?v=84.55.0-audio';
-import {createChoreography,effectAffinity,swellPalette} from './review7-choreography.js?v=84.55.14-ink1-review7-preview1';
+import {createMusicScore} from './music-score.js?v=r5-33a77677e85c';
+import {createChoreography,effectAffinity,swellPalette} from './review7-choreography.js?v=r5-33a77677e85c';
 import {createDirector,smoothScene} from './director.js?v=84.54.3';
 import {createPaletteTransition,openingProgress,slew,portraitArrival,createEffectTransition,createCelestialDirector,createSubjectEffects,createLightingDirector,subjectEffectIndices} from './continuity.js?v=r5-5451504bf16b';
 import {createLightRig,lightFrame} from './lighting.js?v=84.55.8-i2a-ball1-visual2';
@@ -35,7 +35,7 @@ const objectDirector={
  }
 };
 const selectScopedTests=(category='preview',subject='head')=>solo?soloTestSteps(solo,category,selectTestSteps):selectTestSteps(category,subject);
-window.splatBuildEvidence?.scene?.('r5-5451504bf16b-review7',solo?.slug??null);
+window.splatBuildEvidence?.scene?.('r5-33a77677e85c-review7',solo?.slug??null);
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const masterDirector=createCompositionDirector(), readTransport=createVisualTransport();

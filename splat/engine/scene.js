@@ -1,4 +1,4 @@
-import {densityEnabled,densitySourceId,densityStamp,densityGains} from './object-density-study.js';
+import {densityEnabled,densitySourceId,densityStamp,densityGains} from './object-density-study.js?v=r5-33a77677e85c';
 import {naturalHeadGrade,guidedRoomAdditive} from './head-pigment-policy.js?v=r5-5451504bf16b';
 import {guidedParticleStep,particleShape,particleCamera,particleSortMatch,particleSortDemand,particleSortInterval,particleResizeMatch,captureParticleBackbuffer,restoreParticleBackbuffer} from './guided-particle-study.js?v=r5-5451504bf16b';
 import {inventory,inspectIds,sameOwner} from './r1-presentation.js?v=r5-35a195a294ac';
@@ -7,9 +7,9 @@ import './r1-identity.js?v=r5-35a195a294ac';
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 import {unlockTest,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope} from './visual-test.js?v=84.55.9-sponge1';
-import {createCompositionDirector,createVisualTransport,chooseOpeningSubject} from './composition.js?v=r5-35a195a294ac';
+import {createCompositionDirector,createVisualTransport,chooseOpeningSubject} from './composition.js?v=r5-33a77677e85c';
 import {createEffects} from './effects.js?v=r5-625413bf6903';
-import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=r5-5451504bf16b';
+import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=r5-33a77677e85c';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
 import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './policy.js?v=84.55.8-i2a-ball1-visual2';
 import {faces,activeFace,validateSceneManifest} from './face-library.js?v=84.55.9-sponge1';
@@ -17,8 +17,8 @@ import {createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,he
 import {createPassagePlan,openingHeadView} from './routes.js?v=r5-5451504bf16b';
 import {createCloudGuard} from './cloud-guard.js?v=84.54.3';
 import {createGeometryDirector,createMaterialDirector,neutralGeometry,peelNeutral,peelRequest,verifyPeelProof,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=r5-35a195a294ac';
-import {createMusicScore} from './music-score.js?v=84.55.0-audio';
-import {createChoreography,effectAffinity,swellPalette} from './choreography.js?v=84.54.3';
+import {createMusicScore} from './music-score.js?v=r5-33a77677e85c';
+import {createChoreography,effectAffinity,swellPalette} from './choreography.js?v=r5-33a77677e85c';
 import {createDirector,smoothScene} from './director.js?v=84.54.3';
 import {createPaletteTransition,openingProgress,slew,portraitArrival,createEffectTransition,quietHandoffDrain,createCelestialDirector,createSubjectEffects,createLightingDirector,subjectEffectIndices} from './continuity.js?v=r5-5451504bf16b';
 import {createLightRig,lightFrame} from './lighting.js?v=84.55.8-i2a-ball1-visual2';
@@ -39,7 +39,7 @@ const objectDirector={
  }
 };
 const selectScopedTests=(category='preview',subject='head')=>solo?soloTestSteps(solo,category,selectTestSteps):selectTestSteps(category,subject);
-window.splatBuildEvidence?.scene?.('r5-5451504bf16b-root',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
+window.splatBuildEvidence?.scene?.('r5-33a77677e85c-root',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const masterDirector=createCompositionDirector(), readTransport=createVisualTransport();

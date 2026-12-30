@@ -1,5 +1,5 @@
-import {createJerseyRenderer} from './route-jersey-render.js';
-import {inkCutoutFS} from './route-ink-source.js';
+import {createJerseyRenderer} from './route-jersey-render.js?v=r5-33a77677e85c';
+import {inkCutoutFS} from './route-ink-source.js?v=r5-33a77677e85c';
 export function createRouteMaterialBridge(gl,link,vs,vao,W,H){
  const jerseys={head:createJerseyRenderer(gl,link,vs,vao),room:createJerseyRenderer(gl,link,vs,vao)},targets=[],programs=[];let warmed=null;
  const units=[0,1,2,3],flags=[gl.BLEND,gl.SCISSOR_TEST,gl.DEPTH_TEST,gl.CULL_FACE,gl.STENCIL_TEST,gl.RASTERIZER_DISCARD,gl.DITHER];
