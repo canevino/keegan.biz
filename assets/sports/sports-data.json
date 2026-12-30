@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T17:41:30.430Z",
+  "updatedAt": "2026-12-30T19:44:43.476Z",
   "baseball": {
     "yankees": {
       "active": true,
@@ -48,7 +48,7 @@
       "active": true,
       "team": "Liverpool",
       "shortName": "Liverpool",
-      "updatedAt": "2026-12-30T06:52:26.296Z",
+      "updatedAt": "2026-12-30T19:44:41.887Z",
       "upcoming": [
         {
           "id": "401879194",
@@ -246,7 +246,7 @@
       "active": true,
       "team": "Hearts",
       "shortName": "Hearts",
-      "updatedAt": "2026-12-30T06:52:26.904Z",
+      "updatedAt": "2026-12-30T19:44:42.018Z",
       "upcoming": [
         {
           "id": "401878291",
@@ -388,7 +388,7 @@
       "active": true,
       "team": "Preston",
       "shortName": "Preston",
-      "updatedAt": "2026-12-30T06:52:27.298Z",
+      "updatedAt": "2026-12-30T19:44:42.140Z",
       "upcoming": [
         {
           "id": "401879661",
@@ -614,7 +614,7 @@
       "active": true,
       "team": "Fiorentina",
       "shortName": "Fiorentina",
-      "updatedAt": "2026-12-30T06:52:27.533Z",
+      "updatedAt": "2026-12-30T19:44:42.236Z",
       "upcoming": [
         {
           "id": "401875014",
@@ -812,7 +812,7 @@
       "active": true,
       "team": "Shakhtar",
       "shortName": "Shakhtar",
-      "updatedAt": "2026-12-30T06:52:28.584Z",
+      "updatedAt": "2026-12-30T19:44:43.146Z",
       "upcoming": [
         {
           "id": "401945284",
@@ -982,7 +982,7 @@
       "active": false,
       "team": "Lithuania",
       "shortName": "Lithuania",
-      "updatedAt": "2026-12-30T06:52:28.744Z",
+      "updatedAt": "2026-12-30T19:44:43.276Z",
       "upcoming": [],
       "standings": null
     },
@@ -990,7 +990,7 @@
       "active": false,
       "team": "Ukraine",
       "shortName": "Ukraine",
-      "updatedAt": "2026-12-30T06:52:29.012Z",
+      "updatedAt": "2026-12-30T19:44:43.368Z",
       "upcoming": [],
       "standings": null
     },
@@ -998,7 +998,7 @@
       "active": false,
       "team": "England",
       "shortName": "England",
-      "updatedAt": "2026-12-30T06:52:29.129Z",
+      "updatedAt": "2026-12-30T19:44:43.432Z",
       "upcoming": [],
       "standings": null
     },
@@ -1006,7 +1006,7 @@
       "active": false,
       "team": "Ireland",
       "shortName": "Ireland",
-      "updatedAt": "2026-12-30T06:52:29.176Z",
+      "updatedAt": "2026-12-30T19:44:43.476Z",
       "upcoming": [],
       "standings": null
     }
