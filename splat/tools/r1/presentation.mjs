@@ -13,7 +13,7 @@ for(const name of ['scene','review-next1-scene','review-next1-scene-palette1']){
  const s=readFileSync(new URL('../../engine/'+name+'.js',import.meta.url),'utf8');
  const section=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
  const run=new Function('assert','sameOwner','t',`
- let chapterFrameReceipt=null,chapterQualified=false;const captureChapter=()=>null;const activeLoad=t.load,worker=t.worker,sceneEpoch=3,loadSerial=1,passage={id:4,plan:{kind:'room',prewarm:true}},testRun=t.run,testState={step:t.step,index:0},cv={width:800,height:600},idBuffer={},visible=40000,failed=false,pendingResize=false,sortRestarting=false,sortDiscard=false,ready=true;
+ const roomStudy=null;let chapterFrameReceipt=null,chapterQualified=false;const captureChapter=()=>null;const activeLoad=t.load,worker=t.worker,sceneEpoch=3,loadSerial=1,passage={id:4,plan:{kind:'room',prewarm:true}},testRun=t.run,testState={step:t.step,index:0},cv={width:800,height:600},idBuffer={},visible=40000,failed=false,pendingResize=false,sortRestarting=false,sortDiscard=false,ready=true;
  let lost=false,ok=true,error=0;
  const gl={NO_ERROR:0,isContextLost:()=>lost,getError:()=>error},draw=()=>ok,budget=700000,fixturePointCount=8250,$=()=>({checked:true});
  let sortedSubjects={head:0,room:30000,roomBase:0,lights:8250,repair:5601};

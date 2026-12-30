@@ -22,7 +22,7 @@ import {createLightRig,lightFrame} from './lighting.js?v=84.55.8-i2a-ball1-visua
 import {createPaletteDeck,paletteRoles} from './wada.js?v=84.54.3';
 import {createArtDirection,musicalProfile,choosePalette,gradeRoles,recipeAffinity,createMusicalPaletteClock} from './art-direction.js?v=84.54.3';
 import {createObjectDirector,presentedObjectFade} from './objects.js?v=84.55.9-sponge1';
-import {createCameraMotion,createCameraIntent,openingCameraPose,passageStep,routePace,frameVisibility,createVisibilityWatch} from './camera-motion.js?v=84.55.1-camera';
+import {createCameraMotion,createCameraIntent,openingCameraPose,checkedPassageStep,protectedAbstraction,routePace,frameVisibility,createVisibilityWatch} from './camera-motion.js?v=r2-camera';
 import {soloRoutes,selectSoloRoute,soloFiles,soloTestSteps,soloObjectOptions,soloObjectFrame} from './solo-route.js?v=84.55.9-sponge1';
 const solo=selectSoloRoute(location.pathname);
 const baseObjects=createObjectDirector();
@@ -747,8 +747,9 @@ function uploadSort(m){if(!sortPending||m.seq!==sortSeq)return;const now=perform
  // A later partial result must not replace the complete resident list after
  // the destination gate has opened. Retain it and retry, without queuing twice.
  if(passage&&!passage.settle&&passage.roomReady&&sortPassageId===passage.id&&!destinationReady(passage.plan.prewarmHead,passage.plan.prewarm,verified)){sortDirty=true;return;}
- if(!passage&&autoView()&&!lastSortWide&&m.visible<Math.min(sceneMix[3]>.1?6500:18000,budget*.025)&&visible>18000&&!headHandoff){lowViewSorts++;sortDirty=true;if(lowViewSorts>=2&&now>=viewRecoverUntil)recoverView(now);return;}else if(!lastSortWide)lowViewSorts=0;
- if(!m.visible){sortDirty=true;emptySorts++;if(emptySorts>=3&&autoView()&&now>=viewRecoverUntil){recoverView(now);emptySorts=0;}return;}if(!(m.ids instanceof Uint32Array)||m.ids.length!==m.visible)throw Error('Invalid index receipt');
+ const intentional=protectedAbstraction(testState?.step,passage,passageRecovery,starterBridgeAge,masterPlan?.family==='cloud'||celestial.amount>.002);
+ if(!intentional&&autoView()&&!lastSortWide&&m.visible<Math.min(sceneMix[3]>.1?6500:18000,budget*.025)&&visible>18000&&!headHandoff){lowViewSorts++;sortDirty=true;if(lowViewSorts>=2&&now>=viewRecoverUntil)recoverView(now);return;}else if(!lastSortWide)lowViewSorts=0;
+ if(!m.visible){sortDirty=true;emptySorts++;if(emptySorts>=3&&(!intentional||emptySorts>=8&&!passage&&!passageRecovery)&&autoView()&&now>=viewRecoverUntil){recoverView(now);emptySorts=0;}return;}if(!(m.ids instanceof Uint32Array)||m.ids.length!==m.visible)throw Error('Invalid index receipt');
  uploadIds(m.ids);
  emptySorts=0;sortFailures=0;lastLayerReport=m.layerReport||null;sortedSubjects={...verified,head:m.headVisible||0,room:m.roomVisible||0,repair:m.repairVisible||0,lights:m.lightVisible||0,copies:m.copyVisible||0,objects:m.objectVisible||0,objectSlots:m.objectSlots||[0,0,0,0],objectSlotGroups:m.objectSlotGroups||[0,0,0,0],peelPrepared:m.peelPrepared||0,peelBase:m.peelBaseVisible||0,peelCore:m.peelCoreVisible||0};residentTicket=Object.freeze({...requestTicket,buffer:idBuffer,count:m.visible,at:now});frameTicket=null;
  visible=m.visible;coverage=m.coverage||1;frameDirty=true;presentedObjectSamples={counts:sortedSubjects.objectSlots,groups:sortedSubjects.objectSlotGroups};if(!$('loading').hidden){$('loading').hidden=true;notice('');}}
@@ -1144,16 +1145,16 @@ function advancePassage(dt){
    // Re-author only the approach start from the settled, actually presented pose.
    // The original landmark, crossing, scaling, and destination recipes are unchanged.
    p.start={...p.start,eye:camera.eye.slice(),forward:basis().forward.slice(),velocity:[0,0,0],fov:camera.fov};
-   retireSort();p.plan=createPassagePlan(p.variant,p.side,p.start);p.roomReady=!p.plan.prewarm&&!p.plan.prewarmHead;p.frame=p.plan.sample(0);p.settle=null;p.rate=0;p.age=0;p.paceBucket=-1;sortDirty=true;return;
+   retireSort();p.plan=createPassagePlan(p.variant,p.side,p.start);p.roomReady=!p.plan.prewarm&&!p.plan.prewarmHead;p.readyAt=null;p.frame=p.plan.sample(0);p.settle=null;p.rate=0;p.age=0;p.paceBucket=-1;sortDirty=true;return;
  }
- const fresh=(!p.plan.prewarm&&!p.plan.prewarmHead)||p.roomReady&&destinationReady(p.plan.prewarmHead,p.plan.prewarm);
+ const fresh=(!p.plan.prewarm&&!p.plan.prewarmHead)||p.roomReady&&destinationReady(p.plan.prewarmHead,p.plan.prewarm)&&Number.isFinite(p.readyAt)&&performance.now()>=p.readyAt&&performance.now()-p.readyAt<=8000;
  if(p.done&&fresh){retireSort();if(testRun)testPassageHoldUntil=performance.now()+4000;const dest=p.plan.kind;if(dest==='room'){roomArrivalHold=22;repairSmooth=1;roomArrivalPose={eye:camera.eye.slice(),yaw:camera.yaw,pitch:camera.pitch,fov:camera.fov,remaining:3.2};}sceneMixer.adopt(dest,p.plan.finalLayout,p.automatic?'auto':dest);sceneKind=dest;sceneMix=p.plan.finalLayout.slice();$('sceneChoice').value=p.automatic?'auto':dest;poseRelease={from:structuredClone(subjectPose),age:0};passage=null;geometryDirector.reset();headClock=0;portraitShots.reset();headHandoff=dest==='room'?null:{eye:camera.eye.slice(),forward:basis().forward.slice(),age:0,duration:10,fov:camera.fov};returningOrbit=false;roam.leg=null;viewRecoverUntil=0;lowViewSorts=0;sortDirty=true;nextPassageAt=Math.max(nextPassageAt,openingAge+65);return;}
  // Preselect the hidden room in the same sorter well before revealing it. If a sort is stalled,
  // hold inside the head (not at its pupil) rather than arriving at an empty destination.
  // Follow the actual audible clock on rhythmic routes, but never jump the camera after a seek or stalled worker.
  const desiredPace=p.automatic&&p.plan.variant==='window'&&p.rush?1.08:1;const bucket=Math.floor(p.age*4);if(p.paceBucket!==bucket){p.paceBucket=bucket;p.pace=routePace(p.plan,p.age,desiredPace);}
  const pace=p.pace??desiredPace;
- const tick=passageStep(p.age,p.rate??1,dt,{ready:fresh,hold:p.plan.marks.readyHold??p.plan.marks.inside,duration:p.plan.duration,pace});p.age=tick.age;p.rate=tick.rate;
+ const tick=checkedPassageStep(p.age,p.rate??1,dt,{now:performance.now(),at:p.readyAt,required:!!(p.plan.prewarm||p.plan.prewarmHead),acquired:!!p.roomReady,ready:fresh,hold:p.plan.marks.readyHold??p.plan.marks.inside,duration:p.plan.duration,pace});p.age=tick.age;p.rate=tick.rate;
  if(tick.waiting){p.wait+=dt;sortDirty=true;if(p.wait>15){const origin=p.origin,automatic=p.automatic;
    cancelPassage();
    $('sceneChoice').value=automatic?'auto':origin;lastTransitionReason='passage deferred while geometry recovers';
