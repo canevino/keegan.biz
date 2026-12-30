@@ -710,9 +710,9 @@ void main(){vec2 px=1./size;vec3 src=baseAt(uv),processed=sampleAt(uv);float l=l
  vec3 ink=mix(paletteA,paletteB,patchMask);vec3 graded=mix(c,c*(.55+ink*1.35),stain*.60);graded+=edge*ink*.12*stain;
  float cellH=mix(4.,48.,glyphSize);vec2 grid=max(vec2(1.),floor(size/vec2(cellH*.58,cellH)));vec2 center=(floor(uv*grid)+.5)/grid;float dist=length((center-glyphOrigin)*vec2(size.x/size.y,1.));float farthest=length(max(glyphOrigin,1.-glyphOrigin)*vec2(size.x/size.y,1.));float radius=glyphSpread*(farthest+.20);float glyphGate=smoothstep(.02,.90,glyphSpread)*smoothstep(.018,.38,glyphStrength);float keep=clamp(anchor*(.36+.32*islands+.26*edge),0.,.88)*(1.-max(glyphGate,smoothstep(0.,.36,halftoneStrength)));vec3 result=mix(processed,graded,keep);result=mix(vec3(lum(result)),result,1.+.65*beatSaturation)*(1.+.22*beatIllumination);outColor=vec4(result,1.);}
 `;
-export function createEffects(gl,link,vs,vao,$){const programs=Object.fromEntries(Object.entries({flow:flowFS,dense:denseFS,mosh:moshFS,sort:sortFS,autoSort:autoSortFS,sortApply:sortApplyFS,blend:blendFS,blur:blurFS,finish:finishFS,copy:copyFS,memory:memoryFS,room:roomFS}).map(([k,v])=>[k,link(vs,v)]));const {glyphs,glyphSdf,asciiCoverage}=atlas(gl),blueNoise=makeNoise(gl);let w=1,h=1,buf={},valid=false,mi=0,lastSection=-1,lastRenderClock=null,moshAge=0,gi=0,glyphValid=false,glyphGrid="",lastGlyphTime=0,glyphSpread=0,glyphOrigin=[.5,.5],glyphActive=false,glyphPaper=0;const loc=new Map();const U=(p,k)=>{let m=loc.get(p);if(!m){m=new Map();loc.set(p,m);}if(!m.has(k))m.set(k,gl.getUniformLocation(p,k));return m.get(k);};function target(w,h,nearest=false){let tex=gl.createTexture();gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,nearest?gl.NEAREST:gl.LINEAR);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);let fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Effect framebuffer incomplete');return {tex,fb,w,h};}
+export function createEffects(gl,link,vs,vao,$){const programs=Object.fromEntries(Object.entries({flow:flowFS,dense:denseFS,mosh:moshFS,sort:sortFS,autoSort:autoSortFS,sortApply:sortApplyFS,blend:blendFS,blur:blurFS,finish:finishFS,copy:copyFS,memory:memoryFS,room:roomFS}).map(([k,v])=>[k,link(vs,v)]));const {glyphs,glyphSdf,asciiCoverage}=atlas(gl),blueNoise=makeNoise(gl);let w=1,h=1,buf={},valid=false,mi=0,lastSection=-1,lastRenderClock=null,moshAge=0,gi=0,glyphValid=false,glyphGrid="",lastGlyphTime=0,glyphSpread=0,glyphOrigin=[.5,.5],glyphActive=false,glyphPaper=0;const loc=new Map();const U=(p,k)=>{let m=loc.get(p);if(!m){m=new Map();loc.set(p,m);}if(!m.has(k))m.set(k,gl.getUniformLocation(p,k));return m.get(k);};function target(w,h,nearest=false){let tex=gl.createTexture(),fb;try{if(!tex)throw Error('texture');gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,nearest?gl.NEAREST:gl.LINEAR);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);fb=gl.createFramebuffer();if(!fb)throw Error('framebuffer');gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Effect framebuffer incomplete');return {tex,fb,w,h};}catch(e){if(!gl.isContextLost()){if(fb)gl.deleteFramebuffer(fb);if(tex)gl.deleteTexture(tex);}throw e;}}
  function resize(W,H){codecReset();for(const a of Object.values(buf)){gl.deleteTexture(a.tex);gl.deleteFramebuffer(a.fb);}w=W;h=H;const sw=Math.max(1,Math.round(w*.5)),sh=Math.max(1,Math.round(h*.5)),sortScale=Math.min(.5,480/w,320/h),sortW=Math.max(1,Math.round(w*sortScale)),sortH=Math.max(1,Math.round(h*sortScale));buf={previous:target(w,h),m0:target(w,h),m1:target(w,h),flow:target(Math.max(1,Math.ceil(w/16)),Math.max(1,Math.ceil(h/16))),dense:target(Math.max(1,Math.ceil(w/4)),Math.max(1,Math.ceil(h/4))),small:target(sortW,sortH,true),sorted:target(sortW,sortH,true),autoSmall:target(Math.max(1,Math.round(sortW*.60)),Math.max(1,Math.round(sortH*.60)),true),autoSorted:target(Math.max(1,Math.round(sortW*.60)),Math.max(1,Math.round(sortH*.60)),true),sortedFull:target(w,h),autoBlurA:target(sw,sh),autoBlurB:target(sw,sh),blurMix:target(w,h),finish:target(w,h),finalStage:target(w,h),roomComposite:target(w,h),diffusion:target(Math.max(1,Math.round(w*Math.min(1,320/w,240/h))),Math.max(1,Math.round(h*Math.min(1,320/w,240/h))),true)};glyphValid=false;glyphGrid="";valid=false;mi=0;gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
- function run(name,tex,out,sz,values={},textures={}){const p=programs[name];if(name==='copy')values={beatSaturation:0,beatIllumination:0,...values};gl.bindFramebuffer(gl.FRAMEBUFFER,out?.fb||null);gl.viewport(0,0,out?.w||w,out?.h||h);gl.useProgram(p);gl.bindVertexArray(vao);let unit=5;for(const [k,t] of Object.entries({image:tex,...textures})){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(U(p,k),unit++);}gl.uniform2f(U(p,'size'),...sz);for(const [k,v] of Object.entries(values)){let l=U(p,k);if(k==='fx[0]'||k==='glyphCoverage[0]')gl.uniform1fv(l,v);else if(Array.isArray(v)){if(v.length===2)gl.uniform2fv(l,v);else gl.uniform3fv(l,v);}else if(['vertical','order','metric','runLength','glyphRow','ditherMode'].includes(k))gl.uniform1i(l,v);else gl.uniform1f(l,v);}gl.drawArrays(gl.TRIANGLES,0,3);}
+ function run(name,tex,out,sz,values={},textures={}){const p=programs[name];if(name==='copy')values={beatSaturation:0,beatIllumination:0,...values};gl.bindFramebuffer(gl.FRAMEBUFFER,out?.fb||null);gl.viewport(0,0,out?.w||w,out?.h||h);gl.useProgram(p);gl.bindVertexArray(vao);let unit=5;for(const [k,t] of Object.entries({image:tex,...textures})){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(U(p,k),unit++);}gl.uniform2f(U(p,'size'),...sz);for(const [k,v] of Object.entries(values)){let l=U(p,k);if(k==='fx[0]'||k==='glyphCoverage[0]')gl.uniform1fv(l,v);else if(Array.isArray(v)){if(v.length===2)gl.uniform2fv(l,v);else gl.uniform3fv(l,v);}else if(['vertical','order','metric','runLength','glyphRow','ditherMode','keyframe','diagnostic','previousFlowReady'].includes(k))gl.uniform1i(l,v);else gl.uniform1f(l,v);}gl.drawArrays(gl.TRIANGLES,0,3);}
 let asciiStudyFailed=false,asciiToneFailed=false;
 function asciiStudyAvailable(){return !asciiStudyFailed;}
 function renderAsciiStudy(tex,coverage,amount,style='ascii',previewBg=[0,0,0]){
@@ -816,32 +816,100 @@ function renderHexTunnelStudy(tex,coverage,amount,age){
  run('hexTunnelStudy',tex,null,[w,h],{hexTunnelAmount:Math.min(1,amount),hexTunnelAge:Math.max(0,Math.min(40,age))},{glyphs,coverageTex:coverage});
  return true;
 }
-let codecFailed=false,codecActive=false,codecIndex=0,codecClock=null,codecAge=-1,codecOwner=null;
-function codecReset(){codecActive=false;codecIndex=0;codecClock=null;codecAge=-1;codecOwner=null;}
-function codecAvailable(){return !codecFailed;}
-function renderCodecStudy(tex,amount,age,clock,owner){
- // Stamp real run, guide, scene generation, sorter worker, subject, target, audio generation, source and track serial.
- const owned=Array.isArray(owner)&&owner.length===9&&!!owner[0]&&!!owner[1]&&Number.isSafeInteger(owner[2])&&owner[2]>=0&&!!owner[3]&&typeof owner[4]==='string'&&owner[4].length>0&&!!tex&&owner[5]===tex&&typeof owner[6]==='string'&&/^\d+:\d+$/.test(owner[6])&&typeof owner[7]==='string'&&owner[7].length>0&&(owner[8]===null||Number.isSafeInteger(owner[8]));
- if(codecFailed||!owned||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age)||age<0||!Number.isFinite(clock)){codecReset();return false;}
- if(!programs.codecStudy){try{programs.codecStudy=link(vs,codecStudyFS);}catch(error){codecFailed=true;codecReset();console.warn('Codec study unavailable',error);return false;}}
- // Existing FX17 allocation is reused exclusively; no new frame targets.
- const delta=codecClock===null?Infinity:clock-codecClock;
- const discontinuity=!codecActive||!codecOwner||!owner.every((v,i)=>Object.is(v,codecOwner[i]))||delta<=0||delta>.25||age<codecAge||age-codecAge>.25;
- try{
-  if(gl.isContextLost())throw Error('Codec context lost');
-  if(discontinuity){codecReset();run('copy',tex,buf.m0,[w,h]);run('copy',tex,buf.m1,[w,h]);run('copy',tex,buf.previous,[w,h]);run('copy',tex,null,[w,h]);}
-  else{
-   const reach=8.,prev=buf['m'+codecIndex],next=buf['m'+(1-codecIndex)];
-   run('flow',tex,buf.flow,[w,h],{fieldSize:[buf.flow.w,buf.flow.h],reach},{previous:buf.previous.tex});
-   run('codecStudy',tex,next,[w,h],{fieldSize:[buf.flow.w,buf.flow.h],reach,amount:Math.min(1,amount),age},{memory:prev.tex,flow:buf.flow.tex});
-   run('copy',tex,buf.previous,[w,h]);run('copy',next.tex,null,[w,h]);
+function rawLease(gl) {
+  let pending=null, epoch=0, last=-1, sort=null, disposed=false;
+  function invalidate(){
+    const p=pending;
+    pending=null;
+    epoch++;
+    if(p && !gl.isContextLost()) gl.deleteSync(p.sync);
   }
-  if(gl.getError()!==gl.NO_ERROR||gl.isContextLost())throw Error('Codec draw failed');
- }catch(error){codecFailed=true;codecReset();valid=false;moshAge=0;console.warn('Codec study unavailable',error);return false;}
- if(!discontinuity)codecIndex=1-codecIndex;
- codecActive=true;codecOwner=owner.slice();codecClock=clock;codecAge=age;
- // Seed is a clean source copy; history-pass is not a claim of visible motion quality.
- return discontinuity?'seed':'history-pass';
+  function check(){
+    if(gl.isContextLost() || gl.getError()!==gl.NO_ERROR) throw Error('raw GL fault');
+  }
+  function enter(ticket){
+    if(disposed || !ticket || !Number.isSafeInteger(ticket.frame) || ticket.frame<=last)
+      return false;
+    last=ticket.frame;
+    if(ticket.eligible!==true || typeof ticket.sortPending!=='boolean' ||
+       !Number.isSafeInteger(ticket.sortEpoch) || ticket.sortEpoch<0 ||
+       (sort!==null && ticket.sortEpoch<sort)) return false;
+    if(sort!==ticket.sortEpoch){invalidate();sort=ticket.sortEpoch;}
+    return true;
+  }
+  function prior(owner,clock){
+    check();
+    const p=pending;
+    if(!p || p.epoch!==epoch || p.frame>=last || p.clock!==clock ||
+       p.sort!==sort || !owner.every((v,i)=>Object.is(v,p.owner[i]))) return null;
+    const status=gl.clientWaitSync(p.sync,0,0);
+    const same=pending===p && p.epoch===epoch && !disposed;
+    check();
+    if(!same) return null;
+    if(status===gl.TIMEOUT_EXPIRED) return false;
+    invalidate();
+    check();
+    if(status!==gl.ALREADY_SIGNALED && status!==gl.CONDITION_SATISFIED)
+      throw Error('raw fence failed');
+    return p.field;
+  }
+  function submit(owner,clock,field){
+    check();
+    if(pending || disposed) throw Error('invalid raw submission');
+    const sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+    if(!sync) throw Error('missing raw fence');
+    pending={sync,field,clock,frame:last,sort,epoch,owner:owner.slice()};
+    gl.flush();
+    check();
+  }
+  return {enter,prior,submit,invalidate,dispose(){disposed=true;invalidate();}};
+}
+const lease=rawLease(gl);let needsPrior=false,lastSort=null;let codecFailed=false,codecActive=false,codecIndex=0,codecClock=null,codecAge=-1,codecOwner=null;
+function codecReset(){lease.invalidate();needsPrior=false;codecActive=false;codecIndex=0;codecClock=null;codecAge=-1;codecOwner=null;}
+function codecAvailable(){return !codecFailed;}
+
+function renderCodecStudy(tex,amount,age,clock,owner,ticket){
+ if(!lease.enter(ticket)){codecReset();return false;}
+  const owned=Array.isArray(owner)&&owner.length===9&&!!owner[0]&&!!owner[1]&&Number.isSafeInteger(owner[2])&&owner[2]>=0&&!!owner[3]&&typeof owner[4]==='string'&&owner[4].length>0&&!!tex&&owner[5]===tex&&typeof owner[6]==='string'&&/^\d+:\d+$/.test(owner[6])&&typeof owner[7]==='string'&&owner[7].length>0&&(owner[8]===null||Number.isSafeInteger(owner[8]));
+ if(codecFailed||!owned||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age)||age<0||!Number.isFinite(clock)){codecReset();return false;}
+
+ const delta=codecClock===null?Infinity:clock-codecClock;
+ const sameOwner=codecActive&&codecOwner&&lastSort===ticket.sortEpoch&&owner.every((v,i)=>Object.is(v,codecOwner[i]));const duplicate=!!sameOwner&&delta===0&&age===codecAge;const cut=!sameOwner||delta<=0||delta>.25||age<codecAge||age-codecAge>.25;
+ try{
+  if(gl.isContextLost())throw Error('lost');if(duplicate){if(gl.getError()!==gl.NO_ERROR)throw Error('draw failed');return 'history-hold';}const prior=cut?null:lease.prior(owner,codecClock);if(prior===false)return 'history-hold';
+  // A seed has no raw field. A history draw must have a completed one.
+  const seed=cut || (needsPrior&&!prior) || lastSort!==ticket.sortEpoch;
+  if(seed){
+   codecReset();
+   for(const dst of [buf.m0,buf.m1,buf.previous,null])run('copy',tex,dst,[w,h]);
+  }else{
+   programs.fine??=link(vs,header+"\nuniform sampler2D previous;uniform vec2 fieldSize;uniform float reach;\nfloat localCost(vec2 center,vec2 d){\n float err=0.;\n for(int j=0;j<5;j++){\n  vec2 off=j==0?vec2(0.):j==1?vec2(-3.,-3.):j==2?vec2(3.,-3.):j==3?vec2(-3.,3.):vec2(3.,3.);\n  vec2 p=center+off/size;\n  err+=abs(lum(sampleAt(p))-lum(texture(previous,bound(p+d/size)).rgb));\n }\n return err+.018*length(d)/max(reach,1.);\n}\nvoid main(){\n vec2 center=(floor(uv*fieldSize)+.5)/fieldSize,best=vec2(0.);\n float zeroCost=localCost(center,best),cost=zeroCost,energy=0.;\n float centerLum=lum(sampleAt(center));\n for(int j=1;j<5;j++){\n  vec2 off=j==1?vec2(-3.,-3.):j==2?vec2(3.,-3.):j==3?vec2(-3.,3.):vec2(3.,3.);\n  energy+=abs(lum(sampleAt(center+off/size))-centerLum);\n }\n for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){\n  vec2 d=vec2(float(x),float(y))*reach;\n  float e=localCost(center,d);if(e<cost){cost=e;best=d;}\n }\n // Bounded second search around both zero and coarse winner.\n // At reach=8, capture 2px motion without pretending a coarse 8px hop.\n vec2 coarse=best;float stepPx=max(1.,reach*.25);\n for(int k=0;k<2;k++)for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){\n  vec2 d=(k==0?vec2(0.):coarse)+vec2(float(x),float(y))*stepPx;\n  d=clamp(d,vec2(-2.*reach),vec2(2.*reach));\n  float e=localCost(center,d);if(e<cost){cost=e;best=d;}\n }\n float confidence=smoothstep(.015,.15,energy)*clamp(1.-cost*.8,0.,1.);\n if(length(best)>0.)confidence*=smoothstep(.012,.12,max(0.,zeroCost-cost));\n outColor=vec4(best/(4.*reach)+.5,confidence,1.);\n}\n");
+   programs.predict??=link(vs,header+"\nuniform sampler2D memory,flow,previous,previousFlow;\nuniform float amount,age,reach;\nuniform vec2 fieldSize;\nuniform int keyframe,previousFlowReady,diagnostic;\nfloat residualAt(vec2 p,vec2 d){\n float e=0.;\n for(int j=0;j<5;j++){\n  vec2 off=j==0?vec2(0.):j==1?vec2(-3.,-3.):j==2?vec2(3.,-3.):j==3?vec2(-3.,3.):vec2(3.,3.);\n  vec2 loc=p+off/size;\n  e+=abs(lum(sampleAt(loc))-lum(texture(previous,bound(loc+d/size)).rgb));\n }\n return e/5.;\n}\nbool validBlock(vec2 center,vec2 d){\n vec2 halfBlock=.5/fieldSize;\n return all(greaterThanEqual(center-halfBlock+d/size,vec2(0.)))&&all(lessThanEqual(center+halfBlock+d/size,vec2(1.)));\n}\n\nuint blockRank(ivec2 b,uint gop){\n // Stable uint arithmetic, no time-varying per-pixel noise.\n uint x=uint(b.x/2)*73856093u ^ uint(b.y/2)*19349663u ^ gop*83492791u;\n x^=x>>16u;x*=2246822519u;x^=x>>13u;x*=3266489917u;x^=x>>16u;\n return x&255u;\n}\nbool lostBlock(ivec2 b,float strength,float t,int state){\n // First 250 ms of each six-second GOP is an unconditionally fresh frame.\n // Whole 2x2 macroblock clusters retain loss throughout the GOP.\n uint gop=uint(floor(max(t,0.)/6.));\n float phase=mod(max(t,0.),6.);\n if(phase<.25||state==0||strength<=0.)return false;\n uint threshold=uint(floor(clamp(strength,0.,1.)*218.));\n // One striped recovery lane every half second, staggered across clusters.\n int lane=(b.x+3*b.y)&7;\n return blockRank(b,gop)<threshold&&lane!=int(floor(phase*2.))%8;\n}\nvoid main(){\n vec2 block=floor(uv*fieldSize),center=(block+.5)/fieldSize;\n vec3 fresh=sampleAt(uv);int state=0;vec2 d=vec2(0.);\n vec3 mv=texture(flow,center).rgb;\n vec2 cur=round((mv.xy-.5)*4.*reach);\n float zeroError=residualAt(center,vec2(0.));\n float curError=residualAt(center,cur);\n bool moving=length(cur)>0.;\n bool reliable=mv.z>=.12&&curError<.075&&(!moving||zeroError-curError>.018)&&validBlock(center,cur);\n if(reliable){state=moving?2:1;d=cur;}\n // A one-frame prior measured vector can be rescued only by a new,\n // independent match against the current and preceding *unprocessed* source.\n // No previous repaired vector is carried and no zero-motion assumption.\n if(!reliable&&previousFlowReady==1){\n  vec3 past=texture(previousFlow,center).rgb;\n  vec2 prior=round((past.xy-.5)*4.*reach);\n  float oldError=residualAt(center,prior);\n  if(past.z>=.20&&length(prior)>0.&&oldError<.04&&zeroError-oldError>.035&&validBlock(center,prior)){\n   state=3;d=prior;\n  }\n }\n ivec2 pixel=ivec2(gl_FragCoord.xy),b=ivec2(block);\n ivec2 q=pixel+ivec2(d);\n bool valid=all(greaterThanEqual(q,ivec2(0)))&&all(lessThan(q,ivec2(size)));\n bool predict=keyframe==0&&lostBlock(b,amount,age,state)&&valid;\n if(diagnostic==1){outColor=vec4(float(predict?state:0)/3.,(d.x+2.*reach)/(4.*reach),(d.y+2.*reach)/(4.*reach),1.);return;}\n // Integer displaced decoded history, no fresh/old translucency or RGB smear.\n outColor=vec4(predict?texelFetch(memory,q,0).rgb:fresh,1.);\n}");
+   const field=prior===buf.flow?(buf.rawB??=target(buf.flow.w,buf.flow.h)):buf.flow;
+   const prev=buf['m'+codecIndex],next=buf['m'+(1-codecIndex)];
+   const params={fieldSize:[field.w,field.h],reach:8};
+   run('fine',tex,field,[w,h],params,{previous:buf.previous.tex});
+   run('predict',tex,next,[w,h],{...params,amount:Math.min(1,amount),age,
+     previousFlowReady:prior?1:0,keyframe:0,diagnostic:0},
+     {memory:prev.tex,flow:field.tex,previous:buf.previous.tex,previousFlow:prior?.tex??field.tex});
+   run('copy',tex,buf.previous,[w,h]);
+   run('copy',next.tex,null,[w,h]);
+   lease.submit(owner,clock,field);
+   codecIndex=1-codecIndex;
+  }
+  if(gl.getError()!==gl.NO_ERROR||gl.isContextLost())throw Error('draw failed');
+  codecOwner=owner.slice();codecClock=clock;codecAge=age;codecActive=true;
+  lastSort=ticket.sortEpoch;needsPrior=!seed;
+  return seed?'seed':'history-pass';
+ }catch(error){codecFailed=true;codecReset();valid=false;moshAge=0;return false;}
+}
+function disposeMotion(){
+ lease.dispose();codecReset();codecFailed=true;
+ if(!gl.isContextLost()){
+  if(buf.rawB){gl.deleteTexture(buf.rawB.tex);gl.deleteFramebuffer(buf.rawB.fb);}
+  for(const k of ['fine','predict'])if(programs[k]){loc.delete(programs[k]);gl.deleteProgram(programs[k]);delete programs[k];}
+ }
+ delete buf.rawB;
 }
  const value=id=>Number($(id).value)/100;const blur=(tex,r,manual)=>{const a=manual?(buf.blurA??=target(w,h)):buf.autoBlurA,b=manual?(buf.blurB??=target(w,h)):buf.autoBlurB;run('blur',tex,a,[w,h],{direction:[1,0],radius:r});run('blur',a.tex,b,[a.w,a.h],{direction:[0,1],radius:r*a.h/h});return b.tex;};
  function render(tex,fx,ctx){if(codecActive){codecReset();valid=false;moshAge=0;}const clock=Number.isFinite(ctx.renderClock)?ctx.renderClock:ctx.time;const delta=lastRenderClock===null?1/30:clock-lastRenderClock;lastRenderClock=clock;if(!ctx.history||delta<0||delta>.25){valid=false;glyphValid=false;moshAge=0;}if(delta<0||delta>.25||!(ctx.glyphContinuity??ctx.history)){glyphActive=false;glyphSpread=0;glyphValid=false;}let src=tex;const anchor=Math.max(0,Math.min(1,ctx.anchor||0)),anchored=anchor>.002&&!!ctx.room&&!ctx.manual;const destination=buf.roomComposite;const m=fx[17];if(m>.025){const prev=buf['m'+mi],next=buf['m'+(1-mi)],reach=1+value('moshSmear')*14;if(!valid||!ctx.history){moshAge=0;run('copy',src,prev,[w,h]);run('copy',src,next,[w,h]);}else{run('flow',src,buf.flow,[w,h],{fieldSize:[buf.flow.w,buf.flow.h],reach},{previous:buf.previous.tex});run('dense',src,buf.dense,[w,h],{reach},{previous:buf.previous.tex,coarse:buf.flow.tex});run('mosh',src,next,[w,h],{fieldSize:[buf.flow.w,buf.flow.h],reach,amount:m,hold:value('moshHold'),smear:value('moshSmear'),decay:value('moshDecay'),seed:ctx.seed,age:moshAge,frameStep:Math.max(.2,Math.min(3,delta*30)),historyLimit:ctx.manual?.975:.90,fade:ctx.manual?1:Math.max(0,Math.min(1,(m-.025)/.19))},{memory:prev.tex,flow:buf.dense.tex});}run('copy',src,buf.previous,[w,h]);mi=1-mi;src=next.tex;valid=true;moshAge+=Math.max(0,Math.min(.25,delta));lastSection=ctx.section;}else{valid=false;moshAge=0;}
@@ -853,5 +921,5 @@ function renderCodecStudy(tex,amount,age,clock,owner){
  if(diffuse){const d=buf.diffusion;run('copy',src,d,[w,h]);d.scratch??={bytes:new Uint8Array(d.w*d.h*4),values:new Float32Array(d.w*d.h*3),output:new Uint8Array(d.w*d.h*4)};const bytes=d.scratch.bytes;gl.bindFramebuffer(gl.FRAMEBUFFER,d.fb);gl.readPixels(0,0,d.w,d.h,gl.RGBA,gl.UNSIGNED_BYTE,bytes);const levels=Math.max(2,Math.round(2+18*(1-fx[7])));const result=diffuseRGBA(bytes,d.w,d.h,levels,dm,d.scratch);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,d.tex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,d.w,d.h,gl.RGBA,gl.UNSIGNED_BYTE,result);src=d.tex;}
  if(hasGlyph){const cell=4+44*value('glyphSize'),gw=Math.max(1,Math.floor(w/(cell*.58))),gh=Math.max(1,Math.floor(h/cell)),key=gw+':'+gh;if(glyphGrid!==key){for(const k of ['glyph0','glyph1'])if(buf[k]){gl.deleteTexture(buf[k].tex);gl.deleteFramebuffer(buf[k].fb);}buf.glyph0=target(gw,gh);buf.glyph1=target(gw,gh);glyphGrid=key;glyphValid=false;gi=0;}const old=buf['glyph'+gi],next=buf['glyph'+(1-gi)],memory=value('glyphMemory');const clock=Number.isFinite(ctx.clock)?ctx.clock:ctx.time;const dt=glyphActive?Math.max(0,Math.min(.5,clock-lastGlyphTime)):0;lastGlyphTime=clock;if(!glyphActive){glyphOrigin=(ctx.printStudy||morphStudy)?[.5,.5]:[.16+.68*Math.random(),.16+.68*Math.random()];glyphSpread=0;glyphPaper=0;glyphActive=true;}glyphSpread=Math.min(1,glyphSpread+dt/4.4);run('memory',src,next,[w,h],{cellStep:[1/gw,1/gh],amount:!glyphValid||memory===0?1:1-Math.exp(-dt/(.05+memory*.26))},{previous:glyphValid?old.tex:src});gi=1-gi;glyphValid=true;const only=new Float32Array(43);only[8]=fx[8];run('finish',src,afterBlur?buf.finalStage:destination,[w,h],{...finish,'fx[0]':only,memoryReady:1,glyphSpread,glyphOrigin,glyphPaper:(ctx.printStudy||morphStudy)?0:Number($('glyphPaper').value)||0},{...common,glyphMemory:next.tex});src=afterBlur?buf.finalStage.tex:destination.tex;}else{glyphValid=false;glyphActive=false;glyphSpread=0;if(diffuse&&!afterBlur){run('copy',src,destination,[w,h]);src=destination.tex;}}
  if(afterBlur){const b=blur(src,(.5+value('blurRadius')*15)*blurStrength,ctx.manual);run('blend',src,destination,[w,h],{amount:blurStrength},{other:b});src=destination.tex;}if(anchored)run('room',src,null,[w,h],{anchor,bend:ctx.roomArt[0],stain:ctx.roomArt[1],repeatAmt:ctx.roomArt[2],time:ctx.time,glyphSpread,glyphOrigin,glyphSize:value('glyphSize'),glyphStrength:fx[8],halftoneStrength:fx[27],paletteA:ctx.colors[0],paletteB:ctx.colors[1],paletteC:ctx.colors[2],beatSaturation:ctx.beatSaturation||0,beatIllumination:ctx.beatIllumination||0},{room:ctx.room});else run('copy',src,null,[w,h],{beatSaturation:ctx.beatSaturation||0,beatIllumination:ctx.beatIllumination||0});gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);}
- return {resize,render,renderAsciiStudy,asciiStudyAvailable,renderInkCutout,inkCutoutAvailable,renderGlyphRain,glyphRainAvailable,renderCodecStudy,codecAvailable,renderDonetskStudy,donetskStudyAvailable,renderDensityStudy,densityStudyAvailable,renderBranchStudy,branchStudyAvailable,renderFilmLeakStudy,filmLeakStudyAvailable,renderErosionStudy,erosionStudyAvailable,renderHexTunnelStudy,hexTunnelStudyAvailable,renderCharcoalStudy,charcoalStudyAvailable,renderSpectralStudy,spectralStudyAvailable,reset(){codecReset();valid=false;glyphValid=false;glyphActive=false;glyphSpread=0;lastRenderClock=null;moshAge=0;}};
+ return {disposeMotion,resize,render,renderAsciiStudy,asciiStudyAvailable,renderInkCutout,inkCutoutAvailable,renderGlyphRain,glyphRainAvailable,renderCodecStudy,codecAvailable,renderDonetskStudy,donetskStudyAvailable,renderDensityStudy,densityStudyAvailable,renderBranchStudy,branchStudyAvailable,renderFilmLeakStudy,filmLeakStudyAvailable,renderErosionStudy,erosionStudyAvailable,renderHexTunnelStudy,hexTunnelStudyAvailable,renderCharcoalStudy,charcoalStudyAvailable,renderSpectralStudy,spectralStudyAvailable,reset(){codecReset();valid=false;glyphValid=false;glyphActive=false;glyphSpread=0;lastRenderClock=null;moshAge=0;}};
 }
