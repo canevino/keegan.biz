@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {deflateSync} from 'node:zlib';import {validateCurated} from './validate-curated.mjs';
+const D=[30,30,30,30,32,32,32,22,28,36,36,30,28,110,25,25,60,65,30],optics={5:44,6:45,7:45,10:48,11:46},styles={6:'ascii',7:'emoji'};
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};const amount=(id,a)=>id===44||id===45?ease((a-4)/5)*ease((27-a)/6):id===46?ease((a-3)/5)*ease((31-a)/6):ease((a-3)/3)*ease((31-a)/5);
+const sha=b=>createHash('sha256').update(b).digest('hex');function crc(bytes){let c=0xffffffff;for(const b of bytes){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
+function chunk(type,body){const t=Buffer.from(type),head=Buffer.alloc(4),tail=Buffer.alloc(4);head.writeUInt32BE(body.length);tail.writeUInt32BE(crc(Buffer.concat([t,body])));return Buffer.concat([head,t,body,tail]);}
+function png(filter=0){const h=Buffer.alloc(13);h.writeUInt32BE(1,0);h.writeUInt32BE(1,4);h[8]=8;h[9]=6;return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',h),chunk('IDAT',deflateSync(Buffer.from([filter,0,0,0,255]))),chunk('IEND',Buffer.alloc(0))]);}
+const img=png(),hash=sha(img),h='a'.repeat(64),owner=1,load=1,epoch=1;
+let seq=0,at=0,frame=0,events=[],run={id:'synthetic',route:'/splat/review-next1/',events,invalid:[]};
+let plan={chapters:D.map((duration,i)=>({id:i+1,duration,allowBlackout:i===17})),route:run.route,source:'a'.repeat(40),renderer:h,worker:h,manifest:h,archive:h,releaseReceipt:h,assetRows:[{file:'fixture.spz',sha256:h}],registry:{core:Array.from({length:43},(_,i)=>i),combos:['Datamosh / RGB / fragments','Directional sorting / linewarp','Recursive folds / refraction','Glyphs / dither','Blur / bloom','Conflict study: threshold / negative','Conflict study: glyph / halftone','Conflict study: datamosh / sorting','Conflict study: folds / lens']}};
+let provenance={run:run.id,source:plan.source,renderer:h,workers:{1:h},releaseReceipt:h,verdicts:[]};
+function add(kind,data){const x={kind,...data,run:run.id,ord:++seq,at};events.push(x);return x;}
+add('load',{owner,load,epoch,assets:plan.assetRows,manifest:h});
+for(const [i,d] of D.entries()){
+ const chapter=i+1,base={owner,load,epoch,generation:chapter,request:chapter,visible:99,uploadOK:true};if(i)add('retire',{});add('upload',base);let age=0;const done=new Set();
+ while(age<d-1e-8){at+=200;const phase=age/d>=.05&&!done.has('before')?'before':age/d>=.5&&!done.has('peak')?'peak':age/d>=.95&&!done.has('recovery')?'recovery':null,id=optics[chapter],a=id?amount(id,age):0,on=a>(id===44?.001:0),optical=id?{id,raw:true,outcome:on?(id===48?'history-pass':'effect'):'source',amount:a,style:styles[chapter]}:null;
+ add('frame',{...base,drawOK:true,contextLost:false,frame:++frame,chapter,age,rawAge:age,mode:chapter===18?'blackout':'source',intentional:chapter===18,width:1,height:1,optical});if(phase){done.add(phase);add('capture',{chapter,phase,frame,contextLost:false,captureId:seq+1,png:img.toString('base64'),sha256:hash});}
+ let to=Math.min(d,age+.2);if(d-to<1e-7)to=d;add('tick',{chapter,frame,from:age,to,paused:false,hidden:false});age=to;}
+ provenance.verdicts.push({chapter,visual:'PASS',reviewer:'synthetic fixture',notes:'fixture only',captures:[hash,hash,hash]});
+}
+const result=validateCurated(plan,run,provenance);assert.equal(result.status,'CURATED_STRUCTURAL_PASS',JSON.stringify(result));
+const mutations={zero:r=>{for(const e of r.events)if(e.kind==='tick'&&e.chapter===1)e.to=e.from;},context:r=>r.events.find(e=>e.kind==='frame').contextLost=true,stale:r=>r.events.find(e=>e.kind==='frame'&&e.chapter===2).generation=1,reused:r=>r.events.find(e=>e.kind==='frame'&&e.chapter===2).frame=1,captureReplay:r=>r.events.find(e=>e.kind==='capture'&&e.chapter===2).frame=1,blackout:r=>r.events.find(e=>e.kind==='frame'&&e.chapter===18).contextLost=true,wrongAsset:r=>r.events[0].assets=[{file:'wrong',sha256:h}],seek:r=>r.invalid.push('seek'),badCRC:r=>{const e=r.events.find(e=>e.kind==='capture'),b=Buffer.from(e.png,'base64');b[b.length-1]^=1;e.png=b.toString('base64');e.sha256=sha(b);},badFilter:r=>{const e=r.events.find(e=>e.kind==='capture'),b=png(5);e.png=b.toString('base64');e.sha256=sha(b);},badWidth:r=>r.events.find(e=>e.kind==='frame').width=9000,wrongHash:r=>r.events.find(e=>e.kind==='capture').sha256=h,wrongOptical:r=>r.events.find(e=>e.kind==='frame'&&e.chapter===5&&e.age>10).optical.outcome='blocked'};
+for(const [name,mutate] of Object.entries(mutations)){const r=structuredClone(run);mutate(r);assert.equal(validateCurated(plan,r,provenance).status,'FAIL',name);}
+console.log('Synthetic curated structural controls PASS',Object.keys(mutations).length+1,'events',events.length,'(native HOLD)');
