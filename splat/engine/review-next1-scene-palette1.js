@@ -1784,7 +1784,7 @@ function startCurated(plan){
  root.append(heading,title,time,expect,detail,controls,mk('p','Pause holds the chapter clock; some effects may return to the clean source. Replay to review again. Notes stay here until you leave this page.'),noteLabel,reportButton,evidenceButton,report,exit);
  const panelNode=$('testPanel'),head=panelNode.querySelector('.panelhead');if(head)head.after(root);else panelNode.prepend(root);
  const hidden=['testSubjectLabel','testSimple','testGuided','testAdvanced','testExit'].map(id=>{const el=$(id);return [el,el.hidden];});
- curatedSession={plan,runner:testRun,root,title,expect,time,detail,play,prev,next,note,notes,index:-1,hidden,evidence:createCuratedEvidence(plan,location.pathname)};
+ curatedSession={plan,runner:testRun,root,title,expect,time,detail,play,prev,next,note,notes,index:-1,hidden,evidence:createCuratedEvidence(plan,location.pathname+location.search)};
  if(!paused)$('pauseEffects').onclick();
  syncTestControls();syncCurated();panel('test');
 }
