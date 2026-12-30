@@ -7,11 +7,11 @@ import {plan,cabinet,clamp} from './passage-plan.js';
 import {postVS,surface,composite,nightPrint} from './passage-art.js';
 
 // Ownership contract: supply a dedicated overlay canvas. Never borrow the scan GL context.
-export function createPassages(canvas,seed=1,{nightPrintStudy=false}={}){
+export function createPassages(canvas,seed=1,{nightPrintStudy=false,matterAtlasStudy=false,matterRaw=false}={}){
  const gl=canvas.getContext('webgl2',{alpha:false,depth:false,antialias:false});
  if(!gl)throw Error('WebGL2 unavailable');
  const director=plan(seed);
- let art,post,print,targets=[],recipe,physics,active=false,age=0,t=0,fade=0,scale=.78,pressure=0,quiet=0;
+ let matterOnly=false,art,post,print,targets=[],recipe,physics,active=false,age=0,t=0,fade=0,scale=.78,pressure=0,quiet=0;
  function program(source){
   const p=gl.createProgram();
   for(const [type,src] of [[gl.VERTEX_SHADER,postVS],[gl.FRAGMENT_SHADER,source]]){
@@ -59,6 +59,9 @@ export function createPassages(canvas,seed=1,{nightPrintStudy=false}={}){
    gl.bindFramebuffer(gl.FRAMEBUFFER,target.fb);gl.clear(gl.COLOR_BUFFER_BIT);
   }
   recipe=director.next(energy,index);physics=cabinet(recipe.seed);
+  // Only an explicitly selected Matter Atlas in its isolated opt-in uses this authored 34s clock.
+  matterOnly=matterAtlasStudy&&index===0&&recipe.i===0;
+  if(matterOnly)recipe={...recipe,seconds:34};
   active=true;age=t=quiet=0;fade=old?0:2;
   return recipe;
  }
@@ -78,9 +81,16 @@ export function createPassages(canvas,seed=1,{nightPrintStudy=false}={}){
   const e=clamp(energy),silent=e<.018;
   quiet=silent?quiet+dt:0;
   const step=reduce?0:dt*(silent?Math.max(0,1-quiet/1.6):1);
-  t+=step*(confidence>.65?Math.max(.6,Math.min(1.45,tempo/115)):1);
-  if(!silent&&(!reduce||!nightPrintStudy||recipe.i!==1))age+=dt;
-  if(auto&&!silent&&fade>=2&&age>=recipe.seconds*(reduce?1.6:1)&&(phrase||age>recipe.seconds*(reduce?1.6:1)+4))choose(e);
+  if(matterOnly){
+   // Silent by design; tied to visible presentation time, not tempo or diagnostic energy.
+   // Hold the endpoint; Randomize/Start deliberately replays from zero.
+   if(!reduce)age=Math.min(34,age+dt);
+   t=age;
+  }else{
+   t+=step*(confidence>.65?Math.max(.6,Math.min(1.45,tempo/115)):1);
+   if(!silent&&(!reduce||!nightPrintStudy||recipe.i!==1))age+=dt;
+   if(auto&&!silent&&fade>=2&&age>=recipe.seconds*(reduce?1.6:1)&&(phrase||age>recipe.seconds*(reduce?1.6:1)+4))choose(e);
+  }
   fade+=dt;
   const [prev,dest,still,raw]=targets;
   const printActive=nightPrintStudy&&recipe.i===1;
@@ -88,9 +98,10 @@ export function createPassages(canvas,seed=1,{nightPrintStudy=false}={}){
   bind(0,prev.tex);bind(1,null);
   const u=art.loc;
   gl.uniform1i(u('previous'),0);gl.uniform1i(u('family'),recipe.i);gl.uniform1f(u('nightMotionStudy'),printActive&&!reduce?1:0);
+  gl.uniform1f(u('matterAtlasStudy'),matterOnly?1:0);gl.uniform1f(u('matterTreatment'),matterOnly&&!matterRaw?1:0);
   gl.uniform2f(u('res'),canvas.width,canvas.height);
   gl.uniform4f(u('design'),...recipe.axes.slice(0,4));gl.uniform4f(u('look'),...recipe.axes.slice(4));
-  gl.uniform4f(u('clockData'),t,reduce?.45:Math.min(1,age/recipe.seconds),recipe.seed,step);
+  gl.uniform4f(u('clockData'),t,matterOnly?age/34:reduce?.45:Math.min(1,age/recipe.seconds),recipe.seed,matterOnly?(reduce?0:dt):step);
   const f=reduce||silent?[0,0,0,0]:[bands[0],bands[1],bands[2],accent].map(clamp);
   gl.uniform4f(u('features'),...f);
   if(recipe.i===12)gl.uniform3fv(u('discs[0]'),physics(step,t,f[3]));
@@ -111,7 +122,7 @@ export function createPassages(canvas,seed=1,{nightPrintStudy=false}={}){
   targets[0]=dest;targets[1]=prev;
   return {recipe,age,t,scale,fade};
  }
- function off(){canvas.hidden=true;active=false;release();age=t=fade=pressure=0;scale=.78}
+ function off(){canvas.hidden=true;active=false;matterOnly=false;release();age=t=fade=pressure=0;scale=.78}
  function init(){art=program(surface);post=program(composite);if(nightPrintStudy)print=program(nightPrint);off()}
  function lost(e){e.preventDefault();canvas.hidden=true;active=false;targets=[]}
  init();

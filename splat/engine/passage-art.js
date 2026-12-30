@@ -159,6 +159,130 @@ vec3 nightDepartment(){
  return min(base*(.74+.26*depth),vec3(.76));
 }
 
+// Private Matter Atlas: actual continuous warped slab with a fold and tapered extension.
+// Coordinates are persistent in object space, not a screen-noise shape.
+uniform float matterAtlasStudy;
+uniform float matterTreatment;
+float atlasPulse(float a,float b,float c,float d,float k){return smoothstep(a,b,k)*(1.-smoothstep(c,d,k));}
+float atlasWidth(float x){return .64+.25*sin(2.3*x+.3)-.27*smoothstep(.22,1.25,x);}
+float atlasMid(vec2 p){
+ float x=p.x,y=p.y;
+ float spine=.12+.21*sin(2.1*x+.3);
+ float mainFold=.32*exp(-pow((y-spine)/.20,2.));
+ float valley=-.16*exp(-pow((y-spine+.30)/.17,2.));
+ return .29*sin(2.2*x+1.5*y)+.18*cos(4.0*y-.7*x)+mainFold+valley+.08*sin(5.9*x+4.4*y);
+}
+float atlasMap(vec3 p){
+ float x=p.x,y=p.y-.18*x+.12*x*x;
+ float w=atlasWidth(x);
+ float edge=pow(pow(abs(x)/1.37,3.)+pow(abs(y)/w,3.),.333333)-1.;
+ float z=atlasMid(vec2(x,y));
+ float thickness=.095+.12*exp(-pow((x+.44)/.75,2.))+.035*sin(2.1*y+1.);
+ float rim=.07;
+ vec2 s=vec2(edge*.69,abs(p.z-z)-thickness);
+ return length(max(s,0.))+min(max(s.x,s.y),0.)-rim;
+}
+vec3 atlasNormal(vec3 p){
+ vec2 e=vec2(.002,0);return normalize(vec3(atlasMap(p+e.xyy)-atlasMap(p-e.xyy),atlasMap(p+e.yxy)-atlasMap(p-e.yxy),atlasMap(p+e.yyx)-atlasMap(p-e.yyx)));
+}
+float atlasShadow(vec3 p,vec3 light){
+ float sh=1.,d=.025;
+ for(int i=0;i<14;i++){float h=atlasMap(p+light*d);sh=min(sh,9.*h/d);d+=max(.025,h*.6);if(h<.001||d>2.)break;}
+ return clamp(sh,0.,1.);
+}
+float atlasBayer(vec2 p){ivec2 q=ivec2(mod(floor(p),4.));int a=((q.x^q.y)&1)*2+(q.y&1);int b=(((q.x>>1)^(q.y>>1))&1)*2+((q.y>>1)&1);return(float(4*a+b)+.5)/16.;}
+float atlasLineSeg(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}
+float atlasGlyph(int i,ivec2 p){
+ if(p.x<0||p.x>4||p.y<0||p.y>6)return 0.;
+ int rows[42]=int[42](0,0,0,0,0,4,0,0,0,4,0,0,4,0,0,0,0,31,0,0,0,0,4,4,31,4,4,0,0,17,10,4,10,17,0,10,31,10,10,31,10,0);
+ return float((rows[clamp(i,0,5)*7+p.y]>>(4-p.x))&1);
+}
+vec3 atlasSurfacePoint(vec2 uvw){return vec3(uvw.x,uvw.y+.18*uvw.x-.12*uvw.x*uvw.x,atlasMid(uvw)+.18);}
+float atlasTone(vec2 coord,vec3 light){
+ vec2 e=vec2(.006,0);
+ float dx=(atlasMid(coord+e.xy)-atlasMid(coord-e.xy))/.012;
+ float dy=(atlasMid(coord+e.yx)-atlasMid(coord-e.yx))/.012;
+ vec3 n=normalize(vec3(-dx,-dy,1.));
+ return .16+.84*max(0.,dot(n,light));
+}
+vec3 atlasSculpture(){
+ float k=34.*phase;
+ vec2 q=(uv-.5)*2.*res/res.y;
+ // Deliberate right-weighted editorial plate, stable dark background.
+ const vec3 carbon=vec3(.033,.043,.059),linen=vec3(.86,.82,.69),cobalt=vec3(.035,.15,.34),oxide=vec3(.70,.21,.075),lichen=vec3(.67,.77,.31);
+ float yaw=(-18.+24.*smoothstep(3.,12.,k)-10.*smoothstep(26.,33.,k))* .0174533;
+ float pitch=(27.-17.*smoothstep(5.,12.,k)+12.*smoothstep(26.,33.,k))*.0174533;
+ vec3 eye=normalize(vec3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)));
+ vec3 right=normalize(cross(vec3(0,1,0),eye)),up=cross(eye,right);
+ q.x-=.27;q.y-=.075;
+ q=turn(-.26)*q;
+ float zoom=1.+.12*smoothstep(14.,22.,k)-.12*smoothstep(27.,34.,k);
+ vec3 ro=eye*4.+(q.x*1.31*right+q.y*1.31*up)/zoom;
+ float distance=0.;
+ vec3 p;
+ bool found=false;
+ for(int i=0;i<110;i++){p=ro-eye*distance;float d=atlasMap(p);if(d<.0017){found=true;break;}distance+=max(.002,d*.42);if(distance>7.)break;}
+ if(!found)return carbon;
+ vec3 n=atlasNormal(p);
+ vec3 light=normalize(vec3(-.65+.40*smoothstep(0.,6.,k),.68,.75));
+ float ndl=max(0.,dot(n,light)),shadow=atlasShadow(p+n*.006,light);
+ float rawTone=.12+.88*ndl*(.25+.75*shadow);
+ float spec=pow(max(0.,dot(n,normalize(light+eye))),32.)*.18;
+ vec2 coord=vec2(p.x,p.y-.18*p.x+.12*p.x*p.x);
+ float seam=.5+.5*sin(41.*coord.x+26.*coord.y+5.*sin(coord.y*7.));
+ vec3 mineral=mix(vec3(.085,.105,.124),vec3(.72,.68,.58),rawTone)+spec;
+ mineral*=.94+.06*seam;
+ float reveal=.22+.78*smoothstep(0.,4.5,k)*(1.-smoothstep(31.,34.,k));
+ mineral=mix(carbon,mineral,reveal);
+ if(matterTreatment<=.001)return mineral;
+ // Two ordered pigment separations keyed to source tone, fixed object-space raster.
+ float pigment=atlasPulse(5.,10.,19.,23.,k);
+ float thread=atlasPulse(19.,23.,26.,30.,k);
+ float glyph=atlasPulse(26.,27.,28.,30.,k);
+ float shift=atlasPulse(14.,16.,18.,20.,k);
+ vec2 screen=coord*vec2(118.,118.);
+ float tone=clamp(rawTone,0.,1.);
+ // Bounded material rank transfer of actual canonical tone samples within
+ // one eight-cell run. No screen-space pixel sorting claim.
+ if(shift>.001){
+  vec2 axis=normalize(vec2(1.,.52));float d=dot(screen,axis),rank=mod(floor(d),8.);
+  float front=mix(-1.6,1.6,smoothstep(14.,20.,k));
+  float gate=exp(-pow((coord.x-front)/.21,2.))*smoothstep(.20,.34,tone)*(1.-smoothstep(.69,.82,tone));
+  float values[8];
+  for(int i=0;i<8;i++) values[i]=atlasTone(coord+(float(i)-rank)*axis/118.,light);
+  for(int i=0;i<7;i++)for(int j=0;j<7-i;j++)if(values[j]>values[j+1]){float v=values[j];values[j]=values[j+1];values[j+1]=v;}
+  tone=mix(tone,values[int(rank)],shift*gate);
+ }
+ float ink=1.-tone;
+ vec3 printCol=mix(linen,cobalt,step(atlasBayer(screen),ink));
+ printCol=mix(printCol,carbon,step(atlasBayer(screen*2.+vec2(1,3)),smoothstep(.55,.98,ink)));
+ // Counted threads are geometry sampled at the canonical cell centre.
+ vec2 cell=coord*vec2(43.,43.),cellCenter=(floor(cell)+.5)/43.;
+ float cellTone=atlasTone(cellCenter,light);
+ vec2 f=fract(cell)-.5;
+ float d1=atlasLineSeg(f,vec2(-.36,-.36),vec2(.36,.36));
+ float d2=atlasLineSeg(f,vec2(-.36,.36),vec2(.36,-.36));
+ float w=mix(.06,.12,cellTone),aa=max(.007,fwidth(d1));
+ float mark=1.-smoothstep(w-aa,w+aa,min(d1,d2));
+ vec3 threadInk=mix(cobalt,linen,smoothstep(.42,.85,cellTone));
+ threadInk=mix(threadInk,oxide,(1.-smoothstep(.28,.48,cellTone))*.85);
+ vec3 textile=mix(carbon,threadInk,mark);
+ // Spatial transfer: incoming thread travels along persistent x coordinate;
+ // material boundary is deliberately soft and narrow.
+ float front=mix(-1.52,1.52,smoothstep(19.,23.,k));
+ float localThread=thread*(1.-smoothstep(front-.09,front+.09,coord.x));
+ if(k>23.)localThread=thread;
+ vec3 outc=mix(mineral,printCol,pigment);
+ outc=mix(outc,textile,localThread);
+ // Glyph residue confined to a narrow curved strip of the original surface.
+ vec2 gp=coord*vec2(96.,96.),gc=floor(gp/8.);
+ float gt=atlasTone((gc+.5)*8./96.,light);
+ float gm=atlasGlyph(int(clamp(floor((1.-gt)*5.99),0.,5.)),ivec2(mod(floor(gp),8.)-vec2(1,0)));
+ float strip=1.-smoothstep(.10,.19,abs(coord.x-.65+.22*coord.y));
+ outc=mix(outc,mix(carbon,lichen,gm),glyph*strip);
+ return mix(mineral,outc,clamp(matterTreatment,0.,1.));
+}
+
 void main(){
  vec2 p=(uv-.5)*2.*res/res.y;
  p*=min(1.,res.x/res.y)*.25+.75;
@@ -172,7 +296,9 @@ void main(){
  vec3 ink=vec3(.014,.016,.025),c=ink;
  vec3 A=hue(palette*1.03+.2),B=hue(palette*1.03+2.5);
  float grain=.018+.014*textureID;
- if(family==0){
+ if(family==0&&matterAtlasStudy>.5){
+  outColor=vec4(atlasSculpture(),1.);return;
+ }else if(family==0){
   vec2 q=turn(.27*sin(t*.37)+shape*.38)*p;
   q.y-=.24*sin(q.x*3.+t*.43);
   float d=length(q*vec2(.59,1.))-.5-.069*sin(a*(shape+2.)+t*.3);

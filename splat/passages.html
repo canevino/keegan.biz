@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SDVaW1yZBfJy6tmcxEqtlpyiQmW0qu6hDCQ+2gL2JM4='; script-src-attr 'none'; style-src 'sha256-z0C6BDaUhxod+ywNpwkgnDWQnjb6mRaHdzGx/6Hpbw4='; style-src-attr 'none'; connect-src 'none'; media-src 'none'; img-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-dH2Dfave3RUfzsB0hvwnSTvVqds3k7e2dQKAchD7RY8='; script-src-attr 'none'; style-src 'sha256-z0C6BDaUhxod+ywNpwkgnDWQnjb6mRaHdzGx/6Hpbw4='; style-src-attr 'none'; connect-src 'none'; media-src 'none'; img-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Splat | abstract studies</title>
 <style>
 :root{color-scheme:dark;--ink:#11110f;--yellow:#fdb913;--green:#006a44;--light-green:#82cda6}
@@ -62,7 +62,7 @@ function run(now){
  }
  requestAnimationFrame(run);
 }
-try{stage=createPassages(canvas,Number(args.get('seed')||41),{nightPrintStudy:args.get('nightPrint')==='1'});start();requestAnimationFrame(run)}
+try{stage=createPassages(canvas,Number(args.get('seed')||41),{nightPrintStudy:args.get('nightPrint')==='1',matterAtlasStudy:args.get('matterStudy')==='1'&&args.get('nightPrint')!=='1',matterRaw:args.get('matterRaw')==='1'});start();requestAnimationFrame(run)}
 catch(e){setStopped(true);select.disabled=next.disabled=off.disabled=reduce.disabled=true;show('WebGL2 unavailable on this device')}
 </script>
 </body>
