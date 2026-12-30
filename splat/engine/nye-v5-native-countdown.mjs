@@ -1,6 +1,6 @@
-import {createNumeralPainter} from '../nye-preview/numerals.mjs?v=r5-63a4c900c1e3';
+import {createNumeralPainter} from '../nye-preview/numerals.mjs?v=r5-c192223b8490';
 import {yearPalette,countdownPalette} from '../nye-preview/night-palette.mjs?v=r5-63a4c900c1e3';
-import {chairBallPose} from './nye-v5-chair-arc-policy.js?v=r5-63a4c900c1e3';
+import {chairBallPose} from './nye-v5-chair-arc-policy.js?v=r5-c192223b8490';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=x=>{x=clamp(x);return x*x*(3-2*x);};
 export const countdownCue=seconds=>{
  if(!Number.isFinite(seconds)||seconds<0||seconds>60)return null;

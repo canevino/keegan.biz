@@ -134,7 +134,7 @@ body #error, body [role="alert"] { color: var(--ui-white); }
 <nav aria-label="visual mode"><button data-mode="source">Source</button><button data-mode="portrait">Stitch</button><button data-mode="botany">Plant</button><button data-mode="tapestry" aria-pressed="true">Tapestry</button><button id="toggle">Pause</button><button id="reset">Restart</button></nav><output id="status" role="status">Loading source…</output><div id="palette" aria-label="six measured yarn colors"></div>
 <footer>Plant is a separate counted chart derived from the existing Botany source; it does not alter the scan. The fixed source cannot rotate. Live geometry, true audio, and native-browser performance are not yet qualified.</footer></main>
 <script type="module">
-import {createStudy} from './render.mjs';
+import {createStudy} from './render.mjs?v=r5-c192223b8490';
 try {
 const img=new Image();img.src='./source/old-j-raw.png';await img.decode();
 const chart=await fetch('./source/chart.json').then(r=>{if(!r.ok)throw Error('missing chart');return r.json()});

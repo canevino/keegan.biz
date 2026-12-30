@@ -1,5 +1,5 @@
 // Verify source-bound Ball frame ownership before enabling visual playback.
-import {createBallDrop} from './assets/ball/ball-drop.mjs';
+import {createBallDrop} from './assets/ball/ball-drop.mjs?v=r5-c192223b8490';
 import {cameraAt} from './assets/ball/camera-contract.mjs';
 const modeFor=(w,h)=>w>=h?'desktop':'portrait',sha=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
 export function createBallProvider({baseURL=new URL('./assets/ball/frames/',import.meta.url),readBytes=null,decode=null,makeCanvas=()=>document.createElement('canvas')}={}){

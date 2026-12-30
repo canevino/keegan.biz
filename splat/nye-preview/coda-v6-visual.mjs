@@ -1,9 +1,9 @@
 // Source-owned visual coda only; caller owns time and verifies the native final presentation.
 // The peel is an optical screen-sheet treatment of the exact accepted framebuffer, not a 3D geometry reconstruction.
 import {makeJerseyAtlas} from './jersey-atlas.js';
-import {yearTargetCells} from './numerals.mjs';
+import {yearTargetCells} from './numerals.mjs?v=r5-c192223b8490';
 import {nightPalette,yearPalette} from './night-palette.mjs';
-import {createVideoTapestry} from './video-tapestry.mjs';
+import {createVideoTapestry} from './video-tapestry.mjs?v=r5-c192223b8490';
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=(a,b,t)=>{let u=clamp((t-a)/(b-a));return u*u*(3-2*u)},hash=(x,y)=>{let u=Math.sin(x*12.9898+y*78.233)*43758.5453;return u-Math.floor(u)};
 export const CODA_DURATION=168.2;
 // Authored crop keys selected from the actual source support quantiles at 12.5 fps.
