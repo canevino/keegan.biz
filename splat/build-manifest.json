@@ -29,8 +29,8 @@
     "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c"
   },
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
-  "build": "r5-35a195a294ac-root",
-  "cacheEpoch": "r5-35a195a294ac",
+  "build": "r5-8661776f6833-root",
+  "cacheEpoch": "r5-8661776f6833",
   "executionStatus": "HOLD: subsequent response probes cannot establish bytes already executing",
   "manifestInventory": {
     "head": [
@@ -289,19 +289,19 @@
     {
       "path": "ball/index.html",
       "scope": "static-route-graph",
-      "sha256": "64cb657c3e87bfc5c0e0d0e08e286fff343a29e4e0757b4b8d88dc114d1abf47",
+      "sha256": "cda53335dca48105e9f3d4dd28f582d10c289c492622d2f9db18259d3682adbc",
       "url": "ball/index.html"
     },
     {
       "path": "build-evidence.js",
       "scope": "static-route-graph",
-      "sha256": "b639938927e59a04d34f0e609ed38cfd1dbb02180ebc84bed138e9cfae311667",
-      "url": "build-evidence.js?v=r5-35a195a294ac"
+      "sha256": "6311275ade00bf7daec132636ebcf94b8af5e7dff29649fb7cbe31f666705cd2",
+      "url": "build-evidence.js?v=r5-8661776f6833"
     },
     {
       "path": "cheese/index.html",
       "scope": "static-route-graph",
-      "sha256": "0bc31387d600ddc30b8fdfa41e97414b78dcd43d0b3f2eb72b01309b7e4eb8b0",
+      "sha256": "667e36d702da8a1efd433d47abb487a1c776a077791876407b6e08c5dd40dedc",
       "url": "cheese/index.html"
     },
     {
@@ -343,8 +343,8 @@
     {
       "path": "engine/decoder.js",
       "scope": "static-route-graph",
-      "sha256": "4a3e0d9ec6788ee9978a98b9ffaaf7ee28ce2c8af31901c0bf9f0771b7ba3058",
-      "url": "engine/decoder.js?v=r5-35a195a294ac"
+      "sha256": "db373521fc7cc2ad484a21224b07037f7af7a98bbc5b051600a7742789e7509b",
+      "url": "engine/decoder.js?v=r5-8661776f6833"
     },
     {
       "path": "engine/director.js",
@@ -445,14 +445,14 @@
     {
       "path": "engine/scene.js",
       "scope": "static-route-graph",
-      "sha256": "568dd983e4ab7a373fbcdf706a7fbb014519d7b01d9099f44fe4574194a89c2d",
-      "url": "engine/scene.js?v=r5-35a195a294ac"
+      "sha256": "82b9c92f5520ca8597a200d5d27063b98d61fcea7f67f22eb95f482574a629ee",
+      "url": "engine/scene.js?v=r5-8661776f6833"
     },
     {
       "path": "engine/shaders.js",
       "scope": "static-route-graph",
-      "sha256": "9a6022307639632b381fcd901dbfd459a9f49331c5a8ee1570f6287bb05105df",
-      "url": "engine/shaders.js?v=r5-35a195a294ac"
+      "sha256": "a637ca56e700ce3674d67a740112deec8c4f879fbc06533ab1dcb39065c99f4e",
+      "url": "engine/shaders.js?v=r5-8661776f6833"
     },
     {
       "path": "engine/solo-route.js",
@@ -463,8 +463,8 @@
     {
       "path": "engine/sorter.js",
       "scope": "static-route-graph",
-      "sha256": "44f216e7b0bd8ff78a10b00a057ce0b1d8cfadfe2b1ddf3a13b0ffab46f8f05e",
-      "url": "engine/sorter.js?v=r5-35a195a294ac"
+      "sha256": "9530bc3b5f87af0c6ad5a7658e932c50df084a2a121e91113074ed4d9da78777",
+      "url": "engine/sorter.js?v=r5-8661776f6833"
     },
     {
       "path": "engine/visual-test.js",
@@ -493,19 +493,19 @@
     {
       "path": "facej/index.html",
       "scope": "static-route-graph",
-      "sha256": "63bf0bbb0a6306098cef859f57dc7a6d2ec258ec68880b684fd847cedd19d1cf",
+      "sha256": "e24a7b5dd6f368a46b99721a385bc229a78bad316d7cfeed849235583c4bdc53",
       "url": "facej/index.html"
     },
     {
       "path": "gira/index.html",
       "scope": "static-route-graph",
-      "sha256": "4988ef10a902d930649509ed004a33317e0b2fd5841a361ec91e96aea36a0257",
+      "sha256": "e3a5af7d579f12378f026d217d7ba7a71f0d046ee145a7eb15438ce8e100254f",
       "url": "gira/index.html"
     },
     {
       "path": "index.html",
       "scope": "static-route-graph",
-      "sha256": "21086143db74ae9683ec37c6590b4ffceda16a13cf02d1428b95ddac9d3c9fa5",
+      "sha256": "f4dcac66bbf784a58bc68a19e46f47f3457e9fb8702ee53a46b76e19187472fe",
       "url": "index.html"
     },
     {
@@ -589,14 +589,14 @@
     {
       "path": "privacy.html",
       "scope": "reference",
-      "sha256": "3f3707c82a0dc7e7119bdf8e70584a0e1e676ce8230722e810a70d46401b1ea3",
+      "sha256": "4204759cc91666cb351a3f55a8d802db9fb5b0c4b131b2b6d33489d365511b00",
       "url": "privacy.html"
     },
     {
       "path": "r1-worker.js",
       "scope": "static-route-graph",
-      "sha256": "86b8a86128aec2e09fc54f4ee02b39fa087cc76e3cbe4b9488e6f7491f615bc6",
-      "url": "r1-worker.js?v=r5-35a195a294ac"
+      "sha256": "106cb1a8f07eeb5d7eb2301a7712cf23b424da4567e3774ede10973d2d56a25d",
+      "url": "r1-worker.js?v=r5-8661776f6833"
     },
     {
       "path": "rhythm-worker.js",
@@ -607,25 +607,19 @@
     {
       "path": "scene.js",
       "scope": "static-route-graph",
-      "sha256": "0335860bb662a19fc1032c7fe78de72764c3df7de5b0ba8edf0803a5fad364d3",
-      "url": "scene.js?v=r5-35a195a294ac"
+      "sha256": "e4fe780eae67215f0b7dd9a37e5e59ec7824e37933dbe4e43187da8efac2336d",
+      "url": "scene.js?v=r5-8661776f6833"
     },
     {
       "path": "source.html",
       "scope": "reference",
-      "sha256": "87ed83b546a9070f0c9bc7c860a42ea94632cd62be2a917e10db05e36035d42e",
-      "url": "source.html"
-    },
-    {
-      "path": "source.html",
-      "scope": "reference",
-      "sha256": "87ed83b546a9070f0c9bc7c860a42ea94632cd62be2a917e10db05e36035d42e",
-      "url": "source.html?v=r5-35a195a294ac"
+      "sha256": "7414302da076902869eca87e6e66a21b7aa2f976b9d08f4d35f5631a8f75c94b",
+      "url": "source.html?v=r5-8661776f6833"
     },
     {
       "path": "sponge/index.html",
       "scope": "static-route-graph",
-      "sha256": "de06b17b0c51330de9dc7751128f4de9095c0336f2dfcd7525b3247c3e7ddcee",
+      "sha256": "9aba34859f3bc4f6a7a8c31d77bccd87ebdc3b0f6a0f69eb06250883833eab57",
       "url": "sponge/index.html"
     },
     {
@@ -649,8 +643,8 @@
     {
       "path": "worker.js",
       "scope": "reference",
-      "sha256": "915621fc44a69dc2036365b5ca63d2feb96f41236239203aa26be8c23592e863",
-      "url": "worker.js?v=r5-35a195a294ac"
+      "sha256": "9394a0bf1f9cfc9f50974db08294c433f1d2dd2807045712847fc14a3edf457c",
+      "url": "worker.js?v=r5-8661776f6833"
     }
   ],
   "routeBuild": "root",
@@ -726,6 +720,6 @@
       "room": []
     }
   },
-  "sourceArchive": "splat-source-r5-35a195a294ac.zip",
-  "sourceCommit": "1c2d87374db12b3247c7db4919136d2412d0528b"
+  "sourceArchive": "splat-source-r5-8661776f6833.zip",
+  "sourceCommit": "f492b29f37c4c8911c6d5fdf4a8a2a49f192bd0b"
 }
