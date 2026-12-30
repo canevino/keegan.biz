@@ -78,9 +78,9 @@ export function headView(t,kind,headScale=1,energy=.4,pose=headPose(0,[1,0,1,1])
 export function createHeadEnsemble(random=Math.random){
  let age=0,next=21+random()*23,event=null,lastKind='',serial=0,fast=0;
  const empty=()=>Array.from({length:8},()=>({offset:[0,0,0],scale:1,opacity:0,tint:0,stretchX:1,stretchZ:1,treatment:[0,0,0]}));
- let slots=empty(),pile=0,pileFill=0,pileSpread=0,pulse=0;
+ let slots=empty(),pile=0,pileFill=0,pileSpread=0,pulse=0,serpentView=0;
  const choices=['row','snake','echo','merge','braid','budding'];
- return {running(){return !!event;},pending(){return !!event||age>=next;},reset(){age=0;next=21+random()*23;event=null;lastKind='';slots=empty();fast=0;pile=pileFill=pileSpread=pulse=0;},update(dt,{allowed=false,headScale=1,room=false,energy=0,texture=0,harmony=0,grid=null,cue=false,forced=null,directed=null,beat=0,maxCopies=8,forcedDuration=40}={}){
+ return {running(){return !!event;},pending(){return !!event||age>=next;},reset(){age=0;next=21+random()*23;event=null;lastKind='';slots=empty();fast=0;pile=pileFill=pileSpread=pulse=serpentView=0;},update(dt,{allowed=false,headScale=1,room=false,energy=0,texture=0,harmony=0,grid=null,cue=false,forced=null,directed=null,beat=0,maxCopies=8,forcedDuration=40,headRotation=null}={}){
  dt=Math.min(.2,Math.max(0,dt));age+=dt;
  const rhythmic=grid?.confidence>.58&&grid?.bpm>=112?Math.min(1,(grid.bpm-100)/55)*(.5+.5*energy):0;
  fast+=(rhythmic-fast)*(1-Math.exp(-dt/3));pulse+=(clamp(beat)-pulse)*(1-Math.exp(-dt/.50));
@@ -98,6 +98,7 @@ export function createHeadEnsemble(random=Math.random){
  const progress=event?clamp(u/event.length):1,isPile=event?.kind==='pile'&&allowed&&!room;
  const fill=isPile?ease(progress/.37)*ease((1-progress)/.24):0,spread=isPile?ease((progress-.53)/.23):pileSpread;
  pile+=( (isPile?env:0)-pile)*(1-Math.exp(-dt/1.2));pileFill+=(fill-pileFill)*(1-Math.exp(-dt/.65));pileSpread+=(spread-pileSpread)*(1-Math.exp(-dt/.85));if(pile<.002&&!isPile)pileSpread=0;
+ const serpent=event?.kind==='snake'||event?.kind==='serpentStudy';serpentView+=(Number(!!serpent&&allowed)-serpentView)*(1-Math.exp(-dt/1.8));
  const targets=empty();if(event&&event.kind!=='pile'){const s=headScale,sign=event.sign,available=Math.min(event.count,maxCopies,8),count=event.kind==='serpentStudy'?(available>=4?2*Math.floor(available/2):0):available;for(let i=0;i<count;i++){const j=i+1,side=i%2?-1:1,k=Math.ceil(j/2);let x=0,y=0,z=0,scale=1,reveal=1;
  const along=side*k,spread=.80+.20*ease(u/5);
  if(event.kind==='trio'){
@@ -115,7 +116,7 @@ export function createHeadEnsemble(random=Math.random){
    // The primary head sits at the middle joint of a traveling S curve.
    if(event.kind==='serpentStudy')reveal=ease((progress-.045*(k-1))/.20)*ease((1-progress-.055*(k-1))/.16);
    const wave=u*.20, bend=Math.sin(along*.79+wave)-Math.sin(wave),prop=pulse*Math.sin(along*.9-wave*2);
-   x=sign*along*.63*s*spread;y=(.08*k+.33*bend+.035*prop)*s;
+   x=sign*(.08*k+.33*bend+.035*prop)*s;y=-along*.82*s*spread;
    z=(.64*bend+.09*along+.045*prop)*s;scale=Math.max(.72,.99-k*.046+.025*prop);
  }else if(event.kind==='braid'){
    const a=k*.76-u*.19,prop=pulse*Math.sin(a*1.7);x=side*(.72*k+.38)*s*spread;y=(.18*k+side*.58*Math.cos(a))*s;z=(side*.78*Math.sin(a)+.12*k+.08*prop)*s;scale=.88-.068*k+.035*prop;
@@ -126,13 +127,14 @@ export function createHeadEnsemble(random=Math.random){
    x=side*k*1.08*s;y=(.64*k+.18*side)*s;z=side*(.56+.36*k)*s;scale=Math.max(.48,.88-k*.10);
  }
  if(room){x*=.75;y*=.50;z*=.52;scale*=.74;}
+ if(serpent&&headRotation?.length===9&&Array.from(headRotation).every(Number.isFinite)){const R=headRotation;[x,y,z]=[R[0]*x+R[3]*y+R[6]*z,R[1]*x+R[4]*y+R[7]*z,R[2]*x+R[5]*y+R[8]*z];}
  targets[i]={slotId:event.kind==='trio'?['facek','facei'][i]:undefined,offset:[x,y,z],scale,opacity:env*reveal*(event.kind==='merge'?1-.30*ease((u/event.length-.24)/.22)*ease((.79-u/event.length)/.18):1),tint:event.independent?(.5+.5*Math.sin(j*2.1+u*.19))*.65:0,stretchX:event.independent?1+env*.28*Math.sin(j*1.8+u*.29)*( .45+.55*texture):1,stretchZ:event.independent?1+env*.36*Math.cos(j*1.5+u*.21)*(.45+.55*harmony):1,treatment:event.independent?[env*(.20+.65*(.5+.5*Math.sin(j*2.4+u*.13))),env*(.15+.65*(.5+.5*Math.cos(j*1.7-u*.19)))*(.45+.55*energy),env*(.12+.72*(.5+.5*Math.sin(j*3.2+u*.11)))*(.45+.55*texture)]:[0,0,0]};}}
  // Fixed slot identity means the sorter and shader agree even during a fade.
  const a=1-Math.exp(-dt/1.15);slots=slots.map((v,i)=>{const next=targets[i],changingIdentity=v.slotId!==next.slotId&&v.opacity>.002&&next.opacity>=.002,t=changingIdentity?{...v,opacity:0}:next,hidden=v.opacity<.003,retiring=t.opacity<.002&&!hidden;
   // The sorter ignores copies at opacity <= .002. Finish the old identity's fade before relabeling a live slot.
   const fade=v.opacity+(t.opacity-v.opacity)*a,opacity=v.slotId!==undefined&&t.opacity<.002&&fade<=.002?0:fade,slotId=opacity>.002?(v.opacity>.002?v.slotId:t.slotId):undefined;
   return {offset:retiring?v.offset.slice():hidden?t.offset.slice():v.offset.map((x,k)=>x+(t.offset[k]-x)*a),scale:retiring?v.scale:hidden?t.scale:v.scale+(t.scale-v.scale)*a,opacity,tint:v.tint+(t.tint-v.tint)*a,stretchX:v.stretchX+(t.stretchX-v.stretchX)*a,stretchZ:v.stretchZ+(t.stretchZ-v.stretchZ)*a,treatment:v.treatment.map((x,k)=>x+(t.treatment[k]-x)*a),slotId};});
- return {slots:slots.map(s=>({...s,offset:s.offset.slice()})),trioPhase:event?.kind==='trio'?progress:-1,kind:event?.kind||'',strength:Math.max(pile,...slots.map(s=>s.opacity)),extent:Math.max(pile*4,0,...slots.map(s=>Math.hypot(...s.offset)*s.opacity)),pile,pileFill,pileSpread,fast,serial};
+ return {slots:slots.map(s=>({...s,offset:s.offset.slice()})),trioPhase:event?.kind==='trio'?progress:-1,kind:event?.kind||'',serpentView,strength:Math.max(pile,...slots.map(s=>s.opacity)),extent:Math.max(pile*4,0,...slots.map(s=>Math.hypot(...s.offset)*s.opacity)),pile,pileFill,pileSpread,fast,serial};
  }};
 }
 

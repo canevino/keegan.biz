@@ -326,6 +326,7 @@ export function curatedPlan(params,scope,registry){
  const values=params.getAll('testCase');if(!values.includes('curated'))return {kind:'none'};
  if(!scope||scope.unlocked!==true)return {kind:'blocked',message:'Unlock testing first.'};
  if(!locations.has(scope.pathname)||scope.solo||scope.roomStudy)return {kind:'blocked',message:'Use the regular testing page for the curated review.'};
+ if((params.has('roomCandidate')||scope.roomCandidate)&&!(scope.roomCandidate===true&&scope.pathname==='/splat/review-next1/'&&params.getAll('roomCandidate').length===1&&params.getAll('roomCandidate')[0]==='v39'))return {kind:'blocked',message:'V39 curated source is not checked.'};
  if(values.length!==1||forbidden.some(k=>params.has(k))||scope.face!=='j')return {kind:'neutral',message:'Curated review unavailable for this route. Showing Preview.'};
  try{
   const chapters=specs.map(s=>{

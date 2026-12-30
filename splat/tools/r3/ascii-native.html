@@ -1,0 +1,20 @@
+<!doctype html><!-- Synthetic actual glyph atlas and gauge smoke test: not full viewer acceptance. --><canvas id="c" width="480" height="360"></canvas><script type="module">
+import {createEffects,asciiStudyStyles} from '../../engine/review-next1-ui2-effects-asciitone1-emoji1.js';
+const cv=document.querySelector('canvas'),W=cv.width,H=cv.height,gl=cv.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true});
+const compile=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh;};
+const link=(v,f)=>{const p=gl.createProgram(),a=compile(gl.VERTEX_SHADER,v),b=compile(gl.FRAGMENT_SHADER,f);gl.attachShader(p,a);gl.attachShader(p,b);gl.linkProgram(p);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p;};
+const vs=`#version 300 es
+precision highp float;out vec2 uv;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
+const eff=createEffects(gl,link,vs,gl.createVertexArray(),()=>({value:0,checked:false}));eff.resize(W,H);gl.disable(gl.BLEND);
+const raw=new Uint8Array(W*H*4),mask=new Uint8Array(raw.length),blank=new Uint8Array(raw.length);
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=(y*W+x)*4;const r=Math.hypot((x-240)/150,(y-180)/130),a=Math.max(0,Math.min(1,(1-r)*18)),c=x<180?[13,17,20]:x<240?[185,60,27]:y>180?[225,180,90]:[65,130,190];raw.set([Math.round(c[0]*a),Math.round(c[1]*a),Math.round(c[2]*a),255],k);mask[k+3]=Math.round(a*255);}
+function upload(data){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,data);return t;}
+const source=upload(raw),coverage=upload(mask),zero=upload(blank);const pix=()=>{const a=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,a);return a;};
+gl.clearColor(.1,.2,.3,1);gl.clear(gl.COLOR_BUFFER_BIT);const prior=pix(),off=eff.renderAsciiStudy(source,coverage,0,'ascii',[0,0,0],1),after=pix(),exactOff=prior.every((v,i)=>v===after[i]);
+let hashes={},ok=true;
+const hash=a=>{let h=2166136261;for(const x of a){h^=x;h=Math.imul(h,16777619);}return(h>>>0).toString(16);};
+for(const style of asciiStudyStyles.map(x=>x.id))for(const gauge of [.8,1,1.25]){ok=eff.renderAsciiStudy(source,coverage,1,style,[.08,.38,.14],gauge)&&ok;hashes[style+':'+gauge]=hash(pix());}
+const emojiDiff=hashes['emoji:1']!==hashes['emoji-original:1'],gaugeDiff=hashes['ascii:0.8']!==hashes['ascii:1']&&hashes['ascii:1']!==hashes['ascii:1.25'];
+eff.renderAsciiStudy(source,coverage,1,'ascii',[.08,.38,.14],.8);
+window.result={ok,off,exactOff,gaugeDiff,emojiDiff,distinctHashes:new Set(Object.values(hashes)).size,styles:asciiStudyStyles.map(x=>x.id),error:gl.getError()};
+</script>

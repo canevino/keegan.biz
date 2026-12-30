@@ -1,0 +1,33 @@
+<!doctype html><!-- Synthetic standalone browser fixture; not object visual acceptance. --><meta charset="utf-8"><canvas id="c" width="480" height="360"></canvas>
+<script type="module">
+import {createJerseyRenderer} from '../../engine/jersey-render.js';
+const cv=document.querySelector('#c'),W=cv.width,H=cv.height;
+const gl=cv.getContext('webgl2',{alpha:false,preserveDrawingBuffer:true,antialias:false});
+if(!gl)throw Error('no WebGL2');
+const compile=(type,s)=>{const sh=gl.createShader(type);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh;};
+const link=(vs,fs)=>{const p=gl.createProgram();const a=compile(gl.VERTEX_SHADER,vs),b=compile(gl.FRAGMENT_SHADER,fs);gl.attachShader(p,a);gl.attachShader(p,b);gl.linkProgram(p);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p;};
+const vs=`#version 300 es
+precision highp float;out vec2 uv;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
+const src=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,src);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+const data=new Uint8Array(W*H*4);
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=(y*W+x)*4;
+ if(x>=50&&x<220&&y>=80&&y<280){data[k]=13;data[k+1]=13;data[k+2]=18;data[k+3]=255;}
+ if(x>=260&&x<425&&y>=80&&y<280){const a=(x<335?255:128);data[k]=Math.round(a*.8);data[k+1]=Math.round(a*.25);data[k+2]=Math.round(a*.13);data[k+3]=a;}
+}
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
+const renderer=createJerseyRenderer(gl,link,vs,gl.createVertexArray());
+const bg=[.09,.45,.26];
+const pix=()=>{const a=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,a);return a;};
+gl.clearColor(.1,.2,.3,1);gl.clear(gl.COLOR_BUFFER_BIT);const prior=pix();const off=renderer.render(src,W,H,0,2,bg),after=pix();const exactOff=prior.every((x,i)=>x===after[i]);
+const times=[];let first=performance.now(),ok=renderer.render(src,W,H,1,2,bg);gl.finish();const initial=performance.now()-first;
+for(let i=0;i<10;i++){const t=performance.now();ok=renderer.render(src,W,H,1,2,bg)&&ok;gl.finish();times.push(performance.now()-t);}
+const out=pix();
+const point=(x,y)=>Array.from(out.slice((y*W+x)*4,(y*W+x)*4+4));
+const expected=bg.map(v=>Math.round(v*255));
+let opaqueDarkDiff=0,transpDiff=0,midDiff=0;
+for(let y=110;y<250;y++)for(let x=70;x<200;x++){const p=point(x,y);if(p.slice(0,3).some((v,k)=>Math.abs(v-expected[k])>5))opaqueDarkDiff++;}
+for(let y=15;y<45;y++)for(let x=10;x<450;x++){const p=point(x,y);if(p.slice(0,3).some((v,k)=>Math.abs(v-expected[k])>1))transpDiff++;}
+for(let y=110;y<250;y++)for(let x=355;x<400;x++){const p=point(x,y);if(p.slice(0,3).some((v,k)=>Math.abs(v-expected[k])>5))midDiff++;}
+const pixels=new Set();for(let j=0;j<out.length;j+=4)pixels.add(out[j]+','+out[j+1]+','+out[j+2]);
+window.result={ok,off,exactOff,opaqueDarkDiff,transpDiff,midDiff,uniqueRGB:pixels.size,initialMs:initial,p95Ms:times.sort((a,b)=>a-b)[Math.ceil(.95*times.length)-1],error:gl.getError(),renderer:gl.getParameter(gl.RENDERER),version:gl.getParameter(gl.VERSION)};
+</script>

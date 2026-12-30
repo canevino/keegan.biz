@@ -1,5 +1,5 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
-import './geometry-kernel.js?v=84.54.3';
+import './geometry-kernel.js?v=r5-35a195a294ac';
 import {activeFace} from './face-library.js?v=84.55.9-sponge1';
 const {identity,warp}=globalThis.SplatGeometry;
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x);},mix=(a,b,t)=>a+(b-a)*t;
@@ -20,6 +20,29 @@ export function peelEnvelope(u,full=false,style=0,vanish=false){
 // Interrupted cues must close the old sheet instead of changing its topology
 // or style at full extension. Normal authored phases use the same bounded follow.
 export function presentedPeelStep(previous,requested,prepared,dt){const limit=Math.min(Math.max(0,requested),Math.max(0,prepared));return limit<=previous?limit:Math.min(limit,previous+1.35*Math.max(0,Math.min(.2,dt)));}
+export const peelNeutral=Object.freeze({peel:0,peelRelease:0,peelFade:0,peelStyle:0});
+export function peelRequest(previous,desired,dt){
+ const p=previous||peelNeutral;let d=desired||peelNeutral;
+ if(![d.peel,d.peelRelease||0,d.peelFade||0].every(Number.isFinite)||![0,1,2,3,4].includes(d.peelStyle))d=peelNeutral;
+ const active=p.peel>0||p.peelRelease>0||p.peelFade>0;if(active&&p.peelStyle!==d.peelStyle)d={...peelNeutral,peelStyle:p.peelStyle};
+ const step=1.35*Math.max(0,Math.min(.2,Number.isFinite(dt)?dt:0)),move=(a,b)=>a+Math.sign(b-a)*Math.min(Math.abs(b-a),step);
+ let peel=move(p.peel,Math.min(2,Math.max(0,d.peel))),peelRelease=move(p.peelRelease,Math.min(1,Math.max(0,d.peelRelease||0))),peelFade=move(p.peelFade,Math.min(1,Math.max(0,d.peelFade||0)));
+ if(peel<=.0001&&(peelRelease>.0001||peelFade>.0001))peel=.001;
+ if(peel<=.0001){peel=peelRelease=peelFade=0;}
+ return Object.freeze({peelStyle:active?p.peelStyle:d.peelStyle,peel,peelRelease,peelFade});
+}
+export function verifyPeelProof(m,map,ticket){
+ const p=ticket.peelTuple;
+ if(!p||!Number.isFinite(p.peel)||p.peel<0||p.peel>2||![0,1,2,3,4].includes(p.peelStyle)||![p.peelRelease,p.peelFade].every(x=>Number.isFinite(x)&&x>=0&&x<=1))return false;
+ if(p.peel<=.0001)return p.peelRelease===0&&p.peelFade===0;
+ const q=m.peelProof;
+ if(!q?.ok||q.amount!==p.peel||m.seq!==ticket.seq||!(q.needed instanceof Uint32Array)||q.required!==q.needed.length||q.missing!==0||q.duplicates!==0)return false;
+ const count=map.headCount,hs=map.headStart,bs=map.groups.length-count;if(!Number.isSafeInteger(count)||count<=0||hs<0||bs<hs+count)return false;
+ const slots=Array(9).fill(null);let shell=0,base=0,main=0;for(const v of m.ids){const slot=v>>>24,id=v&0xffffff;if(slot>8)continue;let j=-1,bit=0;if(id>=hs&&id<hs+count&&map.groups[id]===20){j=id-hs;bit=1;shell++;if(!slot)main++;}else if(id>=bs&&id<bs+count&&map.groups[id]===22){j=id-bs;bit=2;base++;}else continue;const a=slots[slot]||(slots[slot]=new Uint8Array(count));if(a[j]&bit)return false;a[j]|=bit;}
+ if(main<=0||q.mainShell!==main||q.shell!==shell||q.base!==base||q.required>shell)return false;let mainRequired=0;
+ for(const v of q.needed){const slot=v>>>24,j=(v&0xffffff)-hs;if(slot>8||j<0||j>=count||!slots[slot]||(slots[slot][j]&7)!==3)return false;slots[slot][j]|=4;if(slot===0)mainRequired++;}
+ return q.mainRequired===mainRequired;
+}
 export function createPeelMotion(){let state={peel:0,peelRelease:0,peelFade:0,peelStyle:0,peelPhase:'intact'};
  return {reset(){state={peel:0,peelRelease:0,peelFade:0,peelStyle:0,peelPhase:'intact'};},update(dt,desired){
   const active=state.peel>.0005||state.peelRelease>.0005||state.peelFade>.0005;

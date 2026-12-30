@@ -81,6 +81,17 @@ export function openingCameraPose({arrivalView=null,entry,head,seat,center,prop=
  return {eye,yaw:Math.atan2(-forward[0],-forward[1]),pitch:Math.atan2(forward[2],Math.hypot(forward[0],forward[1])),fov};
 }
 export function createCameraIntent(){let values=null;return {reset(){values=null;},update(dt,input){dt=clamp(dt,0,.065);if(!values)values=Object.fromEntries(Object.keys(input).map(k=>[k,0]));const a=1-Math.exp(-dt/3.2);for(const [k,v] of Object.entries(input)){const target=Number.isFinite(v)?v:0;values[k]=(values[k]||0)+(target-(values[k]||0))*a;}return {...values};}};}
+// Only a known expiry is predictable. Never extrapolate through a revoked owner.
+export function checkedPassageStep(age,rate,dt,{ready,required,at,now,pace,hold,duration,acquired}){
+ if(!required)return passageStep(age,rate,dt,{ready:true,pace,duration});
+ const valid=ready&&Number.isFinite(at)&&Number.isFinite(now)&&now>=at&&now-at<=8000;
+ if(!valid&&acquired)return {age,rate:0,waiting:true};
+ const limit=valid?Math.max(0,.60*((8000-(now-at))/1000-1.85)):pace;
+ return passageStep(age,rate,dt,{ready:valid,pace:Math.min(pace,limit),hold,duration});
+}
+export function protectedAbstraction(step,passage,recovery,bridge,cloud){
+ return !!(passage||recovery||bridge>0||step?.cloud||step?.ring||step?.celestial!=null||cloud);
+}
 // Route-time braking keeps camera, geometry, opacity and scale in lockstep.
 export function passageStep(age,rate,dt,{ready=true,hold=Infinity,duration=Infinity,pace=1}={}){
  dt=clamp(dt,0,.065);const remaining=Math.max(0,Math.min(duration,ready?duration:hold)-age);

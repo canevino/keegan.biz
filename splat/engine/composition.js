@@ -59,7 +59,7 @@ function weighted(keys, weight, random) {
 export function createCompositionDirector(random = Math.random) {
   const debt = register(families), deferred = register(families);
   const motifs=new Map(), actual=register(families), selections=register(families);
-  let laneMix=laneTargets.rest.slice(), clock=0, track=null, cue=null, cueKey=null, lastStart=-Infinity, lastSpatial=-Infinity, lastScene=null, sceneAge=0, settling=false, settleAge=0, scheduled=null, rejected=0;
+  let laneMix=laneTargets.rest.slice(), clock=0, track=null, cue=null, cueKey=null, lastStart=-Infinity, lastSpatial=-Infinity, lastScene=null, sceneAge=0, settling=false, settleAge=0, scheduled=null, cueDeferralDeadline=null, rejected=0;
   const keyFor=input=>input.motif==null?null:String(input.track??'')+':'+String(input.motif);
   function rememberCue(input){
     const t=input.time,story=input.story||{};if(!Number.isFinite(t))return;
@@ -91,13 +91,13 @@ export function createCompositionDirector(random = Math.random) {
     previous.used.push(k); previous.last=k; choices.set(tag,previous);
     return k;
   }
-  function pick(input) {
+  function pick(input,allowCue=true) {
     const {scene='head',maxCopies=0,story={},profile={},grid}=input;
     const head=scene==='head', portrait=scene==='portrait', room=scene==='room';
     const visibleHead=!room, pileReady=head&&(input.pileReady??maxCopies>=4), canEnsemble=(head||portrait)&&maxCopies>=1||pileReady;
     let candidates=families.filter(k=> !['subject','object'].includes(k) && (k!=='ensemble'||canEnsemble) && (k!=='peel'||visibleHead) &&
       (k!=='cloud'||input.cloudReady!==false) && (k!=='spatial'||input.spatialReady!==false&&clock-lastSpatial>15&&(!room||sceneAge>=22)));
-    const mk=keyFor(input),motif=mk?motifs.get(mk):null, cueNow=cue&&Number.isFinite(input.time)&&Math.abs(cue.t-input.time)<=1.6?cue:null;
+    const mk=keyFor(input),motif=mk?motifs.get(mk):null, cueNow=allowCue&&cue&&Number.isFinite(input.time)&&Math.abs(cue.t-input.time)<=1.6?cue:null;
     const total=Object.values(occupancy).reduce((a,b)=>a+b,0)||1;
     const owed = k => clamp(({portrait:.18,architecture:.40,layered:.20,abstract:.22}[k]-occupancy[k]/total)*3.6,-.65,1.05);
     const energy=story.energy||0, texture=story.texture||0, harmony=story.harmony||0;
@@ -188,17 +188,17 @@ export function createCompositionDirector(random = Math.random) {
     else if(subject==='abstract')current=directPlan(subject,'celestial',4);
     else if(subject==='room')current=directPlan(subject,'subject','room');
     if(current){current.opening=true;current.phase='enter';}return current;}
-  function reset(){current=null;opticalTurn=0;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
+  function reset(){current=null;opticalTurn=0;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=cueDeferralDeadline=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
     openingDue={ensemble:3+Math.floor(random()*3),celestial:3+Math.floor(random()*3),peel:5};
     for(const k of families)debt[k]=deferred[k]=0;
     for(const k in occupancy)occupancy[k]=0;
   }
   function update(dt,input={}){
     dt=clamp(dt,0,.2);
-    if(!input.enabled){current=null;rest=0;settling=false;scheduled=null;cue=null;return null;}
-    if(input.track!==undefined&&track!==input.track){track=input.track;motifs.clear();cue=cueKey=scheduled=null;}
-    if(input.jump){cue=cueKey=scheduled=null;}
-    clock+=dt;rememberCue(input);if(!cue)scheduled=null;
+    if(!input.enabled){current=null;rest=0;settling=false;scheduled=cueDeferralDeadline=null;cue=null;return null;}
+    if(input.track!==undefined&&track!==input.track){track=input.track;motifs.clear();cue=cueKey=scheduled=cueDeferralDeadline=null;}
+    if(input.jump){cue=cueKey=scheduled=cueDeferralDeadline=null;}
+    clock+=dt;rememberCue(input);if(!cue)scheduled=cueDeferralDeadline=null;
     if(lastScene!==input.scene){lastScene=input.scene;sceneAge=0;}else sceneAge+=dt;
     const seen=input.abstract>.30?'abstract':input.layers>.25||['portrait','interior'].includes(input.scene)?'layered':input.scene==='room'?'architecture':'portrait';
     // Use rolling exposure, not lifetime totals. Long previous tracks cannot starve new compositions.
@@ -208,10 +208,11 @@ export function createCompositionDirector(random = Math.random) {
     const exposureTotal=primarySubjects.reduce((sum,k)=>sum+clamp(supplied[k]||0),0);
     for(const k of primarySubjects)subjectExposure[k]=subjectExposure[k]*decay+(exposureTotal>0?dt*clamp(supplied[k]||0)/exposureTotal:0);
     if(current){
+      const previousAge=current.age;
       if((current.family==='object'||current.family==='subject')?input.available&&!input.busy:input.available||input.busy)current.age=Math.min(current.length,current.age+dt);
       current.progress=clamp(current.age/current.length);
       const envelope=compositionEnvelope(current);current.dominance=envelope.amount;current.phase=envelope.phase;
-      actual[current.family]+=dt*current.dominance;
+      if(input.available)actual[current.family]+=Math.max(0,current.age-previousAge)*current.dominance;
       // A long crossing retains its lease until the arrival completes.
       if(input.busy||current.age<current.length)return current;
       // Give the recovered base subject an established shot before another
@@ -229,10 +230,10 @@ export function createCompositionDirector(random = Math.random) {
     const audibleCue=cue&&Number.isFinite(t)&&cue.t<=t+.025&&cue.t>=t-1.6;
     const beat=trusted&&grid.phase<.16&&(grid.meterConfidence<.55||grid.beatInBar===1);
     // Prepare for an imminent structural cue rather than consuming the next slot one beat early.
-    if(rest<=0&&cue&&Number.isFinite(t)&&cue.t>t+.025&&cue.t<t+2.5){scheduled=cue.t;return null;}
+    const futureCue=!!(cue&&Number.isFinite(t)&&cue.t>t+.025); if(rest<=0&&futureCue&&cue.t<t+2.5){cueDeferralDeadline??=clock+2.5;if(clock<cueDeferralDeadline){scheduled=cue.t;return null;}}
     if(rest>0||rest> -1.3&&trusted&&!beat&&!audibleCue)return null;
     if(dt===0)return null;
-    scheduled=null;current=pick(input);settleAge=0;return current;
+    scheduled=cueDeferralDeadline=null;current=pick(input,!futureCue);settleAge=0;return current;
   }
   function controls(dt){
     const family=current?.family||'rest',env=compositionEnvelope(current),goal=(laneTargets[family]||laneTargets.rest).slice();
