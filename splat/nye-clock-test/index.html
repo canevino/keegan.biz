@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'sha256-TMskIMlcWwskQwzJBi0T2hde19uEuvUsznz4yhUihrs='; style-src-attr 'none'; connect-src 'self'; media-src 'none'; img-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<title>New Year clock check | Splat</title>
+<style>
+:root{color-scheme:dark;--ink:#11110f;--yellow:#fdb913;--green:#006a44;--light-green:#82cda6}*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--yellow);font:16px/1.5 Helvetica,Arial,sans-serif}
+main{max-width:46rem;margin:auto;padding:24px max(18px,env(safe-area-inset-left))}
+h1{font-size:1.6rem;line-height:1.15;margin:0 0 1rem;font-weight:600}p{margin:.75rem 0}button{font:inherit;color:inherit;background:var(--ink);border:1px solid var(--green);border-radius:0;padding:10px 16px;min-height:44px;cursor:pointer}button:hover{border-color:var(--yellow)}button:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}button:disabled{opacity:.55;cursor:default}
+dt{color:var(--light-green);font-weight:normal}dd{margin:.2rem 0 1rem;overflow-wrap:anywhere}ol{padding-left:1.5rem}li{padding:.25rem 0;font-variant-numeric:tabular-nums}#status{font-size:1.15rem;color:var(--light-green);font-weight:600}.note{font-size:.9rem}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+</style>
+<script type="module" src="diagnostic.js"></script>
+</head>
+<body>
+<main>
+<h1>New Year clock check</h1>
+<p>Check whether your connection can establish the internet time needed for Splat's local-midnight countdown. This test does not start the countdown or play music.</p>
+<div class="controls"><button id="run" type="button">Run clock check</button><button id="cancel" type="button" disabled>Cancel</button></div>
+<p id="status" role="status" aria-live="polite">Ready</p>
+<dl>
+<dt>Your browser time zone</dt><dd id="zone">Unavailable</dd>
+<dt>Upcoming local midnight</dt><dd id="midnight">Waiting for internet time</dd>
+<dt>Trusted uncertainty</dt><dd id="width">Not measured</dd>
+</dl>
+<ol id="samples" aria-label="Clock samples"></ol>
+<p class="note">Pass means at least four fresh, advancing responses establish an uncertainty interval of 1.8 seconds or less. Hold means the connection did not establish sufficient confidence. A pass is a network-time check, not a guarantee that an animation or audio will play at midnight.</p>
+<p class="note">The check makes up to six read-only requests to keegan.biz. It uses your browser's time zone locally, not a location service. It sends no audio, no analytics data and no third-party requests.</p>
+</main>
+</body>
+</html>

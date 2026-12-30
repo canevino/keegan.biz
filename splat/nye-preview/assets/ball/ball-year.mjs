@@ -56,5 +56,10 @@ export function createBallYearTransition({ball,width,height,target,makeCanvas=()
   g.globalAlpha=1;
   return {canvas:out,stage:'explosion',matched:T.length,sourceCells:S.length,yearCells:T.length,phase:p};
  }
- return {render,endpoint,mapping,receipt:{sourceCells:S.length,targetCells:T.length,assigned:T.length,unused:S.length-T.length,supportedPixels:supported,partitionExact,sourceRoleCount:f.cells.reduce((a,c)=>(a[c.role]=(a[c.role]||0)+1,a),{}),targetPitch:target.pitch,sourcePitch:f.pitch}};
+ function dissolve(progress){
+ const p=clamp(progress);if(p===0)return {canvas:endpoint,stage:'year',remaining:T.length};g.clearRect(0,0,width,height);if(p===1)return {canvas:out,stage:'dissolved',remaining:0};let remaining=0;
+ for(const c of T.slice().sort((a,b)=>b.y-a.y||b.x-a.x)){const v=Math.sin(c.x*12.9898+c.y*78.233)*43758.5453,rank=v-Math.floor(v),local=clamp((rank-p+.15)/.15);if(local<=0)continue;g.globalAlpha=local;targetTile(g,c,c.x,c.y,1);remaining++;}
+ g.globalAlpha=1;return {canvas:out,stage:'dissolve',remaining};
+ }
+ return {render,dissolve,endpoint,mapping,receipt:{sourceCells:S.length,targetCells:T.length,assigned:T.length,unused:S.length-T.length,supportedPixels:supported,partitionExact,sourceRoleCount:f.cells.reduce((a,c)=>(a[c.role]=(a[c.role]||0)+1,a),{}),targetPitch:target.pitch,sourcePitch:f.pitch}};
 }
