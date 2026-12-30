@@ -1,6 +1,6 @@
-import { connect, entryPlan, rootFrame } from './stitch-score.js';
-import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, botanicalInteriorClear, watchYarn, watchHorseInk } from '/misc/stitch-watch.js?v=watch14';
-import { makeTapestryDirector, projectTapestryLayout, projectTapestryTransition } from '/misc/stitch-tapestry-director.js?v=11';
+import { connect, entryPlan, rootFrame } from './stitch-score.js?v=watch16';
+import { WATCH_SOUND, WATCH_DURATION, loadWatchFrames, frameAt, seedWatch, botanicalKey, botanicalInteriorClear, watchYarn, watchHorseInk, watchHorseComposite, watchFieldRole } from '/misc/stitch-watch.js?v=watch16';
+import { makeTapestryDirector, projectTapestryLayout, projectTapestryTransition } from '/misc/stitch-tapestry-director.js?v=watch16';
 import { captureLoopChart, loopAt, morphPitch, loopBlend, loopTile, motifLoopBlend, blendYarnColor } from '/misc/stitch-watch-transition.js?v=5';
 import { createWatchSound } from '/misc/stitch-watch-sound.js?v=watch2';
 import { finiteRecorderWebm } from '/misc/stitch-webm-duration.js?v=1';
@@ -1008,27 +1008,34 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
       horsePresence:cue.horseVisible?1:0,phase:cue.phase,overlay:0,
       botanical:{from:cue.botany,to:null,p:0},botanicalCharts:shot.botanicalCharts,
       botanicalReadyFrom:ready,botanicalReadyTo:ready};
-    const names=Object.keys(cue.roles),part=new Uint8Array(grid.cells.length),wood=new Uint8Array(part.length);
+    const names=Object.keys(cue.roles),part=new Uint8Array(grid.cells.length),field=new Uint8Array(part.length),wood=new Uint8Array(part.length);
     const role=grid.cells.map((cell,i)=>{
       const color=watchYarn(still,media,frame,grid,cell,grid.pitch,designs);
       const key=names.find(k=>cue.roles[k]===color);
       if(key!=='ground')part[i]=still.part;
+      field[i]=Number(still.part===1);
       if(part[i]===4&&still.stem)wood[i]=1;
       return key;
     });
-    const chart={part,role,cue};
+    const chart={part,role,field,cue};
     if(ready&&cue.botany)rootFrame(grid,chart,wood,cue.botany);
     return chart;
   }
   function watchChart(shot,grid,media,frame){
     if(!shot.p){
       grid.bridge=null;
-      if(grid.rest?.cue!==shot.cue||grid.rest.frame!==frame){
-        const chart=endpoint(shot,shot.cue,shot.botanicalReadyFrom,grid,media,frame);
+      if(grid.rest?.cue!==shot.cue){
+        const chart=endpoint(shot,shot.cue,shot.botanicalReadyFrom,grid,media,frame,true);
         if(!chart)return null;
-        grid.rest={cue:shot.cue,frame,chart};
+        grid.rest={cue:shot.cue,chart};
       }
-      return grid.rest.chart.role;
+      const a=grid.rest.chart,pose=projectTapestryTransition(a.cue,a.cue,0,{width:grid.width,height:grid.height,pitch:grid.pitch});
+      const moving={...shot,cue:a.cue,next:a.cue,horses:pose.horses,horsePresence:pose.presence};
+      return a.role.map((role,i)=>{
+        const cell=grid.cells[i];
+        if(a.field[i]&&a.cue.fieldTreatment!=='diagonal')role=watchFieldRole(a.cue,designs,cell.x,cell.y,shot.age,shot.roles,shot.botanicalReadyFrom);
+        return watchHorseComposite(moving,media,frame,grid,cell,grid.pitch,designs,role)||role;
+      });
     }
     if(grid.bridge?.cue!==shot.cue){
       const a=endpoint(shot,shot.cue,shot.botanicalReadyFrom,grid,media,frame,true);
@@ -1040,10 +1047,10 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     const pose=projectTapestryTransition(a.cue,b.cue,shot.p,{width:grid.width,height:grid.height,pitch:grid.pitch});
     const moving={...shot,cue:a.cue,next:b.cue,horses:pose.horses,horsePresence:pose.presence};
     return when.map((t,i)=>{
-      const next=shot.p>=t,cleared=!next&&clear?.[i]&&shot.p>=clear[i],part=cleared?0:next?b.part[i]:a.part[i];
-      const role=next?b.role[i]:cleared?'ground':a.role[i];
-      // Botanical pixels and the outside rail remain authoritative.
-      return part===4||part===5||part===2?role:watchHorseInk(moving,media,frame,grid,grid.cells[i],grid.pitch,designs)||role;
+      const next=shot.p>=t,cleared=!next&&clear?.[i]&&shot.p>=clear[i],cell=grid.cells[i],source=next?b:a;
+      let role=next?b.role[i]:cleared?'ground':a.role[i];
+      if(!cleared&&!next&&source.field[i]&&source.cue.fieldTreatment!=='diagonal')role=watchFieldRole(source.cue,designs,cell.x,cell.y,shot.age,shot.roles,shot.botanicalReadyFrom);
+      return watchHorseComposite(moving,media,frame,grid,cell,grid.pitch,designs,role)||role;
     });
   }
   function paintWatch(normal,context){
@@ -1076,6 +1083,15 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
         if(target){
           const tiles=grid.cells.map(c=>loopAt(source,c.x*grid.pitch/grid.width,c.y*.75*grid.pitch/grid.height));
           grid.entry={...entryPlan(grid,tiles,t=>yarnTileInfo.get(t)?.color,target),target};
+          // Carry the actual existing yarn roles into the incoming tapestry.
+          // Recolor the surviving loops gradually before their motifs move.
+          const rgb=c=>[0,2,4].map(i=>parseInt(c.slice(i,i+2),16));
+          const d=(a,b)=>rgb(a).reduce((n,v,i)=>n+(v-rgb(b)[i])**2,0);
+          const colors=[...new Set(grid.entry.colors)].filter(c=>/^[0-9a-f]{6}$/i.test(c));
+          const foreground=colors.filter(c=>c!==grid.entry.ground).sort((a,b)=>d(b,grid.entry.ground)-d(a,grid.entry.ground));
+          grid.entry.carriedRoles=new Map([[grid.entry.ground,'ground']]);
+          if(foreground.length)grid.entry.carriedRoles.set(foreground.shift(),'ink');
+          foreground.forEach(c=>grid.entry.carriedRoles.set(c,['field','border','ink'].sort((a,b)=>d(c,target.cue.roles[a])-d(c,target.cue.roles[b]))[0]));
         }
       }
       chart=grid.entry?.target.role;
@@ -1101,10 +1117,13 @@ import { SIDE, point, brushCells, brushStroke, sampler, seedPattern, editableTil
     context.fillStyle='#1c1017';context.fillRect(0,0,grid.width,grid.height);
     const width=Math.ceil(grid.pitch*2);
     for(const [i,cell] of grid.cells.entries()){
-      const part=opening?grid.entry.target.part[i]:0;
-      const horse=opening&&part!==2&&part!==4&&part!==5?watchHorseInk(grid.entry.motion,state.media,frame,grid,cell,grid.pitch,designs):null;
+      const original=opening&&shot.p<grid.entry.when[i];
+      const info=original?yarnTileInfo.get(grid.entry.tiles[i]):null;
+      const carriedRole=info&&grid.entry.carriedRoles.get(info.color);
+      const carryColor=carriedRole?blendYarnColor(info.color,shot.roles[carriedRole],Math.max(0,Math.min(1,(shot.p-.05)/.64))):info?.color;
+      const horse=opening?watchHorseComposite(grid.entry.motion,state.media,frame,grid,cell,grid.pitch,designs,chart[i],carryColor):null;
       cell.shown=horse?tileForWatch(state,shot.roles[horse],cell.variant,grid.pitch)
-        : opening&&shot.p<grid.entry.when[i] ? grid.entry.tiles[i]
+        : original ? (carryColor&&carryColor!==info.color?tileForWatch(state,carryColor,info.variant,grid.pitch):grid.entry.tiles[i])
         : tileForWatch(state,shot.roles[chart[i]],cell.variant,grid.pitch);
       context.drawImage(cell.shown,cell.left,cell.top,width,width);
     }

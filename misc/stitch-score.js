@@ -14,7 +14,7 @@ export function merit(c, prior, field, following, contrast) {
   const next=following.some(f=>f.category!==field.category && Math.abs(f.density-field.density)<.24);
   return Math.exp(1.8-3*Math.abs(quiet-fit)-walk*.55+.12*legible+
     (next?.28:0)-(rails===2&&field.density>.5?.8:0)-
-    (prior?.chapter===field.category?.65:0)-(c.degraded?5:0));
+    (prior?.chapter===field.category?.10:0)+(prior?.story?.family===c.story?.family?.32:0)-(c.degraded?5:0));
 }
 
 export function schedule(cues,random) {
@@ -210,5 +210,5 @@ export function entryPlan(grid,tiles,colorOf,target) {
     if(!ink[i])when[i]=.48*when[i]+.28*bend+.12*enter[i];
     if(target.part[i]>1)when[i]=.75+.23*enter[i];
   }
-  return {motifs,when,tiles};
+  return {motifs,when,tiles,colors,ground};
 }

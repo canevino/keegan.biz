@@ -202,6 +202,22 @@ export function motifRole(a,b,x,y,p){
   const threshold=old==='ground'?.82-neighbors(b)*.145:next==='ground'?.21+neighbors(a)*.145:.5;
   return p>=threshold?next:old;
 }
+// Keep the original chart yarns distinct. In a dense horse scene the field
+// is a lower-contrast weave; the strongest ink belongs to the focal subject.
+export function fieldYarnRole(cue,role,roles){
+ if(role==='ground')return role;
+ if(cue.horseVisible&&role==='ink'&&(cue.fieldDensity??.36)>=.24)return 'field';
+ return role;
+}
+// Move an existing counted repeat by at most one stitch, not the grid or
+// the frame. A local motif edge morph avoids a screen-wide one-cell jump.
+export function watchFieldRole(cue,designs,x,y,age,roles,ready=false){
+ const f=designFor(cue,designs,ready);if(!f)return 'ground';
+ const m=cue.fieldMotion,phase=m?Math.sin(Math.max(0,age)/m.period*Math.PI*2)*m.amplitude:0;
+ const dx=m?.axis==='x'?Math.sign(phase):0,dy=m?.axis==='y'?Math.sign(phase):0;
+ const shifted=(a,b,t)=>f(a+dx,b+dy,t),raw=Math.abs(phase)<.001?stitchRole(f(x,y,0)):motifRole(f,shifted,x,y,Math.abs(phase));
+ return fieldYarnRole(cue,raw,roles);
+}
 export function watchHorseLayout(shot,grid){
   // The aspect-aware director owns every location and group topology.
   return shot.horses;
@@ -365,6 +381,7 @@ export function centralSymbolRole(symbol,designs,px,py,side,time,weight){
 }
 // Horse ink is a separate moving counted layer, not a frozen endpoint in
 // the field morph. Test the original mask at every current projected pose.
+function watchHorseAlternate(shot){const r=shot.roles;if(!shot.cue.horsePattern&&!shot.next.horsePattern)return null;return shot.horseAlt===undefined?(shot.horseAlt=['border','field'].find(k=>contrastYarn(r[k],r.ground)>=3&&Math.hypot(...[0,2,4].map(i=>parseInt(r[k].slice(i,i+2),16)-parseInt(r.ink.slice(i,i+2),16)))>=35)||null):shot.horseAlt;}
 export function watchHorseInk(shot,media,frame,grid,s,pitch,designs){
   const r=shot.roles,min=Math.min(grid.width,grid.height),px=s.x*pitch,py=s.y*.75*pitch;
   for(const horse of shot.horses||[]){
@@ -380,13 +397,36 @@ export function watchHorseInk(shot,media,frame,grid,s,pitch,designs){
       const a=designs[shot.cue.horsePattern]||blankChart,b=designs[shot.next.horsePattern]||blankChart;
       const chart=motifRole(a,b,s.x,s.y,shot.p)!=='ground';
       if(chart){
-        const alt=shot.horseAlt===undefined?(shot.horseAlt=['border','field'].find(k=>contrastYarn(r[k],r.ground)>=3&&Math.hypot(...[0,2,4].map(i=>parseInt(r[k].slice(i,i+2),16)-parseInt(r.ink.slice(i,i+2),16)))>=35)||null):shot.horseAlt;
+        const alt=watchHorseAlternate(shot);
         if(alt)return alt;
       }
     }
     return 'ink';
   }
   return null;
+}
+// Compose the live mask over the actual underlying chart, including the
+// previous/next endpoint. This makes the silhouette readable while moving.
+// Only real source ink and a one-stitch local negative-space guard can win.
+export function watchHorseComposite(shot,media,frame,grid,s,pitch,designs,baseRole,baseColor=null){
+ if(!shot.horses?.length)return null;
+ const r=shot.roles,role=watchHorseInk(shot,media,frame,grid,s,pitch,designs);
+ if(role)return role;
+ const color=baseColor||r[baseRole]||r.ground,alt=watchHorseAlternate(shot);
+ const cache=shot.contrastGuard??(shot.contrastGuard=new Map());
+ if(!cache.has(color))cache.set(color,contrastYarn(color,r.ink)>=3&&(!alt||contrastYarn(color,r[alt])>=3));
+ if(cache.get(color))return null;
+ const min=Math.min(grid.width,grid.height),px=s.x*pitch,py=s.y*.75*pitch;
+ for(const horse of shot.horses||[]){
+  const presence=horse.presence??shot.horsePresence??1,width=horse.size*min,height=width*media.height/media.width;
+  if(presence<=.18||!(width>0))continue;
+  const u=.5+(px-horse.x*grid.width)/width,v=.5+(py-horse.y*grid.height)/height;
+  // Same reveal as the source silhouette; no ghost of the future horse.
+  if(presence<1&&presence<Math.min(.96,.18+.65*Math.hypot((u-.5)*1.25,(v-.5)*1.15)))continue;
+  const hu=horse.mirror?1-u:u;
+  if(sampleMask(media,frame,hu,v,1)>14||localInkGuard(media,frame,hu,v,1.35*pitch/width,1.05*pitch/height)>44)return 'ground';
+ }
+ return null;
 }
 export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   const r=shot.roles,min=Math.min(grid.width,grid.height),px=s.x*pitch,py=s.y*.75*pitch;
@@ -409,10 +449,10 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
   const role=motifRole(a,b,mx,my,shot.p);
   const readable=shot.readableRoles||(shot.readableRoles=Object.fromEntries(Object.keys(r).map(k=>[k,k==='ground'||contrastYarn(r[k],r.ground)>=3?k:'ink'])));
   const active=shot.p<.5?shot.cue:shot.next;
-  let visibleRole=readable[role];
+  let visibleRole=fieldYarnRole(active,role,r);
   if(active.fieldTreatment==='diagonal'&&active.period?.x&&active.period?.y&&role!=='ground'){
     const band=((Math.floor(mx/active.period.x)+Math.floor(my/active.period.y))%4+4)%4;
-    if(band>=2&&readable.border==='border')visibleRole=visibleRole==='ink'?'border':'ink';
+    if(band>=2&&readable.border==='border')visibleRole=visibleRole==='ink'?'border':active.horseVisible?'field':'ink';
   }
   const presence=shot.horsePresence??1,innerWeight=(shot.cue.innerFrame!==false?1:0)*(1-shot.p)+(shot.next.innerFrame!==false?1:0)*shot.p,medallion=presence>0&&innerWeight>.01?watchMedallion(shot,grid,media,pitch,px,py):null;
   let quiet=false,plantClear=medallion===null||medallion>3*pitch;
@@ -440,7 +480,7 @@ export function watchYarn(shot,media,frame,grid,s,pitch,designs){
     // If fitting is impossible, a close counted silhouette halo is safer than a clipped frame.
     const near=ink>14||localInkGuard(media,frame,horse.mirror?1-u:u,v,1.35*pitch/width,1.05*pitch/height)>44;
     const closeToInk=(shot.closeRoles||(shot.closeRoles=Object.fromEntries(Object.keys(r).map(k=>[k,Math.abs(luminance(r[k])-luminance(r.ink))<82]))))[visibleRole];
-    if(near&&closeToInk)quiet=true;
+    if(!shot.skipHorseInk&&near&&closeToInk)quiet=true;
   }
   // Lay the quiet ground before the horse emerges; a continuous narrow rail
   // follows once present. Horse ink above this branch remains the strongest yarn.

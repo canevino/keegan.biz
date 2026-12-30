@@ -1,4 +1,4 @@
-import { merit, schedule } from './stitch-score.js';
+import { merit, schedule } from './stitch-score.js?v=watch16';
 /* Pure counted-tapestry composition planner. No DOM, media, audio or shared UI changes.
    Splat-style composition leases; Fuji-style remembered motif phrases and planned returns. */
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -139,6 +139,13 @@ export function tapestryCatalogue(designs,categories={}){
     if(valid&&n>0&&n<2304)result.push({name,density:n/2304,category:Object.keys(categories).find(k=>categories[k].includes(name))||'letters & symbols'});
   }return result;
 }
+// The sequence is built in small, related textile phrases. A contrast
+// scene is a deliberate change of subject, not an unrelated random overlay.
+const families={loom:['checks & plaids','woven textures','stripes & bars'],garden:['flowers','leaves & vines','birds'],heritage:['knots & interlace','borders & bands','letters & symbols','stars & crosses'],geometry:['diamonds & lattices','steps & zigzags','tiles & patchwork'],abstract:['abstract']};
+const familyFor=c=>Object.keys(families).find(k=>families[k].includes(c))||'heritage';
+const related={loom:['geometry','heritage','garden'],garden:['heritage','loom','geometry'],heritage:['geometry','garden','loom'],geometry:['loom','heritage','abstract'],abstract:['geometry','loom','heritage']};
+const frameSets={loom:['woven','compact','lozenge','octagon'],garden:['roundel','oval','arch','quatrefoil','ogee','paisley'],heritage:['woven','arch','roundel','quatrefoil','lozenge'],geometry:['lozenge','octagon','compact','woven'],abstract:['compact','roundel','woven']};
+const borderSets={loom:['woven','meander','cartouches'],garden:['vine','carnation','pearls','scallops'],heritage:['woven','stars','hearts','meander'],geometry:['cartouches','stars','pearls','woven'],abstract:['woven','pearls']};
 const layoutWeights={hero:5,miniature:5,patterned:4,grid:3,free:3};
 const frameFamilies=['roundel','octagon','lozenge','oval','arch','quatrefoil','woven','paisley','ogee','compact'];
 const borderFamilies=['pearls','hearts','stars','cartouches','vine','scallops','woven','carnation','meander'];
@@ -149,6 +156,36 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
   const catalogue=tapestryCatalogue(designs,categories);
   if(!catalogue.length)throw Error('Missing tapestry catalogue');
   const pick=(a,w=()=>1)=>weighted(a,w,random);
+  const motionCache=new Map();
+  // Measure how a one-loop displacement affects the actual counted repeat.
+  // Prefer a slow, small change at motif edges. Avoid dense checker flicker.
+  function motionFor(name,preferred,period,requested){
+    if(!motionCache.has(name)){
+      const f=designs[name],n=24,choices=[];
+      for(const axis of ['x','y'])for(const amplitude of [.35,.46,.57,.68,.78,.88,1]){
+        let peaks=[];
+        for(const sign of [-1,1]){
+          const dx=axis==='x'?sign:0,dy=axis==='y'?sign:0;let changed=0;
+          const nn=(x,y)=>Number(!!f(x-1,y,0))+Number(!!f(x+1,y,0))+Number(!!f(x,y-1,0))+Number(!!f(x,y+1,0));
+          for(let y=-n/2;y<n/2;y++)for(let x=-n/2;x<n/2;x++){
+            const a=f(x,y,0),b=f(x+dx,y+dy,0);if(a===b)continue;
+            const threshold=!a?.82-nn(x+dx,y+dy)*.145:!b?.21+nn(x,y)*.145:.5;
+            if(amplitude>=threshold)changed++;
+          }
+          peaks.push(changed/(n*n));
+        }
+        choices.push({axis,amplitude,peak:Math.max(...peaks)});
+      }
+      motionCache.set(name,choices);
+    }
+    const choices=motionCache.get(name),gentle=choices.filter(c=>c.peak>=.015&&c.peak<=.22);
+    const active=choices.filter(c=>c.peak>0);
+    const best=[...(gentle.length?gentle:active.length?active:choices)].sort((a,b)=>{
+      const score=c=>Math.abs(c.peak-.12)+(c.peak>.22?2*c.peak:0)+(c.axis===preferred?0:.012)+Math.abs(c.amplitude-requested)*.003;
+      return score(a)-score(b);
+    })[0];
+    return {...best,period};
+  }
   const colors=[...initialYarns].map(norm).filter(c=>/^[0-9a-f]{6}$/.test(c));
   const polarity=colors.length&&lum(colors[0])>142?-1:1;
   const safe=[...new Map(palettes.map(p=>paletteRoles(p,polarity)).filter(Boolean).filter(r=>contrastRatio(r.ink,r.ground)>=3).map(r=>[roleKey(r),r])).values()];
@@ -174,12 +211,13 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
   const valid=arrangements.filter(arrangement=>horseCoordinates({...d,arrangement},viewport,'field',0));d.arrangement=valid.length?pick(valid):'regular';return d;
 }
   const definition=(layout,field)=>layout==='grid'&&grids.length?gridDefinition(field):solo(layout==='hero'?.46+.08*random():layout==='patterned'?.40+.09*random():layout==='miniature'?.17+.07*random():.33,layout);
-  const cues=[],remaining=catalogue.slice(),recentFrames=[];let total=0,bag=[],previous=null,priorLayout='';
+  const cues=[],remaining=catalogue.slice(),recentFrames=[];let total=0,bag=[],previous=null,priorLayout='',phraseFamily='loom',phraseBeat=0,phraseNumber=0;
   function takeLayout(field){
     if(!bag.length)bag=Object.entries(layoutWeights).flatMap(([k,n])=>Array(n).fill(k));
-    let pool=bag.filter(k=>k!==priorLayout&&(k!=='grid'||grids.length)&&(k!=='patterned'||field.density<=.48));
+    let pool=bag.filter(k=>k!==priorLayout&&(k!=='grid'||grids.length)&&(k!=='patterned'||field.density<=.44&&familyFor(field.category)!=='abstract')&&(familyFor(field.category)!=='abstract'||k==='free'||k==='hero'||k==='miniature')&&(field.density<=.69||k==='free'||k==='miniature'||k==='hero'));
     if(!pool.length){bag=[];return takeLayout(field)}
-    const layout=pick(pool,k=>k==='grid'&&['flowers','diamonds & lattices'].includes(field.category)?2.2:1);bag.splice(bag.indexOf(layout),1);return layout;
+    const pref=[['hero','free'],['patterned','grid','miniature'],['miniature','free'],['hero','grid']][phraseBeat%4];
+    const layout=pick(pool,k=>(pref.includes(k)?2.5:1)*(k==='grid'&&['flowers','diamonds & lattices'].includes(field.category)?2:1));bag.splice(bag.indexOf(layout),1);return layout;
   }
   const horseFills=catalogue.filter(f=>['checks & plaids','woven textures','diamonds & lattices'].includes(f.category)&&f.density>=.12);
   function add(field,layout,plant=false){
@@ -188,11 +226,11 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
     let horseVisible=layout!=='free',degraded=false;
     const central=plant?pick(['horse','symbol','plant motif'],v=>v==='horse'?3:2):layout==='free'&&!opening?pick(['none','symbol'],v=>v==='none'?3:2):'none';
     if(plant&&central==='horse'){horseVisible=true;Object.assign(horseDefinition,solo(.26,'hero'),{offsetX:0,offsetY:0});}
-    const framed=!opening&&random()>.2,outerFrame=framed&&random()<.67,innerFrame=framed&&(!outerFrame||random()<.48)&&(!plant||central!=='horse');
+    const fam=familyFor(field.category),framed=!opening&&random()>(fam==='abstract'?.62:.18),outerFrame=framed&&random()<.67,innerFrame=framed&&(!outerFrame||random()<(field.density>.52?.22:.48))&&(!plant||central!=='horse');
     const glyphName=central==='plant motif'?'Ivy':pick(['Alphabet','numbers','Claddagh']);
-    const symbol=central==='symbol'||central==='plant motif'?{name:glyphName,index:Math.floor(random()*(glyphName==='numbers'?10:26)),motion:'still',phase:random()*Math.PI*2}:null;
+    const symbol=central==='symbol'||central==='plant motif'?{name:glyphName,index:Math.floor(random()*(glyphName==='numbers'?10:26)),motion:pick(['still','still','still','grow','rotate']),phase:random()*Math.PI*2}:null;
     const period=['steps & zigzags','tiles & patchwork','checks & plaids'].includes(field.category)?tilePeriod(designs[field.name]):null;
-    let treatments=['full','full'];if(!plant&&layout==='miniature')treatments.push('orbit','corners','nested');if(!plant&&layout==='hero')treatments.push('corners');if(!plant&&period?.x&&period?.y)treatments.push('diagonal','diagonal');
+    let treatments=['full','full','full'];if(!plant&&layout==='miniature'&&field.density<.48&&fam==='garden')treatments.push('corners','nested');if(!plant&&layout==='hero'&&field.density<.36&&fam==='geometry')treatments.push('corners');if(!plant&&period?.x&&period?.y&&fam==='loom'&&layout==='free')treatments.push('diagonal');
     const fieldTreatment=pick(treatments);if(fieldTreatment==='orbit'||fieldTreatment==='nested'){horseDefinition.offsetX=0;horseDefinition.offsetY=0;}
     const emptyPosition=()=>({horses:[],ornaments:[],layout:{kind:'none',rows:0,cols:0,arrangement:'regular',frame:'none',underneath:false}});
     let position=horseVisible?horseCoordinates(horseDefinition,viewport,mode,variation):emptyPosition();
@@ -200,10 +238,11 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
     // textile chart. No invented horse or silently aborted Watch.
     if(!position){layout='free';horseVisible=false;degraded=true;position=emptyPosition();}
     const arrangement=horseDefinition.arrangement||'regular';
-    const shape=pick(frameFamilies.filter(f=>!recentFrames.includes(f)),f=>fieldTreatment==='nested'&&['woven','octagon'].includes(f)?8:arrangement.includes('staggered')&&['lozenge','ogee'].includes(f)?3:arrangement.includes('alternate')&&['woven','lozenge'].includes(f)?2.3:field.category==='flowers'&&layout==='grid'&&f==='roundel'?3:layout==='hero'&&['compact','woven','arch'].includes(f)?4:1);
+    const possible=frameSets[fam]||frameFamilies,unrecent=possible.filter(f=>!recentFrames.includes(f));
+    const shape=pick(unrecent.length?unrecent:possible,f=>fieldTreatment==='nested'&&['woven','octagon'].includes(f)?8:arrangement.includes('staggered')&&['lozenge','ogee'].includes(f)?3:arrangement.includes('alternate')&&['woven','lozenge'].includes(f)?2.3:field.category==='flowers'&&layout==='grid'&&f==='roundel'?3:layout==='hero'&&['compact','woven','arch'].includes(f)?4:1);
     recentFrames.push(shape);if(recentFrames.length>3)recentFrames.shift();
     const {horses,ornaments,layout:horseLayout}=position;
-    const ornamentChart=pick(['baltic star','rosette','trefoil knot','block flowers','petal discs','fair isle grove','pomegranates','berry boughs']);
+    const ornamentChart=pick(fam==='garden'?['rosette','block flowers','petal discs','pomegranates','berry boughs']:fam==='heritage'?['baltic star','trefoil knot','fair isle grove']:['baltic star','trefoil knot','fair isle grove']);
     const centralFlower=arrangement==='cardinal'?pick(['lotus','rosette','petal discs'],f=>f==='lotus'?3:1):null;
     const plantCount=random()<.57?1:2,routeStyle=plantCount===1?pick(['perimeter','asymmetric','tree']):pick(['perimeter','perimeter','weave']);
     const botany=plant?{species:pick(['ivy','oak','holly','hawthorn','honeysuckle','dogrose']),season:pick(['spring','summer','autumn']),leafForm:'traced',pattern:'single',geometry:'roundel',conform:92,ornament:34,foliage:66,finishLevel:0,bloom:38,curl:24,seed:Math.floor(random()*4294967295)||1,placement:'trained-perimeter',plantCount,routeStyle,pathVariant:Math.floor(random()*4)}:null;
@@ -212,27 +251,33 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
       // independent species/seed. The counted Ivy chart is only its fallback.
       botany.interior={species:pick(['ivy','oak','holly','hawthorn','fern','honeysuckle']),season:botany.season,leafForm:'traced',pattern:'single',geometry:pick(['ogee','gothic-pointed','roundel']),conform:pick([54,67,80]),ornament:23,foliage:62,finishLevel:0,bloom:36,curl:18,seed:Math.floor(random()*4294967295)||1};
     }
-    const borderStyle=layout==='hero'&&shape==='roundel'?pick(['hearts','pearls']):shape==='paisley'?pick(['vine','meander','scallops']):botany?.routeStyle==='tree'?pick(['vine','carnation','meander']):pick(borderFamilies,f=>arrangement.includes('alternate')&&['stars','cartouches','scallops'].includes(f)?3:field.category==='flowers'&&f==='vine'?2:1);
+    const borderStyle=layout==='hero'&&shape==='roundel'?pick(['hearts','pearls']):shape==='paisley'?pick(['vine','meander','scallops']):botany?.routeStyle==='tree'?pick(['vine','carnation','meander']):pick(borderSets[fam]||borderFamilies,f=>arrangement.includes('alternate')&&['stars','cartouches','scallops'].includes(f)?3:field.category==='flowers'&&f==='vine'?2:1);
     const outerShape=borderStyle==='scallops'?'scalloped':borderStyle==='stars'||borderStyle==='cartouches'?pick(['chamfer','rectangular']):borderStyle==='pearls'||borderStyle==='hearts'?pick(['rounded','chamfer']):pick(['rectangular','rounded','chamfer']);
-    cues.push({chapter:field.category,layout,mode,outerFrame:plant||outerFrame,innerFrame,symbol,field:field.name,secondary:field.name,border:pick(trim),roles:{...roles},phase:{x:0,y:0,scale:1},botany,horseVisible,degraded,frameShape:shape,borderStyle,outerShape,fieldTreatment,period,ornamentChart,centralFlower,horsePattern:layout==='patterned'&&horseFills.length?pick(horseFills).name:null,horseGroup:horseDefinition.kind,horseDefinition:{...horseDefinition},variation,horseLayout:{...horseLayout,underneath:false},horses,ornaments,overlay:0,start:total,length});
+    const fieldMotion=motionFor(field.name,pick(['x','y'],a=>fam==='loom'&&a==='x'?3:fam==='garden'&&a==='y'?2:1),18000+16000*random(),.92+.08*random());
+    cues.push({chapter:field.category,story:{family:phraseFamily,beat:phraseBeat,phrase:phraseNumber},fieldDensity:field.density,fieldMotion,layout,mode,outerFrame:plant||outerFrame,innerFrame,symbol,field:field.name,secondary:field.name,border:pick(trim),roles:{...roles},phase:{x:0,y:0,scale:1},botany,horseVisible,degraded,frameShape:shape,borderStyle,outerShape,fieldTreatment,period,ornamentChart,centralFlower,horsePattern:layout==='patterned'&&horseFills.length?pick(horseFills).name:null,horseGroup:horseDefinition.kind,horseDefinition:{...horseDefinition},variation,horseLayout:{...horseLayout,underneath:false},horses,ornaments,overlay:0,start:total,length});
     total+=length;priorLayout=layout;
   }
   const first=remaining.splice(Math.max(0,remaining.findIndex(f=>f.name===initialPattern)),1)[0];
-  add(first,'free');previous=first;
+  phraseFamily=familyFor(first.category);add(first,'free');previous=first;
   while(remaining.length){
+    phraseBeat=(phraseBeat+1)%4;
+    if(phraseBeat===0){phraseNumber++;const avail=[...new Set(remaining.map(f=>familyFor(f.category)))];phraseFamily=pick(avail,f=>f===phraseFamily?1:related[phraseFamily]?.includes(f)?3:1.4);}
+    let themed=remaining.filter(f=>familyFor(f.category)===phraseFamily);
+    if(!themed.length){phraseFamily=familyFor(pick(remaining).category);themed=remaining.filter(f=>familyFor(f.category)===phraseFamily);}
+    const pool=themed;
     // Contrast is checked across the whole interpolation; use distinct real
     // Wada palettes, and cycle through every repeat rather than a tiny shortlist.
-    if(cues.length%2===1){const options=safe.filter(r=>colorPathOK(roles,r,polarity)&&colorPathOK(r,entryRoles,polarity)&&roleDistance(roles,r)>=65).map(r=>({r,d:roleDistance(r,roles)})).sort((a,b)=>a.d-b.d).slice(0,24);if(options.length)roles=pick(options,o=>Math.exp(-o.d/260)).r;}
+    if(phraseBeat===0||random()<.70){const options=safe.filter(r=>colorPathOK(roles,r,polarity)&&colorPathOK(r,entryRoles,polarity)&&roleDistance(roles,r)>=(phraseBeat===0?74:38)).map(r=>({r,d:roleDistance(r,roles)})).sort((a,b)=>a.d-b.d).slice(0,32);if(options.length)roles=pick(options,o=>Math.exp(-Math.abs(o.d-(phraseBeat===0?180:75))/140)*(contrastRatio(o.r.ink,o.r.ground)>=4.5?1.7:1)).r;}
     // Dedicated botanical leases do not consume a texture or layer plants
     // over horse, rail or woven field. A complete chart follows each one.
-    if(cues.length>3&&priorLayout!=='free'&&random()<.095)add(previous,'free',true);
+    if(cues.length>3&&priorLayout!=='free'&&phraseFamily==='garden'&&phraseBeat===2&&random()<.55)add(previous,'free',true);
     const prior=cues.at(-1),trials=[];
     const saved={roles,priorLayout,bag:[...bag],recent:[...recentFrames]};
     for(let trial=0;trial<6;trial++){
       roles=saved.roles;priorLayout=saved.priorLayout;bag=[...saved.bag];
       recentFrames.splice(0,recentFrames.length,...saved.recent);
-      const field=pick(remaining),layout=takeLayout(field);
-      add(field,remaining.length===1&&layout==='free'?'hero':layout);
+      const field=pick(pool),layout=takeLayout(field);
+      add(field,remaining.length===1&&layout==='free'?(priorLayout==='hero'?'miniature':'hero'):layout);
       const c=cues.pop();
       const score=merit(c,prior,field,remaining,contrastRatio);
       trials.push({c,score,field,bag:[...bag],recent:[...recentFrames]});
@@ -245,12 +290,11 @@ export function makeTapestryDirector({seed=1,initialYarns=[],initialPattern='',p
   total=schedule(cues,random);
   return {cues,total,viewport,polarity,catalogue:cataLog(catalogue),at(ms){const t=((ms%total)+total)%total,index=cues.findIndex(c=>t<c.start+c.length),cue=cues[index],next=cues[(index+1)%cues.length],age=t-cue.start;
     const progress=clamp((age-cue.hold)/cue.change);
-    const p=clamp(progress/.76), clock=t;
-    const roles={...cue.roles};
-    for(const [i,pair] of [['ground','ink'],['field','border']].entries()){
-      const t=ease((progress-.76-i*.12)/.12);
-      for(const k of pair)roles[k]=mix(cue.roles[k],next.roles[k],t);
-    }
+    const p=ease(progress),clock=t;
+    // Let the entire compatible yarn palette evolve as one family while
+    // motifs develop. Begin at the end of a hold, not in a late color wipe.
+    const paletteProgress=ease((age-.78*cue.hold)/(cue.change+.22*cue.hold));
+    const roles=roleMix(cue.roles,next.roles,paletteProgress);
     return {cue,next,age,p,index,clock,roles,phase:cue.phase};
   }};
 }
