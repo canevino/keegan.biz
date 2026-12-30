@@ -28,7 +28,12 @@ function peelWeight(x,y,z,peel){if(peel<=.0001)return 0;const f=peelFull(peel),f
 // A variable-radius roll around the advancing hinge, followed by a coherent
 // sheet-level detachment. A soft edge anchors neighboring points continuously.
 function peelPoint(x,y,z,peel,style,release,out){const w=peelWeight(x,y,z,peel);if(w<=0){out[0]=x;out[1]=y;out[2]=z;return out;}
- const d=Math.max(0,peelDistance(x,y,z,peel)),radius=.24+.055*Math.sin(x*3.5+y*1.6),maxAngle=1.86+.19*Math.sin(x*2.4),a=Math.min(d/radius,maxAngle),tail=Math.max(0,d-radius*maxAngle),turn=smooth01(tail/.55),lift=radius*(1-Math.cos(a))+tail*Math.sin(maxAngle)*(1-.52*turn),arc=radius*Math.sin(a)+tail*(Math.cos(maxAngle)+(.28-Math.cos(maxAngle))*turn),full=peelFull(peel);
+ const d=Math.max(0,peelDistance(x,y,z,peel)),radius=.24+.055*Math.sin(x*3.5+y*1.6),maxAngle=1.86+.19*Math.sin(x*2.4),a=Math.min(d/radius,maxAngle),tail=Math.max(0,d-radius*maxAngle),turn=smooth01(tail/.55),full=peelFull(peel);
+ let lift=radius*(1-Math.cos(a))+tail*Math.sin(maxAngle)*(1-.52*turn),arc=radius*Math.sin(a)+tail*(Math.cos(maxAngle)+(.28-Math.cos(maxAngle))*turn);
+ if(style===0&&tail>0){const tailRadius=.44,tailTurn=Math.min(tail/tailRadius,Math.max(0,maxAngle-.45)),tailAngle=maxAngle-tailTurn,tailStraight=Math.max(0,tail-tailRadius*tailTurn);
+  lift=radius*(1-Math.cos(a))+tailRadius*(Math.cos(tailAngle)-Math.cos(maxAngle))+tailStraight*Math.sin(tailAngle);
+  arc=radius*Math.sin(a)+tailRadius*(Math.sin(maxAngle)-Math.sin(tailAngle))+tailStraight*Math.cos(tailAngle);
+ }
  const edge=smooth01(d/.45),follow=.030*Math.sin(x*6.2+z*4.4+peel*2.1)*edge;
  let xx=x+w*(full*edge*(.32+.20*tail*turn)+follow*.4),yy=y-w*(lift+follow),zz=z+w*(arc-d+follow*.5);
  if(style===1){const wave=Math.sin((z+.18*x)*13.2),band=smooth01((wave+.32)/.64)*2-1;xx+=w*.24*band*edge;yy-=w*.13*(.5+.5*band)*edge;zz+=w*.065*band*edge;}
@@ -127,7 +132,12 @@ float peelFull(float peel){return smoothstep(.90,2.,peel);}
 float peelDistance(vec3 p,float peel){return p.z-(1.45-1.38*clamp(peel,0.,2.)+.10*p.x+.073*sin(p.x*5.4)+.025*sin(p.x*13.5+p.y*8.));}
 float peelWeight(vec3 p,float peel){if(peel<=.0001)return 0.;float f=peelFull(peel);return smoothstep(0.,.46,.10+.12*f-p.y)*(1.-smoothstep(.61+.18*f,.91+.18*f,abs(p.x)))*smoothstep(0.,.24,peelDistance(p,peel))*smoothstep(0.,.16,peel);}
 vec3 peelPoint(vec3 p,float peel,float style,float release){float w=peelWeight(p,peel);if(w<=0.)return p;
- float d=max(0.,peelDistance(p,peel)),radius=.24+.055*sin(p.x*3.5+p.y*1.6),maxAngle=1.86+.19*sin(p.x*2.4),a=min(d/radius,maxAngle),tail=max(0.,d-radius*maxAngle),turn=smoothstep(0.,.55,tail),lift=radius*(1.-cos(a))+tail*sin(maxAngle)*(1.-.52*turn),arc=radius*sin(a)+tail*(cos(maxAngle)+(.28-cos(maxAngle))*turn),full=peelFull(peel);
+ float d=max(0.,peelDistance(p,peel)),radius=.24+.055*sin(p.x*3.5+p.y*1.6),maxAngle=1.86+.19*sin(p.x*2.4),a=min(d/radius,maxAngle),tail=max(0.,d-radius*maxAngle),turn=smoothstep(0.,.55,tail),full=peelFull(peel);
+ float lift=radius*(1.-cos(a))+tail*sin(maxAngle)*(1.-.52*turn),arc=radius*sin(a)+tail*(cos(maxAngle)+(.28-cos(maxAngle))*turn);
+ if(style==0.&&tail>0.){float tailRadius=.44,tailTurn=min(tail/tailRadius,max(0.,maxAngle-.45)),tailAngle=maxAngle-tailTurn,tailStraight=max(0.,tail-tailRadius*tailTurn);
+  lift=radius*(1.-cos(a))+tailRadius*(cos(tailAngle)-cos(maxAngle))+tailStraight*sin(tailAngle);
+  arc=radius*sin(a)+tailRadius*(sin(maxAngle)-sin(tailAngle))+tailStraight*cos(tailAngle);
+ }
  float edge=smoothstep(0.,.45,d),follow=.030*sin(p.x*6.2+p.z*4.4+peel*2.1)*edge;
  vec3 v=p+w*vec3(full*edge*(.32+.20*tail*turn)+follow*.4,-lift-follow,arc-d+follow*.5);
  if(style==1.){float wave=sin((p.z+.18*p.x)*13.2),band=smoothstep(-.32,.32,wave)*2.-1.;v+=w*edge*vec3(.24*band,-.13*(.5+.5*band),.065*band);}
