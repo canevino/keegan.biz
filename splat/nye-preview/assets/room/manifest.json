@@ -1,0 +1,40 @@
+{
+  "variant": "V39",
+  "station": "seat",
+  "eye": [
+    -0.78,
+    0.48,
+    1.35
+  ],
+  "yaw": 0,
+  "pitch": -0.02,
+  "roll": 0,
+  "fov": 60,
+  "images": [
+    {
+      "file": "chair-desktop.png",
+      "sha256": "983222a0616fc1e3b68a86bc4016f8b486f2ee2b7807f0e374a3929849ccc6c1",
+      "width": 480,
+      "height": 270,
+      "idsSHA": "df9c787b7190a18a1308705e10ca890921d22df957f0b3a2095f5d42790611fc",
+      "submitted": 1401885,
+      "rawRGBA": "a1fb5385c1cebe7e193095ec335e751e2bebcde3f28fa1a365b878065e3c4e0a",
+      "sourceRows": 2714302,
+      "semanticLayers": 144,
+      "roomManifestSHA": "8da1b8c8a18795dbc163ed5d18cedf22618adc0f81e52e8ab08b8c08b505ce64"
+    },
+    {
+      "file": "chair-portrait.png",
+      "sha256": "679134848c46ae3daef7ec5c3b9cb6e4bf0d99a6129b7805b7ad64a2671e198a",
+      "width": 270,
+      "height": 480,
+      "idsSHA": "346a8438666873d6b57759541e9118b7fe9bab021f754d4fb3ef999534f9a2a7",
+      "submitted": 1079932,
+      "rawRGBA": "40c8da5b2a15fde553effff15189ee17087a78e2a3dad5c770d84777c2e03232",
+      "sourceRows": 2714302,
+      "semanticLayers": 144,
+      "roomManifestSHA": "8da1b8c8a18795dbc163ed5d18cedf22618adc0f81e52e8ab08b8c08b505ce64"
+    }
+  ],
+  "scope": "Exact independently rendered full V39 chair-view room, source inspection; software frame only, not live depth renderer"
+}
