@@ -56,6 +56,16 @@ export function createNightRoom(factory=()=>document.createElement('canvas')){
  if(finalPrint>.001){const edge=edges[sy*sw+sx],e=smooth(.09,.54,edge),light=smooth(.72,.96,l)*smooth(.12,.58,edge);g.globalAlpha=jersey*finalPrint*(.045+.38*e+.25*light);if(g.globalAlpha>.015)yarn(light>.42?3:l>.70?5:2);}
 }g.globalAlpha=1;}
  const withdraw=(.08-.04*finalPrint)*smooth(50,60,elapsed);if(withdraw>0){g.globalAlpha=withdraw;g.fillStyle='#'+roomYarns[0];g.fillRect(0,0,w,h);g.globalAlpha=1;}
+ // Pull focus off the room as the ball arrives. Filter only the
+ // background plate, before the player composites the foreground.
+ if(elapsed>43){
+  const lens=state.lens??=factory();
+  if(lens.width!==w||lens.height!==h){lens.width=w;lens.height=h;}
+  const q=lens.getContext('2d'),blur=Math.min(w,h)*.009*smooth(43,58,elapsed);
+  q.clearRect(0,0,w,h);q.filter='blur('+blur+'px)';q.drawImage(out,0,0);q.filter='none';
+  g.drawImage(lens,0,0);
+ }
  return {canvas:out,sourceGain:gain,sourceWeight:sourceWeight/(small.width*small.height),dither,ascii,jersey,registration,relief,sourceOnly:true};}
  return {render,reset(){state=null;previous=null;}};
 }
+
