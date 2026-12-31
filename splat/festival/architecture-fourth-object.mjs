@@ -1,4 +1,4 @@
-import {createStudyLayer} from './study-optics.mjs?v=solstice20';
+import {createStudyLayer} from './study-optics.mjs?v=solstice33';
 // Lightweight source-owned point projection. Caller owns source identity, sampling, time and presentation.
 // Sampling derives solely from licensed original textured meshes, documented in studies/architecture-fourth-provenance.json.
 import {plan,viewPose,DURATION} from './architecture-fourth-policy.mjs?v=solstice15';

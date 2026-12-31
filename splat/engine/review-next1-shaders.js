@@ -376,7 +376,7 @@ void main(){
  if(fx[13]>.001){vec2 q=p-.5;q.x*=aspect;float amt=fx[13];float a=.34+sin(t*.025+foldSeed)*.24;for(int j=0;j<5;j++){float w=smoothstep(float(j),float(j)+.75,foldDepth);vec2 r=abs(q)-vec2(.16+.035*sin(foldSeed*.31+float(j)),.12);r=mat2(cos(a),sin(a),-sin(a),cos(a))*r;q=mix(q,r*(1.+.055*float(j)),w);}float ang=atan(q.y,q.x),rad=length(q);float wedge=6.283185307/max(2.,foldSymmetry);float folded=abs(mod(ang+wedge*.5,wedge)-wedge*.5);q=mix(q,vec2(cos(folded),sin(folded))*rad,smoothstep(.18,.92,amt));q.x/=aspect;vec2 foldedUV=.5+q*1.4/max(1.,foldZoom);p=mix(p,foldedUV,smoothstep(0.,1.,amt));}
  if(fx[34]>.001){vec2 q=(p-.5)*vec2(aspect,1.);float a=atan(q.y,q.x)+t*.025;float w=6.2831853/8.;a=abs(mod(a+w*.5,w)-w*.5);p=mix(p,.5+vec2(cos(a),sin(a))*length(q)/vec2(aspect,1.),fx[34]);}
  if(fx[36]>.001){p+=fx[36]*.18*vec2(fbm(p*4.+seed+t*.035)-.5,fbm(p*4.+seed+vec2(17.,4.)-t*.03)-.5);}
- if(fx[40]>.001){vec2 q=p-.5;p=.5+q*(1.+fx[40]*2.5*dot(q,q));}
+ if(fx[40]>.001){vec2 q=p-.5;vec2 lens=.5+q*(1.+fx[40]*2.5*dot(q,q));if(all(greaterThanEqual(p,vec2(0.)))&&all(lessThanEqual(p,vec2(1.)))){float r=2.*max(abs(q.x),abs(q.y));p=.5+q*(1.+.46*fx[40]*(1.-r*r));}else p=lens;}
  if(fx[37]>.001){vec2 q=p*mix(1.,5.,fx[37]);p=mix(p,1.-abs(mod(q,2.)-1.),fx[37]);}
  if(fx[14]>.001){vec2 q=p*vec2(5.,5./aspect)+vec2(seed*.17,t*.035);float f=fbm(q),g=fbm(q+vec2(3.8,6.2));p+=fx[14]*vec2(f-.48,g-.48)*.32;}
  if(fx[16]>.001){vec2 cell=floor(p*vec2(12.,8.));float j=hash21(cell+seed);p+=fx[16]*step(.55,j)*vec2(j-.5,hash(j*17.)-.5)*.075;}

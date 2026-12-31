@@ -3,7 +3,7 @@
 import {scan} from './scan.mjs?v=solstice20';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import {roomQualityRequest,assessDirectFineRoom} from './room-quality.mjs?v=solstice22';
-import {gardenBridge} from './materials.mjs?v=solstice25';
+import {gardenBridge} from './materials.mjs?v=solstice33';
 export const tapestryDuration=38;
 export function tapestryPhase(t){
  const u=Math.max(0,Math.min(1,t/tapestryDuration));

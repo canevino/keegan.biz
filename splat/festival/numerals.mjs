@@ -41,9 +41,9 @@ export function createNumeralPainter(factory=()=>document.createElement('canvas'
 }
 // Exact target occupancy for the source-authoritative Ball→year transport.
 export const YEAR_PALETTE=Object.freeze(colors.slice());
-export function yearTargetCells(w,h,fontId='archivo-black',year=2027,pitchOverride,centerY=.78){
- if(!Number.isSafeInteger(w)||!Number.isSafeInteger(h)||w<1||h<1||!Number.isSafeInteger(year)||year<1000||year>9999)throw Error('invalid year target');const pitch=Math.max(4,Math.min(14,Number.isFinite(pitchOverride)?pitchOverride:Math.round(Math.min(w,h)/85))),desktop=w/h>1.2,text=String(year),g=jerseyGrid(w,h,pitch);let chart=null;
- for(const n of [22,20,18,16]){let q=numeralChart(text,fontId,n);if(q.width*pitch<=w*.86&&q.height*.75*pitch<=h*.31){chart=q;break}}if(!chart)throw Error('year target does not fit');const x0=g.cols-Math.floor(chart.width/2),y0=g.rows+Math.round((centerY*h-h/2)/(.75*pitch))-Math.floor(chart.height/2),cells=[];
+export function yearTargetCells(w,h,fontId='archivo-black',year=2027,pitchOverride,centerY=.78,wide=false){
+ if(!Number.isSafeInteger(w)||!Number.isSafeInteger(h)||w<1||h<1||!Number.isSafeInteger(year)||year<1000||year>9999)throw Error('invalid year target');const pitch=Math.max(4,Math.min(wide?22:14,Number.isFinite(pitchOverride)?pitchOverride:Math.round(Math.min(w,h)/85))),desktop=w/h>1.2,text=String(year),g=jerseyGrid(w,h,pitch);let chart=null;
+ for(const n of [22,20,18,16]){let q=numeralChart(text,fontId,n);if(q.width*pitch<=w*(wide?.92:.86)&&q.height*.75*pitch<=h*(wide?.39:.31)){chart=q;break}}if(!chart)throw Error('year target does not fit');const x0=g.cols-Math.floor(chart.width/2),y0=g.rows+Math.round((centerY*h-h/2)/(.75*pitch))-Math.floor(chart.height/2),cells=[];
  for(let y=0;y<chart.height;y++)for(let x=0;x<chart.width;x++)if(chart.mask[y*chart.width+x]){const X=x0+x,Y=y0+y;if(X<1||X>=g.nx-1||Y<1||Y>=g.ny-1)throw Error('year target clipped');const k=(Y*g.nx+X)*4;cells.push({x:w/2+pitch*(X-g.cols),y:h/2+.75*pitch*(Y-g.rows),left:g.placement[k],top:g.placement[k+1],variant:g.placement[k+2],role:2,coverage:1,pitch});}
  return {cells,pitch,bounds:{x:w/2+pitch*(x0-g.cols)-pitch,y:h/2+.75*pitch*(y0-g.rows)-pitch,width:chart.width*pitch+pitch,height:chart.height*.75*pitch+pitch},font:chart.family,year,text,rows:chart.height,palette:YEAR_PALETTE.slice()};
 }

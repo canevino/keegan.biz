@@ -90,7 +90,7 @@ const treatmentRecipes=Object.freeze({
  fiber:[.88,.55,.48,1.25,1.10]
 });
 const treatmentHash=s=>{let n=2166136261;for(const c of s)n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0;};
-export const studyInteriorFor=(name,treatment)=>['berlin','mansion'].includes(name)&&treatment?.view===1&&treatment?.scale===1;
+export const studyInteriorFor=(name,treatment)=>['berlin','mansion','tower'].includes(name)&&treatment?.view===1&&treatment?.scale===1;
 export function createStudyTreatmentSelector(){
  const past=new Map(),last=new Map(),counts=new Map();
  const domain=name=>{

@@ -2,7 +2,7 @@
  * Carnegie Mansion main-floor source-only interior passage. Original study remains
  * the default; this exact optional provider uses the existing authenticated points.
  */
-import {createStudyLayer} from './study-optics.mjs?v=solstice20';
+import {createStudyLayer} from './study-optics.mjs?v=solstice33';
 const pin=Object.freeze({count:96000,bytes:864000,sha256:'2144c6a7b783b513743bba3e815f34f0f2d35a5491a9c1886a6ea7bfd635bfd6'});
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 const SOURCE_BG='#0b0910',NEAR=.025;

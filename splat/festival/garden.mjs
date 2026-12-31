@@ -14,18 +14,18 @@ export function rootedPlant(seed,species,width,height,{createBotanyEngine,parseB
  const maximum=Math.max(...d.filter(Number.isFinite));for(let i=0;i<d.length;i++)if(done[i]&&i!==root&&!(d[parent[i]]<d[i]))throw Error('Invalid source growth parent');
  return {...g,seed,species,root,arrival:d,parent,maximum,count};
 }
-export function createGarden(old,W,H,factory,deps,{seed=41}={}){
+function* gardenBuild(old,W,H,factory,deps,{seed=41}={}){
  const {makeJerseyAtlas,jerseyGrid,createPatterns,frameAt,centralSymbolRole}=deps,P=6,side=Math.min(W,H),sourcePalette=old.richPalette;let palette=sourcePalette;
  const make=()=>{const c=factory();c.width=W;c.height=H;return c},ground=make(),decor=make(),out=make(),scan=make(),mask=make(),ink=make(),plantLayer=make(),previousFrame=make(),incomingFrame=make(),mixed=make();
  const gg=ground.getContext('2d'),dg=decor.getContext('2d'),og=out.getContext('2d'),sg=scan.getContext('2d'),mg=mask.getContext('2d'),ig=ink.getContext('2d',{willReadFrequently:true}),plg=plantLayer.getContext('2d',{willReadFrequently:true}),pg=previousFrame.getContext('2d'),ng=incomingFrame.getContext('2d'),xg=mixed.getContext('2d');
- let atlas=makeJerseyAtlas(P,palette,factory);const grid=jerseyGrid(W,H,P),{nx,ny,cols,rows,placement}=grid,designs=createPatterns(()=>false);
+ let atlas=makeJerseyAtlas(P,palette,factory);yield;const grid=jerseyGrid(W,H,P),{nx,ny,cols,rows,placement}=grid,designs=createPatterns(()=>false);
  const fields=['split checks','tartan','braid rows','diagonal blooms','herringbone','asanoha','barleycorn','rosette','gansey ladders','birdseye','sawtooth quilt','fair isle'];if(fields.some(n=>!designs[n]))throw Error('Missing canonical stitch pattern');
  const drawYarn=(c,A,r,v,x,y)=>c.drawImage(A.canvas,1+v*A.stride,1+r*A.stride,A.tileWidth,A.tileWidth,x,y,A.tileWidth,A.tileWidth);const tile=(c,r,v,x,y)=>drawYarn(c,atlas,r,v,x,y);
- gg.fillStyle='#'+palette[4];gg.fillRect(0,0,W,H);for(let k=placement.length-4;k>=0;k-=4)tile(gg,4,placement[k+2],placement[k],placement[k+1]);
+ gg.fillStyle='#'+palette[4];gg.fillRect(0,0,W,H);for(let k=placement.length-4;k>=0;k-=4){tile(gg,4,placement[k+2],placement[k],placement[k+1]);if(k%4096===0)yield;}
  const hs=Math.round(side*1.10),hx=Math.round((W-hs)/2),hy=Math.round((H-hs)/2);mg.imageSmoothingEnabled=false;mg.drawImage(old.source,hx,hy,hs,hs);
  const coverage=mg.getImageData(0,0,W,H).data,opaque=mg.createImageData(W,H);
  for(let i=3;i<coverage.length;i+=4)if(coverage[i])opaque.data[i]=255;
- mg.putImageData(opaque,0,0);
+ mg.putImageData(opaque,0,0);yield;
  let portraitTick=-1;
  const wide=W>=1.3*H,inset=36,charts=[],reserveX=side*.34,reserveY=side*.36;
  let cw=wide?Math.min(32,Math.floor((W/2-reserveX-inset-12)/P)):Math.min(40,Math.floor((W-24)/P));
@@ -34,17 +34,18 @@ export function createGarden(old,W,H,factory,deps,{seed=41}={}){
   for(let i=0;i<2;i++){
    const g=rootedPlant(i?72019:38911,i?'holly':'oak',cw,ch,deps),w=cw*P,h=ch*P*.75;
    const x=wide?(i?W-inset-w:inset):Math.round((W-w)/2),y=wide?Math.round((H-h)/2):(i?H-inset-h:inset);
-   charts.push({g,x,y});
+   charts.push({g,x,y});yield;
   }
  }
  const central=rootedPlant(38911,'oak',Math.max(24,Math.min(52,Math.floor(side*.80/P))),Math.max(32,Math.min(70,Math.floor(side*.80/(P*.75)))),deps);
- const paintPlant=(c,g,x,y,growth)=>{let n=0;const cut=clamp(growth)*g.maximum;
+ yield;const paintPlant=(c,g,x,y,growth)=>{let n=0;const cut=clamp(growth)*g.maximum;
   if(growth<=0)return n;
   for(let j=0;j<g.height;j++)for(let i=0;i<g.width;i++){const k=j*g.width+i,r=g.data[k];if(!r||g.arrival[k]>cut)continue;tile(c,[0,5,3,2][r],(i*19+j*7)%6,Math.round(x+i*P),Math.round(y+j*P*.75));n++}
   return n};
  // Borderless textile chapters: stand-alone pattern fields, quiet focal motifs,
  // or a single asymmetric textile panel with a separate focal ownership zone.
- const repeatFields=Object.keys(designs).filter(name=>{const f=designs[name];let n=0;for(let y=-8;y<8;y++)for(let x=-8;x<8;x++){const v=f(x,y,0);if(!Number.isInteger(v)||v<0||v>3)return false;if(v)n++;}return n>=12&&n<=244});
+ const usable=name=>{const f=designs[name];let n=0;for(let y=-8;y<8;y++)for(let x=-8;x<8;x++){const v=f(x,y,0);if(!Number.isInteger(v)||v<0||v>3)return false;if(v)n++;}return n>=12&&n<=244};
+ const repeatFields=[];let checked=0;for(const name of Object.keys(designs)){if(usable(name))repeatFields.push(name);if(++checked%12===0)yield;}
  if(!repeatFields.length)throw Error('No usable canonical textile fields');
  const random=(s,c,k)=>{let x=(Math.imul(s|0,0x9e3779b1)^Math.imul(c|0,0x85ebca6b)^Math.imul(k|0,0xc2b2ae35))>>>0;x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);return ((x^(x>>>16))>>>0)/4294967296};
  const permutations=bag=>{const rows=[];function visit(left,chosen){if(!left.length){rows.push(chosen);return}for(const k of new Set(left))if(k!==chosen.at(-1)){const next=left.slice();next.splice(next.indexOf(k),1);visit(next,[...chosen,k])}}visit(bag,[]);return rows};
@@ -63,6 +64,15 @@ export function createGarden(old,W,H,factory,deps,{seed=41}={}){
  function colourOrder(s,c){const a=rawColourOrder(s,c),prior=rawColourOrder(s,c-1)[4];if(a[0]===prior)[a[0],a[1]]=[a[1],a[0]];return a}
  const yarnAtlases=new Map();function yarns(i){if(!yarnAtlases.has(i))yarnAtlases.set(i,makeJerseyAtlas(P,colourFamilies[i][1],factory));return yarnAtlases.get(i)}
  const grounds=new Map();
+ async function warmPalettes(pause,metrics){
+  for(let now=0;now<colourFamilies.length;now++){
+   let start=performance.now();const A=yarns(now);metrics.slices.push(performance.now()-start);await pause();
+   if(!grounds.has(now)){const plate=make(),g=plate.getContext('2d');g.fillStyle='#'+colourFamilies[now][1][4];g.fillRect(0,0,W,H);start=performance.now();
+    for(let k=placement.length-4;k>=0;k-=4){drawYarn(g,A,4,placement[k+2],placement[k],placement[k+1]);if(k%4096===0){metrics.slices.push(performance.now()-start);await pause();start=performance.now();}}
+    metrics.slices.push(performance.now()-start);grounds.set(now,plate);await pause();
+   }
+  }
+ }
  function selectYarns(s,cycle,item){const i=((item.id%5)+5)%5,order=colourOrder(s,cycle),now=order[i],previous=i?order[i-1]:colourOrder(s,cycle-1)[4];
   palette=colourFamilies[now][1];atlas=yarns(now);
   let plate=grounds.get(now);
@@ -147,5 +157,15 @@ export function createGarden(old,W,H,factory,deps,{seed=41}={}){
   xg.clip();xg.drawImage(incomingFrame,0,0);xg.restore();
   return {...next,canvas:mixed,transition:p,previousKind:old.kind,previousPaletteId:former.paletteId,paletteProgress:p,oldInk,newInk,shared,oldKept,newShown,transfer,bridgeMask:score.bridgeMotif?{data:visible,nx,ny,rows,cols,W,H,P}:null};
  }
- return {render,charts,central,palette:sourcePalette,W,H};
+ return {render,charts,central,palette:sourcePalette,W,H,warmPalettes};
+}
+
+// Sync historical entry is preserved exactly; only explicit preparation yields
+// a finite sequence of construction tasks and prebuilds bounded palette plates.
+export function createGarden(...args){const it=gardenBuild(...args);let q=it.next();while(!q.done)q=it.next();return q.value;}
+export async function prepareGarden(...args){
+ const pause=()=>new Promise(resolve=>setTimeout(resolve,0)),metrics={slices:[],totalMs:0},start=performance.now(),it=gardenBuild(...args);
+ let q;do{const t=performance.now();q=it.next();metrics.slices.push(performance.now()-t);if(!q.done)await pause();}while(!q.done);
+ await q.value.warmPalettes(pause,metrics);metrics.totalMs=performance.now()-start;
+ q.value.preparation=Object.freeze({totalMs:metrics.totalMs,maxSliceMs:Math.max(...metrics.slices),slices:metrics.slices.length});return q.value;
 }

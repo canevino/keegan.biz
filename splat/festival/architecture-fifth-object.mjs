@@ -1,4 +1,4 @@
-import {createStudyLayer} from './study-optics.mjs?v=solstice20';
+import {createStudyLayer} from './study-optics.mjs?v=solstice33';
 // Lightweight source-owned point projection. Caller owns source identity, sampling, time and presentation.
 // Sampling derives solely from licensed original textured meshes, documented in studies/architecture-fifth-provenance.json.
 import {plan,viewPose,DURATION} from './architecture-fifth-policy.mjs?v=solstice15';
@@ -28,7 +28,19 @@ export async function loadArchitectureObject(name){
   pixels.fill(0);depth.fill(-Infinity);
   const Z=norm(view.camera),X=norm(cross([0,0,1],Z)),Y=cross(Z,X),f=min(W,H*1.48)/view.scale,a=q.a;
   const radius=2,off=t*.22,ty=t*.20,tz=t*.31,tw=t*.17;
-  for(let i=0;i<N;i++){
+  // Explicit true interior lease, independent of the existing cutaway mode.
+  // The actual lower room has a measured arched window. Follow a bounded
+  // in-room loop, not an outside-to-inside crossing through unseen walls.
+  const u=t/DURATION,inside=tower&&materialPlan?.studyInterior===true;
+  if(inside){
+   const phase=sin(Math.PI*u)**2,lateral=sin(Math.PI*2*u),eye=[.025+.028*phase,-.065+.045*phase,-.36+.13*phase],F=norm([.88+.12*phase,.68-.60*phase+.025*lateral,.08-.03*phase]),R=norm(cross(F,[0,0,1])),U=cross(R,F),fp=H*.5/Math.tan(Math.PI*63/360),near=.04;
+   for(let i=0;i<N;i++){
+    const x=points[i*3]-eye[0],y=points[i*3+1]-eye[1],z=points[i*3+2]-eye[2],d=x*F[0]+y*F[1]+z*F[2];if(d<=near)continue;
+    const sx=round(W/2+fp*(x*R[0]+y*R[1]+z*R[2])/d),sy=round(H/2-fp*(x*U[0]+y*U[1]+z*U[2])/d),zv=-d;
+    if(sx<-radius||sy<-radius||sx>=W+radius||sy>=H+radius)continue;
+    const color=colors[i];for(let j=max(0,sy-radius);j<=min(H-1,sy+radius);j++){const span=Math.floor(Math.sqrt(radius*radius-(j-sy)*(j-sy)));for(let k=j*W+max(0,sx-span),last=j*W+min(W-1,sx+span);k<=last;k++){if(zv>=depth[k]){depth[k]=zv;pixels[k]=color}}}
+   }
+  }else for(let i=0;i<N;i++){
    let x=points[3*i],y=points[3*i+1],z=points[3*i+2];
    // Source-normalized continuous shears and reversible motion:
    // Tower section helix versus vernacular textile folds.

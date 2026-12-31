@@ -41,7 +41,7 @@ export function studyPlan(name,t,materialPlan){const p=studyProfiles[name];if(!p
  else stages=[pulse(.10,.27,.72,.90,v),pulse(.17,.33,.57,.78,v),pulse(.42,.57,.80,.97,v),pulse(.63,.73,.84,.95,v),pulse(.25,.45,.65,.88,v)];
  const k=['print','sort','glyph','thread','register'];return Object.fromEntries(k.map((key,i)=>[key,clamp(p[key]*stages[i]*global*boost*(materialPlan?.studyTreatment?.weights?.[i]??1))]));
 }
-export function createStudyLayer(name){const p=studyProfiles[name];if(!p)throw Error('Unknown source study');
+export function createStudyLayer(name){const p=studyProfiles[name];if(!p)throw Error('Unknown source study');const printToneGain={coral:2.30,refrigerator:2.0,telegraph:1.80,chair:1.50}[name]||1.35;
  const inks=Object.fromEntries(Object.entries(palettes).map(([key,yarns])=>[key,yarns.map(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)))]));let W=0,H=0,mask=null,axisBuf=new Int32Array(8),tones=new Float32Array(8);
  function apply(base,raw,t,plan,bg=undefined){
   const q=studyPlan(name,t,plan),w=base.width,h=base.height,chosen=plan?.studyTreatment,rgb=inks[chosen?.palette]||inks[p.palette],orientation=chosen?.flip?(p.axis==='h'?'v':'h'):p.axis;if(w!==raw.width||h!==raw.height)throw Error('Mismatched study source');
@@ -67,7 +67,7 @@ export function createStudyLayer(name){const p=studyProfiles[name];if(!p)throw E
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let i=y*w+x,k=i*4;if(!mask[i])continue;let L=lum(original,k),sourceChroma=Math.max(original[k],original[k+1],original[k+2])-Math.min(original[k],original[k+1],original[k+2]),protect=name==='coat'?.82*smooth(48,135,sourceChroma):0;
    const local=axis?x/w:y/h,gate=.40+.60*(1-smooth(.035,.30,Math.abs(local-front))),wave=Math.floor((axis?y:x)/(gp+2))%5===0?1:.55;
    if(q.register>.02){const xx=x+(axis?offset:0),yy=y+(axis?0:offset);if(xx<w&&yy<h){let valid=true;for(let j=1;j<=offset;j++){if(!mask[(y+(axis?0:j))*w+x+(axis?j:0)]){valid=false;break;}}if(valid){const n=(yy*w+xx)*4;output[k]=mix(output[k],original[n],q.register*.70*gate);output[k+2]=mix(output[k+2],original[n+2],q.register*.48*wave);}}}
-   if(q.print>.015){const tone=clamp((lum(output,k)-.018)*1.35),b=bayer(Math.floor(x/unit),Math.floor(y/unit)),r=clamp(Math.floor(Math.pow(tone,.82)*5+b),0,5),ink=rgb[r],mark=q.print*(1-protect)*(.48+.48*gate);
+   if(q.print>.015){const tone=clamp((lum(output,k)-.018)*printToneGain),b=bayer(Math.floor(x/unit),Math.floor(y/unit)),r=clamp(Math.floor(Math.pow(tone,.82)*5+b),0,5),ink=rgb[r],mark=q.print*(1-protect)*(.48+.48*gate);
     for(let a=0;a<3;a++)output[k+a]=mix(output[k+a],ink[a],mark);
    }
    // Night 5x7 glyph shapes, larger/smaller according to profile and viewport.

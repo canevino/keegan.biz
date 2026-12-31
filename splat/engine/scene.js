@@ -16,11 +16,11 @@ import {rootV39Selection,verifyRootV39Load} from './root-v39-study.js?v=solstice
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 import {unlockTest,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope} from './visual-test.js?v=solstice28';
-import {createCompositionDirector,createVisualTransport,chooseOpeningSubject,tapestryVisualSource} from './composition.js?v=solstice31';
+import {createCompositionDirector,createVisualTransport,chooseOpeningSubject,tapestryVisualSource} from './composition.js?v=solstice33';
 import {createEffects} from './effects.js?v=solstice24';
 import {createRootDirectionalMosh} from './root-directional-mosh.js?v=solstice22';
 import {rootDirectionalEnabled,ROOT_DIRECTIONAL_STEP,rootDirectionalSource} from './root-directional-gate.js?v=solstice22';
-import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=solstice25';
+import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=solstice33';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
 import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './policy.js?v=solstice28';
 import {faces,activeFace,validateSceneManifest} from './face-library.js?v=84.55.9-sponge1';
@@ -50,7 +50,7 @@ const objectDirector={
  }
 };
 const selectScopedTests=(category='preview',subject='head')=>solo?soloTestSteps(solo,category,selectTestSteps):selectTestSteps(category,subject);
-window.splatBuildEvidence?.scene?.('solstice32-root',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
+window.splatBuildEvidence?.scene?.('solstice33-root',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const masterDirector=createCompositionDirector(), readTransport=createVisualTransport();
@@ -117,7 +117,7 @@ let geometryWatchdog=0;let sortRestarts=0,sortFailures=0,sortRestarting=false,so
 let frameDirty=true,lastVisualKey='',noticeTimer,drawCount=0,reportTime=performance.now();
 const ranges=['motion','dissolve','color','glow','speed'];$('filaments').oninput=()=>{$('filamentsOut').value=$('filaments').value;frameDirty=true;};
 const presets={ambient:[82,0,86,70,42],club:[100,0,100,90,62],dissolve:[92,100,92,56,40],ghost:[0,0,0,0,50]};
-let paused=false; let gpuFrameMs=16.7; let lastActualDraw=0; let historyValid=false; let phaseIndex=0, chapterTime=0, phaseFrom=null, visual=null, manualMorph=0, orbitAngle=0, orbitMix=0, orbitAnchor=null, orbitStyle=0, orbitDirection=1, lastOrbitStyle=-1;
+let paused=false; let gpuFrameMs=16.7; let lastActualDraw=0; let historyValid=false,temporalExitPending=false; let phaseIndex=0, chapterTime=0, phaseFrom=null, visual=null, manualMorph=0, orbitAngle=0, orbitMix=0, orbitAnchor=null, orbitStyle=0, orbitDirection=1, lastOrbitStyle=-1;
 const C=[-.65,-.55,1.45];let headClock=0,headAngle=-Math.PI/2;const headSeat=[C[0],C[1]-.08,C[2]+.04];let introActive=!reduce,introTime=0;const INTRO_HOLD=.75,INTRO_END=25,INTRO_TRAVEL=INTRO_END-INTRO_HOLD;let roomArrivalHold=0;let introPresented=false;const introStart=[-.65,8.85,2.75],introExitVelocity=[0,-.17,0];let arrivalFinishedAt=-Infinity;let firstArcSign=Math.random()<.5?-1:1;const arrivalEnvelope=()=>portraitArrival(openingAge-INTRO_END);const protectedArrival=()=>openingSubject==='head'&&!introActive&&!manualMode&&!reduce&&isHead()&&openingAge<INTRO_END+15;
 let openingAge=0, musicStarted=false, sourceWaiting=true,publicCloudOpening=false,cloudFirstStarted=false,starterBridgeAge=0;let openingBridgeProof=null,openingBridgeWait=0;
 function createOpeningGradeClock(){
@@ -731,6 +731,8 @@ function ordinaryMoshOwner(){
  const t=residentTicket,owned=t&&sameOwner(t,sortOwner())&&t.buffer===idBuffer&&t.count===visible&&ready&&!failed&&!pendingResize&&!sortRestarting&&!sortDiscard;
  if(!owned){ordinaryMoshSig=null;return undefined;}
  const p=objectFrame?.slots?.find((s,i)=>s.solo&&s.opacity>=.35&&sortedSubjects.objectSlots?.[i]>0&&sortedSubjects.objectSlotGroups?.[i]===s.group&&t.props?.[s.slot]===s.group);
+ const wanted=objectFrame?.slots?.filter(s=>s.solo&&s.opacity>=.35)||[];
+ if(wanted.length&&(wanted.length!==1||!p||t.propPoses?.[p.slot]!==p.poseId)){ordinaryMoshSig=null;return undefined;}
  const sig=[activeLoad,worker,sceneEpoch,loadSerial,generation,activeFace.id,sceneKind,opticalSerial,testRun,testState?.step,testState?.index,manualMode,$('glitchStyle').value,window.roomMusic?.source,window.roomMusic?.trackEvent?.serial,!!owned,p?.slot,p?.group,p?.poseId,p?.assetId];
  if(!ordinaryMoshSig||sig.some((x,i)=>!Object.is(x,ordinaryMoshSig[i]))){ordinaryMoshSig=sig;ordinaryMoshToken++;}
  return ordinaryMoshToken;
@@ -813,7 +815,7 @@ function particlePresentationCurrent(){
  particleResizeFrame=null;
  if(draw(now,b,bands,travelPulse)!==true){openingGradeClock.interrupt();frameTicket=null;chapterFrameReceipt=null;return false;}
  if(gl.getError()!==gl.NO_ERROR||gl.isContextLost()){frameTicket=null;throw Error('Frame submission failed');}
- frameTicket=residentTicket;
+ frameTicket=residentTicket;if(temporalExitPending&&frameCurrent())temporalExitPending=false;
  chapterFrameReceipt=captureChapter();
  if(chapterFrameReceipt&&guidedParticleStep(testState?.step))particleResizeFrame={...particleResizeOwner(),width:cv.width,height:cv.height};
  else particleResizeFrame=null;
@@ -907,7 +909,7 @@ function directionalRootPost(now){
  }finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.BLEND);}
  historyValid=false;laneHistoryValid=false;effects?.reset();return true;
 }
-function draw(now,b,bands,travelPulse){registrationRawTicket=null;registrationApplied=false;
+function draw(now,b,bands,travelPulse){if(temporalExitPending){historyValid=false;laneHistoryValid=false;effects?.reset();}registrationRawTicket=null;registrationApplied=false;
   if(passage&&passage.automatic){const r=residentTicket,current=!!r&&sameOwner(r,sortOwner())&&r.buffer===idBuffer&&r.count===visible&&visible>0&&ready&&!failed&&!pendingResize&&!sortRestarting&&!sortDiscard&&!gl.isContextLost();if(!protectedOpticalHandoff.beforeDraw(protectedOpticalFrameInput(r,current,null)))retireProtectedOpticalOutput();}
 
   gl.enable(gl.BLEND);const pal=paletteNow(phase,Number($('color').value)/100); const bg=pal.bg; gl.bindFramebuffer(gl.FRAMEBUFFER,sceneTarget.fb);gl.drawBuffers(subjectFx.active?[gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]:[gl.COLOR_ATTACHMENT0]);gl.clearBufferfv(gl.COLOR,0,new Float32Array([bg[0],bg[1],bg[2],1]));if(subjectFx.active)gl.clearBufferfv(gl.COLOR,1,new Float32Array([0,0,0,0])); if(!visible){gl.bindFramebuffer(gl.FRAMEBUFFER,null);return;}
@@ -1017,8 +1019,8 @@ function experimentActiveForDrift(){return !!solo;}
 
 if(!test&&!solo&&$('rehearse')){
  try{
-  festival=(await import('../festival/player.mjs?v=solstice32')).install();
-  materials=(await import('../festival/materials.mjs?v=solstice25')).createMaterials();
+  festival=(await import('../festival/player.mjs?v=solstice33')).install();
+  materials=(await import('../festival/materials.mjs?v=solstice33')).createMaterials();
   cv.addEventListener('webglcontextlost',()=>{festival?.leave();materials?.retire?.(masterPlan);materials?.hide()});
  }catch(e){console.warn('Optional scenes unavailable',e);$('rehearse').hidden=true}
 }
@@ -1308,7 +1310,7 @@ function populateTestSubjects(){const el=$('testSubject'),old=el.value;const cho
 function resumeGuided(){paused=false;$('playToggle').textContent='pause';$('playToggle').setAttribute('aria-pressed','true');frameDirty=true;}
 function startTestSequence(){retireSort();testCameraOverride=false;cancelPassage(true);if(manualMode){setManual(false);panel('test');}resumeGuided();testSteps=rootDirectionalStudy&&$('testSequence').value==='effects'&&$('testSubject').value==='head'?[{...ROOT_DIRECTIONAL_STEP}]:selectScopedTests($('testSequence').value,$('testSubject').value||'head');testRun=createVisualTest(testSteps,{autoAdvance:$('testAdvance').checked});testState=null;populateTestSteps();$('autoPhases').checked=true;$('autoMove').checked=true;$('glitchStyle').value='auto';lastManual=-Infinity;syncTestControls();}
 function seekTest(i){retireSort();if(!testRun)startTestSequence();testRun.seek(i);resumeGuided();syncTestControls();}
-function leaveTest(){openingGradeClock.reset();retireSort();testCameraOverride=false;cancelPassage(true);testRun=null;testState=null;geometryDirector.reset();objectDirector.reset();objectFrame=objectDirector.update(0,{mix:sceneMix,allowed:false});resumeGuided();sceneMixer.setMode(solo?'head':'auto');$('sceneChoice').value='auto';syncTestControls();sortDirty=true;}
+function leaveTest(){openingGradeClock.reset();retireSort();if(testRun){temporalExitPending=true;historyValid=false;laneHistoryValid=false;effects?.reset();}testCameraOverride=false;cancelPassage(true);testRun=null;testState=null;geometryDirector.reset();objectDirector.reset();objectFrame=objectDirector.update(0,{mix:sceneMix,allowed:false});resumeGuided();sceneMixer.setMode(solo?'head':'auto');$('sceneChoice').value='auto';syncTestControls();sortDirty=true;}
 if(test){if(rootDirectionalStudy)$('testSequence').value='effects';$('testPanel').insertBefore($('sceneChoice').parentElement,$('testSequence').parentElement);populateTestSubjects();populateTestSteps();syncTestControls();$('testSequence').onchange=()=>{populateTestSubjects();startTestSequence();};$('testSubject').onchange=()=>{const keep=$('testSequence').value==='effects'?Number($('testStep').value):0;startTestSequence();if(keep>0)seekTest(keep);};$('testStep').onchange=()=>seekTest(Number($('testStep').value));$('testPrev').onclick=()=>seekTest(testRun.index-1);$('testNext').onclick=()=>seekTest(testRun.index+1);$('testReplay').onclick=()=>seekTest(testRun.index);$('testResetView').onclick=resetInspectionView;$('testAdvance').onchange=()=>testRun?.setAutoAdvance($('testAdvance').checked);$('testExit').onclick=()=>testRun?leaveTest():startTestSequence();}
 
 function reconcileRoomCloudHistory(sampleStep){

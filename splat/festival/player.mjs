@@ -55,7 +55,8 @@ export function festivalManualFadeNotice(current,required,countdown){
  const clean=prior===manualFadeNotice?'':prior.endsWith(' · '+manualFadeNotice)?prior.slice(0,-(' · '+manualFadeNotice).length):prior;
  return required===true&&countdown===true?(clean?clean+' · '+manualFadeNotice:manualFadeNotice):clean;
 }
-export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehearsal=false}={}){
+export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehearsal=false,visualOnly=false}={}){
+ const silentRehearsal=rehearsalOnly===true&&visualOnly===true;
  const preludeEnabled=!rehearsalOnly||preludeRehearsal===true,leadMs=preludeEnabled?60000:0,leadSeconds=leadMs/1000;
  const by=id=>document.getElementById(id),trigger=by('rehearse'),loadControl=by('renderLoad');
  const interruption=createInterruption(by('audio'),(on,seconds)=>window.roomMusic?.setFestivalDucked?.(on,seconds));
@@ -65,23 +66,25 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
  const bar=by('festivalControls'),jump=by('skipToYear'),mute=by('festivalMute'),msg=by('festivalMessage');
  const clock=createTrustedClock();
  let event,gate,claim=null,request=null,draw=null,run=null,last=-Infinity,lastGood=0,leaseSerial=0,normalState=null;
- let sound,buffer,preparingSound,muted=false,autoSound=false,blocked=false;
+ let sound,buffer,preparingSound,muted=silentRehearsal,autoSound=false,blocked=false;
+ if(silentRehearsal)mute.hidden=true;
  let preparedLoad=null,prepareGeneration=0;
  const prepare=(budgetMs=Infinity)=>{
   const load=renderLoadMode(new URLSearchParams(location.search));
   if(request&&(preparedLoad===load||run?.live))return request;
   if(draw){draw.dispose?.();draw=null;}
   preparedLoad=load;const generation=++prepareGeneration;
-  request=import('./sequence.mjs?v=solstice32').then(m=>m.prepare({prelude:preludeEnabled,budgetMs,loadMode:load})).then(v=>{if(generation!==prepareGeneration){v.dispose?.();throw Error('Rendering load changed');}draw=v;if(v.roomQuality){layer.dataset.roomQuality=v.roomQuality.mode;layer.dataset.qualityReason=v.roomQuality.reason;layer.dataset.renderLoad=load;}return v;}).catch(e=>{if(generation===prepareGeneration)request=null;throw e});return request;
+  request=import('./sequence.mjs?v=solstice33').then(m=>m.prepare({prelude:preludeEnabled,budgetMs,loadMode:load})).then(v=>{if(generation!==prepareGeneration){v.dispose?.();throw Error('Rendering load changed');}draw=v;if(v.roomQuality){layer.dataset.roomQuality=v.roomQuality.mode;layer.dataset.qualityReason=v.roomQuality.reason;layer.dataset.renderLoad=load;}return v;}).catch(e=>{if(generation===prepareGeneration)request=null;throw e});return request;
  };
  function prepareSound(){
-  if(!sound||preparingSound)return;
+  if(silentRehearsal||!sound||preparingSound)return;
   preparingSound=fetch(new URL('./midnight.mp3',import.meta.url))
    .then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer()})
    .then(b=>sound.decodeAudioData(b)).then(b=>buffer=b)
    .catch(()=>{preparingSound=null;if(run)msg.textContent='Retry sound'});
  }
  function unlock(){
+  if(silentRehearsal)return;
   try{
    if(!sound||sound.state==='closed')sound=new AudioContext();
    if(sound.state!=='running')sound.resume().catch(()=>{if(run)msg.textContent='Tap for sound'});
@@ -96,20 +99,35 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
  function enter(live){
   interruption.release();
   last=-Infinity;normalState=null;lastGood=performance.now();run={live,anchor:lastGood,finish:null,played:false,leaseId:++leaseSerial};
-  msg.textContent='';jump.hidden=live;bar.hidden=false;trigger.disabled=true;if(loadControl)loadControl.disabled=true;document.body.classList.add('festival-playing');
-  if(!sound||sound.state!=='running')msg.textContent='Tap for sound';
+  msg.textContent='';if(silentRehearsal)msg.hidden=true;jump.hidden=live;bar.hidden=false;trigger.disabled=true;if(loadControl)loadControl.disabled=true;document.body.classList.add('festival-playing');
+  if(!silentRehearsal&&(!sound||sound.state!=='running'))msg.textContent='Tap for sound';
   prepareSound();
+ }
+ // Standalone silent rehearsal only: prepare and copy the actual first
+ // accepted source plate before starting the rehearsal's own clock. The
+ // trusted/live midnight gate, normal ownership, and audio path never enter here.
+ function enterSilentFirstPlate(target){
+  if(!silentRehearsal||preludeEnabled)throw Error('Not a standalone silent rehearsal');
+  const frame=draw(target);
+  if(!frame||!Number.isSafeInteger(frame.width)||!Number.isSafeInteger(frame.height)||frame.width<285||frame.height<220)throw Error('Exact first rehearsal source plate unavailable');
+  if(layer.width!==frame.width||layer.height!==frame.height){layer.width=frame.width;layer.height=frame.height}
+  ctx.drawImage(frame,0,0);
+  enter(false);
+  if(target===0){run.anchor-=60000+leadMs;run.rehearsalFloor=0;}
+  last=target;lastGood=performance.now();
+  layer.style.opacity='1';layer.style.display='block';layer.dataset.phase=target<0?'countdown':'year';layer.dataset.sound='off';
  }
  trigger.onclick=()=>{
   if(run||claim)return;
   const loading=run={loading:true};unlock();trigger.disabled=true;if(loadControl)loadControl.disabled=true;bar.hidden=false;jump.hidden=true;
-  msg.textContent='Loading room and fireworks…';
-  prepare().then(()=>{if(run===loading&&!document.hidden){enter(false);if(startAtMidnight)run.anchor-=60000+leadMs}})
+  if(silentRehearsal)msg.hidden=false;msg.textContent='Loading room and fireworks…';
+  prepare().then(()=>{if(run===loading&&!document.hidden){if(silentRehearsal&&!preludeEnabled){enterSilentFirstPlate(startAtMidnight?0:-60);return;}enter(false);if(startAtMidnight){run.anchor-=60000+leadMs;if(silentRehearsal)run.rehearsalFloor=0;}}})
    .catch(e=>{if(run!==loading)return;console.warn(e);leave();trigger.textContent='Retry New Year rehearsal'});
  };
  by('festivalExit').onclick=leave;
- jump.onclick=()=>{if(run&&!run.live&&!run.loading){unlock();enter(false);run.anchor-=60000+leadMs}};
+ jump.onclick=()=>{if(run&&!run.live&&!run.loading){if(silentRehearsal&&!preludeEnabled){try{enterSilentFirstPlate(0)}catch(e){console.warn(e);leave();trigger.textContent='Retry New Year rehearsal'}return;}unlock();enter(false);run.anchor-=60000+leadMs;if(silentRehearsal)run.rehearsalFloor=0;}};
  mute.onclick=()=>{
+  if(silentRehearsal)return;
   muted=!muted;mute.textContent=muted?'Sound on':'Mute';
   if(muted){interruption.release();if(run)run.played=false}else unlock()
  };
@@ -176,12 +194,12 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
    if(!blocked&&gate&&draw&&eligible&&(run?.live||normalCurrent===true)&&!claim&&run?.finish==null&&n&&n.low>=event.start-leadMs&&n.low<event.end+2200)advanceGate(now,n);
    if(!run||run.loading)return false;
    if(run.live&&(!eligible||run.finish===null&&(!n||n.low>event.end+2200))){leave();return false}
-   let t=run.live?(run.finish===null?festivalRelativeTime(n,event,leadMs):(now-run.finish)/1000):Math.max(-60-leadSeconds,(now-run.anchor)/1000-60-leadSeconds);
+   let t=run.live?(run.finish===null?festivalRelativeTime(n,event,leadMs):(now-run.finish)/1000):Math.max(run.rehearsalFloor??-60-leadSeconds,(now-run.anchor)/1000-60-leadSeconds);
    // A rehearsal without an already-presenting normal source cannot honestly
    // blend from it. Fall straight into the existing countdown, not black.
    if(!run.live&&!eligible&&t< -60){run.anchor-=(-60-t)*1000;t=-60;}
    if(t>=168.2){leave();return false}
-   const notice=festivalManualFadeNotice(msg.textContent,window.roomMusic?.festivalManualFadeRequired,t<0);
+   const notice=festivalManualFadeNotice(msg.textContent,!silentRehearsal&&window.roomMusic?.festivalManualFadeRequired,t<0);
    if(notice!==msg.textContent)msg.textContent=notice;
    // Quantize the admission slot, never the camera time. A relative 41.67 ms
    // delay would otherwise fall to 20 fps on 60 Hz and 15 fps on 30 Hz.

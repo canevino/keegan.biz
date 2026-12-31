@@ -1,6 +1,6 @@
 import {renderLoadMode,setRenderLoadMode} from '../engine/root-quality.mjs?v=solstice28';
-import {objectNames,loadObject} from './objects.mjs?v=solstice22';
-import {garden,knit} from './materials.mjs?v=solstice25';
+import {objectNames,loadObject} from './objects.mjs?v=solstice33';
+import {garden,knit} from './materials.mjs?v=solstice33';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import {roomLooks} from '../engine/lighting.js?v=solstice11';
 const $=s=>document.getElementById(s),menu=$('scene'),seek=$('seek'),light=$('light'),note=$('note'),c=$('canvas'),g=c.getContext('2d');
@@ -8,8 +8,9 @@ const names={midnight:'Midnight',nye:'Full countdown',stitch:'Stitch · room',ta
 for(const [key,label] of Object.entries(names))menu.add(new Option(label,key));
 const params=new URLSearchParams(location.search),key=params.get('scene'),name=Object.hasOwn(names,key)?key:'midnight';
 const berlinInterior=name==='berlin'&&params.getAll('interiorView').length===1&&params.get('interiorView')==='1';
-const mansionInterior=name==='mansion'&&params.getAll('interiorPassage').length===1&&params.get('interiorPassage')==='1';menu.value=name;document.title=(mansionInterior?'Carnegie Mansion · interior':berlinInterior?'Berlin factory hall · interior':names[name])+' | Splat';
-const go=id=>{const url=new URL(location.href);url.searchParams.set('scene',id);if(id!=='mansion')url.searchParams.delete('interiorPassage');if(id!=='berlin')url.searchParams.delete('interiorView');location.href=url};
+const towerInterior=name==='tower'&&params.getAll('interiorView').length<=1&&params.get('interiorView')!=='0';
+const mansionInterior=name==='mansion'&&params.getAll('interiorPassage').length===1&&params.get('interiorPassage')==='1';menu.value=name;document.title=(mansionInterior?'Carnegie Mansion · interior':berlinInterior?'Berlin factory hall · interior':towerInterior?'Hexenturm tower · interior':name==='tower'?'Hexenturm tower · section':names[name])+' | Splat';
+const go=id=>{const url=new URL(location.href);url.searchParams.set('scene',id);if(id!=='mansion')url.searchParams.delete('interiorPassage');if(id!=='berlin'&&id!=='tower')url.searchParams.delete('interiorView');location.href=url};
 menu.onchange=()=>go(menu.value);$('next').onclick=()=>go(menu.options[(menu.selectedIndex+1)%menu.length].value);
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 if(!document.fullscreenEnabled)$('full').hidden=true;
@@ -25,8 +26,8 @@ async function setup(){
  if(nye){
   const load=$('renderLoad');load.hidden=false;load.value=renderLoadMode(params);load.onchange=()=>{history.replaceState(null,'',setRenderLoadMode(load.value));note.textContent=load.value==='reduced'?'Reduced: smaller buffers and legacy room.':'Automatic load.';};
   for(const id of ['pause','seek','elapsed','next'])$(id).hidden=true;
-  const {install}=await import('./player.mjs?v=solstice32');
-  const [{yearTargetCells},{makeJerseyAtlas},{yearPalette}]=await Promise.all([import('./numerals.mjs?v=solstice22'),import('../nye-preview/jersey-atlas.js'),import('../nye-preview/night-palette.mjs')]);
+  const {install}=await import('./player.mjs?v=solstice33');
+  const [{yearTargetCells},{makeJerseyAtlas},{yearPalette}]=await Promise.all([import('./numerals.mjs?v=solstice33'),import('../nye-preview/jersey-atlas.js'),import('../nye-preview/night-palette.mjs')]);
   function poster(){
    const w=c.width=Math.max(420,Math.min(1440,innerWidth)),h=c.height=Math.max(340,Math.round(w*innerHeight/innerWidth));
    const chart=yearTargetCells(w,h,'archivo-black',2027,Math.min(w/95,h/60),.49),a=makeJerseyAtlas(chart.pitch,yearPalette('midnight'),()=>document.createElement('canvas'));
@@ -34,13 +35,14 @@ async function setup(){
    for(const cell of chart.cells.slice().reverse())g.drawImage(a.canvas,1+cell.variant*a.stride,1+cell.role*a.stride,a.tileWidth,a.tileWidth,cell.left,cell.top,a.tileWidth,a.tileWidth)
   }
   poster();window.onresize=poster;
-  const player=install({rehearsalOnly:true,startAtMidnight:name==='midnight'});
-  $('rehearse').textContent=name==='nye'?'Start 60-second countdown':'Play midnight with sound';$('rehearse').hidden=false;
+  const visualOnly=params.getAll('visualOnly').length===1&&params.get('visualOnly')==='1';
+  const player=install({rehearsalOnly:true,startAtMidnight:name==='midnight',visualOnly});
+  $('rehearse').textContent=visualOnly?(name==='nye'?'Start silent countdown':'Play midnight silently'):(name==='nye'?'Start 60-second countdown':'Play midnight with sound');$('rehearse').hidden=false;
   note.textContent='';const tick=now=>{if(!document.hidden)player.intercept(now,false);requestAnimationFrame(tick)};requestAnimationFrame(tick);
   return
  }
  let draw,phaseAt=null;
- if(sourceTapestry){const {createTapestryRehearsal,tapestryPhase}=await import('./tapestry-rehearsal.mjs?v=solstice25');draw=await createTapestryRehearsal(name==='room-tapestry'?'room':'ball');phaseAt=tapestryPhase;}
+ if(sourceTapestry){const {createTapestryRehearsal,tapestryPhase}=await import('./tapestry-rehearsal.mjs?v=solstice33');draw=await createTapestryRehearsal(name==='room-tapestry'?'room':'ball');phaseAt=tapestryPhase;}
  else if(objectNames.includes(name))draw=await loadObject(name,{interiorPassage:mansionInterior});
  else if(name==='hand'){const hand=await (await import('./hand.mjs')).loadHand();draw=t=>hand.draw(t)}
  else if(name==='tapestry')draw=await garden();
@@ -64,7 +66,7 @@ async function setup(){
    last=now;dirty=false;seek.value=time;$('elapsed').value=Math.floor(time)+' / '+duration+'s'+(phaseAt?' · '+phaseAt(time):'');
    const w=innerWidth,h=innerHeight,scale=Math.min(1,960/Math.max(w,h)),W=Math.round(w*scale),H=Math.round(h*scale);
    if(c.width!==W||c.height!==H){c.width=W;c.height=H}
-   const image=draw(time,w,h,null,{pressure:.48,thread:.7,studyInterior:berlinInterior});
+   const image=draw(time,w,h,null,{pressure:.48,thread:.7,studyInterior:berlinInterior||towerInterior});
    g.fillStyle='#0b0910';g.fillRect(0,0,W,H);
    const f=Math.min(W/image.width,H/image.height),sw=name==='hand'?image.width*f:W,sh=name==='hand'?image.height*f:H;
    g.drawImage(image,(W-sw)/2,(H-sh)/2,sw,sh);c.dataset.scene=name;if(mansionInterior){const r=draw.receipt();c.dataset.mansionInterior='source corridor';c.dataset.mansionTime=String(time);c.dataset.mansionEye=r.sourceEye.join(',');c.dataset.mansionOwned=String(r.uniqueOwnedRows);c.dataset.mansionCoverage=String(r.coverageRatio);c.dataset.mansionPhase=r.phase;}if(phaseAt){c.dataset.phase=phaseAt(time);c.dataset.tapestryTime=String(time);c.dataset.tapestrySource=name==='room-tapestry'?'V39 room':'Soccer ball';if(name==='room-tapestry'&&draw.roomQuality){const q=draw.roomQuality;c.dataset.roomQuality=q.mode;c.dataset.qualityReason=q.reason;const badge=$('roomQuality');badge.hidden=false;badge.title='V39 source: '+q.reason;badge.textContent=q.reason==='fine-runtime-recovering'?'Recovering source':q.mode==='fine'?'High detail':q.mode==='held'?'Source held':'Legacy preview';}}

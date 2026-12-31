@@ -11,7 +11,7 @@ import {createAccentCycleDiagnostic,accentCycleText} from './review-next1-accent
 import {createCompositionDirector,createVisualTransport,chooseOpeningSubject,createPlannedCompositionDirector,plannedScoreSeed,plannedOpticalTargets,previewPlannedScore} from './review-next1-auto1-composition.js?v=solstice31';
 import {createEffects,asciiStudyStyles,asciiStudyStyleRow} from './review-next1-ui2-effects-emoji1.js?v=emoji1';
 import {preview} from './review7-studies.js?v=84.55.14-ink1-review7-preview1';
-import {vs,fs,postVS,postFS,copyFS,subjectFS,clusterVertexSource} from './review-next1-shaders-stitch6.js?v=r5-33a77677e85c';
+import {vs,fs,postVS,postFS,copyFS,subjectFS,clusterVertexSource} from './review-next1-shaders-stitch6.js?v=solstice33';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
 import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './review7-policy.js?v=84.55.14-ink1-review7-preview1';
 import {faces,activeFace,validateSceneManifest} from './face-library.js?v=84.55.9-sponge1';

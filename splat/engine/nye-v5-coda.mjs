@@ -1,11 +1,11 @@
 // Isolated NYE visual rehearsal only. One native accepted-frame owner. No UTC, audio, RAF.
-import {createCodaVisual} from '../nye-preview/coda-v6-visual.mjs?v=solstice23';
-import {createVideoTapestry} from '../nye-preview/video-tapestry.mjs?v=solstice23';
+import {createCodaVisual} from '../nye-preview/coda-v6-visual.mjs?v=solstice33';
+import {createVideoTapestry} from '../nye-preview/video-tapestry.mjs?v=solstice33';
 import {createNumeralPainter,yearTargetCells} from '../nye-preview/numerals.mjs?v=r5-c192223b8490';
 import {nightPalette,yearPalette} from '../nye-preview/night-palette.mjs?v=r5-63a4c900c1e3';
 import {createBallYearTransition} from '../nye-preview/assets/ball/ball-year.mjs?v=r5-63a4c900c1e3';
 import {createBallProvider} from '../nye-preview/ball-provider.mjs?v=r5-c192223b8490';
-import * as footage from '../nye-preview/assets/footage/footage-grid.mjs';
+import * as footage from '../nye-preview/assets/footage/footage-grid.mjs?v=solstice33';
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 export const duration=168.2;
 // Actual presentation call receives strict final native pose/owner, not a

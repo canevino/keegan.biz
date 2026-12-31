@@ -1,8 +1,8 @@
 import {renderLoadMode,nyeRenderSize} from '../engine/root-quality.mjs?v=solstice28';
-import {createNyeHost} from './nye-host.mjs?v=solstice28';
+import {createNyeHost} from './nye-host.mjs?v=solstice33';
 import {createBallProvider} from './ball-provider.mjs?v=solstice32';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
-import * as footage from '../nye-preview/assets/footage/footage-grid.mjs';
+import * as footage from '../nye-preview/assets/footage/footage-grid.mjs?v=solstice33';
 import {scan} from './scan.mjs?v=solstice20';
 import {roomQualityRequest,assessFineRoom,prewarmRequest,prepareWithFallback,hasPreparationTime} from './room-quality.mjs?v=solstice22';
 export async function prepare({prelude=false,budgetMs=Infinity,loadMode=null}={}){

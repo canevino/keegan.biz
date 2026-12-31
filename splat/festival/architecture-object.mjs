@@ -1,8 +1,8 @@
-import {createStudyLayer} from './study-optics.mjs?v=solstice20';
+import {createStudyLayer} from './study-optics.mjs?v=solstice33';
 // Lightweight source-owned point projection. Caller owns source identity, sampling, time and presentation.
 // Sampling derives solely from licensed original textured meshes, documented in studies/architecture-provenance.json.
 import {plan,viewPose,DURATION} from './architecture-deform-policy.mjs?v=solstice13';
-import {createStudyOptics} from './architecture-study-optics.mjs?v=solstice13';
+import {createStudyOptics,createBerlinInteriorOptics} from './architecture-study-optics.mjs?v=solstice33';
 const assets=Object.freeze({
  berlin:Object.freeze({count:96000,bytes:864000,sha256:'56c177a773feead5183ed77d42808af4d7b79f3fd2260d52e5ee5ddde141c49a'}),
  headlamp:Object.freeze({count:54000,bytes:486000,sha256:'07f55a40ef10efdc64b40ffd965259d92732a09fd4bfdea6e38009ba802f6cbe'})
@@ -24,13 +24,13 @@ export async function loadArchitectureObject(name){
  const v=new DataView(data),N=pin.count,points=new Float32Array(N*3),colors=new Uint32Array(N);
  for(let i=0;i<N;i++){const k=9*i;for(let j=0;j<3;j++)points[i*3+j]=v.getInt16(k+j*2,true)/32000;colors[i]=0xff000000|(v.getUint8(k+8)<<16)|(v.getUint8(k+7)<<8)|v.getUint8(k+6)}
  const c=document.createElement('canvas'),g=c.getContext('2d',{alpha:false}),raw=document.createElement('canvas'),rawG=raw.getContext('2d'),outG=g;
- let lastFrame,frame,pixels,depth,optics,W=0,H=0,disposed=false;
+ let lastFrame,frame,pixels,depth,optics,insideOptics,W=0,H=0,disposed=false;
  const berlin=name==='berlin';const bg=name==='berlin'?'#0b1417':'#100c19';
  function draw(t,w,h,source,materialPlan){
   if(disposed)throw Error('Architecture study retired');
   if(!Number.isFinite(t)||!Number.isFinite(w+h)||w<1||h<1)throw Error('Invalid architecture frame');
   t=max(0,min(DURATION,t));const q=plan(t),view=viewPose(t,name),scale=min(1,640/max(w,h)),rw=max(1,round(w*scale)),rh=max(1,round(h*scale));
-  if(!frame||W!==rw||H!==rh){W=c.width=raw.width=rw;H=c.height=raw.height=rh;frame=rawG.createImageData(W,H);pixels=new Uint32Array(frame.data.buffer);depth=new Float32Array(W*H);optics=createStudyOptics(name,W,H)}
+  if(!frame||W!==rw||H!==rh){W=c.width=raw.width=rw;H=c.height=raw.height=rh;frame=rawG.createImageData(W,H);pixels=new Uint32Array(frame.data.buffer);depth=new Float32Array(W*H);optics=createStudyOptics(name,W,H);insideOptics=berlin?createBerlinInteriorOptics(W,H):null;}
   pixels.fill(0);depth.fill(-Infinity);const inside=berlin&&materialPlan?.studyInterior===true;
   const Z=norm(view.camera),X=norm(cross([0,0,1],Z)),Y=cross(Z,X),f=min(W,H*1.48)/view.scale,a=q.a;
   const radius=berlin?2:1,off=t*.22,ty=t*.20,tz=t*.31,tw=t*.17;
@@ -57,10 +57,10 @@ export async function loadArchitectureObject(name){
    // Every point only covers its local circular screen footprint; no synthetic fill in absent geometry.
    const color=colors[i];for(let j=max(0,sy-radius);j<=min(H-1,sy+radius);j++){const span=Math.floor(Math.sqrt(radius*radius-(j-sy)*(j-sy)));for(let k=j*W+max(0,sx-span),last=j*W+min(W-1,sx+span);k<=last;k++){if(zv>=depth[k]){depth[k]=zv;pixels[k]=color}}}
   }
-  const r=inside?{image:frame}:optics.apply(frame,t,false);lastFrame=studyLayer.apply(r.image,frame,t,materialPlan);rawG.putImageData(lastFrame,0,0);outG.fillStyle=bg;outG.fillRect(0,0,W,H);outG.drawImage(raw,0,0);
+  const r=inside?null:optics.apply(frame,t,false);lastFrame=inside?insideOptics.apply(frame,t,materialPlan):studyLayer.apply(r.image,frame,t,materialPlan);rawG.putImageData(lastFrame,0,0);outG.fillStyle=bg;outG.fillRect(0,0,W,H);outG.drawImage(raw,0,0);
   return c
  }
  draw.sourceWitness=()=>({raw:frame,treated:lastFrame,depth,background:bg});
- draw.dispose=()=>{studyLayer.dispose();disposed=true;lastFrame=frame=pixels=depth=optics=null;c.width=c.height=raw.width=raw.height=1};
+ draw.dispose=()=>{studyLayer.dispose();disposed=true;lastFrame=frame=pixels=depth=optics=insideOptics=null;c.width=c.height=raw.width=raw.height=1};
  return draw
 }
