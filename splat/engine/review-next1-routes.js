@@ -182,7 +182,9 @@ function reverseWindow(side,start){
    // Before crossing the pupil, face along the reverse path. After crossing,
    // gradually turn back toward the now-visible portrait; no 180-degree cut.
    const retreat=mul(f.forward,-1),look=unit(sub(face,f.eye));
-   const forward=mixGaze(retreat,look,soft((crossing-.65-f.age)/6));
+   // Guided near-window review: turn while backing out, before the exterior view has no source coverage.
+   // Pane gaze and all positions, scales, timings and endpoints remain exactly the same.
+   const forward=mixGaze(retreat,look,soft(start.nearWindowStudy===true?(crossing+6-f.age)/10:(crossing-.65-f.age)/6));
    return {...f,forward,aim:add(f.eye,mul(forward,2)),kind:f.values[3]>.50?'head':'room',targetKind:'head'};
  };
  const revFirst=reversed(last),revLast=reversed(fwd.sample(0)),look=unit(sub(face,front));

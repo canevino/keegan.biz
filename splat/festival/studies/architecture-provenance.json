@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "studies": [
+    {
+      "kind": "berlin",
+      "originalSHA256": "a77befb97671f791a71dcea1f004f17cc6fd2795e9a1a440ba0bbe1ef04ebf09",
+      "originalBytes": 7800620,
+      "sampleSHA256": "56c177a773feead5183ed77d42808af4d7b79f3fd2260d52e5ee5ddde141c49a",
+      "sampleBytes": 864000,
+      "format": "LE int16 xyz divided by 32000; uint8 base RGB",
+      "sampleCount": 96000,
+      "sourceMeshOwnership": [
+        1,
+        2
+      ],
+      "excludedSourceMeshes": [
+        0
+      ],
+      "sourceTriangles": 95646,
+      "sourceVertices": 72781,
+      "sourceTriangleCountSampled": 62802,
+      "sourceBounds": [
+        [
+          -22.78145980834961,
+          -9.883904457092285,
+          -1.979041576385498
+        ],
+        [
+          29.254392623901367,
+          10.671896934509277,
+          10.957147598266602
+        ]
+      ],
+      "sourceCenter": [
+        3.236466407775879,
+        0.3939962387084961,
+        4.489053010940552
+      ],
+      "sourceLongestAxis": 52.03585243225098,
+      "maxPositionQuantizationError": 1.562499629489955e-05,
+      "meshCounts": [
+        {
+          "mesh": 1,
+          "triangleCount": 87503,
+          "samples": 89021,
+          "imageSHA256": "efc34a95a544cfce85054db99746f156380d419882afb3d797cdf38f573e3dea",
+          "textureSize": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "mesh": 2,
+          "triangleCount": 8143,
+          "samples": 6979,
+          "imageSHA256": "efc34a95a544cfce85054db99746f156380d419882afb3d797cdf38f573e3dea",
+          "textureSize": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "seed": 660121,
+      "sourceSampler": "deterministic stratified area-proportional barycentric surface samples; repeat-wrap bilinear original base colour; no synthetic points or added topology",
+      "attribution": {
+        "creator": "Pers Scans",
+        "title": "Abandoned Factory Hall Scan",
+        "license": {
+          "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+          "label": "CC Attribution",
+          "fullName": "Creative Commons Attribution",
+          "requirements": "Author must be credited. Commercial use is allowed.",
+          "url": "http://creativecommons.org/licenses/by/4.0/",
+          "slug": "by"
+        },
+        "sourcePage": "https://sketchfab.com/3d-models/abandoned-factory-hall-scan-b7866279b7224c48a31b85fe7cedae59",
+        "api": "https://api.sketchfab.com/v3/models/b7866279b7224c48a31b85fe7cedae59",
+        "archiveURL": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-000/b7866279b7224c48a31b85fe7cedae59.glb?download=true",
+        "modification": "Original GLB bytes preserved. Separate preview uses camera fit only; future surface sampling/deformation and optical color modifications will be explicitly identified as adaptations."
+      }
+    },
+    {
+      "kind": "headlamp",
+      "originalSHA256": "8a86f095e87524b8110350511b7590960c5428b760fb057a2d7045f470df053f",
+      "originalBytes": 4094576,
+      "sampleSHA256": "07f55a40ef10efdc64b40ffd965259d92732a09fd4bfdea6e38009ba802f6cbe",
+      "sampleBytes": 486000,
+      "format": "LE int16 xyz divided by 32000; uint8 base RGB",
+      "sampleCount": 54000,
+      "sourceMeshOwnership": [
+        0
+      ],
+      "excludedSourceMeshes": [],
+      "sourceTriangles": 23593,
+      "sourceVertices": 13348,
+      "sourceTriangleCountSampled": 21603,
+      "sourceBounds": [
+        [
+          -0.07205040697061069,
+          -0.2954496741294861,
+          -0.179798761085929
+        ],
+        [
+          0.09835486651263586,
+          -0.09434966742992401,
+          0.19215487837583534
+        ]
+      ],
+      "sourceCenter": [
+        0.013152229771012588,
+        -0.19489967077970505,
+        0.006178058644953174
+      ],
+      "sourceLongestAxis": 0.3719536394617643,
+      "maxPositionQuantizationError": 1.562493582286245e-05,
+      "meshCounts": [
+        {
+          "mesh": 0,
+          "triangleCount": 23593,
+          "samples": 54000,
+          "imageSHA256": "a0fd2a277f0d352d87a6a0661fa0d976f11694838ecf70fecfe1a59ad1440baf",
+          "textureSize": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "seed": 660122,
+      "sourceSampler": "deterministic stratified area-proportional barycentric surface samples; repeat-wrap bilinear original base colour; no synthetic points or added topology",
+      "attribution": {
+        "creator": "Scottish Maritime Museum",
+        "title": "Locomotive Headlamp",
+        "license": {
+          "uri": "https://api.sketchfab.com/v3/licenses/7c23a1ba438d4306920229c12afcb5f9",
+          "label": "CC0 Public Domain",
+          "fullName": "CC0 Public Domain",
+          "requirements": "Credit is not mandatory. Commercial use is allowed.",
+          "url": "http://creativecommons.org/publicdomain/zero/1.0/",
+          "slug": "cc0"
+        },
+        "sourcePage": "https://sketchfab.com/3d-models/locomotive-headlamp-f4f2e2d5cbda44ae8f059a267b459269",
+        "api": "https://api.sketchfab.com/v3/models/f4f2e2d5cbda44ae8f059a267b459269",
+        "archiveURL": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-086/f4f2e2d5cbda44ae8f059a267b459269.glb?download=true",
+        "modification": "Original GLB bytes preserved. Separate preview uses camera fit only; future surface sampling/deformation and optical color modifications will be explicitly identified as adaptations."
+      }
+    }
+  ]
+}

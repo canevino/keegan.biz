@@ -16,7 +16,13 @@ for(const source of ['routes','review-next1-routes']){
    const {marks:m}=plan,sign=reverse?-1:1;
    const pupil=plan.sample(m.pupilEnter),pane=plan.sample(m.windowCenter);
    assert.ok(distance(pupil.eye,[center[0]+x*c-y*s,center[1]+x*s+y*c,center[2]+z])<1e-6);
-   assert.ok(distance(pupil.forward,[-s*sign,c*sign,0])<1e-6);
+   if(reverse&&nearWindowStudy){
+     // The guided reverse camera backs out while gradually turning toward the authentic portrait.
+     // It still has a retreat component at the precisely unchanged pupil position.
+     const retreat=[-s*sign,c*sign,0],component=pupil.forward.reduce((v,x,i)=>v+x*retreat[i],0);
+     assert.ok(component>0&&component<.4);
+     assert.ok(Math.abs(Math.hypot(...pupil.forward)-1)<1e-6);
+   }else assert.ok(distance(pupil.forward,[-s*sign,c*sign,0])<1e-6);
    assert.ok(distance(local(pane),windowPane(side))<1e-6);
    assert.ok(distance(pane.forward,[0,sign,0])<1e-6);
    let prev=plan.sample(0);
