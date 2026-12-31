@@ -23,7 +23,7 @@ export function createNyeHost({ball,footage,room,factory=()=>document.createElem
   const key=captureStamp(w,h,seed,fontId,year,paletteId,layout);if(captureKey===key&&captureFrame&&captureBall)return true;
   const off=factory();off.width=w;off.height=h;const g=off.getContext('2d',{willReadFrequently:true}),endBall=ball.render(60,w,h),b={x:endBall.center[0],y:endBall.center[1],r:endBall.radius};
   const endRoom=roomFrame(g,w,h,60,nightPalette(paletteId),captureNight);if(!endRoom||endRoom.camera&&endBall.roomKey!==endRoom.camera.seconds)return false;
-  coda.keepRoom(w,h,b,g.canvas);g.drawImage(endBall.canvas,0,0);g.getImageData(0,0,w,h);if(!coda.prime(w,h,b,off))return false;
+  coda.keepRoom(w,h,b,g.canvas,room?.burstSource?.(w,h));g.drawImage(endBall.canvas,0,0);g.getImageData(0,0,w,h);if(!coda.prime(w,h,b,off))return false;
   captureKey=key;captureFrame=off;captureBall=b;return true;
  }
  function prewarm(w,h,frame=null,seed=41,fontId='archivo-black',year=2027,paletteId='midnight',layout='center'){
@@ -44,7 +44,7 @@ export function createNyeHost({ball,footage,room,factory=()=>document.createElem
   const frame=footage.getFootageFrame(t);if(!frame)return {canvas,phase:'hold',reason:'The exact fireworks packet is not resident'};
   if(!prewarmEnabled){
   const endBall=ball.render(60,w,h),b={x:endBall.center[0],y:endBall.center[1],r:endBall.radius},k=[w,h,b.x,b.y,b.r].join(':');
-  if(captureKey!==k||t===0){const endRoom=roomFrame(g,w,h,60,palette);if(!endRoom)return {canvas,phase:'hold',reason:'Chair source unavailable'};if(endRoom.camera&&endBall.roomKey!==endRoom.camera.seconds)return {canvas,phase:'hold',reason:'Final Ball and chair camera mismatch'};coda.keepRoom(w,h,b,g.canvas);g.drawImage(endBall.canvas,0,0);if(!coda.prime(w,h,b,canvas))return {canvas,phase:'hold',reason:'Exact source sample unavailable'};captureKey=k;}
+  if(captureKey!==k||t===0){const endRoom=roomFrame(g,w,h,60,palette);if(!endRoom)return {canvas,phase:'hold',reason:'Chair source unavailable'};if(endRoom.camera&&endBall.roomKey!==endRoom.camera.seconds)return {canvas,phase:'hold',reason:'Final Ball and chair camera mismatch'};coda.keepRoom(w,h,b,g.canvas,room?.burstSource?.(w,h));g.drawImage(endBall.canvas,0,0);if(!coda.prime(w,h,b,canvas))return {canvas,phase:'hold',reason:'Exact source sample unavailable'};captureKey=k;}
   if(t===0)return {canvas,phase:'source-entry',sourceTime:frame.sourceTime,weights:[1,0,0]};
   const r=coda.render(w,h,t,frame,b);if(!r)return {canvas,phase:'hold',reason:'Exact source coda not ready'};g.clearRect(0,0,w,h);g.drawImage(r.canvas,0,0);return {...r,canvas};
   }

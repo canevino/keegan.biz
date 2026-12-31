@@ -1,3 +1,4 @@
+import '../engine/geometry-kernel.js?v=r5-35a195a294ac';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Original V39 xyz, anisotropic covariance, source alpha and DC pigment.
 // Authenticated source chunks only; no extra geometry. Sorted translucent splats.
@@ -22,11 +23,18 @@ export async function gaussianRoom({density=null}={}){
  if(!sources.has(step))sources.set(step,geometry(step).catch(e=>{sources.delete(step);throw e}));const data=await sources.get(step),n=data.length/13;
  if(n!==({1:2704068,2:1352099,3:901452}[step]))throw Error('Unexpected V39 source sample count');
  const vertex=`#version 300 es
- precision highp float;in vec3 pos,sc,rotation;in vec4 ink;uniform vec3 eye,F,R,U;uniform vec2 viewport;uniform float focal,maxSize;out vec3 rgb;out float opacity;out vec3 inverseCov;out float radius;
+ precision highp float;in vec3 pos,sc,rotation;in vec4 ink;uniform vec3 eye,F,R,U;
+ uniform vec3 roomMotion;
+ ${globalThis.SplatGeometry.glsl}
+ vec3 roomPose(vec3 p){
+  if(roomMotion.x==0.)return p;
+  return architecturePoint(p,13.,roomMotion.x,roomMotion.y,roomMotion.z);
+ }
+uniform vec2 viewport;uniform float focal,maxSize;out vec3 rgb;out float opacity;out vec3 inverseCov;out float radius;
  vec3 rot(vec3 x,vec3 q,float w){return x+2.*cross(q,cross(q,x)+w*x);}
  vec3 view(vec3 d){return vec3(dot(d,R),dot(d,U),dot(d,F));}
  vec2 jac(vec3 a,vec3 p){return focal*(a.xy*p.z-p.xy*a.z)/(p.z*p.z);}
- void main(){vec3 v=view(pos-eye);opacity=ink.a;rgb=ink.rgb;if(v.z<.035||v.z>32.||opacity<.002){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;return;}vec2 px=focal*v.xy/v.z;if(any(greaterThan(abs(px),viewport*.5+vec2(maxSize)))){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;return;}
+ void main(){vec3 v=view(roomPose(pos)-eye);opacity=ink.a;rgb=ink.rgb;if(v.z<.035||v.z>32.||opacity<.002){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;return;}vec2 px=focal*v.xy/v.z;if(any(greaterThan(abs(px),viewport*.5+vec2(maxSize)))){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;return;}
  vec3 q=rotation;float w=sqrt(max(0.,1.-dot(q,q))),qn=sqrt(dot(q,q)+w*w);q/=max(.001,qn);w/=max(.001,qn);
  vec2 A=jac(view(rot(vec3(sc.x,0.,0.),q,w)),v),B=jac(view(rot(vec3(0.,sc.y,0.),q,w)),v),C=jac(view(rot(vec3(0.,0.,sc.z),q,w)),v);
  float xx=A.x*A.x+B.x*B.x+C.x*C.x+.35,yy=A.y*A.y+B.y*B.y+C.y*C.y+.35,xy=A.x*A.y+B.x*B.y+C.x*C.y;
@@ -46,5 +54,5 @@ export async function gaussianRoom({density=null}={}){
   let at=0;for(let q=bins-1;q>=0;q--){starts[q]=at;at+=counts[q];}for(let i=0;i<n;i++){const q=keys[i];if(q!==65535)ids[starts[q]++]=i;}g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,indices);g.bufferSubData(g.ELEMENT_ARRAY_BUFFER,0,ids.subarray(0,num));
  }
  const loc=n=>g.getUniformLocation(prog,n);
- const render=(w,h,eye,F,fov=60)=>{if(g.isContextLost())throw Error('Room render context lost');if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);const l=Math.hypot(F[0],F[1]),R=[F[1]/l,-F[0]/l,0],U=[R[1]*F[2],-R[0]*F[2],l];for(const [k,v] of Object.entries({eye,F,R,U}))g.uniform3fv(loc(k),v);g.uniform2f(loc('viewport'),w,h);g.uniform1f(loc('focal'),h*.5/Math.tan(fov*Math.PI/360));g.uniform1f(loc('maxSize'),maxSize);order(eye,F);g.drawElements(g.POINTS,num,g.UNSIGNED_INT,0);if(g.getError()!==g.NO_ERROR)throw Error('Room Gaussian drawing failed');return c}; render.gaussian=true;render.sourceRows=n;render.sourceStep=step;render.maxPointSize=maxSize;render.dispose=()=>{g.deleteBuffer(buf);g.deleteBuffer(indices);g.deleteProgram(prog);g.getExtension('WEBGL_lose_context')?.loseContext();sources.delete(step);};return render;
+ const render=(w,h,eye,F,fov=60,light=-1,spread=null,crop=null,motion=null)=>{if(g.isContextLost())throw Error('Room render context lost');if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);const l=Math.hypot(F[0],F[1]),R=[F[1]/l,-F[0]/l,0],U=[R[1]*F[2],-R[0]*F[2],l];for(const [k,v] of Object.entries({eye,F,R,U}))g.uniform3fv(loc(k),v);g.uniform3fv(loc('roomMotion'),motion??[0,0,0]);g.uniform2f(loc('viewport'),w,h);g.uniform1f(loc('focal'),h*.5/Math.tan(fov*Math.PI/360));g.uniform1f(loc('maxSize'),maxSize);order(eye,F);g.drawElements(g.POINTS,num,g.UNSIGNED_INT,0);if(g.getError()!==g.NO_ERROR)throw Error('Room Gaussian drawing failed');return c}; render.scanRows={data,stride:13};render.gaussian=true;render.sourceRows=n;render.sourceStep=step;render.maxPointSize=maxSize;render.dispose=()=>{g.deleteBuffer(buf);g.deleteBuffer(indices);g.deleteProgram(prog);g.getExtension('WEBGL_lose_context')?.loseContext();sources.delete(step);};return render;
 }
