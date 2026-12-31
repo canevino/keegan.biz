@@ -13,7 +13,7 @@ const defaultImage=async(url,expected)=>{const r=await fetch(url,{cache:'no-cach
 export async function createBallDrop({loadImage=defaultImage,makeCanvas=makeDefault,baseURL=new URL('./frames/',import.meta.url),mode='desktop',cpuJersey=false}={}){
  if(!VIEW[mode])throw Error('invalid room camera mode');
  const make=(w=S,h=S)=>{const c=makeCanvas();c.width=w;c.height=h;return c};
- const ball=await (await import('./scan.mjs?v=solstice34')).scan('ball');
+ const ball=await (await import('./scan.mjs?v=solstice35')).scan('ball');
  const palette=['0b1b19','225a48','8aabc0','cf9b54','ede1bf','f9eac2'],colors=palette.map(rgb),atlas=makeJerseyAtlas(P,palette,makeCanvas),grid=jerseyGrid(S,S,P);
  // Reduced rendering can retain the actual atlas in CPU memory once; the
  // ordinary Canvas path remains unchanged. Source alpha is restored below.
@@ -88,5 +88,5 @@ export async function createBallDrop({loadImage=defaultImage,makeCanvas=makeDefa
   const rgba=make(),rg=rgba.getContext('2d'),im=rg.createImageData(S,S);im.data.set(end.sourceRGBA);rg.putImageData(im,0,0);
   return {cells,canvas:end.canvas,sourceCanvas:rgba,center:end.center,radius:end.radius,palette:palette.slice(),pitch:P*scale,sourceView:60,alpha:end.sourceAlpha};
  }
- return {render,finalCells,palette,views:N};
+ return {render,finalCells,palette,views:N,dispose(){ball.dispose?.()}};
 }

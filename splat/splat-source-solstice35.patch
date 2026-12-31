@@ -1,0 +1,1266 @@
+diff --git a/splat/build-evidence.js b/splat/build-evidence.js
+index 69f496b..31f599f 100644
+--- a/splat/build-evidence.js
++++ b/splat/build-evidence.js
+@@ -1,7 +1,7 @@
+ /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
+ // On-demand identity checks; no audio access, extra fetches or frame probes during playback.
+ (()=>{
+- const build='solstice34-root', evidence={build,sceneBuild:null,manifest:null,state:null,contextEvents:[]};
++ const build='solstice35-root', evidence={build,sceneBuild:null,manifest:null,state:null,contextEvents:[]};
+  const buildEvidenceScriptURL=document.currentScript?.src||null;let currentGeometry=()=>null;const runtimeSnapshot=()=>({buildEvidenceScriptURL,sceneModuleURL:evidence.sceneModuleURL||null,geometry:currentGeometry()});const status=()=>document.getElementById('buildStatus');
+  const show=()=>{if(status())status().textContent=`V${build} · scene ${evidence.sceneBuild||'not reported'}`;};
+  const copy=x=>JSON.parse(JSON.stringify(x));
+diff --git a/splat/check.html b/splat/check.html
+index 5f4370e..5643fce 100644
+--- a/splat/check.html
++++ b/splat/check.html
+@@ -11,10 +11,14 @@ button:hover,a:hover,select:hover,#rehearse{color:#27c783}input{flex:1;min-width
+ #note{position:fixed;top:40%;left:10%;width:80%;text-align:center;pointer-events:none}#festivalMessage:empty{display:none}
+ @media(max-width:620px){nav,footer,#festivalControls{gap:10px;font-size:14px}select{max-width:43vw}#elapsed{display:none}}
+ :is(button,select,a,input):focus-visible{outline:2px solid #65eda7;outline-offset:3px}
++#festivalControls{z-index:4;background:#000b;gap:12px}
++#festivalControls input{min-width:70px;width:0}
++#festivalControls output{font-variant-numeric:tabular-nums}
++@media(max-width:540px){#festivalControls input{order:5;flex-basis:100%}#festivalControls{gap:6px 14px}}
+ </style></head><body>
+ <main id="stage"><canvas id="canvas" aria-label="Tap to hide or restore controls"></canvas></main>
+ <nav><select id="scene" aria-label="Scene"></select><select id="light" aria-label="Light" hidden></select><select id="renderLoad" aria-label="Rendering load" hidden><option value="auto">Automatic load</option><option value="reduced">Reduced load</option></select><a id="home" href="./">Splat</a><button id="full">Fullscreen</button></nav>
+ <p id="note" role="status">Loading…</p>
+ <footer><button id="pause">Pause</button><input id="seek" aria-label="Scene time" type="range" min="0" max="26" step=".05" value="0"><output id="elapsed"></output><span id="roomQuality" hidden aria-live="polite"></span><button id="next">Next</button><button id="rehearse" hidden>Start rehearsal</button></footer>
+-<div id="festivalControls" hidden><button id="festivalMessage"></button><button id="skipToYear">Midnight</button><button id="festivalMute">Mute</button><button id="festivalExit">Exit</button></div><audio id="audio"></audio>
+-<script type="module" src="./festival/check.mjs?v=solstice34"></script></body></html>
++<div id="festivalControls" hidden><button hidden id="reviewPause">Pause</button><input hidden id="reviewTime" aria-label="Silent rehearsal time in seconds from midnight" type="range" min="-60" max="168.1" step=".1"><output hidden id="reviewAt"></output><button hidden id="reviewReplay">Replay</button><button id="festivalMessage"></button><button id="skipToYear">Midnight</button><button id="festivalMute">Mute</button><button id="festivalExit">Exit</button></div><audio id="audio"></audio>
++<script type="module" src="./festival/check.mjs?v=solstice35"></script></body></html>
+diff --git a/splat/engine/composition.js b/splat/engine/composition.js
+index 45f76d7..e084a0c 100644
+--- a/splat/engine/composition.js
++++ b/splat/engine/composition.js
+@@ -165,7 +165,7 @@ export function normalFestivalLease(value){
+ }
+ export function createCompositionDirector(random = Math.random) {
+   const modelTreatments=createStudyTreatmentSelector();
+-  let lastMaterial=-Infinity,lastChoice=null,lastModel=-Infinity,round=0,lastBridgeSource=null,lastGardenSeed=null,lastBridgeAt=-Infinity,festivalOwner=null,festivalRoom=false,festivalOptics=false;
++  let lastMaterial=-Infinity,lastChoice=null,lastModel=-Infinity,lastAbstract=-Infinity,lastAbstractName=null,round=0,lastBridgeSource=null,lastGardenSeed=null,lastBridgeAt=-Infinity,festivalOwner=null,festivalRoom=false,festivalOptics=false;
+   // A nomination may fail to load. Only a visible, current-source receipt
+   // earns coverage; attempted names are merely a retry spread for this cycle.
+   const introduced=new Set(),attemptedModels=new Set();
+@@ -271,6 +271,17 @@ export function createCompositionDirector(random = Math.random) {
+     const sw=subjectWeights({profile,story,grid,exposure:subjectExposure,recent:subjectRecent,allowed:allowedSubjects});if(cueNow?.type==='drop'&&cueNow.families.includes('spatial')){const target=head?'room':'head';if(sw[target])sw[target]*=1.6;}
+     const subject=weighted(allowedSubjects,k=>sw[k],random);
+     subjectRecent=[subject,...subjectRecent].slice(0,4);subjectSelections[subject]++;baseShotDue=false;
++    // Two approved authored passages can take a bounded material lease from
++    // the very same director. Keep the captured source camera underneath.
++    // Only a renderer advertising the explicit capability can nominate them.
++    if(input.abstractMaterialsReady===true&&(head||room)&&!input.soloSubject&&!input.unsettled&&!input.busy&&!retainBase&&clock>=70&&clock-lastMaterial>=72&&clock-lastAbstract>=160&&subject==='abstract'){
++      const choices=['matter-atlas','night-print'].filter(k=>k!==lastAbstractName);
++      const name=weighted(choices,k=>k==='matter-atlas'?1+2*harmony:1+2*texture,random);
++      const p=directPlan(scene,'portrait','portrait',story,grid);p.length=name==='matter-atlas'?38:34;
++      subjectSelections[subject]--;subjectSelections[scene]++;subjectRecent[0]=scene;
++      lastAbstract=clock;lastAbstractName=name;
++      return clothPhrase(p,name,grid,story);
++    }
+     // A model study can replace an ordinary object slot, never a protected crossing.
+     if(input.materialsReady&&input.materialObjects?.length&&!input.soloSubject&&!input.unsettled&&!input.busy&&
+        !retainBase&&clock>=35&&clock-lastMaterial>=72&&clock-lastModel>=140&&
+@@ -384,7 +395,7 @@ export function createCompositionDirector(random = Math.random) {
+     }
+     else if(subject==='room')current=directPlan(subject,'subject','room');
+     if(current){current.opening=true;current.phase='enter';}return current;}
+-  function reset(){festivalOwner=null;festivalRoom=festivalOptics=false;lastModel=-Infinity;round=0;lastBridgeSource=null;lastGardenSeed=null;lastBridgeAt=-Infinity;introduced.clear();attemptedModels.clear();lastPresentedModel=null;lastPresentedModelId=null;lastPresentedLayout=lastPresentedLayoutId=null;lastMaterial=-Infinity;lastChoice=null;current=null;opticalTurn=0;lastOrdinarySky=null;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();pendingMotif=null;laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=cueDeferralDeadline=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
++  function reset(){festivalOwner=null;festivalRoom=festivalOptics=false;lastModel=-Infinity;lastAbstract=-Infinity;lastAbstractName=null;round=0;lastBridgeSource=null;lastGardenSeed=null;lastBridgeAt=-Infinity;introduced.clear();attemptedModels.clear();lastPresentedModel=null;lastPresentedModelId=null;lastPresentedLayout=lastPresentedLayoutId=null;lastMaterial=-Infinity;lastChoice=null;current=null;opticalTurn=0;lastOrdinarySky=null;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();pendingMotif=null;laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=cueDeferralDeadline=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
+     openingDue={ensemble:3+Math.floor(random()*3),celestial:3+Math.floor(random()*3),peel:5};
+     for(const k of families)debt[k]=deferred[k]=0;
+     for(const k in occupancy)occupancy[k]=0;
+diff --git a/splat/engine/passages.js b/splat/engine/passages.js
+index 36d488d..a8b5320 100644
+--- a/splat/engine/passages.js
++++ b/splat/engine/passages.js
+@@ -7,7 +7,7 @@ import {plan,cabinet,clamp} from './passage-plan.js';
+ import {postVS,surface,composite,nightPrint} from './passage-art.js';
+ 
+ // Ownership contract: supply a dedicated overlay canvas. Never borrow the scan GL context.
+-export function createPassages(canvas,seed=1,{nightPrintStudy=false,matterAtlasStudy=false,matterRaw=false}={}){
++export function createPassages(canvas,seed=1,{nightPrintStudy=false,matterAtlasStudy=false,matterRaw=false,ownedClock=false,maxSize=1600}={}){
+  const gl=canvas.getContext('webgl2',{alpha:false,depth:false,antialias:false});
+  if(!gl)throw Error('WebGL2 unavailable');
+  const director=plan(seed);
+@@ -30,7 +30,7 @@ export function createPassages(canvas,seed=1,{nightPrintStudy=false,matterAtlasS
+   targets=[];
+  }
+  function size(){
+-  const [w,h]=renderSize(canvas.clientWidth||innerWidth,canvas.clientHeight||innerHeight,devicePixelRatio,scale);
++  const [w,h]=renderSize(canvas.clientWidth||innerWidth,canvas.clientHeight||innerHeight,devicePixelRatio,scale,maxSize);
+   if(targets.length&&w===canvas.width&&h===canvas.height)return;
+   release();canvas.width=w;canvas.height=h;fade=2;
+   for(let i=0;i<(nightPrintStudy?4:3);i++){
+@@ -68,8 +68,8 @@ export function createPassages(canvas,seed=1,{nightPrintStudy=false,matterAtlasS
+  function bind(unit,tex){
+   gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);
+  }
+- function draw(ms,{bands=[0,0,0],accent=0,energy=0,tempo=0,confidence=0,phrase=false,reduce=false,paused=false,auto=true,cost=0}={}){
+-  if(!active||gl.isContextLost()||paused)return;
++ function draw(ms,{bands=[0,0,0],accent=0,energy=0,tempo=0,confidence=0,phrase=false,reduce=false,paused=false,auto=true,cost=0,ownedSeconds=null}={}){
++  if(!active||paused)return;if(gl.isContextLost()){if(ownedClock)throw Error("Passage context lost");return;}
+   const dt=frameSteps(ms).composition;
+   if(cost>0){
+    pressure=cost>29?Math.max(0,pressure)+1:cost<17?Math.min(0,pressure)-1:0;
+@@ -80,8 +80,9 @@ export function createPassages(canvas,seed=1,{nightPrintStudy=false,matterAtlasS
+   size();
+   const e=clamp(energy),silent=e<.018;
+   quiet=silent?quiet+dt:0;
+-  const step=reduce?0:dt*(silent?Math.max(0,1-quiet/1.6):1);
+-  if(matterOnly){
++  const step=reduce?0:dt*(silent&&!ownedClock?Math.max(0,1-quiet/1.6):1);
++  if(ownedClock&&Number.isFinite(ownedSeconds)){age=t=Math.max(0,ownedSeconds);}
++  else if(matterOnly){
+    // Silent by design; tied to visible presentation time, not tempo or diagnostic energy.
+    // Hold the endpoint; Randomize/Start deliberately replays from zero.
+    if(!reduce)age=Math.min(34,age+dt);
+@@ -119,6 +120,7 @@ export function createPassages(canvas,seed=1,{nightPrintStudy=false,matterAtlasS
+   gl.uniform1i(post.loc('previous'),0);gl.uniform1i(post.loc('current'),1);
+   gl.uniform2f(post.loc('blend'),clamp(fade/(reduce?2:1.45)),reduce?0:recipe.transition);
+   gl.drawArrays(gl.TRIANGLES,0,3);
++  if(ownedClock&&gl.getError()!==gl.NO_ERROR)throw Error("Passage frame rejected");
+   targets[0]=dest;targets[1]=prev;
+   return {recipe,age,t,scale,fade};
+  }
+diff --git a/splat/engine/review-next1-routes.js b/splat/engine/review-next1-routes.js
+index 3dc8160..0010821 100644
+--- a/splat/engine/review-next1-routes.js
++++ b/splat/engine/review-next1-routes.js
+@@ -184,7 +184,9 @@ function reverseWindow(side,start){
+    // than the uncaptured exterior. Positions, scale, phase and portrait endpoints
+    // remain the original reversed forward plan; only the view axis changes.
+    const retreat=mul(f.forward,-1),look=unit(sub(face,f.eye)),yaw=angles(retreat);
+-   const turnStart=fwd.marks.windowCenter+7,turnWeight=soft((turnStart-f.age)/10);
++   // Finish turning at the pane. The camera backs through the opening
++   // looking into the captured room, then follows the original portrait cue.
++   const turnStart=fwd.marks.windowCenter+11,turnWeight=soft((turnStart-f.age)/11);
+    const backing=direction([yaw[0]+(side<0?-1:1)*Math.PI*turnWeight,yaw[1]*(1-turnWeight)]);
+    const forward=mixGaze(backing,look,soft((crossing+3-f.age)/8));
+    return {...f,forward,aim:add(f.eye,mul(forward,2)),kind:f.values[3]>.50?'head':'room',targetKind:'head'};
+diff --git a/splat/engine/review-next1-scene.js b/splat/engine/review-next1-scene.js
+index 3c2d970..f7c75ff 100644
+--- a/splat/engine/review-next1-scene.js
++++ b/splat/engine/review-next1-scene.js
+@@ -36,7 +36,7 @@ import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
+ import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './review7-policy.js?v=84.55.14-ink1-review7-preview1';
+ import {faces,activeFace,validateSceneManifest} from './face-library.js?v=84.55.9-sponge1';
+ import {createBandLights,trioLights,createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './review-next1-knit1-mix.js?v=r5-c192223b8490';
+-import {createPassagePlan,openingHeadView,tableArrivalStart,tableArrivalGeometryMatches,miniRoomExpansionStart,miniRoomExpansionAim,miniRoomFullEye,doorwayArrivalStart,doorwayArrivalAim} from './review-next1-routes.js?v=solstice34';
++import {createPassagePlan,openingHeadView,tableArrivalStart,tableArrivalGeometryMatches,miniRoomExpansionStart,miniRoomExpansionAim,miniRoomFullEye,doorwayArrivalStart,doorwayArrivalAim} from './review-next1-routes.js?v=solstice35';
+ import {createCloudGuard} from './cloud-guard.js?v=84.54.3';
+ import {createGeometryDirector,createMaterialDirector,neutralGeometry,peelNeutral,peelRequest,verifyPeelProof,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=r5-35a195a294ac';
+ import {createMusicScore} from './music-score.js?v=solstice30';
+diff --git a/splat/engine/root-fallback-policy.mjs b/splat/engine/root-fallback-policy.mjs
+index c1dd538..d0c0a9d 100644
+--- a/splat/engine/root-fallback-policy.mjs
++++ b/splat/engine/root-fallback-policy.mjs
+@@ -2,4 +2,4 @@
+ export function rootFallbackURL(href){
+  try{const u=new URL(href);if(!['/splat/','/splat/index.html'].includes(u.pathname)||u.searchParams.has('safe')||u.searchParams.has('test'))return null;u.searchParams.set('safe','1');return u.href;}catch{return null;}
+ }
+-export function graphicsFallbackError(error){const text=String(error?.message||error||'');return /GPU allocation failed|exceeds GPU|GPU texture limit is too small|out of memory|WebGL2 is unavailable|Graphics context lost|Effect (?:texture|framebuffer) allocation failed|Effect framebuffer incomplete|Visual (?:texture|framebuffer|buffer) allocation failed|Subject (?:buffer|history) allocation failed|Invalid draw state|Frame submission failed/i.test(text);}
++export function graphicsFallbackError(error){const text=String(error?.message||error||'');return /GPU allocation failed|exceeds GPU|GPU texture limit is too small|out of memory|WebGL2 is unavailable|WebGL shader compilation failed|WebGL program link failed|Unsafe upload state|Graphics context lost|Effect (?:texture|framebuffer) allocation failed|Effect framebuffer incomplete|Visual (?:texture|framebuffer|buffer) allocation failed|Subject (?:buffer|history) allocation failed|Invalid draw state|Frame submission failed/i.test(text);}
+diff --git a/splat/engine/routes.js b/splat/engine/routes.js
+index 040e49b..ff2f72e 100644
+--- a/splat/engine/routes.js
++++ b/splat/engine/routes.js
+@@ -181,7 +181,9 @@ function reverseWindow(side,start){
+    // than the uncaptured exterior. Positions, scale, phase and portrait endpoints
+    // remain the original reversed forward plan; only the view axis changes.
+    const retreat=mul(f.forward,-1),look=unit(sub(face,f.eye)),yaw=angles(retreat);
+-   const turnStart=fwd.marks.windowCenter+7,turnWeight=soft((turnStart-f.age)/10);
++   // Finish turning at the pane. The camera backs through the opening
++   // looking into the captured room, then follows the original portrait cue.
++   const turnStart=fwd.marks.windowCenter+11,turnWeight=soft((turnStart-f.age)/11);
+    const backing=direction([yaw[0]+(side<0?-1:1)*Math.PI*turnWeight,yaw[1]*(1-turnWeight)]);
+    const forward=mixGaze(backing,look,soft((crossing+3-f.age)/8));
+    return {...f,forward,aim:add(f.eye,mul(forward,2)),kind:f.values[3]>.50?'head':'room',targetKind:'head'};
+diff --git a/splat/engine/scene.js b/splat/engine/scene.js
+index 7dc30cf..6247822 100644
+--- a/splat/engine/scene.js
++++ b/splat/engine/scene.js
+@@ -2,7 +2,7 @@ import {opticalImpactRole} from './peak-impact.js?v=solstice32';
+ import {createProtectedOpticalHandoff} from './protected-optical-handoff.js?v=solstice34';
+ import {foregroundSourceGap,boundedFrameGapEnabled} from './foreground-source-gap.mjs?v=solstice28';
+ import {cameraAt as festivalCameraAt} from '../festival/camera-contract.mjs?v=solstice22';
+-import {rootFallbackURL,graphicsFallbackError} from './root-fallback-policy.mjs?v=solstice28';
++import {rootFallbackURL,graphicsFallbackError} from './root-fallback-policy.mjs?v=solstice35';
+ import {rootRenderProfile,rootRenderCap,renderLoadMode,setRenderLoadMode} from './root-quality.mjs?v=solstice28';
+ import {densityEnabled,densitySourceId,densityStamp,densityGains} from './object-density-study.js?v=solstice22';
+ import {naturalHeadGrade,guidedRoomAdditive,calmCapturedGrade} from './head-pigment-policy.js?v=solstice34';
+@@ -16,7 +16,7 @@ import {rootV39Selection,verifyRootV39Load} from './root-v39-study.js?v=solstice
+  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
+  * See LICENSE.txt and source.html. No warranty. */
+ import {unlockTest,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope} from './visual-test.js?v=solstice34';
+-import {createCompositionDirector,createVisualTransport,chooseOpeningSubject,tapestryVisualSource} from './composition.js?v=solstice34';
++import {createCompositionDirector,createVisualTransport,chooseOpeningSubject,tapestryVisualSource} from './composition.js?v=solstice35';
+ import {createEffects} from './effects.js?v=solstice34';
+ import {createRootDirectionalMosh} from './root-directional-mosh.js?v=solstice22';
+ import {rootDirectionalEnabled,ROOT_DIRECTIONAL_STEP,rootDirectionalSource} from './root-directional-gate.js?v=solstice22';
+@@ -25,7 +25,7 @@ import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
+ import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './policy.js?v=solstice34';
+ import {faces,activeFace,validateSceneManifest} from './face-library.js?v=84.55.9-sponge1';
+ import {createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './scene-mix.js?v=r5-35a195a294ac';
+-import {createPassagePlan,openingHeadView} from './routes.js?v=solstice34';
++import {createPassagePlan,openingHeadView} from './routes.js?v=solstice35';
+ import {createCloudGuard} from './cloud-guard.js?v=84.54.3';
+ import {createGeometryDirector,createMaterialDirector,neutralGeometry,peelNeutral,peelRequest,verifyPeelProof,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=r5-35a195a294ac';
+ import {createMusicScore} from './music-score.js?v=solstice30';
+@@ -35,7 +35,7 @@ import {createPaletteTransition,openingProgress,slew,portraitArrival,createEffec
+ import {createLightRig,lightFrame} from './lighting.js?v=solstice11';
+ import {createPaletteDeck,paletteRoles} from './wada.js?v=84.54.3';
+ import {createArtDirection,musicalProfile,choosePalette,gradeRoles,recipeAffinity,createMusicalPaletteClock} from './art-direction.js?v=solstice30';
+-import {createObjectDirector,presentedObjectFade} from './objects.js?v=solstice17';
++import {createObjectDirector,presentedObjectFade} from './objects.js?v=solstice35';
+ import {createCameraMotion,createCameraIntent,openingCameraPose,checkedPassageStep,windowGapRecovery,windowLeaseRefreshDue,protectedAbstraction,routePace,frameVisibility,createVisibilityWatch} from './camera-motion.js?v=solstice22';
+ import {soloRoutes,selectSoloRoute,soloFiles,soloTestSteps,soloObjectOptions,soloObjectFrame} from './solo-route.js?v=84.55.9-sponge1';
+ const solo=selectSoloRoute(location.pathname);
+@@ -50,7 +50,7 @@ const objectDirector={
+  }
+ };
+ const selectScopedTests=(category='preview',subject='head')=>solo?soloTestSteps(solo,category,selectTestSteps):selectTestSteps(category,subject);
+-window.splatBuildEvidence?.scene?.('solstice34-root',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
++window.splatBuildEvidence?.scene?.('solstice35-root',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
+ const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
+ let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
+ const masterDirector=createCompositionDirector(), readTransport=createVisualTransport();
+@@ -742,8 +742,8 @@ function ordinaryMoshOwner(){
+ }
+ function compressionPrintActive(){const step=testState?.step;return !!(compressionPrintStudy&&testRun&&testState?.running&&!testState.finished&&!document.hidden&&step&&[19,25].includes(step.fx)&&step.scene!=='auto'&&!step.sourceInspection&&!step.openingDemo&&!introActive&&!manualMode&&!paused&&!reduce&&!passage&&!passageRecovery&&!sceneState.changing&&!subjectFx.active&&registrationResidentCurrent());}
+ function post(now,pal){if(testState?.step.sourceInspection||guidedParticleStep(testState?.step)&&!introActive&&!passage&&!passageRecovery){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,sceneTarget.fb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,cv.width,cv.height,0,0,cv.width,cv.height,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);historyValid=false;laneHistoryValid=false;effects?.reset();return;}const postWeights=subjectFx.active?subjectFx.global:fxWeights;const fogLevel=(!testState?.step.lightOnly&&!testState?.step.sourceInspection&&!introActive&&!paused&&!reduce&&visual.name!=='Still'&&$('lighting').checked)?fxValue('glow')*(.12+.18*(visual.arch?.[1]||0))*(manualMode?1:openingBuild()):0;const enabled=(!introActive||introTime>6)&&!testState?.step.openingDemo&&!(testState?.step.clean&&testState.step.fx==null)&&!paused&&!reduce&&visual.name!=='Still'&&(musicStory.space>.015||musicStory.color>.015||musicStory.light>.015||beatAccent>.015||bassIllumination>.015||fxWeights.some(x=>x>.002)||glitchColorDrift>.002||($('trails').checked&&visual.echo>.015)||(!introActive&&fxValue('grainLayer')>.002)||fogLevel>.002);if(!enabled){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,sceneTarget.fb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,cv.width,cv.height,0,0,cv.width,cv.height,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);historyValid=false;effects?.reset();return;}const out=historyTargets[1-historyIndex];gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,out.fb);gl.useProgram(postProgram);const compressionPrint=compressionPrintActive();gl.uniform1f(u(postProgram,'compressionPrintStudy'),compressionPrint?1:0);gl.bindVertexArray(postVao);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,sceneTarget.tex);gl.uniform1i(u(postProgram,'frameTex'),3);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,historyTargets[historyIndex].tex);gl.uniform1i(u(postProgram,'historyTex'),4);gl.uniform2f(u(postProgram,'pixel'),1/cv.width,1/cv.height);gl.uniform1fv(u(postProgram,'fx[0]'),postWeights.subarray(0,41));for(const [k,v] of Object.entries({foldSeed,foldZoom:Math.pow(2,fxValue('foldZoom')*3),foldDepth:1+fxValue('foldDepth')*4,foldSymmetry:2+Math.round(fxValue('foldSymmetry')*10)}))gl.uniform1f(u(postProgram,k),v);const f=cv.height/(2*Math.tan(camera.fov*Math.PI/360));uniforms(postProgram,basis(),[f,f]);uploadLightFrame(postProgram);for(const k of ['tintA','tintB','tintC'])gl.uniform3fv(u(postProgram,k),pal[k].map(v=>mix(1,v,fxValue('color'))));gl.uniform4fv(u(postProgram,'beatBands'),lightAudio);const values={beatPush:musicStory.space*(introActive?0:openingBuild())*($('gentle').checked?.35:1),fogLevel,fogRoom:sceneMix[1]*(1-.75*sceneMix[3])*(1-rawAmount())*globalThis.SplatGeometry.roomSupport(geometry.roomShape,celestial.values[1])*(1-smoothstep(.02,.35,Math.max(Math.abs(geometry.architecture?.[1]||0),Math.abs(roomWarpAmount()),Math.abs(geometry.roomField?.[0]||0),Math.abs(geometry.roomField?.[1]||0),...geometry.roomMatrix.map((v,i)=>Math.abs(v-globalThis.SplatGeometry.identity[i]))))),t:phase,echo:$('trails').checked&&$('glitchStyle').value==='auto'?visual.echo:0,vanish:0,historyReady:historyValid&&!passage&&!sceneState.changing?1:0,aspect:cv.width/cv.height,colorDrift:driftUniform(),drive:musicArc*(manualMode?1:openingBuild()),kick:musicStory.space*(manualMode?1:openingBuild()),snare:musicStory.register*(manualMode?1:openingBuild()),hats:musicStory.strand*(manualMode?1:openingBuild()),fxSeed,grainAmount:Math.max(fxValue('grainLayer'),!introActive&&!manualMode&&$('autoPhases').checked?fxValue('glitchAmount')*(.18+.20*audioFrame.b[2])*openingBuild():0)};for(const [k,v] of Object.entries(values))gl.uniform1f(u(postProgram,k),v);gl.drawArrays(gl.TRIANGLES,0,3);effects.render(out.tex,postWeights,{compressionPrintStudy:compressionPrint,moshOwner:ordinaryMoshOwner(),performance:gpuFrameMs,seed:fxSeed,time:phase,clock:testRun||manualMode?now*.001:(audibleFrame?.time??now*.001),renderClock:now*.001,history:historyValid&&!passage&&!sceneState.changing,glyphContinuity:!passage&&!sceneState.changing&&!introActive&&(!!testRun||manualMode||!audibleFrame?.jump),manual:$('glitchStyle').value!=='auto'||manualMode||testState?.step.fx!=null,section:scoreSerial,beatSaturation:clamp(musicStory.color*1.55+('auto'===$('glitchStyle').value&&!manualMode&&$('autoPhases').checked?.18*(intent.color-.25):0))*(introActive?0:openingBuild())*($('gentle').checked?.35:1),beatIllumination:Math.max(bassIllumination,clamp(musicStory.light*1.50+(!manualMode&&$('autoPhases').checked?.14*intent.anticipation:0)))*(introActive?0:openingBuild())*($('gentle').checked?.35:1),room:sceneTarget.tex,anchor:!manualMode&&$('glitchStyle').value==='auto'?(1-sceneMix[3])*(visual.arch?.[3]||0)*fxValue('glitchAmount')/.75*(.20+.80*easeSine((openingAge-100)/32)):0,roomArt:visual.arch||[0,0,0,0],colors:[pal.tintA,pal.tintB,pal.tintC]});historyIndex=1-historyIndex;historyValid=!passage&&!sceneState.changing&&visual.vanish<.95&&(introActive?introTime>8:visual.shape<.78);gl.enable(gl.BLEND);}
+-function shader(type,source){const s=gl.createShader(type); gl.shaderSource(s,source); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); return s;}
+-function link(a,b){const p=gl.createProgram(),v=shader(gl.VERTEX_SHADER,a),f=shader(gl.FRAGMENT_SHADER,b); gl.attachShader(p,v); gl.attachShader(p,f); gl.linkProgram(p); gl.deleteShader(v); gl.deleteShader(f); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); return p;}
++function shader(type,source){const s=gl.createShader(type); gl.shaderSource(s,source); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw Error('WebGL shader compilation failed: '+gl.getShaderInfoLog(s)); return s;}
++function link(a,b){const p=gl.createProgram(),v=shader(gl.VERTEX_SHADER,a),f=shader(gl.FRAGMENT_SHADER,b); gl.attachShader(p,v); gl.attachShader(p,f); gl.linkProgram(p); gl.deleteShader(v); gl.deleteShader(f); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw Error('WebGL program link failed: '+gl.getProgramInfoLog(p)); return p;}
+ const loc=new Map(); function u(p,n){ let m=loc.get(p); if(!m){m=new Map(); loc.set(p,m);} if(!m.has(n)) m.set(n,gl.getUniformLocation(p,n)); return m.get(n); }
+ let activeLightFrame=null,passageScreenSpill=0,roomCloudRetired=false;
+ function automaticPostSourceGrade(){
+@@ -1027,8 +1027,8 @@ function experimentActiveForDrift(){return !!solo;}
+ 
+ if(!test&&!solo&&$('rehearse')){
+  try{
+-  festival=(await import('../festival/player.mjs?v=solstice34')).install();
+-  materials=(await import('../festival/materials.mjs?v=solstice34')).createMaterials();
++  festival=(await import('../festival/player.mjs?v=solstice35')).install();
++  materials=(await import('../festival/materials.mjs?v=solstice35')).createMaterials();
+   cv.addEventListener('webglcontextlost',()=>{festival?.leave();materials?.retire?.(masterPlan);materials?.hide()});
+  }catch(e){console.warn('Optional scenes unavailable',e);$('rehearse').hidden=true}
+ }
+@@ -1073,7 +1073,7 @@ function loop(now){
+     const hardSettled=(solo||objectFrame.slots.every(s=>s.opacity<.02))&&ensemble.strength<.035&&celestial.amount<.025;
+     const settled=hardSettled&&(visual?.shape||0)<.12&&geometry.peel<.035&&!cloudGuard.active()&&geometry.headField.every(v=>Math.abs(v)<.10)&&geometry.roomField.every(v=>Math.abs(v)<.10)&&Math.abs(geometry.architecture[1])<.04;
+     if(!masterPlan||!masterEffectAffinity)masterEffectAffinity=effectProfiles.map((p,k)=>effectAffinity(k,artProfile));
+-    masterPlan=masterDirector.update(publicCloudOpening&&introActive?0:audibleElapsed,{materialsReady:!!materials,materialObjects:materials?.objects,enabled:masterAuto,available:available&&!(starterBridgeAge>0&&(openingBridgeProof?.mode==='fallback-armed'||!openingBridgeProof&&masterPlan?.opening&&masterPlan.age>=masterPlan.length*.55)),busy:!!passage||sceneState.changing,settled,hardSettled,spatialReady:settled&&!orbitAnchor,
++    masterPlan=masterDirector.update(publicCloudOpening&&introActive?0:audibleElapsed,{materialsReady:!!materials,abstractMaterialsReady:!!materials&&publicRenderProfile?.mode!=='reduced'&&!windowsDesktop&&gpuFrameMs<30,materialObjects:materials?.objects,enabled:masterAuto,available:available&&!(starterBridgeAge>0&&(openingBridgeProof?.mode==='fallback-armed'||!openingBridgeProof&&masterPlan?.opening&&masterPlan.age>=masterPlan.length*.55)),busy:!!passage||sceneState.changing,settled,hardSettled,spatialReady:settled&&!orbitAnchor,
+       scene:sceneKind,soloSubject:solo?.subject,canNavigate:!solo&&$('autoMove').checked,subjectVisibility:{head:(sortedSubjects.head>0?1:0)*sceneMix[3]*(1-presentedFade[0])*(1-Math.max(geometry.headShape,celestial.values[0])),room:(sortedSubjects.room>0?1:0)*sceneMix[1]*(1-Math.max(geometry.roomShape,celestial.values[1])),ball:(sortedSubjects.objects>0?1:0)*Math.max(0,...objectFrame.slots.filter(s=>s.group===11).map(s=>s.opacity)),can:(sortedSubjects.objects>0?1:0)*Math.max(0,...objectFrame.slots.filter(s=>s.group===12).map(s=>s.opacity)),sponge:(sortedSubjects.objects>0?1:0)*Math.max(0,...objectFrame.slots.filter(s=>s.group===14).map(s=>s.opacity)),cheese:(sortedSubjects.objects>0?1:0)*Math.max(0,...objectFrame.slots.filter(s=>s.group===13).map(s=>s.opacity)),abstract:Math.max(sceneMix[3]*Math.max(geometry.headShape,celestial.values[0]),sceneMix[1]*Math.max(geometry.roomShape,celestial.values[1]))},maxCopies:copyCapacity(),pileReady:sceneKind==='head'&&budget>=headPointCount+96*1000,largeEnsembles:headPointBudget>=5*headPointCount,story:musicStory,profile:artProfile,grid:audibleFrame.grid,
+       time:audibleFrame.time,track:trackThemeKey,motif:audioFrame.section?.motifId??audioFrame.section?.id??null,jump:audibleFrame.jump,effectAffinity:masterEffectAffinity,portraitOpticalBias:automaticPostSourceGrade()&&$('roomPalette').value==='auto'&&!introActive&&!passage&&!passageRecovery&&!sceneState.changing&&!paused&&!reduce&&!document.hidden&&!festivalLease,
+       layers:ensemble.strength,abstract:Math.max(visual?.shape||0,celestial.amount),cloudReady:cloudGuard.status()!=='recovery',festivalLease});
+diff --git a/splat/festival/abstract-material.mjs b/splat/festival/abstract-material.mjs
+new file mode 100644
+index 0000000..9ab7f1d
+--- /dev/null
++++ b/splat/festival/abstract-material.mjs
+@@ -0,0 +1,41 @@
++// Same approved procedural renderer, driven by the current material lease.
++import {createPassages} from '../engine/passages.js?v=solstice35';
++const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
++export async function createAbstractMaterial(name,seed=41){
++ if(!['matter-atlas','night-print'].includes(name))throw Error('Unknown abstract material');
++ const canvas=document.createElement('canvas'),out=document.createElement('canvas'),sample=document.createElement('canvas');
++ const g=out.getContext('2d'),sg=sample.getContext('2d',{willReadFrequently:true});
++ const stage=createPassages(canvas,seed,{nightPrintStudy:name==='night-print',matterAtlasStudy:name==='matter-atlas',ownedClock:true,maxSize:640});
++ stage.choose(.35,name==='matter-atlas'?0:1);
++ let last=null,cost=0,retired=false;
++ function draw(t,w,h,source,plan={}){
++  if(retired)throw Error('Abstract material retired');
++  const u=clamp(plan.materialProgress??t/34),local=u*34,dt=last===null?0:Math.max(0,Math.min(.20,local-last));
++  const measured=Number.isFinite(plan.materialProgress);
++  const pressure=measured?clamp(plan.pressure||0):0,thread=measured?clamp(plan.thread||0):0,warmth=measured?clamp(plan.warmth||0):0;
++  const start=performance.now();
++  const receipt=stage.draw(dt*1000,{energy:pressure,bands:[pressure,warmth,thread],accent:pressure,auto:false,ownedSeconds:local,cost});
++  cost=performance.now()-start;last=local;if(!receipt||!canvas.width||!canvas.height)throw Error('Abstract source not presented');
++  const W=canvas.width,H=canvas.height;
++  // Entry and recovery use original source luminance and a stable counted
++  // cell order. The procedural plate owns only cells that have been handed
++  // to it; there is never a second independent scene clock or invented scan.
++  if(!source||!measured)return canvas;
++  const amount=smooth(u/.17)*smooth((1-u)/.17);
++  if(amount<=.001)return source;
++  if(amount>=.999)return canvas;
++  if(out.width!==W||out.height!==H){out.width=W;out.height=H;}
++  g.drawImage(canvas,0,0,W,H);
++  const step=Math.max(4,Math.round(Math.min(W,H)/62)),cols=Math.ceil(W/step),rows=Math.ceil(H/step);
++  sample.width=cols;sample.height=rows;sg.drawImage(source,0,0,cols,rows);const d=sg.getImageData(0,0,cols,rows).data;
++  g.save();g.beginPath();
++  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
++   const k=4*(y*cols+x),l=(.2126*d[k]+.7152*d[k+1]+.0722*d[k+2])/255;
++   const rank=.14+.68*(.74*l+.26*(.5+.5*Math.sin(x*.31+y*.16)));
++   if(amount<rank)g.rect(x*step,y*step,step,step);
++  }
++  g.clip();g.drawImage(source,0,0,W,H);g.restore();return out;
++ }
++ draw.dispose=()=>{if(retired)return;retired=true;stage.dispose();canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();};
++ return draw;
++}
+diff --git a/splat/festival/ball-drop.mjs b/splat/festival/ball-drop.mjs
+index 93bd2f0..f7a3552 100644
+--- a/splat/festival/ball-drop.mjs
++++ b/splat/festival/ball-drop.mjs
+@@ -13,7 +13,7 @@ const defaultImage=async(url,expected)=>{const r=await fetch(url,{cache:'no-cach
+ export async function createBallDrop({loadImage=defaultImage,makeCanvas=makeDefault,baseURL=new URL('./frames/',import.meta.url),mode='desktop',cpuJersey=false}={}){
+  if(!VIEW[mode])throw Error('invalid room camera mode');
+  const make=(w=S,h=S)=>{const c=makeCanvas();c.width=w;c.height=h;return c};
+- const ball=await (await import('./scan.mjs?v=solstice34')).scan('ball');
++ const ball=await (await import('./scan.mjs?v=solstice35')).scan('ball');
+  const palette=['0b1b19','225a48','8aabc0','cf9b54','ede1bf','f9eac2'],colors=palette.map(rgb),atlas=makeJerseyAtlas(P,palette,makeCanvas),grid=jerseyGrid(S,S,P);
+  // Reduced rendering can retain the actual atlas in CPU memory once; the
+  // ordinary Canvas path remains unchanged. Source alpha is restored below.
+@@ -88,5 +88,5 @@ export async function createBallDrop({loadImage=defaultImage,makeCanvas=makeDefa
+   const rgba=make(),rg=rgba.getContext('2d'),im=rg.createImageData(S,S);im.data.set(end.sourceRGBA);rg.putImageData(im,0,0);
+   return {cells,canvas:end.canvas,sourceCanvas:rgba,center:end.center,radius:end.radius,palette:palette.slice(),pitch:P*scale,sourceView:60,alpha:end.sourceAlpha};
+  }
+- return {render,finalCells,palette,views:N};
++ return {render,finalCells,palette,views:N,dispose(){ball.dispose?.()}};
+ }
+diff --git a/splat/festival/ball-provider.mjs b/splat/festival/ball-provider.mjs
+index 194fd55..50ac096 100644
+--- a/splat/festival/ball-provider.mjs
++++ b/splat/festival/ball-provider.mjs
+@@ -1,5 +1,7 @@
+-import {createBallDrop} from './ball-drop.mjs?v=solstice34';
++import {createBallDrop} from './ball-drop.mjs?v=solstice35';
+ export function createBallProvider({cpuJersey=false}={}){
+- const a=new Map(),mode=(w,h)=>w>=h?'desktop':'portrait';
+- return {async ensure(w,h){let m=mode(w,h);if(!a.has(m))a.set(m,await createBallDrop({mode:m,cpuJersey}))},ready:(w,h)=>a.has(mode(w,h)),render:(t,w,h)=>a.get(mode(w,h)).render(t,w,h),finalCells:(w,h)=>a.get(mode(w,h)).finalCells(w,h)}
++ const a=new Map(),loading=new Map();let retired=false;const mode=(w,h)=>w>=h?'desktop':'portrait';
++ return {async ensure(w,h){let m=mode(w,h);if(retired)throw Error('Ball provider retired');if(a.has(m))return;
++ if(!loading.has(m))loading.set(m,createBallDrop({mode:m,cpuJersey}).then(v=>{if(retired){v.dispose?.();throw Error('Ball provider retired')}a.set(m,v)}).finally(()=>loading.delete(m)));
++ return loading.get(m)},ready:(w,h)=>a.has(mode(w,h)),render:(t,w,h)=>a.get(mode(w,h)).render(t,w,h),finalCells:(w,h)=>a.get(mode(w,h)).finalCells(w,h),dispose(){retired=true;for(const v of a.values())v.dispose?.();a.clear();}}
+ }
+\ No newline at end of file
+diff --git a/splat/festival/check.mjs b/splat/festival/check.mjs
+index d7bd85d..ec1c6bc 100644
+--- a/splat/festival/check.mjs
++++ b/splat/festival/check.mjs
+@@ -1,10 +1,10 @@
+ import {renderLoadMode,setRenderLoadMode} from '../engine/root-quality.mjs?v=solstice28';
+-import {objectNames,loadObject} from './objects.mjs?v=solstice34';
+-import {garden,knit} from './materials.mjs?v=solstice34';
++import {objectNames,loadObject} from './objects.mjs?v=solstice35';
++import {garden,knit} from './materials.mjs?v=solstice35';
+ import {cameraAt} from './camera-contract.mjs?v=solstice22';
+ import {roomLooks} from '../engine/lighting.js?v=solstice11';
+ const $=s=>document.getElementById(s),menu=$('scene'),seek=$('seek'),light=$('light'),note=$('note'),c=$('canvas'),g=c.getContext('2d');
+-const names={midnight:'Midnight',nye:'Full countdown',stitch:'Stitch · room',tapestry:'Tapestry · standalone','room-tapestry':'Room → tapestry','ball-tapestry':'Ball → tapestry',hand:'Hand',room:'Room · orbit',lighting:'Room · lighting',panel:'Embroidered panel',telegraph:'Telegraph',orchid:'Orchid',chair:'Chair',vase:'Porcelain beaker',shell:'Shell',coral:'Coral',fossil:'Fossil',refrigerator:'Refrigerator',mansion:'Carnegie Mansion',berlin:'Berlin factory hall',headlamp:'Locomotive headlamp',church:'Prague church entry',jar:'Medieval glazed jar',interior:'Ruined building interior',hammer:'Steam hammer',wall:'Medieval masonry wall',stump:'Woodland stump',tower:'Hexenturm tower interior',coat:'Pieniny sukmana coat'};
++const names={'matter-atlas':'Matter Atlas','night-print':'Night Print',midnight:'Midnight',nye:'Full countdown',stitch:'Stitch · room',tapestry:'Tapestry · standalone','room-tapestry':'Room → tapestry','ball-tapestry':'Ball → tapestry',hand:'Hand',room:'Room · orbit',lighting:'Room · lighting',panel:'Embroidered panel',telegraph:'Telegraph',orchid:'Orchid',chair:'Chair',vase:'Porcelain beaker',shell:'Shell',coral:'Coral',fossil:'Fossil',refrigerator:'Refrigerator',mansion:'Carnegie Mansion',berlin:'Berlin factory hall',headlamp:'Locomotive headlamp',church:'Prague church entry',jar:'Medieval glazed jar',interior:'Ruined building interior',hammer:'Steam hammer',wall:'Medieval masonry wall',stump:'Woodland stump',tower:'Hexenturm tower interior',coat:'Pieniny sukmana coat'};
+ for(const [key,label] of Object.entries(names))menu.add(new Option(label,key));
+ const params=new URLSearchParams(location.search),key=params.get('scene'),name=Object.hasOwn(names,key)?key:'midnight';
+ const berlinInterior=name==='berlin'&&params.getAll('interiorView').length===1&&params.get('interiorView')==='1';
+@@ -15,7 +15,7 @@ menu.onchange=()=>go(menu.value);$('next').onclick=()=>go(menu.options[(menu.sel
+ $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+ if(!document.fullscreenEnabled)$('full').hidden=true;
+ c.onclick=()=>{if(!$('rehearse').hidden)return;document.body.classList.toggle('clean')};
+-const nye=['midnight','nye'].includes(name),sourceTapestry=['room-tapestry','ball-tapestry'].includes(name),duration=sourceTapestry?38:name==='tapestry'?64:['room','lighting','stitch'].includes(name)?60:26;
++const nye=['midnight','nye'].includes(name),sourceTapestry=['room-tapestry','ball-tapestry'].includes(name),duration=['matter-atlas','night-print'].includes(name)?34:sourceTapestry?38:name==='tapestry'?64:['room','lighting','stitch'].includes(name)?60:26;
+ let paused=matchMedia('(prefers-reduced-motion: reduce)').matches||name==='lighting',time=sourceTapestry?0:name==='lighting'?26:paused?6:0,dirty=true;
+ function toggle(){if(mansionInterior&&paused&&time>=duration){time=0;dirty=true}paused=!paused;$('pause').textContent=paused?'Play':'Pause'}
+ $('pause').textContent=paused?'Play':'Pause';$('pause').onclick=toggle;seek.max=duration;
+@@ -26,7 +26,7 @@ async function setup(){
+  if(nye){
+   const load=$('renderLoad');load.hidden=false;load.value=renderLoadMode(params);load.onchange=()=>{history.replaceState(null,'',setRenderLoadMode(load.value));note.textContent=load.value==='reduced'?'Reduced: smaller buffers and legacy room.':'Automatic load.';};
+   for(const id of ['pause','seek','elapsed','next'])$(id).hidden=true;
+-  const {install}=await import('./player.mjs?v=solstice34');
++  const {install}=await import('./player.mjs?v=solstice35');
+   const [{yearTargetCells},{makeJerseyAtlas},{yearPalette}]=await Promise.all([import('./numerals.mjs?v=solstice33'),import('../nye-preview/jersey-atlas.js'),import('../nye-preview/night-palette.mjs')]);
+   function poster(){
+    const w=c.width=Math.max(420,Math.min(1440,innerWidth)),h=c.height=Math.max(340,Math.round(w*innerHeight/innerWidth));
+@@ -42,20 +42,32 @@ async function setup(){
+   return
+  }
+  let draw,phaseAt=null;
+- if(sourceTapestry){const {createTapestryRehearsal,tapestryPhase}=await import('./tapestry-rehearsal.mjs?v=solstice34');draw=await createTapestryRehearsal(name==='room-tapestry'?'room':'ball');phaseAt=tapestryPhase;}
++ if(sourceTapestry){const {createTapestryRehearsal,tapestryPhase}=await import('./tapestry-rehearsal.mjs?v=solstice35');draw=await createTapestryRehearsal(name==='room-tapestry'?'room':'ball');phaseAt=tapestryPhase;}
++ else if(['matter-atlas','night-print'].includes(name)){draw=await (await import('./abstract-material.mjs?v=solstice35')).createAbstractMaterial(name,41);}
+  else if(objectNames.includes(name))draw=await loadObject(name,{interiorPassage:mansionInterior});
+- else if(name==='hand'){const hand=await (await import('./hand.mjs')).loadHand();draw=t=>hand.draw(t)}
++ else if(name==='hand'){const hand=await (await import('./hand.mjs?v=solstice35')).loadHand();draw=t=>hand.draw(t)}
+  else if(name==='tapestry')draw=await garden();
+  else{
+-  const render=await (await import('./scan.mjs?v=solstice34')).scan('room'),stitch=name==='stitch'?await knit():null;
++  const {scan}=await import('./scan.mjs?v=solstice35'),requestFine=name==='room'&&params.get('nyeFineRoom')==='1';
++  let render=await scan('room',{fineRoom:requestFine,reducedRoomCulling:renderLoadMode(params)==='reduced'||params.get('safe')==='1'}),recovering=false,lastFrame=null;
++  const stitch=name==='stitch'?await knit():null;
++  if(requestFine){const badge=$('roomQuality');badge.hidden=false;badge.textContent=render.gaussian?'High detail · V39':'Legacy source';}
+   if(name==='lighting'){
+    if(render.software)throw Error('The lighting comparison needs WebGL2. Choose Room · orbit for software playback.');
+    light.hidden=false;light.add(new Option('Source','-1'));roomLooks.forEach((l,i)=>light.add(new Option(l.name,i)));light.onchange=()=>dirty=true
+   }
+   draw=(t,w,h,_,score)=>{
+    const cam=cameraAt(t,w>=h?'desktop':'portrait'),scale=Math.min(1,820/Math.max(w,h));
+-   const frame=render(Math.round(w*scale),Math.round(h*scale),cam.eye,cam.forward,60,light.hidden?-1:+light.value);
+-   return stitch?stitch(t,w,h,frame,score):frame
++   if(recovering)return lastFrame;
++   try{
++    const frame=render(Math.round(w*scale),Math.round(h*scale),cam.eye,cam.forward,60,light.hidden?-1:+light.value);
++    if(!lastFrame)lastFrame=document.createElement('canvas');
++    lastFrame.width=frame.width;lastFrame.height=frame.height;lastFrame.getContext('2d').drawImage(frame,0,0);
++    return stitch?stitch(t,w,h,frame,score):frame;
++   }catch(e){if(!lastFrame||!render.gaussian)throw e;
++    recovering=true;render.dispose?.();scan('room',{fineRoom:false,reducedRoomCulling:true}).then(next=>{render=next;recovering=false;dirty=true;$('roomQuality').textContent='Legacy source · fallback'}).catch(()=>{$('roomQuality').textContent='Holding source · retry by reload'});
++    return lastFrame;
++   }
+   }
+  }
+  note.textContent='';let last=0;
+@@ -66,7 +78,9 @@ async function setup(){
+    last=now;dirty=false;seek.value=time;$('elapsed').value=Math.floor(time)+' / '+duration+'s'+(phaseAt?' · '+phaseAt(time):'');
+    const w=innerWidth,h=innerHeight,scale=Math.min(1,960/Math.max(w,h)),W=Math.round(w*scale),H=Math.round(h*scale);
+    if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+-   const image=draw(time,w,h,null,{pressure:.48,thread:.7,studyInterior:berlinInterior||towerInterior});
++   let image;
++   try{image=draw(time,w,h,null,{pressure:.48,thread:.7,studyInterior:berlinInterior||towerInterior});}catch(e){paused=true;$('pause').textContent='Play';note.textContent=e.message;requestAnimationFrame(tick);return}
++   if(!image?.width||!image.height){dirty=true;requestAnimationFrame(tick);return;}
+    g.fillStyle='#0b0910';g.fillRect(0,0,W,H);
+    const f=Math.min(W/image.width,H/image.height),sw=name==='hand'?image.width*f:W,sh=name==='hand'?image.height*f:H;
+    g.drawImage(image,(W-sw)/2,(H-sh)/2,sw,sh);c.dataset.scene=name;if(mansionInterior){const r=draw.receipt();c.dataset.mansionInterior='source corridor';c.dataset.mansionTime=String(time);c.dataset.mansionEye=r.sourceEye.join(',');c.dataset.mansionOwned=String(r.uniqueOwnedRows);c.dataset.mansionCoverage=String(r.coverageRatio);c.dataset.mansionPhase=r.phase;}if(phaseAt){c.dataset.phase=phaseAt(time);c.dataset.tapestryTime=String(time);c.dataset.tapestrySource=name==='room-tapestry'?'V39 room':'Soccer ball';if(name==='room-tapestry'&&draw.roomQuality){const q=draw.roomQuality;c.dataset.roomQuality=q.mode;c.dataset.qualityReason=q.reason;const badge=$('roomQuality');badge.hidden=false;badge.title='V39 source: '+q.reason;badge.textContent=q.reason==='fine-runtime-recovering'?'Recovering source':q.mode==='fine'?'High detail':q.mode==='held'?'Source held':'Legacy preview';}}
+diff --git a/splat/festival/coda-v6-visual.mjs b/splat/festival/coda-v6-visual.mjs
+index 223bbca..1cf31e0 100644
+--- a/splat/festival/coda-v6-visual.mjs
++++ b/splat/festival/coda-v6-visual.mjs
+@@ -81,7 +81,9 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
+   const left=Math.floor(cx-px*.5),top=Math.floor(cy-px*.375),width=Math.ceil(cx+px*.5)-left,height=Math.ceil(cy+px*.375)-top;
+   const weave=()=>g.drawImage(a.canvas,1+c.variant*a.stride,1+c.role*a.stride,a.tileWidth,a.tileWidth,x,y,size,size);
+   if(c.woven&&flatMix>.001){
+-   g.save();g.beginPath();g.rect(left,top,width,height);g.clip();weave();g.restore();
++   // Carry the yarn across the seam without punching through to the fireworks.
++   g.save();g.fillStyle='#e6d6b7';g.globalAlpha=alpha*flatMix;g.fillRect(left,top,width,height);
++   g.globalAlpha=alpha;g.beginPath();g.rect(left,top,width,height);g.clip();weave();g.restore();
+   }else{
+    if(flatMix<.999){g.globalAlpha=alpha*(1-flatMix);weave();}
+    if(flatMix>.001){g.globalAlpha=alpha*flatMix;g.fillStyle='#f8f3e5';g.fillRect(left,top,width,height);}
+@@ -96,7 +98,7 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
+  function render(w,h,t,frame,b,nativeFrame=null){setup(w,h,b);const g=C.canvas.getContext('2d');g.clearRect(0,0,w,h);if(t<0||t>=CODA_DURATION)return {canvas:C.canvas,phase:'source',sourceTime:null};
+   if(!frame)return null;if(t===0){if(!capture(nativeFrame))return null;return {canvas:C.canvas,phase:'source-entry',sourceTime:frame.sourceTime,capture:true,sourceCells:sourceCells.length};}
+   if(!captured)return null;
+-  const plan=codaPlan(t),palette=nightPalette('midnight'),fireworkPalette=[palette[0],'dca194','aac5e6','e9c780','94c5ad','f6e6be'],v=plan.footageOpacity>0?video.render(w,h,t,frame,fireworkPalette,CODA_DURATION,{zoom:plan.zoom,zoomY:plan.zoomY,anchorY:plan.anchorY,contain:true,fieldScale:.98,legibleSourceInk:true}):{weights:[0,0,1],geometry:null};if(t>=2.15){g.drawImage(v.canvas,0,0);}else{g.fillStyle='#'+palette[0];g.fillRect(0,0,w,h);if(v.canvas){g.globalAlpha=plan.footageOpacity;g.drawImage(v.canvas,0,0);g.globalAlpha=1;}}
++  const plan=codaPlan(t),palette=nightPalette('midnight'),fireworkPalette=[palette[0],'dca194','aac5e6','e9c780','94c5ad','f6e6be'],v=plan.footageOpacity>0?video.render(w,h,t,frame,fireworkPalette,CODA_DURATION,{zoom:plan.zoom,zoomY:plan.zoomY,anchorY:plan.anchorY,contain:true,fieldScale:.92,legibleSourceInk:true}):{weights:[0,0,1],geometry:null};if(t>=2.15){g.drawImage(v.canvas,0,0);}else{g.fillStyle='#'+palette[0];g.fillRect(0,0,w,h);if(v.canvas){g.globalAlpha=plan.footageOpacity;g.drawImage(v.canvas,0,0);g.globalAlpha=1;}}
+   const d=dissolve(g,t),particles=burst(g,t);
+   // Individually settle source-directed yarn into its target Archivo cell.
+   // There is no mask wipe or camera cut: the exact chart is fully held from
+diff --git a/splat/festival/compatible.mjs b/splat/festival/compatible.mjs
+index 990a93c..940cd20 100644
+--- a/splat/festival/compatible.mjs
++++ b/splat/festival/compatible.mjs
+@@ -1,7 +1,7 @@
+ // Independent of GL, the sort worker and the main scene's memory allocations.
+-import {install} from './player.mjs?v=solstice34';
+-import {loadObject,objectNames} from './objects.mjs?v=solstice34';
+-import {createStudyTreatmentSelector,studyInteriorFor} from '../engine/composition.js?v=solstice34';
++import {install} from './player.mjs?v=solstice35';
++import {loadObject,objectNames} from './objects.mjs?v=solstice35';
++import {createStudyTreatmentSelector,studyInteriorFor} from '../engine/composition.js?v=solstice35';
+ const interiors=new Set(['mansion','berlin','church','interior','tower']);
+ // Lightweight mode has no authenticated audio controls. Honor the same
+ // treatment selector and fair, source-presented bag, without fake music.
+@@ -13,7 +13,7 @@ export function createCompatibleBag(names,random=Math.random){
+   if(all.every(n=>seen.has(n))){seen.clear();failed.clear();}
+   let pool=all.filter(n=>!seen.has(n)&&!failed.has(n)&&n!==previous);
+   if(!pool.length){failed.clear();pool=all.filter(n=>!seen.has(n)&&n!==previous);}
+-  if(!pool.length)return null;
++  if(!pool.length)pool=all.filter(n=>!seen.has(n));if(!pool.length)return null;
+   const weights=pool.map(n=>previous!==null&&interiors.has(n)!==interiors.has(previous)?2.4:1),sum=weights.reduce((a,b)=>a+b,0);
+   let u=Math.min(.999999,Math.max(0,random()))*sum;pending=pool.at(-1);
+   for(let i=0;i<pool.length;i++){u-=weights[i];if(u<=0){pending=pool[i];break;}}
+@@ -28,22 +28,37 @@ export function start(){
+  document.body.classList.add('compatible');
+  const player=install(),bar=document.createElement('aside');
+  bar.id='compatibleControls';bar.append(by('rehearse'));
+- const label=document.createElement('span');label.textContent='Lightweight · visuals only';bar.append(label);
+- const link=document.createElement('a');link.href='./';link.textContent='Full player';bar.append(link);document.body.append(bar);
++ const label=document.createElement('span');label.setAttribute('role','status');label.textContent='Loading lightweight player…';bar.append(label);
++ const link=document.createElement('a');const url=new URL(location.href);url.searchParams.delete('safe');link.href=url.href;link.textContent='Full player';bar.append(link);document.body.append(bar);
+  const c=by('view'),g=c.getContext('2d',{alpha:false}),hold=document.createElement('canvas'),hg=hold.getContext('2d');
+  const treatment=createStudyTreatmentSelector(),bag=createCompatibleBag(objectNames);
++ const special=['ball-tapestry','room-tapestry','hand'],specialBag=createCompatibleBag(special);
++ const button=(text,click)=>{const b=document.createElement('button');b.textContent=text;b.onclick=click;bar.append(b);return b};
++ let paused=false,acceptedCount=0,force=false;
++ const pause=button('Pause',()=>{paused=!paused;pause.textContent=paused?'Play':'Pause'});
++ button('Next',()=>{force=true;paused=false;pause.textContent='Pause';});
++ const loadSpecial=async name=>{
++  if(name==='hand'){const h=await (await import('./hand.mjs?v=solstice35')).loadHand();const f=t=>h.draw(t);f.dispose=()=>h.dispose?.();return f;}
++  return (await import('./tapestry-rehearsal.mjs?v=solstice35')).createTapestryRehearsal(name==='ball-tapestry'?'ball':'room');
++ };
+  let active=null,pending=null,nextId=0,last=-Infinity,retryAt=0;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  function prepare(now){
+   if(pending||now<retryAt)return;
+-  const name=bag.nominate(n=>treatment.hasAvailable(n));if(!name)return;
+-  const p={name,id:++nextId,length:22+13*Math.random(),side:Math.random()<.5?-1:1};
+-  p.studyTreatment=treatment.select(name,p);if(!p.studyTreatment){bag.reject(name);return;}
+-  p.studyInterior=studyInteriorFor(name,p.studyTreatment);
++  const own=acceptedCount>0&&acceptedCount%4===0?specialBag:bag;
++  const name=own.nominate(n=>special.includes(n)||treatment.hasAvailable(n));if(!name)return;
++  const p={name,id:++nextId,length:special.includes(name)?38:22+13*Math.random(),side:Math.random()<.5?-1:1,own};
++  if(!special.includes(name)){p.studyTreatment=treatment.select(name,p);if(!p.studyTreatment){own.reject(name);return;}
++   p.studyInterior=studyInteriorFor(name,p.studyTreatment);}
+   const token={plan:p,draw:null};pending=token;
+-  loadObject(name,{interiorPassage:p.studyInterior===true}).then(draw=>{if(pending!==token)return draw.dispose();token.draw=draw}).catch(error=>{
+-   if(pending===token){pending=null;bag.reject(name);retryAt=performance.now()+1500;}console.warn(name,error);
+-  });
++  const timer=setTimeout(()=>{
++   if(pending!==token||token.draw)return;
++   pending=null;own.reject(name);if(own===specialBag)acceptedCount++;retryAt=performance.now()+500;
++   if(!active)label.textContent='Slow connection. Trying another scan…';
++  },15000);
++  (special.includes(name)?loadSpecial(name):loadObject(name,{interiorPassage:p.studyInterior===true})).then(draw=>{if(pending!==token)return draw.dispose?.();token.draw=draw}).catch(error=>{
++   if(pending===token){if(!active)label.textContent='Scan unavailable. Trying another…';pending=null;own.reject(name);if(own===specialBag)acceptedCount++;retryAt=performance.now()+1500;}console.warn(name,error);
++  }).finally(()=>clearTimeout(timer));
+  }
+  function frame(now){
+   requestAnimationFrame(frame);
+@@ -51,31 +66,33 @@ export function start(){
+   if(now-last<62)return;
+   const dt=Number.isFinite(last)?Math.min(.2,Math.max(0,(now-last)/1000)):0;last=now;
+   if(player.intercept(performance.now(),!reduce.matches,active?.credited===true))return;
+-  if(!active||(!reduce.matches&&active.age>=active.plan.length))prepare(now);
+-  if(pending?.draw){
++  if(paused&&!force&&active)return;
++  if(!active||force||(!reduce.matches&&active.age>=active.plan.length-4))prepare(now);
++  if(pending?.draw&&(!active||force||active.age>=active.plan.length)){
+    const p=pending.plan;
+    // New visual debt is only paid by an actual successful first draw.
+    try{
+     const first=pending.draw(reduce.matches?4:0,innerWidth,innerHeight,null,p);
+     if(!first?.width||!first.height)throw Error('No new study image');
+-    hold.width=c.width;hold.height=c.height;hg.drawImage(c,0,0);
+-    active?.draw.dispose();
+-    active={plan:p,draw:pending.draw,age:0,fade:hold.width>0&&hold.height>0,credited:false};pending=null;
++    const fade=active?.credited===true&&!reduce.matches;
++    if(fade){hold.width=c.width;hold.height=c.height;hg.drawImage(c,0,0);}
++    active?.draw.dispose?.();
++    active={plan:p,draw:pending.draw,age:0,fade,credited:false};pending=null;force=false;
+     if(c.width!==first.width||c.height!==first.height){c.width=first.width;c.height=first.height;}
+     if(!active.fade||reduce.matches)g.drawImage(first,0,0);
+-   }catch(error){pending?.draw?.dispose();bag.reject(p.name);pending=null;retryAt=now+1500;console.warn(p.name,error);}
++   }catch(error){pending?.draw?.dispose?.();p.own.reject(p.name);if(p.own===specialBag)acceptedCount++;pending=null;retryAt=now+1500;console.warn(p.name,error);}
+   }
+   if(!active)return;
+   if(!reduce.matches)active.age=Math.min(active.plan.length,active.age+dt);
+-  const t=reduce.matches?4:26*active.age/active.plan.length;
++  const span=active.plan.name.endsWith('-tapestry')?38:26,t=reduce.matches?4:span*active.age/active.plan.length;
+   try{
+    const image=active.draw(t,innerWidth,innerHeight,null,active.plan);
+    if(c.width!==image.width||c.height!==image.height){c.width=image.width;c.height=image.height}
+    if(active.fade&&!reduce.matches&&active.age<1.4){
+     const u=active.age/1.4;g.drawImage(hold,0,0,c.width,c.height);g.globalAlpha=u*u*(3-2*u);g.drawImage(image,0,0);g.globalAlpha=1;
+    }else{active.fade=false;g.drawImage(image,0,0)}
+-   if(!active.credited&&(reduce.matches||!active.fade||active.age>=.7)){if(!bag.accept(active.plan.name))throw Error('Stale compatible material');active.credited=true;c.dataset.compatibleMaterial=active.plan.name;c.dataset.compatibleTreatment=active.plan.studyTreatment.signature;}
+-  }catch(error){if(!active.credited)bag.reject(active.plan.name);active.draw.dispose();active=null;retryAt=now+1500;console.warn(error);}
++   if(!active.credited&&(reduce.matches||!active.fade||active.age>=.7)){if(!active.plan.own.accept(active.plan.name))throw Error('Stale compatible material');label.textContent='Lightweight · '+active.plan.name.replace(/-/g,' ');active.credited=true;acceptedCount++;c.dataset.compatibleMaterial=active.plan.name;c.dataset.compatibleTreatment=active.plan.studyTreatment?.signature??'source';}
++  }catch(error){if(!active.credited)active.plan.own.reject(active.plan.name);active.draw.dispose?.();active=null;retryAt=now+1500;console.warn(error);}
+  }
+  requestAnimationFrame(frame)
+ }
+diff --git a/splat/festival/garden.mjs b/splat/festival/garden.mjs
+index 4f85790..1142cbc 100644
+--- a/splat/festival/garden.mjs
++++ b/splat/festival/garden.mjs
+@@ -40,9 +40,9 @@ function* gardenBuild(old,W,H,factory,deps,{seed=41}={}){
+    charts.push({g,x,y});yield;
+   }
+  }
+- const central=rootedPlant(38911,'oak',Math.max(24,Math.min(64,Math.floor(side*1.05/P))),Math.max(32,Math.min(84,Math.floor(side*.94/(P*.75)))),deps);
++ const central=rootedPlant(38911,'oak',Math.max(24,Math.min(72,Math.floor(Math.min(W*.90,side*1.31)/P))),Math.max(32,Math.min(96,Math.floor(Math.min(H*.90,side*1.18)/(P*.75)))),deps);
+  yield;const botanical=new Map([['oak:ogee',central]]);
+- for(const [kind,shape,conform,seed] of [['holly','gothic-pointed',58,72019],['oak','gothic-radial',52,38911],['holly','ogee',18,72019]]){try{botanical.set(kind+':'+shape,rootedPlant(seed,kind,central.width,central.height,deps,{geometry:shape,conform}));}catch(e){if(shape==='ogee')throw e;}yield;}
++ for(const [kind,shape,conform,seed] of [['holly','gothic-pointed',58,72019],['oak','gothic-radial',52,38911],['holly','ogee',18,72019],['hawthorn','ogee',18,11943],['fern','ogee',18,55937],['ivy','ogee',18,28417]]){try{botanical.set(kind+':'+shape,rootedPlant(seed,kind,central.width,central.height,deps,{geometry:shape,conform}));}catch(e){if(shape==='ogee'&&kind==='holly')throw e;}yield;}
+  yield;const paintPlant=(c,g,x,y,growth)=>{let n=0;const cut=clamp(growth)*g.maximum;
+   if(growth<=0)return n;
+   for(let j=0;j<g.height;j++)for(let i=0;i<g.width;i++){const k=j*g.width+i,r=g.data[k];if(!r||g.arrival[k]>cut)continue;tile(c,[0,5,3,2][r],(i*19+j*7)%6,Math.round(x+i*P),Math.round(y+j*P*.75));n++}
+@@ -138,7 +138,7 @@ function* gardenBuild(old,W,H,factory,deps,{seed=41}={}){
+   const secondary={name:secondaryName,motion:'grow',phase:item.key*3.14,index:Math.floor(item.variant*26)};
+   const inPanel=(px,py)=>item.side*(landscape?px:py)>=axis*.235+side*.013*Math.sin((landscape?py:px)*.035+phase*Math.PI*2);
+   const f=designs[item.pattern];
+-  const kind=item.variant<.5?'oak':'holly',shape=kind==='oak'?(item.key<.65?'gothic-radial':'ogee'):(item.key<.74?'gothic-pointed':'ogee'),plantActual=plantChart(kind,shape),plantStamp={g:plantActual,x:Math.round((W-plantActual.width*P)/2),y:Math.round((H-plantActual.height*P*.75)/2)};
++  const kinds=['oak','holly','hawthorn','fern','ivy'],kind=kinds[Math.min(kinds.length-1,Math.floor(item.variant*kinds.length))],shape=kind==='oak'?(item.key<.65?'gothic-radial':'ogee'):kind==='holly'?(item.key<.74?'gothic-pointed':'ogee'):'ogee',plantActual=plantChart(kind,shape),plantStamp={g:plantActual,x:Math.round((W-plantActual.width*P)/2),y:Math.round((H-plantActual.height*P*.75)/2)};
+   // One organic whole-cloth field, never a rigid side frame. The low-contrast
+   // repeat yields only around already grown, genuine botanical cells.
+   const reserve=new Uint8Array(counterpoint?nx*ny:0);let reservedCount=0;
+diff --git a/splat/festival/hand.mjs b/splat/festival/hand.mjs
+index f8f7ff0..7abd37e 100644
+--- a/splat/festival/hand.mjs
++++ b/splat/festival/hand.mjs
+@@ -9,7 +9,7 @@ function viewProjection(t){const u=t/26,A=sourceOnly?0:distortionAmount(t),a=(-1
+ export async function loadHand(){
+  const resp=await fetch('/splat/real-source-study/hand-decoded.glb',{cache:'no-store'});if(!resp.ok)throw Error('source unavailable');const b=await resp.arrayBuffer(),actual=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(n=>n.toString(16).padStart(2,'0')).join('');if(actual!==SHA||b.byteLength!==5299540)throw Error('source hash mismatch');
+  const d=new DataView(b),n=d.getUint32(12,true),q=JSON.parse(new TextDecoder().decode(b.slice(20,20+n))),bin=20+n+8;if(d.getUint32(0,true)!==0x46546c67||d.getUint32(4,true)!==2||q.meshes.length!==1)throw Error('invalid source');
+- const raw=build(),gl=raw.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:true,preserveDrawingBuffer:true});if(!gl)throw Error('WebGL2 unavailable');
++ const raw=build();let gl;try{gl=raw.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:true,preserveDrawingBuffer:true});}catch{}if(!gl)return softwareHand(q,b,bin);
+  const vs=`#version 300 es
+  precision highp float; layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 uv;uniform mat4 VP;uniform float deformation,phase;out vec3 N,P;out vec2 U;void main(){N=n;P=p;U=uv;if(deformation>0.){float A=deformation;vec3 v=vec3(p.x,-p.z,p.y),vn=vec3(n.x,-n.z,n.y);float u=(v.x+5.984)/11.968,phi=1.15*A*sin(3.14159265359*(u-.18))+.26*A*sin(phase*.29),der=1.15*A*3.14159265359/11.968*cos(3.14159265359*(u-.18)),c=cos(phi),s=sin(phi),stretch=1.+.28*A;float by=1.05*A*sin(3.14159265359*u),bz=1.45*A*sin(6.28318530718*u+.2),dy=1.05*A*3.14159265359/11.968*cos(3.14159265359*u),dz=1.45*A*6.28318530718/11.968*cos(6.28318530718*u+.2),yy=c*v.y-s*v.z,zz=s*v.y+c*v.z;mat3 J=mat3(vec3(stretch,-der*zz+dy,der*yy+dz),vec3(0.,c,s),vec3(0.,-s,c));vec3 w=normalize(transpose(inverse(J))*vn);P=vec3(stretch*v.x,zz+bz,-yy-by);N=vec3(w.x,w.z,-w.y);}gl_Position=VP*vec4(P,1.);}`;
+  const fs=`#version 300 es
+@@ -23,5 +23,48 @@ export async function loadHand(){
+  const ia=q.accessors[prim.indices];if(ia.count!==450000||ia.componentType!==5125)throw Error('wrong triangle count');const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,slice(q.bufferViews[ia.bufferView]),gl.STATIC_DRAW);
+  const im=q.images[0],tex=gl.createTexture(),bitmap=await createImageBitmap(new Blob([slice(q.bufferViews[im.bufferView])],{type:im.mimeType}));gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,bitmap);bitmap.close();gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.clearColor(0,0,0,0);
+  const vp=gl.getUniformLocation(program,'VP'),key=gl.getUniformLocation(program,'key'),deformation=gl.getUniformLocation(program,'deformation'),phase=gl.getUniformLocation(program,'phase'),raster=build().getContext('2d',{willReadFrequently:true});
+- return {draw(t){if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('source GL invalid');gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(vp,false,viewProjection(t));gl.uniform1f(deformation,sourceOnly?0:distortionAmount(t));gl.uniform1f(phase,t);gl.uniform3f(key,-7+12*t/26,10,8);gl.drawElements(gl.TRIANGLES,ia.count,gl.UNSIGNED_INT,0);if(gl.getError()!==gl.NO_ERROR)throw Error('source draw not accepted');return raw}}
+-}
+\ No newline at end of file
++ return {draw(t){if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('source GL invalid');gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(vp,false,viewProjection(t));gl.uniform1f(deformation,sourceOnly?0:distortionAmount(t));gl.uniform1f(phase,t);gl.uniform3f(key,-7+12*t/26,10,8);gl.drawElements(gl.TRIANGLES,ia.count,gl.UNSIGNED_INT,0);if(gl.getError()!==gl.NO_ERROR)throw Error('source draw not accepted');return raw},dispose(){gl.getExtension('WEBGL_lose_context')?.loseContext()}}
++}// Software projection for devices without WebGL2. The caller has verified
++// the complete GLB. Keep its triangle indices, UVs and orthographic camera.
++async function softwareHand(q,b,bin){
++ const data=id=>{const v=q.bufferViews[id];return b.slice(bin+v.byteOffset,bin+v.byteOffset+v.byteLength)};
++ const prim=q.meshes[0].primitives[0],attr=id=>data(q.accessors[id].bufferView);
++ const pos=new Float32Array(attr(prim.attributes.POSITION)),uv=new Float32Array(attr(prim.attributes.TEXCOORD_0)),indices=new Uint32Array(attr(prim.indices));
++ const im=q.images[0],map=await createImageBitmap(new Blob([data(im.bufferView)],{type:im.mimeType}),{resizeWidth:1024,resizeQuality:'high'});
++ const canvas=build(),ctx=canvas.getContext('2d',{willReadFrequently:true}),tw=canvas.width=map.width,th=canvas.height=map.height;
++ ctx.drawImage(map,0,0);map.close();
++ const tex=ctx.getImageData(0,0,tw,th).data;
++ canvas.width=W;canvas.height=H;
++ const pixels=ctx.createImageData(W,H),depth=new Float32Array(W*H),X=new Float32Array(pos.length/3),Y=X.slice(),Z=X.slice();
++ const {min,max,sin,cos,PI}=Math;
++ function draw(t){
++  const m=viewProjection(t),A=sourceOnly?0:distortionAmount(t),phase=.26*A*sin(t*.29);
++  pixels.data.fill(0);depth.fill(Infinity);
++  for(let i=0;i<X.length;i++){
++   const px=pos[i*3],py=pos[i*3+1],pz=pos[i*3+2],u=(px+5.984)/11.968;
++   const phi=1.15*A*sin(PI*(u-.18))+phase,c=cos(phi),s=sin(phi);
++   const x=(1+.28*A)*px,y=c*py-s*pz+1.45*A*sin(2*PI*u+.2),z=c*pz+s*py-1.05*A*sin(PI*u);
++   X[i]=(1+m[0]*x+m[4]*y+m[8]*z+m[12])*W*.5-.5;
++   Y[i]=(1-m[1]*x-m[5]*y-m[9]*z-m[13])*H*.5-.5;
++   Z[i]=m[2]*x+m[6]*y+m[10]*z+m[14];
++  }
++  for(let i=0;i<indices.length;i+=3){
++   const a=indices[i],b=indices[i+1],c=indices[i+2],x=X[a],y=Y[a],dx=X[b]-x,dy=Y[b]-y,ex=X[c]-x,ey=Y[c]-y;
++   const det=dx*ey-dy*ex;if(Math.abs(det)<1e-7)continue;
++   const x0=max(0,Math.ceil(min(x,X[b],X[c]))),x1=min(W-1,max(x,X[b],X[c]));
++   const y0=max(0,Math.ceil(min(y,Y[b],Y[c]))),y1=min(H-1,max(y,Y[b],Y[c]));
++   for(let j=y0;j<=y1;j++)for(let k=x0;k<=x1;k++){
++    const v=((k-x)*ey-(j-y)*ex)/det,w=((j-y)*dx-(k-x)*dy)/det,u=1-v-w;
++    if(u<0||v<0||w<0)continue;
++    const d=u*Z[a]+v*Z[b]+w*Z[c],p=j*W+k;if(d>=depth[p])continue;
++    depth[p]=d;
++    const U=u*uv[2*a]+v*uv[2*b]+w*uv[2*c],V=u*uv[2*a+1]+v*uv[2*b+1]+w*uv[2*c+1];
++    const q=4*(Math.floor((V-Math.floor(V))*th)*tw+Math.floor((U-Math.floor(U))*tw));
++    for(let n=0;n<3;n++)pixels.data[4*p+n]=tex[q+n];
++    pixels.data[4*p+3]=255;
++   }
++  }
++  ctx.putImageData(pixels,0,0);return canvas;
++ }
++ return {draw,software:true};
++}
+diff --git a/splat/festival/materials.mjs b/splat/festival/materials.mjs
+index 9f51dc1..ff03edd 100644
+--- a/splat/festival/materials.mjs
++++ b/splat/festival/materials.mjs
+@@ -3,7 +3,7 @@ import {motifRole} from '../../misc/stitch-watch.js';
+ const factory=()=>document.createElement('canvas');
+ export async function garden({waitForMedia=false,prepare=false}={}){
+  const [{createStudy},{makeJerseyAtlas,jerseyGrid},{createGarden,prepareGarden,fitViewport},{createBotanyEngine},{parseBotanicalGeometry,chartFromGeometry},{createPatterns},{loadWatchFrames,frameAt,centralSymbolRole}]=await Promise.all([
+- import('../stitch-study/render.mjs'),import('../stitch-study/jersey-atlas.js'),import('./garden.mjs?v=solstice34'),import('../../misc/botany-engine.js'),import('../../misc/stitch-botany-chart.js'),import('../../misc/stitch-patterns.js'),import('../../misc/stitch-watch.js')]);
++ import('../stitch-study/render.mjs'),import('../stitch-study/jersey-atlas.js'),import('./garden.mjs?v=solstice35'),import('../../misc/botany-engine.js'),import('../../misc/stitch-botany-chart.js'),import('../../misc/stitch-patterns.js'),import('../../misc/stitch-watch.js')]);
+  const image=new Image();image.src='/splat/stitch-study/source/old-j-raw.png';
+  const chart=await (await fetch('/splat/stitch-study/source/chart.json')).json();await image.decode();
+  const gardenFactory=()=>{const c=factory();c.getContext('2d',{willReadFrequently:true});return c;};const old=createStudy(image,chart,gardenFactory),deps={createBotanyEngine,parseBotanicalGeometry,chartFromGeometry,createPatterns,frameAt,centralSymbolRole,makeJerseyAtlas,jerseyGrid,media:null};
+@@ -53,6 +53,9 @@ export function bridgeSourceYarns(bytes){
+  const out=[];for(const m of means.sort((a,b)=>yarnLuma(a)-yarnLuma(b))){let best=null,v=Infinity;for(const p of points){const h=yarnHex(p.sample);if(out.includes(h))continue;const d=yarnCost(p.sample,m);if(d<v){v=d;best=h;}}if(best)out.push(best);}
+  return out.length>=4&&out.length<=6?Object.freeze(out):null;
+ }
++// Expand from the seams late enough that the panels remain readable
++// through the first half of the exchange, especially on a narrow canvas.
++export const ballZoom=(u,w,h)=>1+Math.min(1.15,.52*w/h)*u*u;
+ export async function knit(){
+  const {makeJerseyAtlas,jerseyGrid}=await import('../stitch-study/jersey-atlas.js');
+  const colors=['181333','402041','993839','eb7541','ffc958','ffedbd','629b86'],P=6,A=makeJerseyAtlas(P,colors);
+@@ -76,7 +79,7 @@ export async function knit(){
+   }
+   q.clearRect(0,0,W,H);
+   const evolving=plan.bridge==='object-knit'&&Number.isFinite(plan.sourceReknit)?Math.max(0,Math.min(1,plan.sourceReknit)):0;
+-  const zoom=1+1.45*evolving;
++  const zoom=ballZoom(evolving,ow,oh);
+   if(ball){const sw=out.width/P*zoom,sh=out.height/(P*.75)*zoom;q.drawImage(source,grid.cols+.5-sw/2,grid.rows+.5-sh/2,sw,sh)}else q.drawImage(source,(1-zoom)*W/2,(1-zoom)*H/2,W*zoom,H*zoom);
+   const a=q.getImageData(0,0,W,H).data;
+   const chosen=typeof plan.sourcePattern==='string'&&typeof patterns[plan.sourcePattern]==='function'?patterns[plan.sourcePattern]:patterns.tartan;
+@@ -170,7 +173,7 @@ export async function gardenBridge(){
+   }
+   g.drawImage(scan,0,0);p.clearRect(0,0,W,H);p.drawImage(field,0,0,W,H);
+   if(ball){
+-   const mask=gardenDraw.witness,zoom=1+1.45*phase.field,grid=currentBallGrid(zoom),{cols,rows,data:d}=grid,N=cols*rows,from=new Uint8Array(N),to=new Uint8Array(N);
++   const mask=gardenDraw.witness,zoom=ballZoom(phase.field,W,H),grid=currentBallGrid(zoom),{cols,rows,data:d}=grid,N=cols*rows,from=new Uint8Array(N),to=new Uint8Array(N);
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const j=y*cols+x,k=j*4,l=(.32*d[k]+.56*d[k+1]+.12*d[k+2])/255;from[j]=l>.21?1:0;
+     if(mask&&mask.nx===cols&&mask.ny===rows)to[j]=mask.data[j];
+    }
+@@ -223,7 +226,7 @@ export async function gardenBridge(){
+   g.putImageData(A,0,0);return out
+  };Object.defineProperty(bridge,'preparation',{get:()=>gardenDraw.prepared});return bridge;
+ }
+-const makers={tapestry:gardenBridge,stitch:knit,hand:async()=>{const hand=await (await import('./hand.mjs')).loadHand();return t=>hand.draw(t)}};
++const makers={tapestry:gardenBridge,stitch:knit,hand:async()=>{const hand=await (await import('./hand.mjs?v=solstice35')).loadHand();return t=>hand.draw(t)}};
+ // Both bridge source kinds are admitted by an actual current frame. A room
+ // epoch is just as important as a Ball slot/pose identity; a fresh source
+ // cannot resume the same old material lease after loss of ownership.
+@@ -241,7 +244,7 @@ export function createMaterials(){
+  document.getElementById('stage').append(layer);
+  const failed=new WeakSet();let ticket=0,active=null,age=-1,previous=null,objects=[],model=null,currentDraw=null,admitAge=null,bridgeStamp=null,baseOpacity=0,bridgeSerial=0;
+  // Metadata only. A missing optional catalogue must leave the three local scenes intact.
+- import('./objects.mjs?v=solstice34').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
++ import('./objects.mjs?v=solstice35').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
+  function hide(){
+   if((bridgeStamp||admitAge!==null)&&active&&active.age<active.length-.05)failed.add(active);
+   layer.style.display='none';active=null;age=-1;admitAge=null;bridgeStamp=null;baseOpacity=0;
+@@ -250,14 +253,14 @@ export function createMaterials(){
+  function show(plan,source,visualSource=null,opacityScale=1){
+   const opacityLimit=Number.isFinite(opacityScale)?Math.max(0,Math.min(1,opacityScale)):0;
+   if(opacityLimit===0){if(plan&&typeof plan==='object')failed.add(plan);return hide();}
+-  const name=plan?.material,isObject=objects.includes(name),bridged=name==='tapestry'&&['room-knit','object-knit'].includes(plan?.bridge),admission=isObject||bridged;
+-  if(!name||failed.has(plan)||(!Object.hasOwn(makers,name)&&!isObject)||name==='tapestry'&&!bridged)return hide();
++  const name=plan?.material,isObject=objects.includes(name),isAbstract=['matter-atlas','night-print'].includes(name),owned=isObject||isAbstract,bridged=name==='tapestry'&&['room-knit','object-knit'].includes(plan?.bridge),admission=owned||bridged;
++  if(!name||failed.has(plan)||(!Object.hasOwn(makers,name)&&!owned)||name==='tapestry'&&!bridged)return hide();
+   if(bridged&&!validBridgeSource(plan,visualSource))return hide();
+   if(active!==plan){
+    hide();active=plan;
+-   if(isObject){
++   if(owned){
+     const key=++ticket;
+-    Promise.resolve().then(()=>model.loadObject(name,{interiorPassage:plan.studyInterior===true})).then(draw=>{
++    Promise.resolve().then(()=>isAbstract?import('./abstract-material.mjs?v=solstice35').then(m=>m.createAbstractMaterial(name,plan.id)):model.loadObject(name,{interiorPassage:plan.studyInterior===true})).then(draw=>{
+      if(active!==plan||ticket!==key){draw.dispose?.();return}
+      currentDraw=draw;
+     }).catch(e=>console.warn(name,e))
+@@ -266,7 +269,7 @@ export function createMaterials(){
+     makers[name]().then(draw=>loaded.set(name,draw)).catch(e=>{loaded.delete(name);console.warn(name,e)})
+    }
+   }
+-  const draw=isObject?currentDraw:loaded.get(name),u=plan.progress;
++  const draw=owned?currentDraw:loaded.get(name),u=plan.progress;
+   if(!draw||u<=0||u>=1){layer.style.display="none";return}
+   // Optional model downloads may finish well inside a musical lease. Admit
+   // only on a successfully painted source frame, not the planned nomination.
+@@ -284,22 +287,23 @@ export function createMaterials(){
+    const visibleProgress=admission?Math.max(0,Math.min(1,(plan.age-admitAge)/(plan.length-admitAge))):u;
+    const materialDuration=admission?plan.length-admitAge:plan.length;
+    const t=name==='tapestry'?64*(plan.gardenCycle||0)+visibleProgress*materialDuration:26*visibleProgress;
+-   const im=draw(t,innerWidth,innerHeight,source,bridged?{...plan,materialProgress:visibleProgress,materialDuration,bridgePaletteOwner:bridgeSerial}:plan);
+-   if(plan.bridge==='object-knit'&&im===source){layer.style.display='none';baseOpacity=0;age=plan.age;previous=plan;return {planId:plan.id,material:name,opacity:0,layerOpacity:0,localTime:t,admitted:admission?admitAge:null,treatment:plan.studyTreatment?.signature??null};}
++   const im=draw(t,innerWidth,innerHeight,source,bridged||isAbstract?{...plan,materialProgress:visibleProgress,materialDuration,bridgePaletteOwner:bridgeSerial}:plan);
++   if(!im?.width||!im.height){layer.style.display='none';return}
++   if((plan.bridge==='object-knit'||isAbstract)&&im===source){layer.style.display='none';baseOpacity=0;age=plan.age;previous=plan;return {planId:plan.id,material:name,opacity:0,layerOpacity:0,localTime:t,admitted:admission?admitAge:null,treatment:plan.studyTreatment?.signature??null};}
+    const w=Math.round(innerWidth*Math.min(1,960/Math.max(innerWidth,innerHeight))),h=Math.round(w*innerHeight/innerWidth);
+    if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h}
+    g.fillStyle='#0a0907';g.fillRect(0,0,w,h);
+    const elapsed=admission?plan.age-admitAge:plan.age;
+    const a=Math.max(0,Math.min(1,elapsed/entry,(plan.length-plan.age)/entry)),value=a*a*(3-2*a);
+    const fit=name==='hand'?Math.min(w/im.width,h/im.height)*1.04:0;
+-   const scale=(name==='stitch'||name==='tapestry'?1:1+.035*(plan.pressure||0)+.05*(1-value));
++   const scale=(name==='stitch'||name==='tapestry'||isAbstract?1:1+.035*(plan.pressure||0)+.05*(1-value));
+    const sw=(fit?im.width*fit:w)*scale,sh=(fit?im.height*fit:h)*scale;
+    g.drawImage(im,(w-sw)/2,(h-sh)/2,sw,sh);
+-   baseOpacity=plan.bridge==='object-knit'?1:value;layer.style.opacity=String(baseOpacity*opacityLimit);layer.style.display='block';layer.dataset.material=name;
++   baseOpacity=plan.bridge==='object-knit'||isAbstract?1:value;layer.style.opacity=String(baseOpacity*opacityLimit);layer.style.display='block';layer.dataset.material=name;
+    age=plan.age;previous=plan;
+    const witness=isObject&&draw.studyPresentation?.canvas===im?draw.studyPresentation.layout:null;
+    return {planId:plan.id,material:name,opacity:value*opacityLimit,layerOpacity:baseOpacity*opacityLimit,localTime:t,admitted:admission?admitAge:null,treatment:plan.studyTreatment?.signature??null,studyLayout:witness};
+-  }catch(e){failed.add(plan);console.warn(name,e);if(!isObject)loaded.set(name,null);hide()}
++  }catch(e){failed.add(plan);console.warn(name,e);if(!owned)loaded.delete(name);hide()}
+  }
+  return {hide,show,retire(plan){if(plan&&typeof plan==='object')failed.add(plan);if(active)failed.add(active);hide()},get objects(){return objects}}
+ }
+diff --git a/splat/festival/nye-host.mjs b/splat/festival/nye-host.mjs
+index b55dbb3..e7dcf78 100644
+--- a/splat/festival/nye-host.mjs
++++ b/splat/festival/nye-host.mjs
+@@ -1,6 +1,6 @@
+ import {createPrelude} from './prelude.mjs?v=solstice19';
+ // Silent standalone visual host. No calendar, audio, independent RAF or fake clock. Owner-supplied absolute relative time only.
+-import {createCodaVisual} from './coda-v6-visual.mjs?v=solstice33';
++import {createCodaVisual} from './coda-v6-visual.mjs?v=solstice35';
+ import {createFireworks} from '../nye-preview/fireworks.mjs';import {createNumeralPainter,yearTargetCells,YEAR_PALETTE} from './numerals.mjs?v=solstice33';import {createVideoTapestry} from '../nye-preview/video-tapestry.mjs?v=solstice33';
+ import {createBallYearTransition} from '../nye-preview/assets/ball/ball-year.mjs?v=r5-63a4c900c1e3';
+ import {createNightRoom} from './night-room.mjs?v=solstice33';import {nightPalette,yearPalette,countdownPalette} from '../nye-preview/night-palette.mjs?v=r5-63a4c900c1e3';
+diff --git a/splat/festival/objects.mjs b/splat/festival/objects.mjs
+index ad8eff4..73f0243 100644
+--- a/splat/festival/objects.mjs
++++ b/splat/festival/objects.mjs
+@@ -1,5 +1,5 @@
+ import {prepareLegacyProjection,renderLegacyProjection} from "./legacy-study-projection.mjs?v=solstice33";
+-import {wrapStudyComposition} from './study-composition.mjs?v=solstice34';
++import {wrapStudyComposition} from './study-composition.mjs?v=solstice35';
+ import {createStudyLayer} from './study-optics.mjs?v=solstice33';
+ import {authenticateLegacyStudy} from './legacy-study-source.mjs?v=solstice22';
+ const poses={
+diff --git a/splat/festival/player.mjs b/splat/festival/player.mjs
+index 44147a8..1d7e33b 100644
+--- a/splat/festival/player.mjs
++++ b/splat/festival/player.mjs
+@@ -76,13 +76,31 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
+  let event,gate,claim=null,request=null,draw=null,run=null,last=-Infinity,lastGood=0,leaseSerial=0,normalState=null;
+  let sound,buffer,preparingSound,muted=silentRehearsal,autoSound=false,blocked=false;
+  if(silentRehearsal)mute.hidden=true;
++ // Silent reviews use the existing frame owner. A seek is committed only
++ // after the requested packet and the correctly oriented scan are ready.
++ const review=silentRehearsal&&!preludeEnabled;
++ const slider=by('reviewTime'),pause=by('reviewPause'),at=by('reviewAt'),replay=by('reviewReplay');
++ const showTime=t=>{slider.value=t;at.value=(t<0?'−':'+')+Math.abs(t).toFixed(1)+'s';};
++ if(review&&slider){
++  const seek=(target,paused)=>{
++   if(!run||run.loading)return;
++   run.pending=target;run.paused=paused;pause.textContent=paused?'Play':'Pause';
++   lastGood=performance.now();slider.value=target;at.value='…';
++  };
++  window.addEventListener('resize',()=>{
++   if(run?.paused&&run.pending==null&&Number.isFinite(last))seek(last,true);
++  });
++  slider.oninput=()=>seek(Number(slider.value),true);
++  replay.onclick=()=>seek(startAtMidnight?0:-60,false);
++  pause.onclick=()=>{if(run&&!run.loading)seek(run.pending??last,!run.paused)};
++ }
+  let preparedLoad=null,prepareGeneration=0;
+  const prepare=(budgetMs=Infinity)=>{
+   const load=renderLoadMode(new URLSearchParams(location.search));
+   if(request&&(preparedLoad===load||run?.live))return request;
+   if(draw){draw.dispose?.();draw=null;}
+   preparedLoad=load;const generation=++prepareGeneration;
+-  request=import('./sequence.mjs?v=solstice34').then(m=>m.prepare({prelude:preludeEnabled,budgetMs,loadMode:load})).then(v=>{if(generation!==prepareGeneration){v.dispose?.();throw Error('Rendering load changed');}draw=v;if(v.roomQuality){layer.dataset.roomQuality=v.roomQuality.mode;layer.dataset.qualityReason=v.roomQuality.reason;layer.dataset.renderLoad=load;}return v;}).catch(e=>{if(generation===prepareGeneration)request=null;throw e});return request;
++  request=import('./sequence.mjs?v=solstice35').then(m=>m.prepare({prelude:preludeEnabled,budgetMs,loadMode:load})).then(v=>{if(generation!==prepareGeneration){v.dispose?.();throw Error('Rendering load changed');}draw=v;if(v.roomQuality){layer.dataset.roomQuality=v.roomQuality.mode;layer.dataset.qualityReason=v.roomQuality.reason;layer.dataset.renderLoad=load;}return v;}).catch(e=>{if(generation===prepareGeneration)request=null;throw e});return request;
+  };
+  function prepareSound(){
+   if(silentRehearsal||!sound||preparingSound)return;
+@@ -123,10 +141,12 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
+   enter(false);
+   if(target===0){run.anchor-=60000+leadMs;run.rehearsalFloor=0;}
+   last=target;lastGood=performance.now();
++  if(slider){for(const el of [slider,pause,replay,at])el.hidden=false;pause.textContent='Pause';showTime(target);}
+   layer.style.opacity='1';layer.style.display='block';layer.dataset.phase=target<0?'countdown':'year';layer.dataset.sound='off';
+  }
+  trigger.onclick=()=>{
+   if(run||claim)return;
++  if(review&&slider)for(const el of [slider,pause,replay,at])el.hidden=true;
+   const loading=run={loading:true};unlock();trigger.disabled=true;if(loadControl)loadControl.disabled=true;bar.hidden=false;jump.hidden=true;
+   if(silentRehearsal)msg.hidden=false;msg.textContent='Loading room and fireworks…';
+   prepare().then(()=>{if(run===loading&&!document.hidden){if(silentRehearsal&&!preludeEnabled){enterSilentFirstPlate(startAtMidnight?0:-60);return;}enter(false);if(startAtMidnight){run.anchor-=60000+leadMs;if(silentRehearsal)run.rehearsalFloor=0;}}})
+@@ -206,6 +226,9 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
+    // A rehearsal without an already-presenting normal source cannot honestly
+    // blend from it. Fall straight into the existing countdown, not black.
+    if(!run.live&&!eligible&&t< -60){run.anchor-=(-60-t)*1000;t=-60;}
++   const seeking=review&&slider&&run.pending!=null;
++   if(seeking)t=run.pending;
++   else if(review&&slider&&run.paused)return true;
+    if(t>=168.2){leave();return false}
+    const manual=manualGate.state(window.roomMusic),needsManual=!silentRehearsal&&manual.required&&!manual.allowed;
+    const notice=festivalManualFadeNotice(msg.textContent,needsManual,!run.played);
+@@ -220,13 +243,17 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
+    // readiness alone is insufficient. A prior accepted seasonal lease may
+    // hold through a temporary sort/resize gap, but cannot mint new credit.
+    if(prelude&&normalCurrent!==true){normalState=ownNormal(t,'prelude',false);layer.style.display='none';return false;}
+-   const slots=prelude?12:24;if(!prelude&&!tail)normalState=null;if(Math.floor(t*slots)<=Math.floor(last*slots)){if(tail&&!normalState)normalState=ownNormal(t,'recovery',false);return !prelude&&!tail;}
++   const slots=prelude?12:24;if(!prelude&&!tail)normalState=null;if(!seeking&&Math.floor(t*slots)<=Math.floor(last*slots)){if(tail&&!normalState)normalState=ownNormal(t,'recovery',false);return !prelude&&!tail;}
+    const frame=draw(t);if(draw.roomQuality){layer.dataset.roomQuality=draw.roomQuality.mode;layer.dataset.qualityReason=draw.roomQuality.reason;}
+-   if(!frame){if(prelude){normalState=ownNormal(t,'prelude',false);layer.style.display='none';return false;}if(tail){normalState=ownNormal(t,'recovery',false);layer.style.opacity=String(Math.max(0,(168.2-t)/2));return false;}if(now-lastGood>(draw.roomQuality?.recovering===true?8000:3500))leave();return layer.style.display==='block'}
++   if(!frame){if(prelude){normalState=ownNormal(t,'prelude',false);layer.style.display='none';return false;}if(tail){normalState=ownNormal(t,'recovery',false);layer.style.opacity=String(Math.max(0,(168.2-t)/2));return false;}if(now-lastGood>(seeking?15000:draw.roomQuality?.recovering===true?8000:3500))leave();return layer.style.display==='block'}
+    if(layer.width!==frame.width||layer.height!==frame.height){layer.width=frame.width;layer.height=frame.height}
+    if(prelude)ctx.clearRect(0,0,layer.width,layer.height);
+    ctx.drawImage(frame,0,0);layer.style.opacity=String(Math.min(1,(168.2-t)/2));layer.style.display='block';
+    last=t;lastGood=now;
++   if(review&&slider){
++    if(seeking){run.anchor=performance.now()-(t+60)*1000;run.pending=null;run.rehearsalFloor=-60;}
++    showTime(t);
++   }
+    if(prelude){normalState=ownNormal(t,'prelude',draw?.roomQuality?.prelude===true);layer.dataset.phase='prelude';layer.dataset.sound='off';return false;}
+    if(tail)normalState=ownNormal(t,'recovery',true);
+    // Fade monitored source output to zero before the last ten seconds. Only
+@@ -247,7 +274,7 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
+    }
+    if(t>=0&&run.played&&!interruption.active&&manualGate.confirmed)msg.textContent=manualResumeNotice;
+    layer.dataset.phase=t<0?'countdown':t<6.24?'year':tail?'recovery':'fireworks';layer.dataset.sound=interruption.active?'playing':'off';return !tail
+-  }catch(e){console.warn('New Year playback',e);request=draw=null;leave();return false}
++  }catch(e){console.warn('New Year playback',e);draw?.dispose?.();request=draw=null;leave();return false}
+  }
+  return {intercept,leave:interrupt,normalLease,layer}
+ }
+diff --git a/splat/festival/scan.mjs b/splat/festival/scan.mjs
+index adfe804..179610e 100644
+--- a/splat/festival/scan.mjs
++++ b/splat/festival/scan.mjs
+@@ -33,9 +33,10 @@ function visibleRanges(chunks,eye,F,R,U,w,h,lensY){
+ export async function scan(name,{fineRoom=false,reducedRoomCulling=false}={}){
+  const safe=new URLSearchParams(location.search).get('safe')==='1';
+  if(name==='room'&&!safe&&fineRoom){try{return await (await import('./room-gaussian.mjs?v=solstice20')).gaussianRoom();}catch(e){console.warn('Room Gaussian unavailable',e);}}
+- const view=canvas(1,1),g=!safe&&view.getContext('webgl2',{preserveDrawingBuffer:false,antialias:false});
++ const view=canvas(1,1);let g;
++ if(!safe)try{g=view.getContext('webgl2',{preserveDrawingBuffer:false,antialias:false});}catch(e){console.warn('Using software projection',e);}
+  const data=await points(name),chunks=name==='room'&&reducedRoomCulling===true?sourceChunks(data):null;
+- const backup=async()=> Object.assign((await import("./software.mjs")).project(data,name==="room"),{software:true});
++ const backup=async()=> Object.assign((await import("./software.mjs?v=solstice35")).project(data,name==="room",chunks?(w,h,eye,F,R,U,lensY)=>visibleRanges(chunks,eye,F,R,U,w,h,lensY).ranges:null),{software:true});
+  if(!g)return backup();
+  try{
+  const p=g.createProgram();
+@@ -58,11 +59,11 @@ export async function scan(name,{fineRoom=false,reducedRoomCulling=false}={}){
+  gl_FragDepth=gl_FragCoord.z+0.000006*r*r;color=vec4(rgb*(1.-.10*r*r),1.);}`]]){
+  const s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));g.attachShader(p,s)}
+  g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));g.useProgram(p);
+- g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,data,g.STATIC_DRAW);
++ const sourceBuffer=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,sourceBuffer);g.bufferData(g.ARRAY_BUFFER,data,g.STATIC_DRAW);
+  for(const [i,k] of ['pos','ink'].entries()){const a=g.getAttribLocation(p,k);g.enableVertexAttribArray(a);g.vertexAttribPointer(a,4,g.FLOAT,false,32,i*16)}
+  const locations=new Map();const u=k=>{if(!locations.has(k))locations.set(k,g.getUniformLocation(p,k));return locations.get(k)};g.enable(g.DEPTH_TEST);
+  let lastCull=null;const render=(w,h,eye,F,fov=60,light=-1,spread=name==='room'?4.6:3.2,crop=null)=>{
+- if(g.isContextLost())throw Error('Scan context lost');
++ if(g.isContextLost()||g.getError()!==g.NO_ERROR)throw Error('Scan context lost or invalid');
+  const b=crop?.size,tw=b??w,th=b??h;
+  if(view.width!==tw||view.height!==th){view.width=tw;view.height=th}
+  // Use the same full-frame projection with a smaller drawing buffer. The
+@@ -75,6 +76,8 @@ export async function scan(name,{fineRoom=false,reducedRoomCulling=false}={}){
+  for(const [k,v] of Object.entries({Pos:q.positions,Axis:q.axes,Plane:q.planes,Energy:q.room}))g.uniform4fv(u('roomLight'+k+'[0]'),v);g.uniform2fv(u('relightAmbient'),q.ambient)}
+  if(chunks&&!crop){const selected=visibleRanges(chunks,eye,F,R,U,w,h,y);for(const q of selected.ranges)g.drawArrays(g.POINTS,q.first,q.count);lastCull={rows:selected.rows,total:data.length/8,drawCalls:selected.ranges.length};}
+  else {g.drawArrays(g.POINTS,0,data.byteLength/32);lastCull={rows:data.length/8,total:data.length/8,drawCalls:1};}return view};
+- render.roomCull=()=>lastCull;return render;
+- }catch(e){console.warn(e);return backup()}
++ render.roomCull=()=>lastCull;
++ render.dispose=()=>{g.deleteBuffer(sourceBuffer);g.deleteProgram(p);g.getExtension('WEBGL_lose_context')?.loseContext();};
++ return render;
++ }catch(e){console.warn(e);g.getExtension('WEBGL_lose_context')?.loseContext();return backup()}
+ }
+diff --git a/splat/festival/sequence.mjs b/splat/festival/sequence.mjs
+index ea31561..1f0e53b 100644
+--- a/splat/festival/sequence.mjs
++++ b/splat/festival/sequence.mjs
+@@ -1,9 +1,9 @@
+ import {renderLoadMode,nyeRenderSize} from '../engine/root-quality.mjs?v=solstice28';
+-import {createNyeHost} from './nye-host.mjs?v=solstice33';
+-import {createBallProvider} from './ball-provider.mjs?v=solstice34';
++import {createNyeHost} from './nye-host.mjs?v=solstice35';
++import {createBallProvider} from './ball-provider.mjs?v=solstice35';
+ import {cameraAt} from './camera-contract.mjs?v=solstice22';
+ import * as footage from '../nye-preview/assets/footage/footage-grid.mjs?v=solstice33';
+-import {scan} from './scan.mjs?v=solstice34';
++import {scan} from './scan.mjs?v=solstice35';
+ import {roomQualityRequest,assessFineRoom,prewarmRequest,prepareWithFallback,hasPreparationTime} from './room-quality.mjs?v=solstice22';
+ export async function prepare({prelude=false,budgetMs=Infinity,loadMode=null}={}){
+  const started=performance.now(),remaining=()=>budgetMs===Infinity?Infinity:Math.max(0,budgetMs-(performance.now()-started));
+@@ -59,5 +59,5 @@ export async function prepare({prelude=false,budgetMs=Infinity,loadMode=null}={}
+   catch(e){if(!render.gaussian||fallbackAttempted)throw e;fallbackAttempted=true;host.reset();try{render.dispose?.();}catch{}quality={...quality,reason:'fine-runtime-recovering',recovering:true};draw.roomQuality=Object.freeze(quality);
+    fallbackPending=scan('room',{fineRoom:false,reducedRoomCulling:load==='reduced'}).then(next=>{render=next;host=make(false);preludeReady=false;quality={...quality,mode:'legacy',reason:'fine-runtime-fallback',recovering:false,prewarm:false,prewarmReason:'runtime-fallback',prelude:false};draw.roomQuality=Object.freeze(quality);}).catch(err=>error=err).finally(()=>fallbackPending=null);return null;}
+ 
+- };draw.roomQuality=Object.freeze(quality);draw.dispose=()=>{host.reset();render.dispose?.();};return draw;
++ };draw.roomQuality=Object.freeze(quality);draw.dispose=()=>{host.reset();render.dispose?.();ball.dispose();};return draw;
+ }
+diff --git a/splat/festival/software.mjs b/splat/festival/software.mjs
+index 2080962..4a42d49 100644
+--- a/splat/festival/software.mjs
++++ b/splat/festival/software.mjs
+@@ -1,5 +1,5 @@
+ // CPU projection for the two NYE scans. Same world coordinates and crop as the GL camera.
+-export function project(data,room){
++export function project(data,room,selectRanges=null){
+  const c=document.createElement('canvas'),ctx=c.getContext('2d');
+  let pixels,zbuf,im;
+  return (w,h,eye,F,fov=60,light=-1,spread=room?4.6:3.2,crop=null)=>{
+@@ -10,7 +10,8 @@ export function project(data,room){
+   pixels.fill(0);zbuf.fill(Infinity);
+   const l=Math.hypot(F[0],F[1]),rx=F[1]/l,ry=-F[0]/l,ux=ry*F[2],uy=-rx*F[2];
+   const focus=h*.5/Math.tan(fov*Math.PI/360),cx=w*.5-(crop?.x||0),cy=h*.5-(crop?.y||0);
+-  for(let i=0;i<data.length;i+=8){
++  const ranges=!crop&&selectRanges?selectRanges(w,h,eye,F,[rx,ry,0],[ux,uy,l],2*focus/h):[{first:0,count:data.length/8}];
++  for(const range of ranges)for(let i=8*range.first,end=i+8*range.count;i<end;i+=8){
+    const x=data[i]-eye[0],y=data[i+1]-eye[1],z=data[i+2]-eye[2],depth=x*F[0]+y*F[1]+z*F[2];
+    if(depth<.01||data[i+7]<.07)continue;
+    const f=focus/depth,a=Math.round(cx+f*(x*rx+y*ry)),b=Math.round(cy-f*(ux*x+uy*y+l*z));
+diff --git a/splat/festival/study-composition.mjs b/splat/festival/study-composition.mjs
+index 327d8f8..69b539f 100644
+--- a/splat/festival/study-composition.mjs
++++ b/splat/festival/study-composition.mjs
+@@ -67,8 +67,14 @@ export function wrapStudyComposition(name,draw){
+   if(singleCap&&p.e>=.02){
+    const centerX=W*.5,centerY=H*.5,fit=Math.min(W/Math.max(1,bw),H/Math.max(1,bh)),
+     biasX=W*(p.x+.038*p.turn),biasY=H*(p.y+.026*p.drift),
+-    factor=lease?.studyTreatment?.scale??1,s=1+p.e*(Math.min(singleCap*factor,fit*p.zoom)-1);
+-   const ax=cx+p.e*(centerX-cx+biasX*.55),ay=cy+p.e*(centerY-cy+biasY*.45);
++    factor=lease?.studyTreatment?.scale??1,
++    // Let the viewer see the contour before and after the detail passage.
++    // Furniture and flowers keep their tips in view throughout the turn.
++    detail=pulse(.30,.46,.57,.74,t/26),whole=name==='chair'||name==='orchid',
++    target=Math.min(singleCap*factor,fit*p.zoom,fit*(.84+detail*(whole?.09:.58))),
++    s=1+p.e*(target-1);
++   const limit=(b,extent,span)=>clamp(b,-Math.max(0,(span-extent*s)/2-5),Math.max(0,(span-extent*s)/2-5));
++   const ax=cx+p.e*(centerX-cx+limit(biasX*.55,bw,W)),ay=cy+p.e*(centerY-cy+limit(biasY*.45,bh,H));
+    g.imageSmoothingEnabled=false;g.globalAlpha=1;g.fillStyle=v.background||'#0b0910';g.fillRect(0,0,W,H);
+    g.drawImage(ink,Math.round(ax-cx*s),Math.round(ay-cy*s),Math.round(W*s),Math.round(H*s));return mark("single");
+   }
+@@ -144,12 +150,13 @@ export function wrapStudyComposition(name,draw){
+    // Editorial broken plate: cropped repeated impressions of the current
+    // source projected view. No false claim of different camera viewpoints.
+    const vertical=p.variant!==1,count=p.variant===2?4:3,span=vertical?W:H;
+-   for(let j=0;j<count;j++){const start=Math.round(span*j/count),end=Math.round(span*(j+1)/count),gap=Math.round(2+p.e*span*.014);
++   const separation=pulse(.22,.43,.58,.82,t/26);
++   for(let j=0;j<count;j++){const start=Math.round(span*j/count),end=Math.round(span*(j+1)/count),gap=Math.round(separation*(2+p.e*span*.014));
+     g.save();g.beginPath();if(vertical)g.rect(start+gap,0,Math.max(1,end-start-gap*2),H);else g.rect(0,start+gap,W,Math.max(1,end-start-gap*2));g.clip();
+-    const shift=(j-(count-1)/2),s=1+p.e*(fit*(p.zoom+(j%2)*.45)-1);
++    const shift=(j-(count-1)/2),s=1+p.e*(fit*(.86+separation*(p.zoom-.86+(j%2)*.35))-1);
+     const x=vertical?centerX+p.e*(biasX+W*(shift*.24+.07*p.turn*(j%2?1:-1))):centerX+p.e*(biasX+W*.18*shift);
+     const y=vertical?centerY+p.e*(biasY+H*.14*shift):centerY+p.e*(biasY+H*(shift*.24+.06*p.drift));
+-    drawAt(ink,s,x,y);g.restore();
++    drawAt(ink,s,centerX+separation*(x-centerX),centerY+separation*(y-centerY));g.restore();
+    }
+   }else if(p.layout==='passage'&&maxD-minD>.001&&depth&&!isOpaque){actualLayout='passage';
+    // Split only actual front/back visible depth bands, move at different
+diff --git a/splat/festival/tapestry-rehearsal.mjs b/splat/festival/tapestry-rehearsal.mjs
+index f5be181..e94d872 100644
+--- a/splat/festival/tapestry-rehearsal.mjs
++++ b/splat/festival/tapestry-rehearsal.mjs
+@@ -1,9 +1,14 @@
+ // Isolated, silent rehearsal using the same captured scan sampler and
+ // gardenBridge as automatic Splat. The check page alone owns scrub/play time.
+-import {scan} from './scan.mjs?v=solstice34';
++import {scan} from './scan.mjs?v=solstice35';
+ import {cameraAt} from './camera-contract.mjs?v=solstice22';
+ import {roomQualityRequest,assessDirectFineRoom} from './room-quality.mjs?v=solstice22';
+-import {gardenBridge} from './materials.mjs?v=solstice34';
++import {gardenBridge} from './materials.mjs?v=solstice35';
++// Keep the source camera and widen only the vertical lens on narrow screens.
++// The original 50 degree view spans a Ball about 0.56 frame heights across.
++export function ballFov(w,h){
++ return 360/Math.PI*Math.atan(Math.tan(50*Math.PI/360)*Math.max(1,.70*h/w));
++}
+ export const tapestryDuration=38;
+ export function tapestryPhase(t){
+  const u=Math.max(0,Math.min(1,t/tapestryDuration));
+@@ -12,10 +17,10 @@ export function tapestryPhase(t){
+ export async function createTapestryRehearsal(kind){
+  if(!['room','ball'].includes(kind))throw Error('Unknown source tapestry');
+  const options=new URLSearchParams(location.search),request=kind==='room'?roomQualityRequest(options,true):'legacy';
+- let [render,bridge]=await Promise.all([scan(kind,{fineRoom:kind==='room'&&(request==='fine'||request==='auto')}),gardenBridge()]);
++ let [render,bridge]=await Promise.all([scan(kind,{fineRoom:kind==='room'&&(request==='fine'||request==='auto'),reducedRoomCulling:request==='safe'}),gardenBridge()]);
+  const source=document.createElement('canvas'),sx=source.getContext('2d'),probe=document.createElement('canvas'),px=probe.getContext('2d',{willReadFrequently:true});
+  let quality={request,mode:render.gaussian?'fine':'legacy',reason:request==='safe'?'safe-mode':render.gaussian?'explicit-source-study':request==='fine'?'fine-source-unavailable':'legacy-request',samples:[]},pending=null,fallbackAttempted=false,failedRecovery=false;
+- function dimensions(w,h,renderer){const scale=Math.min(1,820/Math.max(w,h)),W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale));
++ function dimensions(w,h,renderer){const scale=Math.min(1,(request==='safe'&&kind==='room'?620:820)/Math.max(w,h)),W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale));
+   if(kind==='room'&&renderer.gaussian){const rh=Math.max(1,Math.min(Math.round(H*.76),600,Math.round(900*H/W)));return {W,H,rw:Math.max(1,Math.round(rh*W/H)),rh}}
+   return {W,H,rw:W,rh:H};
+  }
+@@ -23,7 +28,7 @@ export async function createTapestryRehearsal(kind){
+   const {W,H,rw,rh}=dimensions(w,h,renderer);let eye,forward;
+   if(kind==='room'){const cam=cameraAt(seconds,w>=h?'desktop':'portrait');eye=cam.eye;forward=cam.forward}
+   else{eye=[0,2,.12];const n=Math.hypot(...eye);forward=eye.map(x=>-x/n)}
+-  return {image:renderer(rw,rh,eye,forward,kind==='room'?60:50,-1),W,H,rw,rh};
++  return {image:renderer(rw,rh,eye,forward,kind==='room'?60:ballFov(W,H),-1),W,H,rw,rh};
+  }
+  if(request==='auto'&&render.gaussian){
+   const result=await assessDirectFineRoom(seconds=>{const start=performance.now(),r=renderSource(render,innerWidth,innerHeight,seconds);probe.width=r.rw;probe.height=r.rh;px.drawImage(r.image,0,0,r.rw,r.rh);const d=px.getImageData(0,0,r.rw,r.rh).data;let count=0,alpha=0;for(let k=3;k<d.length;k+=4){if(d[k]>=16)count++;alpha+=d[k];}return {seconds,source:'source-gaussian',rows:render.sourceRows,coverage:count/(r.rw*r.rh),meanAlpha:alpha/(255*r.rw*r.rh),ms:performance.now()-start};});
+@@ -48,5 +53,5 @@ export async function createTapestryRehearsal(kind){
+   }
+   return bridge(tapestryDuration*u,w,h,source,{...plan,materialProgress:u});
+  };
+- draw.roomQuality=Object.freeze(quality);return draw;
++ draw.roomQuality=Object.freeze(quality);draw.dispose=()=>render.dispose?.();return draw;
+ }
+diff --git a/splat/index.html b/splat/index.html
+index 593b1d6..70b1a3c 100644
+--- a/splat/index.html
++++ b/splat/index.html
+@@ -61,7 +61,7 @@ body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#
+     </details>
+   </div>
+   <details class="test-only"><summary>Check files</summary><p id="buildStatus" hidden></p><button id="verifyBuild" type="button">Save build evidence</button><p id="buildCheckResult" role="status"></p><p class="note">Pause playback before checking file responses. No audio is collected.</p></details>
+-  <p class="note"><a href="privacy.html?v=solstice22">Privacy</a> · <a href="source.html?v=solstice22">Source &amp; credits</a></p>
++  <p class="note"><a href="privacy.html?v=solstice22">Privacy</a> · <a href="source.html?v=solstice35">Source &amp; credits</a></p>
+ </aside>
+ 
+ <aside id="testPanel" hidden aria-label="Visual test">
+@@ -101,5 +101,5 @@ body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#
+ 
+ </aside>
+ 
+-<script src="mir.js?v=solstice33"></script><script src="structure.js?v=solstice33"></script><script src="essentia-adapter.js?v=solstice29"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="musical-events.js?v=solstice22"></script><script src="music-structure.js?v=solstice33"></script><script src="musical-context.js?v=solstice33"></script><script src="audible-grid.js?v=84.55.8-i2a-ball1-visual2-beat1"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="music.js?v=solstice34"></script><script src="build-evidence.js?v=solstice34"></script><script type="module" src="launch.mjs?v=solstice34"></script>
++<script src="mir.js?v=solstice33"></script><script src="structure.js?v=solstice33"></script><script src="essentia-adapter.js?v=solstice29"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="musical-events.js?v=solstice22"></script><script src="music-structure.js?v=solstice33"></script><script src="musical-context.js?v=solstice33"></script><script src="audible-grid.js?v=84.55.8-i2a-ball1-visual2-beat1"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="music.js?v=solstice34"></script><script src="build-evidence.js?v=solstice35"></script><script type="module" src="launch.mjs?v=solstice35"></script>
+ </body></html>
+diff --git a/splat/launch.mjs b/splat/launch.mjs
+index 6089a89..26e1160 100644
+--- a/splat/launch.mjs
++++ b/splat/launch.mjs
+@@ -1,4 +1,4 @@
+-import {rootFallbackURL} from './engine/root-fallback-policy.mjs?v=solstice28';
++import {rootFallbackURL} from './engine/root-fallback-policy.mjs?v=solstice35';
+ const params=new URLSearchParams(location.search);
+ const safe=params.get('safe')==='1';
+ // Only the public, automatic player may switch modes. Keep explicit full
+@@ -10,9 +10,9 @@ function recoverWindowsImport(){
+  return true;
+ }
+ if(safe){
+- try{(await import('./festival/compatible.mjs?v=solstice34')).start()}
++ try{(await import('./festival/compatible.mjs?v=solstice35')).start()}
+  catch(e){console.error(e);document.body.classList.remove('compatible');document.getElementById('loadText').textContent='Player unavailable. Reload to try again.'}
+ }else{
+- try{await import('./engine/scene.js?v=solstice34')}
++ try{await import('./engine/scene.js?v=solstice35')}
+  catch(e){console.error(e);if(!recoverWindowsImport())document.getElementById('loadText').textContent='Full player unavailable. Choose Lightweight player.'}
+ }
+diff --git a/splat/passages.html b/splat/passages.html
+index a8520b6..04299a0 100644
+--- a/splat/passages.html
++++ b/splat/passages.html
+@@ -161,7 +161,7 @@ body #error, body [role="alert"] { color: var(--ui-white); }
+   <p class="explain">Silent visual studies. No room or object scan, music or recording.</p>
+ </main>
+ <script type="module">
+-import {createPassages} from './engine/passages.js';
++import {createPassages} from './engine/passages.js?v=solstice35';
+ import {names} from './engine/passage-plan.js';
+ const args=new URLSearchParams(location.search),canvas=document.querySelector('canvas'),select=document.querySelector('#study');
+ const reduce=document.querySelector('#reduce'),next=document.querySelector('#next'),off=document.querySelector('#off'),status=document.querySelector('#status');
+diff --git a/splat/review-next1/index.html b/splat/review-next1/index.html
+index f9fdd87..266e140 100644
+--- a/splat/review-next1/index.html
++++ b/splat/review-next1/index.html
+@@ -50,7 +50,7 @@
+     </details>
+   </div>
+   <details class="test-only"><summary>Check files</summary><p id="buildStatus" hidden></p><button id="verifyBuild" type="button">Save build evidence</button><p id="buildCheckResult" role="status"></p><p class="note">Pause playback before checking file responses. No audio is collected.</p></details>
+-  <p class="note"><a href="review-next1-privacy.html?v=solstice22">Privacy</a> · <a href="review-next1-source.html?v=solstice22">Source &amp; credits</a></p>
++  <p class="note"><a href="review-next1-privacy.html?v=solstice22">Privacy</a> · <a href="review-next1-source.html?v=solstice35">Source &amp; credits</a></p>
+ </aside>
+ 
+ <aside id="testPanel" hidden aria-label="Visual test">
+@@ -102,5 +102,5 @@
+ 
+ </aside>
+ 
+-<script src="mir.js?v=solstice33"></script><script src="structure.js?v=solstice33"></script><script src="essentia-adapter.js?v=solstice29"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="review-next1-musical-events.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9"></script><script src="music-structure.js?v=solstice33"></script><script src="musical-context.js?v=solstice33"></script><script src="review-next1-audible-grid.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="review-next1-music.js?v=solstice33"></script><script src="review-next1-build-evidence.js?v=solstice34"></script><script type="module" src="review-next1-scene.js?v=solstice34"></script>
++<script src="mir.js?v=solstice33"></script><script src="structure.js?v=solstice33"></script><script src="essentia-adapter.js?v=solstice29"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="review-next1-musical-events.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9"></script><script src="music-structure.js?v=solstice33"></script><script src="musical-context.js?v=solstice33"></script><script src="review-next1-audible-grid.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="review-next1-music.js?v=solstice33"></script><script src="review-next1-build-evidence.js?v=solstice35"></script><script type="module" src="review-next1-scene.js?v=solstice35"></script>
+ </body></html>
+diff --git a/splat/review-next1-build-evidence.js b/splat/review-next1-build-evidence.js
+index 72bdbbb..91da17c 100644
+--- a/splat/review-next1-build-evidence.js
++++ b/splat/review-next1-build-evidence.js
+@@ -24,7 +24,7 @@ function advancedRuntimePins(report,pins,loc){
+ }
+ // On-demand identity checks; no audio access, extra fetches or frame probes during playback.
+ (()=>{
+- const build='solstice34-advanced-evidence', evidence={build,sceneBuild:null,manifest:null,state:null,contextEvents:[]};
++ const build='solstice35-advanced-evidence', evidence={build,sceneBuild:null,manifest:null,state:null,contextEvents:[]};
+  const buildEvidenceScriptURL=document.currentScript?.src||null;let currentGeometry=()=>null;const runtimeSnapshot=()=>({buildEvidenceScriptURL,sceneModuleURL:evidence.sceneModuleURL||null,geometry:currentGeometry()});const status=()=>document.getElementById('buildStatus');
+  const show=()=>{if(status())status().textContent=`V${build} · scene ${evidence.sceneBuild||'not reported'}`;};
+  const copy=x=>JSON.parse(JSON.stringify(x));
+diff --git a/splat/review-next1-scene.js b/splat/review-next1-scene.js
+index 6a09dd8..e368731 100644
+--- a/splat/review-next1-scene.js
++++ b/splat/review-next1-scene.js
+@@ -8,4 +8,4 @@ const explicit=['/splat/review-next1/','/splat/review-next1/index.html'].include
+ const nyeExplicit=['/splat/review-next1/','/splat/review-next1/index.html'].includes(location.pathname)&&p.getAll('test').length===1&&p.getAll('roomStudy').length===1&&p.get('roomStudy')==='v39'&&p.getAll('roomSignal').length===1&&['nyeChairArc','nyeChairCountdown'].includes(p.get('roomSignal'))&&p.getAll('budget').length===1&&['260000','550000','700000','1200000'].includes(p.get('budget'))&&p.getAll('face').length===1&&p.get('face')==='j'&&Array.from(p.keys()).every(k=>['test','roomStudy','roomSignal','budget','face'].includes(k));
+ if(nyeExplicit)await import('./engine/review-next1-nye-v5-scene.js?v=solstice34');
+ else if(explicit)await import('./engine/review-next1-coherent-scene.js?v=solstice34');
+-else await import('./engine/review-next1-scene.js?v=solstice34');
++else await import('./engine/review-next1-scene.js?v=solstice35');
+diff --git a/splat/test-solstice35.html b/splat/test-solstice35.html
+new file mode 100644
+index 0000000..bfbfb6c
+--- /dev/null
++++ b/splat/test-solstice35.html
+@@ -0,0 +1 @@
++<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Splat testing · Solstice 35</title><style>body{background:#101010;color:#eee;font:16px/1.6 system-ui,sans-serif;max-width:920px;margin:0 auto;padding:32px 20px}h1,h2{font-weight:500}h1{margin:0}h2{font-size:20px;margin-top:32px}a{color:#e9e9d8;text-underline-offset:4px}ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 24px}p{max-width:68ch;color:#bdbdbd}</style></head><body><h1>Splat testing</h1><p>Solstice 35. Start with the main player, then try lightweight mode on Lenovo or Windows. The New Year’s Eve rehearsals are silent; select Start and use the scrubber to inspect the sequence.</p><h2>Players</h2><ul><li><a href="./?v=solstice35">Main Splat</a></li><li><a href="./?renderLoad=reduced&amp;v=solstice35">Reduced rendering load</a></li><li><a href="./?safe=1&amp;v=solstice35">Lightweight / Windows</a></li><li><a href="review-next1/?v=solstice35">Advanced (existing access requirements)</a></li></ul><h2>New Year’s Eve</h2><ul><li><a href="check.html?scene=nye&amp;visualOnly=1&amp;v=solstice35">Full 60-second rehearsal (silent)</a></li><li><a href="check.html?scene=midnight&amp;visualOnly=1&amp;v=solstice35">Midnight fireworks (silent)</a></li><li><a href="check.html?scene=nye&amp;visualOnly=1&amp;renderLoad=reduced&amp;v=solstice35">Reduced-load rehearsal</a></li><li><a href="check.html?scene=nye&amp;visualOnly=1&amp;nyeFineRoom=1&amp;nyePrewarm=1&amp;v=solstice35">High-detail room rehearsal</a></li></ul><h2>Scans, camera and materials</h2><ul><li><a href="check.html?scene=room&amp;v=solstice35">Room orbit</a></li><li><a href="check.html?scene=lighting&amp;v=solstice35">Room lighting</a></li><li><a href="check.html?scene=stitch&amp;v=solstice35">Room stitch</a></li><li><a href="check.html?scene=tapestry&amp;v=solstice35">Standalone tapestry and botany</a></li><li><a href="check.html?scene=ball-tapestry&amp;v=solstice35">Ball to tapestry</a></li><li><a href="check.html?scene=room-tapestry&amp;v=solstice35">Room to tapestry</a></li><li><a href="check.html?scene=hand&amp;v=solstice35">Hand</a></li><li><a href="check.html?scene=matter-atlas&amp;v=solstice35">Matter Atlas</a></li><li><a href="check.html?scene=night-print&amp;v=solstice35">Night Print</a></li><li><a href="check.html?scene=room&amp;nyeFineRoom=1&amp;v=solstice35">Higher detail room</a></li><li><a href="check.html?scene=room&amp;safe=1&amp;v=solstice35">Software-only room</a></li><li><a href="ball/?v=solstice35">Object-only ball</a></li><li><a href="cheese/?v=solstice35">Object-only cheese</a></li><li><a href="gira/?v=solstice35">Object-only Gira</a></li><li><a href="facej/?v=solstice35">Head J</a></li></ul><h2>Object and architecture studies</h2><ul><li><a href="check.html?scene=panel&amp;v=solstice35">Panel</a></li><li><a href="check.html?scene=telegraph&amp;v=solstice35">Telegraph</a></li><li><a href="check.html?scene=orchid&amp;v=solstice35">Orchid</a></li><li><a href="check.html?scene=chair&amp;v=solstice35">Chair</a></li><li><a href="check.html?scene=vase&amp;v=solstice35">Porcelain</a></li><li><a href="check.html?scene=shell&amp;v=solstice35">Shell</a></li><li><a href="check.html?scene=coral&amp;v=solstice35">Coral</a></li><li><a href="check.html?scene=fossil&amp;v=solstice35">Fossil</a></li><li><a href="check.html?scene=refrigerator&amp;v=solstice35">Refrigerator</a></li><li><a href="check.html?scene=mansion&amp;v=solstice35">Carnegie Mansion</a></li><li><a href="check.html?scene=berlin&amp;v=solstice35">Factory hall</a></li><li><a href="check.html?scene=headlamp&amp;v=solstice35">Headlamp</a></li><li><a href="check.html?scene=church&amp;v=solstice35">Church entry</a></li><li><a href="check.html?scene=jar&amp;v=solstice35">Glazed jar</a></li><li><a href="check.html?scene=interior&amp;v=solstice35">Ruined building</a></li><li><a href="check.html?scene=hammer&amp;v=solstice35">Steam hammer</a></li><li><a href="check.html?scene=wall&amp;v=solstice35">Masonry wall</a></li><li><a href="check.html?scene=stump&amp;v=solstice35">Woodland stump</a></li><li><a href="check.html?scene=tower&amp;v=solstice35">Tower interior</a></li><li><a href="check.html?scene=coat&amp;v=solstice35">Coat</a></li><li><a href="check.html?scene=mansion&amp;interiorPassage=1&amp;v=solstice35">Carnegie Mansion interior</a></li><li><a href="check.html?scene=berlin&amp;interiorView=1&amp;v=solstice35">Berlin interior</a></li><li><a href="check.html?scene=tower&amp;interiorView=0&amp;v=solstice35">Tower section</a></li></ul><p><a href="source.html?v=solstice35">Source and credits</a></p></body></html>
+\ No newline at end of file
+diff --git a/splat/tests/festival-midnight.test.mjs b/splat/tests/festival-midnight.test.mjs
+index f7cb0b8..69b4f63 100644
+--- a/splat/tests/festival-midnight.test.mjs
++++ b/splat/tests/festival-midnight.test.mjs
+@@ -5,7 +5,7 @@ for(const zone of ['America/New_York','Asia/Kathmandu','Pacific/Kiritimati','Eur
+  const gate=createEventGate(args);t=event.start-10;assert.ok(!(await gate.tick(t)).start);t+=11;assert.ok((await gate.tick(t)).start);assert.ok(!(await createEventGate(args).tick(t)).start);t=event.end-45;assert.equal((await gate.tick(t)).state,'boundaryHold');t+=50;assert.ok((await gate.tick(t)).climax);assert.ok(!(await gate.tick(t)).climax);console.log('PASS',zone,new Date(event.end).toISOString())
+ }
+ import test from 'node:test';
+-import {createInterruption} from '../festival/player.mjs';
++import {createInterruption} from '../festival/player.mjs?v=solstice35';
+ import {cameraAt} from '../festival/camera-contract.mjs';
+ import {readFileSync} from 'node:fs';
+ test('Source-owned countdown fade, recording recovery, stale events and muted input',()=>{
+@@ -14,7 +14,7 @@ test('Source-owned countdown fade, recording recovery, stale events and muted in
+  createBufferSource(){const n={connect(){},start(at,offset){this.offset=offset},stop(){},disconnect(){}};nodes.push(n);return n}};
+  const code=readFileSync(new URL('../music.js',import.meta.url),'utf8');
+  const start=code.indexOf('setFestivalDucked(active,seconds=.15){'),end=code.indexOf('\n },\n stopForVisuals(){',start);assert.ok(start>=0&&end>start);
+- const hook=code.slice(start,end+3),param=label=>({value:1,cancelAndHoldAtTime(){},linearRampToValueAtTime(value,at){events.push([label,value,at])}}),monitorGain={gain:param('monitor')},localOutputGain={gain:param('local')};
++ const hook=code.slice(start,end+3),param=label=>({value:1,cancelAndHoldAtTime(){},setValueAtTime(){},linearRampToValueAtTime(value,at){events.push([label,value,at])}}),monitorGain={gain:param('monitor')},localOutputGain={gain:param('local')};
+  let resets=0;
+  const duck=Function('monitorGain','localOutputGain','ctx','metronomeReset','let festivalDucked=false,localOutputConnected=true;return ({'+hook+'}).setFestivalDucked')(monitorGain,localOutputGain,sound,()=>resets++);
+  const bus=createInterruption(audio,duck),clip={duration:77.97};
+@@ -49,7 +49,7 @@ test('Orbit and projected ball crop remain continuous in both orientations',()=>
+ });
+ 
+ test('The full recorded fireworks field stays centered without zoom',async()=>{
+- const {footageFocus}=await import('../festival/coda-v6-visual.mjs');
++ const {footageFocus}=await import('../festival/coda-v6-visual.mjs?v=solstice35');
+  for(let i=0;i<2103;i++)assert.deepEqual(footageFocus(i/12.5),{zoom:1,zoomY:1,anchorY:.5})
+ });
+ test('The ball clears the countdown and lands inside the frame',()=>{
+diff --git a/splat/tests/solstice35-review.test.mjs b/splat/tests/solstice35-review.test.mjs
+new file mode 100644
+index 0000000..67ad772
+--- /dev/null
++++ b/splat/tests/solstice35-review.test.mjs
+@@ -0,0 +1,37 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {ballFov} from '../festival/tapestry-rehearsal.mjs?v=solstice35';
++import {ballZoom} from '../festival/materials.mjs?v=solstice35';
++import {rootFallbackURL,graphicsFallbackError} from '../engine/root-fallback-policy.mjs?v=solstice35';
++import {createPassagePlan} from '../engine/routes.js?v=solstice35';
++
++test('narrow Ball projection reserves a margin without changing landscape',()=>{
++ for(const [w,h] of [[320,740],[390,844],[400,700],[800,800],[860,480]]){
++  const projected=.56*h*Math.tan(50*Math.PI/360)/Math.tan(ballFov(w,h)*Math.PI/360);
++  assert.ok(projected<=w*.801);
++  if(w>=h)assert.ok(Math.abs(ballFov(w,h)-50)<1e-8);
++  assert.equal(ballZoom(0,w,h),1);
++  assert.ok(ballZoom(.5,w,h)<ballZoom(1,w,h));
++ }
++});
++test('graphics failures switch once, preserving load and test boundaries',()=>{
++ const url='https://keegan.biz/splat/?renderLoad=reduced';
++ for(const msg of ['WebGL shader compilation failed','WebGL program link failed','Unsafe upload state'])assert.ok(graphicsFallbackError(Error(msg)));
++ assert.equal(graphicsFallbackError(Error('Scan check failed')),false);
++ const next=rootFallbackURL(url);
++ assert.equal(next,url+'&safe=1');assert.equal(rootFallbackURL(next),null);
++ assert.equal(rootFallbackURL(url+'&test'),null);
++ assert.equal(rootFallbackURL('https://keegan.biz/splat/check.html'),null);
++});
++test('the reverse camera finishes turning at the pane without a position or gaze jump',()=>{
++ for(const side of [-1,1])for(const nearWindowStudy of [true,false]){
++  const p=createPassagePlan('windowReverse',side,{eye:[-.65,0,1.52],forward:[0,1,0],nearWindowStudy});
++  const t=p.marks.windowCenter,mid=p.sample(t);
++  assert.ok(mid.forward[1]>.99999);
++  for(const dt of [-.01,.01]){
++   const f=p.sample(t+dt);
++   assert.ok(Math.hypot(...f.forward.map((x,i)=>x-mid.forward[i]))<1e-5);
++   assert.ok(Math.hypot(...f.eye.map((x,i)=>x-mid.eye[i]))<.001);
++  }
++ }
++});
+diff --git a/splat/tests/window-light-route.test.mjs b/splat/tests/window-light-route.test.mjs
+index 9159744..f6ed137 100644
+--- a/splat/tests/window-light-route.test.mjs
++++ b/splat/tests/window-light-route.test.mjs
+@@ -18,17 +18,19 @@ for(const source of ['routes','review-next1-routes']){
+    assert.ok(distance(pupil.eye,[center[0]+x*c-y*s,center[1]+x*s+y*c,center[2]+z])<1e-6);
+    if(reverse){
+      // Both ordinary and guided reverse paths retain the pupil position and
+-     // retreat component, then face the genuine portrait before external
++     // interior sightline, then face the genuine portrait before external
+      // geometry leaves the field. The latter is the fixed black-frame point.
+      const retreat=[-s*sign,c*sign,0],component=pupil.forward.reduce((v,x,i)=>v+x*retreat[i],0);
+-     assert.ok(component>0&&component<.4);
++     // Solstice 34 introduced the interior-facing reversal. Looking in
++     // the direction of retreat here would show the unscanned exterior.
++     assert.ok(component<-.90,'pupil must retain the interior sightline');
+      assert.ok(Math.abs(Math.hypot(...pupil.forward)-1)<1e-6);
+      const f=plan.sample(m.pupilEnter+3),[ax,ay,az]=activeFace.aim;
+      const face=[center[0]+ax*c-ay*s,center[1]+ax*s+ay*c,center[2]+az],d=face.map((x,i)=>x-f.eye[i]),n=Math.hypot(...d);
+      assert.ok(f.forward.reduce((v,x,i)=>v+x*d[i]/n,0)>.995,'gaze must return to source portrait before exterior coverage vanishes');
+    }else assert.ok(distance(pupil.forward,[-s*sign,c*sign,0])<1e-6);
+    assert.ok(distance(local(pane),windowPane(side))<1e-6);
+-   assert.ok(distance(pane.forward,[0,sign,0])<1e-6);
++   assert.ok(distance(pane.forward,[0,1,0])<1e-6);
+    let prev=plan.sample(0);
+    for(let t=1/30;t<plan.duration;t+=1/30){
+     const f=plan.sample(t);

@@ -161,7 +161,7 @@ body #error, body [role="alert"] { color: var(--ui-white); }
   <p class="explain">Silent visual studies. No room or object scan, music or recording.</p>
 </main>
 <script type="module">
-import {createPassages} from './engine/passages.js';
+import {createPassages} from './engine/passages.js?v=solstice35';
 import {names} from './engine/passage-plan.js';
 const args=new URLSearchParams(location.search),canvas=document.querySelector('canvas'),select=document.querySelector('#study');
 const reduce=document.querySelector('#reduce'),next=document.querySelector('#next'),off=document.querySelector('#off'),status=document.querySelector('#status');

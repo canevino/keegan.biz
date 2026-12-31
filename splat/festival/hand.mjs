@@ -9,7 +9,7 @@ function viewProjection(t){const u=t/26,A=sourceOnly?0:distortionAmount(t),a=(-1
 export async function loadHand(){
  const resp=await fetch('/splat/real-source-study/hand-decoded.glb',{cache:'no-store'});if(!resp.ok)throw Error('source unavailable');const b=await resp.arrayBuffer(),actual=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(n=>n.toString(16).padStart(2,'0')).join('');if(actual!==SHA||b.byteLength!==5299540)throw Error('source hash mismatch');
  const d=new DataView(b),n=d.getUint32(12,true),q=JSON.parse(new TextDecoder().decode(b.slice(20,20+n))),bin=20+n+8;if(d.getUint32(0,true)!==0x46546c67||d.getUint32(4,true)!==2||q.meshes.length!==1)throw Error('invalid source');
- const raw=build(),gl=raw.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:true,preserveDrawingBuffer:true});if(!gl)throw Error('WebGL2 unavailable');
+ const raw=build();let gl;try{gl=raw.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:true,preserveDrawingBuffer:true});}catch{}if(!gl)return softwareHand(q,b,bin);
  const vs=`#version 300 es
  precision highp float; layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 uv;uniform mat4 VP;uniform float deformation,phase;out vec3 N,P;out vec2 U;void main(){N=n;P=p;U=uv;if(deformation>0.){float A=deformation;vec3 v=vec3(p.x,-p.z,p.y),vn=vec3(n.x,-n.z,n.y);float u=(v.x+5.984)/11.968,phi=1.15*A*sin(3.14159265359*(u-.18))+.26*A*sin(phase*.29),der=1.15*A*3.14159265359/11.968*cos(3.14159265359*(u-.18)),c=cos(phi),s=sin(phi),stretch=1.+.28*A;float by=1.05*A*sin(3.14159265359*u),bz=1.45*A*sin(6.28318530718*u+.2),dy=1.05*A*3.14159265359/11.968*cos(3.14159265359*u),dz=1.45*A*6.28318530718/11.968*cos(6.28318530718*u+.2),yy=c*v.y-s*v.z,zz=s*v.y+c*v.z;mat3 J=mat3(vec3(stretch,-der*zz+dy,der*yy+dz),vec3(0.,c,s),vec3(0.,-s,c));vec3 w=normalize(transpose(inverse(J))*vn);P=vec3(stretch*v.x,zz+bz,-yy-by);N=vec3(w.x,w.z,-w.y);}gl_Position=VP*vec4(P,1.);}`;
  const fs=`#version 300 es
@@ -23,5 +23,48 @@ export async function loadHand(){
  const ia=q.accessors[prim.indices];if(ia.count!==450000||ia.componentType!==5125)throw Error('wrong triangle count');const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,slice(q.bufferViews[ia.bufferView]),gl.STATIC_DRAW);
  const im=q.images[0],tex=gl.createTexture(),bitmap=await createImageBitmap(new Blob([slice(q.bufferViews[im.bufferView])],{type:im.mimeType}));gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,bitmap);bitmap.close();gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.clearColor(0,0,0,0);
  const vp=gl.getUniformLocation(program,'VP'),key=gl.getUniformLocation(program,'key'),deformation=gl.getUniformLocation(program,'deformation'),phase=gl.getUniformLocation(program,'phase'),raster=build().getContext('2d',{willReadFrequently:true});
- return {draw(t){if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('source GL invalid');gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(vp,false,viewProjection(t));gl.uniform1f(deformation,sourceOnly?0:distortionAmount(t));gl.uniform1f(phase,t);gl.uniform3f(key,-7+12*t/26,10,8);gl.drawElements(gl.TRIANGLES,ia.count,gl.UNSIGNED_INT,0);if(gl.getError()!==gl.NO_ERROR)throw Error('source draw not accepted');return raw}}
+ return {draw(t){if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('source GL invalid');gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(vp,false,viewProjection(t));gl.uniform1f(deformation,sourceOnly?0:distortionAmount(t));gl.uniform1f(phase,t);gl.uniform3f(key,-7+12*t/26,10,8);gl.drawElements(gl.TRIANGLES,ia.count,gl.UNSIGNED_INT,0);if(gl.getError()!==gl.NO_ERROR)throw Error('source draw not accepted');return raw},dispose(){gl.getExtension('WEBGL_lose_context')?.loseContext()}}
+}// Software projection for devices without WebGL2. The caller has verified
+// the complete GLB. Keep its triangle indices, UVs and orthographic camera.
+async function softwareHand(q,b,bin){
+ const data=id=>{const v=q.bufferViews[id];return b.slice(bin+v.byteOffset,bin+v.byteOffset+v.byteLength)};
+ const prim=q.meshes[0].primitives[0],attr=id=>data(q.accessors[id].bufferView);
+ const pos=new Float32Array(attr(prim.attributes.POSITION)),uv=new Float32Array(attr(prim.attributes.TEXCOORD_0)),indices=new Uint32Array(attr(prim.indices));
+ const im=q.images[0],map=await createImageBitmap(new Blob([data(im.bufferView)],{type:im.mimeType}),{resizeWidth:1024,resizeQuality:'high'});
+ const canvas=build(),ctx=canvas.getContext('2d',{willReadFrequently:true}),tw=canvas.width=map.width,th=canvas.height=map.height;
+ ctx.drawImage(map,0,0);map.close();
+ const tex=ctx.getImageData(0,0,tw,th).data;
+ canvas.width=W;canvas.height=H;
+ const pixels=ctx.createImageData(W,H),depth=new Float32Array(W*H),X=new Float32Array(pos.length/3),Y=X.slice(),Z=X.slice();
+ const {min,max,sin,cos,PI}=Math;
+ function draw(t){
+  const m=viewProjection(t),A=sourceOnly?0:distortionAmount(t),phase=.26*A*sin(t*.29);
+  pixels.data.fill(0);depth.fill(Infinity);
+  for(let i=0;i<X.length;i++){
+   const px=pos[i*3],py=pos[i*3+1],pz=pos[i*3+2],u=(px+5.984)/11.968;
+   const phi=1.15*A*sin(PI*(u-.18))+phase,c=cos(phi),s=sin(phi);
+   const x=(1+.28*A)*px,y=c*py-s*pz+1.45*A*sin(2*PI*u+.2),z=c*pz+s*py-1.05*A*sin(PI*u);
+   X[i]=(1+m[0]*x+m[4]*y+m[8]*z+m[12])*W*.5-.5;
+   Y[i]=(1-m[1]*x-m[5]*y-m[9]*z-m[13])*H*.5-.5;
+   Z[i]=m[2]*x+m[6]*y+m[10]*z+m[14];
+  }
+  for(let i=0;i<indices.length;i+=3){
+   const a=indices[i],b=indices[i+1],c=indices[i+2],x=X[a],y=Y[a],dx=X[b]-x,dy=Y[b]-y,ex=X[c]-x,ey=Y[c]-y;
+   const det=dx*ey-dy*ex;if(Math.abs(det)<1e-7)continue;
+   const x0=max(0,Math.ceil(min(x,X[b],X[c]))),x1=min(W-1,max(x,X[b],X[c]));
+   const y0=max(0,Math.ceil(min(y,Y[b],Y[c]))),y1=min(H-1,max(y,Y[b],Y[c]));
+   for(let j=y0;j<=y1;j++)for(let k=x0;k<=x1;k++){
+    const v=((k-x)*ey-(j-y)*ex)/det,w=((j-y)*dx-(k-x)*dy)/det,u=1-v-w;
+    if(u<0||v<0||w<0)continue;
+    const d=u*Z[a]+v*Z[b]+w*Z[c],p=j*W+k;if(d>=depth[p])continue;
+    depth[p]=d;
+    const U=u*uv[2*a]+v*uv[2*b]+w*uv[2*c],V=u*uv[2*a+1]+v*uv[2*b+1]+w*uv[2*c+1];
+    const q=4*(Math.floor((V-Math.floor(V))*th)*tw+Math.floor((U-Math.floor(U))*tw));
+    for(let n=0;n<3;n++)pixels.data[4*p+n]=tex[q+n];
+    pixels.data[4*p+3]=255;
+   }
+  }
+  ctx.putImageData(pixels,0,0);return canvas;
+ }
+ return {draw,software:true};
 }

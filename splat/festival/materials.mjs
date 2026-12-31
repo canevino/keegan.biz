@@ -3,7 +3,7 @@ import {motifRole} from '../../misc/stitch-watch.js';
 const factory=()=>document.createElement('canvas');
 export async function garden({waitForMedia=false,prepare=false}={}){
  const [{createStudy},{makeJerseyAtlas,jerseyGrid},{createGarden,prepareGarden,fitViewport},{createBotanyEngine},{parseBotanicalGeometry,chartFromGeometry},{createPatterns},{loadWatchFrames,frameAt,centralSymbolRole}]=await Promise.all([
- import('../stitch-study/render.mjs'),import('../stitch-study/jersey-atlas.js'),import('./garden.mjs?v=solstice34'),import('../../misc/botany-engine.js'),import('../../misc/stitch-botany-chart.js'),import('../../misc/stitch-patterns.js'),import('../../misc/stitch-watch.js')]);
+ import('../stitch-study/render.mjs'),import('../stitch-study/jersey-atlas.js'),import('./garden.mjs?v=solstice35'),import('../../misc/botany-engine.js'),import('../../misc/stitch-botany-chart.js'),import('../../misc/stitch-patterns.js'),import('../../misc/stitch-watch.js')]);
  const image=new Image();image.src='/splat/stitch-study/source/old-j-raw.png';
  const chart=await (await fetch('/splat/stitch-study/source/chart.json')).json();await image.decode();
  const gardenFactory=()=>{const c=factory();c.getContext('2d',{willReadFrequently:true});return c;};const old=createStudy(image,chart,gardenFactory),deps={createBotanyEngine,parseBotanicalGeometry,chartFromGeometry,createPatterns,frameAt,centralSymbolRole,makeJerseyAtlas,jerseyGrid,media:null};
@@ -53,6 +53,9 @@ export function bridgeSourceYarns(bytes){
  const out=[];for(const m of means.sort((a,b)=>yarnLuma(a)-yarnLuma(b))){let best=null,v=Infinity;for(const p of points){const h=yarnHex(p.sample);if(out.includes(h))continue;const d=yarnCost(p.sample,m);if(d<v){v=d;best=h;}}if(best)out.push(best);}
  return out.length>=4&&out.length<=6?Object.freeze(out):null;
 }
+// Expand from the seams late enough that the panels remain readable
+// through the first half of the exchange, especially on a narrow canvas.
+export const ballZoom=(u,w,h)=>1+Math.min(1.15,.52*w/h)*u*u;
 export async function knit(){
  const {makeJerseyAtlas,jerseyGrid}=await import('../stitch-study/jersey-atlas.js');
  const colors=['181333','402041','993839','eb7541','ffc958','ffedbd','629b86'],P=6,A=makeJerseyAtlas(P,colors);
@@ -76,7 +79,7 @@ export async function knit(){
   }
   q.clearRect(0,0,W,H);
   const evolving=plan.bridge==='object-knit'&&Number.isFinite(plan.sourceReknit)?Math.max(0,Math.min(1,plan.sourceReknit)):0;
-  const zoom=1+1.45*evolving;
+  const zoom=ballZoom(evolving,ow,oh);
   if(ball){const sw=out.width/P*zoom,sh=out.height/(P*.75)*zoom;q.drawImage(source,grid.cols+.5-sw/2,grid.rows+.5-sh/2,sw,sh)}else q.drawImage(source,(1-zoom)*W/2,(1-zoom)*H/2,W*zoom,H*zoom);
   const a=q.getImageData(0,0,W,H).data;
   const chosen=typeof plan.sourcePattern==='string'&&typeof patterns[plan.sourcePattern]==='function'?patterns[plan.sourcePattern]:patterns.tartan;
@@ -170,7 +173,7 @@ export async function gardenBridge(){
   }
   g.drawImage(scan,0,0);p.clearRect(0,0,W,H);p.drawImage(field,0,0,W,H);
   if(ball){
-   const mask=gardenDraw.witness,zoom=1+1.45*phase.field,grid=currentBallGrid(zoom),{cols,rows,data:d}=grid,N=cols*rows,from=new Uint8Array(N),to=new Uint8Array(N);
+   const mask=gardenDraw.witness,zoom=ballZoom(phase.field,W,H),grid=currentBallGrid(zoom),{cols,rows,data:d}=grid,N=cols*rows,from=new Uint8Array(N),to=new Uint8Array(N);
    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const j=y*cols+x,k=j*4,l=(.32*d[k]+.56*d[k+1]+.12*d[k+2])/255;from[j]=l>.21?1:0;
     if(mask&&mask.nx===cols&&mask.ny===rows)to[j]=mask.data[j];
    }
@@ -223,7 +226,7 @@ export async function gardenBridge(){
   g.putImageData(A,0,0);return out
  };Object.defineProperty(bridge,'preparation',{get:()=>gardenDraw.prepared});return bridge;
 }
-const makers={tapestry:gardenBridge,stitch:knit,hand:async()=>{const hand=await (await import('./hand.mjs')).loadHand();return t=>hand.draw(t)}};
+const makers={tapestry:gardenBridge,stitch:knit,hand:async()=>{const hand=await (await import('./hand.mjs?v=solstice35')).loadHand();return t=>hand.draw(t)}};
 // Both bridge source kinds are admitted by an actual current frame. A room
 // epoch is just as important as a Ball slot/pose identity; a fresh source
 // cannot resume the same old material lease after loss of ownership.
@@ -241,7 +244,7 @@ export function createMaterials(){
  document.getElementById('stage').append(layer);
  const failed=new WeakSet();let ticket=0,active=null,age=-1,previous=null,objects=[],model=null,currentDraw=null,admitAge=null,bridgeStamp=null,baseOpacity=0,bridgeSerial=0;
  // Metadata only. A missing optional catalogue must leave the three local scenes intact.
- import('./objects.mjs?v=solstice34').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
+ import('./objects.mjs?v=solstice35').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
  function hide(){
   if((bridgeStamp||admitAge!==null)&&active&&active.age<active.length-.05)failed.add(active);
   layer.style.display='none';active=null;age=-1;admitAge=null;bridgeStamp=null;baseOpacity=0;
@@ -250,14 +253,14 @@ export function createMaterials(){
  function show(plan,source,visualSource=null,opacityScale=1){
   const opacityLimit=Number.isFinite(opacityScale)?Math.max(0,Math.min(1,opacityScale)):0;
   if(opacityLimit===0){if(plan&&typeof plan==='object')failed.add(plan);return hide();}
-  const name=plan?.material,isObject=objects.includes(name),bridged=name==='tapestry'&&['room-knit','object-knit'].includes(plan?.bridge),admission=isObject||bridged;
-  if(!name||failed.has(plan)||(!Object.hasOwn(makers,name)&&!isObject)||name==='tapestry'&&!bridged)return hide();
+  const name=plan?.material,isObject=objects.includes(name),isAbstract=['matter-atlas','night-print'].includes(name),owned=isObject||isAbstract,bridged=name==='tapestry'&&['room-knit','object-knit'].includes(plan?.bridge),admission=owned||bridged;
+  if(!name||failed.has(plan)||(!Object.hasOwn(makers,name)&&!owned)||name==='tapestry'&&!bridged)return hide();
   if(bridged&&!validBridgeSource(plan,visualSource))return hide();
   if(active!==plan){
    hide();active=plan;
-   if(isObject){
+   if(owned){
     const key=++ticket;
-    Promise.resolve().then(()=>model.loadObject(name,{interiorPassage:plan.studyInterior===true})).then(draw=>{
+    Promise.resolve().then(()=>isAbstract?import('./abstract-material.mjs?v=solstice35').then(m=>m.createAbstractMaterial(name,plan.id)):model.loadObject(name,{interiorPassage:plan.studyInterior===true})).then(draw=>{
      if(active!==plan||ticket!==key){draw.dispose?.();return}
      currentDraw=draw;
     }).catch(e=>console.warn(name,e))
@@ -266,7 +269,7 @@ export function createMaterials(){
     makers[name]().then(draw=>loaded.set(name,draw)).catch(e=>{loaded.delete(name);console.warn(name,e)})
    }
   }
-  const draw=isObject?currentDraw:loaded.get(name),u=plan.progress;
+  const draw=owned?currentDraw:loaded.get(name),u=plan.progress;
   if(!draw||u<=0||u>=1){layer.style.display="none";return}
   // Optional model downloads may finish well inside a musical lease. Admit
   // only on a successfully painted source frame, not the planned nomination.
@@ -284,22 +287,23 @@ export function createMaterials(){
    const visibleProgress=admission?Math.max(0,Math.min(1,(plan.age-admitAge)/(plan.length-admitAge))):u;
    const materialDuration=admission?plan.length-admitAge:plan.length;
    const t=name==='tapestry'?64*(plan.gardenCycle||0)+visibleProgress*materialDuration:26*visibleProgress;
-   const im=draw(t,innerWidth,innerHeight,source,bridged?{...plan,materialProgress:visibleProgress,materialDuration,bridgePaletteOwner:bridgeSerial}:plan);
-   if(plan.bridge==='object-knit'&&im===source){layer.style.display='none';baseOpacity=0;age=plan.age;previous=plan;return {planId:plan.id,material:name,opacity:0,layerOpacity:0,localTime:t,admitted:admission?admitAge:null,treatment:plan.studyTreatment?.signature??null};}
+   const im=draw(t,innerWidth,innerHeight,source,bridged||isAbstract?{...plan,materialProgress:visibleProgress,materialDuration,bridgePaletteOwner:bridgeSerial}:plan);
+   if(!im?.width||!im.height){layer.style.display='none';return}
+   if((plan.bridge==='object-knit'||isAbstract)&&im===source){layer.style.display='none';baseOpacity=0;age=plan.age;previous=plan;return {planId:plan.id,material:name,opacity:0,layerOpacity:0,localTime:t,admitted:admission?admitAge:null,treatment:plan.studyTreatment?.signature??null};}
    const w=Math.round(innerWidth*Math.min(1,960/Math.max(innerWidth,innerHeight))),h=Math.round(w*innerHeight/innerWidth);
    if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h}
    g.fillStyle='#0a0907';g.fillRect(0,0,w,h);
    const elapsed=admission?plan.age-admitAge:plan.age;
    const a=Math.max(0,Math.min(1,elapsed/entry,(plan.length-plan.age)/entry)),value=a*a*(3-2*a);
    const fit=name==='hand'?Math.min(w/im.width,h/im.height)*1.04:0;
-   const scale=(name==='stitch'||name==='tapestry'?1:1+.035*(plan.pressure||0)+.05*(1-value));
+   const scale=(name==='stitch'||name==='tapestry'||isAbstract?1:1+.035*(plan.pressure||0)+.05*(1-value));
    const sw=(fit?im.width*fit:w)*scale,sh=(fit?im.height*fit:h)*scale;
    g.drawImage(im,(w-sw)/2,(h-sh)/2,sw,sh);
-   baseOpacity=plan.bridge==='object-knit'?1:value;layer.style.opacity=String(baseOpacity*opacityLimit);layer.style.display='block';layer.dataset.material=name;
+   baseOpacity=plan.bridge==='object-knit'||isAbstract?1:value;layer.style.opacity=String(baseOpacity*opacityLimit);layer.style.display='block';layer.dataset.material=name;
    age=plan.age;previous=plan;
    const witness=isObject&&draw.studyPresentation?.canvas===im?draw.studyPresentation.layout:null;
    return {planId:plan.id,material:name,opacity:value*opacityLimit,layerOpacity:baseOpacity*opacityLimit,localTime:t,admitted:admission?admitAge:null,treatment:plan.studyTreatment?.signature??null,studyLayout:witness};
-  }catch(e){failed.add(plan);console.warn(name,e);if(!isObject)loaded.set(name,null);hide()}
+  }catch(e){failed.add(plan);console.warn(name,e);if(!owned)loaded.delete(name);hide()}
  }
  return {hide,show,retire(plan){if(plan&&typeof plan==='object')failed.add(plan);if(active)failed.add(active);hide()},get objects(){return objects}}
 }

@@ -40,9 +40,9 @@ function* gardenBuild(old,W,H,factory,deps,{seed=41}={}){
    charts.push({g,x,y});yield;
   }
  }
- const central=rootedPlant(38911,'oak',Math.max(24,Math.min(64,Math.floor(side*1.05/P))),Math.max(32,Math.min(84,Math.floor(side*.94/(P*.75)))),deps);
+ const central=rootedPlant(38911,'oak',Math.max(24,Math.min(72,Math.floor(Math.min(W*.90,side*1.31)/P))),Math.max(32,Math.min(96,Math.floor(Math.min(H*.90,side*1.18)/(P*.75)))),deps);
  yield;const botanical=new Map([['oak:ogee',central]]);
- for(const [kind,shape,conform,seed] of [['holly','gothic-pointed',58,72019],['oak','gothic-radial',52,38911],['holly','ogee',18,72019]]){try{botanical.set(kind+':'+shape,rootedPlant(seed,kind,central.width,central.height,deps,{geometry:shape,conform}));}catch(e){if(shape==='ogee')throw e;}yield;}
+ for(const [kind,shape,conform,seed] of [['holly','gothic-pointed',58,72019],['oak','gothic-radial',52,38911],['holly','ogee',18,72019],['hawthorn','ogee',18,11943],['fern','ogee',18,55937],['ivy','ogee',18,28417]]){try{botanical.set(kind+':'+shape,rootedPlant(seed,kind,central.width,central.height,deps,{geometry:shape,conform}));}catch(e){if(shape==='ogee'&&kind==='holly')throw e;}yield;}
  yield;const paintPlant=(c,g,x,y,growth)=>{let n=0;const cut=clamp(growth)*g.maximum;
   if(growth<=0)return n;
   for(let j=0;j<g.height;j++)for(let i=0;i<g.width;i++){const k=j*g.width+i,r=g.data[k];if(!r||g.arrival[k]>cut)continue;tile(c,[0,5,3,2][r],(i*19+j*7)%6,Math.round(x+i*P),Math.round(y+j*P*.75));n++}
@@ -138,7 +138,7 @@ function* gardenBuild(old,W,H,factory,deps,{seed=41}={}){
   const secondary={name:secondaryName,motion:'grow',phase:item.key*3.14,index:Math.floor(item.variant*26)};
   const inPanel=(px,py)=>item.side*(landscape?px:py)>=axis*.235+side*.013*Math.sin((landscape?py:px)*.035+phase*Math.PI*2);
   const f=designs[item.pattern];
-  const kind=item.variant<.5?'oak':'holly',shape=kind==='oak'?(item.key<.65?'gothic-radial':'ogee'):(item.key<.74?'gothic-pointed':'ogee'),plantActual=plantChart(kind,shape),plantStamp={g:plantActual,x:Math.round((W-plantActual.width*P)/2),y:Math.round((H-plantActual.height*P*.75)/2)};
+  const kinds=['oak','holly','hawthorn','fern','ivy'],kind=kinds[Math.min(kinds.length-1,Math.floor(item.variant*kinds.length))],shape=kind==='oak'?(item.key<.65?'gothic-radial':'ogee'):kind==='holly'?(item.key<.74?'gothic-pointed':'ogee'):'ogee',plantActual=plantChart(kind,shape),plantStamp={g:plantActual,x:Math.round((W-plantActual.width*P)/2),y:Math.round((H-plantActual.height*P*.75)/2)};
   // One organic whole-cloth field, never a rigid side frame. The low-contrast
   // repeat yields only around already grown, genuine botanical cells.
   const reserve=new Uint8Array(counterpoint?nx*ny:0);let reservedCount=0;

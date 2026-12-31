@@ -1,9 +1,9 @@
 import {renderLoadMode,nyeRenderSize} from '../engine/root-quality.mjs?v=solstice28';
-import {createNyeHost} from './nye-host.mjs?v=solstice33';
-import {createBallProvider} from './ball-provider.mjs?v=solstice34';
+import {createNyeHost} from './nye-host.mjs?v=solstice35';
+import {createBallProvider} from './ball-provider.mjs?v=solstice35';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import * as footage from '../nye-preview/assets/footage/footage-grid.mjs?v=solstice33';
-import {scan} from './scan.mjs?v=solstice34';
+import {scan} from './scan.mjs?v=solstice35';
 import {roomQualityRequest,assessFineRoom,prewarmRequest,prepareWithFallback,hasPreparationTime} from './room-quality.mjs?v=solstice22';
 export async function prepare({prelude=false,budgetMs=Infinity,loadMode=null}={}){
  const started=performance.now(),remaining=()=>budgetMs===Infinity?Infinity:Math.max(0,budgetMs-(performance.now()-started));
@@ -59,5 +59,5 @@ export async function prepare({prelude=false,budgetMs=Infinity,loadMode=null}={}
   catch(e){if(!render.gaussian||fallbackAttempted)throw e;fallbackAttempted=true;host.reset();try{render.dispose?.();}catch{}quality={...quality,reason:'fine-runtime-recovering',recovering:true};draw.roomQuality=Object.freeze(quality);
    fallbackPending=scan('room',{fineRoom:false,reducedRoomCulling:load==='reduced'}).then(next=>{render=next;host=make(false);preludeReady=false;quality={...quality,mode:'legacy',reason:'fine-runtime-fallback',recovering:false,prewarm:false,prewarmReason:'runtime-fallback',prelude:false};draw.roomQuality=Object.freeze(quality);}).catch(err=>error=err).finally(()=>fallbackPending=null);return null;}
 
- };draw.roomQuality=Object.freeze(quality);draw.dispose=()=>{host.reset();render.dispose?.();};return draw;
+ };draw.roomQuality=Object.freeze(quality);draw.dispose=()=>{host.reset();render.dispose?.();ball.dispose();};return draw;
 }

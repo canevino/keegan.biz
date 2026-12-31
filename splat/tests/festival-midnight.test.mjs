@@ -5,7 +5,7 @@ for(const zone of ['America/New_York','Asia/Kathmandu','Pacific/Kiritimati','Eur
  const gate=createEventGate(args);t=event.start-10;assert.ok(!(await gate.tick(t)).start);t+=11;assert.ok((await gate.tick(t)).start);assert.ok(!(await createEventGate(args).tick(t)).start);t=event.end-45;assert.equal((await gate.tick(t)).state,'boundaryHold');t+=50;assert.ok((await gate.tick(t)).climax);assert.ok(!(await gate.tick(t)).climax);console.log('PASS',zone,new Date(event.end).toISOString())
 }
 import test from 'node:test';
-import {createInterruption} from '../festival/player.mjs';
+import {createInterruption} from '../festival/player.mjs?v=solstice35';
 import {cameraAt} from '../festival/camera-contract.mjs';
 import {readFileSync} from 'node:fs';
 test('Source-owned countdown fade, recording recovery, stale events and muted input',()=>{
@@ -14,7 +14,7 @@ test('Source-owned countdown fade, recording recovery, stale events and muted in
  createBufferSource(){const n={connect(){},start(at,offset){this.offset=offset},stop(){},disconnect(){}};nodes.push(n);return n}};
  const code=readFileSync(new URL('../music.js',import.meta.url),'utf8');
  const start=code.indexOf('setFestivalDucked(active,seconds=.15){'),end=code.indexOf('\n },\n stopForVisuals(){',start);assert.ok(start>=0&&end>start);
- const hook=code.slice(start,end+3),param=label=>({value:1,cancelAndHoldAtTime(){},linearRampToValueAtTime(value,at){events.push([label,value,at])}}),monitorGain={gain:param('monitor')},localOutputGain={gain:param('local')};
+ const hook=code.slice(start,end+3),param=label=>({value:1,cancelAndHoldAtTime(){},setValueAtTime(){},linearRampToValueAtTime(value,at){events.push([label,value,at])}}),monitorGain={gain:param('monitor')},localOutputGain={gain:param('local')};
  let resets=0;
  const duck=Function('monitorGain','localOutputGain','ctx','metronomeReset','let festivalDucked=false,localOutputConnected=true;return ({'+hook+'}).setFestivalDucked')(monitorGain,localOutputGain,sound,()=>resets++);
  const bus=createInterruption(audio,duck),clip={duration:77.97};
@@ -49,7 +49,7 @@ test('Orbit and projected ball crop remain continuous in both orientations',()=>
 });
 
 test('The full recorded fireworks field stays centered without zoom',async()=>{
- const {footageFocus}=await import('../festival/coda-v6-visual.mjs');
+ const {footageFocus}=await import('../festival/coda-v6-visual.mjs?v=solstice35');
  for(let i=0;i<2103;i++)assert.deepEqual(footageFocus(i/12.5),{zoom:1,zoomY:1,anchorY:.5})
 });
 test('The ball clears the countdown and lands inside the frame',()=>{

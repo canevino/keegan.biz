@@ -67,8 +67,14 @@ export function wrapStudyComposition(name,draw){
   if(singleCap&&p.e>=.02){
    const centerX=W*.5,centerY=H*.5,fit=Math.min(W/Math.max(1,bw),H/Math.max(1,bh)),
     biasX=W*(p.x+.038*p.turn),biasY=H*(p.y+.026*p.drift),
-    factor=lease?.studyTreatment?.scale??1,s=1+p.e*(Math.min(singleCap*factor,fit*p.zoom)-1);
-   const ax=cx+p.e*(centerX-cx+biasX*.55),ay=cy+p.e*(centerY-cy+biasY*.45);
+    factor=lease?.studyTreatment?.scale??1,
+    // Let the viewer see the contour before and after the detail passage.
+    // Furniture and flowers keep their tips in view throughout the turn.
+    detail=pulse(.30,.46,.57,.74,t/26),whole=name==='chair'||name==='orchid',
+    target=Math.min(singleCap*factor,fit*p.zoom,fit*(.84+detail*(whole?.09:.58))),
+    s=1+p.e*(target-1);
+   const limit=(b,extent,span)=>clamp(b,-Math.max(0,(span-extent*s)/2-5),Math.max(0,(span-extent*s)/2-5));
+   const ax=cx+p.e*(centerX-cx+limit(biasX*.55,bw,W)),ay=cy+p.e*(centerY-cy+limit(biasY*.45,bh,H));
    g.imageSmoothingEnabled=false;g.globalAlpha=1;g.fillStyle=v.background||'#0b0910';g.fillRect(0,0,W,H);
    g.drawImage(ink,Math.round(ax-cx*s),Math.round(ay-cy*s),Math.round(W*s),Math.round(H*s));return mark("single");
   }
@@ -144,12 +150,13 @@ export function wrapStudyComposition(name,draw){
    // Editorial broken plate: cropped repeated impressions of the current
    // source projected view. No false claim of different camera viewpoints.
    const vertical=p.variant!==1,count=p.variant===2?4:3,span=vertical?W:H;
-   for(let j=0;j<count;j++){const start=Math.round(span*j/count),end=Math.round(span*(j+1)/count),gap=Math.round(2+p.e*span*.014);
+   const separation=pulse(.22,.43,.58,.82,t/26);
+   for(let j=0;j<count;j++){const start=Math.round(span*j/count),end=Math.round(span*(j+1)/count),gap=Math.round(separation*(2+p.e*span*.014));
     g.save();g.beginPath();if(vertical)g.rect(start+gap,0,Math.max(1,end-start-gap*2),H);else g.rect(0,start+gap,W,Math.max(1,end-start-gap*2));g.clip();
-    const shift=(j-(count-1)/2),s=1+p.e*(fit*(p.zoom+(j%2)*.45)-1);
+    const shift=(j-(count-1)/2),s=1+p.e*(fit*(.86+separation*(p.zoom-.86+(j%2)*.35))-1);
     const x=vertical?centerX+p.e*(biasX+W*(shift*.24+.07*p.turn*(j%2?1:-1))):centerX+p.e*(biasX+W*.18*shift);
     const y=vertical?centerY+p.e*(biasY+H*.14*shift):centerY+p.e*(biasY+H*(shift*.24+.06*p.drift));
-    drawAt(ink,s,x,y);g.restore();
+    drawAt(ink,s,centerX+separation*(x-centerX),centerY+separation*(y-centerY));g.restore();
    }
   }else if(p.layout==='passage'&&maxD-minD>.001&&depth&&!isOpaque){actualLayout='passage';
    // Split only actual front/back visible depth bands, move at different

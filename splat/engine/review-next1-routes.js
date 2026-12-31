@@ -184,7 +184,9 @@ function reverseWindow(side,start){
    // than the uncaptured exterior. Positions, scale, phase and portrait endpoints
    // remain the original reversed forward plan; only the view axis changes.
    const retreat=mul(f.forward,-1),look=unit(sub(face,f.eye)),yaw=angles(retreat);
-   const turnStart=fwd.marks.windowCenter+7,turnWeight=soft((turnStart-f.age)/10);
+   // Finish turning at the pane. The camera backs through the opening
+   // looking into the captured room, then follows the original portrait cue.
+   const turnStart=fwd.marks.windowCenter+11,turnWeight=soft((turnStart-f.age)/11);
    const backing=direction([yaw[0]+(side<0?-1:1)*Math.PI*turnWeight,yaw[1]*(1-turnWeight)]);
    const forward=mixGaze(backing,look,soft((crossing+3-f.age)/8));
    return {...f,forward,aim:add(f.eye,mul(forward,2)),kind:f.values[3]>.50?'head':'room',targetKind:'head'};

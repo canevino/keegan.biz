@@ -165,7 +165,7 @@ export function normalFestivalLease(value){
 }
 export function createCompositionDirector(random = Math.random) {
   const modelTreatments=createStudyTreatmentSelector();
-  let lastMaterial=-Infinity,lastChoice=null,lastModel=-Infinity,round=0,lastBridgeSource=null,lastGardenSeed=null,lastBridgeAt=-Infinity,festivalOwner=null,festivalRoom=false,festivalOptics=false;
+  let lastMaterial=-Infinity,lastChoice=null,lastModel=-Infinity,lastAbstract=-Infinity,lastAbstractName=null,round=0,lastBridgeSource=null,lastGardenSeed=null,lastBridgeAt=-Infinity,festivalOwner=null,festivalRoom=false,festivalOptics=false;
   // A nomination may fail to load. Only a visible, current-source receipt
   // earns coverage; attempted names are merely a retry spread for this cycle.
   const introduced=new Set(),attemptedModels=new Set();
@@ -271,6 +271,17 @@ export function createCompositionDirector(random = Math.random) {
     const sw=subjectWeights({profile,story,grid,exposure:subjectExposure,recent:subjectRecent,allowed:allowedSubjects});if(cueNow?.type==='drop'&&cueNow.families.includes('spatial')){const target=head?'room':'head';if(sw[target])sw[target]*=1.6;}
     const subject=weighted(allowedSubjects,k=>sw[k],random);
     subjectRecent=[subject,...subjectRecent].slice(0,4);subjectSelections[subject]++;baseShotDue=false;
+    // Two approved authored passages can take a bounded material lease from
+    // the very same director. Keep the captured source camera underneath.
+    // Only a renderer advertising the explicit capability can nominate them.
+    if(input.abstractMaterialsReady===true&&(head||room)&&!input.soloSubject&&!input.unsettled&&!input.busy&&!retainBase&&clock>=70&&clock-lastMaterial>=72&&clock-lastAbstract>=160&&subject==='abstract'){
+      const choices=['matter-atlas','night-print'].filter(k=>k!==lastAbstractName);
+      const name=weighted(choices,k=>k==='matter-atlas'?1+2*harmony:1+2*texture,random);
+      const p=directPlan(scene,'portrait','portrait',story,grid);p.length=name==='matter-atlas'?38:34;
+      subjectSelections[subject]--;subjectSelections[scene]++;subjectRecent[0]=scene;
+      lastAbstract=clock;lastAbstractName=name;
+      return clothPhrase(p,name,grid,story);
+    }
     // A model study can replace an ordinary object slot, never a protected crossing.
     if(input.materialsReady&&input.materialObjects?.length&&!input.soloSubject&&!input.unsettled&&!input.busy&&
        !retainBase&&clock>=35&&clock-lastMaterial>=72&&clock-lastModel>=140&&
@@ -384,7 +395,7 @@ export function createCompositionDirector(random = Math.random) {
     }
     else if(subject==='room')current=directPlan(subject,'subject','room');
     if(current){current.opening=true;current.phase='enter';}return current;}
-  function reset(){festivalOwner=null;festivalRoom=festivalOptics=false;lastModel=-Infinity;round=0;lastBridgeSource=null;lastGardenSeed=null;lastBridgeAt=-Infinity;introduced.clear();attemptedModels.clear();lastPresentedModel=null;lastPresentedModelId=null;lastPresentedLayout=lastPresentedLayoutId=null;lastMaterial=-Infinity;lastChoice=null;current=null;opticalTurn=0;lastOrdinarySky=null;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();pendingMotif=null;laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=cueDeferralDeadline=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
+  function reset(){festivalOwner=null;festivalRoom=festivalOptics=false;lastModel=-Infinity;lastAbstract=-Infinity;lastAbstractName=null;round=0;lastBridgeSource=null;lastGardenSeed=null;lastBridgeAt=-Infinity;introduced.clear();attemptedModels.clear();lastPresentedModel=null;lastPresentedModelId=null;lastPresentedLayout=lastPresentedLayoutId=null;lastMaterial=-Infinity;lastChoice=null;current=null;opticalTurn=0;lastOrdinarySky=null;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();pendingMotif=null;laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=cueDeferralDeadline=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
     openingDue={ensemble:3+Math.floor(random()*3),celestial:3+Math.floor(random()*3),peel:5};
     for(const k of families)debt[k]=deferred[k]=0;
     for(const k in occupancy)occupancy[k]=0;

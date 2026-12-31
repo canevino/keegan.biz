@@ -33,9 +33,10 @@ function visibleRanges(chunks,eye,F,R,U,w,h,lensY){
 export async function scan(name,{fineRoom=false,reducedRoomCulling=false}={}){
  const safe=new URLSearchParams(location.search).get('safe')==='1';
  if(name==='room'&&!safe&&fineRoom){try{return await (await import('./room-gaussian.mjs?v=solstice20')).gaussianRoom();}catch(e){console.warn('Room Gaussian unavailable',e);}}
- const view=canvas(1,1),g=!safe&&view.getContext('webgl2',{preserveDrawingBuffer:false,antialias:false});
+ const view=canvas(1,1);let g;
+ if(!safe)try{g=view.getContext('webgl2',{preserveDrawingBuffer:false,antialias:false});}catch(e){console.warn('Using software projection',e);}
  const data=await points(name),chunks=name==='room'&&reducedRoomCulling===true?sourceChunks(data):null;
- const backup=async()=> Object.assign((await import("./software.mjs")).project(data,name==="room"),{software:true});
+ const backup=async()=> Object.assign((await import("./software.mjs?v=solstice35")).project(data,name==="room",chunks?(w,h,eye,F,R,U,lensY)=>visibleRanges(chunks,eye,F,R,U,w,h,lensY).ranges:null),{software:true});
  if(!g)return backup();
  try{
  const p=g.createProgram();
@@ -58,11 +59,11 @@ export async function scan(name,{fineRoom=false,reducedRoomCulling=false}={}){
  gl_FragDepth=gl_FragCoord.z+0.000006*r*r;color=vec4(rgb*(1.-.10*r*r),1.);}`]]){
  const s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));g.attachShader(p,s)}
  g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));g.useProgram(p);
- g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,data,g.STATIC_DRAW);
+ const sourceBuffer=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,sourceBuffer);g.bufferData(g.ARRAY_BUFFER,data,g.STATIC_DRAW);
  for(const [i,k] of ['pos','ink'].entries()){const a=g.getAttribLocation(p,k);g.enableVertexAttribArray(a);g.vertexAttribPointer(a,4,g.FLOAT,false,32,i*16)}
  const locations=new Map();const u=k=>{if(!locations.has(k))locations.set(k,g.getUniformLocation(p,k));return locations.get(k)};g.enable(g.DEPTH_TEST);
  let lastCull=null;const render=(w,h,eye,F,fov=60,light=-1,spread=name==='room'?4.6:3.2,crop=null)=>{
- if(g.isContextLost())throw Error('Scan context lost');
+ if(g.isContextLost()||g.getError()!==g.NO_ERROR)throw Error('Scan context lost or invalid');
  const b=crop?.size,tw=b??w,th=b??h;
  if(view.width!==tw||view.height!==th){view.width=tw;view.height=th}
  // Use the same full-frame projection with a smaller drawing buffer. The
@@ -75,6 +76,8 @@ export async function scan(name,{fineRoom=false,reducedRoomCulling=false}={}){
  for(const [k,v] of Object.entries({Pos:q.positions,Axis:q.axes,Plane:q.planes,Energy:q.room}))g.uniform4fv(u('roomLight'+k+'[0]'),v);g.uniform2fv(u('relightAmbient'),q.ambient)}
  if(chunks&&!crop){const selected=visibleRanges(chunks,eye,F,R,U,w,h,y);for(const q of selected.ranges)g.drawArrays(g.POINTS,q.first,q.count);lastCull={rows:selected.rows,total:data.length/8,drawCalls:selected.ranges.length};}
  else {g.drawArrays(g.POINTS,0,data.byteLength/32);lastCull={rows:data.length/8,total:data.length/8,drawCalls:1};}return view};
- render.roomCull=()=>lastCull;return render;
- }catch(e){console.warn(e);return backup()}
+ render.roomCull=()=>lastCull;
+ render.dispose=()=>{g.deleteBuffer(sourceBuffer);g.deleteProgram(p);g.getExtension('WEBGL_lose_context')?.loseContext();};
+ return render;
+ }catch(e){console.warn(e);g.getExtension('WEBGL_lose_context')?.loseContext();return backup()}
 }

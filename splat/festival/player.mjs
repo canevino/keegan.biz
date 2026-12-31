@@ -76,13 +76,31 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
  let event,gate,claim=null,request=null,draw=null,run=null,last=-Infinity,lastGood=0,leaseSerial=0,normalState=null;
  let sound,buffer,preparingSound,muted=silentRehearsal,autoSound=false,blocked=false;
  if(silentRehearsal)mute.hidden=true;
+ // Silent reviews use the existing frame owner. A seek is committed only
+ // after the requested packet and the correctly oriented scan are ready.
+ const review=silentRehearsal&&!preludeEnabled;
+ const slider=by('reviewTime'),pause=by('reviewPause'),at=by('reviewAt'),replay=by('reviewReplay');
+ const showTime=t=>{slider.value=t;at.value=(t<0?'−':'+')+Math.abs(t).toFixed(1)+'s';};
+ if(review&&slider){
+  const seek=(target,paused)=>{
+   if(!run||run.loading)return;
+   run.pending=target;run.paused=paused;pause.textContent=paused?'Play':'Pause';
+   lastGood=performance.now();slider.value=target;at.value='…';
+  };
+  window.addEventListener('resize',()=>{
+   if(run?.paused&&run.pending==null&&Number.isFinite(last))seek(last,true);
+  });
+  slider.oninput=()=>seek(Number(slider.value),true);
+  replay.onclick=()=>seek(startAtMidnight?0:-60,false);
+  pause.onclick=()=>{if(run&&!run.loading)seek(run.pending??last,!run.paused)};
+ }
  let preparedLoad=null,prepareGeneration=0;
  const prepare=(budgetMs=Infinity)=>{
   const load=renderLoadMode(new URLSearchParams(location.search));
   if(request&&(preparedLoad===load||run?.live))return request;
   if(draw){draw.dispose?.();draw=null;}
   preparedLoad=load;const generation=++prepareGeneration;
-  request=import('./sequence.mjs?v=solstice34').then(m=>m.prepare({prelude:preludeEnabled,budgetMs,loadMode:load})).then(v=>{if(generation!==prepareGeneration){v.dispose?.();throw Error('Rendering load changed');}draw=v;if(v.roomQuality){layer.dataset.roomQuality=v.roomQuality.mode;layer.dataset.qualityReason=v.roomQuality.reason;layer.dataset.renderLoad=load;}return v;}).catch(e=>{if(generation===prepareGeneration)request=null;throw e});return request;
+  request=import('./sequence.mjs?v=solstice35').then(m=>m.prepare({prelude:preludeEnabled,budgetMs,loadMode:load})).then(v=>{if(generation!==prepareGeneration){v.dispose?.();throw Error('Rendering load changed');}draw=v;if(v.roomQuality){layer.dataset.roomQuality=v.roomQuality.mode;layer.dataset.qualityReason=v.roomQuality.reason;layer.dataset.renderLoad=load;}return v;}).catch(e=>{if(generation===prepareGeneration)request=null;throw e});return request;
  };
  function prepareSound(){
   if(silentRehearsal||!sound||preparingSound)return;
@@ -123,10 +141,12 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
   enter(false);
   if(target===0){run.anchor-=60000+leadMs;run.rehearsalFloor=0;}
   last=target;lastGood=performance.now();
+  if(slider){for(const el of [slider,pause,replay,at])el.hidden=false;pause.textContent='Pause';showTime(target);}
   layer.style.opacity='1';layer.style.display='block';layer.dataset.phase=target<0?'countdown':'year';layer.dataset.sound='off';
  }
  trigger.onclick=()=>{
   if(run||claim)return;
+  if(review&&slider)for(const el of [slider,pause,replay,at])el.hidden=true;
   const loading=run={loading:true};unlock();trigger.disabled=true;if(loadControl)loadControl.disabled=true;bar.hidden=false;jump.hidden=true;
   if(silentRehearsal)msg.hidden=false;msg.textContent='Loading room and fireworks…';
   prepare().then(()=>{if(run===loading&&!document.hidden){if(silentRehearsal&&!preludeEnabled){enterSilentFirstPlate(startAtMidnight?0:-60);return;}enter(false);if(startAtMidnight){run.anchor-=60000+leadMs;if(silentRehearsal)run.rehearsalFloor=0;}}})
@@ -206,6 +226,9 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
    // A rehearsal without an already-presenting normal source cannot honestly
    // blend from it. Fall straight into the existing countdown, not black.
    if(!run.live&&!eligible&&t< -60){run.anchor-=(-60-t)*1000;t=-60;}
+   const seeking=review&&slider&&run.pending!=null;
+   if(seeking)t=run.pending;
+   else if(review&&slider&&run.paused)return true;
    if(t>=168.2){leave();return false}
    const manual=manualGate.state(window.roomMusic),needsManual=!silentRehearsal&&manual.required&&!manual.allowed;
    const notice=festivalManualFadeNotice(msg.textContent,needsManual,!run.played);
@@ -220,13 +243,17 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
    // readiness alone is insufficient. A prior accepted seasonal lease may
    // hold through a temporary sort/resize gap, but cannot mint new credit.
    if(prelude&&normalCurrent!==true){normalState=ownNormal(t,'prelude',false);layer.style.display='none';return false;}
-   const slots=prelude?12:24;if(!prelude&&!tail)normalState=null;if(Math.floor(t*slots)<=Math.floor(last*slots)){if(tail&&!normalState)normalState=ownNormal(t,'recovery',false);return !prelude&&!tail;}
+   const slots=prelude?12:24;if(!prelude&&!tail)normalState=null;if(!seeking&&Math.floor(t*slots)<=Math.floor(last*slots)){if(tail&&!normalState)normalState=ownNormal(t,'recovery',false);return !prelude&&!tail;}
    const frame=draw(t);if(draw.roomQuality){layer.dataset.roomQuality=draw.roomQuality.mode;layer.dataset.qualityReason=draw.roomQuality.reason;}
-   if(!frame){if(prelude){normalState=ownNormal(t,'prelude',false);layer.style.display='none';return false;}if(tail){normalState=ownNormal(t,'recovery',false);layer.style.opacity=String(Math.max(0,(168.2-t)/2));return false;}if(now-lastGood>(draw.roomQuality?.recovering===true?8000:3500))leave();return layer.style.display==='block'}
+   if(!frame){if(prelude){normalState=ownNormal(t,'prelude',false);layer.style.display='none';return false;}if(tail){normalState=ownNormal(t,'recovery',false);layer.style.opacity=String(Math.max(0,(168.2-t)/2));return false;}if(now-lastGood>(seeking?15000:draw.roomQuality?.recovering===true?8000:3500))leave();return layer.style.display==='block'}
    if(layer.width!==frame.width||layer.height!==frame.height){layer.width=frame.width;layer.height=frame.height}
    if(prelude)ctx.clearRect(0,0,layer.width,layer.height);
    ctx.drawImage(frame,0,0);layer.style.opacity=String(Math.min(1,(168.2-t)/2));layer.style.display='block';
    last=t;lastGood=now;
+   if(review&&slider){
+    if(seeking){run.anchor=performance.now()-(t+60)*1000;run.pending=null;run.rehearsalFloor=-60;}
+    showTime(t);
+   }
    if(prelude){normalState=ownNormal(t,'prelude',draw?.roomQuality?.prelude===true);layer.dataset.phase='prelude';layer.dataset.sound='off';return false;}
    if(tail)normalState=ownNormal(t,'recovery',true);
    // Fade monitored source output to zero before the last ten seconds. Only
@@ -247,7 +274,7 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
    }
    if(t>=0&&run.played&&!interruption.active&&manualGate.confirmed)msg.textContent=manualResumeNotice;
    layer.dataset.phase=t<0?'countdown':t<6.24?'year':tail?'recovery':'fireworks';layer.dataset.sound=interruption.active?'playing':'off';return !tail
-  }catch(e){console.warn('New Year playback',e);request=draw=null;leave();return false}
+  }catch(e){console.warn('New Year playback',e);draw?.dispose?.();request=draw=null;leave();return false}
  }
  return {intercept,leave:interrupt,normalLease,layer}
 }

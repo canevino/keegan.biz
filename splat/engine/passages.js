@@ -7,7 +7,7 @@ import {plan,cabinet,clamp} from './passage-plan.js';
 import {postVS,surface,composite,nightPrint} from './passage-art.js';
 
 // Ownership contract: supply a dedicated overlay canvas. Never borrow the scan GL context.
-export function createPassages(canvas,seed=1,{nightPrintStudy=false,matterAtlasStudy=false,matterRaw=false}={}){
+export function createPassages(canvas,seed=1,{nightPrintStudy=false,matterAtlasStudy=false,matterRaw=false,ownedClock=false,maxSize=1600}={}){
  const gl=canvas.getContext('webgl2',{alpha:false,depth:false,antialias:false});
  if(!gl)throw Error('WebGL2 unavailable');
  const director=plan(seed);
@@ -30,7 +30,7 @@ export function createPassages(canvas,seed=1,{nightPrintStudy=false,matterAtlasS
   targets=[];
  }
  function size(){
-  const [w,h]=renderSize(canvas.clientWidth||innerWidth,canvas.clientHeight||innerHeight,devicePixelRatio,scale);
+  const [w,h]=renderSize(canvas.clientWidth||innerWidth,canvas.clientHeight||innerHeight,devicePixelRatio,scale,maxSize);
   if(targets.length&&w===canvas.width&&h===canvas.height)return;
   release();canvas.width=w;canvas.height=h;fade=2;
   for(let i=0;i<(nightPrintStudy?4:3);i++){
@@ -68,8 +68,8 @@ export function createPassages(canvas,seed=1,{nightPrintStudy=false,matterAtlasS
  function bind(unit,tex){
   gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);
  }
- function draw(ms,{bands=[0,0,0],accent=0,energy=0,tempo=0,confidence=0,phrase=false,reduce=false,paused=false,auto=true,cost=0}={}){
-  if(!active||gl.isContextLost()||paused)return;
+ function draw(ms,{bands=[0,0,0],accent=0,energy=0,tempo=0,confidence=0,phrase=false,reduce=false,paused=false,auto=true,cost=0,ownedSeconds=null}={}){
+  if(!active||paused)return;if(gl.isContextLost()){if(ownedClock)throw Error("Passage context lost");return;}
   const dt=frameSteps(ms).composition;
   if(cost>0){
    pressure=cost>29?Math.max(0,pressure)+1:cost<17?Math.min(0,pressure)-1:0;
@@ -80,8 +80,9 @@ export function createPassages(canvas,seed=1,{nightPrintStudy=false,matterAtlasS
   size();
   const e=clamp(energy),silent=e<.018;
   quiet=silent?quiet+dt:0;
-  const step=reduce?0:dt*(silent?Math.max(0,1-quiet/1.6):1);
-  if(matterOnly){
+  const step=reduce?0:dt*(silent&&!ownedClock?Math.max(0,1-quiet/1.6):1);
+  if(ownedClock&&Number.isFinite(ownedSeconds)){age=t=Math.max(0,ownedSeconds);}
+  else if(matterOnly){
    // Silent by design; tied to visible presentation time, not tempo or diagnostic energy.
    // Hold the endpoint; Randomize/Start deliberately replays from zero.
    if(!reduce)age=Math.min(34,age+dt);
@@ -119,6 +120,7 @@ export function createPassages(canvas,seed=1,{nightPrintStudy=false,matterAtlasS
   gl.uniform1i(post.loc('previous'),0);gl.uniform1i(post.loc('current'),1);
   gl.uniform2f(post.loc('blend'),clamp(fade/(reduce?2:1.45)),reduce?0:recipe.transition);
   gl.drawArrays(gl.TRIANGLES,0,3);
+  if(ownedClock&&gl.getError()!==gl.NO_ERROR)throw Error("Passage frame rejected");
   targets[0]=dest;targets[1]=prev;
   return {recipe,age,t,scale,fade};
  }

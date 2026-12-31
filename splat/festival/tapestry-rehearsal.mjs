@@ -1,9 +1,14 @@
 // Isolated, silent rehearsal using the same captured scan sampler and
 // gardenBridge as automatic Splat. The check page alone owns scrub/play time.
-import {scan} from './scan.mjs?v=solstice34';
+import {scan} from './scan.mjs?v=solstice35';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import {roomQualityRequest,assessDirectFineRoom} from './room-quality.mjs?v=solstice22';
-import {gardenBridge} from './materials.mjs?v=solstice34';
+import {gardenBridge} from './materials.mjs?v=solstice35';
+// Keep the source camera and widen only the vertical lens on narrow screens.
+// The original 50 degree view spans a Ball about 0.56 frame heights across.
+export function ballFov(w,h){
+ return 360/Math.PI*Math.atan(Math.tan(50*Math.PI/360)*Math.max(1,.70*h/w));
+}
 export const tapestryDuration=38;
 export function tapestryPhase(t){
  const u=Math.max(0,Math.min(1,t/tapestryDuration));
@@ -12,10 +17,10 @@ export function tapestryPhase(t){
 export async function createTapestryRehearsal(kind){
  if(!['room','ball'].includes(kind))throw Error('Unknown source tapestry');
  const options=new URLSearchParams(location.search),request=kind==='room'?roomQualityRequest(options,true):'legacy';
- let [render,bridge]=await Promise.all([scan(kind,{fineRoom:kind==='room'&&(request==='fine'||request==='auto')}),gardenBridge()]);
+ let [render,bridge]=await Promise.all([scan(kind,{fineRoom:kind==='room'&&(request==='fine'||request==='auto'),reducedRoomCulling:request==='safe'}),gardenBridge()]);
  const source=document.createElement('canvas'),sx=source.getContext('2d'),probe=document.createElement('canvas'),px=probe.getContext('2d',{willReadFrequently:true});
  let quality={request,mode:render.gaussian?'fine':'legacy',reason:request==='safe'?'safe-mode':render.gaussian?'explicit-source-study':request==='fine'?'fine-source-unavailable':'legacy-request',samples:[]},pending=null,fallbackAttempted=false,failedRecovery=false;
- function dimensions(w,h,renderer){const scale=Math.min(1,820/Math.max(w,h)),W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale));
+ function dimensions(w,h,renderer){const scale=Math.min(1,(request==='safe'&&kind==='room'?620:820)/Math.max(w,h)),W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale));
   if(kind==='room'&&renderer.gaussian){const rh=Math.max(1,Math.min(Math.round(H*.76),600,Math.round(900*H/W)));return {W,H,rw:Math.max(1,Math.round(rh*W/H)),rh}}
   return {W,H,rw:W,rh:H};
  }
@@ -23,7 +28,7 @@ export async function createTapestryRehearsal(kind){
   const {W,H,rw,rh}=dimensions(w,h,renderer);let eye,forward;
   if(kind==='room'){const cam=cameraAt(seconds,w>=h?'desktop':'portrait');eye=cam.eye;forward=cam.forward}
   else{eye=[0,2,.12];const n=Math.hypot(...eye);forward=eye.map(x=>-x/n)}
-  return {image:renderer(rw,rh,eye,forward,kind==='room'?60:50,-1),W,H,rw,rh};
+  return {image:renderer(rw,rh,eye,forward,kind==='room'?60:ballFov(W,H),-1),W,H,rw,rh};
  }
  if(request==='auto'&&render.gaussian){
   const result=await assessDirectFineRoom(seconds=>{const start=performance.now(),r=renderSource(render,innerWidth,innerHeight,seconds);probe.width=r.rw;probe.height=r.rh;px.drawImage(r.image,0,0,r.rw,r.rh);const d=px.getImageData(0,0,r.rw,r.rh).data;let count=0,alpha=0;for(let k=3;k<d.length;k+=4){if(d[k]>=16)count++;alpha+=d[k];}return {seconds,source:'source-gaussian',rows:render.sourceRows,coverage:count/(r.rw*r.rh),meanAlpha:alpha/(255*r.rw*r.rh),ms:performance.now()-start};});
@@ -48,5 +53,5 @@ export async function createTapestryRehearsal(kind){
   }
   return bridge(tapestryDuration*u,w,h,source,{...plan,materialProgress:u});
  };
- draw.roomQuality=Object.freeze(quality);return draw;
+ draw.roomQuality=Object.freeze(quality);draw.dispose=()=>render.dispose?.();return draw;
 }
