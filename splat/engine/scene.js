@@ -16,7 +16,7 @@ import {rootV39Selection,verifyRootV39Load} from './root-v39-study.js?v=solstice
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 import {unlockTest,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope} from './visual-test.js?v=solstice34';
-import {createCompositionDirector,createVisualTransport,chooseOpeningSubject,tapestryVisualSource} from './composition.js?v=solstice36';
+import {createCompositionDirector,createVisualTransport,chooseOpeningSubject,tapestryVisualSource} from './composition.js?v=solstice38';
 import {createEffects} from './effects.js?v=solstice34';
 import {createRootDirectionalMosh} from './root-directional-mosh.js?v=solstice22';
 import {rootDirectionalEnabled,ROOT_DIRECTIONAL_STEP,rootDirectionalSource} from './root-directional-gate.js?v=solstice22';
@@ -50,7 +50,7 @@ const objectDirector={
  }
 };
 const selectScopedTests=(category='preview',subject='head')=>solo?soloTestSteps(solo,category,selectTestSteps):selectTestSteps(category,subject);
-window.splatBuildEvidence?.scene?.('solstice37-root',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
+window.splatBuildEvidence?.scene?.('solstice38-root',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const masterDirector=createCompositionDirector(), readTransport=createVisualTransport();
@@ -1033,8 +1033,8 @@ function experimentActiveForDrift(){return !!solo;}
 
 if(!test&&!solo&&$('rehearse')){
  try{
-  festival=(await import('../festival/player.mjs?v=solstice37')).install();
-  materials=(await import('../festival/materials.mjs?v=solstice37')).createMaterials();
+  festival=(await import('../festival/player.mjs?v=solstice38')).install();
+  materials=(await import('../festival/materials.mjs?v=solstice38')).createMaterials();
   cv.addEventListener('webglcontextlost',()=>{festival?.leave();materials?.retire?.(masterPlan);materials?.hide()});
  }catch(e){console.warn('Optional scenes unavailable',e);$('rehearse').hidden=true}
 }
@@ -1080,7 +1080,7 @@ function loop(now){
     const settled=hardSettled&&(visual?.shape||0)<.12&&geometry.peel<.035&&!cloudGuard.active()&&geometry.headField.every(v=>Math.abs(v)<.10)&&geometry.roomField.every(v=>Math.abs(v)<.10)&&Math.abs(geometry.architecture[1])<.04;
     if(!masterPlan||!masterEffectAffinity)masterEffectAffinity=effectProfiles.map((p,k)=>effectAffinity(k,artProfile));
     masterPlan=masterDirector.update(publicCloudOpening&&introActive?0:audibleElapsed,{materialsReady:!!materials,materialObjects:materials?.objects,enabled:masterAuto,available:available&&!(starterBridgeAge>0&&(openingBridgeProof?.mode==='fallback-armed'||!openingBridgeProof&&masterPlan?.opening&&masterPlan.age>=masterPlan.length*.55)),busy:!!passage||sceneState.changing,settled,hardSettled,spatialReady:settled&&!orbitAnchor,
-      scene:sceneKind,soloSubject:solo?.subject,canNavigate:!solo&&$('autoMove').checked,subjectVisibility:{head:(sortedSubjects.head>0?1:0)*sceneMix[3]*(1-presentedFade[0])*(1-Math.max(geometry.headShape,celestial.values[0])),room:(sortedSubjects.room>0?1:0)*sceneMix[1]*(1-Math.max(geometry.roomShape,celestial.values[1])),ball:(sortedSubjects.objects>0?1:0)*Math.max(0,...objectFrame.slots.filter(s=>s.group===11).map(s=>s.opacity)),can:(sortedSubjects.objects>0?1:0)*Math.max(0,...objectFrame.slots.filter(s=>s.group===12).map(s=>s.opacity)),sponge:(sortedSubjects.objects>0?1:0)*Math.max(0,...objectFrame.slots.filter(s=>s.group===14).map(s=>s.opacity)),cheese:(sortedSubjects.objects>0?1:0)*Math.max(0,...objectFrame.slots.filter(s=>s.group===13).map(s=>s.opacity)),abstract:Math.max(sceneMix[3]*Math.max(geometry.headShape,celestial.values[0]),sceneMix[1]*Math.max(geometry.roomShape,celestial.values[1]))},maxCopies:copyCapacity(),pileReady:sceneKind==='head'&&budget>=headPointCount+96*1000,largeEnsembles:headPointBudget>=5*headPointCount,story:musicStory,profile:artProfile,grid:audibleFrame.grid,
+      scene:sceneKind,soloSubject:solo?.subject,canNavigate:!solo&&$('autoMove').checked,subjectVisibility:{head:(sortedSubjects.head>0?1:0)*sceneMix[3]*(1-presentedFade[0])*(1-Math.max(geometry.headShape,celestial.values[0])),room:(sortedSubjects.room>0?1:0)*sceneMix[1]*(1-Math.max(geometry.roomShape,celestial.values[1])),ball:(sortedSubjects.objects>0?1:0)*Math.max(0,...objectFrame.slots.filter(s=>s.group===11).map(s=>s.opacity)),can:(sortedSubjects.objects>0?1:0)*Math.max(0,...objectFrame.slots.filter(s=>s.group===12).map(s=>s.opacity)),sponge:(sortedSubjects.objects>0?1:0)*Math.max(0,...objectFrame.slots.filter(s=>s.group===14).map(s=>s.opacity)),cheese:(sortedSubjects.objects>0?1:0)*Math.max(0,...objectFrame.slots.filter(s=>s.group===13).map(s=>s.opacity)),abstract:Math.max(sceneMix[3]*Math.max(geometry.headShape,celestial.values[0]),sceneMix[1]*Math.max(geometry.roomShape,celestial.values[1]))},maxCopies:copyCapacity(),pileReady:sceneKind==='head'&&budget>=headPointCount+96*1000,largeEnsembles:headPointBudget>=5*headPointCount,story:musicStory,profile:artProfile,grid:audibleFrame.grid,sceneEvents:()=>visualEvents(window.roomMusic,!!audioFrame.section),
       time:audibleFrame.time,track:trackThemeKey,motif:audioFrame.section?.motifId??audioFrame.section?.id??null,jump:audibleFrame.jump,effectAffinity:masterEffectAffinity,portraitOpticalBias:automaticPostSourceGrade()&&$('roomPalette').value==='auto'&&!introActive&&!passage&&!passageRecovery&&!sceneState.changing&&!paused&&!reduce&&!document.hidden&&!festivalLease,
       layers:ensemble.strength,abstract:Math.max(visual?.shape||0,celestial.amount),cloudReady:cloudGuard.status()!=='recovery',festivalLease});
     masterMix=masterDirector.controls(audibleElapsed);

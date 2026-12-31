@@ -3,7 +3,7 @@
 import {scan} from './scan.mjs?v=solstice36';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import {roomQualityRequest,assessDirectFineRoom} from './room-quality.mjs?v=solstice36';
-import {gardenBridge} from './materials.mjs?v=solstice37';
+import {gardenBridge} from './materials.mjs?v=solstice38';
 // Keep the source camera and widen only the vertical lens on narrow screens.
 // The original 50 degree view spans a Ball about 0.56 frame heights across.
 export function ballFov(w,h){

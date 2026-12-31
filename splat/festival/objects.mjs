@@ -1,5 +1,5 @@
 import {prepareLegacyProjection,renderLegacyProjection} from "./legacy-study-projection.mjs?v=solstice33";
-import {wrapStudyComposition} from './study-composition.mjs?v=solstice37';
+import {wrapStudyComposition} from './study-composition.mjs?v=solstice38';
 import {createStudyLayer} from './study-optics.mjs?v=solstice33';
 import {authenticateLegacyStudy} from './legacy-study-source.mjs?v=solstice22';
 const poses={
@@ -7,11 +7,11 @@ const poses={
  chair:[0,-.15,0,1.02,0],vase:[0,1.57,0,1.01,1],shell:[0,1.24,0,1.09,2],
  coral:[0,-.22,0,1.02,1],fossil:[0,0,0,1.27,0],refrigerator:[0,0,1.57,1.09,2],mansion:[1.57,-.76,0,1.35,1]
 };
-export const objectNames=[...Object.keys(poses),'berlin','headlamp','church','jar','interior','hammer','wall','stump','tower','coat'];
+export const objectNames=[...Object.keys(poses),'berlin','headlamp','church','jar','interior','hammer','wall','stump','tower'];
 const {sin,cos,min,max,round}=Math;
 async function loadSourceObject(name){
  if(!objectNames.includes(name))throw Error('Unknown study');
- if(name==='tower'||name==='coat')return (await import('./architecture-fifth-object.mjs?v=solstice34')).loadArchitectureObject(name);
+ if(name==='tower')return (await import('./architecture-fifth-object.mjs?v=solstice34')).loadArchitectureObject(name);
  if(name==='wall'||name==='stump')return (await import('./architecture-fourth-object.mjs?v=solstice33')).loadArchitectureObject(name);
  if(name==='interior'||name==='hammer')return (await import('./architecture-third-object.mjs?v=solstice33')).loadArchitectureObject(name);
  if(name==='church'||name==='jar')return (await import('./architecture-next-object.mjs?v=solstice33')).loadArchitectureObject(name);

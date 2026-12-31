@@ -1,8 +1,8 @@
 import {createSourceHandoff} from './source-handoff.mjs?v=solstice36';
 // Independent of GL, the sort worker and the main scene's memory allocations.
-import {install} from './player.mjs?v=solstice37';
-import {loadObject,objectNames} from './objects.mjs?v=solstice37';
-import {createStudyTreatmentSelector,studyInteriorFor} from '../engine/composition.js?v=solstice36';
+import {install} from './player.mjs?v=solstice38';
+import {loadObject,objectNames} from './objects.mjs?v=solstice38';
+import {createStudyTreatmentSelector,studyInteriorFor} from '../engine/composition.js?v=solstice38';
 const interiors=new Set(['mansion','berlin','church','interior','tower']);
 // Lightweight mode has no authenticated audio controls. Honor the same
 // treatment selector and fair, source-presented bag, without fake music.
@@ -39,8 +39,8 @@ export function start(){
  const pause=button('Pause',()=>{paused=!paused;pause.textContent=paused?'Play':'Pause'});
  button('Next',()=>{force=true;paused=false;pause.textContent='Pause';});
  const loadSpecial=async name=>{
-  if(name==='hand'){const h=await (await import('./hand.mjs?v=solstice37')).loadHand();const f=t=>h.draw(t);f.dispose=()=>h.dispose?.();return f;}
-  return (await import('./tapestry-rehearsal.mjs?v=solstice37')).createTapestryRehearsal(name==='ball-tapestry'?'ball':'room');
+  if(name==='hand'){const h=await (await import('./hand.mjs?v=solstice38')).loadHand();const f=t=>h.draw(t);f.dispose=()=>h.dispose?.();return f;}
+  return (await import('./tapestry-rehearsal.mjs?v=solstice38')).createTapestryRehearsal(name==='ball-tapestry'?'ball':'room');
  };
  let active=null,pending=null,nextId=0,last=-Infinity,retryAt=0;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');

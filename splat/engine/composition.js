@@ -54,6 +54,27 @@ export function subjectWeights({profile={},story={},grid={},exposure={},recent=[
 export function chooseOpeningSubject(random=Math.random){return weighted(primarySubjects,k=>({head:.15,room:3.0,ball:1.25,can:1.25,cheese:0,sponge:0,abstract:.8})[k],random);}
 // Shared phase metadata. A plan may keep its geometry after the nominal exit
 // while a crossing is busy; no other primary subject can then acquire the lease.
+// Bind a single complete study to already analysed music. Only inspect
+// the forecast when a study has actually been admitted. Keep the existing
+// bar-rounded plan if the transport has no reliable structural evidence.
+export function scoreStudy(plan,input){
+ if(input.jump||input.busy||input.festivalLease||!Number.isFinite(input.time)||!input.sceneEvents)return plan;
+ const events=input.sceneEvents().filter(e=>Number.isFinite(e.t)&&e.t>input.time&&e.strength>=.58);
+ const end=events.filter(e=>e.type==='section'&&e.t-input.time>=24&&e.t-input.time<=44)
+  .sort((a,b)=>Math.abs(a.t-input.time-plan.length)-Math.abs(b.t-input.time-plan.length)+8*(b.strength-a.strength))[0];
+ if(end)plan.length=end.t-input.time;
+ const feature=events.filter(e=>['rise','fall','section','layer-in','instrument-in','drop'].includes(e.type)&&e.t-input.time>=plan.length*.32&&e.t-input.time<=plan.length*.68)
+  .sort((a,b)=>b.strength-a.strength)[0];
+ if(end||feature)plan.musicScene={start:input.time,end:end?.t??null,accent:feature?.t??null,kind:feature?.type??'section'};
+ return plan;
+}
+// Move the composition's central pose to a real musical feature without
+// changing the entry and exit fades or reversing the camera motion.
+export function studyProgress(u,plan,admitAge=0){
+ const score=plan?.musicScene;if(!Number.isFinite(score?.accent))return u;
+ const q=clamp((score.accent-score.start-admitAge)/Math.max(.001,plan.length-admitAge),.32,.68);
+ return clamp(u+(.5-q)*u*(1-u)/(q*(1-q)));
+}
 export function compositionEnvelope(plan){
  if(!plan)return {phase:'recovery',amount:0,hold:0,attack:0,establish:0,release:0};
  const length=Math.max(.01,plan.length||0),age=clamp(plan.age||0,0,length);
@@ -194,7 +215,7 @@ export function createCompositionDirector(random = Math.random) {
     return plan;
   }
   function chooseModel(names,profile,story){
-    const all=names.filter(k=>modelTreatments.hasAvailable(k));
+    const all=names.filter(k=>k!=='coat'&&modelTreatments.hasAvailable(k));
     if(!all.length)return null;
     if(all.every(k=>introduced.has(k))){introduced.clear();attemptedModels.clear();}
     const pool=all.filter(k=>!introduced.has(k)&&k!==lastChoice&&k!==lastPresentedModel);
@@ -285,7 +306,7 @@ export function createCompositionDirector(random = Math.random) {
         p.studyTreatment=modelTreatments.select(name,p,story,profile,lastPresentedLayout);
         if(!p.studyTreatment)throw Error('Exhausted treatment selected');
         p.studyInterior=studyInteriorFor(name,p.studyTreatment);
-        return clothPhrase(p,name,grid,story)
+        return scoreStudy(clothPhrase(p,name,grid,story),input)
       }
     }
     if(!input.soloSubject&&(subject==='ball'||subject==='can'||subject==='cheese'||subject==='sponge')){const unusual=subject!=='cheese'&&subject!=='sponge'&&input.canNavigate!==false&&(room||random()<.18)&&random()<(.26+.14*energy+.10*(profile.mechanical||0));const v=unusual?variant(['surreal','multiples'],'room object '+subject,v=>v==='surreal'?1.5+energy:1+texture):variant(['portrait','cloud'],'object '+subject,v=>v==='portrait'?4:1);const p=directPlan(subject,'object',v,story,grid);if(unusual)p.target='room';if(p.variant==='portrait')p.effect=variant(input.effectIds||Array.from({length:43},(_,i)=>i),'optics',v=>opticalAffinity(input,v));

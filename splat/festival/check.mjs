@@ -1,10 +1,10 @@
 import {renderLoadMode,setRenderLoadMode} from '../engine/root-quality.mjs?v=solstice36';
-import {objectNames,loadObject} from './objects.mjs?v=solstice37';
-import {garden,knit} from './materials.mjs?v=solstice37';
+import {objectNames,loadObject} from './objects.mjs?v=solstice38';
+import {garden,knit} from './materials.mjs?v=solstice38';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import {roomLooks} from '../engine/lighting.js?v=solstice11';
 const $=s=>document.getElementById(s),menu=$('scene'),seek=$('seek'),light=$('light'),note=$('note'),c=$('canvas'),g=c.getContext('2d');
-const names={midnight:'Midnight',nye:'Full countdown',stitch:'Stitch · room',tapestry:'Tapestry · standalone','room-tapestry':'Room → tapestry','ball-tapestry':'Ball → tapestry',hand:'Hand',room:'Room · orbit',lighting:'Room · lighting',panel:'Embroidered panel',telegraph:'Telegraph',orchid:'Orchid',chair:'Chair',vase:'Porcelain beaker',shell:'Shell',coral:'Coral',fossil:'Fossil',refrigerator:'Refrigerator',mansion:'Carnegie Mansion',berlin:'Berlin factory hall',headlamp:'Locomotive headlamp',church:'Prague church entry',jar:'Medieval glazed jar',interior:'Ruined building interior',hammer:'Steam hammer',wall:'Medieval masonry wall',stump:'Woodland stump',tower:'Hexenturm tower interior',coat:'Pieniny sukmana coat'};
+const names={midnight:'Midnight',nye:'Full countdown',stitch:'Stitch · room',tapestry:'Tapestry · standalone','room-tapestry':'Room → tapestry','ball-tapestry':'Ball → tapestry',hand:'Hand',room:'Room · orbit',lighting:'Room · lighting',panel:'Embroidered panel',telegraph:'Telegraph',orchid:'Orchid',chair:'Chair',vase:'Porcelain beaker',shell:'Shell',coral:'Coral',fossil:'Fossil',refrigerator:'Refrigerator',mansion:'Carnegie Mansion',berlin:'Berlin factory hall',headlamp:'Locomotive headlamp',church:'Prague church entry',jar:'Medieval glazed jar',interior:'Ruined building interior',hammer:'Steam hammer',wall:'Medieval masonry wall',stump:'Woodland stump',tower:'Hexenturm tower interior'};
 for(const [key,label] of Object.entries(names))menu.add(new Option(label,key));
 const params=new URLSearchParams(location.search),key=params.get('scene'),name=Object.hasOwn(names,key)?key:'midnight';
 const berlinInterior=name==='berlin'&&params.getAll('interiorView').length===1&&params.get('interiorView')==='1';
@@ -26,7 +26,7 @@ async function setup(){
  if(nye){
   const load=$('renderLoad');load.hidden=false;load.value=renderLoadMode(params);load.onchange=()=>{history.replaceState(null,'',setRenderLoadMode(load.value));note.textContent=load.value==='reduced'?'Reduced: smaller buffers and legacy room.':'High-detail room preferred.';};
   for(const id of ['pause','seek','elapsed','next'])$(id).hidden=true;
-  const {install}=await import('./player.mjs?v=solstice37');
+  const {install}=await import('./player.mjs?v=solstice38');
   // A rehearsal must not expose the year before the reveal.
   const {createNumeralPainter}=await import('./numerals.mjs?v=solstice33');
   const preview=createNumeralPainter();
@@ -44,9 +44,9 @@ async function setup(){
   return
  }
  let draw,phaseAt=null;
- if(sourceTapestry){const {createTapestryRehearsal,tapestryPhase}=await import('./tapestry-rehearsal.mjs?v=solstice37');draw=await createTapestryRehearsal(name==='room-tapestry'?'room':'ball');phaseAt=tapestryPhase;}
+ if(sourceTapestry){const {createTapestryRehearsal,tapestryPhase}=await import('./tapestry-rehearsal.mjs?v=solstice38');draw=await createTapestryRehearsal(name==='room-tapestry'?'room':'ball');phaseAt=tapestryPhase;}
  else if(objectNames.includes(name))draw=await loadObject(name,{interiorPassage:mansionInterior});
- else if(name==='hand'){const hand=await (await import('./hand.mjs?v=solstice37')).loadHand();draw=t=>hand.draw(t)}
+ else if(name==='hand'){const hand=await (await import('./hand.mjs?v=solstice38')).loadHand();draw=t=>hand.draw(t)}
  else if(name==='tapestry')draw=await garden();
  else{
   const {scan}=await import('./scan.mjs?v=solstice36'),requestFine=name==='room'&&renderLoadMode(params)!=='reduced'&&params.get('safe')!=='1';
