@@ -1,5 +1,5 @@
 import {prepareLegacyProjection,renderLegacyProjection} from "./legacy-study-projection.mjs?v=solstice33";
-import {wrapStudyComposition} from './study-composition.mjs?v=solstice33';
+import {wrapStudyComposition} from './study-composition.mjs?v=solstice34';
 import {createStudyLayer} from './study-optics.mjs?v=solstice33';
 import {authenticateLegacyStudy} from './legacy-study-source.mjs?v=solstice22';
 const poses={
@@ -11,11 +11,11 @@ export const objectNames=[...Object.keys(poses),'berlin','headlamp','church','ja
 const {sin,cos,min,max,round}=Math;
 async function loadSourceObject(name){
  if(!objectNames.includes(name))throw Error('Unknown study');
- if(name==='tower'||name==='coat')return (await import('./architecture-fifth-object.mjs?v=solstice33')).loadArchitectureObject(name);
+ if(name==='tower'||name==='coat')return (await import('./architecture-fifth-object.mjs?v=solstice34')).loadArchitectureObject(name);
  if(name==='wall'||name==='stump')return (await import('./architecture-fourth-object.mjs?v=solstice33')).loadArchitectureObject(name);
  if(name==='interior'||name==='hammer')return (await import('./architecture-third-object.mjs?v=solstice33')).loadArchitectureObject(name);
  if(name==='church'||name==='jar')return (await import('./architecture-next-object.mjs?v=solstice33')).loadArchitectureObject(name);
- if(name==='berlin'||name==='headlamp')return (await import('./architecture-object.mjs?v=solstice33')).loadArchitectureObject(name);
+ if(name==='berlin'||name==='headlamp')return (await import('./architecture-object.mjs?v=solstice34')).loadArchitectureObject(name);
  const r=await fetch(new URL('./studies/'+name+'.bin',import.meta.url),{credentials:'same-origin'});
  const data=await authenticateLegacyStudy(name,r),n=data.byteLength/9;
  const c=document.createElement('canvas'),g=c.getContext('2d',{alpha:false}),studyLayer=createStudyLayer(name);
@@ -33,4 +33,4 @@ async function loadSourceObject(name){
  draw.dispose=()=>{studyLayer.dispose();lastFrame=frame=depth=pixels=null;c.width=c.height=1};return draw
 }
 
-export async function loadObject(name,options={}){if(name==='mansion'&&options.interiorPassage===true)return (await import('./mansion-interior.mjs?v=solstice33')).loadMansionInterior();return wrapStudyComposition(name,await loadSourceObject(name));}
+export async function loadObject(name,options={}){if(name==='mansion'&&options.interiorPassage===true)return (await import('./mansion-interior.mjs?v=solstice34')).loadMansionInterior();return wrapStudyComposition(name,await loadSourceObject(name));}

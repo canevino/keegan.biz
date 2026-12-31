@@ -112,13 +112,13 @@ export function renderSize(width,height,dpr,scale,maxSize=1600){
 export function createOpticalPhrasing(){
  let lead=-1,support=[],age=0,missing=0,pending=false,serial=0;
  const reset=()=>{lead=-1;support=[];age=missing=0;pending=false;serial=0;};
- return {reset,active(k){return !pending&&(k===lead||support.includes(k));},diagnostics(){return {lead,support:support.slice(),age,pending,serial};},update(values,visible,dt,{preferred=-1,allowChange=true,drama=.4}={}){
+ return {reset,active(k){return !pending&&(k===lead||support.includes(k));},diagnostics(){return {lead,support:support.slice(),age,pending,serial};},update(values,visible,dt,{preferred=-1,allowChange=true,drama=.4,retireProtected=false}={}){
   dt=Math.max(0,Math.min(.2,Number.isFinite(dt)?dt:0));age+=dt;
   const positive=k=>Number.isFinite(values[k])?Math.max(0,values[k]):0;
   const ranked=Array.from({length:43},(_,k)=>k).filter(k=>positive(k)>.018).sort((a,b)=>positive(b)/effectProfiles[b].max-positive(a)/effectProfiles[a].max||a-b);
   const wanted=ranked.includes(preferred)?preferred:(ranked[0]??-1);
   missing=lead>=0&&positive(lead)<.012?missing+dt:0;
-  if(allowChange&&lead>=0&&!pending&&((wanted!==lead&&wanted>=0&&age>=14)||(missing>3&&age>=6)))pending=true;
+  if(allowChange&&lead>=0&&!pending&&(retireProtected===true||(wanted!==lead&&wanted>=0&&age>=14)||(missing>3&&age>=6)))pending=true;
   if(pending){if(allowChange&&Math.max(0,...visible)<.026){lead=-1;support=[];pending=false;age=missing=0;}else{values.fill(0);return values;}}
   if(lead<0&&allowChange&&wanted>=0){lead=wanted;age=missing=0;serial++;
    const candidates=ranked.filter(k=>k!==lead&&effectProfiles[k].family!==effectProfiles[lead].family&&compatibility(k,[lead])>=.70);

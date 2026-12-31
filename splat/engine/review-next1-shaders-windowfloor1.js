@@ -23,7 +23,7 @@ ${lightUniforms}
 ${roomLightGLSL}
 ${surfaceLightGLSL}
 uniform vec4 objectPos[4],objectStyle[4],objectInfo[4];uniform mat3 objectMatrix[4];uniform vec2 objectFaceFade;
-uniform float neutralGrade;uniform float roomWindowPaneGrade;
+uniform float neutralGrade;uniform float roomWindowPaneGrade;uniform float capturedRoomDaylight;
 uniform vec4 objectDensityGain;
 uniform float headNaturalGrade;
 uniform float guidedRoomAdditive;
@@ -203,7 +203,11 @@ void main(){
  vec3 emitted=fixtureEmission(orig,sourceRGB);toned+=emitted*(1.-localShape);
  // Recolor only dark captured glass inside the measured panes. Bright frame points keep their scan material.
  if(a.w<=3u){int wi=orig.x<-.8?3:4;float paneLuma=dot(sourceRGB,vec3(.2126,.7152,.0722));float originalGlass=1.-smoothstep(.10,.32,paneLuma);float midGlass=.48*clamp(roomWindowPaneGrade,0.,1.)*smoothstep(.16,.30,paneLuma)*(1.-smoothstep(.48,.72,paneLuma));float glass=paneMask(orig,wi)*max(originalGlass,midGlass);float visible=glass*(1.-exp(-roomLightEnergy[wi].w*.45))*(1.-localShape);toned=mix(toned,windowRadiance(orig,wi),visible);}
- toned=mix(material,toned,relightBlend);}else{toned=material;}
+ toned=mix(material,toned,relightBlend);
+ // Same measured neutral daylight conservation as Root. Emission, actual
+ // pane/fixture sources, alpha, coverage, motion and geometry remain unchanged.
+ toned=mix(toned,sourceRGB,clamp(capturedRoomDaylight,0.,1.)*(a.w<=3u?1.:0.));
+ }else{toned=material;}
  float iridescence=.5+.5*sin(seed*6.28+phase*.36+orig.z*.9);vec3 nebula=mix(mix(roomA,roomB,.5+.5*sin(az*2.+radius*1.8+cloudP.z*2.2+phase*.22)),roomC,pow(knots,7.)*.65);nebula=mix(mix(vec3(.33,.35,.37),vec3(.72,.69,.63),lum),nebula,openingLight);nebula=mix(vec3(dot(nebula,vec3(.2126,.7152,.0722)))*vec3(.86,.92,1.),nebula,clamp(.20+.48*structure+.32*compositionColor.z,0.,1.));toned=mix(toned,rgb,subjectRawMix*.06*(1.-night));rgb=mix(toned,nebula*(.14+1.18*structure+.12*lum+.26*beat),localShape*sqrt(colorAmount));
  rgb=mix(rgb,rgb.brg,tear*.52*colorAmount);
  
@@ -331,7 +335,7 @@ void main(){vec3 h=treatment(uv,true,headFx),r=treatment(uv,false,roomFx);outCol
 export const postVS=`#version 300 es
 precision highp float;out vec2 uv;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
 export const postFS=`#version 300 es
-precision highp float;in vec2 uv;out vec4 outColor;uniform sampler2D frameTex,historyTex;uniform vec2 pixel;uniform float t,echo,glow,vanish,kick,snare,hats,enabled,historyReady,aspect,colorDrift,drive,grainAmount;uniform float fx[43];uniform float beatPush;uniform float fxSeed,foldSeed,foldZoom,foldDepth,foldSymmetry,stitchAmount,crossStitchAmount,stitchPaletteKind,paperFiberVariant;uniform vec3 previewBg;uniform vec3 eye,rightV,upV,forwardV,tintA,tintB,tintC;uniform vec2 focal,viewport;uniform float fogLevel,fogRoom;uniform vec4 beatBands;
+precision highp float;in vec2 uv;out vec4 outColor;uniform sampler2D frameTex,historyTex;uniform vec2 pixel;uniform float t,echo,glow,vanish,kick,snare,hats,enabled,historyReady,aspect,colorDrift,drive,grainAmount;uniform float fx[43];uniform float compressionPrintStudy;uniform float beatPush;uniform float fxSeed,foldSeed,foldZoom,foldDepth,foldSymmetry,stitchAmount,crossStitchAmount,stitchPaletteKind,paperFiberVariant;uniform vec3 previewBg;uniform vec3 eye,rightV,upV,forwardV,tintA,tintB,tintC;uniform vec2 focal,viewport;uniform float fogLevel,fogRoom;uniform vec4 beatBands;
 ${lightUniforms}
 ${roomLightGLSL}
 float hash(float x){return fract(sin(x*127.1+71.7)*43758.5453);} 
@@ -473,7 +477,7 @@ void main(){
  // Threshold-constrained local pixel sorting: rank a bounded 1D run by luminance.
  
  // JPEG-like block chroma displacement, banding and local quantization.
- if(fx[19]>.001){vec2 block=floor(p/pixel/(4.+floor(hash(seed+19.)*7.)));float h=hash21(block+seed);vec2 center=(block*(4.+floor(hash(seed+19.)*7.))+vec2(2.+6.*hash21(block+3.1),2.+6.*hash21(block+7.4)))*pixel;vec3 c=texture(frameTex,clamp(center+vec2((h-.5)*.025*fx[19],(hash21(block+9.2)-.5)*.012*fx[19]),0.,1.)).rgb;float l0=dot(col,vec3(.299,.587,.114));float lc=dot(c,vec3(.299,.587,.114));float steps=mix(40.,6.,fx[19]);float lo=floor(steps),hi=lo+1.;float yq=mix(floor(l0*lo+.5)/lo,floor(l0*hi+.5)/hi,fract(steps));vec3 quant=vec3(yq)+(c-lc)*1.3;col=mix(col,quant,fx[19]*mix(.35,1.,smoothstep(.18,.74,h)));}
+ if(fx[19]>.001){if(compressionPrintStudy>.5){float a=clamp(fx[19]/.86,0.,1.);vec2 pp=clamp(p,vec2(0.),vec2(1.)-pixel*.5)/pixel;vec2 bc=(floor(pp/8.)+.5)*8.*pixel;vec2 d=2.*pixel;vec3 mean=(texture(frameTex,clamp(bc+vec2(d.x,d.y),0.,1.)).rgb+texture(frameTex,clamp(bc+vec2(-d.x,d.y),0.,1.)).rgb+texture(frameTex,clamp(bc+vec2(d.x,-d.y),0.,1.)).rgb+texture(frameTex,clamp(bc-d,0.,1.)).rgb)*.25;vec3 Y=vec3(.299,.587,.114);float y=dot(col,Y),dc=dot(mean,Y),stepD=mix(.012,.115,a),stepA=mix(.012,.160,a);float yc=floor(dc/stepD+.5)*stepD+floor((y-dc)/stepA+.5)*stepA;vec3 chroma=mix(col-vec3(y),mean-vec3(dc),.90*a);vec3 coded=clamp(vec3(yc)+chroma,0.,1.);float keep=smoothstep(.005,.035,max(col.r,max(col.g,col.b)));col=mix(col,coded,pow(a,.82)*keep);}else{vec2 block=floor(p/pixel/(4.+floor(hash(seed+19.)*7.)));float h=hash21(block+seed);vec2 center=(block*(4.+floor(hash(seed+19.)*7.))+vec2(2.+6.*hash21(block+3.1),2.+6.*hash21(block+7.4)))*pixel;vec3 c=texture(frameTex,clamp(center+vec2((h-.5)*.025*fx[19],(hash21(block+9.2)-.5)*.012*fx[19]),0.,1.)).rgb;float l0=dot(col,vec3(.299,.587,.114));float lc=dot(c,vec3(.299,.587,.114));float steps=mix(40.,6.,fx[19]);float lo=floor(steps),hi=lo+1.;float yq=mix(floor(l0*lo+.5)/lo,floor(l0*hi+.5)/hi,fract(steps));vec3 quant=vec3(yq)+(c-lc)*1.3;col=mix(col,quant,fx[19]*mix(.35,1.,smoothstep(.18,.74,h)));}}
  float l=dot(col,vec3(.2126,.7152,.0722));col=mix(col,vec3(l),fx[0]);col=mix(col,col.brg,fx[1]);col=mix(col,vec3(col.r*.62+col.g*.38,col.g*.44+col.b*.56,col.b*.58+col.r*.42),fx[2]);col=mix(col,1.-col,fx[3]*smoothstep(.008,.095,max(col.r,max(col.g,col.b))));
  if(m>.001){vec3 drift=mix(col.gbr,col.brg,.5+.5*sin(t*.065));vec3 palette=mix(mix(tintA,tintB,.5+.5*sin(p.y*7.+t*.04)),tintC,.5+.5*sin(p.x*5.-t*.03));col=mix(col,drift,m*.20);col=mix(col,col*palette,m*(.08+.10*drive)*(0.45+0.55*noise(p*6.+seed)));}
  

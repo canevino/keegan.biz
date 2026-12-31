@@ -24,7 +24,7 @@ function sourceGuide(step){
  if(step.cloud===true&&only(['cloud']))return true;
  return !!(step.clean&&(step.inspect||step.fixedView)&&only([]));
 }
-export function naturalHeadGrade({step=null,testRun=false,source=false,palette='auto',manual=false,shape=0,peel=0,weights=[],localOptics=0,opening=0,protectedGeometry=false,preserveSourceOptics=false}={}){
+export function naturalHeadGrade({step=null,testRun=false,source=false,palette='auto',manual=false,shape=0,peel=0,weights=[],localOptics=0,opening=0,protectedGeometry=false,preserveSourceOptics=false,intactPostSource=false}={}){
  if(source||step?.sourceInspection||!['auto','natural'].includes(palette))return 0;
  const automaticTest=step?.scene==='auto'&&Object.keys(step).every(k=>['name','scene','duration'].includes(k));
  if(testRun&&!step?.openingDemo&&!automaticTest)return sourceGuide(step)?1:0;
@@ -33,7 +33,8 @@ export function naturalHeadGrade({step=null,testRun=false,source=false,palette='
  // renderer. Their weights alone must not also unlock unrelated material
  // pigment. Local optics and every other effect retain the existing grade.
  const sourceOptics=preserveSourceOptics&&palette==='auto'&&!manual;
- const optical=Math.max(localOptics,...(sourceOptics?Array.from(weights,(w,i)=>i===7||i===8||i===17||i===28?0:w):weights),0);
+ const capturedPost=sourceOptics&&intactPostSource===true&&!testRun;
+ const optical=Math.max(localOptics,...(capturedPost?[]:sourceOptics?Array.from(weights,(w,i)=>i===7||i===8||i===17||i===28?0:w):weights),0);
  // Intact portrait default is captured color; deliberately strong treatment can
  // still acquire its pigment. A passage is geometric ownership, not permission
  // to recolor the face. Head-only grade never changes room/window geometry.

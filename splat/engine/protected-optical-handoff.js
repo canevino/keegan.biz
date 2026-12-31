@@ -15,8 +15,8 @@ export function createProtectedOpticalHandoff(phrasing,profiles){
   // A stale frame or route replacement cannot carry it into another source.
   if(owner!==null&&active&&!eligible||owner!==null&&active&&key!==owner){owner=null;phrasing.reset();values.fill(0);return {hardRetire:true,protected:false}}
   if(!active)owner=null;
-  const d=phrasing.diagnostics(),mayAdmit=eligible&&(owner===key||d.pending||d.lead<0);
-  if(!mayAdmit){phrasing.update(values,visible,dt,ordinary);return {hardRetire:false,protected:false}}
+  const d=phrasing.diagnostics();
+  if(!eligible){phrasing.update(values,visible,dt,ordinary);return {hardRetire:false,protected:false}}
   const phase=passagePhase(input.frame),requested=input.requested||[];
   const safeValues=new Float32Array(43);
   for(const k of safe){
@@ -24,12 +24,18 @@ export function createProtectedOpticalHandoff(phrasing,profiles){
    const cap=Math.min(visualCap,profiles[k].max*.56*passageAdmission(profiles[k],k,phase,input.frameMs));
    safeValues[k]=Math.min(finite(requested[k]),cap);
   }
-  if(owner===null&&!safe.some(k=>safeValues[k]>.018)){phrasing.update(values,visible,dt,ordinary);return {hardRetire:false,protected:false}}
+  const realRequest=safe.some(k=>safeValues[k]>.018);
+  // An automatic passage otherwise prohibits ordinary phrase changes, even
+  // when the old lead is now unsuitable and an actual safe print is wanted.
+  // Request ordinary visible-threshold retirement once, never a fresh cue.
+  const retire=owner===null&&realRequest&&d.lead>=0&&!d.pending&&(!safe.includes(d.lead)||safeValues[d.lead]<=.018);
+  const mayAdmit=owner===key||d.pending||d.lead<0||retire;
+  if(!mayAdmit||owner===null&&!realRequest){phrasing.update(values,visible,dt,ordinary);return {hardRetire:false,protected:false}}
   owner=key;values.set(safeValues);
   const preferred=safe.includes(ordinary.preferred)&&values[ordinary.preferred]>.018?ordinary.preferred:safe.slice().sort((a,b)=>values[b]-values[a]||a-b)[0];
   // The old phrase drains using the ordinary visible threshold. Only these
   // safe target values can acquire the empty phrase on a verified route.
-  phrasing.update(values,visible,dt,{...ordinary,preferred,allowChange:true});
+  phrasing.update(values,visible,dt,{...ordinary,preferred,allowChange:true,retireProtected:retire});
   return {hardRetire:false,protected:true,owner,phase};
  }
  function beforeDraw(input={}){

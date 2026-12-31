@@ -142,7 +142,7 @@ window.roomMusic={
    try{
     const hold=p.value;
     if(typeof p.cancelAndHoldAtTime==='function'){
-     try{p.cancelAndHoldAtTime(now)}catch{p.cancelScheduledValues(now);p.setValueAtTime(hold,now)}
+     try{p.cancelAndHoldAtTime(now);p.setValueAtTime(hold,now)}catch{p.cancelScheduledValues(now);p.setValueAtTime(hold,now)}
     }else{p.cancelScheduledValues(now);p.setValueAtTime(hold,now)}
     p.linearRampToValueAtTime(target,now+duration)
    }catch{try{p.value=target}catch{}}
