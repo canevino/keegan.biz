@@ -28,7 +28,7 @@ export function wrapStudyComposition(name,draw){
  const out=canvas(),ink=canvas(),near=canvas(),far=canvas(),edges=canvas(),g=out.getContext('2d',{alpha:false}),ig=ink.getContext('2d'),ng=near.getContext('2d'),fg=far.getContext('2d'),eg=edges.getContext('2d');
  let W=0,H=0,src=null,nearData=null,farData=null,edgeData=null,owned=null,retired=false;
  function prepare(w,h){if(W===w&&H===h)return;W=w;H=h;for(const c of [out,ink,near,far,edges]){c.width=w;c.height=h;}src=ig.createImageData(w,h);nearData=ng.createImageData(w,h);farData=fg.createImageData(w,h);edgeData=eg.createImageData(w,h);owned=new Uint8Array(w*h);}
- function composed(t,w,h,source,lease){
+ function compose(t,w,h,source,lease){
   if(retired)throw Error('Study composition retired');
   composed.studyPresentation=null;
   const frame=draw(t,w,h,source,lease),p=compositionPlan(name,t,lease),direct=draw.studyPresentation;
@@ -188,6 +188,31 @@ export function wrapStudyComposition(name,draw){
   }
   g.globalAlpha=1;return mark(actualLayout);
  }
- composed.dispose=()=>{if(retired)return;retired=true;draw.dispose?.();src=nearData=farData=edgeData=owned=null;for(const c of [out,ink,near,far,edges])c.width=c.height=1;};
+ // A continuous two-ink print pass, including composition entrances,
+ // exits and interior views. Keep the source support and empty field intact.
+ const print=canvas(),pg=print.getContext('2d',{willReadFrequently:true});
+ function composed(t,w,h,source,lease){
+  const image=compose(t,w,h,source,lease);
+  if(!image||lease?.studyOptics===false)return image;
+  const w0=image.width,h0=image.height;
+  if(print.width!==w0||print.height!==h0){print.width=w0;print.height=h0;}
+  pg.globalCompositeOperation='copy';pg.drawImage(image,0,0);
+  const plate=pg.getImageData(0,0,w0,h0),a=plate.data;
+  const strength=.47+.09*Math.sin(t*.64+hash(name)%13)+.14*clamp(lease?.pressure||0);
+  for(let y=0,k=0;y<h0;y++)for(let x=0;x<w0;x++,k+=4){
+   if(!a[k+3])continue;
+   const l=(54*a[k]+183*a[k+1]+19*a[k+2])>>8;
+   if(l<22)continue;
+   const phase=((x+2*y)&7),cross=((2*x-y)&7);
+   const tone=Math.min(255,Math.floor((l+phase*4)/32)*32);
+   const ink=(phase===0&&l<199?-.35:cross===0&&l<94?-.23:phase===4?.10:0)*l;
+   const delta=(tone-l+ink)*strength;
+   a[k]+=delta+(l-85)*.085*strength;a[k+1]+=delta;a[k+2]+=delta+(105-l)*.15*strength;
+  }
+  pg.putImageData(plate,0,0);
+  if(composed.studyPresentation?.canvas===image)composed.studyPresentation={...composed.studyPresentation,canvas:print};
+  return print;
+ }
+ composed.dispose=()=>{print.width=print.height=1;if(retired)return;retired=true;draw.dispose?.();src=nearData=farData=edgeData=owned=null;for(const c of [out,ink,near,far,edges])c.width=c.height=1;};
  return composed;
 }

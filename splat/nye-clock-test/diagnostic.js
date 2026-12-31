@@ -1,4 +1,4 @@
-import {createTrustedClock,requestOriginDate,validatedDate,eventForTrustedTime,browserZone} from './clock.mjs';
+import {createTrustedClock,requestOriginDate,validatedDate,eventForTrustedTime,browserZone} from './clock.mjs?v=solstice37';
 const q=id=>document.getElementById(id),run=q('run'),cancel=q('cancel'),status=q('status'),samples=q('samples'),zoneText=q('zone'),midnight=q('midnight'),width=q('width');
 let epoch=0,active=false,current=null,timer=null,wake=null;
 const pause=ms=>new Promise(r=>{wake=r;timer=setTimeout(()=>{timer=null;wake=null;r()},ms)});

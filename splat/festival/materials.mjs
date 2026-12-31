@@ -229,7 +229,7 @@ export async function gardenBridge(){
   g.putImageData(A,0,0);return out
  };Object.defineProperty(bridge,'preparation',{get:()=>gardenDraw.prepared});return bridge;
 }
-const makers={tapestry:gardenBridge,stitch:knit,hand:async()=>{const hand=await (await import('./hand.mjs?v=solstice36')).loadHand();return t=>hand.draw(t)}};
+const makers={tapestry:gardenBridge,stitch:knit,hand:async()=>{const hand=await (await import('./hand.mjs?v=solstice37')).loadHand();return t=>hand.draw(t)}};
 // Both bridge source kinds are admitted by an actual current frame. A room
 // epoch is just as important as a Ball slot/pose identity; a fresh source
 // cannot resume the same old material lease after loss of ownership.
@@ -247,7 +247,7 @@ export function createMaterials(){
  document.getElementById('stage').append(layer);
  const failed=new WeakSet();let ticket=0,active=null,age=-1,previous=null,objects=[],model=null,currentDraw=null,admitAge=null,bridgeStamp=null,baseOpacity=0,bridgeSerial=0;
  // Metadata only. A missing optional catalogue must leave the three local scenes intact.
- import('./objects.mjs?v=solstice36').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
+ import('./objects.mjs?v=solstice37').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
  function hide(){
   if((bridgeStamp||admitAge!==null)&&active&&active.age<active.length-.05)failed.add(active);
   layer.style.display='none';handoff.reset();active=null;age=-1;admitAge=null;bridgeStamp=null;baseOpacity=0;

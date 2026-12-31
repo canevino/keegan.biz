@@ -1,6 +1,6 @@
 import {renderLoadMode,setRenderLoadMode} from '../engine/root-quality.mjs?v=solstice36';
-import {objectNames,loadObject} from './objects.mjs?v=solstice36';
-import {garden,knit} from './materials.mjs?v=solstice36';
+import {objectNames,loadObject} from './objects.mjs?v=solstice37';
+import {garden,knit} from './materials.mjs?v=solstice37';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import {roomLooks} from '../engine/lighting.js?v=solstice11';
 const $=s=>document.getElementById(s),menu=$('scene'),seek=$('seek'),light=$('light'),note=$('note'),c=$('canvas'),g=c.getContext('2d');
@@ -26,13 +26,15 @@ async function setup(){
  if(nye){
   const load=$('renderLoad');load.hidden=false;load.value=renderLoadMode(params);load.onchange=()=>{history.replaceState(null,'',setRenderLoadMode(load.value));note.textContent=load.value==='reduced'?'Reduced: smaller buffers and legacy room.':'High-detail room preferred.';};
   for(const id of ['pause','seek','elapsed','next'])$(id).hidden=true;
-  const {install}=await import('./player.mjs?v=solstice36');
-  const [{yearTargetCells},{makeJerseyAtlas},{yearPalette}]=await Promise.all([import('./numerals.mjs?v=solstice33'),import('../nye-preview/jersey-atlas.js'),import('../nye-preview/night-palette.mjs')]);
+  const {install}=await import('./player.mjs?v=solstice37');
+  // A rehearsal must not expose the year before the reveal.
+  const {createNumeralPainter}=await import('./numerals.mjs?v=solstice33');
+  const preview=createNumeralPainter();
   function poster(){
    const w=c.width=Math.max(420,Math.min(1440,innerWidth)),h=c.height=Math.max(340,Math.round(w*innerHeight/innerWidth));
-   const chart=yearTargetCells(w,h,'archivo-black',2027,Math.min(w/95,h/60),.49),a=makeJerseyAtlas(chart.pitch,yearPalette('midnight'),()=>document.createElement('canvas'));
    g.fillStyle='#101b30';g.fillRect(0,0,w,h);
-   for(const cell of chart.cells.slice().reverse())g.drawImage(a.canvas,1+cell.variant*a.stride,1+cell.role*a.stride,a.tileWidth,a.tileWidth,cell.left,cell.top,a.tileWidth,a.tileWidth)
+   const n=preview.draw(w,h,name==='nye'?'60':'01','archivo-black','countdown',undefined,{time:name==='nye'?-60:-1});
+   g.drawImage(n.canvas,0,Math.round(h*.48-n.bounds.y-n.bounds.height*.5));
   }
   poster();window.onresize=poster;
   const visualOnly=params.getAll('visualOnly').length===1&&params.get('visualOnly')==='1';
@@ -42,9 +44,9 @@ async function setup(){
   return
  }
  let draw,phaseAt=null;
- if(sourceTapestry){const {createTapestryRehearsal,tapestryPhase}=await import('./tapestry-rehearsal.mjs?v=solstice36');draw=await createTapestryRehearsal(name==='room-tapestry'?'room':'ball');phaseAt=tapestryPhase;}
+ if(sourceTapestry){const {createTapestryRehearsal,tapestryPhase}=await import('./tapestry-rehearsal.mjs?v=solstice37');draw=await createTapestryRehearsal(name==='room-tapestry'?'room':'ball');phaseAt=tapestryPhase;}
  else if(objectNames.includes(name))draw=await loadObject(name,{interiorPassage:mansionInterior});
- else if(name==='hand'){const hand=await (await import('./hand.mjs?v=solstice36')).loadHand();draw=t=>hand.draw(t)}
+ else if(name==='hand'){const hand=await (await import('./hand.mjs?v=solstice37')).loadHand();draw=t=>hand.draw(t)}
  else if(name==='tapestry')draw=await garden();
  else{
   const {scan}=await import('./scan.mjs?v=solstice36'),requestFine=name==='room'&&renderLoadMode(params)!=='reduced'&&params.get('safe')!=='1';

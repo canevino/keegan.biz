@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Only the main player's frame loop advances the sequence. Rehearsals never claim midnight.
 import {renderLoadMode} from '../engine/root-quality.mjs?v=solstice36';
-import {createTrustedClock,createEventGate,indexedDBOnceClaim,createOriginClockPump} from '../nye-clock-test/clock.mjs?v=solstice19-prelude';
+import {scheduleReading,createTrustedClock,createEventGate,indexedDBOnceClaim,createOriginClockPump} from '../nye-clock-test/clock.mjs?v=solstice37';
 
 // The source owns its transport and may change while the recording is playing.
 // Retire by node identity, so a late ended event cannot unmute a new run.
@@ -42,6 +42,10 @@ export function createInterruption(audio,duck){
  return {release,start,prepareDuck:seconds=>setDuck(true,seconds),get active(){return !!owner}}
 }
 
+export function revealTime(t,offset=0){
+ const p=Math.min(1,Math.max(0,(t-offset)/3.8));
+ return Math.max(0,t-offset*(1-p*p*(3-2*p)));
+}
 export function festivalRelativeTime(n,event,leadMs=0){if(!n||!event)return null;const t=Math.max(-60-leadMs/1000,Math.min(-.001,(n.estimate-event.end)/1000));return leadMs&&n.low<event.start?Math.min(-60.001,t):t;}
 // Gate admission already proved the entire trusted interval crosses midnight.
  // Preserve that sample's monotonic origin rather than restarting coda at callback time.
@@ -72,7 +76,10 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
  layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none;z-index:2';
  by('stage').append(layer);
  const bar=by('festivalControls'),jump=by('skipToYear'),mute=by('festivalMute'),msg=by('festivalMessage');
- const clock=createTrustedClock();
+ const clock=createTrustedClock({deviceNow:()=>Date.now()});
+ const timing=by('nyeTiming');
+ const report=text=>{if(timing&&!rehearsalOnly)timing.textContent=text;};
+ if(!rehearsalOnly)report('Checking midnight time…');
  let event,gate,claim=null,request=null,draw=null,run=null,last=-Infinity,lastGood=0,leaseSerial=0,normalState=null;
  let sound,buffer,preparingSound,muted=silentRehearsal,autoSound=false,blocked=false;
  if(silentRehearsal)mute.hidden=true;
@@ -100,7 +107,7 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
   if(request&&(preparedLoad===load||run?.live))return request;
   if(draw){draw.dispose?.();draw=null;}
   preparedLoad=load;const generation=++prepareGeneration;
-  request=import('./sequence.mjs?v=solstice36').then(m=>m.prepare({prelude:preludeEnabled,budgetMs,loadMode:load})).then(v=>{if(generation!==prepareGeneration){v.dispose?.();throw Error('Rendering load changed');}draw=v;if(v.roomQuality){layer.dataset.roomQuality=v.roomQuality.mode;layer.dataset.qualityReason=v.roomQuality.reason;layer.dataset.renderLoad=load;}return v;}).catch(e=>{if(generation===prepareGeneration)request=null;throw e});return request;
+  request=import('./sequence.mjs?v=solstice37').then(m=>m.prepare({prelude:preludeEnabled,budgetMs,loadMode:load})).then(v=>{if(generation!==prepareGeneration){v.dispose?.();throw Error('Rendering load changed');}draw=v;if(v.roomQuality){layer.dataset.roomQuality=v.roomQuality.mode;layer.dataset.qualityReason=v.roomQuality.reason;layer.dataset.renderLoad=load;}return v;}).catch(e=>{if(generation===prepareGeneration)request=null;throw e});return request;
  };
  function prepareSound(){
   if(silentRehearsal||!sound||preparingSound)return;
@@ -118,7 +125,7 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
   }catch{if(run)msg.textContent='Sound unavailable'}
  }
  function leave(){
-  if(run?.live){gate?.retire();pump.stop();blocked=true}
+  if(run?.live){gate?.retire();pump.stop();blocked=true;report('New Year sequence ended')}
   run=null;normalState=null;interruption.release();manualGate.reset();last=-Infinity;
   trigger.disabled=false;if(loadControl)loadControl.disabled=false;bar.hidden=true;layer.style.display='none';document.body.classList.remove('festival-playing');
  }
@@ -168,13 +175,16 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
  document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt()});
  window.addEventListener('pagehide',()=>{interrupt();pump.stop()});
  const pump=createOriginClockPump({clock,enabled:true,onSync:({now,event:e})=>{
-  if(!now||!e||blocked||run?.live)return;
+  if(blocked||run?.live)return;
+  if(!now||!e){report('Midnight time unconfirmed · retrying');return}
+  if(e.year===2027)report((now.device?'Device time checked against server':'Internet time synced')+' · '+e.zone+' · countdown at 11:59 PM'+(draw?' · visuals loaded':''));
+  else report('');
   if(e.year!==2027){if(e.year>2027)pump.stop();return}
   if(!event||event.key!==e.key){
    gate?.retire();claim=null;event=e;
    gate=createEventGate({clock,event,enabled:true,claim:indexedDBOnceClaim,leadMs})
   }
-  if(e.start-now.high<180000){autoSound=true;prepareSound();prepare(Math.max(0,e.start-leadMs-now.high)).catch(console.warn)}
+  if(e.start-now.high<300000){autoSound=true;prepareSound();prepare(Math.max(0,e.start-leadMs-now.high)).catch(console.warn)}
  }});
  // Select the season from a trusted observation. A wrong device date must not
  // disable the event. Avoid holding an audio device when the event is distant.
@@ -187,7 +197,7 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
   const current=claim=gate;
   current.tick(now,{current:true,visible:!document.hidden}).then(r=>{
    if(current!==claim||current!==gate||document.hidden||blocked)return;
-   if(r.start&&pump.pin(event,r))enter(true);
+   if(r.start&&pump.pin(event,r)){report('New Year sequence active');enter(true);}
    if(r.climax&&run?.live){const anchor=festivalClimaxAnchor(n,event,now);if(anchor===null){leave();return}run.finish=anchor;pump.stop()}
    else if(run?.live&&r.state==='off')leave()
   }).catch(e=>{if(current===claim){console.warn(e);leave()}})
@@ -217,7 +227,7 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
  }
  function intercept(now,eligible,normalCurrent=false){
   try{
-   const n=clock.now(now);
+   const n=scheduleReading(clock.now(now));
    if(!eligible&&claim){claim.retire();claim=null}
    if(!blocked&&gate&&draw&&eligible&&(run?.live||normalCurrent===true)&&!claim&&run?.finish==null&&n&&n.low>=event.start-leadMs&&n.low<event.end+2200)advanceGate(now,n);
    if(!run||run.loading)return false;
@@ -244,7 +254,12 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
    // hold through a temporary sort/resize gap, but cannot mint new credit.
    if(prelude&&normalCurrent!==true){normalState=ownNormal(t,'prelude',false);layer.style.display='none';return false;}
    const slots=prelude?12:24;if(!prelude&&!tail)normalState=null;if(!seeking&&Math.floor(t*slots)<=Math.floor(last*slots)){if(tail&&!normalState)normalState=ownNormal(t,'recovery',false);return !prelude&&!tail;}
-   const frame=draw(t);if(draw.roomQuality){layer.dataset.roomQuality=draw.roomQuality.mode;layer.dataset.qualityReason=draw.roomQuality.reason;layer.dataset.roomRows=String(draw.roomQuality.sourceRows??'legacy');}
+   // Never skip the beginning of the yarn movement when the trusted
+   // lower bound clears midnight after its midpoint. Rejoin absolute
+   // visual time during the hold. Sound stays on the absolute clock.
+   if(run.live&&t>=0&&run.revealOffset==null)run.revealOffset=Math.min(1.25,t);
+   const visualTime=run.live&&t>=0?revealTime(t,run.revealOffset):t;
+   const frame=draw(visualTime);if(draw.roomQuality){layer.dataset.roomQuality=draw.roomQuality.mode;layer.dataset.qualityReason=draw.roomQuality.reason;layer.dataset.roomRows=String(draw.roomQuality.sourceRows??'legacy');}
    if(!frame){if(prelude){normalState=ownNormal(t,'prelude',false);layer.style.display='none';return false;}if(tail){normalState=ownNormal(t,'recovery',false);layer.style.opacity=String(Math.max(0,(168.2-t)/2));return false;}if(now-lastGood>(seeking?15000:draw.roomQuality?.recovering===true?8000:3500))leave();return layer.style.display==='block'}
    if(layer.width!==frame.width||layer.height!==frame.height){layer.width=frame.width;layer.height=frame.height}
    if(prelude)ctx.clearRect(0,0,layer.width,layer.height);
@@ -273,7 +288,7 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
     else interruption.release();
    }
    if(t>=0&&run.played&&!interruption.active&&manualGate.confirmed)msg.textContent=manualResumeNotice;
-   layer.dataset.phase=t<0?'countdown':t<6.24?'year':tail?'recovery':'fireworks';layer.dataset.sound=interruption.active?'playing':'off';return !tail
+   layer.dataset.phase=t<0?'countdown':t<7.85?'year':tail?'recovery':'fireworks';layer.dataset.sound=interruption.active?'playing':'off';return !tail
   }catch(e){console.warn('New Year playback',e);draw?.dispose?.();request=draw=null;leave();return false}
  }
  return {intercept,leave:interrupt,normalLease,layer}

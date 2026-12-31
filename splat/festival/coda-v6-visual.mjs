@@ -8,7 +8,7 @@ const clamp=x=>Math.max(0,Math.min(1,x)),smooth=(a,b,t)=>{let u=clamp((t-a)/(b-a
 export const CODA_DURATION=168.2;
 // Keep every edge of the recorded field in view throughout the show.
 export function footageFocus(){return {zoom:1,zoomY:1,anchorY:.5}}
-export function codaPlan(t){return Object.freeze({time:t,scatter:smooth(.04,1.6,t),burst:clamp(t/1.36),yearOpacity:smooth(.36,1.18,t)*(1-smooth(4.72,6.24,t)),footageOpacity:smooth(.78,2.15,t),...footageFocus(t)});}
+export function codaPlan(t){return Object.freeze({time:t,scatter:smooth(.04,1.6,t),burst:clamp(t/1.36),yearOpacity:smooth(0,2.25,t)*(1-smooth(5.35,7.85,t)),footageOpacity:smooth(.78,2.15,t),...footageFocus(t)});}
 export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=()=>document.createElement('canvas')}={}){
  let C=null,video=videoFactory(factory),key='',captured=false,sourceCells=null;
  const make=(w,h)=>{let c=factory();c.width=w;c.height=h;return c;};
@@ -20,7 +20,7 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
   sourceCells=f.cells.map((c,i)=>{let x=(c.x-f.center[0])*scale,y=(c.y-f.center[1])*scale,len=Math.hypot(x,y),angle=len<1?i*2.399963:Math.atan2(y,x);return {x:b.x+x,y:b.y+y,ux:Math.cos(angle),uy:Math.sin(angle),role:c.role,variant:c.variant,rank:hash(i,c.sourceX),id:i};});
   // The same exact Archivo occupancy, larger at the center. Every fabric
   // cell borrows its impulse origin from a real counted Ball cell.
-  const target=yearTargetCells(w,h,'archivo-black',2027,Math.min(22,Math.max(4,Math.min(w/75,h/44))),.49,true);
+  const target=yearTargetCells(w,h,'archivo-black',2027,Math.min(22,Math.max(4,Math.min(w/88,h/50))),.445,true);
   const palette=['101b31','94c5ad','e1d4b6','bf9d61','d5c6a5','f8ead0'];
   const a=makeJerseyAtlas(target.pitch,palette,factory),g=C.year.getContext('2d');
   const angular=sourceCells.slice().sort((p,q)=>Math.atan2(p.uy,p.ux)-Math.atan2(q.uy,q.ux));
@@ -63,10 +63,10 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
   if(t>=1.60)return {coverage:0,drawn:0};
   // No moving edge or wipe. Full original room is retained beneath locally separating material.
   // Near-Ball impulse starts first, with different source-owned tiles relaxing outward by radial distance.
-  const baseFade=1-smooth(.04,.53,t);
+  const baseFade=1-smooth(0,1.24,t);
   if(baseFade>0){g.globalAlpha=baseFade;g.drawImage(snapshot,0,0);g.globalAlpha=1;}
   let drawn=0,retained=0;g.font=`${Math.max(9,Math.round(step*1.06))}px monospace`;g.textAlign='center';g.textBaseline='middle';
-  for(const f of fragments){const delay=.04+.27*clamp(f.d/Math.hypot(w*.65,h*.65))+.12*f.rank,p=smooth(delay,1.38+.16*f.rank,t),fade=1-smooth(.66+.18*f.rank,1.48+.10*f.rank,t);
+  for(const f of fragments){if(f.d>b.r*1.18)continue;const delay=.04+.27*clamp(f.d/Math.hypot(w*.65,h*.65))+.12*f.rank,p=smooth(delay,1.38+.16*f.rank,t),fade=1-smooth(.66+.18*f.rank,1.48+.10*f.rank,t);
    if(fade<.015)continue;const m=step*(2+5*f.rank)*p,xx=f.cx+f.ux*m,yy=f.cy+f.uy*m+h*.035*p*p,sz=1-.60*p;
    if(xx<-step||xx>w+step||yy<-step||yy>h+step)continue;const tile=1-smooth(.25,.88,p);g.globalAlpha=fade*tile*(1-baseFade);
    if(g.globalAlpha>.008)g.drawImage(fragmentAtlas,f.ax,f.ay,8,8,xx-f.ww*sz/2,yy-f.hh*sz/2,f.ww*sz,f.hh*sz);
@@ -84,7 +84,7 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
   g.drawImage(a.canvas,1+c.variant*a.stride,1+c.role*a.stride,a.tileWidth,a.tileWidth,x,y,size,size);g.restore();
  }
  function targetShift(c,arrival,depart,tile){
-  const approach=(1-arrival),dx=(c.fromX-c.x)*approach*.78,dy=(c.fromY-c.y)*approach*.78;
+  const approach=(1-arrival),dx=(c.fromX-c.x)*approach,dy=(c.fromY-c.y)*approach;
   const drift=depart*(tile*(1.5+2.5*c.r)),size=tile*(.55+.45*arrival)*(1-.72*depart);
   return {x:c.left+dx+c.ux*drift+(tile-size)*.5,y:c.top+dy+c.uy*drift+tile*.4*depart*depart+(tile-size)*.5,size};
  }
@@ -92,24 +92,30 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
   if(!frame)return null;if(t===0){if(!capture(nativeFrame))return null;return {canvas:C.canvas,phase:'source-entry',sourceTime:frame.sourceTime,capture:true,sourceCells:sourceCells.length};}
   if(!captured)return null;
   const plan=codaPlan(t),palette=nightPalette('midnight'),fireworkPalette=[palette[0],'dca194','aac5e6','e9c780','94c5ad','f6e6be'],v=plan.footageOpacity>0?video.render(w,h,t,frame,fireworkPalette,CODA_DURATION,{zoom:plan.zoom,zoomY:plan.zoomY,anchorY:plan.anchorY,contain:true,fieldScale:.98,legibleSourceInk:true}):{weights:[0,0,1],geometry:null};if(t>=2.15){g.drawImage(v.canvas,0,0);}else{g.fillStyle='#'+palette[0];g.fillRect(0,0,w,h);if(v.canvas){g.globalAlpha=plan.footageOpacity;g.drawImage(v.canvas,0,0);g.globalAlpha=1;}}
+  // Keep the terminal camera plate separate from the Ball. Let the
+  // recorded sky emerge through the room as the yarn returns to the field.
+  if(C.room&&t<12){
+   g.save();g.globalAlpha=1-smooth(.04,1.8,t);g.drawImage(C.room,0,0);
+   g.globalCompositeOperation='lighten';g.globalAlpha=1-smooth(3.4,12,t);g.drawImage(C.room,0,0);g.restore();
+  }
   const d=dissolve(g,t),particles=burst(g,t);
   // Individually settle source-directed yarn into its target Archivo cell.
   // There is no mask wipe or camera cut: the exact chart is fully held from
-  // 1.18s, then each released stitch travels only a few cell widths.
+  // 2.25s, then each released stitch travels only a few cell widths.
   if(plan.yearOpacity>0){
    const a=C.yarn;
-   if(t>=1.18&&t<=4.45){g.globalAlpha=1;g.drawImage(C.year,0,0);}
+   if(t>=2.25&&t<=5.35){g.globalAlpha=1;g.drawImage(C.year,0,0);}
    else for(const c of C.threads){
-    const arrival=smooth(.24+c.r*.21,1.02+c.r*.16,t),depart=smooth(4.72+c.r*.25,6.24-c.r*.09,t);
+    const span=Math.abs(c.x-w*.5)/w,arrival=smooth(.04+span*.65+c.r*.16,1.42+span*1.28+c.r*.17,t),depart=smooth(5.35+span*1.7+c.r*.40,7.85-c.r*.24,t);
     if(arrival<=.001||depart>=.999)continue;
     const p=targetShift(c,arrival,depart,a.tileWidth),size=p.size;
-    g.globalAlpha=arrival*(1-depart);
+    g.globalAlpha=smooth(.05,.94,arrival)*(1-depart);
     drawYearCell(g,a,c,p.x,p.y,size,smooth(.78,1.18,t)*(1-smooth(4.45,5.0,t)));
    }
    g.globalAlpha=1;
   }
 
-  return {canvas:C.canvas,phase:t<1.60?'single Ball burst / source fragment dissolve':t<6.24?'year / counted dissolution':t<30?'full-field ASCII fireworks':'planned source optical afterglow',sourceTime:frame.sourceTime,weights:v.weights,geometry:v.geometry,plan,sourceCoverage:d.coverage,fragmentCount:d.drawn,sourceFragments:C.fragments.length,particles,sourceCells:sourceCells.length,yearCells:C.yearCells,yearBounds:C.yearBounds,captured};
+  return {canvas:C.canvas,phase:t<1.60?'single Ball burst / source fragment dissolve':t<7.85?'year / counted dissolution':t<30?'full-field ASCII fireworks':'planned source optical afterglow',sourceTime:frame.sourceTime,weights:v.weights,geometry:v.geometry,plan,sourceCoverage:d.coverage,fragmentCount:d.drawn,sourceFragments:C.fragments.length,particles,sourceCells:sourceCells.length,yearCells:C.yearCells,yearBounds:C.yearBounds,captured};
  }
- return {render,warmFootage(w,h,frame,b){if(!frame||!captured)return false;const r=render(w,h,.95,frame,b);if(!r)return false;r.canvas.getContext('2d').getImageData(0,0,w,h);return video.prewarmPrint(w,h,[nightPalette('midnight')[0],'dca194','aac5e6','e9c780','94c5ad','f6e6be']);},prime(w,h,b,frame){setup(w,h,b);return capture(frame);},reset(){C=null;captured=false;key='';sourceCells=null;video.reset();}};
+ return {render,keepRoom(w,h,b,image){setup(w,h,b);C.room=make(w,h);C.room.getContext("2d").drawImage(image,0,0)},warmFootage(w,h,frame,b){if(!frame||!captured)return false;const r=render(w,h,.95,frame,b);if(!r)return false;r.canvas.getContext('2d').getImageData(0,0,w,h);return video.prewarmPrint(w,h,[nightPalette('midnight')[0],'dca194','aac5e6','e9c780','94c5ad','f6e6be']);},prime(w,h,b,frame){setup(w,h,b);return capture(frame);},reset(){C=null;captured=false;key='';sourceCells=null;video.reset();}};
 }

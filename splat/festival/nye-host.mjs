@@ -1,9 +1,9 @@
 import {createPrelude} from './prelude.mjs?v=solstice19';
 // Silent standalone visual host. No calendar, audio, independent RAF or fake clock. Owner-supplied absolute relative time only.
-import {createCodaVisual} from './coda-v6-visual.mjs?v=solstice36';
+import {createCodaVisual} from './coda-v6-visual.mjs?v=solstice37';
 import {createFireworks} from '../nye-preview/fireworks.mjs';import {createNumeralPainter,yearTargetCells,YEAR_PALETTE} from './numerals.mjs?v=solstice33';import {createVideoTapestry} from '../nye-preview/video-tapestry.mjs?v=solstice36';
 import {createBallYearTransition} from '../nye-preview/assets/ball/ball-year.mjs?v=r5-63a4c900c1e3';
-import {createNightRoom} from './night-room.mjs?v=solstice36';import {nightPalette,yearPalette,countdownPalette} from '../nye-preview/night-palette.mjs?v=r5-63a4c900c1e3';
+import {createNightRoom} from './night-room.mjs?v=solstice37';import {nightPalette,yearPalette,countdownPalette} from '../nye-preview/night-palette.mjs?v=r5-63a4c900c1e3';
 const clamp=x=>Math.max(0,Math.min(1,x));const smooth=(a,b,x)=>{let z=clamp((x-a)/(b-a));return z*z*(3-2*z)};
 export function createNyeHost({ball,footage,room,factory=()=>document.createElement('canvas'),diagnosticNoRoom=false,prewarmEnabled=false,preludeEnabled=false}){const procedural=createFireworks(factory),numbers=createNumeralPainter(factory),video=createVideoTapestry(factory),night=createNightRoom(factory),captureNight=createNightRoom(factory),preludeNight=createNightRoom(factory),prelude=createPrelude(factory),coda=createCodaVisual({ball,factory});let canvas=null,transition=null,transitionKey='',captureKey='',captureFrame=null,captureBall=null;
  function context(w,h){if(!canvas||canvas.width!==w||canvas.height!==h){canvas=factory();canvas.width=w;canvas.height=h;transition=null;transitionKey='';captureKey='';captureFrame=null;captureBall=null;captureNight.reset();coda.reset();}let g=canvas.getContext('2d');g.clearRect(0,0,w,h);return g;}
@@ -23,7 +23,7 @@ export function createNyeHost({ball,footage,room,factory=()=>document.createElem
   const key=captureStamp(w,h,seed,fontId,year,paletteId,layout);if(captureKey===key&&captureFrame&&captureBall)return true;
   const off=factory();off.width=w;off.height=h;const g=off.getContext('2d',{willReadFrequently:true}),endBall=ball.render(60,w,h),b={x:endBall.center[0],y:endBall.center[1],r:endBall.radius};
   const endRoom=roomFrame(g,w,h,60,nightPalette(paletteId),captureNight);if(!endRoom||endRoom.camera&&endBall.roomKey!==endRoom.camera.seconds)return false;
-  g.drawImage(endBall.canvas,0,0);g.getImageData(0,0,w,h);if(!coda.prime(w,h,b,off))return false;
+  coda.keepRoom(w,h,b,g.canvas);g.drawImage(endBall.canvas,0,0);g.getImageData(0,0,w,h);if(!coda.prime(w,h,b,off))return false;
   captureKey=key;captureFrame=off;captureBall=b;return true;
  }
  function prewarm(w,h,frame=null,seed=41,fontId='archivo-black',year=2027,paletteId='midnight',layout='center'){
@@ -44,7 +44,7 @@ export function createNyeHost({ball,footage,room,factory=()=>document.createElem
   const frame=footage.getFootageFrame(t);if(!frame)return {canvas,phase:'hold',reason:'The exact fireworks packet is not resident'};
   if(!prewarmEnabled){
   const endBall=ball.render(60,w,h),b={x:endBall.center[0],y:endBall.center[1],r:endBall.radius},k=[w,h,b.x,b.y,b.r].join(':');
-  if(captureKey!==k||t===0){const endRoom=roomFrame(g,w,h,60,palette);if(!endRoom)return {canvas,phase:'hold',reason:'Chair source unavailable'};if(endRoom.camera&&endBall.roomKey!==endRoom.camera.seconds)return {canvas,phase:'hold',reason:'Final Ball and chair camera mismatch'};g.drawImage(endBall.canvas,0,0);if(!coda.prime(w,h,b,canvas))return {canvas,phase:'hold',reason:'Exact source sample unavailable'};captureKey=k;}
+  if(captureKey!==k||t===0){const endRoom=roomFrame(g,w,h,60,palette);if(!endRoom)return {canvas,phase:'hold',reason:'Chair source unavailable'};if(endRoom.camera&&endBall.roomKey!==endRoom.camera.seconds)return {canvas,phase:'hold',reason:'Final Ball and chair camera mismatch'};coda.keepRoom(w,h,b,g.canvas);g.drawImage(endBall.canvas,0,0);if(!coda.prime(w,h,b,canvas))return {canvas,phase:'hold',reason:'Exact source sample unavailable'};captureKey=k;}
   if(t===0)return {canvas,phase:'source-entry',sourceTime:frame.sourceTime,weights:[1,0,0]};
   const r=coda.render(w,h,t,frame,b);if(!r)return {canvas,phase:'hold',reason:'Exact source coda not ready'};g.clearRect(0,0,w,h);g.drawImage(r.canvas,0,0);return {...r,canvas};
   }

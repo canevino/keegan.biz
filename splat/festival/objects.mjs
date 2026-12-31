@@ -1,5 +1,5 @@
 import {prepareLegacyProjection,renderLegacyProjection} from "./legacy-study-projection.mjs?v=solstice33";
-import {wrapStudyComposition} from './study-composition.mjs?v=solstice35';
+import {wrapStudyComposition} from './study-composition.mjs?v=solstice37';
 import {createStudyLayer} from './study-optics.mjs?v=solstice33';
 import {authenticateLegacyStudy} from './legacy-study-source.mjs?v=solstice22';
 const poses={

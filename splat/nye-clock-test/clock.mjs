@@ -31,7 +31,10 @@ export function validatedDate({date,age,status,cacheControl,send,recv,redirected
  const d=Date.parse(date);if(!finite(d)||new Date(d).toUTCString()!==date)return null;
  return Object.freeze({low:d-1000-recv,high:d+1000-send,send,recv,d});
 }
-export function createTrustedClock(){
+// Optional playback fallback. Keep the original network bounds for
+// diagnostics. A separate device schedule may be used only when four
+// independent fresh origin observations all corroborate that clock.
+export function createTrustedClock({deviceNow=null}={}){
  let accepted=null,samples=[],last=-Infinity,revision=0;
  function invalidate(){accepted=null;samples=[];revision++;}
  function observe(r){
@@ -60,7 +63,13 @@ export function createTrustedClock(){
   for(const q of samples){const pad=DRIFT*(p.recv-q.recv);low=Math.max(low,q.low-pad);high=Math.min(high,q.high+pad);}
   if(old){const pad=DRIFT*(p.recv-old.at);low=Math.max(low,old.low-pad);high=Math.min(high,old.high+pad);}
   if(low>high){invalidate();samples=[p];return false;}
-  if(high-low>MAX_WIDTH)return false;
+  if(high-low>MAX_WIDTH-80){
+   if(old&&!old.device&&old.high-old.low+2*DRIFT*(p.recv-old.at)<MAX_WIDTH)return false;
+   if(!deviceNow||high-low>5500)return false;
+   const offset=deviceNow()-p.recv;
+   if(!finite(offset)||offset<low||offset>high)return false;
+   accepted=Object.freeze({low,high,offset,device:true,at:p.recv,revision:++revision,samples:samples.length});return true;
+  }
   accepted=Object.freeze({low,high,at:p.recv,revision:++revision,samples:samples.length});return true;
  }
  function now(t){
@@ -68,9 +77,20 @@ export function createTrustedClock(){
    if(accepted&&(!finite(t)||t<accepted.at||t<last))invalidate();return null;
   }
   const drift=DRIFT*(t-accepted.at),low=t+accepted.low-drift,high=t+accepted.high+drift;
+  if(accepted.device){
+   const estimate=t+accepted.offset;
+   if(estimate<low||estimate>high)return null;
+   return {low,high,estimate,width:high-low,device:true,revision:accepted.revision,anchorAge:t-accepted.at,samples:accepted.samples};
+  }
   if(high-low>MAX_WIDTH)return null;return {low,high,estimate:(low+high)/2,width:high-low,revision:accepted.revision,anchorAge:t-accepted.at,samples:accepted.samples};
  }
  return {observe,now,invalidate};
+}
+// Scheduling uses the device reading only in corroborated fallback mode.
+// The original network bounds remain available on the clock and in status.
+export function scheduleReading(n){
+ if(!n?.device)return n;
+ return {...n,originLow:n.low,originHigh:n.high,low:n.estimate,high:n.estimate};
 }
 // Caller supplies atomic onceClaim (IndexedDB unique key); fail closed if unavailable.
 export function createEventGate({clock,claim,enabled=false,event,monotonic=()=>performance.now(),zone=browserZone,leadMs=0}){
@@ -79,12 +99,12 @@ export function createEventGate({clock,claim,enabled=false,event,monotonic=()=>p
  function retire(){visibilityEpoch++;if(state==='armed'||claiming)state='retired';owner=null;}
  async function tick(t,{visible=true,current=true}={}){
   if(!enabled||!event||!visible||!current||zone()!==event.zone){retire();return {state:'off'};}
-  const n=clock.now(t);if(!n){if(state==='armed')retire();return {state:'hold'};}
+  const n=scheduleReading(clock.now(t));if(!n){if(state==='armed')retire();return {state:'hold'};}
   if(state==='idle'&&!claiming&&n.low>=earliest&&n.high<event.end){
    claiming=true;const epoch=visibilityEpoch;
    let won=false;try{won=await claim(event.claimKey);}catch{}claiming=false;
    // Resample using real performance clock, not the pre-IDB timestamp.
-   const fresh=clock.now(monotonic());
+   const fresh=scheduleReading(clock.now(monotonic()));
    if(!won||zone()!==event.zone||epoch!==visibilityEpoch||state!=='idle'||!fresh||fresh.low<earliest||fresh.high>=event.end){state='retired';return {state:'off'};}
    owner=Object.freeze({key:event.key,epoch});state='armed';
    return {state:'armed',start:true,owner,progress:Math.max(0,Math.min(1,(fresh.estimate-event.start)/60000)),uncertainty:fresh.width};
@@ -149,7 +169,7 @@ export function createOriginClockPump({clock,enabled=false,zone=browserZone,onSy
    const until=ev&&n?ev.start-n.high:null;
    // Recheck often near the event; far away wait a bounded monotonic duration.
    // No trust in wall-clock Date.now even to select midnight.
-   schedule(until===null?8000:until<120000?5000:Math.min(600000,Math.max(10000,until-90000)));
+   schedule(until===null?8000:until<120000?5000:Math.min(150000,Math.max(10000,until-240000)));
   }finally{busy=false;if(!stopped&&!document.hidden&&epoch!==stamp)schedule(0);}
  }
  function visibility(){
