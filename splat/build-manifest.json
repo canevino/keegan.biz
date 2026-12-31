@@ -29,8 +29,8 @@
     "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c"
   },
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
-  "build": "solstice16-root",
-  "cacheEpoch": "solstice16",
+  "build": "solstice17-root",
+  "cacheEpoch": "solstice17",
   "executionStatus": "HOLD: expected source response bytes are not proof of native execution; legacy runtime tags preserved.",
   "manifestInventory": {
     "head": [
@@ -295,8 +295,8 @@
     {
       "path": "build-evidence.js",
       "scope": "current-source-reference",
-      "sha256": "a3ea88ccc480097cb819a338c9659c79e7710e5825a409f3d190643880234832",
-      "url": "build-evidence.js?v=solstice16"
+      "sha256": "a3bbc52662e24eb83d1ae88bc412242a97835f0a74457d8b7a62c4488a851a1b",
+      "url": "build-evidence.js?v=solstice17"
     },
     {
       "path": "cheese/index.html",
@@ -337,7 +337,7 @@
     {
       "path": "engine/composition.js",
       "scope": "current-response-reference",
-      "sha256": "015088849eb0f35f094dece0d93627dc1ec9fd27329aa7c79825fc244928034b",
+      "sha256": "65aceef42e49193096bf7c10931f3dff38021c8301ac1cf97918ed4790076587",
       "url": "engine/composition.js?v=r5-33a77677e85c"
     },
     {
@@ -420,8 +420,8 @@
     },
     {
       "path": "engine/objects.js",
-      "scope": "static-route-graph",
-      "sha256": "e9516b3e84200e8961c6751cb8d3ccb9866099c6a3e749a7b55efac988ca6233",
+      "scope": "current-response-reference",
+      "sha256": "18da771877920606e8d2f4a722ceba500eaa45e199fcda9d66fbee64e3f56e22",
       "url": "engine/objects.js?v=84.55.9-sponge1"
     },
     {
@@ -469,8 +469,8 @@
     {
       "path": "engine/scene.js",
       "scope": "current-source-reference",
-      "sha256": "b01aa9046bcde7a6b3620c1194597dd73feaec594480e51b00e61dbb4599da48",
-      "url": "engine/scene.js?v=solstice16"
+      "sha256": "0ed2582409825c13a9f482dd70ee986b23508984835ca43a020f1fe63d1a21a2",
+      "url": "engine/scene.js?v=solstice17"
     },
     {
       "path": "engine/shaders.js",
@@ -529,7 +529,7 @@
     {
       "path": "index.html",
       "scope": "current-response-reference",
-      "sha256": "9eec8f5e39b7236ac43b1eb38ce516ac8d8899b83a9c74586e25228cd1910098",
+      "sha256": "0f712a4446b5caaa9f4375ff233219a96bd9385de127c98d713081ae3cc3d592",
       "url": "index.html"
     },
     {
@@ -630,14 +630,14 @@
     },
     {
       "path": "scene.js",
-      "scope": "static-route-graph",
-      "sha256": "e85703fad27b6c084a76022157bc619c3a7c7126442706e6362a9f7019ec4396",
+      "scope": "current-response-reference",
+      "sha256": "77cbf5c9da1e7bef4122b0d53f3482ceb304f4ee3fb32a1c6d56a96e0a30f98f",
       "url": "scene.js?v=r5-c192223b8490"
     },
     {
       "path": "source.html",
       "scope": "current-response-reference",
-      "sha256": "8c15c9848c329a4f7258797385415671e189354bcdb8cc9f789c4bc9f2d0e5d2",
+      "sha256": "f106e81d3e801c70159507e69e89b186401308476ccc4e903d0289ba60d7e197",
       "url": "source.html?v=solstice15"
     },
     {
@@ -673,13 +673,13 @@
     {
       "path": "launch.mjs",
       "scope": "current-source-reference",
-      "sha256": "90f049214e10a04a27a76834d88893ac7cf4529bca999d1c2c3496cc9065d8a7",
-      "url": "launch.mjs?v=solstice16"
+      "sha256": "b1d85c61d703110a389c727da858533ef0f3640feb9165bf4d682b3a9e48b5fc",
+      "url": "launch.mjs?v=solstice17"
     },
     {
       "path": "check.html",
       "scope": "current-response-reference",
-      "sha256": "24176a909e2dbaace4177fee1874b6310a2b96911b944c3ee9135f0dfb5eb36e",
+      "sha256": "34ed18a0009c764b1d89ef8b4aec563e32bdc47f74f70cecf75b3d873a5542f4",
       "url": "check.html"
     },
     {
@@ -733,8 +733,8 @@
     {
       "path": "festival/check.mjs",
       "scope": "current-source-reference",
-      "sha256": "bb578c1b2ac43bcf5995d14d14a73270b78d4b1675be4296d3d84a749a45ace5",
-      "url": "festival/check.mjs?v=solstice16"
+      "sha256": "fbab26839b48b8e143907652d858ca749a0f0554564c51e6f42917c556b3465e",
+      "url": "festival/check.mjs?v=solstice17"
     },
     {
       "path": "festival/coda-v6-visual.mjs",
@@ -745,8 +745,8 @@
     {
       "path": "festival/compatible.mjs",
       "scope": "current-source-reference",
-      "sha256": "1be7c9e64067ad58684d2cb1df5ee41ffdbfeca35518836b81f5b7ecd2a8feb3",
-      "url": "festival/compatible.mjs?v=solstice16"
+      "sha256": "42123f736ea1743b0c74695fc79de5a7eb2b6d6a48d5301aa694ffc393a2e119",
+      "url": "festival/compatible.mjs?v=solstice17"
     },
     {
       "path": "festival/decode.mjs",
@@ -757,7 +757,7 @@
     {
       "path": "festival/garden.mjs",
       "scope": "current-response-reference",
-      "sha256": "ebc41c682e250bb54a1fa1bff2349536d1ad5163d88775ce85eb2cd3810134cf",
+      "sha256": "e004bc248b723d469a246c3548230653cbcdc95220b7d3d8ba5c598654464361",
       "url": "festival/garden.mjs"
     },
     {
@@ -769,7 +769,7 @@
     {
       "path": "festival/materials.mjs",
       "scope": "current-response-reference",
-      "sha256": "9171a3f58bf3b16c7a57e433e9d1896865775cf4c2961c88a5471eebd05678c0",
+      "sha256": "1878be1ecfde50891fada6c51f58a518c8e302d7b4f22d5507595e3ce1615d74",
       "url": "festival/materials.mjs"
     },
     {
@@ -793,7 +793,7 @@
     {
       "path": "festival/objects.mjs",
       "scope": "current-response-reference",
-      "sha256": "819ee5a146b96db30e277d3987c85f0d408158c189707cb39a02b13fa377b868",
+      "sha256": "f3fdb6ffc54ec0e181175b61500ebc2bf97218795ff24a07ae8402474c21f245",
       "url": "festival/objects.mjs"
     },
     {
@@ -823,31 +823,31 @@
     {
       "path": "check.html",
       "scope": "current-source-reference",
-      "sha256": "24176a909e2dbaace4177fee1874b6310a2b96911b944c3ee9135f0dfb5eb36e",
-      "url": "check.html?v=solstice16"
+      "sha256": "34ed18a0009c764b1d89ef8b4aec563e32bdc47f74f70cecf75b3d873a5542f4",
+      "url": "check.html?v=solstice17"
     },
     {
       "path": "index.html",
       "scope": "current-source-reference",
-      "sha256": "9eec8f5e39b7236ac43b1eb38ce516ac8d8899b83a9c74586e25228cd1910098",
-      "url": "index.html?v=solstice16"
+      "sha256": "0f712a4446b5caaa9f4375ff233219a96bd9385de127c98d713081ae3cc3d592",
+      "url": "index.html?v=solstice17"
     },
     {
       "path": "festival/materials.mjs",
       "scope": "current-source-reference",
-      "sha256": "9171a3f58bf3b16c7a57e433e9d1896865775cf4c2961c88a5471eebd05678c0",
-      "url": "festival/materials.mjs?v=solstice16"
+      "sha256": "1878be1ecfde50891fada6c51f58a518c8e302d7b4f22d5507595e3ce1615d74",
+      "url": "festival/materials.mjs?v=solstice17"
     },
     {
       "path": "festival/objects.mjs",
       "scope": "current-source-reference",
-      "sha256": "819ee5a146b96db30e277d3987c85f0d408158c189707cb39a02b13fa377b868",
-      "url": "festival/objects.mjs?v=solstice16"
+      "sha256": "f3fdb6ffc54ec0e181175b61500ebc2bf97218795ff24a07ae8402474c21f245",
+      "url": "festival/objects.mjs?v=solstice17"
     },
     {
       "path": "festival/architecture-object.mjs",
       "scope": "current-response-reference",
-      "sha256": "46f1144d0b3b21f0398f154f01f49d2b08bedce029715fe09bdc95f6c5ec856e",
+      "sha256": "56bc5a9b48455cab2dd1abf50157903a8fdf9dd6fba6a1d4cb368e262f0b3955",
       "url": "festival/architecture-object.mjs?v=solstice13"
     },
     {
@@ -907,7 +907,7 @@
     {
       "path": "festival/architecture-next-object.mjs",
       "scope": "current-response-reference",
-      "sha256": "e609232730b315c94401343065feebe2fc677f34440fcf8030526f6edd1f8858",
+      "sha256": "55842cda996dcfbde6ff2d8c533b80420133f001f2168356118a8e9a522ab8ac",
       "url": "festival/architecture-next-object.mjs?v=solstice14"
     },
     {
@@ -967,14 +967,14 @@
     {
       "path": "festival/architecture-third-object.mjs",
       "scope": "current-source-reference",
-      "sha256": "c92e719729f4a7d7bd66ff8d7af335d85bf609fbf1b62ae34b7eb35b3f702ea6",
-      "url": "festival/architecture-third-object.mjs?v=solstice16"
+      "sha256": "b7a640e7325e8662a201dd9dfab773f39e75894f1303fda2863afc073d79509a",
+      "url": "festival/architecture-third-object.mjs?v=solstice17"
     },
     {
       "path": "festival/architecture-fourth-object.mjs",
       "scope": "current-source-reference",
-      "sha256": "96d634078a2d03f868a6a2a5abc8fd6f2c99cf26d7e31a5dfef2a1ee95213429",
-      "url": "festival/architecture-fourth-object.mjs?v=solstice16"
+      "sha256": "cbc7dcf9215e36623079e8f0a97f412ee49d6444b416f2f2e7ab1c1d13c55214",
+      "url": "festival/architecture-fourth-object.mjs?v=solstice17"
     },
     {
       "path": "festival/architecture-fifth-optics.mjs",
@@ -985,13 +985,13 @@
     {
       "path": "festival/architecture-fifth-object.mjs",
       "scope": "current-source-reference",
-      "sha256": "a24a528bcf6674089d565cdb0c191045d6972f7e6266771948e9d154027ac6c8",
-      "url": "festival/architecture-fifth-object.mjs?v=solstice16"
+      "sha256": "79a6dd165fc10331698dba5dac57d11a6681f9ed50c8e766ee790c45c5cb51f3",
+      "url": "festival/architecture-fifth-object.mjs?v=solstice17"
     },
     {
       "path": "festival/garden.mjs",
-      "scope": "current-source-reference",
-      "sha256": "ebc41c682e250bb54a1fa1bff2349536d1ad5163d88775ce85eb2cd3810134cf",
+      "scope": "current-response-reference",
+      "sha256": "e004bc248b723d469a246c3548230653cbcdc95220b7d3d8ba5c598654464361",
       "url": "festival/garden.mjs?v=solstice15"
     },
     {
@@ -1093,8 +1093,8 @@
     {
       "path": "festival/architecture-object.mjs",
       "scope": "current-source-reference",
-      "sha256": "46f1144d0b3b21f0398f154f01f49d2b08bedce029715fe09bdc95f6c5ec856e",
-      "url": "festival/architecture-object.mjs?v=solstice16"
+      "sha256": "56bc5a9b48455cab2dd1abf50157903a8fdf9dd6fba6a1d4cb368e262f0b3955",
+      "url": "festival/architecture-object.mjs?v=solstice17"
     },
     {
       "path": "festival/scan.mjs",
@@ -1105,8 +1105,8 @@
     {
       "path": "festival/architecture-next-object.mjs",
       "scope": "current-source-reference",
-      "sha256": "e609232730b315c94401343065feebe2fc677f34440fcf8030526f6edd1f8858",
-      "url": "festival/architecture-next-object.mjs?v=solstice16"
+      "sha256": "55842cda996dcfbde6ff2d8c533b80420133f001f2168356118a8e9a522ab8ac",
+      "url": "festival/architecture-next-object.mjs?v=solstice17"
     },
     {
       "path": "festival/room-gaussian.mjs",
@@ -1131,13 +1131,25 @@
       "scope": "current-source-reference",
       "sha256": "784451171d740160d32858469d898ddc541a054b108b1c07c99c55ae4ae012ba",
       "url": "engine/root-v39-study.js?v=solstice16"
+    },
+    {
+      "path": "festival/study-composition.mjs",
+      "scope": "current-source-reference",
+      "sha256": "2f3ce0d8b1c4e166d8ac7e87f2d2243655baca3465a4c4636abe9a5c86bdb24f",
+      "url": "festival/study-composition.mjs?v=solstice17"
+    },
+    {
+      "path": "festival/garden.mjs",
+      "scope": "current-source-reference",
+      "sha256": "e004bc248b723d469a246c3548230653cbcdc95220b7d3d8ba5c598654464361",
+      "url": "festival/garden.mjs?v=solstice17"
     }
   ],
   "routeBuild": "root",
   "runtimePins": {
-    "buildEvidenceScriptURL": "/splat/build-evidence.js?v=solstice16",
+    "buildEvidenceScriptURL": "/splat/build-evidence.js?v=solstice17",
     "geometryCacheEpoch": "r5-c192223b8490",
-    "sceneModuleURL": "/splat/engine/scene.js?v=solstice16",
+    "sceneModuleURL": "/splat/engine/scene.js?v=solstice17",
     "workerURL": "/splat/r1-worker.js?v=r5-c192223b8490"
   },
   "soloInventory": {
@@ -1212,7 +1224,7 @@
       "room": []
     }
   },
-  "sourceArchive": "splat-source-solstice16-908b84cf669b.zip",
-  "sourceArchiveSHA256": "d828b9bf9b770cc68a0ff76336ce40c181bac38d0949638f873af1b45b82c9a1",
-  "sourceCommit": "908b84cf669b08edea60aad14644b8edd70c5542"
+  "sourceArchive": "splat-source-solstice17-c56d3ce28281.zip",
+  "sourceArchiveSHA256": "8a2561d29d2fbbf8404f8ed3638760c992a80cda5cd42bdcca4f389dacc46a7d",
+  "sourceCommit": "c56d3ce28281bd325614b10f9e625cf2499cf608"
 }

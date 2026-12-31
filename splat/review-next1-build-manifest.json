@@ -1572,7 +1572,7 @@
       "room": []
     }
   },
-  "sourceArchive": "splat-source-solstice16-908b84cf669b.zip",
-  "sourceArchiveSHA256": "d828b9bf9b770cc68a0ff76336ce40c181bac38d0949638f873af1b45b82c9a1",
-  "sourceCommit": "908b84cf669b08edea60aad14644b8edd70c5542"
+  "sourceArchive": "splat-source-solstice17-c56d3ce28281.zip",
+  "sourceArchiveSHA256": "8a2561d29d2fbbf8404f8ed3638760c992a80cda5cd42bdcca4f389dacc46a7d",
+  "sourceCommit": "c56d3ce28281bd325614b10f9e625cf2499cf608"
 }
