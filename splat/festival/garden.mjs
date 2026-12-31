@@ -1,3 +1,4 @@
+import {motifRole} from '../../misc/stitch-watch.js';
 export const fitViewport=(w,h)=>{const k=Math.min(1,850/Math.max(w,h));return [Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k))]};
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 export function rootedPlant(seed,species,width,height,{createBotanyEngine,parseBotanicalGeometry,chartFromGeometry}){
@@ -15,8 +16,8 @@ export function rootedPlant(seed,species,width,height,{createBotanyEngine,parseB
 }
 export function createGarden(old,W,H,factory,deps,{seed=41}={}){
  const {makeJerseyAtlas,jerseyGrid,createPatterns,frameAt,centralSymbolRole}=deps,P=6,side=Math.min(W,H),sourcePalette=old.richPalette;let palette=sourcePalette;
- const make=()=>{const c=factory();c.width=W;c.height=H;return c},ground=make(),decor=make(),out=make(),scan=make(),mask=make();
- const gg=ground.getContext('2d'),dg=decor.getContext('2d'),og=out.getContext('2d'),sg=scan.getContext('2d'),mg=mask.getContext('2d');
+ const make=()=>{const c=factory();c.width=W;c.height=H;return c},ground=make(),decor=make(),out=make(),scan=make(),mask=make(),ink=make(),plantLayer=make(),previousFrame=make(),incomingFrame=make(),mixed=make();
+ const gg=ground.getContext('2d'),dg=decor.getContext('2d'),og=out.getContext('2d'),sg=scan.getContext('2d'),mg=mask.getContext('2d'),ig=ink.getContext('2d',{willReadFrequently:true}),plg=plantLayer.getContext('2d',{willReadFrequently:true}),pg=previousFrame.getContext('2d'),ng=incomingFrame.getContext('2d'),xg=mixed.getContext('2d');
  let atlas=makeJerseyAtlas(P,palette,factory);const grid=jerseyGrid(W,H,P),{nx,ny,cols,rows,placement}=grid,designs=createPatterns(()=>false);
  const fields=['split checks','tartan','braid rows','diagonal blooms','herringbone','asanoha','barleycorn','rosette','gansey ladders','birdseye','sawtooth quilt','fair isle'];if(fields.some(n=>!designs[n]))throw Error('Missing canonical stitch pattern');
  const drawYarn=(c,A,r,v,x,y)=>c.drawImage(A.canvas,1+v*A.stride,1+r*A.stride,A.tileWidth,A.tileWidth,x,y,A.tileWidth,A.tileWidth);const tile=(c,r,v,x,y)=>drawYarn(c,atlas,r,v,x,y);
@@ -61,40 +62,77 @@ export function createGarden(old,W,H,factory,deps,{seed=41}={}){
  const rawColourOrder=(s,c)=>colourFamilies.map((_,i)=>i).sort((a,b)=>random(s,c,160+a)-random(s,c,160+b)||a-b);
  function colourOrder(s,c){const a=rawColourOrder(s,c),prior=rawColourOrder(s,c-1)[4];if(a[0]===prior)[a[0],a[1]]=[a[1],a[0]];return a}
  const yarnAtlases=new Map();function yarns(i){if(!yarnAtlases.has(i))yarnAtlases.set(i,makeJerseyAtlas(P,colourFamilies[i][1],factory));return yarnAtlases.get(i)}
- let groundKey='';
- function weaveGround(s,cycle,item,elapsed,entry){const i=((item.id%5)+5)%5,order=colourOrder(s,cycle),now=order[i],previous=i?order[i-1]:colourOrder(s,cycle-1)[4],progress=Math.round(ease(elapsed/entry)*32)/32;
-  palette=colourFamilies[now][1];atlas=yarns(now);const key=[s,item.id,previous,now,progress].join(':');if(key!==groundKey){groundKey=key;gg.clearRect(0,0,W,H);const a=yarns(previous),b=atlas,rank=(x,y)=>clamp(.49+.25*Math.sin(x*.111+y*.051+item.key*6.283)+.23*Math.cos(y*.087-x*.063+item.variant*6.283)),which=(x,y)=>rank(x,y)<progress?now:previous;
-   gg.fillStyle='#'+colourFamilies[progress>=1?now:previous][1][4];gg.fillRect(0,0,W,H);
-   if(progress>0&&progress<1){for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=i-cols,y=j-rows;gg.fillStyle='#'+colourFamilies[which(x,y)][1][4];gg.fillRect(W/2+P*(x-.5),H/2+P*.75*(y-.5),P+.5,P*.75+.5)}}
-   for(let j=ny-1;j>=0;j--)for(let i=nx-1;i>=0;i--){const k=(j*nx+i)*4,x=i-cols,y=j-rows,A=progress===1?b:progress===0?a:which(x,y)===now?b:a;drawYarn(gg,A,4,placement[k+2],placement[k],placement[k+1])}
-  }return {paletteId:colourFamilies[now][0],previousPaletteId:colourFamilies[previous][0],paletteProgress:progress};
+ const grounds=new Map();
+ function selectYarns(s,cycle,item){const i=((item.id%5)+5)%5,order=colourOrder(s,cycle),now=order[i],previous=i?order[i-1]:colourOrder(s,cycle-1)[4];
+  palette=colourFamilies[now][1];atlas=yarns(now);
+  let plate=grounds.get(now);
+  if(!plate){plate=make();const g=plate.getContext('2d');g.fillStyle='#'+palette[4];g.fillRect(0,0,W,H);for(let k=placement.length-4;k>=0;k-=4)drawYarn(g,atlas,4,placement[k+2],placement[k],placement[k+1]);grounds.set(now,plate)}
+  return {plate,paletteId:colourFamilies[now][0],previousPaletteId:colourFamilies[previous][0]};
+ }
+ // The moving counted ownership boundary uses Watch's same local field phase.
+ const travel=(p,x,y)=>clamp(p+.18*Math.sin(Math.PI*p)*(.66*Math.sin(.065*x+.08*y)+.34*Math.sin(.13*x-.11*y)));
+ function occupied(context=ig){const d=context.getImageData(0,0,W,H).data,v=new Uint8Array(nx*ny);
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=Math.round(W/2+(i-cols)*P),y=Math.round(H/2+(j-rows)*P*.75);let m=0;
+   for(const [dx,dy] of [[0,0],[-2,0],[2,0],[0,-1],[0,1]]){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<W&&Y<H)m=Math.max(m,d[(Y*W+X)*4+3])}
+   v[j*nx+i]=m>=32?1:0;
+  }return v;
  }
  const plantCache=new Map([['oak',central]]),symbols=['Claddagh','stars','hearts','Alphabet','spades','numbers','celtic cross','eternity knot'];
  function plantChart(kind){if(plantCache.has(kind))return plantCache.get(kind);let g;try{g=rootedPlant(kind==='holly'?72019:38911,kind,central.width,central.height,deps)}catch{g=central}plantCache.set(kind,g);return g}
  const bands=make(),bc=bands.getContext('2d');let cache='',bandCount=0,planKey='',plan=null;
- function render(t,score={}){const media=deps.media,pulse=clamp(score.pressure||0),cycle=Math.floor(t/64),z=((t%64)+64)%64,s=Number.isSafeInteger(score.gardenSeed)?score.gardenSeed:seed,key=s+':'+cycle;if(planKey!==key){plan=cyclePlan(s,cycle);planKey=key}
-  const item=plan.find(p=>z<p.start+p.length)||plan.at(-1),elapsed=z-item.start,phase=clamp(elapsed/item.length),colourEntry=item.entry*.52,gate=Math.min(ease((elapsed-colourEntry)/(item.entry-colourEntry)),ease((item.length-elapsed)/item.entry)),head=item.kind==='head',horse=item.kind==='horse'&&!!media?.frames?.length,symbol=item.kind==='symbol'||item.kind==='horse'&&!horse,patternOnly=item.kind==='pattern',plant=item.kind==='plant',pair=plant&&item.pair&&charts.length===2,panel=!patternOnly&&!head&&!pair&&item.panel&&Math.max(W,H)>=Math.min(W,H)*1.4,landscape=W>=H,offsetX=panel&&landscape?-item.side*W*.12:0,offsetY=panel&&!landscape?-item.side*H*.12:0;
+ function paintChapter(t,score,s,cycle,item,elapsed,gate=1){const media=deps.media,pulse=clamp(score.pressure||0),phase=clamp(elapsed/item.length),head=item.kind==='head',horse=item.kind==='horse'&&!!media?.frames?.length,symbol=item.kind==='symbol'||item.kind==='horse'&&!horse,patternOnly=item.kind==='pattern',plant=item.kind==='plant',pair=plant&&item.pair&&charts.length===2,panel=!patternOnly&&!head&&!pair&&item.panel&&Math.max(W,H)>=Math.min(W,H)*1.4,landscape=W>=H,offsetX=panel&&landscape?-item.side*W*.12:0,offsetY=panel&&!landscape?-item.side*H*.12:0;
   const symbolName=symbols[Math.floor(item.key*symbols.length)],hw=head?gate:0;
-  const colour=weaveGround(s,cycle,item,elapsed,colourEntry);dg.clearRect(0,0,W,H);dg.drawImage(ground,0,0);og.fillStyle='#'+palette[4];og.fillRect(0,0,W,H);
+  const colour=selectYarns(s,cycle,item);ig.clearRect(0,0,W,H);plg.clearRect(0,0,W,H);
   let fieldCells=0,horseCells=0,symbolCells=0,plantCells=0,visibleHeadCells=0;
   const rank=(x,y)=>clamp(.5+.31*Math.sin(x*.083+y*.061+item.key*6.283)+.17*Math.cos(y*.137-x*.029+item.variant*6.283));
   const inPanel=(px,py)=>item.side*(landscape?px:py)>=(landscape?W:H)*.235+side*.013*Math.sin((landscape?py:px)*.035+phase*Math.PI*2);
   if(patternOnly||panel){const f=designs[item.pattern],shift=1.65*Math.sin(phase*Math.PI*2+item.key*6.283),integer=Math.floor(shift),frac=shift-integer,roles=panel?[4,2,3,2]:item.variant<.33?[4,5,2,3]:item.variant<.66?[4,2,5,3]:[4,3,2,5],id=[s,item.id,Math.round(gate*32),Math.round(shift*12),Math.floor(phase*10)].join(':');
-   if(cache!==id){bc.clearRect(0,0,W,H);bandCount=0;for(let j=ny-1;j>=0;j--)for(let i=nx-1;i>=0;i--){const k=(j*nx+i)*4,x=i-cols,y=j-rows;if(rank(x,y)>gate||panel&&!inPanel(x*P,y*P*.75))continue;const n=f(x+integer+(rank(x+31,y+13)<frac?1:0),y,phase*2),role=roles[n]??4;if(role!==4){tile(bc,role,placement[k+2],placement[k],placement[k+1]);bandCount++}}cache=id}
-   dg.drawImage(bands,0,0);fieldCells=bandCount;
+   if(cache!==id){bc.clearRect(0,0,W,H);bandCount=0;for(let j=ny-1;j>=0;j--)for(let i=nx-1;i>=0;i--){const k=(j*nx+i)*4,x=i-cols,y=j-rows;if(panel&&!inPanel(x*P,y*P*.75))continue;const a=(u,v)=>f(u+integer,v,phase*2),b=(u,v)=>f(u+integer+1,v,phase*2),n=['ground','ink','border','field'].indexOf(motifRole(a,b,x,y,travel(frac,x,y))),role=roles[n]??4;if(role!==4){tile(bc,role,placement[k+2],placement[k],placement[k+1]);bandCount++}}cache=id}
+   ig.drawImage(bands,0,0);fieldCells=bandCount;
   }
-  if(plant){if(pair){for(const {g,x,y} of charts)plantCells+=paintPlant(dg,g,x,y,gate)}else{const kind=item.variant<.5?'oak':'holly',g=plantChart(kind);plantCells+=paintPlant(dg,g,(W-g.width*P)/2+offsetX,(H-g.height*P*.75)/2+offsetY,gate)}}
+  if(plant){if(pair){for(const {g,x,y} of charts)plantCells+=paintPlant(plg,g,x,y,gate)}else{const kind=item.variant<.5?'oak':'holly',g=plantChart(kind);plantCells+=paintPlant(plg,g,(W-g.width*P)/2+offsetX,(H-g.height*P*.75)/2+offsetY,gate)}}
+  if(plant)ig.drawImage(plantLayer,0,0);
   else if(horse||symbol){const animal=horse?frameAt(media,elapsed*1000):null,horseW=side*(.49+.32*item.variant+.02*pulse),horseH=horseW*(media?media.height/media.width:1),motif={name:symbolName,motion:item.variant<.5?'grow':'rotate',phase:item.key*6.283,index:Math.floor(item.variant*26)},rx=Math.ceil((side*.52+Math.abs(offsetX))/P),ry=Math.ceil((side*.52+Math.abs(offsetY))/(P*.75));
    for(let j=Math.min(ny-1,rows+ry);j>=Math.max(0,rows-ry);j--)for(let i=Math.min(nx-1,cols+rx);i>=Math.max(0,cols-rx);i--){const k=(j*nx+i)*4,x=i-cols,y=j-rows,px=x*P-offsetX,py=y*P*.75-offsetY;let role=4;if(panel&&inPanel(x*P,y*P*.75))continue;
-    if(animal&&gate>0){const U=.5+px/horseW,V=.5+py/horseH;if(U>=0&&U<1&&V>=0&&V<1&&animal.mask[Math.floor(V*media.height)*media.width+Math.floor(U*media.width)]>=46&&rank(x,y)<gate){role=5;horseCells++}}
+    if(animal&&gate>0){const U=.5+px/horseW,V=.5+py/horseH;if(U>=0&&U<1&&V>=0&&V<1&&animal.mask[Math.floor(V*media.height)*media.width+Math.floor(U*media.width)]  >=46&&(gate>=1||gate>=Math.min(.96,.18+.65*Math.hypot((U-.5)*1.25,(V-.5)*1.15)))){role=5;horseCells++}}
     if(symbol){const n=centralSymbolRole(motif,designs,px,py,side*(1.45+item.key*.65),elapsed*1000,gate);if(n){role=[4,5,3,2][n]??5;symbolCells++}}
-    if(role!==4)tile(dg,role,placement[k+2],placement[k],placement[k+1]);
+    if(role!==4)tile(ig,role,placement[k+2],placement[k],placement[k+1]);
    }
   }else if(head&&hw>0){if(portraitTick!==Math.floor(t*8)){portraitTick=Math.floor(t*8);sg.clearRect(0,0,W,H);const q=old.render(t,'portrait');sg.imageSmoothingEnabled=false;sg.drawImage(q.scan,hx,hy,hs,hs)}}
-  og.drawImage(decor,0,0);
-  if(head&&hw>0){og.save();if(hw<.999){og.beginPath();for(let y=0;y<H;y+=P*.75)for(let x=0;x<W;x+=P){if(rank((x-W/2)/P,(y-H/2)/(P*.75))>=hw)continue;og.rect(x,y,P+.5,P*.75+.5);visibleHeadCells++}og.clip()}else visibleHeadCells=nx*ny;og.drawImage(scan,0,0);og.restore()}
-  return {canvas:out,decor,scan,coverage,head,horse,symbol,headWeight:hw,fieldCells,horseCells,symbolCells,plantCells,palette,cycle,horseCycle:horse,field:patternOnly||panel?item.pattern:null,symbolName,kind:item.kind,patternOnly,panel,segment:item.id,planSeed:s,borderCells:0,visibleHeadCells,gate,...colour};
+  if(head&&hw>0){ig.save();if(hw<.999){ig.beginPath();for(let y=0;y<H;y+=P*.75)for(let x=0;x<W;x+=P){const u=(x-W/2)/(hs*.52),v=(y-H/2)/(hs*.52);if(Math.min(.98,.12+.70*Math.hypot(u,v))>hw)continue;ig.rect(x,y,P+.5,P*.75+.5);visibleHeadCells++}ig.clip()}else visibleHeadCells=nx*ny;ig.drawImage(scan,0,0);ig.restore()}
+  dg.clearRect(0,0,W,H);dg.drawImage(colour.plate,0,0);dg.drawImage(ink,0,0);og.clearRect(0,0,W,H);og.drawImage(decor,0,0);
+  return {canvas:out,decor,scan,coverage,head,horse,symbol,headWeight:hw,fieldCells,horseCells,symbolCells,plantCells,palette,cycle,horseCycle:horse,field:patternOnly||panel?item.pattern:null,symbolName,kind:item.kind,patternOnly,panel,segment:item.id,planSeed:s,borderCells:0,visibleHeadCells,gate,paletteId:colour.paletteId,previousPaletteId:colour.previousPaletteId,paletteProgress:1};
+
  }
 
+ function render(t,score={}){const cycle=Math.floor(t/64),z=((t%64)+64)%64,s=Number.isSafeInteger(score.gardenSeed)?score.gardenSeed:seed,key=s+':'+cycle;if(planKey!==key){plan=cyclePlan(s,cycle);planKey=key}
+  const item=plan.find(p=>z<p.start+p.length)||plan.at(-1),elapsed=z-item.start,p=ease(elapsed/item.entry);
+  if(p>=1)return {...paintChapter(t,score,s,cycle,item,elapsed,1),transition:1,previousKind:null};
+  const index=plan.indexOf(item),oldCycle=index===0?cycle-1:cycle,old=index===0?cyclePlan(s,oldCycle).at(-1):plan[index-1];
+  // Outgoing artwork remains fully woven across the actual boundary, instead
+  // of unweaving to blank cloth before the next chapter. Keep live source poses.
+  const former=paintChapter(t,score,s,oldCycle,old,old.length+elapsed,1);
+  pg.clearRect(0,0,W,H);pg.drawImage(former.canvas,0,0);const from=occupied();
+  // Plants begin at the source root; horse/symbol/head presence grows coherently
+  // within real masks rather than revealing unrelated random screen pixels.
+  const incomingGate=item.kind==='pattern'?1:p;
+  const next=paintChapter(t,score,s,cycle,item,elapsed,incomingGate);
+  ng.clearRect(0,0,W,H);ng.drawImage(next.canvas,0,0);const to=occupied(),rootCells=item.kind==='plant'?occupied(plg):null;
+  xg.clearRect(0,0,W,H);xg.drawImage(previousFrame,0,0);
+  const role=(mask)=>(x,y)=>x<0||y<0||x>=nx||y>=ny?0:mask[y*nx+x];
+  const a=role(from),b=role(to);let oldInk=0,newInk=0,shared=0,oldKept=0,newShown=0,transfer=0;
+  xg.save();xg.beginPath();
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+   const k=j*nx+i,x=i-cols,y=j-rows,progress=travel(p,x,y),f=from[k],n=to[k];oldInk+=f;newInk+=n;shared+=f&&n?1:0;
+   let choose;
+   if(n&&rootCells?.[k]){choose=true;}else if(f===n){choose=progress>=.5;}else{choose=motifRole(a,b,i,j,progress)===(n?'ink':'ground');}
+   if(!choose){oldKept+=f;continue}
+   newShown+=n;transfer++;
+   const x0=Math.round(W/2+P*(x-.5)),x1=Math.round(W/2+P*(x+.5)),y0=Math.round(H/2+P*.75*(y-.5)),y1=Math.round(H/2+P*.75*(y+.5));
+   xg.rect(x0,y0,x1-x0,y1-y0);
+  }
+  xg.clip();xg.drawImage(incomingFrame,0,0);xg.restore();
+  return {...next,canvas:mixed,transition:p,previousKind:old.kind,previousPaletteId:former.paletteId,paletteProgress:p,oldInk,newInk,shared,oldKept,newShown,transfer};
+ }
  return {render,charts,central,palette:sourcePalette,W,H};
 }

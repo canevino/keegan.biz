@@ -2,7 +2,7 @@
 // gardenBridge as automatic Splat. The check page alone owns scrub/play time.
 import {scan} from './scan.mjs?v=check1';
 import {cameraAt} from './camera-contract.mjs?v=solstice11';
-import {gardenBridge} from './materials.mjs?v=solstice18';
+import {gardenBridge} from './materials.mjs?v=solstice19';
 export const tapestryDuration=38;
 export function tapestryPhase(t){
  const u=Math.max(0,Math.min(1,t/tapestryDuration));

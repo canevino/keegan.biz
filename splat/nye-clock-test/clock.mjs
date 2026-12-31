@@ -73,18 +73,19 @@ export function createTrustedClock(){
  return {observe,now,invalidate};
 }
 // Caller supplies atomic onceClaim (IndexedDB unique key); fail closed if unavailable.
-export function createEventGate({clock,claim,enabled=false,event,monotonic=()=>performance.now(),zone=browserZone}){
- event=event&&Object.freeze({...event});let state='idle',owner=null,claiming=false,visibilityEpoch=0;
+export function createEventGate({clock,claim,enabled=false,event,monotonic=()=>performance.now(),zone=browserZone,leadMs=0}){
+ if(leadMs!==0&&leadMs!==60000)throw Error('Invalid New Year lead');
+ event=event&&Object.freeze({...event});let state='idle',owner=null,claiming=false,visibilityEpoch=0;const earliest=event?event.start-leadMs:Infinity;
  function retire(){visibilityEpoch++;if(state==='armed'||claiming)state='retired';owner=null;}
  async function tick(t,{visible=true,current=true}={}){
   if(!enabled||!event||!visible||!current||zone()!==event.zone){retire();return {state:'off'};}
   const n=clock.now(t);if(!n){if(state==='armed')retire();return {state:'hold'};}
-  if(state==='idle'&&!claiming&&n.low>=event.start&&n.high<event.end){
+  if(state==='idle'&&!claiming&&n.low>=earliest&&n.high<event.end){
    claiming=true;const epoch=visibilityEpoch;
    let won=false;try{won=await claim(event.claimKey);}catch{}claiming=false;
    // Resample using real performance clock, not the pre-IDB timestamp.
    const fresh=clock.now(monotonic());
-   if(!won||zone()!==event.zone||epoch!==visibilityEpoch||state!=='idle'||!fresh||fresh.low<event.start||fresh.high>=event.end){state='retired';return {state:'off'};}
+   if(!won||zone()!==event.zone||epoch!==visibilityEpoch||state!=='idle'||!fresh||fresh.low<earliest||fresh.high>=event.end){state='retired';return {state:'off'};}
    owner=Object.freeze({key:event.key,epoch});state='armed';
    return {state:'armed',start:true,owner,progress:Math.max(0,Math.min(1,(fresh.estimate-event.start)/60000)),uncertainty:fresh.width};
   }
@@ -94,7 +95,7 @@ export function createEventGate({clock,claim,enabled=false,event,monotonic=()=>p
    state='done';const token=owner;owner=null;return {state:'done',climax:true,owner:token,uncertainty:n.width};
   }
   if(n.high>=event.end)return {state:'boundaryHold',owner,progress:1,uncertainty:n.width};
-  if(n.low<event.start){retire();return {state:'off'};}
+  if(n.low<earliest){retire();return {state:'off'};}
   return {state:'armed',owner,progress:Math.max(0,Math.min(1,(n.estimate-event.start)/60000)),uncertainty:n.width};
  }
  return {tick,retire};

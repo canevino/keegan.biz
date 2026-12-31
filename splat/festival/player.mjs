@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Only the main player's frame loop advances the sequence. Rehearsals never claim midnight.
-import {createTrustedClock,createEventGate,indexedDBOnceClaim,createOriginClockPump} from '../nye-clock-test/clock.mjs';
+import {createTrustedClock,createEventGate,indexedDBOnceClaim,createOriginClockPump} from '../nye-clock-test/clock.mjs?v=solstice19';
 
 // The source owns its transport and may change while the recording is playing.
 // Retire by node identity, so a late ended event cannot unmute a new run.
@@ -41,17 +41,19 @@ export function createInterruption(audio,duck){
  return {release,start,prepareDuck:seconds=>setDuck(true,seconds),get active(){return !!owner}}
 }
 
-export function install({rehearsalOnly=false,startAtMidnight=false}={}){
+export function festivalRelativeTime(n,event,leadMs=0){if(!n||!event)return null;const t=Math.max(-60-leadMs/1000,Math.min(-.001,(n.estimate-event.end)/1000));return leadMs&&n.low<event.start?Math.min(-60.001,t):t;}
+export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehearsal=false}={}){
+ const preludeEnabled=!rehearsalOnly||preludeRehearsal===true,leadMs=preludeEnabled?60000:0,leadSeconds=leadMs/1000;
  const by=id=>document.getElementById(id),trigger=by('rehearse');
  const interruption=createInterruption(by('audio'),(on,seconds)=>window.roomMusic?.setFestivalDucked?.(on,seconds));
  const layer=document.createElement('canvas'),ctx=layer.getContext('2d');
- layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none';
+ layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none;z-index:2';
  by('stage').append(layer);
  const bar=by('festivalControls'),jump=by('skipToYear'),mute=by('festivalMute'),msg=by('festivalMessage');
  const clock=createTrustedClock();
  let event,gate,claim=null,request=null,draw=null,run=null,last=-Infinity,lastGood=0;
  let sound,buffer,preparingSound,muted=false,autoSound=false,blocked=false;
- const prepare=()=>request??=(import('./sequence.mjs?v=solstice18').then(m=>m.prepare()).then(v=>draw=v).catch(e=>{request=null;throw e}));
+ const prepare=()=>request??=(import('./sequence.mjs?v=solstice19').then(m=>m.prepare({prelude:preludeEnabled})).then(v=>draw=v).catch(e=>{request=null;throw e}));
  function prepareSound(){
   if(!sound||preparingSound)return;
   preparingSound=fetch(new URL('./midnight.mp3',import.meta.url))
@@ -82,11 +84,11 @@ export function install({rehearsalOnly=false,startAtMidnight=false}={}){
   if(run||claim)return;
   const loading=run={loading:true};unlock();trigger.disabled=true;bar.hidden=false;jump.hidden=true;
   msg.textContent='Loading room and fireworks…';
-  prepare().then(()=>{if(run===loading&&!document.hidden){enter(false);if(startAtMidnight)run.anchor-=60000}})
+  prepare().then(()=>{if(run===loading&&!document.hidden){enter(false);if(startAtMidnight)run.anchor-=60000+leadMs}})
    .catch(e=>{if(run!==loading)return;console.warn(e);leave();trigger.textContent='Retry New Year rehearsal'});
  };
  by('festivalExit').onclick=leave;
- jump.onclick=()=>{if(run&&!run.live&&!run.loading){unlock();enter(false);run.anchor-=60000}};
+ jump.onclick=()=>{if(run&&!run.live&&!run.loading){unlock();enter(false);run.anchor-=60000+leadMs}};
  mute.onclick=()=>{
   muted=!muted;mute.textContent=muted?'Sound on':'Mute';
   if(muted){interruption.release();if(run)run.played=false}else unlock()
@@ -104,7 +106,7 @@ export function install({rehearsalOnly=false,startAtMidnight=false}={}){
   if(e.year!==2027){if(e.year>2027)pump.stop();return}
   if(!event||event.key!==e.key){
    gate?.retire();claim=null;event=e;
-   gate=createEventGate({clock,event,enabled:true,claim:indexedDBOnceClaim})
+   gate=createEventGate({clock,event,enabled:true,claim:indexedDBOnceClaim,leadMs})
   }
   if(e.start-now.high<180000){autoSound=true;prepareSound();prepare().catch(console.warn)}
  }});
@@ -129,19 +131,24 @@ export function install({rehearsalOnly=false,startAtMidnight=false}={}){
   try{
    const n=clock.now(now);
    if(!eligible&&claim){claim.retire();claim=null}
-   if(!blocked&&gate&&draw&&eligible&&!claim&&run?.finish==null&&n&&n.low>=event.start&&n.low<event.end+2200)advanceGate(now);
+   if(!blocked&&gate&&draw&&eligible&&!claim&&run?.finish==null&&n&&n.low>=event.start-leadMs&&n.low<event.end+2200)advanceGate(now);
    if(!run||run.loading)return false;
    if(run.live&&(!eligible||run.finish===null&&(!n||n.low>event.end+2200))){leave();return false}
-   const t=run.live?(run.finish===null?Math.max(-60,Math.min(-.001,(n.estimate-event.end)/1000)):(now-run.finish)/1000):Math.max(-60,(now-run.anchor)/1000-60);
+   let t=run.live?(run.finish===null?festivalRelativeTime(n,event,leadMs):(now-run.finish)/1000):Math.max(-60-leadSeconds,(now-run.anchor)/1000-60-leadSeconds);
+   // A rehearsal without an already-presenting normal source cannot honestly
+   // blend from it. Fall straight into the existing countdown, not black.
+   if(!run.live&&!eligible&&t< -60){run.anchor-=(-60-t)*1000;t=-60;}
    if(t>=168.2){leave();return false}
    // Quantize the admission slot, never the camera time. A relative 41.67 ms
    // delay would otherwise fall to 20 fps on 60 Hz and 15 fps on 30 Hz.
-   if(Math.floor(t*24)<=Math.floor(last*24))return true;
+   const prelude=t< -60;const slots=prelude?12:24;if(Math.floor(t*slots)<=Math.floor(last*slots))return !prelude;
    const frame=draw(t);
-   if(!frame){if(now-lastGood>3500)leave();return layer.style.display==='block'}
+   if(!frame){if(prelude){layer.style.display='none';return false;}if(now-lastGood>3500)leave();return layer.style.display==='block'}
    if(layer.width!==frame.width||layer.height!==frame.height){layer.width=frame.width;layer.height=frame.height}
+   if(prelude)ctx.clearRect(0,0,layer.width,layer.height);
    ctx.drawImage(frame,0,0);layer.style.opacity=String(Math.min(1,(168.2-t)/2));layer.style.display='block';
    last=t;lastGood=now;
+   if(prelude){layer.dataset.phase='prelude';layer.dataset.sound='off';return false;}
    // Fade monitored source output to zero before the last ten seconds. Only
    // do so when this accepted rehearsal/live frame has decoded and unlocked
    // festival audio; never silence existing music for a blocked recording.
