@@ -811,7 +811,7 @@
       "room": []
     }
   },
-  "sourceArchive": "splat-source-solstice14-ea6a0a17fbf7.zip",
-  "sourceArchiveSHA256": "7a19bb998b991c3b71673c96897cf911ba3c25728245529b7d1aba7f22a1592c",
-  "sourceCommit": "ea6a0a17fbf7a112312a143409e56b4bb6a13ac7"
+  "sourceArchive": "splat-source-solstice15-38afb2f13d15.zip",
+  "sourceArchiveSHA256": "575aba79e6f52e49554681c9337cebd0feb96c1b84ede034f767d2b765946408",
+  "sourceCommit": "38afb2f13d15869606f1735b3ec6f25758793474"
 }
