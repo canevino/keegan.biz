@@ -1,3 +1,4 @@
+import {createStudyLayer} from './study-optics.mjs?v=solstice16';
 // Lightweight source-owned point projection. Caller owns source identity, sampling, time and presentation.
 // Sampling derives solely from licensed original textured meshes, documented in studies/architecture-provenance.json.
 import {plan,viewPose,DURATION} from './architecture-deform-policy.mjs?v=solstice13';
@@ -13,6 +14,7 @@ export async function loadArchitectureObject(name){
  const pin=assets[name];if(!pin)throw Error('Unknown architecture study');
  const response=await fetch(new URL('./studies/'+name+'.bin',import.meta.url),{credentials:'same-origin'}),data=await response.arrayBuffer();
  if(!response.ok||data.byteLength!==pin.bytes||await sha(data)!==pin.sha256)throw Error('Architecture study source integrity mismatch');
+ const studyLayer=createStudyLayer(name);
  const v=new DataView(data),N=pin.count,points=new Float32Array(N*3),colors=new Uint32Array(N);
  for(let i=0;i<N;i++){const k=9*i;for(let j=0;j<3;j++)points[i*3+j]=v.getInt16(k+j*2,true)/32000;colors[i]=0xff000000|(v.getUint8(k+8)<<16)|(v.getUint8(k+7)<<8)|v.getUint8(k+6)}
  const c=document.createElement('canvas'),g=c.getContext('2d',{alpha:false}),raw=document.createElement('canvas'),rawG=raw.getContext('2d'),outG=g;
@@ -39,9 +41,9 @@ export async function loadArchitectureObject(name){
    // Every point only covers its local circular screen footprint; no synthetic fill in absent geometry.
    const color=colors[i];for(let j=max(0,sy-radius);j<=min(H-1,sy+radius);j++){const span=Math.floor(Math.sqrt(radius*radius-(j-sy)*(j-sy)));for(let k=j*W+max(0,sx-span),last=j*W+min(W-1,sx+span);k<=last;k++){if(zv>=depth[k]){depth[k]=zv;pixels[k]=color}}}
   }
-  const r=optics.apply(frame,t,false);rawG.putImageData(r.image,0,0);outG.fillStyle=bg;outG.fillRect(0,0,W,H);outG.drawImage(raw,0,0);
+  const r=optics.apply(frame,t,false);rawG.putImageData(studyLayer.apply(r.image,frame,t,materialPlan),0,0);outG.fillStyle=bg;outG.fillRect(0,0,W,H);outG.drawImage(raw,0,0);
   return c
  }
- draw.dispose=()=>{disposed=true;frame=pixels=depth=optics=null;c.width=c.height=raw.width=raw.height=1};
+ draw.dispose=()=>{studyLayer.dispose();disposed=true;frame=pixels=depth=optics=null;c.width=c.height=raw.width=raw.height=1};
  return draw
 }

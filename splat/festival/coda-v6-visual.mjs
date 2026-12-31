@@ -8,7 +8,7 @@ const clamp=x=>Math.max(0,Math.min(1,x)),smooth=(a,b,t)=>{let u=clamp((t-a)/(b-a
 export const CODA_DURATION=168.2;
 // Keep every edge of the recorded field in view throughout the show.
 export function footageFocus(){return {zoom:1,zoomY:1,anchorY:.5}}
-export function codaPlan(t){return Object.freeze({time:t,scatter:smooth(.04,1.6,t),burst:clamp(t/1.36),yearOpacity:smooth(.55,.95,t)*(1-smooth(4.9,5.4,t)),footageOpacity:smooth(.70,2.15,t),...footageFocus(t)});}
+export function codaPlan(t){return Object.freeze({time:t,scatter:smooth(.04,1.6,t),burst:clamp(t/1.36),yearOpacity:smooth(.32,.70,t)*(1-smooth(4.9,5.4,t)),footageOpacity:smooth(.70,2.15,t),...footageFocus(t)});}
 export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=()=>document.createElement('canvas')}={}){
  let C=null,video=videoFactory(factory),key='',captured=false,sourceCells=null;
  const make=(w,h)=>{let c=factory();c.width=w;c.height=h;return c;};
@@ -21,7 +21,8 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
   const target=yearTargetCells(w,h,'archivo-black',2027,Math.min(14,Math.max(4,Math.min(w/95,h/60))),.49),palette=yearPalette('midnight'),a=makeJerseyAtlas(target.pitch,palette,factory),g=C.year.getContext('2d');
   // Exact chart occupancy, centered behind the source screen sheet.
   for(const c of target.cells.slice().sort((a,b)=>b.y-a.y||b.x-a.x))g.drawImage(a.canvas,1+c.variant*a.stride,1+c.role*a.stride,a.tileWidth,a.tileWidth,c.left,c.top,a.tileWidth,a.tileWidth);
-  C.yarn=a;C.threads=target.cells.map(c=>({...c,r:hash(c.left,c.top),s:hash(c.top+93,c.left)}));C.yearCells=target.cells.length;C.yearBounds=target.bounds;
+  C.yarn=a;const ring=sourceCells.map(p=>({p,angle:Math.atan2(p.y-b.y,p.x-b.x)})).sort((a,b)=>a.angle-b.angle);const nearest=t=>{let lo=0,hi=ring.length;while(lo<hi){const i=(lo+hi)>>1;if(ring[i].angle<t)lo=i+1;else hi=i}const x=ring[(lo+ring.length-1)%ring.length],y=ring[lo%ring.length];return Math.cos(x.angle-t)>=Math.cos(y.angle-t)?x.p:y.p;};
+ C.threads=target.cells.map(c=>{const r=hash(c.left,c.top),s=hash(c.top+93,c.left),origin=nearest(Math.atan2(c.top+a.tileWidth*.5-b.y,c.left+a.tileWidth*.5-b.x));return {...c,r,s,originX:origin.x,originY:origin.y};});C.entryThreads=C.threads.slice().sort((a,b)=>b.y-a.y||b.x-a.x);C.yearCells=target.cells.length;C.yearBounds=target.bounds;
  }
  function capture(frame){if(!frame||frame.width!==C.w||frame.height!==C.h)return false;
   const g=C.snapshot.getContext('2d');g.clearRect(0,0,C.w,C.h);g.drawImage(frame,0,0);const {b,sample}=C,q=sample.getContext('2d',{willReadFrequently:true});q.clearRect(0,0,24,24);q.drawImage(C.snapshot,b.x-b.r*.50,b.y-b.r*.50,b.r,b.r,0,0,24,24);const a=q.getImageData(0,0,24,24).data;
@@ -64,7 +65,10 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
   if(!captured)return null;
   const plan=codaPlan(t),palette=nightPalette('midnight'),v=plan.footageOpacity>0?video.render(w,h,t,frame,palette,CODA_DURATION,{zoom:plan.zoom,zoomY:plan.zoomY,anchorY:plan.anchorY,contain:true,fieldScale:.86}):{weights:[0,0,1],geometry:null};if(t>=2.15){g.drawImage(v.canvas,0,0);}else{g.fillStyle='#'+palette[0];g.fillRect(0,0,w,h);if(v.canvas){g.globalAlpha=plan.footageOpacity;g.drawImage(v.canvas,0,0);g.globalAlpha=1;}}
   const d=dissolve(g,t),particles=burst(g,t);
-  if(plan.yearOpacity>0){g.globalAlpha=plan.yearOpacity;if(t<3.15)g.drawImage(C.year,0,0);else{
+  if(plan.yearOpacity>0){g.globalAlpha=plan.yearOpacity;if(t<1.30){
+ const a=C.yarn;for(const c of C.entryThreads){const u=smooth(.32+.16*c.r,1.02+.28*c.s,t);if(u<=0)continue;const arc=Math.sin(Math.PI*u),sz=a.tileWidth*(.58+.42*u),x=c.originX+(c.left+a.tileWidth*.5-c.originX)*u,y=c.originY+(c.top+a.tileWidth*.5-c.originY)*u-arc*h*.04*(.45+c.s);
+ g.globalAlpha=plan.yearOpacity*smooth(0,.24,u);g.drawImage(a.canvas,1+c.variant*a.stride,1+c.role*a.stride,a.tileWidth,a.tileWidth,x-sz*.5,y-sz*.5,sz,sz)}
+ }else if(t<3.15)g.drawImage(C.year,0,0);else{
  const a=C.yarn;for(const c of C.threads){const u=smooth(3.15+c.r*.95,4.25+c.r*1.12,t);if(u>=1)continue;
  const dx=(c.left-w/2)*.23*u+Math.sin(c.s*11+u*4)*u*h*.048,dy=h*u*((c.s-.76)*.31+.15*u),s=a.tileWidth*(1-u*u);
  g.globalAlpha=(1-u*u)*plan.yearOpacity;g.drawImage(a.canvas,1+c.variant*a.stride,1+c.role*a.stride,a.tileWidth,a.tileWidth,c.left+dx,c.top+dy,s,s)}}g.globalAlpha=1;}

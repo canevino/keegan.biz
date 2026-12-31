@@ -65,6 +65,7 @@ export function createCompositionDirector(random = Math.random) {
     if(bar>.45&&bar<5)plan.length=Math.max(1,Math.round(duration/bar))*bar;
     else plan.length=duration;
     plan.material=name;
+    if(name==='tapestry')plan.bridge='room-knit';
     plan.gardenCycle=name==='tapestry'?round++:0;
     plan.entry=bar>.45&&bar<5?Math.min(bar,plan.length*.16):Math.min(2.6,plan.length*.14);
     plan.pressure=plan.thread=plan.warmth=0;
@@ -226,7 +227,7 @@ export function createCompositionDirector(random = Math.random) {
     let material=null;
     if(input.materialsReady&&!input.soloSubject&&!input.unsettled&&!input.busy&&!auxiliary&&
        clock-lastMaterial>=72&&(k==='optics'||k==='portrait')&&(subject==='head'||subject==='room')){
-      const pool=head?['stitch','hand','tapestry']:['hand','tapestry'];
+      const pool=head?['stitch','hand']:['hand','tapestry'];
       const bias={stitch:1+texture*2+(story.textureCue||0)+(profile.drum||0),
         hand:1+Math.max(0,1-energy)+(profile.voice||0)+(story.withdraw||0),
         tapestry:1+harmony+energy+(story.harmonicCue||0)+(profile.strings||0)};

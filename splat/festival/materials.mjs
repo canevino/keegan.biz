@@ -47,21 +47,57 @@ export async function knit(){
   return out
  }
 }
-const makers={tapestry:garden,stitch:knit,hand:async()=>{const hand=await (await import('./hand.mjs')).loadHand();return t=>hand.draw(t)}};
+// The garden comes from an actual counted scan, not an unrelated full-frame
+// overlay. Its cells take over in a stable source-tone/field order, then the
+// same musical lease returns to the CURRENT scan knit before releasing.
+export async function gardenBridge(){
+ const [gardenDraw,knitDraw]=await Promise.all([garden(),knit()]);
+ const out=factory(),g=out.getContext('2d'),sample=factory(),s=sample.getContext('2d',{willReadFrequently:true});
+ let key='',ranks=null,cols=0,rows=0;
+ const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+ return (t,w,h,source,plan)=>{
+  if(plan.bridge!=='room-knit')throw Error('Missing presented scan knit bridge');
+  const u=clamp(plan.materialProgress||0),scan=knitDraw(t,w,h,source,plan),
+   incoming=ease((u-.07)/.21),outgoing=ease((u-.77)/.18),weight=incoming*(1-outgoing);
+  if(weight<=.001)return scan;
+  const field=gardenDraw(t,w,h,source,plan);
+  if(weight>=.999)return field;
+  const W=scan.width,H=scan.height,next=[plan.id,W,H].join(':');
+  if(key!==next){
+   key=next;cols=Math.ceil(W/6);rows=Math.ceil(H/4.5);sample.width=cols;sample.height=rows;
+   s.drawImage(scan,0,0,cols,rows);const d=s.getImageData(0,0,cols,rows).data;ranks=new Float32Array(cols*rows);
+   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const j=y*cols+x,k=j*4,l=(.2126*d[k]+.7152*d[k+1]+.0722*d[k+2])/255;
+    // Intertwined local courses, not a screen-aligned wipe; tone is from
+    // the actual counted scan. Stable per-plan ranks prevent flicker.
+    const wave=.5+.5*Math.sin(x*.19+y*.27+(plan.id%17)*.31),weave=.5+.5*Math.sin(x*.41-y*.16);
+    ranks[j]=.03+.94*(.47*l+.32*wave+.21*weave);
+   }
+  }
+  if(out.width!==W||out.height!==H){out.width=W;out.height=H}
+  g.clearRect(0,0,W,H);g.drawImage(scan,0,0);g.save();g.beginPath();
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+   const r=ranks[y*cols+x],rank=outgoing>0?1-r:r;
+   if(weight>=rank){const x0=x*6,y0=Math.round(y*4.5);g.rect(x0,y0,6,Math.round((y+1)*4.5)-y0)}
+  }
+  g.clip();g.drawImage(field,0,0,W,H);g.restore();return out
+ }
+}
+const makers={tapestry:gardenBridge,stitch:knit,hand:async()=>{const hand=await (await import('./hand.mjs')).loadHand();return t=>hand.draw(t)}};
 export function createMaterials(){
  const layer=factory(),g=layer.getContext('2d'),loaded=new Map();
  layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none';
  document.getElementById('stage').append(layer);
  const failed=new WeakSet();let ticket=0,active=null,age=-1,previous=null,objects=[],model=null,currentDraw=null,admitAge=null;
  // Metadata only. A missing optional catalogue must leave the three local scenes intact.
- import('./objects.mjs?v=solstice15').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
+ import('./objects.mjs?v=solstice16').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
  function hide(){
   layer.style.display='none';active=null;age=-1;admitAge=null;
   currentDraw?.dispose?.();currentDraw=null;
  }
  function show(plan,source){
-  const name=plan?.material,isObject=objects.includes(name);
-  if(!name||failed.has(plan)||(!Object.hasOwn(makers,name)&&!isObject))return hide();
+  const name=plan?.material,isObject=objects.includes(name),bridged=name==='tapestry'&&plan?.bridge==='room-knit',admission=isObject||bridged;
+  if(!name||failed.has(plan)||(!Object.hasOwn(makers,name)&&!isObject)||name==='tapestry'&&!bridged)return hide();
   if(active!==plan){
    hide();active=plan;
    if(isObject){
@@ -81,19 +117,19 @@ export function createMaterials(){
   // only on a successfully painted source frame, not the planned nomination.
   // Keep original endpoint/recovery and never force a late full-opacity cut.
   const entry=plan.entry||plan.length*.13;
-  if(isObject&&admitAge===null){
+  if(admission&&admitAge===null){
    if(!Number.isFinite(plan.age)||!Number.isFinite(plan.length)||!Number.isFinite(entry)||entry<=0||plan.length-plan.age<Math.max(2*entry+4,plan.length*.70)){failed.add(plan);hide();return}
    admitAge=plan.age;
   }
   if(plan.age-age<(name==='tapestry'?.041:.048)&&previous===plan)return;
   try{
-   const visibleProgress=isObject?Math.max(0,Math.min(1,(plan.age-admitAge)/(plan.length-admitAge))):u;
-   const t=name==='tapestry'?64*((plan.gardenCycle||0)+u):26*visibleProgress;
-   const im=draw(t,innerWidth,innerHeight,source,plan);
+   const visibleProgress=admission?Math.max(0,Math.min(1,(plan.age-admitAge)/(plan.length-admitAge))):u;
+   const t=name==='tapestry'?64*((plan.gardenCycle||0)+visibleProgress):26*visibleProgress;
+   const im=draw(t,innerWidth,innerHeight,source,bridged?{...plan,materialProgress:visibleProgress}:plan);
    const w=Math.round(innerWidth*Math.min(1,960/Math.max(innerWidth,innerHeight))),h=Math.round(w*innerHeight/innerWidth);
    if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h}
    g.fillStyle='#0a0907';g.fillRect(0,0,w,h);
-   const elapsed=isObject?plan.age-admitAge:plan.age;
+   const elapsed=admission?plan.age-admitAge:plan.age;
    const a=Math.max(0,Math.min(1,elapsed/entry,(plan.length-plan.age)/entry)),value=a*a*(3-2*a);
    const fit=name==='hand'?Math.min(w/im.width,h/im.height)*1.04:0;
    const scale=(name==='stitch'||name==='tapestry'?1:1+.035*(plan.pressure||0)+.05*(1-value));
@@ -101,7 +137,7 @@ export function createMaterials(){
    g.drawImage(im,(w-sw)/2,(h-sh)/2,sw,sh);
    layer.style.opacity=String(value);layer.style.display='block';layer.dataset.material=name;
    age=plan.age;previous=plan;
-   return {planId:plan.id,material:name,opacity:value,localTime:t,admitted:isObject?admitAge:null};
+   return {planId:plan.id,material:name,opacity:value,localTime:t,admitted:admission?admitAge:null};
   }catch(e){failed.add(plan);console.warn(name,e);if(!isObject)loaded.set(name,null);hide()}
  }
  return {hide,show,get objects(){return objects}}

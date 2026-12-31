@@ -1,8 +1,8 @@
 // Silent standalone visual host. No calendar, audio, independent RAF or fake clock. Owner-supplied absolute relative time only.
-import {createCodaVisual} from './coda-v6-visual.mjs?v=solstice12';
+import {createCodaVisual} from './coda-v6-visual.mjs?v=solstice16';
 import {createFireworks} from '../nye-preview/fireworks.mjs';import {createNumeralPainter,yearTargetCells,YEAR_PALETTE} from './numerals.mjs?v=r5-c192223b8490';import {createVideoTapestry} from '../nye-preview/video-tapestry.mjs?v=solstice12';
 import {createBallYearTransition} from '../nye-preview/assets/ball/ball-year.mjs?v=r5-63a4c900c1e3';
-import {createNightRoom} from './night-room.mjs?v=solstice14';import {nightPalette,yearPalette,countdownPalette} from '../nye-preview/night-palette.mjs?v=r5-63a4c900c1e3';
+import {createNightRoom} from './night-room.mjs?v=solstice16';import {nightPalette,yearPalette,countdownPalette} from '../nye-preview/night-palette.mjs?v=r5-63a4c900c1e3';
 const clamp=x=>Math.max(0,Math.min(1,x));const smooth=(a,b,x)=>{let z=clamp((x-a)/(b-a));return z*z*(3-2*z)};
 export function createNyeHost({ball,footage,room,factory=()=>document.createElement('canvas'),diagnosticNoRoom=false}){const procedural=createFireworks(factory),numbers=createNumeralPainter(factory),video=createVideoTapestry(factory),night=createNightRoom(factory),coda=createCodaVisual({ball,factory});let canvas=null,transition=null,transitionKey='',captureKey='';
  function context(w,h){if(!canvas||canvas.width!==w||canvas.height!==h){canvas=factory();canvas.width=w;canvas.height=h;transition=null;transitionKey='';captureKey='';coda.reset();}let g=canvas.getContext('2d');g.clearRect(0,0,w,h);return g;}

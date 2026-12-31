@@ -51,7 +51,7 @@ export function install({rehearsalOnly=false,startAtMidnight=false}={}){
  const clock=createTrustedClock();
  let event,gate,claim=null,request=null,draw=null,run=null,last=-Infinity,lastGood=0;
  let sound,buffer,preparingSound,muted=false,autoSound=false,blocked=false;
- const prepare=()=>request??=(import('./sequence.mjs?v=solstice14').then(m=>m.prepare()).then(v=>draw=v).catch(e=>{request=null;throw e}));
+ const prepare=()=>request??=(import('./sequence.mjs?v=solstice16').then(m=>m.prepare()).then(v=>draw=v).catch(e=>{request=null;throw e}));
  function prepareSound(){
   if(!sound||preparingSound)return;
   preparingSound=fetch(new URL('./midnight.mp3',import.meta.url))

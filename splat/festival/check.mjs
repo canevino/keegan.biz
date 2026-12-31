@@ -1,5 +1,5 @@
-import {objectNames,loadObject} from './objects.mjs?v=solstice15';
-import {garden,knit} from './materials.mjs?v=solstice15';
+import {objectNames,loadObject} from './objects.mjs?v=solstice16';
+import {garden,knit} from './materials.mjs?v=solstice16';
 import {cameraAt} from './camera-contract.mjs?v=solstice11';
 import {roomLooks} from '../engine/lighting.js?v=solstice11';
 const $=s=>document.getElementById(s),menu=$('scene'),seek=$('seek'),light=$('light'),note=$('note'),c=$('canvas'),g=c.getContext('2d');
@@ -22,7 +22,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classL
 async function setup(){
  if(nye){
   for(const id of ['pause','seek','elapsed','next'])$(id).hidden=true;
-  const {install}=await import('./player.mjs?v=solstice14');
+  const {install}=await import('./player.mjs?v=solstice16');
   const [{yearTargetCells},{makeJerseyAtlas},{yearPalette}]=await Promise.all([import('./numerals.mjs'),import('../nye-preview/jersey-atlas.js'),import('../nye-preview/night-palette.mjs')]);
   function poster(){
    const w=c.width=Math.max(420,Math.min(1440,innerWidth)),h=c.height=Math.max(340,Math.round(w*innerHeight/innerWidth));

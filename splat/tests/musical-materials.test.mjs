@@ -21,6 +21,11 @@ for(let i=0;i<54000;i++){
  if(p.material==='tapestry'){assert.equal(p.length,38);assert.equal(p.gardenCycle,garden++)}
  if(materialObjects.includes(p.material)){assert.ok(t-modelStart>=139.8);modelStart=t;models.push(p.material)}
 }
-assert.ok(responded&&jumped&&garden>=3);
+assert.ok(responded&&jumped&&garden===0);
 assert.equal(new Set(models.slice(0,10)).size,10);
 console.log({garden,models:models.length,responded,jumped});
+
+// Room is the first supported source-knit tapestry bridge; head-only model selection must not nominate an unrelated garden.
+let roomSeed=41;const roomDirector=createCompositionDirector(()=>((roomSeed=(Math.imul(roomSeed,1664525)+1013904223)>>>0)/4294967296));let roomGarden=0,roomId=-1;
+for(let i=0;i<54000;i++){const p=roomDirector.update(.2,{...input,scene:'room',time:i*.2});if(p?.material==='tapestry'&&p.id!==roomId){assert.equal(p.bridge,'room-knit');assert.equal(p.length,38);assert.equal(p.gardenCycle,roomGarden++);roomId=p.id;}}
+assert.ok(roomGarden>=3);console.log({roomGarden});

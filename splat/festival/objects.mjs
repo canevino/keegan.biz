@@ -1,3 +1,4 @@
+import {createStudyLayer} from './study-optics.mjs?v=solstice16';
 const poses={
  panel:[0,0,0,1.02,1],telegraph:[0,-.32,0,1.31,0],orchid:[0,-.18,0,1.06,2],
  chair:[0,-.15,0,1.02,0],vase:[0,1.57,0,1.01,1],shell:[0,1.24,0,1.09,2],
@@ -7,16 +8,16 @@ export const objectNames=[...Object.keys(poses),'berlin','headlamp','church','ja
 const {sin,cos,min,max,round}=Math;
 export async function loadObject(name){
  if(!objectNames.includes(name))throw Error('Unknown study');
- if(name==='tower'||name==='coat')return (await import('./architecture-fifth-object.mjs?v=solstice15')).loadArchitectureObject(name);
- if(name==='wall'||name==='stump')return (await import('./architecture-fourth-object.mjs?v=solstice15')).loadArchitectureObject(name);
- if(name==='interior'||name==='hammer')return (await import('./architecture-third-object.mjs?v=solstice15')).loadArchitectureObject(name);
- if(name==='church'||name==='jar')return (await import('./architecture-next-object.mjs?v=solstice14')).loadArchitectureObject(name);
- if(name==='berlin'||name==='headlamp')return (await import('./architecture-object.mjs?v=solstice13')).loadArchitectureObject(name);
+ if(name==='tower'||name==='coat')return (await import('./architecture-fifth-object.mjs?v=solstice16')).loadArchitectureObject(name);
+ if(name==='wall'||name==='stump')return (await import('./architecture-fourth-object.mjs?v=solstice16')).loadArchitectureObject(name);
+ if(name==='interior'||name==='hammer')return (await import('./architecture-third-object.mjs?v=solstice16')).loadArchitectureObject(name);
+ if(name==='church'||name==='jar')return (await import('./architecture-next-object.mjs?v=solstice16')).loadArchitectureObject(name);
+ if(name==='berlin'||name==='headlamp')return (await import('./architecture-object.mjs?v=solstice16')).loadArchitectureObject(name);
  const r=await fetch(new URL('./studies/'+name+'.bin',import.meta.url));
  if(!r.ok)throw Error('Study '+r.status);
  const data=new DataView(await r.arrayBuffer()),n=data.byteLength/9;
  if(n!==(name==='mansion'?96000:54000))throw Error('Incomplete study');
- const c=document.createElement('canvas'),g=c.getContext('2d',{alpha:false});
+ const c=document.createElement('canvas'),g=c.getContext('2d',{alpha:false}),studyLayer=createStudyLayer(name);
  const [a,b,roll,zoom,palette]=poses[name],ink=[[255,74,23],[33,151,232],[187,201,41]][palette];
  const X=new Float32Array(n),Y=X.slice(),Z=X.slice(),L=X.slice();
  for(let i=0;i<n;i++){
@@ -50,7 +51,7 @@ export async function loadObject(name){
    if(z>0){pixels[k+2]=pixels[k+W+2]=pixels[k+2*W+1]=col}
    if(shift>.79)pixels[k+3]=colors[230]
   }
-  g.putImageData(frame,0,0);return c
+  g.putImageData(studyLayer.apply(frame,frame,t,plan,0xff10090b),0,0);return c
  }
- draw.dispose=()=>{frame=depth=pixels=null;c.width=c.height=1};return draw
+ draw.dispose=()=>{studyLayer.dispose();frame=depth=pixels=null;c.width=c.height=1};return draw
 }
