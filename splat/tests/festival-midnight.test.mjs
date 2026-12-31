@@ -8,24 +8,27 @@ import test from 'node:test';
 import {createInterruption} from '../festival/player.mjs';
 import {cameraAt} from '../festival/camera-contract.mjs';
 import {readFileSync} from 'node:fs';
-test('Sound ownership including monitor gain, stale events and muted input',()=>{
- const audio={muted:false},events=[],nodes=[];
+test('Source-owned countdown fade, recording recovery, stale events and muted input',()=>{
+ const audio={muted:false,paused:false},events=[],nodes=[];
  const sound={state:'running',currentTime:4,createGain:()=>({gain:{setValueAtTime(){},linearRampToValueAtTime(){}},connect(){},disconnect(){}}),
  createBufferSource(){const n={connect(){},start(at,offset){this.offset=offset},stop(){},disconnect(){}};nodes.push(n);return n}};
  const code=readFileSync(new URL('../music.js',import.meta.url),'utf8');
- const hook=code.match(/setFestivalDucked\(active\)\{[^}]+\}/)[0];
- const monitorGain={gain:{setTargetAtTime:(value,at,seconds)=>events.push([value,at,seconds])}};
+ const start=code.indexOf('setFestivalDucked(active,seconds=.15){'),end=code.indexOf('\n },\n stopForVisuals(){',start);assert.ok(start>=0&&end>start);
+ const hook=code.slice(start,end+3),param=label=>({value:1,cancelAndHoldAtTime(){},linearRampToValueAtTime(value,at){events.push([label,value,at])}}),monitorGain={gain:param('monitor')},localOutputGain={gain:param('local')};
  let resets=0;
- const duck=Function('monitorGain','ctx','metronomeReset','let festivalDucked=false;return ({'+hook+'}).setFestivalDucked')(monitorGain,sound,()=>resets++);
+ const duck=Function('monitorGain','localOutputGain','ctx','metronomeReset','let festivalDucked=false,localOutputConnected=true;return ({'+hook+'}).setFestivalDucked')(monitorGain,localOutputGain,sound,()=>resets++);
  const bus=createInterruption(audio,duck),clip={duration:77.97};
  for(const t of [-1,78])assert.equal(bus.start(sound,clip,t),false);
  assert.equal(events.length,0);
- assert.ok(bus.start(sound,clip,0));assert.ok(audio.muted);assert.equal(bus.start(sound,clip,2),false);
+ bus.prepareDuck(3.5);bus.prepareDuck(2);assert.equal(events.length,2);
+ assert.ok(bus.start(sound,clip,0));assert.equal(audio.muted,false);assert.equal(bus.start(sound,clip,2),false);
  const old=nodes[0].onended;bus.release();assert.equal(audio.muted,false);
- assert.ok(bus.start(sound,clip,3.5));assert.equal(nodes[1].offset,3.5);old();assert.ok(bus.active);assert.ok(audio.muted);
+ assert.ok(bus.start(sound,clip,3.5));assert.equal(nodes[1].offset,3.5);old();assert.ok(bus.active);assert.equal(audio.muted,false);
  nodes[1].onended();assert.equal(audio.muted,false);assert.equal(bus.active,false);
  audio.muted=true;bus.start(sound,clip,0);bus.release();bus.release();assert.equal(audio.muted,true);
- assert.equal(resets,3);assert.deepEqual(events,[0,1,0,1,0,1].map(v=>[v,4,.035]))
+ assert.equal(resets,3);
+ assert.deepEqual(events,[[0,7.5],[1,5.25],[0,4.15],[1,5.25],[0,4.15],[1,5.25]].flatMap(([v,t])=>[['monitor',v,t],['local',v,t]]));
+ const direct={muted:false,paused:false},directBus=createInterruption(direct,()=>false);assert.ok(directBus.start(sound,clip,0));assert.ok(direct.muted);directBus.release();assert.equal(direct.muted,false);direct.muted=true;directBus.start(sound,clip,0);directBus.release();assert.ok(direct.muted);
 });
 test('Late asynchronous claims cannot grant a stale transition',async()=>{
  const event=localNewYear('America/New_York',2027),t=event.start+15000;let resolve;

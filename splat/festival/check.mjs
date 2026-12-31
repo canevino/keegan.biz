@@ -22,7 +22,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classL
 async function setup(){
  if(nye){
   for(const id of ['pause','seek','elapsed','next'])$(id).hidden=true;
-  const {install}=await import('./player.mjs?v=solstice12');
+  const {install}=await import('./player.mjs?v=solstice13');
   const [{yearTargetCells},{makeJerseyAtlas},{yearPalette}]=await Promise.all([import('./numerals.mjs'),import('../nye-preview/jersey-atlas.js'),import('../nye-preview/night-palette.mjs')]);
   function poster(){
    const w=c.width=Math.max(420,Math.min(1440,innerWidth)),h=c.height=Math.max(340,Math.round(w*innerHeight/innerWidth));

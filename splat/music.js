@@ -7,7 +7,7 @@ let mode='live',input='files',files=[],index=-1,url=null;
 let ctx=null,analyser=null,frequency=null,timeData=null,levels=[0,0,0],peak=[.08,.03,.01],last=performance.now(),bassMean=0,onset=0;
 let worklet=null,workletPacket=null,workletTime=0,workletHistory=[],contextInit=null,workletEpoch=0;
 let workletSelected=false,workletRecovery=0,workletLastSerial=-1,analysisSwitches=0,audioClock=0,previousAudioClock=null,packetAgeMs=null,analysisMs=0,deepAudioTime=null;
-let mediaElementSource=null,localOutputConnected=false,streamSource=null,inputStream=null,silentSink=null; let beatAt=-Infinity,beatMean=0,beatDev=.02,priorBass=0,fluxMean=.02,priorSpectrum=null,latest=[0,0,0,0],lastMeter=0,captureEpoch=0;
+let mediaElementSource=null,localOutputGain=null,localOutputConnected=false,streamSource=null,inputStream=null,silentSink=null; let beatAt=-Infinity,beatMean=0,beatDev=.02,priorBass=0,fluxMean=.02,priorSpectrum=null,latest=[0,0,0,0],lastMeter=0,captureEpoch=0;
 let pendingCapture=null;
 let beatSpectrum=null,analysisFrames=0,fluxAverage=[0,0,0],fluxDeviation=[.0002,.0002,.0002];let rhythm=[0,0,0,0],transient=[0,0,0],bandPrior=[0,0,0],bandMean=[0,0,0],bandDev=[.02,.02,.02],bandAt=[-Infinity,-Infinity,-Infinity];
 let groove={bpm:0,confidence:0,phrase:0,beat:0};let track=null;
@@ -121,10 +121,23 @@ function rendererReady(){if(rendererRetired)return;rendererAvailable=true;for(co
 function haltForRenderer(){if(rendererRetired)return;rendererRetired=true;rendererAvailable=false;captureEpoch++;pendingCapture=null;analysisCancel?.();$('cancelAnalysis').hidden=true;stopStream();audio.pause();resetMeters();for(const id of [...rendererControls,'previous','next'])$(id).disabled=true;$('liveStatus').textContent='Graphics unavailable. Audio stopped; reload to reconnect.';$('sourceGateText').textContent='Graphics unavailable. Reload to reconnect.';}
 let festivalDucked=false;
 window.roomMusic={
- setFestivalDucked(active){
+ setFestivalDucked(active,seconds=.15){
   festivalDucked=!!active;
   if(festivalDucked)metronomeReset();
-  if(monitorGain&&ctx)monitorGain.gain.setTargetAtTime(festivalDucked?0:1,ctx.currentTime,.035)
+  if(!ctx)return false;
+  const now=ctx.currentTime,target=festivalDucked?0:1,duration=Math.max(.03,Math.min(3.5,Number.isFinite(seconds)?seconds:.15));
+  for(const output of [monitorGain,localOutputGain]){
+   if(!output)continue;
+   const p=output.gain;
+   try{
+    const hold=p.value;
+    if(typeof p.cancelAndHoldAtTime==='function'){
+     try{p.cancelAndHoldAtTime(now)}catch{p.cancelScheduledValues(now);p.setValueAtTime(hold,now)}
+    }else{p.cancelScheduledValues(now);p.setValueAtTime(hold,now)}
+    p.linearRampToValueAtTime(target,now+duration)
+   }catch{try{p.value=target}catch{}}
+  }
+  return !!(monitorGain||localOutputConnected&&localOutputGain);
  },
  stopForVisuals(){
  captureEpoch++;pendingCapture=null;analysisCancel?.();$('cancelAnalysis').hidden=true;
@@ -151,7 +164,7 @@ async function initContext(){
 async function connectElement(){
   await ensureContext();
   if(!mediaElementSource){ mediaElementSource=ctx.createMediaElementSource(audio); mediaElementSource.connect(analyser); if(worklet)mediaElementSource.connect(worklet); }
-  if(input==='files'&&!localOutputConnected){mediaElementSource.connect(ctx.destination);localOutputConnected=true;}
+  if(input==='files'&&!localOutputConnected){if(!localOutputGain){localOutputGain=ctx.createGain();localOutputGain.gain.value=festivalDucked?0:1;localOutputGain.connect(ctx.destination);}mediaElementSource.connect(localOutputGain);localOutputConnected=true;}
   if(ctx.state!=='running') await ctx.resume();
 }
 async function connectStream(stream, label, ticket, requested=false){
@@ -166,7 +179,7 @@ async function connectStream(stream, label, ticket, requested=false){
   const policy=AudioTimeline.describe(label,requested,settings),route=policy.route;capturePolicy=policy;
   if(route==='unsafe'){stopStream();throw Error(policy.reason);}
   bufferReason=policy.reason;
-  try{if(localOutputConnected){mediaElementSource.disconnect(ctx.destination);localOutputConnected=false;}streamSource=ctx.createMediaStreamSource(stream);streamSource.connect(analyser);if(worklet)streamSource.connect(worklet);if(route==='buffer'||route==='monitor'){
+  try{if(localOutputConnected){mediaElementSource.disconnect(localOutputGain);localOutputConnected=false;}streamSource=ctx.createMediaStreamSource(stream);streamSource.connect(analyser);if(worklet)streamSource.connect(worklet);if(route==='buffer'||route==='monitor'){
     monitorGain=ctx.createGain();monitorGain.gain.value=festivalDucked?0:1;
     if(route==='buffer'){const seconds=bufferDuration();timeline.delay=seconds;delayNode=ctx.createDelay(seconds+1);delayNode.delayTime.value=seconds;streamSource.connect(delayNode);delayNode.connect(monitorGain);lookaheadSeconds=seconds;bufferStart=ctx.currentTime;bufferStatus='filling';timeline.clear();}else{streamSource.connect(monitorGain);bufferStatus='live';}
     monitorGain.connect(ctx.destination);

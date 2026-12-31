@@ -5,30 +5,45 @@ import {createTrustedClock,createEventGate,indexedDBOnceClaim,createOriginClockP
 // The source owns its transport and may change while the recording is playing.
 // Retire by node identity, so a late ended event cannot unmute a new run.
 export function createInterruption(audio,duck){
- let owner=null;
+ let owner=null,ducked=false,managed=false;
+ function setDuck(active,seconds){
+  if(ducked===active)return managed;
+  ducked=active;managed=duck(active,seconds)===true;
+  return managed;
+ }
  function release(){
-  const prior=owner;if(!prior)return;
-  owner=null;prior.node.onended=null;
-  try{prior.node.stop()}catch{}
-  prior.node.disconnect();prior.gain.disconnect();
-  audio.muted=prior.muted;duck(false);
+  const prior=owner;owner=null;
+  if(prior){
+   prior.node.onended=null;
+   try{prior.node.stop()}catch{}
+   prior.node.disconnect();prior.gain.disconnect();
+   if(prior.forcedMute&&audio.muted)audio.muted=false;
+  }
+  setDuck(false,1.25);
  }
  function start(sound,buffer,offset){
   if(owner||!sound||sound.state!=='running'||!buffer||offset<0||offset>=buffer.duration)return false;
   const gain=sound.createGain(),node=sound.createBufferSource(),at=sound.currentTime;
   gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.93,at+.65);
   node.buffer=buffer;node.connect(gain);gain.connect(sound.destination);
-  const run=owner={node,gain,muted:audio.muted};
+  const run=owner={node,gain,forcedMute:false};
   node.onended=()=>{if(owner===run)release()};
-  try{audio.muted=true;duck(true);node.start(at,offset);return true}
+  try{
+   const controlled=setDuck(true,.15);
+   // The main player fades its own gain. Only mute a still-playing direct
+   // media element if it has no app-owned output path; don't overwrite an
+   // independently muted element or a later user unmute.
+   if(!controlled&&!audio.paused&&!audio.muted){audio.muted=true;run.forcedMute=true}
+   node.start(at,offset);return true
+  }
   catch(e){release();throw e}
  }
- return {release,start,get active(){return !!owner}}
+ return {release,start,prepareDuck:seconds=>setDuck(true,seconds),get active(){return !!owner}}
 }
 
 export function install({rehearsalOnly=false,startAtMidnight=false}={}){
  const by=id=>document.getElementById(id),trigger=by('rehearse');
- const interruption=createInterruption(by('audio'),on=>window.roomMusic?.setFestivalDucked?.(on));
+ const interruption=createInterruption(by('audio'),(on,seconds)=>window.roomMusic?.setFestivalDucked?.(on,seconds));
  const layer=document.createElement('canvas'),ctx=layer.getContext('2d');
  layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none';
  by('stage').append(layer);
@@ -127,11 +142,20 @@ export function install({rehearsalOnly=false,startAtMidnight=false}={}){
    if(layer.width!==frame.width||layer.height!==frame.height){layer.width=frame.width;layer.height=frame.height}
    ctx.drawImage(frame,0,0);layer.style.opacity=String(Math.min(1,(168.2-t)/2));layer.style.display='block';
    last=t;lastGood=now;
+   // Fade monitored source output to zero before the last ten seconds. Only
+   // do so when this accepted rehearsal/live frame has decoded and unlocked
+   // festival audio; never silence existing music for a blocked recording.
+   if(t>=-14&&t<0){
+    if(!muted&&sound?.state==='running'&&buffer)interruption.prepareDuck(Math.max(.08,Math.min(3.5,-10.5-t)));
+    else interruption.release();
+   }
    // Only an accepted reveal can own sound. If preparation took time, join at
    // the current offset instead of replaying from zero over later fireworks.
    if(t>=0&&!run.played&&!muted){
-    if(!sound||sound.state!=='running')msg.textContent='Tap for sound';
+    if(!sound||sound.state!=='running'){interruption.release();msg.textContent='Tap for sound'}
+    else if(buffer&&t>=buffer.duration){interruption.release();run.played=true;msg.textContent=''}
     else if(interruption.start(sound,buffer,t)){run.played=true;msg.textContent=''}
+    else interruption.release();
    }
    layer.dataset.phase=t<0?'countdown':t<5.4?'year':'fireworks';layer.dataset.sound=interruption.active?'playing':'off';return true
   }catch(e){console.warn('New Year playback',e);request=draw=null;leave();return false}

@@ -972,7 +972,7 @@ function experimentActiveForDrift(){return !!solo;}
 let festival=null,materials=null;
 if(!test&&!solo&&$('rehearse')){
  try{
-  festival=(await import('../festival/player.mjs?v=solstice12')).install();
+  festival=(await import('../festival/player.mjs?v=solstice13')).install();
   materials=(await import('../festival/materials.mjs?v=solstice13')).createMaterials();
   cv.addEventListener('webglcontextlost',()=>{festival.leave();materials?.hide()});
  }catch(e){console.warn('Optional scenes unavailable',e);$('rehearse').hidden=true}

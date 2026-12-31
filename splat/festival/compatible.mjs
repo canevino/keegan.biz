@@ -1,5 +1,5 @@
 // Independent of GL, the sort worker and the main scene's memory allocations.
-import {install} from './player.mjs?v=solstice12';
+import {install} from './player.mjs?v=solstice13';
 import {loadObject,objectNames} from './objects.mjs?v=solstice13';
 export function start(){
  const by=id=>document.getElementById(id);
@@ -13,7 +13,7 @@ export function start(){
   requestAnimationFrame(frame);
   if(document.hidden||now-last<62)return;
   last=now;
-  if(player.intercept(now,!reduce.matches))return;
+  if(player.intercept(performance.now(),!reduce.matches))return;
   const t=reduce.matches?4:now/1000,index=Math.floor(t/26)%objectNames.length;
   if(slot!==index){
    slot=index;loadObject(objectNames[index]).then(next=>{
