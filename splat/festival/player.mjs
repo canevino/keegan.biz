@@ -67,49 +67,68 @@ export function festivalManualFadeNotice(current,required,countdown){
  const clean=prior===manualFadeNotice?'':prior.endsWith(' · '+manualFadeNotice)?prior.slice(0,-(' · '+manualFadeNotice).length):prior;
  return required===true&&countdown===true?(clean?clean+' · '+manualFadeNotice:manualFadeNotice):clean;
 }
-// A staggered salute around the knitted year. Sample by show time so a
-// delayed frame or a rehearsal seek always lands on the same stitches.
-const shells=[
- [1.18,.18,.22,.25,32,0],[1.64,.82,.235,.28,40,1],
- [2.6,.64,.78,.22,28,2],[3.38,.24,.79,.31,44,1],
- [4.35,.55,.17,.27,36,0],[5.46,.88,.61,.24,32,2],
- [6.32,.1,.41,.31,40,0],[7.76,.62,.42,.41,52,1],
- [9.15,.32,.36,.36,48,2],[10.45,.76,.63,.32,44,0]
+// Each cue has a time, normalized center, radius and thread palette.
+// The first pair frames the type. The willow takes the center as it clears.
+const score=[
+ [2.32,.19,.205,.22,0],[2.69,.81,.205,.22,1],
+ [4.12,.51,.135,.19,0],[5.35,.13,.71,.19,2],[5.64,.87,.71,.19,2],
+ [7.68,.5,.365,.43,0],[9.16,.22,.45,.27,1],[9.52,.78,.43,.27,1],
+ [10.82,.47,.32,.34,2]
 ];
-const silk=['#ffcf79','#9cdbec','#ffa69d','#fff0c9'];
+const threads=['#ffbd55','#79d6cb','#f59074'];
+const unit=x=>Math.min(1,Math.max(0,x));
 export function salute(g,w,h,t){
- if(!(t>1.18&&t<13.45))return;
- const side=Math.min(w,h),pitch=Math.max(3,Math.round(side/136));
+ if(!(t>1.32&&t<14.62))return;
+ const side=Math.min(w,h),pitch=Math.max(3,Math.round(side/130));
  g.save();
  g.globalCompositeOperation='screen';
- g.font='bold '+Math.round(pitch*2.1)+'px monospace';
+ g.font='bold '+Math.round(pitch*2.3)+'px monospace';
  g.textAlign='center';g.textBaseline='middle';
- for(const [start,x,y,r,count,color] of shells){
-  const u=(t-start)/3;
-  if(u<=0||u>=1)continue;
-  const radius=side*r*(1-Math.pow(1-u,4));
-  for(let i=0;i<count;i++){
-   const a=i*2*Math.PI/count+start;
-   const length=radius*(.72+.28*Math.sin(23*i+start)**2);
-   const dx=Math.cos(a)*length,dy=Math.sin(a)*length;
-   for(let j=0;j<5;j++){
-    const f=1-j*.078;
-    const X=Math.round((x*w+dx*f)/pitch)*pitch;
-    const Y=Math.round((y*h+dy*f+side*.2*u*u*f*f)/pitch)*pitch;
-    const clear=Math.min(1,Math.max(0,(Math.abs(Y/h-.445)-.115)*14));
-    const mask=clear+(1-clear)*Math.min(1,Math.max(0,t-6.85));
-    const alpha=mask*Math.min(1,u*16)*(1-u*u)*(1-j*.18);
-    if(alpha<.05)continue;
-    g.globalAlpha=Math.min(1,alpha*1.45);
-    g.fillStyle=silk[j===0?3:color];
-    if(j===0)g.fillRect(X-pitch*.32,Y-pitch*.32,pitch*.64,pitch*.64);
-    g.fillText(j===0?(i%3?'+' : '*'):j===1?'x':j===2?(dx*dy>0?'\\':'/') : '.',X,Y);
+ function stitch(x,y,alpha,ink,glyph){
+  // Reserve the knit silhouette until its last loops fall away.
+  const clearance=unit((Math.abs(y/h-.445)-(w<h?.065:.14))*16);
+  alpha*=clearance+(1-clearance)*unit(t-6.75);
+  if(alpha<.035)return;
+  g.globalAlpha=unit(alpha);
+  g.fillStyle=ink;
+  g.fillText(glyph,x,y);
+ }
+ for(const [at,cx,cy,size,ink] of score){
+  const age=t-at,willow=size>.3,life=willow?3.8:2.65;
+  if(age<=-1||age>=life)continue;
+  const x=cx*w,y=cy*h,color=threads[ink];
+  // A rising seam, with a slightly curved path and a short trailing tail.
+  if(age<.38){
+   for(let k=0;k<16;k++){
+    const a=age+1-k*.025;
+    if(a<=0||a>1)continue;
+    const f=1-(1-a)**1.65;
+    stitch(x+(w*.5-x)*(1-f)**1.5,y+(.89*h-y)*(1-f),
+      (1-k/16)*unit(a*5),k<2?'#fff6d9':color,k===0?'*':k<5?'+':'.');
+   }
+  }
+  if(age<=0)continue;
+  const u=age/life,arms=willow?62:34;
+  for(let i=0;i<arms;i++){
+   const theta=i*2*Math.PI/arms+at;
+   const dx=Math.cos(theta),dy=Math.sin(theta);
+   const inner=i%3===0;
+   const r=side*size*(inner?.55:1)*(.88+.12*Math.sin(i*7+at));
+   const count=willow?13:8;
+   for(let j=0;j<count;j++){
+    const v=u-j*.017;
+    if(v<=0)break;
+    const span=r*(1-Math.exp(-5*v));
+    const X=x+dx*span+side*.046*v*v;
+    const Y=y+dy*span+side*(willow?.5:.23)*v*v;
+    const alpha=unit(v*22)*unit((1-u)*1.7)*(1-j/count)**.8;
+    stitch(X,Y,alpha,j===0?'#fff4d1':inner?'#ffda95':color,
+      j===0?'*':j<3?'+':j%3===0?'x':'.');
    }
   }
  }
  g.restore();
 }
-
 export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehearsal=false,visualOnly=false}={}){
  const silentRehearsal=rehearsalOnly===true&&visualOnly===true;
  const preludeEnabled=!rehearsalOnly||preludeRehearsal===true,leadMs=preludeEnabled?60000:0,leadSeconds=leadMs/1000;
