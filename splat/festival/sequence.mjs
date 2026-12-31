@@ -1,4 +1,4 @@
-import {createNyeHost} from './nye-host.mjs?v=solstice16';
+import {createNyeHost} from './nye-host.mjs?v=solstice18';
 import {createBallProvider} from './ball-provider.mjs?v=solstice11';
 import {cameraAt} from './camera-contract.mjs?v=solstice11';
 import * as footage from '../nye-preview/assets/footage/footage-grid.mjs';
@@ -10,7 +10,12 @@ export async function prepare(){
   const c=cameraAt(t,w>=h?'desktop':'portrait');
   const rh=render.gaussian?Math.min(Math.round(h*.64),600,Math.round(900*h/w)):Math.min(c.h/2,Math.round(900*h/w)),rw=Math.round(rh*w/h);return {image:render(rw,rh,c.eye,c.forward,60),receipt:{seconds:t,renderer:render.gaussian?'source-gaussian':'legacy-source'}}
  }};
- const host=createNyeHost({ball,footage,room});
+ const options=new URLSearchParams(location.search),prewarmEnabled=options.getAll('nyePrewarm').length===1&&options.get('nyePrewarm')==='1';
+ const host=createNyeHost({ball,footage,room,prewarmEnabled});
+ // The existing trusted-clock pump begins prepare up to 180 seconds before
+ // midnight. Rehearsal likewise enters only after prepare resolves.
+ const scale=Math.min(1,1120/Math.max(innerWidth,innerHeight)),pw=Math.round(innerWidth*scale),ph=Math.round(innerHeight*scale);
+ if(prewarmEnabled&&pw>=285&&ph>=220){await ball.ensure(pw,ph);await footage.ensureFootageFrame(.95);if(!host.prewarm(pw,ph,footage.getFootageFrame(.95)))throw Error('Final chair/Ball source could not be prepared');}
  let changing=false,error=null;
  return t=>{
   if(error)throw error;

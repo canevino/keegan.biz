@@ -74,5 +74,5 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
  g.globalAlpha=(1-u*u)*plan.yearOpacity;g.drawImage(a.canvas,1+c.variant*a.stride,1+c.role*a.stride,a.tileWidth,a.tileWidth,c.left+dx,c.top+dy,s,s)}}g.globalAlpha=1;}
   return {canvas:C.canvas,phase:t<1.60?'single Ball burst / source fragment dissolve':t<5.4?'year / loose threads':t<30?'full-field ASCII fireworks':'planned source optical afterglow',sourceTime:frame.sourceTime,weights:v.weights,geometry:v.geometry,plan,sourceCoverage:d.coverage,fragmentCount:d.drawn,sourceFragments:C.fragments.length,particles,sourceCells:sourceCells.length,yearCells:C.yearCells,yearBounds:C.yearBounds,captured};
  }
- return {render,prime(w,h,b,frame){setup(w,h,b);return capture(frame);},reset(){C=null;captured=false;key='';sourceCells=null;video.reset();}};
+ return {render,warmFootage(w,h,frame,b){if(!frame||!captured)return false;const r=render(w,h,.95,frame,b);if(!r)return false;r.canvas.getContext('2d').getImageData(0,0,w,h);return true;},prime(w,h,b,frame){setup(w,h,b);return capture(frame);},reset(){C=null;captured=false;key='';sourceCells=null;video.reset();}};
 }

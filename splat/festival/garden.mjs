@@ -14,12 +14,12 @@ export function rootedPlant(seed,species,width,height,{createBotanyEngine,parseB
  return {...g,seed,species,root,arrival:d,parent,maximum,count};
 }
 export function createGarden(old,W,H,factory,deps,{seed=41}={}){
- const {makeJerseyAtlas,jerseyGrid,createPatterns,frameAt,centralSymbolRole}=deps,P=6,side=Math.min(W,H),palette=old.richPalette;
+ const {makeJerseyAtlas,jerseyGrid,createPatterns,frameAt,centralSymbolRole}=deps,P=6,side=Math.min(W,H),sourcePalette=old.richPalette;let palette=sourcePalette;
  const make=()=>{const c=factory();c.width=W;c.height=H;return c},ground=make(),decor=make(),out=make(),scan=make(),mask=make();
  const gg=ground.getContext('2d'),dg=decor.getContext('2d'),og=out.getContext('2d'),sg=scan.getContext('2d'),mg=mask.getContext('2d');
- const atlas=makeJerseyAtlas(P,palette,factory),grid=jerseyGrid(W,H,P),{nx,ny,cols,rows,placement}=grid,designs=createPatterns(()=>false);
+ let atlas=makeJerseyAtlas(P,palette,factory);const grid=jerseyGrid(W,H,P),{nx,ny,cols,rows,placement}=grid,designs=createPatterns(()=>false);
  const fields=['split checks','tartan','braid rows','diagonal blooms','herringbone','asanoha','barleycorn','rosette','gansey ladders','birdseye','sawtooth quilt','fair isle'];if(fields.some(n=>!designs[n]))throw Error('Missing canonical stitch pattern');
- const tile=(c,r,v,x,y)=>c.drawImage(atlas.canvas,1+v*atlas.stride,1+r*atlas.stride,atlas.tileWidth,atlas.tileWidth,x,y,atlas.tileWidth,atlas.tileWidth);
+ const drawYarn=(c,A,r,v,x,y)=>c.drawImage(A.canvas,1+v*A.stride,1+r*A.stride,A.tileWidth,A.tileWidth,x,y,A.tileWidth,A.tileWidth);const tile=(c,r,v,x,y)=>drawYarn(c,atlas,r,v,x,y);
  gg.fillStyle='#'+palette[4];gg.fillRect(0,0,W,H);for(let k=placement.length-4;k>=0;k-=4)tile(gg,4,placement[k+2],placement[k],placement[k+1]);
  const hs=Math.round(side*1.10),hx=Math.round((W-hs)/2),hy=Math.round((H-hs)/2);mg.imageSmoothingEnabled=false;mg.drawImage(old.source,hx,hy,hs,hs);
  const coverage=mg.getImageData(0,0,W,H).data,opaque=mg.createImageData(W,H);
@@ -49,13 +49,33 @@ export function createGarden(old,W,H,factory,deps,{seed=41}={}){
  const permutations=bag=>{const rows=[];function visit(left,chosen){if(!left.length){rows.push(chosen);return}for(const k of new Set(left))if(k!==chosen.at(-1)){const next=left.slice();next.splice(next.indexOf(k),1);visit(next,[...chosen,k])}}visit(bag,[]);return rows};
  function rawCycle(s,c){const r=k=>random(s,c,k),focus=['head','horse','symbol'],first=focus.splice(Math.floor(r(1)*focus.length),1)[0],second=focus[Math.floor(r(2)*focus.length)],bag=['pattern','plant',first,second,r(3)<.72?'pattern':focus.find(x=>x!==second)],choices=permutations(bag);return {choices,chosen:choices[Math.floor(r(4)*choices.length)]}}
  function cyclePlan(s,c){const q=rawCycle(s,c),prior=rawCycle(s,c-1).chosen.at(-1),valid=q.choices.filter(a=>a[0]!==prior&&a.at(-1)===q.chosen.at(-1)),order=valid.length?valid[Math.floor(random(s,c,5)*valid.length)]:q.chosen,durations=order.map((_,i)=>8+random(s,c,10+i)*9),total=durations.reduce((a,b)=>a+b,0);let start=0;return order.map((kind,i)=>{const length=64*durations[i]/total,entry=Math.min(2.4,length*.24),item={kind,start,length,entry,id:c*order.length+i,pattern:repeatFields[Math.floor(random(s,c,30+i)*repeatFields.length)],key:random(s,c,50+i),variant:random(s,c,70+i),pair:random(s,c,90+i)<.37,panel:random(s,c,110+i)<.60,side:random(s,c,130+i)<.5?-1:1};start+=length;return item})}
+ // Six coherent yarn families; each role is a stable material color, not a frame filter.
+ const colourFamilies=Object.freeze([
+ ['emerald',['041c19','2f6e55','a6dfcf','ffbb79','0b3a2e','f7ec92']],
+ ['cobalt',['0a1630','375ba0','8bc8ff','ffc86f','142c63','fff1b8']],
+ ['cardinal',['38101e','ad3b4b','f9b5a2','a7dfc1','702031','ffeb9f']],
+ ['violet',['170f29','63488f','bcb7f4','ffb478','2b194f','f8ed75']],
+ ['midnight',['101424','31566d','81c7ea','f3bd63','172b42','daf5c5']],
+ ['citron',['1a2b25','597a5e','a61733','2457a2','f6efb1','0e583b']]
+ ]);
+ const rawColourOrder=(s,c)=>colourFamilies.map((_,i)=>i).sort((a,b)=>random(s,c,160+a)-random(s,c,160+b)||a-b);
+ function colourOrder(s,c){const a=rawColourOrder(s,c),prior=rawColourOrder(s,c-1)[4];if(a[0]===prior)[a[0],a[1]]=[a[1],a[0]];return a}
+ const yarnAtlases=new Map();function yarns(i){if(!yarnAtlases.has(i))yarnAtlases.set(i,makeJerseyAtlas(P,colourFamilies[i][1],factory));return yarnAtlases.get(i)}
+ let groundKey='';
+ function weaveGround(s,cycle,item,elapsed,entry){const i=((item.id%5)+5)%5,order=colourOrder(s,cycle),now=order[i],previous=i?order[i-1]:colourOrder(s,cycle-1)[4],progress=Math.round(ease(elapsed/entry)*32)/32;
+  palette=colourFamilies[now][1];atlas=yarns(now);const key=[s,item.id,previous,now,progress].join(':');if(key!==groundKey){groundKey=key;gg.clearRect(0,0,W,H);const a=yarns(previous),b=atlas,rank=(x,y)=>clamp(.49+.25*Math.sin(x*.111+y*.051+item.key*6.283)+.23*Math.cos(y*.087-x*.063+item.variant*6.283)),which=(x,y)=>rank(x,y)<progress?now:previous;
+   gg.fillStyle='#'+colourFamilies[progress>=1?now:previous][1][4];gg.fillRect(0,0,W,H);
+   if(progress>0&&progress<1){for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=i-cols,y=j-rows;gg.fillStyle='#'+colourFamilies[which(x,y)][1][4];gg.fillRect(W/2+P*(x-.5),H/2+P*.75*(y-.5),P+.5,P*.75+.5)}}
+   for(let j=ny-1;j>=0;j--)for(let i=nx-1;i>=0;i--){const k=(j*nx+i)*4,x=i-cols,y=j-rows,A=progress===1?b:progress===0?a:which(x,y)===now?b:a;drawYarn(gg,A,4,placement[k+2],placement[k],placement[k+1])}
+  }return {paletteId:colourFamilies[now][0],previousPaletteId:colourFamilies[previous][0],paletteProgress:progress};
+ }
  const plantCache=new Map([['oak',central]]),symbols=['Claddagh','stars','hearts','Alphabet','spades','numbers','celtic cross','eternity knot'];
  function plantChart(kind){if(plantCache.has(kind))return plantCache.get(kind);let g;try{g=rootedPlant(kind==='holly'?72019:38911,kind,central.width,central.height,deps)}catch{g=central}plantCache.set(kind,g);return g}
  const bands=make(),bc=bands.getContext('2d');let cache='',bandCount=0,planKey='',plan=null;
  function render(t,score={}){const media=deps.media,pulse=clamp(score.pressure||0),cycle=Math.floor(t/64),z=((t%64)+64)%64,s=Number.isSafeInteger(score.gardenSeed)?score.gardenSeed:seed,key=s+':'+cycle;if(planKey!==key){plan=cyclePlan(s,cycle);planKey=key}
-  const item=plan.find(p=>z<p.start+p.length)||plan.at(-1),elapsed=z-item.start,phase=clamp(elapsed/item.length),gate=Math.min(ease(elapsed/item.entry),ease((item.length-elapsed)/item.entry)),head=item.kind==='head',horse=item.kind==='horse'&&!!media?.frames?.length,symbol=item.kind==='symbol'||item.kind==='horse'&&!horse,patternOnly=item.kind==='pattern',plant=item.kind==='plant',pair=plant&&item.pair&&charts.length===2,panel=!patternOnly&&!head&&!pair&&item.panel&&Math.max(W,H)>=Math.min(W,H)*1.4,landscape=W>=H,offsetX=panel&&landscape?-item.side*W*.12:0,offsetY=panel&&!landscape?-item.side*H*.12:0;
+  const item=plan.find(p=>z<p.start+p.length)||plan.at(-1),elapsed=z-item.start,phase=clamp(elapsed/item.length),colourEntry=item.entry*.52,gate=Math.min(ease((elapsed-colourEntry)/(item.entry-colourEntry)),ease((item.length-elapsed)/item.entry)),head=item.kind==='head',horse=item.kind==='horse'&&!!media?.frames?.length,symbol=item.kind==='symbol'||item.kind==='horse'&&!horse,patternOnly=item.kind==='pattern',plant=item.kind==='plant',pair=plant&&item.pair&&charts.length===2,panel=!patternOnly&&!head&&!pair&&item.panel&&Math.max(W,H)>=Math.min(W,H)*1.4,landscape=W>=H,offsetX=panel&&landscape?-item.side*W*.12:0,offsetY=panel&&!landscape?-item.side*H*.12:0;
   const symbolName=symbols[Math.floor(item.key*symbols.length)],hw=head?gate:0;
-  dg.clearRect(0,0,W,H);dg.drawImage(ground,0,0);og.fillStyle='#'+palette[4];og.fillRect(0,0,W,H);
+  const colour=weaveGround(s,cycle,item,elapsed,colourEntry);dg.clearRect(0,0,W,H);dg.drawImage(ground,0,0);og.fillStyle='#'+palette[4];og.fillRect(0,0,W,H);
   let fieldCells=0,horseCells=0,symbolCells=0,plantCells=0,visibleHeadCells=0;
   const rank=(x,y)=>clamp(.5+.31*Math.sin(x*.083+y*.061+item.key*6.283)+.17*Math.cos(y*.137-x*.029+item.variant*6.283));
   const inPanel=(px,py)=>item.side*(landscape?px:py)>=(landscape?W:H)*.235+side*.013*Math.sin((landscape?py:px)*.035+phase*Math.PI*2);
@@ -73,8 +93,8 @@ export function createGarden(old,W,H,factory,deps,{seed=41}={}){
   }else if(head&&hw>0){if(portraitTick!==Math.floor(t*8)){portraitTick=Math.floor(t*8);sg.clearRect(0,0,W,H);const q=old.render(t,'portrait');sg.imageSmoothingEnabled=false;sg.drawImage(q.scan,hx,hy,hs,hs)}}
   og.drawImage(decor,0,0);
   if(head&&hw>0){og.save();if(hw<.999){og.beginPath();for(let y=0;y<H;y+=P*.75)for(let x=0;x<W;x+=P){if(rank((x-W/2)/P,(y-H/2)/(P*.75))>=hw)continue;og.rect(x,y,P+.5,P*.75+.5);visibleHeadCells++}og.clip()}else visibleHeadCells=nx*ny;og.drawImage(scan,0,0);og.restore()}
-  return {canvas:out,decor,scan,coverage,head,horse,symbol,headWeight:hw,fieldCells,horseCells,symbolCells,plantCells,palette,cycle,horseCycle:horse,field:patternOnly||panel?item.pattern:null,symbolName,kind:item.kind,patternOnly,panel,segment:item.id,planSeed:s,borderCells:0,visibleHeadCells,gate};
+  return {canvas:out,decor,scan,coverage,head,horse,symbol,headWeight:hw,fieldCells,horseCells,symbolCells,plantCells,palette,cycle,horseCycle:horse,field:patternOnly||panel?item.pattern:null,symbolName,kind:item.kind,patternOnly,panel,segment:item.id,planSeed:s,borderCells:0,visibleHeadCells,gate,...colour};
  }
 
- return {render,charts,central,palette,W,H};
+ return {render,charts,central,palette:sourcePalette,W,H};
 }
