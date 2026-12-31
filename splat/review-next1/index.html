@@ -36,10 +36,12 @@
     <p id="liveStatus" role="status">Share audio when prompted. Microphone controls visuals only.</p>
   </section>
   <div class="music-response">
+    <label class="check"><input id="modelAnalysis" type="checkbox" checked> Music models <span aria-hidden="true">·</span> <span id="modelSummary" class="summary-status">waiting</span></label>
+    <p class="note">Analyzes instruments, mood, vocals, style and tempo on this device. Downloads models on first use.</p>
     <div class="meters test-only" aria-label="Audio frequency activity"><div><span>kick / bass</span><i id="bass"></i></div><div><span>mid / snare</span><i id="mid"></i></div><div><span>high / hats</span><i id="treble"></i></div></div>
-    <div class="analysis-overview test-only" aria-label="Live audiovisual score"><h2>LIVE SCORE</h2><p id="tempoStatus" aria-live="off">No signal</p><div class="beat-readout"><i id="beatLamp" aria-hidden="true"></i><span id="beatStatus">Beat: waiting for rhythm</span></div><p id="debugMapping">Musical response: waiting</p><p id="debugCue">Visual transition: waiting</p><p id="analysisForecast"></p><p id="analysisActivity"></p><p id="scoreState" class="score-state">Preparing composition</p></div><details id="analysisDetails" class="test-only"><summary>ANALYSIS <span id="modelSummary" class="summary-status">waiting</span></summary><p id="debugModel">Models: waiting</p><p id="debugInstrument"></p><p id="debugCharacter"></p><p id="scoreEvidence"></p></details>
+    <div class="analysis-overview test-only" aria-label="Live audiovisual score"><h2>LIVE SCORE</h2><p id="tempoStatus" aria-live="off">No signal</p><div class="beat-readout"><i id="beatLamp" aria-hidden="true"></i><span id="beatStatus">Beat: waiting for rhythm</span></div><p id="debugMapping">Musical response: waiting</p><p id="debugCue">Visual transition: waiting</p><p id="analysisForecast"></p><p id="analysisActivity"></p><p id="scoreState" class="score-state">Preparing composition</p></div><details id="analysisDetails" class="test-only"><summary>ANALYSIS </summary><p id="debugModel">Models: waiting</p><p id="debugInstrument"></p><p id="debugCharacter"></p><p id="scoreEvidence"></p></details>
     <label class="range test-only">Response <output id="responseOut">100</output><input type="range" id="response" min="0" max="100" value="100"></label>
-    <details class="test-only"><summary>PLAYBACK</summary><label class="check"><input id="react" type="checkbox" checked> Musical response</label><label class="check"><input id="modelAnalysis" type="checkbox"> Pretrained music models (experimental)</label><p class="note">Downloads inference runtimes on first use. Audio stays on this device.</p></details>
+    <details class="test-only"><summary>PLAYBACK</summary><label class="check"><input id="react" type="checkbox" checked> Musical response</label></details>
     <details id="musicDebug" class="test-only"><summary>DIAGNOSTICS</summary>
       <p id="debugPalette">Palette: scene</p><div id="paletteSwatches" aria-label="Current visual palette"><i></i><i></i><i></i><i></i></div>
       <p id="debugSection">Section: waiting</p><p id="debugGroove">Groove: no signal</p>
@@ -50,7 +52,7 @@
     </details>
   </div>
   <details class="test-only"><summary>Check files</summary><p id="buildStatus" hidden></p><button id="verifyBuild" type="button">Save build evidence</button><p id="buildCheckResult" role="status"></p><p class="note">Pause playback before checking file responses. No audio is collected.</p></details>
-  <p class="note"><a href="review-next1-privacy.html?v=solstice22">Privacy</a> · <a href="review-next1-source.html?v=solstice38">Source &amp; credits</a></p>
+  <p class="note"><a href="review-next1-privacy.html?v=solstice22">Privacy</a> · <a href="review-next1-source.html?v=solstice38m">Source &amp; credits</a></p>
 </aside>
 
 <aside id="testPanel" hidden aria-label="Visual test">
