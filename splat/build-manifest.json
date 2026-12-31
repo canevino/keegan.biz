@@ -29,9 +29,9 @@
     "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c"
   },
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
-  "build": "solstice37-root",
-  "cacheEpoch": "solstice37",
-  "executionStatus": "Solstice 37 verified browser rehearsal candidate. Native MacBook playback and live system-audio synchronization pending. Response references are not executed-byte or hardware proof.",
+  "build": "solstice38-root",
+  "cacheEpoch": "solstice38",
+  "executionStatus": "Solstice 38 verified browser rehearsal candidate. Native MacBook playback and live system-audio synchronization pending. Response references are not executed-byte or hardware proof.",
   "manifestInventory": {
     "head": [
       [
@@ -223,7 +223,8 @@
     "Solstice 35 source candidate, exact commit and base archive plus verified patch. Original source assets and geometry pins retained.",
     "Solstice 36: denser original room source, fixed source fireworks field, fully knitted year, continuous single-design source cloth bridges, actual object lease rotation. Main playback begins in the room, with a Mac-specific workload profile, no intentional shared-audio buffer, faster measured envelopes and clean fullscreen. The root V39 authentication boundary and geometry pins are unchanged.",
     "Solstice 37: Continuous print treatment, room through midnight, temporal recovery and clock status. Main playback begins in the room, with a Mac-specific workload profile, no intentional shared-audio buffer, faster measured envelopes and clean fullscreen. The root V39 authentication boundary and geometry pins are unchanged.",
-    "37a audio hotfix restores shared audio lookahead. Visual renderer unchanged."
+    "37a audio hotfix restores shared audio lookahead. Visual renderer unchanged.",
+    "Solstice 38: Continuous print treatment, room through midnight, temporal recovery and clock status. Main playback begins in the room, with a Mac-specific workload profile, restored shared-audio lookahead, faster measured envelopes and clean fullscreen. The root V39 authentication boundary and geometry pins are unchanged."
   ],
   "parent_bridge_sha256": "bc9d2f83fc9eef9b1e20c204dd9888d1b8391e34d547f08dee6a3bcaf92fcb2a",
   "parent_cheese1_sha256": "b711aa42a23f4e7569f913632db17ff487b0646525e1283836a3f202dd047c4e",
@@ -299,8 +300,8 @@
     {
       "path": "build-evidence.js",
       "scope": "current-source-reference",
-      "sha256": "4ba3fbb55144b8f22762bea7bca815ab91494b0e44c0f03a1d5c8c2a4ab5af4a",
-      "url": "build-evidence.js?v=solstice37"
+      "sha256": "5627204a92de6814c43abd1baad5b37ff51a118f8d86dc39fa2805a1777071d2",
+      "url": "build-evidence.js?v=solstice38"
     },
     {
       "path": "cheese/index.html",
@@ -341,8 +342,8 @@
     {
       "path": "engine/composition.js",
       "scope": "current-source-reference",
-      "sha256": "5fbbeb449af072c68bdb24356270243af0a3d781347e8b67940a68a2bb27e8dd",
-      "url": "engine/composition.js?v=solstice36"
+      "sha256": "b02d544834db9a36f0958871c79d6a25cb8a7fa8415d66bb6ba33ef04e24cf79",
+      "url": "engine/composition.js?v=solstice38"
     },
     {
       "path": "engine/continuity.js",
@@ -467,8 +468,8 @@
     {
       "path": "engine/scene.js",
       "scope": "current-source-reference",
-      "sha256": "5fb5085902dca90a6e09844ed95c6c6657eda5f1a29a8359be8dd2dfd4ca54eb",
-      "url": "engine/scene.js?v=solstice37"
+      "sha256": "2be40a51e8478fc9b584e97e64608a9c2974dae7624fd9d985f782bc3c73a338",
+      "url": "engine/scene.js?v=solstice38"
     },
     {
       "path": "engine/shaders.js",
@@ -527,8 +528,8 @@
     {
       "path": "index.html",
       "scope": "current-response-reference",
-      "sha256": "6f28c2002ba581d8ef9c2140b01f8291410af962eae24057298e7bd0bd28c41e",
-      "url": "index.html?v=solstice37a"
+      "sha256": "d5c9dca02652f9f3eebbda517d6719f85874e46584b54808fb6b212d716a59f2",
+      "url": "index.html?v=solstice38"
     },
     {
       "path": "mir.js",
@@ -635,8 +636,8 @@
     {
       "path": "source.html",
       "scope": "current-response-reference",
-      "sha256": "ce6e52be1f612001835e22f5ac92e8d126e6133f938db751a99f84a4d948f20f",
-      "url": "source.html?v=solstice37a"
+      "sha256": "1c9ed9bdefc673b18229153e0f6a64c4de9d87767f23900eca5b77bd6a18ec0f",
+      "url": "source.html?v=solstice38"
     },
     {
       "path": "sponge/index.html",
@@ -671,13 +672,13 @@
     {
       "path": "launch.mjs",
       "scope": "current-source-reference",
-      "sha256": "f81ee471112aefbfef1ab59d88ad766bd74e301e572a5aa54f3e60a9f86e3c2e",
-      "url": "launch.mjs?v=solstice37"
+      "sha256": "30a7005e1472d57a3c9a08f598fbb1532369caf75ec48ea09b6150ac74f35f1f",
+      "url": "launch.mjs?v=solstice38"
     },
     {
       "path": "check.html",
       "scope": "current-response-reference",
-      "sha256": "17d7ea0a87eee1c57f861e05cff9f738defcc4d2145518fc760db1e92781b586",
+      "sha256": "93f1df321eab4ba509052613533a592245b99eddfb1cd0293ef9ff11a6fa96e4",
       "url": "check.html"
     },
     {
@@ -719,7 +720,7 @@
     {
       "path": "festival/ball-provider.mjs",
       "scope": "current-response-reference",
-      "sha256": "da717f991acd733651833f005b6d2eebea365596d46c72f23fa6f1d919e90a72",
+      "sha256": "dfd9b9a91e5e7af9e398a4cc4ffcb978f926656e9d10b89b0aa25ca49243c358",
       "url": "festival/ball-provider.mjs"
     },
     {
@@ -731,8 +732,8 @@
     {
       "path": "festival/check.mjs",
       "scope": "current-source-reference",
-      "sha256": "424c0532951b7c1dbb7b2c36dcdadb7cadcd677374c706cb240bc6ee790b2ed0",
-      "url": "festival/check.mjs?v=solstice37"
+      "sha256": "cc0d2f0a3d6f74ef7b1ae848acd56b4318165d21255b39a77ced46c2d4f904ac",
+      "url": "festival/check.mjs?v=solstice38"
     },
     {
       "path": "festival/coda-v6-visual.mjs",
@@ -743,8 +744,8 @@
     {
       "path": "festival/compatible.mjs",
       "scope": "current-source-reference",
-      "sha256": "1ed3a2b9922c02529cec45f8e93e5aa3de26ab60bc84c57313edbda7c5a7f617",
-      "url": "festival/compatible.mjs?v=solstice37"
+      "sha256": "e1577fef201c922b0741265ecbe8e3d7a5409bb56f2deed1ce8a920f28f27e2d",
+      "url": "festival/compatible.mjs?v=solstice38"
     },
     {
       "path": "festival/decode.mjs",
@@ -767,7 +768,7 @@
     {
       "path": "festival/materials.mjs",
       "scope": "current-response-reference",
-      "sha256": "5dac5b2310feac6de982799ac7c421b0a26410e0cb37107db2c531f979dcdc77",
+      "sha256": "c4fa6cceeac062e313dac24dc60807627377a5105cd49abce004392fdfeabf9e",
       "url": "festival/materials.mjs"
     },
     {
@@ -791,14 +792,14 @@
     {
       "path": "festival/objects.mjs",
       "scope": "current-response-reference",
-      "sha256": "8ebfb3783f52b0d25d5bf792a595f0602b6cd6d4c8b7ba21eb629e186fc7ffd1",
+      "sha256": "fe537893406f70b05d27e1973ee9d814586e5479fcf693b348b754084b119fc6",
       "url": "festival/objects.mjs"
     },
     {
       "path": "festival/player.mjs",
       "scope": "current-source-reference",
-      "sha256": "90c6f35570421a6e44b09499941ed0abafd3e99dce3e4316ea0a8aa882f5925c",
-      "url": "festival/player.mjs?v=solstice37"
+      "sha256": "64d0b7c7cdc176183466090b0f47cccac17b2855bbe61369deebd707d30f406b",
+      "url": "festival/player.mjs?v=solstice38"
     },
     {
       "path": "festival/scan.mjs",
@@ -809,8 +810,8 @@
     {
       "path": "festival/sequence.mjs",
       "scope": "current-source-reference",
-      "sha256": "69ae7c274746df8f4ef4852137b7ebaf883f9adc6e6d4147b79c00e4eb64b187",
-      "url": "festival/sequence.mjs?v=solstice37"
+      "sha256": "c6fd78db8b277155658f43bca9d2912b949a3ccf061ab927d141b4b1f109bd4a",
+      "url": "festival/sequence.mjs?v=solstice38"
     },
     {
       "path": "festival/software.mjs",
@@ -821,26 +822,26 @@
     {
       "path": "check.html",
       "scope": "current-source-reference",
-      "sha256": "17d7ea0a87eee1c57f861e05cff9f738defcc4d2145518fc760db1e92781b586",
-      "url": "check.html?v=solstice37"
+      "sha256": "93f1df321eab4ba509052613533a592245b99eddfb1cd0293ef9ff11a6fa96e4",
+      "url": "check.html?v=solstice38"
     },
     {
       "path": "index.html",
       "scope": "current-source-reference",
-      "sha256": "6f28c2002ba581d8ef9c2140b01f8291410af962eae24057298e7bd0bd28c41e",
-      "url": "index.html?v=solstice37a"
+      "sha256": "d5c9dca02652f9f3eebbda517d6719f85874e46584b54808fb6b212d716a59f2",
+      "url": "index.html?v=solstice38"
     },
     {
       "path": "festival/materials.mjs",
       "scope": "current-source-reference",
-      "sha256": "5dac5b2310feac6de982799ac7c421b0a26410e0cb37107db2c531f979dcdc77",
-      "url": "festival/materials.mjs?v=solstice37"
+      "sha256": "c4fa6cceeac062e313dac24dc60807627377a5105cd49abce004392fdfeabf9e",
+      "url": "festival/materials.mjs?v=solstice38"
     },
     {
       "path": "festival/objects.mjs",
       "scope": "current-source-reference",
-      "sha256": "8ebfb3783f52b0d25d5bf792a595f0602b6cd6d4c8b7ba21eb629e186fc7ffd1",
-      "url": "festival/objects.mjs?v=solstice37"
+      "sha256": "fe537893406f70b05d27e1973ee9d814586e5479fcf693b348b754084b119fc6",
+      "url": "festival/objects.mjs?v=solstice38"
     },
     {
       "path": "festival/architecture-object.mjs",
@@ -1073,8 +1074,8 @@
     {
       "path": "festival/tapestry-rehearsal.mjs",
       "scope": "current-source-reference",
-      "sha256": "73d749820655054273d302235a72756831a71d82eeb218c83846a90494926684",
-      "url": "festival/tapestry-rehearsal.mjs?v=solstice37"
+      "sha256": "17d196d3bc895b13ffe32493fd9aedbf9c1492a8233789ecefa21fb944219f16",
+      "url": "festival/tapestry-rehearsal.mjs?v=solstice38"
     },
     {
       "path": "festival/prelude.mjs",
@@ -1091,8 +1092,8 @@
     {
       "path": "festival/ball-provider.mjs",
       "scope": "current-source-reference",
-      "sha256": "da717f991acd733651833f005b6d2eebea365596d46c72f23fa6f1d919e90a72",
-      "url": "festival/ball-provider.mjs?v=solstice37"
+      "sha256": "dfd9b9a91e5e7af9e398a4cc4ffcb978f926656e9d10b89b0aa25ca49243c358",
+      "url": "festival/ball-provider.mjs?v=solstice38"
     },
     {
       "path": "festival/mansion-interior.mjs",
@@ -1313,8 +1314,8 @@
     {
       "path": "review-next1-build-evidence.js",
       "scope": "current-source-reference",
-      "sha256": "a5aebbdfa80b6f34343b85ec4ac74315923b3845a8c400b550a025708b1d75a6",
-      "url": "review-next1-build-evidence.js?v=solstice37"
+      "sha256": "4ffbd32de1b2a1f756ddfc5efea69307542b7fbbf622f6d63ae5fb0ecbd3bdb8",
+      "url": "review-next1-build-evidence.js?v=solstice38"
     },
     {
       "path": "review-next1-scene-palette1.js",
@@ -1391,8 +1392,8 @@
     {
       "path": "review-next1/index.html",
       "scope": "current-source-reference",
-      "sha256": "1d45967e76aa3eb982177215412b36930d3f2a8fa2e9063b0a0391b60bc4d40c",
-      "url": "review-next1/index.html?v=solstice37a"
+      "sha256": "99c9f99bcebca3031fd4056c99705e0b9cf294706e91f83e9703ae23265b1271",
+      "url": "review-next1/index.html?v=solstice38"
     },
     {
       "path": "review-next1/palette/index.html",
@@ -1583,8 +1584,8 @@
     {
       "path": "test-solstice35.html",
       "scope": "current-source-reference",
-      "sha256": "59f7490d96fcecedf1f47735df1aae8ff0cdcd6dcc34673f4c78ba6b3ab75ac2",
-      "url": "test-solstice35.html?v=solstice36"
+      "sha256": "f11aa900a9dc1069fd17776febe9b356da7dbdce0cd06e9489931e9d7ae78412",
+      "url": "test-solstice35.html?v=solstice38"
     },
     {
       "path": "tests/festival-midnight.test.mjs",
@@ -1613,8 +1614,8 @@
     {
       "path": "test-solstice36.html",
       "scope": "current-source-reference",
-      "sha256": "fb710399d6746772e13ff32bf075db39c4a4cda9bb3466602a1b14a4b224906a",
-      "url": "test-solstice36.html?v=solstice37"
+      "sha256": "f11aa900a9dc1069fd17776febe9b356da7dbdce0cd06e9489931e9d7ae78412",
+      "url": "test-solstice36.html?v=solstice38"
     },
     {
       "path": "tests/musical-materials.test.mjs",
@@ -1625,8 +1626,8 @@
     {
       "path": "tests/solstice36-review.test.mjs",
       "scope": "current-source-reference",
-      "sha256": "1ac132d0eb4ff0740ae17c4dd640ee919b9138903ac7d5d4d0e49ca6c501a17f",
-      "url": "tests/solstice36-review.test.mjs?v=solstice36"
+      "sha256": "0e7ef11803eaa1a264a51bfb4990f19560f117d60256a08f48b200508c78c8c9",
+      "url": "tests/solstice36-review.test.mjs?v=solstice38"
     },
     {
       "path": "nye-clock-test/diagnostic.js",
@@ -1637,21 +1638,39 @@
     {
       "path": "test-solstice37.html",
       "scope": "current-source-reference",
-      "sha256": "fb710399d6746772e13ff32bf075db39c4a4cda9bb3466602a1b14a4b224906a",
-      "url": "test-solstice37.html?v=solstice37"
+      "sha256": "f11aa900a9dc1069fd17776febe9b356da7dbdce0cd06e9489931e9d7ae78412",
+      "url": "test-solstice37.html?v=solstice38"
     },
     {
       "path": "tests/solstice37.test.mjs",
       "scope": "current-source-reference",
       "sha256": "905132548866067bd751f6d133666342eb32571e59ddd1c5b583324a2f5d3dd1",
       "url": "tests/solstice37.test.mjs?v=solstice37"
+    },
+    {
+      "path": "test-solstice38.html",
+      "scope": "current-source-reference",
+      "sha256": "f11aa900a9dc1069fd17776febe9b356da7dbdce0cd06e9489931e9d7ae78412",
+      "url": "test-solstice38.html?v=solstice38"
+    },
+    {
+      "path": "tests/solstice38.test.mjs",
+      "scope": "current-source-reference",
+      "sha256": "eecf2d2b9a83dd23a4a7b68fb4fa38df1bd3224a383b74524165a9ecd0a84616",
+      "url": "tests/solstice38.test.mjs?v=solstice38"
+    },
+    {
+      "path": "tests/study-treatment.test.mjs",
+      "scope": "current-source-reference",
+      "sha256": "1f3bb65bac20215195a75bdec9d752dcb0a46d0715be596992ed299641f42ec4",
+      "url": "tests/study-treatment.test.mjs?v=solstice38"
     }
   ],
   "routeBuild": "root",
   "runtimePins": {
-    "buildEvidenceScriptURL": "/splat/build-evidence.js?v=solstice37",
+    "buildEvidenceScriptURL": "/splat/build-evidence.js?v=solstice38",
     "geometryCacheEpoch": "r5-c192223b8490",
-    "sceneModuleURL": "/splat/engine/scene.js?v=solstice37",
+    "sceneModuleURL": "/splat/engine/scene.js?v=solstice38",
     "workerURL": "/splat/r1-worker.js?v=r5-c192223b8490"
   },
   "soloInventory": {
@@ -1728,9 +1747,9 @@
   },
   "sourceArchive": "splat-source-solstice34-fa2cb156a737.zip",
   "sourceArchiveSHA256": "719087e17775bff58d4cb475b76315badb679fa011586bda4bf354bc0f2adcfc",
-  "sourceCommit": "92f15f7df9c7cb5b3d7f08f1378e79471cb2a0ee",
+  "sourceCommit": "0624198140b85494513530181b01b900614f85ac",
   "sourceArchiveBaseCommit": "fa2cb156a7376ca134f9a9d72c01bd1574cd57c6",
-  "sourcePatch": "splat-source-solstice37a.patch",
-  "sourcePatchSHA256": "0eac8c70ba3cd101462557df61cc66b02ecee9d60ed1b110d140f85a2f624325",
+  "sourcePatch": "splat-source-solstice38.patch",
+  "sourcePatchSHA256": "69f8a650de508c1ae1314adab2564768c1ab6e5d6ae3c268a0907476d67e8670",
   "sourceArchiveFormat": "base archive plus cumulative sourcePatch applied once from extracted root"
 }
