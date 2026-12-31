@@ -11,6 +11,7 @@ const models=[];
 for(let i=0;i<54000;i++){
  const t=i*.2,p=director.update(.2,{...input,time:t});
  if(!p?.material)continue;
+ assert.notEqual(p.material,"hand");
  if(id===p.id){
   if(p.pressure>0&&p.thread>0&&p.warmth>0)responded=true;
   if(!jumped&&p.age>2){assert.equal(director.update(0,{...input,time:t,jump:true}),null);jumped=true}

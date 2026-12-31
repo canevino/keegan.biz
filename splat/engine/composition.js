@@ -382,11 +382,9 @@ export function createCompositionDirector(random = Math.random) {
     let material=null;
     if(input.materialsReady&&!input.soloSubject&&!input.unsettled&&!input.busy&&!auxiliary&&
        clock-lastMaterial>=72&&(k==='optics'||k==='portrait')&&(subject==='head'||subject==='room')){
-      const pool=head?['stitch','hand']:['hand','tapestry'];
-      const bias={stitch:1+texture*2+(story.textureCue||0)+(profile.drum||0),
-        hand:1+Math.max(0,1-energy)+(profile.voice||0)+(story.withdraw||0),
-        tapestry:(1+harmony+energy+(story.harmonicCue||0)+(profile.strings||0))*(lastBridgeSource==='room'?.62:1)};
-      material=weighted(pool.filter(v=>v!==lastChoice),v=>bias[v],random);
+      // Hand remains available only as an explicit standalone study.
+      const next=head?'stitch':'tapestry';
+      if(next!==lastChoice)material=next;
 
     }
     const plan={id:++number,subject,material,family:k,variant:choice,side,count,length,age:0,progress:0,cue:cueNow?.type||'evolution',motif:mk,dominance:0,auxiliary,

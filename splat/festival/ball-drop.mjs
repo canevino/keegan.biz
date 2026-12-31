@@ -13,7 +13,7 @@ const defaultImage=async(url,expected)=>{const r=await fetch(url,{cache:'no-cach
 export async function createBallDrop({loadImage=defaultImage,makeCanvas=makeDefault,baseURL=new URL('./frames/',import.meta.url),mode='desktop',cpuJersey=false}={}){
  if(!VIEW[mode])throw Error('invalid room camera mode');
  const make=(w=S,h=S)=>{const c=makeCanvas();c.width=w;c.height=h;return c};
- const ball=await (await import('./scan.mjs?v=solstice36')).scan('ball');
+ const ball=await (await import('./scan.mjs?v=solstice42')).scan('ball');
  const palette=['0b1b19','225a48','8aabc0','cf9b54','ede1bf','f9eac2'],colors=palette.map(rgb),atlas=makeJerseyAtlas(P,palette,makeCanvas),grid=jerseyGrid(S,S,P);
  // Reduced rendering can retain the actual atlas in CPU memory once; the
  // ordinary Canvas path remains unchanged. Source alpha is restored below.
@@ -78,7 +78,7 @@ export async function createBallDrop({loadImage=defaultImage,makeCanvas=makeDefa
   if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}else ctx.clearRect(0,0,width,height);
   const cover=height/camera.h,ox=(width-camera.w*cover)/2,oy=(height-camera.h*cover)/2,cx=ox+camera.x*cover,cy=oy+camera.y*cover,radius=camera.radius*cover;
   const scale=cover*camera.radius/sourceCamera.radius,cropLeft=cx+(sourceCamera.cropX-sourceCamera.x)*scale,cropTop=cy+(sourceCamera.cropY-sourceCamera.y)*scale;
-  ctx.imageSmoothingEnabled=true;ctx.drawImage(out,cropLeft,cropTop,S*scale,S*scale);
+  ctx.imageSmoothingEnabled=new URLSearchParams(location.search).get("retro")==="0";ctx.drawImage(out,cropLeft,cropTop,S*scale,S*scale);
   const result={canvas,width,height,center:[cx,cy],radius,phase:t===60?'jersey':w3>0?'weave':w2>0?'ascii':w1>0?'dither':'clean',sourceView:index,sourceAlpha:v.mask,sourceAlpha16:v.alpha16,sourceRGBA:data.data,sourceYaw:sourceCamera.theta*180/Math.PI,roomKey:camera.key,worldCenter:camera.center,depth:camera.depth,projection:{scale,cropLeft,cropTop,cover,sourceCamera,camera},roles:v.roles,textilePixels:textileCells};
   if(t===60)terminal=result;return result;
  }

@@ -426,7 +426,10 @@ function fail(error){ if(failed)return;failed=true;sceneEpoch++;window.roomMusic
  $('retry').focus?.({preventScroll:true});
 }
 let pendingResize=false;
-function resize(immediate=false){if(failed||gl?.isContextLost())return;if(ready&&immediate!==true){pendingResize=true;frameDirty=true;return;}pendingResize=false; const [w,h]=renderSize(innerWidth,innerHeight,devicePixelRatio,resScale,gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):1600);if(cv.width===w&&cv.height===h&&sceneTarget)return;sortDirty=true;cv.width=w;cv.height=h;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';if(gl){gl.viewport(0,0,cv.width,cv.height);if(postProgram)allocateTargets();}frameDirty=true; }
+function resize(immediate=false){if(failed||gl?.isContextLost())return;if(ready&&immediate!==true){pendingResize=true;frameDirty=true;return;}pendingResize=false; const [fullWidth,fullHeight]=renderSize(innerWidth,innerHeight,devicePixelRatio,resScale,gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):1600);
+ const classicView=new URLSearchParams(location.search).get('retro')!=='0'&&!testState?.step?.sourceInspection;
+ const h=classicView?Math.min(fullHeight,innerWidth>innerHeight?192:320):fullHeight,w=Math.max(1,Math.round(fullWidth*h/fullHeight));
+ cv.style.imageRendering=classicView?'pixelated':'auto';if(cv.width===w&&cv.height===h&&sceneTarget)return;sortDirty=true;cv.width=w;cv.height=h;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';if(gl){gl.viewport(0,0,cv.width,cv.height);if(postProgram)allocateTargets();}frameDirty=true; }
 let roomSourceLayers=[],roomSourceCount=0,lastLayerReport=null,lastLayerMetricsAt=-Infinity;
 let qualityBudget=480000,activeReportMs=0,headPointBudget=1200000,roomPointBudget=1200000,usingRoomBudget=false;
 function syncSceneBudget(){

@@ -16,7 +16,7 @@ import {rootV39Selection,verifyRootV39Load} from './root-v39-study.js?v=solstice
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 import {unlockTest,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope} from './visual-test.js?v=solstice34';
-import {createCompositionDirector,createVisualTransport,chooseOpeningSubject,tapestryVisualSource} from './composition.js?v=solstice38';
+import {createCompositionDirector,createVisualTransport,chooseOpeningSubject,tapestryVisualSource} from './composition.js?v=solstice42';
 import {createEffects} from './effects.js?v=solstice34';
 import {createRootDirectionalMosh} from './root-directional-mosh.js?v=solstice22';
 import {rootDirectionalEnabled,ROOT_DIRECTIONAL_STEP,rootDirectionalSource} from './root-directional-gate.js?v=solstice22';
@@ -1033,8 +1033,8 @@ function experimentActiveForDrift(){return !!solo;}
 
 if(!test&&!solo&&$('rehearse')){
  try{
-  festival=(await import('../festival/player.mjs?v=solstice40')).install();
-  materials=(await import('../festival/materials.mjs?v=solstice40')).createMaterials();
+  festival=(await import('../festival/player.mjs?v=solstice42')).install();
+  materials=(await import('../festival/materials.mjs?v=solstice42')).createMaterials();
   cv.addEventListener('webglcontextlost',()=>{festival?.leave();materials?.retire?.(masterPlan);materials?.hide()});
  }catch(e){console.warn('Optional scenes unavailable',e);$('rehearse').hidden=true}
 }
@@ -1079,7 +1079,7 @@ function loop(now){
     const hardSettled=(solo||objectFrame.slots.every(s=>s.opacity<.02))&&ensemble.strength<.035&&celestial.amount<.025;
     const settled=hardSettled&&(visual?.shape||0)<.12&&geometry.peel<.035&&!cloudGuard.active()&&geometry.headField.every(v=>Math.abs(v)<.10)&&geometry.roomField.every(v=>Math.abs(v)<.10)&&Math.abs(geometry.architecture[1])<.04;
     if(!masterPlan||!masterEffectAffinity)masterEffectAffinity=effectProfiles.map((p,k)=>effectAffinity(k,artProfile));
-    masterPlan=masterDirector.update(publicCloudOpening&&introActive?0:audibleElapsed,{materialsReady:!!materials,materialObjects:materials?.objects,enabled:masterAuto,available:available&&!(starterBridgeAge>0&&(openingBridgeProof?.mode==='fallback-armed'||!openingBridgeProof&&masterPlan?.opening&&masterPlan.age>=masterPlan.length*.55)),busy:!!passage||sceneState.changing,settled,hardSettled,spatialReady:settled&&!orbitAnchor,
+    masterPlan=masterDirector.update(publicCloudOpening&&introActive?0:audibleElapsed,{materialsReady:!!materials&&!introActive&&!starterBridgeAge,materialObjects:materials?.objects,enabled:masterAuto,available:available&&!(starterBridgeAge>0&&(openingBridgeProof?.mode==='fallback-armed'||!openingBridgeProof&&masterPlan?.opening&&masterPlan.age>=masterPlan.length*.55)),busy:!!passage||sceneState.changing,settled,hardSettled,spatialReady:settled&&!orbitAnchor,
       scene:sceneKind,soloSubject:solo?.subject,canNavigate:!solo&&$('autoMove').checked,subjectVisibility:{head:(sortedSubjects.head>0?1:0)*sceneMix[3]*(1-presentedFade[0])*(1-Math.max(geometry.headShape,celestial.values[0])),room:(sortedSubjects.room>0?1:0)*sceneMix[1]*(1-Math.max(geometry.roomShape,celestial.values[1])),ball:(sortedSubjects.objects>0?1:0)*Math.max(0,...objectFrame.slots.filter(s=>s.group===11).map(s=>s.opacity)),can:(sortedSubjects.objects>0?1:0)*Math.max(0,...objectFrame.slots.filter(s=>s.group===12).map(s=>s.opacity)),sponge:(sortedSubjects.objects>0?1:0)*Math.max(0,...objectFrame.slots.filter(s=>s.group===14).map(s=>s.opacity)),cheese:(sortedSubjects.objects>0?1:0)*Math.max(0,...objectFrame.slots.filter(s=>s.group===13).map(s=>s.opacity)),abstract:Math.max(sceneMix[3]*Math.max(geometry.headShape,celestial.values[0]),sceneMix[1]*Math.max(geometry.roomShape,celestial.values[1]))},maxCopies:copyCapacity(),pileReady:sceneKind==='head'&&budget>=headPointCount+96*1000,largeEnsembles:headPointBudget>=5*headPointCount,story:musicStory,profile:artProfile,grid:audibleFrame.grid,sceneEvents:()=>visualEvents(window.roomMusic,!!audioFrame.section),
       time:audibleFrame.time,track:trackThemeKey,motif:audioFrame.section?.motifId??audioFrame.section?.id??null,jump:audibleFrame.jump,effectAffinity:masterEffectAffinity,portraitOpticalBias:automaticPostSourceGrade()&&$('roomPalette').value==='auto'&&!introActive&&!passage&&!passageRecovery&&!sceneState.changing&&!paused&&!reduce&&!document.hidden&&!festivalLease,
       layers:ensemble.strength,abstract:Math.max(visual?.shape||0,celestial.amount),cloudReady:cloudGuard.status()!=='recovery',festivalLease});
@@ -1461,9 +1461,10 @@ async function loadScene(kind){
  // The primary subject is chosen before the first geometry sort, not after the face appears.
  paletteClock.reset();renderedDarkness=.86;presentedFade=[0,0];presentedPeel=0;peelHold=null;testPassageHoldUntil=0;openingSubject='head';publicCloudOpening=false;cloudFirstStarted=false;starterBridgeAge=0;openingBridgeProof=null;openingBridgeWait=0;
  if(!solo&&!reduce&&!manualMode&&!testRun&&requestedScene==='auto'){
-  // Normal playback begins in the actual room, not a compulsory head prelude.
-  openingSubject='room';introActive=false;introTime=INTRO_END;openingAge=INTRO_END+56;
-  sceneMixer.adopt('room',layouts.room,'auto');sceneState=sceneMixer.update(0);sceneKind='room';sceneMix=sceneState.values;subjectPose=headPose(0,sceneMix);
+  // Start in the existing cloud. Admit the first directed subject only after presentation.
+  openingSubject=chooseOpeningSubject();
+  sceneMixer.adopt('head',layouts.head,'auto');sceneState=sceneMixer.update(0);sceneKind='head';sceneMix=sceneState.values;subjectPose=headPose(0,sceneMix);
+  publicCloudOpening=true;cloudFirstStarted=true;
  }
  if(solo?.group){introTime=INTRO_END;openingAge=INTRO_END+40;}
  const entry=introActive?(isHead()?openingHeadView(0,INTRO_HOLD,INTRO_END,sceneMix[2]).eye:introStart):isHead()?[C[0],C[1]-Math.max(.82,3.05*sceneMix[2]),C[2]+.10*sceneMix[2]]:stations.seat.eye;const arrivalView=introActive?(isHead()?openingHeadView(0,INTRO_HOLD,INTRO_END,sceneMix[2]):{eye:introStart,forward:[0,-Math.cos(-.137),Math.sin(-.137)],fov:66}):null;const initial=openingCameraPose({arrivalView,entry,head:isHead(),seat:stations.seat,center:C,prop:objectFrame.slots.find(p=>p.solo&&p.opacity>.002)});camera.eye=initial.eye.slice();camera.target=initial.eye.slice();camera.yaw=camera.wantYaw=initial.yaw;camera.pitch=camera.wantPitch=initial.pitch;camera.fov=camera.wantFov=initial.fov;camera.station='seat';cameraMotion.reset();cameraIntent.reset();visibilityWatch.reset();if(probeFence){gl.deleteSync(probeFence);probeFence=null;}roomArrivalPose=null;sceneHandoff=objectShot=null;emptySorts=0;blankRecoveryUntil=0;

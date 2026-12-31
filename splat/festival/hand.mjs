@@ -1,4 +1,4 @@
-import {classicRenderer} from './classic.mjs?v=solstice40';
+import {classicRenderer} from './classic.mjs?v=solstice42';
 export async function loadHand(...args){const hand=await originalRenderer(...args);return {...hand,draw:classicRenderer(hand.draw,'hand')};}
 const SHA='8e1c0212dd4c78d290adf7485fe30418ad90230e62bd303937ab10ec66022cd3',W=640,H=432,P=7;
 const sourceOnly=false,build=()=>Object.assign(document.createElement('canvas'),{width:W,height:H});

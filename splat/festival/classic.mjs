@@ -2,7 +2,7 @@
 // Keep scan inputs, timing, dimensions and raw inspection witnesses intact.
 export function classicRenderer(draw, kind) {
  const url = new URL(globalThis.location?.href || 'http://localhost/');
- if (url.searchParams.get('retro') === '0' || (url.pathname.endsWith('/check.html') && url.searchParams.get('retro')!=='1')) return draw;
+ if (url.searchParams.get('retro') === '0') return draw;
  let small, output, sample, paint, failed = false;
  function release() {
   for (const canvas of [small, output]) if (canvas) canvas.width = canvas.height = 1;
@@ -10,7 +10,7 @@ export function classicRenderer(draw, kind) {
  }
  function present(image) {
   const {width:w,height:h} = image;
-  const tile = Math.max(1,Math.round(h/192));
+  const tile = Math.max(h>=240?2:1,Math.round(h/192));
   if (tile === 1 || !w) return image;
   if (!small) {
    small = document.createElement('canvas');

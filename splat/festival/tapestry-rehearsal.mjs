@@ -1,9 +1,9 @@
 // Isolated, silent rehearsal using the same captured scan sampler and
 // gardenBridge as automatic Splat. The check page alone owns scrub/play time.
-import {scan} from './scan.mjs?v=solstice40';
+import {scan} from './scan.mjs?v=solstice42';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import {roomQualityRequest,assessDirectFineRoom} from './room-quality.mjs?v=solstice36';
-import {gardenBridge} from './materials.mjs?v=solstice40';
+import {gardenBridge} from './materials.mjs?v=solstice42';
 // Keep the source camera and widen only the vertical lens on narrow screens.
 // The original 50 degree view spans a Ball about 0.56 frame heights across.
 export function ballFov(w,h){

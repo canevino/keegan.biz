@@ -17,7 +17,7 @@ test('Classic grid includes faces and preserves raw inspection',()=>{
 test('Original mode and inspection bypass the canvas pass',()=>{
  const draw=()=>({width:640,height:400});
  try {
-  for (const path of ['?retro=0','check.html']) {
+  for (const path of ['?retro=0','check.html?retro=0']) {
    globalThis.location={href:'https://example.org/splat/'+path};
    assert.equal(classicRenderer(draw,'study'),draw);
   }
@@ -52,7 +52,7 @@ test('Classic module pins match the shipped files',()=>{
  const manifest=JSON.parse(read('build-manifest.json'));
  for(const path of ['engine/scene.js','engine/shaders.js','festival/classic.mjs','scene.js','launch.mjs','festival/objects.mjs','festival/scan.mjs']){
   const pin=manifest.probe.find(row=>row.path===path);
-  assert.equal(pin.url,path+(path.startsWith('festival/')?'?v=solstice40':'?v=solstice41'));
+  assert.equal(pin.url,path+(path==='engine/shaders.js'?'?v=solstice41':'?v=solstice42'));
   assert.equal(pin.sha256,createHash('sha256').update(read(path)).digest('hex'));
  }
 });

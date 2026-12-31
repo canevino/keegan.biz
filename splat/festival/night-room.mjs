@@ -58,10 +58,14 @@ export function createNightRoom(factory=()=>document.createElement('canvas')){
  const withdraw=(.08-.04*finalPrint)*smooth(50,60,elapsed);if(withdraw>0){g.globalAlpha=withdraw;g.fillStyle='#'+roomYarns[0];g.fillRect(0,0,w,h);g.globalAlpha=1;}
  // Let the moving V39 scan take over from the textile passage.
  if(elapsed>40){
-  g.globalAlpha=.38*smooth(40,49,elapsed);
+  g.globalAlpha=.18*smooth(40,49,elapsed);
   g.drawImage(small,0,0,w,h);
   g.globalAlpha=1;
  }
+ // Keep a quiet, navy field behind the stitched digits as the camera moves.
+ const shade=g.createLinearGradient(0,0,0,h*.49);
+ shade.addColorStop(0,'rgba(8,18,38,.62)');shade.addColorStop(.54,'rgba(8,18,38,.34)');shade.addColorStop(1,'rgba(8,18,38,0)');
+ g.fillStyle=shade;g.fillRect(0,0,w,h*.49);
  return {canvas:out,sourceGain:gain,sourceWeight:sourceWeight/(small.width*small.height),dither,ascii,jersey,registration,relief,sourceOnly:true};}
  return {render,reset(){state=null;previous=null;}};
 }

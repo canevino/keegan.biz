@@ -1,4 +1,4 @@
-import {createBallDrop} from './ball-drop.mjs?v=solstice38';
+import {createBallDrop} from './ball-drop.mjs?v=solstice42';
 export function createBallProvider({cpuJersey=false}={}){
  const a=new Map(),loading=new Map();let retired=false;const mode=(w,h)=>w>=h?'desktop':'portrait';
  return {async ensure(w,h){let m=mode(w,h);if(retired)throw Error('Ball provider retired');if(a.has(m))return;

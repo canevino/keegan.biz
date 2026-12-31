@@ -1,4 +1,4 @@
-import {classicRenderer} from './classic.mjs?v=solstice40';
+import {classicRenderer} from './classic.mjs?v=solstice42';
 export async function loadObject(...args){return classicRenderer(await originalRenderer(...args),'study');}
 import {prepareLegacyProjection,renderLegacyProjection} from "./legacy-study-projection.mjs?v=solstice33";
 import {wrapStudyComposition} from './study-composition.mjs?v=solstice38';

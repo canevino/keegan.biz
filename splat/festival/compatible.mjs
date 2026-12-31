@@ -1,8 +1,8 @@
 import {createSourceHandoff} from './source-handoff.mjs?v=solstice36';
 // Independent of GL, the sort worker and the main scene's memory allocations.
-import {install} from './player.mjs?v=solstice40';
-import {loadObject,objectNames} from './objects.mjs?v=solstice40';
-import {createStudyTreatmentSelector,studyInteriorFor} from '../engine/composition.js?v=solstice38';
+import {install} from './player.mjs?v=solstice42';
+import {loadObject,objectNames} from './objects.mjs?v=solstice42';
+import {createStudyTreatmentSelector,studyInteriorFor} from '../engine/composition.js?v=solstice42';
 const interiors=new Set(['mansion','berlin','church','interior','tower']);
 // Lightweight mode has no authenticated audio controls. Honor the same
 // treatment selector and fair, source-presented bag, without fake music.
@@ -33,14 +33,14 @@ export function start(){
  const link=document.createElement('a');const url=new URL(location.href);url.searchParams.delete('safe');link.href=url.href;link.textContent='Full player';bar.append(link);document.body.append(bar);
  const c=by('view'),g=c.getContext('2d',{alpha:false}),hold=document.createElement('canvas'),hg=hold.getContext('2d');
  const treatment=createStudyTreatmentSelector(),bag=createCompatibleBag(objectNames),exchange=createSourceHandoff(),studyOnly=new URLSearchParams(location.search).get('studyOnly')==='1';
- const special=['ball-tapestry','room-tapestry','hand'],specialBag=createCompatibleBag(special);
+ const special=['ball-tapestry','room-tapestry'],specialBag=createCompatibleBag(special);
  const button=(text,click)=>{const b=document.createElement('button');b.textContent=text;b.onclick=click;bar.append(b);return b};
  let paused=false,acceptedCount=0,force=false;
  const pause=button('Pause',()=>{paused=!paused;pause.textContent=paused?'Play':'Pause'});
  button('Next',()=>{force=true;paused=false;pause.textContent='Pause';});
  const loadSpecial=async name=>{
-  if(name==='hand'){const h=await (await import('./hand.mjs?v=solstice40')).loadHand();const f=t=>h.draw(t);f.dispose=()=>h.dispose?.();return f;}
-  return (await import('./tapestry-rehearsal.mjs?v=solstice40')).createTapestryRehearsal(name==='ball-tapestry'?'ball':'room');
+  if(name==='hand'){const h=await (await import('./hand.mjs?v=solstice42')).loadHand();const f=t=>h.draw(t);f.dispose=()=>h.dispose?.();return f;}
+  return (await import('./tapestry-rehearsal.mjs?v=solstice42')).createTapestryRehearsal(name==='ball-tapestry'?'ball':'room');
  };
  let active=null,pending=null,nextId=0,last=-Infinity,retryAt=0;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');

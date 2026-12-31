@@ -1,14 +1,14 @@
 // Source-owned visual coda only; caller owns time and verifies the native final presentation.
 // Room and ball share one impulse. The shell and stitch chart have independent timelines.
 import {makeJerseyAtlas} from '../nye-preview/jersey-atlas.js';
-import {yearTargetCells} from './numerals.mjs?v=solstice33';
+import {yearTargetCells} from './numerals.mjs?v=solstice42';
 import {nightPalette,yearPalette} from '../nye-preview/night-palette.mjs';
 import {createVideoTapestry} from '../nye-preview/video-tapestry.mjs?v=solstice36';
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=(a,b,t)=>{let u=clamp((t-a)/(b-a));return u*u*(3-2*u)},hash=(x,y)=>{let u=Math.sin(x*12.9898+y*78.233)*43758.5453;return u-Math.floor(u)};
 export const CODA_DURATION=168.2;
 // Keep every edge of the recorded field in view throughout the show.
 export function footageFocus(){return {zoom:1,zoomY:1,anchorY:.5}}
-export function codaPlan(t){return Object.freeze({time:t,scatter:0,burst:clamp(t/2.5),yearOpacity:clamp((t-.85)/1.8)*clamp((7.85-t)/1.8),footageOpacity:smooth(4.8,7.85,t),...footageFocus(t)});}
+export function codaPlan(t){return Object.freeze({time:t,scatter:0,burst:clamp(t/2.5),yearOpacity:smooth(.64,2.55,t)*(1-smooth(5.85,7.85,t)),footageOpacity:smooth(4.4,7.45,t),...footageFocus(t)});}
 export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=()=>document.createElement('canvas')}={}){
  let C=null,video=videoFactory(factory),key='',captured=false,sourceCells=null;
  const make=(w,h)=>{let c=factory();c.width=w;c.height=h;return c;};
@@ -98,7 +98,7 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
  function roomBurst(g,t){
   if(t>=2.5)return 0;
   const {w,h,room,stars,b}=C;
-  const cover=1-smooth(0,stars.length ? .24 : .48,t);
+  const cover=1-smooth(0,stars.length ? .45 : .62,t);
   g.save();
   if(cover){g.globalAlpha=cover;g.drawImage(room,0,0);}
   const gravity=Math.min(w,h)*.17;
@@ -185,7 +185,7 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
    for(const c of C.threads)if(c.reveal<=plan.yearOpacity)
     drawYearCell(g,C.yarn,c,c.left,c.top,C.yarn.tileWidth);
   }
-  return {canvas:C.canvas,phase:t<.85?'shell':t<7.85?'knit year':t<30?'full-field ASCII fireworks':'planned source optical afterglow',sourceTime:frame.sourceTime,weights:v.weights,geometry:v.geometry,plan,sourceCoverage:Math.max(roomCoverage,coverage),fragmentCount:t<2.5?C.stars?.length??0:0,sourceFragments:C.stars?.length??0,particles,sourceCells:sourceCells.length,yearCells:C.yearCells,yearBounds:C.yearBounds,captured};
+  return {canvas:C.canvas,phase:t<.64?'shell':t<7.85?'knit year':t<30?'full-field ASCII fireworks':'planned source optical afterglow',sourceTime:frame.sourceTime,weights:v.weights,geometry:v.geometry,plan,sourceCoverage:Math.max(roomCoverage,coverage),fragmentCount:t<2.5?C.stars?.length??0:0,sourceFragments:C.stars?.length??0,particles,sourceCells:sourceCells.length,yearCells:C.yearCells,yearBounds:C.yearBounds,captured};
  }
  return {render,keepRoom(w,h,b,image,source){setup(w,h,b);C.room=make(w,h);C.room.getContext("2d").drawImage(image,0,0);C.stars=projectRoom(source)},warmFootage(w,h,frame,b){if(!frame||!captured)return false;const r=render(w,h,.95,frame,b);if(!r)return false;r.canvas.getContext('2d').getImageData(0,0,w,h);return video.prewarmPrint(w,h,[nightPalette('midnight')[0],'dca194','aac5e6','e9c780','94c5ad','f6e6be']);},prime(w,h,b,frame){setup(w,h,b);return capture(frame);},reset(){C=null;captured=false;key='';sourceCells=null;video.reset();}};
 }

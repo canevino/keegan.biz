@@ -1,4 +1,4 @@
-import {classicRenderer} from './classic.mjs?v=solstice40';
+import {classicRenderer} from './classic.mjs?v=solstice42';
 export async function scan(...args){const draw=await originalRenderer(...args);return args[1]?.rawDisplay?draw:classicRenderer(draw,'scan');}
 import '../engine/geometry-kernel.js?v=r5-35a195a294ac';
 import {points} from './decode.mjs';

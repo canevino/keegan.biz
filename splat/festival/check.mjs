@@ -1,6 +1,6 @@
 import {renderLoadMode,setRenderLoadMode} from '../engine/root-quality.mjs?v=solstice36';
-import {objectNames,loadObject} from './objects.mjs?v=solstice40';
-import {garden,knit} from './materials.mjs?v=solstice40';
+import {objectNames,loadObject} from './objects.mjs?v=solstice42';
+import {garden,knit} from './materials.mjs?v=solstice42';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import {roomLooks} from '../engine/lighting.js?v=solstice11';
 const $=s=>document.getElementById(s),menu=$('scene'),seek=$('seek'),light=$('light'),note=$('note'),c=$('canvas'),g=c.getContext('2d');
@@ -26,9 +26,9 @@ async function setup(){
  if(nye){
   const load=$('renderLoad');load.hidden=false;load.value=renderLoadMode(params);load.onchange=()=>{history.replaceState(null,'',setRenderLoadMode(load.value));note.textContent=load.value==='reduced'?'Reduced: smaller buffers and legacy room.':'High-detail room preferred.';};
   for(const id of ['pause','seek','elapsed','next'])$(id).hidden=true;
-  const {install}=await import('./player.mjs?v=solstice40');
+  const {install}=await import('./player.mjs?v=solstice42');
   // A rehearsal must not expose the year before the reveal.
-  const {createNumeralPainter}=await import('./numerals.mjs?v=solstice33');
+  const {createNumeralPainter}=await import('./numerals.mjs?v=solstice42');
   const preview=createNumeralPainter();
   function poster(){
    const w=c.width=Math.max(420,Math.min(1440,innerWidth)),h=c.height=Math.max(340,Math.round(w*innerHeight/innerWidth));
@@ -44,12 +44,12 @@ async function setup(){
   return
  }
  let draw,phaseAt=null;
- if(sourceTapestry){const {createTapestryRehearsal,tapestryPhase}=await import('./tapestry-rehearsal.mjs?v=solstice40');draw=await createTapestryRehearsal(name==='room-tapestry'?'room':'ball');phaseAt=tapestryPhase;}
+ if(sourceTapestry){const {createTapestryRehearsal,tapestryPhase}=await import('./tapestry-rehearsal.mjs?v=solstice42');draw=await createTapestryRehearsal(name==='room-tapestry'?'room':'ball');phaseAt=tapestryPhase;}
  else if(objectNames.includes(name))draw=await loadObject(name,{interiorPassage:mansionInterior});
- else if(name==='hand'){const hand=await (await import('./hand.mjs?v=solstice40')).loadHand();draw=t=>hand.draw(t)}
+ else if(name==='hand'){const hand=await (await import('./hand.mjs?v=solstice42')).loadHand();draw=t=>hand.draw(t)}
  else if(name==='tapestry')draw=await garden();
  else{
-  const {scan}=await import('./scan.mjs?v=solstice40'),requestFine=name==='room'&&renderLoadMode(params)!=='reduced'&&params.get('safe')!=='1';
+  const {scan}=await import('./scan.mjs?v=solstice42'),requestFine=name==='room'&&renderLoadMode(params)!=='reduced'&&params.get('safe')!=='1';
   let render=await scan('room',{fineRoom:requestFine,density:[1,2,3].includes(+params.get('roomDensity'))?+params.get('roomDensity'):null,reducedRoomCulling:renderLoadMode(params)==='reduced'||params.get('safe')==='1'}),recovering=false,lastFrame=null;
   const stitch=name==='stitch'?await knit():null;
   if(requestFine){const badge=$('roomQuality');badge.hidden=false;badge.textContent=render.gaussian?'High detail · V39':'Legacy source';badge.title=render.gaussian?render.sourceRows.toLocaleString()+' original rows '+(render.sourceStep===1?'(full density)':'(sampled)'):'Legacy source';}
