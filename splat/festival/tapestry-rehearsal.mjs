@@ -1,9 +1,9 @@
 // Isolated, silent rehearsal using the same captured scan sampler and
 // gardenBridge as automatic Splat. The check page alone owns scrub/play time.
-import {scan} from './scan.mjs?v=solstice20';
+import {scan} from './scan.mjs?v=solstice34';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import {roomQualityRequest,assessDirectFineRoom} from './room-quality.mjs?v=solstice22';
-import {gardenBridge} from './materials.mjs?v=solstice33';
+import {gardenBridge} from './materials.mjs?v=solstice34';
 export const tapestryDuration=38;
 export function tapestryPhase(t){
  const u=Math.max(0,Math.min(1,t/tapestryDuration));
@@ -30,7 +30,7 @@ export async function createTapestryRehearsal(kind){
   quality={request,mode:result.accepted?'fine':'legacy',reason:result.reason,samples:result.samples};
   if(!result.accepted){render.dispose?.();render=await scan('room',{fineRoom:false});}
  }else if(request==='auto')quality.reason='fine-source-unavailable';
- const plan={id:kind==='room'?41001:41002,bridge:kind==='room'?'room-knit':'object-knit',bridgeSource:kind,gardenSeed:kind==='room'?128:82,gardenCycle:0,gardenDwell:tapestryDuration,pressure:.48,thread:.7};
+ const plan={id:kind==='room'?41001:41002,bridge:kind==='room'?'room-knit':'object-knit',bridgeSource:kind,gardenSeed:kind==='room'?128:82,gardenCycle:0,gardenDwell:tapestryDuration,materialDuration:tapestryDuration,pressure:.48,thread:.7};
  let sourceKey='';
  function take(w,h,seconds,key){const r=renderSource(render,w,h,seconds);source.width=r.W;source.height=r.H;sx.fillStyle='#000';sx.fillRect(0,0,r.W,r.H);sx.drawImage(r.image,0,0,r.W,r.H);sourceKey=key;}
  // Materialize a genuine first source so later optional failures never need
@@ -46,7 +46,7 @@ export async function createTapestryRehearsal(kind){
     pending=scan('room',{fineRoom:false}).then(next=>{render=next;sourceKey='';quality={...quality,mode:'legacy',reason:'fine-runtime-fallback'};draw.roomQuality=Object.freeze(quality)}).catch(err=>{failedRecovery=true;quality={...quality,mode:'held',reason:'source-recovery-failed'};draw.roomQuality=Object.freeze(quality);console.warn(err)}).finally(()=>pending=null);
    }
   }
-  return bridge(64*u,w,h,source,{...plan,materialProgress:u});
+  return bridge(tapestryDuration*u,w,h,source,{...plan,materialProgress:u});
  };
  draw.roomQuality=Object.freeze(quality);return draw;
 }

@@ -30,8 +30,10 @@ export function wrapStudyComposition(name,draw){
  function prepare(w,h){if(W===w&&H===h)return;W=w;H=h;for(const c of [out,ink,near,far,edges]){c.width=w;c.height=h;}src=ig.createImageData(w,h);nearData=ng.createImageData(w,h);farData=fg.createImageData(w,h);edgeData=eg.createImageData(w,h);owned=new Uint8Array(w*h);}
  function composed(t,w,h,source,lease){
   if(retired)throw Error('Study composition retired');
-  const frame=draw(t,w,h,source,lease),p=compositionPlan(name,t,lease);
-  if(p.e<=.0001)return frame;
+  composed.studyPresentation=null;
+  const frame=draw(t,w,h,source,lease),p=compositionPlan(name,t,lease),direct=draw.studyPresentation;
+  const mark=(layout,image=out)=>{if(p.e>=.60)composed.studyPresentation={layout,canvas:image};return image;};
+  if(p.e<=.0001){if(direct?.canvas===frame&&direct.layout==='interior')composed.studyPresentation=direct;return frame;}
   const v=draw.sourceWitness?.();if(!v?.raw||!v?.treated||v.raw.width!==frame.width||v.raw.height!==frame.height||v.treated.width!==frame.width||v.treated.height!==frame.height)return frame;
   prepare(frame.width,frame.height);const raw=v.raw.data,shown=v.treated.data,N=W*H,isOpaque=v.backgroundWord!==undefined,words=isOpaque?new Uint32Array(raw.buffer,raw.byteOffset,N):null;
   const a=src.data,n=nearData.data,f=farData.data,edge=edgeData.data,depth=v.depth;let x0=W,x1=-1,y0=H,y1=-1,minD=Infinity,maxD=-Infinity;
@@ -48,7 +50,7 @@ export function wrapStudyComposition(name,draw){
     const k=i*4,q=amount*(1-smooth(farGate,.70,clamp((depth[i]-minD)/(maxD-minD))));
     for(let j=0;j<3;j++)a[k+j]=Math.round(shown[k+j]+(raw[k+j]-shown[k+j])*q);
    }
-   ig.putImageData(src,0,0);g.globalAlpha=1;g.fillStyle=v.background||'#0b0910';g.fillRect(0,0,W,H);g.drawImage(ink,0,0);return out;
+   ig.putImageData(src,0,0);g.globalAlpha=1;g.fillStyle=v.background||'#0b0910';g.fillRect(0,0,W,H);g.drawImage(ink,0,0);return mark("interior");
   }
   if(p.layout==='masonry-plate'){
    // Restrained relief plate on genuine stone: local captured luminance seam
@@ -68,7 +70,7 @@ export function wrapStudyComposition(name,draw){
     factor=lease?.studyTreatment?.scale??1,s=1+p.e*(Math.min(singleCap*factor,fit*p.zoom)-1);
    const ax=cx+p.e*(centerX-cx+biasX*.55),ay=cy+p.e*(centerY-cy+biasY*.45);
    g.imageSmoothingEnabled=false;g.globalAlpha=1;g.fillStyle=v.background||'#0b0910';g.fillRect(0,0,W,H);
-   g.drawImage(ink,Math.round(ax-cx*s),Math.round(ay-cy*s),Math.round(W*s),Math.round(H*s));return out;
+   g.drawImage(ink,Math.round(ax-cx*s),Math.round(ay-cy*s),Math.round(W*s),Math.round(H*s));return mark("single");
   }
 
   g.imageSmoothingEnabled=false;g.globalAlpha=1;g.drawImage(frame,0,0);if(p.e<.02)return out;
@@ -77,7 +79,8 @@ export function wrapStudyComposition(name,draw){
   const drawAt=(im,scale,x,y,opacity=1)=>{g.globalAlpha=p.e*opacity;g.drawImage(im,Math.round(x-cx*scale),Math.round(y-cy*scale),Math.round(W*scale),Math.round(H*scale));};
   const centerX=W*.5,centerY=H*.5,fit=Math.min(W/Math.max(1,bw),H/Math.max(1,bh));
   const biasX=W*(p.x+.038*p.turn),biasY=H*(p.y+.026*p.drift);
-  if(p.layout==='textile-plate'){
+  let actualLayout='orbit';
+  if(p.layout==='textile-plate'){actualLayout='textile-plate';
    // One actual silhouette, then one expanding source-detail aperture. Spatial
    // motion and aperture geometry replace double-exposed/fading coat copies.
    const u=t/26,detail=pulse(.16,.38,.65,.89,u),macro=pulse(.48,.69,.77,.94,u),horizontal=W>=H||p.variant===1,side=p.variant===2?1:-1,split=horizontal?W:H,other=horizontal?H:W,
@@ -91,23 +94,23 @@ export function wrapStudyComposition(name,draw){
     g.save();g.beginPath();if(horizontal)g.rect(clipLo,pad,Math.max(1,clipHi-clipLo),H-2*pad);else g.rect(pad,clipLo,W-2*pad,Math.max(1,clipHi-clipLo));g.clip();
     g.fillStyle=v.background||'#0b0910';g.fillRect(0,0,W,H);opaqueAt(ink,target,dx+(cx-ax)*target,dy+(cy-ay)*target);g.restore();
    }
-  }else if(p.layout==='ceramic-arc'){
+  }else if(p.layout==='ceramic-arc'){actualLayout='ceramic-arc';
    // One actual ceramic vessel, not a duplicate small object over blown-up crop.
    // Alternate the true source whole silhouette and single close glaze/rim.
    const u=t/26,focus=pulse(.12,.35,.64,.91,u),fullFit=Math.min(W*.88/bw,H*.88/bh),targetScale=Math.min(3.7,fullFit*(.86+focus*Math.max(.35,p.zoom-.35))),scale=1+p.e*(targetScale-1),ax=x0+bw*(.40+.10*p.variant+.09*p.turn),ay=y0+bh*(.29+.13*p.variant),shift=focus*p.e,
     dx=cx+p.e*(centerX-cx)+(cx-ax)*scale*shift+W*.055*p.turn*p.e,dy=cy+p.e*(centerY-cy)+(cy-ay)*scale*shift;
    g.globalAlpha=1;g.fillStyle=v.background||'#0b0910';g.fillRect(0,0,W,H);g.drawImage(ink,Math.round(dx-cx*scale),Math.round(dy-cy*scale),Math.round(W*scale),Math.round(H*scale));
-  }else if(p.layout==='macro'){
+  }else if(p.layout==='macro'){actualLayout='macro';
    // Extreme source close-up. Slow scan along composition, not whole object wobble.
    const s=1+p.e*(Math.min(4,fit*p.zoom)-1),direction=p.variant===2?-1:1;
    drawAt(ink,s,centerX+p.e*(biasX+W*.20*p.turn*direction),centerY+p.e*(biasY+H*.15*p.drift),1);
-  }else if(p.layout==='masonry-plate'){
+  }else if(p.layout==='masonry-plate'){actualLayout='masonry-plate';
    // A genuine wall surface, first seen at slab scale, then one full
    // continuous stone-detail crop. No duplicate/cross-faded raster object.
    const u=t/26,detail=pulse(.10,.42,.67,.93,u),fitS=Math.min(W*.91/bw,H*.81/bh),s=1+p.e*(Math.min(3.4,fitS*(.90+1.45*detail))-1),ax=x0+bw*(.46+.12*p.turn),ay=y0+bh*(.48+.10*p.variant),
     dx=cx+p.e*(centerX-cx)+(cx-ax)*s*p.e*detail,dy=cy+p.e*(centerY-cy)+(cy-ay)*s*p.e*detail;
    g.globalAlpha=1;g.fillStyle=v.background||'#0b0910';g.fillRect(0,0,W,H);g.drawImage(ink,Math.round(dx-cx*s),Math.round(dy-cy*s),Math.round(W*s),Math.round(H*s));
-  }else if(p.layout==='growth-ring'){
+  }else if(p.layout==='growth-ring'){actualLayout='growth-ring';
    // One opaque actual stump plus controlled source-bound contour traces.
    // Keep the wood's distinctive radial expansion, avoid double-exposed
    // trunk during the return to original dimensions.
@@ -115,7 +118,7 @@ export function wrapStudyComposition(name,draw){
    g.globalAlpha=1;g.fillStyle=v.background||'#0b0910';g.fillRect(0,0,W,H);
    edge.fill(0);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!owned[i]||owned[i-1]&&owned[i+1]&&owned[i-W]&&owned[i+W])continue;const k=i*4;edge[k]=a[k];edge[k+1]=a[k+1];edge[k+2]=a[k+2];edge[k+3]=a[k+3];}eg.putImageData(edgeData,0,0);
    for(let j=3;j>=1;j--){g.globalAlpha=e*(.22-.035*j);opaqueAt(edges,s*(1+e*j*.065),dx,dy);}g.globalAlpha=1;opaqueAt(ink,s,dx,dy);
-  }else if(p.layout==='lens-plate'){
+  }else if(p.layout==='lens-plate'){actualLayout='lens-plate';
    // One authentic signal lamp. Optical scale and lens-position macro are
    // separate from the hammer's mechanical shear. No repeated panel copies.
    const u=t/26,focus=pulse(.12,.36,.66,.92,u),glance=pulse(.25,.43,.70,.91,u),
@@ -128,7 +131,7 @@ export function wrapStudyComposition(name,draw){
    // lamps. Every source row is presented once and no off-source pigment.
    const drift=p.e*focus*(genre==='rank'?1:genre==='glyphPrint'?.65:.25),cell=Math.max(2,Math.round(H*.016));
    for(let y=y0;y<=y1;y+=cell){const hh=Math.min(cell,y1-y+1),local=(y-y0+hh*.5)/bh,slip=drift*W*.036*Math.sin(local*Math.PI*2+u*Math.PI*2)*Math.sin(Math.PI*local),fromY=Math.round(oy+y*s),toY=Math.round(oy+(y+hh)*s);if(toY>fromY)g.drawImage(ink,x0,y,bw,hh,Math.round(ox+x0*s+slip),fromY,Math.max(1,Math.round(bw*s)),toY-fromY);}
-  }else if(p.layout==='press-plate'){
+  }else if(p.layout==='press-plate'){actualLayout='press-plate';
    // The genuine industrial press is a single measured silhouette. A moving
    // coherent shear front through its own courses replaces generic triptychs;
    // the whole tool remains an anchor while its existing material is impressed.
@@ -137,7 +140,7 @@ export function wrapStudyComposition(name,draw){
     pitch=Math.max(2,Math.round(bh/(genre==='glyphPrint'?22:genre==='rank'?11:16))),wave=.12+.76*smooth(.10,.92,u),amplitude=p.e*stroke*W*(genre==='rank'?.115:genre==='glyphPrint'?.065:.038);
    g.globalAlpha=1;g.fillStyle=v.background||'#0b0910';g.fillRect(0,0,W,H);
    for(let y=y0;y<=y1;y+=pitch){const hh=Math.min(pitch,y1-y+1),local=(y-y0+hh*.5)/bh,front=Math.tanh((local-wave)*7),slip=amplitude*front*Math.sin(Math.PI*local),fromY=Math.round(oy+y*s),toY=Math.round(oy+(y+hh)*s);if(toY>fromY)g.drawImage(ink,x0,y,bw,hh,Math.round(ox+x0*s+slip),fromY,Math.max(1,Math.round(bw*s)),toY-fromY);}
-  }else if(p.layout==='register'){
+  }else if(p.layout==='register'){actualLayout='register';
    // Editorial broken plate: cropped repeated impressions of the current
    // source projected view. No false claim of different camera viewpoints.
    const vertical=p.variant!==1,count=p.variant===2?4:3,span=vertical?W:H;
@@ -148,7 +151,7 @@ export function wrapStudyComposition(name,draw){
     const y=vertical?centerY+p.e*(biasY+H*.14*shift):centerY+p.e*(biasY+H*(shift*.24+.06*p.drift));
     drawAt(ink,s,x,y);g.restore();
    }
-  }else if(p.layout==='passage'&&maxD-minD>.001&&depth&&!isOpaque){
+  }else if(p.layout==='passage'&&maxD-minD>.001&&depth&&!isOpaque){actualLayout='passage';
    // Split only actual front/back visible depth bands, move at different
    // screen scales to create source-derived parallax; no filled wall/geometry.
    n.fill(0);f.fill(0);const split=minD+(maxD-minD)*(.55+.13*p.turn);
@@ -157,14 +160,14 @@ export function wrapStudyComposition(name,draw){
    const s=1+p.e*(Math.min(3.3,fit*p.zoom)-1);
    drawAt(far,s,centerX+p.e*(biasX-W*.055*p.turn),centerY+p.e*biasY,.84);
    drawAt(near,s*(1+.31*p.e),centerX+p.e*(biasX+W*.17*p.turn),centerY+p.e*(biasY+H*.08*p.drift),1);
-  }else if(p.layout==='offset'){
+  }else if(p.layout==='offset'){actualLayout='offset';
    // Large asymmetric detail, then a small distinct second impression drawn
    // from the identical current source; a deliberate broad rest on one side.
    const s=1+p.e*(Math.min(2.85,fit*p.zoom)-1);
    drawAt(ink,s,centerX+p.e*biasX*1.65,centerY+p.e*biasY,1);
    const small=Math.max(.25,fit*.42),side=p.x<0?1:-1;
    drawAt(ink,small,centerX+side*W*.34,centerY-H*(.22+.06*p.drift),.76);
-  }else if(p.layout==='contour'){
+  }else if(p.layout==='contour'){actualLayout='contour';
    // Extract actual sample-support boundary, never generated geometry.
    edge.fill(0);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!owned[i]||owned[i-1]&&owned[i+1]&&owned[i-W]&&owned[i+W])continue;const k=i*4;edge[k]=a[k];edge[k+1]=a[k+1];edge[k+2]=a[k+2];edge[k+3]=a[k+3];}
    eg.putImageData(edgeData,0,0);const s=1+p.e*(Math.min(3.1,fit*p.zoom)-1);
@@ -176,7 +179,7 @@ export function wrapStudyComposition(name,draw){
    const s=1+p.e*(Math.min(1.24,fit*.94)-1);
    drawAt(ink,s,centerX,centerY,1);
   }
-  g.globalAlpha=1;return out;
+  g.globalAlpha=1;return mark(actualLayout);
  }
  composed.dispose=()=>{if(retired)return;retired=true;draw.dispose?.();src=nearData=farData=edgeData=owned=null;for(const c of [out,ink,near,far,edges])c.width=c.height=1;};
  return composed;

@@ -1,11 +1,40 @@
 import {points} from './decode.mjs';
 import {lightUniforms,roomLightGLSL,lightFrame,roomLooks} from '../engine/lighting.js';
 export const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
-export async function scan(name,{fineRoom=false}={}){
+// Reduced legacy room only. Conservative axis-aligned bounds over
+// contiguous original submitted rows. Retain every chunk with any possible
+// raster reach, and preserve original row order/ranges; never alter a point.
+function sourceChunks(data,block=512){
+ const chunks=[];for(let first=0,N=data.length/8;first<N;first+=block){
+  const count=Math.min(block,N-first),lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];let finite=true;
+  for(let i=first;i<first+count;i++)for(let j=0;j<3;j++){const v=data[i*8+j];if(!Number.isFinite(v))finite=false;else{lo[j]=Math.min(lo[j],v);hi[j]=Math.max(hi[j],v)}}
+  chunks.push({first,count,finite,mid:lo.map((v,j)=>(v+hi[j])/2),ext:lo.map((v,j)=>(hi[j]-v)/2)});
+ }return chunks;
+}
+function visibleRanges(chunks,eye,F,R,U,w,h,lensY){
+ const lensX=lensY*h/w,mx=1+16/w,my=1+16/h;
+ const plane=(D,s,k)=>D.map((v,j)=>s*v*k-F[j]*(D===R?mx:my));
+ const planes=[plane(R,1,lensX),plane(R,-1,lensX),plane(U,1,lensY),plane(U,-1,lensY)];
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],abs=v=>v.map(Math.abs),absF=abs(F),ab=planes.map(abs);let range=null,out=[],rows=0;
+ for(const c of chunks){
+  let keep=true;
+  if(c.finite){
+   const d=c.mid.map((v,j)=>v-eye[j]);
+   // Entire chunk behind the view, or beyond a single expanded clip plane.
+   // 16px NDC margin exceeds the maximum 14px GL point diameter; small
+   // numeric margin retains borderline float32 centers conservatively.
+   if(dot(d,F)+dot(c.ext,absF)<-1e-4)keep=false;
+   else for(let j=0;j<planes.length;j++)if(dot(d,planes[j])-dot(c.ext,ab[j])>1e-4){keep=false;break;}
+  }
+  if(!keep){range=null;continue}rows+=c.count;
+  if(range&&range.first+range.count===c.first)range.count+=c.count;else{range={first:c.first,count:c.count};out.push(range);}
+ }return {ranges:out,rows};
+}
+export async function scan(name,{fineRoom=false,reducedRoomCulling=false}={}){
  const safe=new URLSearchParams(location.search).get('safe')==='1';
  if(name==='room'&&!safe&&fineRoom){try{return await (await import('./room-gaussian.mjs?v=solstice20')).gaussianRoom();}catch(e){console.warn('Room Gaussian unavailable',e);}}
  const view=canvas(1,1),g=!safe&&view.getContext('webgl2',{preserveDrawingBuffer:false,antialias:false});
- const data=await points(name);
+ const data=await points(name),chunks=name==='room'&&reducedRoomCulling===true?sourceChunks(data):null;
  const backup=async()=> Object.assign((await import("./software.mjs")).project(data,name==="room"),{software:true});
  if(!g)return backup();
  try{
@@ -32,7 +61,7 @@ export async function scan(name,{fineRoom=false}={}){
  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,data,g.STATIC_DRAW);
  for(const [i,k] of ['pos','ink'].entries()){const a=g.getAttribLocation(p,k);g.enableVertexAttribArray(a);g.vertexAttribPointer(a,4,g.FLOAT,false,32,i*16)}
  const locations=new Map();const u=k=>{if(!locations.has(k))locations.set(k,g.getUniformLocation(p,k));return locations.get(k)};g.enable(g.DEPTH_TEST);
- return (w,h,eye,F,fov=60,light=-1,spread=name==='room'?4.6:3.2,crop=null)=>{
+ let lastCull=null;const render=(w,h,eye,F,fov=60,light=-1,spread=name==='room'?4.6:3.2,crop=null)=>{
  if(g.isContextLost())throw Error('Scan context lost');
  const b=crop?.size,tw=b??w,th=b??h;
  if(view.width!==tw||view.height!==th){view.width=tw;view.height=th}
@@ -44,6 +73,8 @@ export async function scan(name,{fineRoom=false}={}){
  g.uniform4f(u('lens'),y*h/w,y,h*y/2,0);g.uniform1f(u('spread'),spread);g.uniform1i(u('lit'),light>=0);
  if(light>=0){const a=roomLooks[light],q=lightFrame({room:a.gain,ambient:[a.ambient,0],head:Array(7).fill(0)},{},{neutral:true});
  for(const [k,v] of Object.entries({Pos:q.positions,Axis:q.axes,Plane:q.planes,Energy:q.room}))g.uniform4fv(u('roomLight'+k+'[0]'),v);g.uniform2fv(u('relightAmbient'),q.ambient)}
- g.drawArrays(g.POINTS,0,data.byteLength/32);return view}
+ if(chunks&&!crop){const selected=visibleRanges(chunks,eye,F,R,U,w,h,y);for(const q of selected.ranges)g.drawArrays(g.POINTS,q.first,q.count);lastCull={rows:selected.rows,total:data.length/8,drawCalls:selected.ranges.length};}
+ else {g.drawArrays(g.POINTS,0,data.byteLength/32);lastCull={rows:data.length/8,total:data.length/8,drawCalls:1};}return view};
+ render.roomCull=()=>lastCull;return render;
  }catch(e){console.warn(e);return backup()}
 }

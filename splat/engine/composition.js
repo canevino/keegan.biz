@@ -10,6 +10,13 @@ const laneTargets={portrait:[.85,.34,.53,.80,.85,.56],ensemble:[.42,.18,.25,.78,
 const eventFamily={drop:['geometry','spatial','ensemble','optics'],buildup:['celestial','ensemble','geometry'],resolution:['portrait','cloud','celestial'],section:['spatial','ensemble','celestial'],rise:['geometry','ensemble','celestial'],harmony:['celestial','portrait','peel'],'instrument-in':['ensemble','geometry','optics'],'instrument-out':['portrait','cloud'],'layer-in':['geometry','optics'],'layer-out':['portrait','cloud'],fall:['cloud','portrait']};
 const unusualOptics=new Set([7,8,14,16,17,18,22,27,28,34,37]);
 const opticalAffinity=(input,v)=>Math.max(.25,input.effectAffinity?.[v]??1);
+// Keep all 43 roles and the original exhaustive no-repeat bag. On a quiet,
+// already visible intact head only, prefer more readable nominations before
+// destructive folding and intentional color distortion. A measured major
+// cue, impact, or different source keeps the original full visual grammar.
+const portraitRisk=Object.freeze({1:.65,5:.50,13:.50,34:.50,37:.50,38:.65});
+function readablePortraitOptics(input,subject){const x=input.subjectVisibility,s=input.story;if(input.portraitOpticalBias!==true||subject!=='head'||input.scene!=='head'||!x||!s||s.major||s.drop||!['head','room','ball','can','sponge','cheese','abstract'].every(k=>Number.isFinite(x[k]))||!['energy','impact','pressure'].every(k=>Number.isFinite(s[k])))return false;return x.head>=.8&&Math.max(x.room,x.ball,x.can,x.sponge,x.cheese,x.abstract)<=.22&&s.energy<.62&&s.impact<.55&&s.pressure<.65;}
+
 const impactFamily={geometry:'geometry',optics:'optics',space:'spatial',light:'portrait'};
 const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
 const register = keys => Object.fromEntries(keys.map(k => [k,0]));
@@ -91,8 +98,13 @@ const treatmentRecipes=Object.freeze({
 });
 const treatmentHash=s=>{let n=2166136261;for(const c of s)n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0;};
 export const studyInteriorFor=(name,treatment)=>['berlin','mansion','tower'].includes(name)&&treatment?.view===1&&treatment?.scale===1;
+const studyLayoutBase=Object.freeze({panel:'single',telegraph:'register',orchid:'single',chair:'single',vase:'single',shell:'single',coral:'single',fossil:'macro',refrigerator:'register',mansion:'offset',berlin:'passage',headlamp:'lens-plate',church:'orbit',jar:'ceramic-arc',interior:'interior',hammer:'press-plate',wall:'masonry-plate',stump:'growth-ring',tower:'passage',coat:'textile-plate'});
+export const studyLayoutFor=(name,treatment)=>studyInteriorFor(name,treatment)?'interior':studyLayoutBase[name]||null;
+const studyVisualHolds=Object.freeze({telegraph:['telegraph/impression/acid/-0.045/1/0/1.16/2'],refrigerator:['refrigerator/glyphPrint/acid/-0.045/1.25/0/1.16/2'],fossil:['fossil/rank/plum/0.045/1/1/1/1']});
+const heldLayout=(name,signature)=>{const a=signature.split('/');return studyLayoutFor(name,{scale:Number(a[6]),view:Number(a[7])});};
+
 export function createStudyTreatmentSelector(){
- const past=new Map(),last=new Map(),counts=new Map();
+ const past=new Map(),last=new Map(),counts=new Map(),layoutUsed=new Map();
  const domain=name=>{
   const pair=treatmentSources[name];if(!pair)return null;
   const [family,basePalette]=pair,church=name==='church',palettes=church?[basePalette]:[...new Set([basePalette,...treatmentPalettes[family]])],
@@ -106,7 +118,7 @@ export function createStudyTreatmentSelector(){
   // changing its accepted 360° camera, composition scale or cobalt palette.
   for(const recipe of recipes)for(const palette of palettes)for(const phase of [-.045,0,.045])for(const gauge of [.85,1,1.25])for(const flip of [false,true])for(const scale of scales)for(const view of views){
    const signature=[name,recipe,palette,phase,gauge,+flip,scale,view].join('/');
-   if(!past.get(name)?.has(signature))rows.push({recipe,palette,phase,gauge,flip,scale,view,signature});
+   if(!past.get(name)?.has(signature)&&!studyVisualHolds[name]?.includes(signature))rows.push({recipe,palette,phase,gauge,flip,scale,view,signature});
   }
   return rows;
  };
@@ -114,10 +126,19 @@ export function createStudyTreatmentSelector(){
   const d=domain(name);if(!d)return false;
   // Every Cartesian tuple has a unique signature; there is no need to
   // allocate the entire remaining bag merely to test whether it is empty.
-  return (past.get(name)?.size||0)<d.palettes.length*d.recipes.length*3*3*2*d.scales.length*d.views.length;
+  return (past.get(name)?.size||0)<d.palettes.length*d.recipes.length*3*3*2*d.scales.length*d.views.length-(studyVisualHolds[name]?.length||0);
  }
- function select(name,lease,story={},profile={}){
-  const all=options(name);if(!all.length)return null;const previous=last.get(name);
+ function hasLayoutAlternative(name,avoid){
+  const d=domain(name);if(!d)return false;if(!avoid)return hasAvailable(name);
+  const n=d.palettes.length*d.recipes.length*3*3*2,used=layoutUsed.get(name);let total=0;
+  for(const scale of d.scales)for(const view of d.views)if(studyLayoutFor(name,{scale,view})!==avoid)total+=n;
+  for(const h of studyVisualHolds[name]||[])if(heldLayout(name,h)!==avoid)total--;
+  if(used)for(const [layout,count] of used)if(layout!==avoid)total-=count;
+  return total>0;
+ }
+ function select(name,lease,story={},profile={},avoidLayout=null){
+  const available=options(name);if(!available.length)return null;
+  const contrast=avoidLayout?available.filter(row=>studyLayoutFor(name,row)!==avoidLayout):available,all=contrast.length?contrast:available,previous=last.get(name);
   const energy=clamp(Number(story.energy)||0),pressure=clamp(Number(story.pressure)||0),harmonic=clamp((Number(story.harmony)||0)+(Number(profile.acoustic)||0)),texture=clamp((Number(story.texture)||0)+(Number(story.textureCue)||0)),mechanical=clamp((Number(profile.mechanical)||0)+(Number(story.impact)||0)),withdraw=clamp(Number(story.withdraw)||0);
   const affinity={impression:1+3*harmonic+withdraw,rank:1+3*mechanical+energy,glyphPrint:1+2*pressure+2*energy,fiber:1+3*texture+harmonic};
   // Avoid previous treatment family on consecutive visits when possible.
@@ -127,11 +148,11 @@ export function createStudyTreatmentSelector(){
   const weights=eligible.map(row=>affinity[row.recipe]*(row.scale>1?1+energy:row.scale<1?1+withdraw:1.2)*(row.gauge>1?1+pressure:1.1)/(1+(counts.get(row.recipe)||0)*.015));
   const seed=treatmentHash(name+':'+lease.id+':'+lease.length+':'+lease.side),sum=weights.reduce((a,b)=>a+b,0);
   let v=(seed+.5)/4294967296*sum,pick=eligible.at(-1);for(let i=0;i<eligible.length;i++){v-=weights[i];if(v<=0){pick=eligible[i];break;}}
-  if(!past.has(name))past.set(name,new Set());past.get(name).add(pick.signature);last.set(name,pick);counts.set(pick.recipe,(counts.get(pick.recipe)||0)+1);
+  if(!past.has(name))past.set(name,new Set());past.get(name).add(pick.signature);last.set(name,pick);counts.set(pick.recipe,(counts.get(pick.recipe)||0)+1);if(!layoutUsed.has(name))layoutUsed.set(name,new Map());const byLayout=layoutUsed.get(name),layout=studyLayoutFor(name,pick);byLayout.set(layout,(byLayout.get(layout)||0)+1);
   const factors=treatmentRecipes[pick.recipe].map(x=>name==='church'?1+(x-1)*.30:x);
   return Object.freeze({...pick,weights:Object.freeze(factors),seed});
  }
- return {select,hasAvailable,used:name=>past.get(name)?.size||0};
+ return {select,hasAvailable,hasLayoutAlternative,used:name=>past.get(name)?.size||0};
 }
 
 // Only an accepted live/rehearsal festival frame may reserve ordinary
@@ -148,11 +169,14 @@ export function createCompositionDirector(random = Math.random) {
   // A nomination may fail to load. Only a visible, current-source receipt
   // earns coverage; attempted names are merely a retry spread for this cycle.
   const introduced=new Set(),attemptedModels=new Set();
-  let lastPresentedModel=null,lastPresentedModelId=null;
+  let lastPresentedModel=null,lastPresentedModelId=null,lastPresentedLayout=null,lastPresentedLayoutId=null;
   function observeModel(receipt,currentSource){
     if(currentSource!==true||!current?.studyTreatment||receipt?.planId!==current.id||receipt.material!==current.material||
-       receipt.treatment!==current.studyTreatment.signature||!Number.isFinite(receipt.opacity)||receipt.opacity<.5||receipt.opacity>1||
-       current.id===lastPresentedModelId)return false;
+       receipt.treatment!==current.studyTreatment.signature||!Number.isFinite(receipt.opacity)||receipt.opacity<.5||receipt.opacity>1)return false;
+    const expected=studyLayoutFor(current.material,current.studyTreatment),actual=receipt.studyLayout??null;
+    if(actual!==null&&actual!==expected&&!(actual==='orbit'&&['passage','interior'].includes(expected)))return false;
+    if(actual!==null&&current.id!==lastPresentedLayoutId){lastPresentedLayout=actual;lastPresentedLayoutId=current.id;}
+    if(current.id===lastPresentedModelId)return false;
     introduced.add(current.material);lastPresentedModel=current.material;lastPresentedModelId=current.id;return true;
   }
   function clothPhrase(plan, name, grid, story={}){
@@ -179,7 +203,7 @@ export function createCompositionDirector(random = Math.random) {
     const acoustic=clamp((profile.acoustic||0)+(profile.strings||0)+(story.harmony||0)),
           crisp=clamp((profile.drum||0)+(profile.mechanical||0)+(story.impact||0)),
           spacious=clamp((profile.atmospheric||0)+(story.withdraw||0));
-    const name=weighted(pool.filter(k=>!attemptedModels.has(k)),k=>1+3*(
+    const eligible=pool.filter(k=>!attemptedModels.has(k)),contrast=eligible.filter(k=>modelTreatments.hasLayoutAlternative(k,lastPresentedLayout));const name=weighted(contrast.length?contrast:eligible,k=>1+3*(
       ['orchid','panel','chair','vase'].includes(k)?acoustic:
       ['telegraph','fossil','refrigerator'].includes(k)?crisp:spacious),random);
     attemptedModels.add(name);lastModel=clock;return name;
@@ -256,7 +280,7 @@ export function createCompositionDirector(random = Math.random) {
         // The underlying camera stays in place and returns to its actual source.
         subjectSelections[subject]--;subjectSelections[scene]++;subjectRecent[0]=scene;
         const p=directPlan(scene,'portrait','portrait',story,grid);
-        p.studyTreatment=modelTreatments.select(name,p,story,profile);
+        p.studyTreatment=modelTreatments.select(name,p,story,profile,lastPresentedLayout);
         if(!p.studyTreatment)throw Error('Exhausted treatment selected');
         p.studyInterior=studyInteriorFor(name,p.studyTreatment);
         return clothPhrase(p,name,grid,story)
@@ -318,7 +342,7 @@ export function createCompositionDirector(random = Math.random) {
     } else if(k==='peel'){choice=variant(['curl','detach','slices','strata','embers'],'peels');role='under-surface';}
     else if(k==='geometry'){choice=variant(visibleHead?[0,1,2,3,4,5,6,7,9,10,11,12,20,21,22]:[0,1,2,3,4,5,6,11,12,13,14,15,16,17,18,19],visibleHead?'face shapes':'room shapes');role='material';}
     else if(k==='cloud'){choice=variant(['cloud','ring','ribbon'],'clouds',v=>v==='cloud'?4:1);role='rhythm';}
-    else if(k==='optics'){choice=variant(input.effectIds||Array.from({length:43},(_,i)=>i),'optics',v=>opticalAffinity(input,v)*(motif?.variant===v?1.4:1));role='color';}
+    else if(k==='optics'){const readable=readablePortraitOptics(input,subject);choice=variant(input.effectIds||Array.from({length:43},(_,i)=>i),'optics',v=>opticalAffinity(input,v)*(motif?.variant===v?1.4:1)*(readable?(portraitRisk[v]??1):1));role='color';}
     let side=random()<.5?-1:1;if(side===lastSide&&sideRun>=2)side=-side;
     sideRun=side===lastSide?sideRun+1:1;lastSide=side;
     if(mk&&!motifs.has(mk))pendingMotif={id:number+1,key:mk,value:{family:k,variant:choice}};
@@ -360,7 +384,7 @@ export function createCompositionDirector(random = Math.random) {
     }
     else if(subject==='room')current=directPlan(subject,'subject','room');
     if(current){current.opening=true;current.phase='enter';}return current;}
-  function reset(){festivalOwner=null;festivalRoom=festivalOptics=false;lastModel=-Infinity;round=0;lastBridgeSource=null;lastGardenSeed=null;lastBridgeAt=-Infinity;introduced.clear();attemptedModels.clear();lastPresentedModel=null;lastPresentedModelId=null;lastMaterial=-Infinity;lastChoice=null;current=null;opticalTurn=0;lastOrdinarySky=null;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();pendingMotif=null;laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=cueDeferralDeadline=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
+  function reset(){festivalOwner=null;festivalRoom=festivalOptics=false;lastModel=-Infinity;round=0;lastBridgeSource=null;lastGardenSeed=null;lastBridgeAt=-Infinity;introduced.clear();attemptedModels.clear();lastPresentedModel=null;lastPresentedModelId=null;lastPresentedLayout=lastPresentedLayoutId=null;lastMaterial=-Infinity;lastChoice=null;current=null;opticalTurn=0;lastOrdinarySky=null;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();pendingMotif=null;laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=cueDeferralDeadline=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
     openingDue={ensemble:3+Math.floor(random()*3),celestial:3+Math.floor(random()*3),peel:5};
     for(const k of families)debt[k]=deferred[k]=0;
     for(const k in occupancy)occupancy[k]=0;
@@ -466,5 +490,5 @@ export function createCompositionDirector(random = Math.random) {
     return {...out,family,phase:env.phase,dominance:env.amount,allowPalette:supportOpen&&support==='palette',allowChapter:supportOpen&&support==='chapter',allowMaterial:supportOpen&&support==='material',allowLight:supportOpen&&support==='light',allowOpticalChange:!!current&&!settling&&!current.auxiliary&&env.phase!=='exit'&&(family==='optics'||family==='object'||stable&&p<.70),lead:family==='optics'?current.variant:family==='object'?current.effect??-1:-1};
   }
   function reject(id){if(current?.id!==id)return;pendingMotif=null;if(current.festivalLease===festivalOwner&&festivalOwner!==null){if(current.cue==='festival approach')festivalRoom=false;if(current.cue==='festival optical approach')festivalOptics=false;}const k=current.family;debt[k]+=1;deferred[k]++;selections[k]=Math.max(0,selections[k]-1);current=null;rest=2;settling=true;settleAge=0;rejected++;}
-  return {update,reset,beginOpening,controls,reject,observeModel,occupancy:()=>({...occupancy}),diagnostics:()=>({clock,sceneAge,festivalOwner,festivalRoom,festivalOptics,lastStart:Number.isFinite(lastStart)?lastStart:null,settling,settleAge,scheduled,cue:cue?.type||null,motifs:motifs.size,selections:{...selections},exposure:{...actual},subjectExposure:{...subjectExposure},subjectSelections:{...subjectSelections},rejected,models:{shown:[...introduced],attempted:[...attemptedModels],lastPresented:lastPresentedModel},lanes:Object.fromEntries(lanes.map((k,i)=>[k,laneMix[i]]))})};
+  return {update,reset,beginOpening,controls,reject,observeModel,occupancy:()=>({...occupancy}),diagnostics:()=>({clock,sceneAge,festivalOwner,festivalRoom,festivalOptics,lastStart:Number.isFinite(lastStart)?lastStart:null,settling,settleAge,scheduled,cue:cue?.type||null,motifs:motifs.size,selections:{...selections},exposure:{...actual},subjectExposure:{...subjectExposure},subjectSelections:{...subjectSelections},rejected,models:{shown:[...introduced],attempted:[...attemptedModels],lastPresented:lastPresentedModel,lastPresentedLayout,lastPresentedLayoutId},lanes:Object.fromEntries(lanes.map((k,i)=>[k,laneMix[i]]))})};
 }

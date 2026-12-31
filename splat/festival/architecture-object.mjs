@@ -27,6 +27,7 @@ export async function loadArchitectureObject(name){
  let lastFrame,frame,pixels,depth,optics,insideOptics,W=0,H=0,disposed=false;
  const berlin=name==='berlin';const bg=name==='berlin'?'#0b1417':'#100c19';
  function draw(t,w,h,source,materialPlan){
+  draw.studyPresentation=null;
   if(disposed)throw Error('Architecture study retired');
   if(!Number.isFinite(t)||!Number.isFinite(w+h)||w<1||h<1)throw Error('Invalid architecture frame');
   t=max(0,min(DURATION,t));const q=plan(t),view=viewPose(t,name),scale=min(1,640/max(w,h)),rw=max(1,round(w*scale)),rh=max(1,round(h*scale));
@@ -58,6 +59,7 @@ export async function loadArchitectureObject(name){
    const color=colors[i];for(let j=max(0,sy-radius);j<=min(H-1,sy+radius);j++){const span=Math.floor(Math.sqrt(radius*radius-(j-sy)*(j-sy)));for(let k=j*W+max(0,sx-span),last=j*W+min(W-1,sx+span);k<=last;k++){if(zv>=depth[k]){depth[k]=zv;pixels[k]=color}}}
   }
   const r=inside?null:optics.apply(frame,t,false);lastFrame=inside?insideOptics.apply(frame,t,materialPlan):studyLayer.apply(r.image,frame,t,materialPlan);rawG.putImageData(lastFrame,0,0);outG.fillStyle=bg;outG.fillRect(0,0,W,H);outG.drawImage(raw,0,0);
+  draw.studyPresentation=inside&&depth.some(Number.isFinite)?{layout:'interior',canvas:c}:null;
   return c
  }
  draw.sourceWitness=()=>({raw:frame,treated:lastFrame,depth,background:bg});

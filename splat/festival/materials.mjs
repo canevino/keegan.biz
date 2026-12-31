@@ -3,7 +3,7 @@ import {motifRole} from '../../misc/stitch-watch.js';
 const factory=()=>document.createElement('canvas');
 export async function garden({waitForMedia=false,prepare=false}={}){
  const [{createStudy},{makeJerseyAtlas,jerseyGrid},{createGarden,prepareGarden,fitViewport},{createBotanyEngine},{parseBotanicalGeometry,chartFromGeometry},{createPatterns},{loadWatchFrames,frameAt,centralSymbolRole}]=await Promise.all([
- import('../stitch-study/render.mjs'),import('../stitch-study/jersey-atlas.js'),import('./garden.mjs?v=solstice33'),import('../../misc/botany-engine.js'),import('../../misc/stitch-botany-chart.js'),import('../../misc/stitch-patterns.js'),import('../../misc/stitch-watch.js')]);
+ import('../stitch-study/render.mjs'),import('../stitch-study/jersey-atlas.js'),import('./garden.mjs?v=solstice34'),import('../../misc/botany-engine.js'),import('../../misc/stitch-botany-chart.js'),import('../../misc/stitch-patterns.js'),import('../../misc/stitch-watch.js')]);
  const image=new Image();image.src='/splat/stitch-study/source/old-j-raw.png';
  const chart=await (await fetch('/splat/stitch-study/source/chart.json')).json();await image.decode();
  const gardenFactory=()=>{const c=factory();c.getContext('2d',{willReadFrequently:true});return c;};const old=createStudy(image,chart,gardenFactory),deps={createBotanyEngine,parseBotanicalGeometry,chartFromGeometry,createPatterns,frameAt,centralSymbolRole,makeJerseyAtlas,jerseyGrid,media:null};
@@ -60,7 +60,7 @@ export async function knit(){
  let previousW,previousH,measuredOwner=null,measuredAtlas=null,measuredPalette=null,measuredRGB=null;
  const {createPatterns}=await import('../../misc/stitch-patterns.js');
  const patterns=createPatterns(()=>false),border=factory();
- const draw=(t,w,h,source,plan)=>{
+ const draw=(t,w,h,source,plan,acceptSample)=>{
   const ball=plan.bridge==='object-knit',s=Math.min(1,(ball?850:730)/Math.max(w,h)),bw=Math.max(1,Math.round(w*s)),bh=Math.max(1,Math.round(h*s)),grid=ball?jerseyGrid(bw,bh,P):null,W=ball?grid.nx:Math.ceil(w*s/P),H=ball?grid.ny:Math.ceil(h*s/(P*.75)),ow=ball?bw:W*P,oh=ball?bh:Math.floor(H*P*.75);
   if(mix.width!==W||mix.height!==H||out.width!==ow||out.height!==oh){mix.width=W;mix.height=H;out.width=ow;out.height=oh}
   if(W!==previousW||H!==previousH){
@@ -102,13 +102,16 @@ export async function knit(){
    g.drawImage(atlas.canvas,1+variant*atlas.stride,1+role*atlas.stride,atlas.tileWidth,atlas.tileWidth,left,top,atlas.tileWidth,atlas.tileWidth)
   }
   if(!plan.bridge){g.globalAlpha=.65+.35*(plan.thread||0);g.drawImage(border,0,0);g.globalAlpha=1;}
-  draw.yarns=bridged?measuredPalette:null;return out
+  draw.yarns=bridged?measuredPalette:null;
+  // Pass only the freshly sampled current Ball to this synchronous caller.
+  if(ball&&typeof acceptSample==='function')acceptSample({source,width:ow,height:oh,zoom,grid,data:a});
+  return out
  };return draw
 }
 // The garden comes from an actual counted scan, not an unrelated full-frame
 // overlay. Its cells take over in a stable source-tone/field order, then the
 // same musical lease returns to the CURRENT scan knit before releasing.
-export function bridgePhases(u){const s=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};return {knit:s(u/.14)*s((1-u)/.10),field:s((u-.23)/.19)*s((.90-u)/.18),time:5+17*s((u-.42)/.30)}}
+export function bridgePhases(u,duration=38){const clamp=x=>Math.max(0,Math.min(1,x)),s=x=>{x=clamp(x);return x*x*(3-2*x)},length=Number.isFinite(duration)&&duration>0?duration:38;return {knit:s(u/.14)*s((1-u)/.10),field:s((u-.23)/.19)*s((.90-u)/.18),time:clamp(u)*length}}
 export async function gardenBridge(){
  const [gardenDraw,knitDraw]=await Promise.all([garden({waitForMedia:true,prepare:true}),knit()]);
  const out=factory(),g=out.getContext('2d',{willReadFrequently:true}),sample=factory(),s=sample.getContext('2d',{willReadFrequently:true}),plate=factory(),p=plate.getContext('2d',{willReadFrequently:true});
@@ -120,7 +123,7 @@ export async function gardenBridge(){
  const cellBall=(W,H,x,y,grid)=>{const u=x-grid.centerX,v=y-grid.centerY,x0=Math.round(W/2+6*(u-.5)),x1=Math.round(W/2+6*(u+.5)),y0=Math.round(H/2+4.5*(v-.5)),y1=Math.round(H/2+4.5*(v+.5));g.rect(x0,y0,x1-x0,y1-y0)};
  const bridge=(t,w,h,source,plan)=>{
   if(!['room-knit','object-knit'].includes(plan.bridge))throw Error('Missing presented scan knit bridge');
-  const u=clamp(plan.materialProgress||0),phase=bridgePhases(u);
+  const u=clamp(plan.materialProgress||0),phase=bridgePhases(u,plan.materialDuration??plan.gardenDwell??plan.length);bridge.gardenTime=null;
   if(phase.knit<=.001)return source;
   // At full tapestry ownership, no source knit render or readback is needed.
   let field=null;
@@ -128,34 +131,46 @@ export async function gardenBridge(){
    const local=64*(plan.gardenCycle||0)+phase.time;
    field=gardenDraw(local,w,h,source,{...plan,bridgeMotif:phase.field<.999});
    if(!field)return knitDraw(t,w,h,source,plan);
+   bridge.gardenTime=local;
    if(phase.field>=.999)return field;
   }
   const ball=plan.bridge==='object-knit',pattern=ball&&(field&&authored[gardenDraw.pattern]?gardenDraw.pattern:ballPattern(plan));
-  const scan=knitDraw(t,w,h,source,ball?{...plan,sourcePattern:pattern,sourceReknit:phase.field,sourceGround:field?gardenDraw.palette?.[4]:null}:plan);
+  let currentSample=null;
+  const scan=knitDraw(t,w,h,source,ball?{...plan,sourcePattern:pattern,sourceReknit:phase.field,sourceGround:field?gardenDraw.palette?.[4]:null}:plan,ball?sample=>{currentSample=sample}:undefined);
   if(phase.field<=.001&&phase.knit>=.999)return scan;
   const W=scan.width,H=scan.height;
+  // Only a sample computed within this call can be reused. Canvas identity
+  // alone is insufficient across moving camera frames. If the counted
+  // raster or zoom differs, keep the original fresh, centred fallback.
+  const currentBallGrid=(zoom=1)=>{
+   const r=currentSample,v=r?.grid;
+   if(r&&r.source===source&&r.width===W&&r.height===H&&r.zoom===zoom&&v&&r.data.length===v.nx*v.ny*4)
+    return {...v,cols:v.nx,rows:v.ny,centerX:v.cols,centerY:v.rows,data:r.data};
+   return sampleBall(source,W,H,zoom);
+  };
   if(out.width!==W||out.height!==H){out.width=W;out.height=H;plate.width=W;plate.height=H}
   g.clearRect(0,0,W,H);g.globalAlpha=1;
   if(phase.field<=.001){
    // Re-knit the current projection in locally travelling counted cells,
    // not a full-screen alpha fade. Group equal yarn arrival weights to keep
    // the source and knit pass bounded; off/fully woven endpoints stay exact.
-   g.drawImage(source,0,0,W,H);const cols=Math.ceil(W/6),rows=Math.ceil(H/4.5);sample.width=cols;sample.height=rows;s.drawImage(source,0,0,cols,rows);const d=s.getImageData(0,0,cols,rows).data,bins=Array.from({length:13},()=>[]);
+   g.drawImage(source,0,0,W,H);
    if(ball){
     // Actual current scan cells are replaced by one fully formed loop at a
     // time. A deterministic woven order advances through source luminance,
     // avoiding opacity gradients or a covering rectangle.
-    const grid=sampleBall(source,W,H);g.save();g.beginPath();let cells=0;
+    const grid=currentBallGrid();g.save();g.beginPath();let cells=0;
     for(let y=0;y<grid.rows;y++)for(let x=0;x<grid.cols;x++){const k=(y*grid.cols+x)*4,d=grid.data,l=(.32*d[k]+.56*d[k+1]+.12*d[k+2])/255,v=authored[pattern](x-grid.centerX,y-grid.centerY,0),wave=.5+.5*Math.sin(x*.15+y*.06),rank=.08+.82*(.49*(1-l)+.25*wave+.26*(v?0.15:.85));if(phase.knit<rank)continue;cellBall(W,H,x,y,grid);cells++}
     g.clip();g.drawImage(scan,0,0);g.restore();return out;
    }
+   const cols=Math.ceil(W/6),rows=Math.ceil(H/4.5);sample.width=cols;sample.height=rows;s.drawImage(source,0,0,cols,rows);const d=s.getImageData(0,0,cols,rows).data,bins=Array.from({length:13},()=>[]);
    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const k=(y*cols+x)*4,l=(.32*d[k]+.56*d[k+1]+.12*d[k+2])/255,threshold=.19+.56*(.52*l+.25*(.5+.5*Math.sin(x*.088+y*.047))+.23*(.5+.5*Math.cos(y*.10-x*.051))),a=Math.round(12*ease((phase.knit-threshold+.20)/.40));if(a)bins[a].push([x,y]);}
    for(let a=1;a<=12;a++)if(bins[a].length){g.save();g.globalAlpha=a/12;g.beginPath();for(const [x,y] of bins[a]){const x0=x*6,x1=Math.min(W,(x+1)*6),y0=Math.round(y*4.5),y1=Math.min(H,Math.round((y+1)*4.5));g.rect(x0,y0,x1-x0,y1-y0)}g.clip();g.drawImage(scan,0,0);g.restore();}
    return out
   }
   g.drawImage(scan,0,0);p.clearRect(0,0,W,H);p.drawImage(field,0,0,W,H);
   if(ball){
-   const mask=gardenDraw.witness,zoom=1+1.45*phase.field,grid=sampleBall(source,W,H,zoom),{cols,rows,data:d}=grid,N=cols*rows,from=new Uint8Array(N),to=new Uint8Array(N);
+   const mask=gardenDraw.witness,zoom=1+1.45*phase.field,grid=currentBallGrid(zoom),{cols,rows,data:d}=grid,N=cols*rows,from=new Uint8Array(N),to=new Uint8Array(N);
    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const j=y*cols+x,k=j*4,l=(.32*d[k]+.56*d[k+1]+.12*d[k+2])/255;from[j]=l>.21?1:0;
     if(mask&&mask.nx===cols&&mask.ny===rows)to[j]=mask.data[j];
    }
@@ -226,7 +241,7 @@ export function createMaterials(){
  document.getElementById('stage').append(layer);
  const failed=new WeakSet();let ticket=0,active=null,age=-1,previous=null,objects=[],model=null,currentDraw=null,admitAge=null,bridgeStamp=null,baseOpacity=0,bridgeSerial=0;
  // Metadata only. A missing optional catalogue must leave the three local scenes intact.
- import('./objects.mjs?v=solstice33').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
+ import('./objects.mjs?v=solstice34').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
  function hide(){
   if((bridgeStamp||admitAge!==null)&&active&&active.age<active.length-.05)failed.add(active);
   layer.style.display='none';active=null;age=-1;admitAge=null;bridgeStamp=null;baseOpacity=0;
@@ -267,8 +282,9 @@ export function createMaterials(){
   if(plan.age-age<(name==='tapestry'?.041:.048)&&previous===plan){layer.style.opacity=String(baseOpacity*opacityLimit);return}
   try{
    const visibleProgress=admission?Math.max(0,Math.min(1,(plan.age-admitAge)/(plan.length-admitAge))):u;
-   const t=name==='tapestry'?64*((plan.gardenCycle||0)+visibleProgress):26*visibleProgress;
-   const im=draw(t,innerWidth,innerHeight,source,bridged?{...plan,materialProgress:visibleProgress,bridgePaletteOwner:bridgeSerial}:plan);
+   const materialDuration=admission?plan.length-admitAge:plan.length;
+   const t=name==='tapestry'?64*(plan.gardenCycle||0)+visibleProgress*materialDuration:26*visibleProgress;
+   const im=draw(t,innerWidth,innerHeight,source,bridged?{...plan,materialProgress:visibleProgress,materialDuration,bridgePaletteOwner:bridgeSerial}:plan);
    if(plan.bridge==='object-knit'&&im===source){layer.style.display='none';baseOpacity=0;age=plan.age;previous=plan;return {planId:plan.id,material:name,opacity:0,layerOpacity:0,localTime:t,admitted:admission?admitAge:null,treatment:plan.studyTreatment?.signature??null};}
    const w=Math.round(innerWidth*Math.min(1,960/Math.max(innerWidth,innerHeight))),h=Math.round(w*innerHeight/innerWidth);
    if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h}
@@ -281,7 +297,8 @@ export function createMaterials(){
    g.drawImage(im,(w-sw)/2,(h-sh)/2,sw,sh);
    baseOpacity=plan.bridge==='object-knit'?1:value;layer.style.opacity=String(baseOpacity*opacityLimit);layer.style.display='block';layer.dataset.material=name;
    age=plan.age;previous=plan;
-   return {planId:plan.id,material:name,opacity:value*opacityLimit,layerOpacity:baseOpacity*opacityLimit,localTime:t,admitted:admission?admitAge:null,treatment:plan.studyTreatment?.signature??null};
+   const witness=isObject&&draw.studyPresentation?.canvas===im?draw.studyPresentation.layout:null;
+   return {planId:plan.id,material:name,opacity:value*opacityLimit,layerOpacity:baseOpacity*opacityLimit,localTime:t,admitted:admission?admitAge:null,treatment:plan.studyTreatment?.signature??null,studyLayout:witness};
   }catch(e){failed.add(plan);console.warn(name,e);if(!isObject)loaded.set(name,null);hide()}
  }
  return {hide,show,retire(plan){if(plan&&typeof plan==='object')failed.add(plan);if(active)failed.add(active);hide()},get objects(){return objects}}

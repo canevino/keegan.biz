@@ -179,12 +179,14 @@ function reverseWindow(side,start){
  const face=add(add(center,pose.offset||[0,0,0]),rotate(activeFace.aim,pose.rotation||identity));
  const reversed=f=>{
    const crossing=fwd.marks.pupilEnter;
-   // Before crossing the pupil, face along the reverse path. After crossing,
-   // gradually turn back toward the now-visible portrait; no 180-degree cut.
-   const retreat=mul(f.forward,-1),look=unit(sub(face,f.eye));
-   // Guided near-window review: turn while backing out, before the exterior view has no source coverage.
-   // Pane gaze and all positions, scales, timings and endpoints remain exactly the same.
-   const forward=mixGaze(retreat,look,soft((crossing+6-f.age)/10));
+   // Preserve the actual window-facing approach. Then turn through the captured
+   // interior while retreating, so the pane frames real room geometry rather
+   // than the uncaptured exterior. Positions, scale, phase and portrait endpoints
+   // remain the original reversed forward plan; only the view axis changes.
+   const retreat=mul(f.forward,-1),look=unit(sub(face,f.eye)),yaw=angles(retreat);
+   const turnStart=fwd.marks.windowCenter+7,turnWeight=soft((turnStart-f.age)/10);
+   const backing=direction([yaw[0]+(side<0?-1:1)*Math.PI*turnWeight,yaw[1]*(1-turnWeight)]);
+   const forward=mixGaze(backing,look,soft((crossing+3-f.age)/8));
    return {...f,forward,aim:add(f.eye,mul(forward,2)),kind:f.values[3]>.50?'head':'room',targetKind:'head'};
  };
  const revFirst=reversed(last),revLast=reversed(fwd.sample(0)),look=unit(sub(face,front));

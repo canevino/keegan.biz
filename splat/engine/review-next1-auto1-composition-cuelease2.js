@@ -10,6 +10,13 @@ const laneTargets={portrait:[.85,.34,.53,.80,.85,.56],ensemble:[.42,.18,.25,.78,
 const eventFamily={drop:['geometry','spatial','ensemble','optics'],buildup:['celestial','ensemble','geometry'],resolution:['portrait','cloud','celestial'],section:['spatial','ensemble','celestial'],rise:['geometry','ensemble','celestial'],harmony:['celestial','portrait','peel'],'instrument-in':['ensemble','geometry','optics'],'instrument-out':['portrait','cloud'],'layer-in':['geometry','optics'],'layer-out':['portrait','cloud'],fall:['cloud','portrait']};
 const unusualOptics=new Set([7,8,14,16,17,18,22,27,28,34,37]);
 const opticalAffinity=(input,v)=>Math.max(.25,input.effectAffinity?.[v]??1);
+// Keep all 43 roles and the original exhaustive no-repeat bag. On a quiet,
+// already visible intact head only, prefer more readable nominations before
+// destructive folding and intentional color distortion. A measured major
+// cue, impact, or different source keeps the original full visual grammar.
+const portraitRisk=Object.freeze({1:.65,5:.50,13:.50,34:.50,37:.50,38:.65});
+function readablePortraitOptics(input,subject){const x=input.subjectVisibility,s=input.story;if(input.portraitOpticalBias!==true||subject!=='head'||input.scene!=='head'||!x||!s||s.major||s.drop||!['head','room','ball','can','sponge','cheese','abstract'].every(k=>Number.isFinite(x[k]))||!['energy','impact','pressure'].every(k=>Number.isFinite(s[k])))return false;return x.head>=.8&&Math.max(x.room,x.ball,x.can,x.sponge,x.cheese,x.abstract)<=.22&&s.energy<.62&&s.impact<.55&&s.pressure<.65;}
+
 const impactFamily={geometry:'geometry',optics:'optics',space:'spatial',light:'portrait'};
 const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
 const register = keys => Object.fromEntries(keys.map(k => [k,0]));
@@ -149,7 +156,19 @@ export function createCompositionDirector(random = Math.random) {
     const event=story.major||story.planned;
     const eligible=event&&event.strength>=.58&&eventFamily[event.type]&&Number.isFinite(event.t)&&event.t>=t-.5&&event.t<=t+8;
     const hit=story.drop?{t,type:'drop',strength:Math.max(.7,story.impact||0),families:[impactFamily[story.impactLane]||'geometry']}:eligible?{t:event.t,type:event.type,strength:event.strength,families:eventFamily[event.type]}:null;
-    if(hit){const key=hit.type+':'+Math.round(hit.t*2);if(key!==cueKey&&(!cue||hit.type==='drop'||hit.strength>=cue.strength||cue.t<t-1)){cue={...hit,key};cueKey=key;}}
+    const cueId=e=>e&&Number.isFinite(e.t)?e.type+':'+Math.round(e.t*2):null;
+    const predicted=!!(hit&&!story.drop&&!story.major&&event===story.planned&&event.t>t+.025);
+    // A score forecast can be revised, unlike an already-arrived actual cue.
+    // Do not hold a transition for a future event that has disappeared from
+    // the current score (or was withdrawn during verified silence).
+    if(cue?.predicted&&(input.musicSilence===true||cue.t>t+.025&&cueId(story.planned)!==cue.key&&cueId(story.major)!==cue.key)){
+      cue=null;cueKey=scheduled=cueDeferralDeadline=null;
+    }
+    if(hit){
+      const key=cueId(hit);
+      if(cue?.key===key&&!predicted)cue.predicted=false;
+      if(key!==cueKey&&(!cue||hit.type==='drop'||hit.strength>=cue.strength||cue.t<t-1)){cue={...hit,key,predicted};cueKey=key;}
+    }
     if(cue&&t>cue.t+1.6)cue=null;
   }
   const occupancy = register(['portrait','architecture','layered','abstract']);
@@ -279,7 +298,7 @@ export function createCompositionDirector(random = Math.random) {
     } else if(k==='peel'){choice=variant(['curl','detach','slices','strata','embers'],'peels');role='under-surface';}
     else if(k==='geometry'){choice=variant(visibleHead?[0,1,2,3,4,5,6,7,9,10,11,12,20,21,22]:[0,1,2,3,4,5,6,11,12,13,14,15,16,17,18,19],visibleHead?'face shapes':'room shapes');role='material';}
     else if(k==='cloud'){choice=variant(['cloud','ring','ribbon'],'clouds',v=>v==='cloud'?4:1);role='rhythm';}
-    else if(k==='optics'){choice=variant(input.effectIds||Array.from({length:43},(_,i)=>i),'optics',v=>opticalAffinity(input,v)*(motif?.variant===v?1.4:1));role='color';}
+    else if(k==='optics'){const readable=readablePortraitOptics(input,subject);choice=variant(input.effectIds||Array.from({length:43},(_,i)=>i),'optics',v=>opticalAffinity(input,v)*(motif?.variant===v?1.4:1)*(readable?(portraitRisk[v]??1):1));role='color';}
     let side=random()<.5?-1:1;if(side===lastSide&&sideRun>=2)side=-side;
     sideRun=side===lastSide?sideRun+1:1;lastSide=side;
     if(mk&&!motifs.has(mk)){if(motifs.size>=64)motifs.delete(motifs.keys().next().value);motifs.set(mk,{family:k,variant:choice});}

@@ -21,6 +21,7 @@ export async function loadArchitectureObject(name){
  let lastFrame,frame,pixels,depth,optics,W=0,H=0,disposed=false;
  const tower=name==='tower';const bg=tower?'#10171b':'#25130f';
  function draw(t,w,h,source,materialPlan){
+  draw.studyPresentation=null;
   if(disposed)throw Error('Architecture study retired');
   if(!Number.isFinite(t)||!Number.isFinite(w+h)||w<1||h<1)throw Error('Invalid architecture frame');
   t=max(0,min(DURATION,t));const q=plan(t,name),view=viewPose(t,name),scale=min(1,640/max(w,h)),rw=max(1,round(w*scale)),rh=max(1,round(h*scale));
@@ -69,6 +70,7 @@ export async function loadArchitectureObject(name){
   }
   if(a>0){const data=frame.data;for(let k=0;k<depth.length;k++){if(!data[4*k+3])continue;const wave=.5+.5*cos(depth[k]*(tower?60:24)+(tower?t*.22:t*.34)),v=1-a*(tower?.20:.12)*wave;for(let j=0;j<3;j++)data[4*k+j]=round(data[4*k+j]*v)}}
   const r=optics.apply(frame,t,false);lastFrame=studyLayer.apply(r.image,frame,t,materialPlan);rawG.putImageData(lastFrame,0,0);outG.fillStyle=bg;outG.fillRect(0,0,W,H);outG.drawImage(raw,0,0);
+  draw.studyPresentation=inside&&depth.some(Number.isFinite)?{layout:'interior',canvas:c}:null;
   return c
  }
  draw.sourceWitness=()=>({raw:frame,treated:lastFrame,depth,background:bg});

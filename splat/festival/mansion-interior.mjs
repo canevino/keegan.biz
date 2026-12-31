@@ -35,6 +35,7 @@ export async function loadMansionInterior(){
   W=c.width=rawCanvas.width=rw;H=c.height=rawCanvas.height=rh;frame=rg.createImageData(W,H);pixels=new Uint32Array(frame.data.buffer);depth=new Float32Array(W*H);owner=new Int32Array(W*H);
  }
  function draw(t,w,h,source,materialPlan={}){
+  draw.studyPresentation=null;
   if(retired)throw Error('Mansion interior retired');
   if(!Number.isFinite(t)||!Number.isFinite(w+h)||w<1||h<1)throw Error('Invalid Mansion frame');
   t=clamp(t,0,26);allocate(w,h);const pose=mansionInteriorPose(t),[ex,ey,ez]=pose.eye,f=H/(2*Math.tan((w>=h?62:78)*Math.PI/360));
@@ -62,6 +63,7 @@ export async function loadMansionInterior(){
   }
   rg.putImageData(treated,0,0);g.fillStyle=SOURCE_BG;g.fillRect(0,0,W,H);g.drawImage(rawCanvas,0,0);
   last={sourceSHA:pin.sha256,rowCount:pin.count,sourceEye:pose.eye,forward:pose.forward,phase:mansionInteriorPhase(t),near:NEAR,minVisible,nearRejected,behind,submitted,maxRadius,clearance,W,H,t};
+  draw.studyPresentation={layout:'interior',canvas:c};
   return c;
  }
  draw.sourceWitness=()=>({raw:frame,treated,depth,owner,background:SOURCE_BG});
