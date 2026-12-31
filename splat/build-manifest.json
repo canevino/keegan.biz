@@ -31,7 +31,7 @@
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "build": "solstice38-root",
   "cacheEpoch": "solstice38",
-  "executionStatus": "Solstice 38 verified browser rehearsal candidate. Native MacBook playback and live system-audio synchronization pending. Response references are not executed-byte or hardware proof.",
+  "executionStatus": "Solstice 39 verified browser rehearsal candidate. Native MacBook playback and live system-audio synchronization pending. Response references are not executed-byte or hardware proof.",
   "manifestInventory": {
     "head": [
       [
@@ -225,7 +225,8 @@
     "Solstice 37: Continuous print treatment, room through midnight, temporal recovery and clock status. Main playback begins in the room, with a Mac-specific workload profile, no intentional shared-audio buffer, faster measured envelopes and clean fullscreen. The root V39 authentication boundary and geometry pins are unchanged.",
     "37a audio hotfix restores shared audio lookahead. Visual renderer unchanged.",
     "Solstice 38: Continuous print treatment, room through midnight, temporal recovery and clock status. Main playback begins in the room, with a Mac-specific workload profile, restored shared-audio lookahead, faster measured envelopes and clean fullscreen. The root V39 authentication boundary and geometry pins are unchanged.",
-    "38m enables music models by default. Audio buffer and rendering unchanged."
+    "38m enables music models by default. Audio buffer and rendering unchanged.",
+    "Solstice 39 integrates the NYE salute, room lighting and live priority. The core, shared audio buffer and six model defaults remain on 38m settings."
   ],
   "parent_bridge_sha256": "bc9d2f83fc9eef9b1e20c204dd9888d1b8391e34d547f08dee6a3bcaf92fcb2a",
   "parent_cheese1_sha256": "b711aa42a23f4e7569f913632db17ff487b0646525e1283836a3f202dd047c4e",
@@ -529,8 +530,8 @@
     {
       "path": "index.html",
       "scope": "current-response-reference",
-      "sha256": "04a7362e733d4efe155f01630b3d16c643351ec2f35416bee4e6ba3b589b394d",
-      "url": "index.html?v=solstice38m"
+      "sha256": "2658cb124bbd535b212aff7b7c91c09dae04f7e2825110fdd6d61d2e51c82854",
+      "url": "index.html?v=solstice39"
     },
     {
       "path": "mir.js",
@@ -637,8 +638,8 @@
     {
       "path": "source.html",
       "scope": "current-response-reference",
-      "sha256": "eacb9673dadbf08790e08a495e7a3cc60512d36c25b3fd8efe4dda4dfcaea10a",
-      "url": "source.html?v=solstice38m"
+      "sha256": "31643349277911bc47c0d713fb8ce1ce3a518104225343aaeb87973a76599bec",
+      "url": "source.html?v=solstice39"
     },
     {
       "path": "sponge/index.html",
@@ -673,13 +674,13 @@
     {
       "path": "launch.mjs",
       "scope": "current-source-reference",
-      "sha256": "30a7005e1472d57a3c9a08f598fbb1532369caf75ec48ea09b6150ac74f35f1f",
-      "url": "launch.mjs?v=solstice38"
+      "sha256": "402e20777c24f5fc740623fdc5c6ba5172e60b3d3a66a8ea8053600c15e3f441",
+      "url": "launch.mjs?v=solstice39"
     },
     {
       "path": "check.html",
       "scope": "current-response-reference",
-      "sha256": "93f1df321eab4ba509052613533a592245b99eddfb1cd0293ef9ff11a6fa96e4",
+      "sha256": "aa89ba8e249d36373359ad33767135f2aafea7f13383f26b5de327af53d5d247",
       "url": "check.html"
     },
     {
@@ -733,20 +734,20 @@
     {
       "path": "festival/check.mjs",
       "scope": "current-source-reference",
-      "sha256": "cc0d2f0a3d6f74ef7b1ae848acd56b4318165d21255b39a77ced46c2d4f904ac",
-      "url": "festival/check.mjs?v=solstice38"
+      "sha256": "0e1c3b31020a41bf6f600efce00de3895eceec3964bc092cebbcfc6add82fcdc",
+      "url": "festival/check.mjs?v=solstice39"
     },
     {
       "path": "festival/coda-v6-visual.mjs",
       "scope": "current-source-reference",
-      "sha256": "d50045d0444c83d0161c906f95d2bf94f230c1daae25fc1ce99abbfcfaa41cad",
-      "url": "festival/coda-v6-visual.mjs?v=solstice37"
+      "sha256": "8aab5bc475a557b1165f39e9fbf42ae3d3b3b8e0c8d02ed24c8b1b24a2876c0b",
+      "url": "festival/coda-v6-visual.mjs?v=solstice39"
     },
     {
       "path": "festival/compatible.mjs",
       "scope": "current-source-reference",
-      "sha256": "e1577fef201c922b0741265ecbe8e3d7a5409bb56f2deed1ce8a920f28f27e2d",
-      "url": "festival/compatible.mjs?v=solstice38"
+      "sha256": "be3b4a15e2e0423586a17bdcb4295f7751d202cd50f2e5ecd612e36b52f3d1fa",
+      "url": "festival/compatible.mjs?v=solstice39"
     },
     {
       "path": "festival/decode.mjs",
@@ -775,7 +776,7 @@
     {
       "path": "festival/night-room.mjs",
       "scope": "current-response-reference",
-      "sha256": "0de01859832409d23ba257fdb0e044ba6cbc013b2e374f3248fd95ebbee64760",
+      "sha256": "594f1303fb40128d3d82745eab9a671a89684cb2ebbc5c080b9e2271df0828fe",
       "url": "festival/night-room.mjs"
     },
     {
@@ -787,8 +788,8 @@
     {
       "path": "festival/nye-host.mjs",
       "scope": "current-source-reference",
-      "sha256": "bc6a5baacaab8e80a6965520951606641b557d80d22549665c30c798a164a84e",
-      "url": "festival/nye-host.mjs?v=solstice37"
+      "sha256": "d1c4221a763ec56bcfe63d52373861f2b3beb7e806001b2dcf9981daa7fd3647",
+      "url": "festival/nye-host.mjs?v=solstice39"
     },
     {
       "path": "festival/objects.mjs",
@@ -799,8 +800,8 @@
     {
       "path": "festival/player.mjs",
       "scope": "current-source-reference",
-      "sha256": "64d0b7c7cdc176183466090b0f47cccac17b2855bbe61369deebd707d30f406b",
-      "url": "festival/player.mjs?v=solstice38"
+      "sha256": "a7ad2fd3b84687f0664a58cabed59a6ae9cec7be0e42c26662f12ef379ecbb15",
+      "url": "festival/player.mjs?v=solstice39"
     },
     {
       "path": "festival/scan.mjs",
@@ -811,8 +812,8 @@
     {
       "path": "festival/sequence.mjs",
       "scope": "current-source-reference",
-      "sha256": "c6fd78db8b277155658f43bca9d2912b949a3ccf061ab927d141b4b1f109bd4a",
-      "url": "festival/sequence.mjs?v=solstice38"
+      "sha256": "55110a9e2db8b02949468e7271b790ac5d44f74a5600abfddaad11328fac9c41",
+      "url": "festival/sequence.mjs?v=solstice39"
     },
     {
       "path": "festival/software.mjs",
@@ -823,14 +824,14 @@
     {
       "path": "check.html",
       "scope": "current-source-reference",
-      "sha256": "93f1df321eab4ba509052613533a592245b99eddfb1cd0293ef9ff11a6fa96e4",
-      "url": "check.html?v=solstice38"
+      "sha256": "aa89ba8e249d36373359ad33767135f2aafea7f13383f26b5de327af53d5d247",
+      "url": "check.html?v=solstice39"
     },
     {
       "path": "index.html",
       "scope": "current-source-reference",
-      "sha256": "04a7362e733d4efe155f01630b3d16c643351ec2f35416bee4e6ba3b589b394d",
-      "url": "index.html?v=solstice38m"
+      "sha256": "2658cb124bbd535b212aff7b7c91c09dae04f7e2825110fdd6d61d2e51c82854",
+      "url": "index.html?v=solstice39"
     },
     {
       "path": "festival/materials.mjs",
@@ -883,8 +884,8 @@
     {
       "path": "festival/night-room.mjs",
       "scope": "current-source-reference",
-      "sha256": "0de01859832409d23ba257fdb0e044ba6cbc013b2e374f3248fd95ebbee64760",
-      "url": "festival/night-room.mjs?v=solstice37"
+      "sha256": "594f1303fb40128d3d82745eab9a671a89684cb2ebbc5c080b9e2271df0828fe",
+      "url": "festival/night-room.mjs?v=solstice39"
     },
     {
       "path": "festival/architecture-next-object.mjs",
@@ -1665,6 +1666,12 @@
       "scope": "current-source-reference",
       "sha256": "1f3bb65bac20215195a75bdec9d752dcb0a46d0715be596992ed299641f42ec4",
       "url": "tests/study-treatment.test.mjs?v=solstice38"
+    },
+    {
+      "path": "test-solstice39.html",
+      "scope": "current-source-reference",
+      "sha256": "0c6fcef2404d34eb7078f6478d3cf84164ce216132d6e0fc7f48b626b7d2e1bf",
+      "url": "test-solstice39.html?v=solstice39"
     }
   ],
   "routeBuild": "root",
@@ -1748,9 +1755,9 @@
   },
   "sourceArchive": "splat-source-solstice34-fa2cb156a737.zip",
   "sourceArchiveSHA256": "719087e17775bff58d4cb475b76315badb679fa011586bda4bf354bc0f2adcfc",
-  "sourceCommit": "796b4e51def9deaa8d7e61ae7a01ca15511528ed",
+  "sourceCommit": "7d02111867ad8cde45045a50afd76da5210a1b74",
   "sourceArchiveBaseCommit": "fa2cb156a7376ca134f9a9d72c01bd1574cd57c6",
-  "sourcePatch": "splat-source-solstice38m.patch",
-  "sourcePatchSHA256": "125cd0bd3fe9e0828794b471f9784e5b2e6f2f1b548d9cfc5967c3060f67d3c1",
+  "sourcePatch": "splat-source-solstice39.patch",
+  "sourcePatchSHA256": "7eab59d71feccb3dac565be3e8cae1e1a491429dba0b1595f817c3da7eccb5e3",
   "sourceArchiveFormat": "base archive plus cumulative sourcePatch applied once from extracted root"
 }
