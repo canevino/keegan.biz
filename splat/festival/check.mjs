@@ -1,0 +1,73 @@
+import {objectNames,loadObject} from './objects.mjs';
+import {garden,knit} from './materials.mjs?v=check1';
+import {cameraAt} from './camera-contract.mjs?v=solstice11';
+import {roomLooks} from '../engine/lighting.js?v=solstice11';
+const $=s=>document.getElementById(s),menu=$('scene'),seek=$('seek'),light=$('light'),note=$('note'),c=$('canvas'),g=c.getContext('2d');
+const names={midnight:'Midnight',nye:'Full countdown',stitch:'Stitch · room',tapestry:'Tapestry',hand:'Hand',room:'Room · orbit',lighting:'Room · lighting',panel:'Embroidered panel',telegraph:'Telegraph',orchid:'Orchid',chair:'Chair',vase:'Porcelain beaker',shell:'Shell',coral:'Coral',fossil:'Fossil',refrigerator:'Refrigerator',mansion:'Carnegie Mansion'};
+for(const [key,label] of Object.entries(names))menu.add(new Option(label,key));
+const params=new URLSearchParams(location.search),key=params.get('scene'),name=Object.hasOwn(names,key)?key:'midnight';
+menu.value=name;document.title=names[name]+' | Splat';
+const go=id=>{const url=new URL(location.href);url.searchParams.set('scene',id);location.href=url};
+menu.onchange=()=>go(menu.value);$('next').onclick=()=>go(menu.options[(menu.selectedIndex+1)%menu.length].value);
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+if(!document.fullscreenEnabled)$('full').hidden=true;
+c.onclick=()=>{if(!$('rehearse').hidden)return;document.body.classList.toggle('clean')};
+const nye=['midnight','nye'].includes(name),duration=name==='tapestry'?64:['room','lighting','stitch'].includes(name)?60:26;
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches||name==='lighting',time=name==='lighting'?26:paused?6:0,dirty=true;
+function toggle(){paused=!paused;$('pause').textContent=paused?'Play':'Pause'}
+$('pause').textContent=paused?'Play':'Pause';$('pause').onclick=toggle;seek.max=duration;
+seek.oninput=()=>{time=+seek.value;dirty=true};
+window.onresize=()=>dirty=true;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('clean');if(e.code==='Space'&&!nye&&e.target===document.body){e.preventDefault();toggle()}});
+async function setup(){
+ if(nye){
+  for(const id of ['pause','seek','elapsed','next'])$(id).hidden=true;
+  const {install}=await import('./player.mjs?v=check1');
+  const [{yearTargetCells},{makeJerseyAtlas},{yearPalette}]=await Promise.all([import('./numerals.mjs'),import('../nye-preview/jersey-atlas.js'),import('../nye-preview/night-palette.mjs')]);
+  function poster(){
+   const w=c.width=Math.max(420,Math.min(1440,innerWidth)),h=c.height=Math.max(340,Math.round(w*innerHeight/innerWidth));
+   const chart=yearTargetCells(w,h,'archivo-black',2027,Math.min(w/95,h/60),.49),a=makeJerseyAtlas(chart.pitch,yearPalette('midnight'),()=>document.createElement('canvas'));
+   g.fillStyle='#101b30';g.fillRect(0,0,w,h);
+   for(const cell of chart.cells.slice().reverse())g.drawImage(a.canvas,1+cell.variant*a.stride,1+cell.role*a.stride,a.tileWidth,a.tileWidth,cell.left,cell.top,a.tileWidth,a.tileWidth)
+  }
+  poster();window.onresize=poster;
+  const player=install({rehearsalOnly:true,startAtMidnight:name==='midnight'});
+  $('rehearse').textContent=name==='nye'?'Start 60-second countdown':'Play midnight with sound';$('rehearse').hidden=false;
+  note.textContent='';const tick=now=>{if(!document.hidden)player.intercept(now,false);requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  return
+ }
+ let draw;
+ if(objectNames.includes(name))draw=await loadObject(name);
+ else if(name==='hand'){const hand=await (await import('./hand.mjs')).loadHand();draw=t=>hand.draw(t)}
+ else if(name==='tapestry')draw=await garden();
+ else{
+  const render=await (await import('./scan.mjs?v=check1')).scan('room'),stitch=name==='stitch'?await knit():null;
+  if(name==='lighting'){
+   if(render.software)throw Error('The lighting comparison needs WebGL2. Choose Room · orbit for software playback.');
+   light.hidden=false;light.add(new Option('Source','-1'));roomLooks.forEach((l,i)=>light.add(new Option(l.name,i)));light.onchange=()=>dirty=true
+  }
+  draw=(t,w,h,_,score)=>{
+   const cam=cameraAt(t,w>=h?'desktop':'portrait'),scale=Math.min(1,820/Math.max(w,h));
+   const frame=render(Math.round(w*scale),Math.round(h*scale),cam.eye,cam.forward,60,light.hidden?-1:+light.value);
+   return stitch?stitch(t,w,h,frame,score):frame
+  }
+ }
+ note.textContent='';let last=0;
+ function tick(now){
+  if(document.hidden){last=0;requestAnimationFrame(tick);return}
+  if(dirty||(!paused&&now-last>=48)){
+   if(!paused&&!dirty&&last)time=(time+Math.min(.25,(now-last)/1000))%duration;
+   last=now;dirty=false;seek.value=time;$('elapsed').value=Math.floor(time)+' / '+duration+'s';
+   const w=innerWidth,h=innerHeight,scale=Math.min(1,960/Math.max(w,h)),W=Math.round(w*scale),H=Math.round(h*scale);
+   if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+   const image=draw(time,w,h,null,{pressure:.48,thread:.7});
+   g.fillStyle='#0b0910';g.fillRect(0,0,W,H);
+   const f=Math.min(W/image.width,H/image.height),sw=name==='hand'?image.width*f:W,sh=name==='hand'?image.height*f:H;
+   g.drawImage(image,(W-sw)/2,(H-sh)/2,sw,sh);c.dataset.scene=name
+  }
+  requestAnimationFrame(tick)
+ }
+ requestAnimationFrame(tick)
+}
+window.addEventListener('error',e=>{note.textContent=e.message});
+setup().catch(e=>{note.textContent=e.message;console.error(e)})

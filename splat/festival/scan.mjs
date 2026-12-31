@@ -5,7 +5,7 @@ export async function scan(name){
  const safe=new URLSearchParams(location.search).get('safe')==='1';
  const view=canvas(1,1),g=!safe&&view.getContext('webgl2',{preserveDrawingBuffer:false,antialias:false});
  const data=await points(name);
- const backup=async()=> (await import('./software.mjs')).project(data,name==='room');
+ const backup=async()=> Object.assign((await import("./software.mjs")).project(data,name==="room"),{software:true});
  if(!g)return backup();
  try{
  const p=g.createProgram();

@@ -1,6 +1,6 @@
 // A frame is sampled only after the source renderer presented successfully.
 const factory=()=>document.createElement('canvas');
-async function garden(){
+export async function garden(){
  const [{createStudy},{makeJerseyAtlas,jerseyGrid},{createGarden,fitViewport},{createBotanyEngine},{parseBotanicalGeometry,chartFromGeometry},{createPatterns},{loadWatchFrames,frameAt,centralSymbolRole}]=await Promise.all([
  import('../stitch-study/render.mjs'),import('../stitch-study/jersey-atlas.js'),import('./garden.mjs?v=10'),import('../../misc/botany-engine.js'),import('../../misc/stitch-botany-chart.js'),import('../../misc/stitch-patterns.js'),import('../../misc/stitch-watch.js')]);
  const image=new Image();image.src='/splat/stitch-study/source/old-j-raw.png';
@@ -14,7 +14,7 @@ async function garden(){
   return design.render(t,plan).canvas
  }
 }
-async function knit(){
+export async function knit(){
  const {makeJerseyAtlas}=await import('../stitch-study/jersey-atlas.js');
  const colors=['181333','402041','993839','eb7541','ffc958','ffedbd','629b86'],P=6,A=makeJerseyAtlas(P,colors);
  const mix=factory(),q=mix.getContext('2d',{willReadFrequently:true}),out=factory(),g=out.getContext('2d');

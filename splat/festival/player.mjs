@@ -26,7 +26,7 @@ export function createInterruption(audio,duck){
  return {release,start,get active(){return !!owner}}
 }
 
-export function install(){
+export function install({rehearsalOnly=false,startAtMidnight=false}={}){
  const by=id=>document.getElementById(id),trigger=by('rehearse');
  const interruption=createInterruption(by('audio'),on=>window.roomMusic?.setFestivalDucked?.(on));
  const layer=document.createElement('canvas'),ctx=layer.getContext('2d');
@@ -67,7 +67,7 @@ export function install(){
   if(run||claim)return;
   const loading=run={loading:true};unlock();trigger.disabled=true;bar.hidden=false;jump.hidden=true;
   msg.textContent='Loading room and fireworks…';
-  prepare().then(()=>{if(run===loading&&!document.hidden)enter(false)})
+  prepare().then(()=>{if(run===loading&&!document.hidden){enter(false);if(startAtMidnight)run.anchor-=60000}})
    .catch(e=>{if(run!==loading)return;console.warn(e);leave();trigger.textContent='Retry New Year rehearsal'});
  };
  by('festivalExit').onclick=leave;
@@ -95,8 +95,8 @@ export function install(){
  }});
  // Select the season from a trusted observation. A wrong device date must not
  // disable the event. Avoid holding an audio device when the event is distant.
- pump.start();
- window.addEventListener('pageshow',e=>{if(e.persisted&&!blocked)pump.start()});
+ if(!rehearsalOnly)pump.start();
+ window.addEventListener('pageshow',e=>{if(!rehearsalOnly&&e.persisted&&!blocked)pump.start()});
  const gesture=()=>{if(autoSound||run||(!event&&Math.abs(Date.now()-Date.UTC(2027,0,1))<172800000)||event&&event.start-(clock.now(performance.now())?.high??0)<86400000)unlock()};
  document.addEventListener('pointerdown',gesture,{capture:true});
  document.addEventListener('keydown',gesture,{capture:true});
