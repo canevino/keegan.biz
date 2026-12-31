@@ -39,6 +39,14 @@ main{display:grid;gap:22px;min-width:0}
 #colors{align-items:start}
 #colors label{font-weight:400!important;color:var(--ink)!important}
 #colors input[type=color]{cursor:pointer;height:48px}
+#palette-collection{min-width:0}
+#collection-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,100px),1fr));gap:6px;max-height:260px;overflow:auto;overscroll-behavior:contain;padding:4px;margin:4px 0 8px}
+#collection-list button{display:grid;gap:4px;align-content:center;min-height:54px;padding:3px;color:var(--green);font-size:13px;line-height:1.15;overflow:hidden}
+#collection-list button[aria-pressed=true]{outline:2px solid var(--green);outline-offset:-2px}
+.collection-swatches{display:flex;min-width:0;height:29px;border:1px solid #11110f38}
+.collection-swatches span{flex:1;min-width:0}
+#collection-list button:hover .collection-swatches{outline:1px solid var(--green)}
+#collection-status{font-size:14px;color:var(--green)}
 .advanced-group{min-width:0}
 .advanced-group>summary{min-height:50px;font-size:18px;font-weight:400}
 .advanced-group .grid{padding:0 0 10px}
@@ -144,6 +152,11 @@ dialog::backdrop{background:#11110f75}
 <div class="group-heading"><h2>yarn colors</h2><button type="button" id="random-colors">random colors</button></div>
 <label>number of yarn colors<select id="count"></select></label>
 <div id="colors" role="group" aria-label="Yarn colors"></div>
+<details id="palette-collection" class="advanced-group"><summary>choose from palette collection</summary>
+<label>apply to<select id="collection-target"><option value="all">entire palette</option></select></label>
+<div id="collection-list" role="group" aria-label="Visible palette collection"></div>
+<div id="collection-status" role="status" aria-live="polite"></div>
+</details>
 </section>
 <section id="settings-border" aria-label="Border and ends">
 <div class="group-heading"><h2>border &amp; ends</h2><button type="button" id="random-design">random border &amp; ends</button></div>
@@ -479,6 +492,46 @@ const strands=[1,2,3].map(i=>{
 // Manual fringe choices may intentionally use a contrasting yarn.
 const manualDyes=new Set();
 for(const strand of strands)strand.addEventListener('input',()=>manualDyes.add(strand));
+const collection=$('palette-collection'),collectionTarget=$('collection-target'),collectionList=$('collection-list');
+const bookSwatches=wadaPalettes.map(colors=>colors.map(c=>c.toLowerCase()));
+const bookYarns=[...new Set(bookSwatches.flat())];
+let collectionMode='',collectionCount=0;
+function collectionTargetOptions(){
+ const n=+$('count').value;
+ if(collectionCount===n)return;
+ const selected=collectionTarget.value;collectionCount=n;
+ collectionTarget.replaceChildren(new Option('entire palette','all'),...yarnNames.slice(0,n).map((name,i)=>new Option(name,String(i))));
+ if([...collectionTarget.options].some(o=>o.value===selected))collectionTarget.value=selected;
+}
+function showCollection(){
+ collectionTargetOptions();
+ const all=collectionTarget.value==='all',mode=all?'all':'yarn';
+ if(collectionMode!==mode){
+  collectionMode=mode;collectionList.scrollTop=0;
+  const items=all?bookSwatches.map((colors,i)=>({colors,label:'palette '+(i+1),key:i})):bookYarns.map((color,i)=>({colors:[color],label:color,key:i}));
+  collectionList.replaceChildren(...items.map(({colors,label,key})=>{
+   const b=document.createElement('button');b.type='button';b.dataset.collectionKey=key;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',label+' · '+colors.join(', '));
+   const swatches=document.createElement('span');swatches.className='collection-swatches';swatches.setAttribute('aria-hidden','true');
+   for(const color of colors){const swatch=document.createElement('span');swatch.style.backgroundColor=color;swatches.append(swatch);}
+   const caption=document.createElement('span');caption.textContent=label;b.append(swatches,caption);
+   b.onclick=()=>{
+    if(collectionTarget.value==='all'){
+     colors.forEach((color,i)=>inks[i].value=color);$('count').value=String(colors.length);palette(false);
+     $('collection-status').textContent=label+' applied';
+    }else{
+     const i=Number(collectionTarget.value);if(!Number.isInteger(i)||i<0||i>=+$('count').value)return;
+     inks[i].value=colors[0];$('collection-status').textContent=yarnNames[i]+' · '+colors[0];
+    }
+    refresh();
+   };
+   return b;
+  }));
+ }
+ const selected=collectionTarget.value==='all'?inks.slice(0,+$('count').value).map(e=>e.value):[inks[Number(collectionTarget.value)].value];
+ for(const b of collectionList.children){const colors=all?bookSwatches[Number(b.dataset.collectionKey)]:[bookYarns[Number(b.dataset.collectionKey)]];b.setAttribute('aria-pressed',String(colors.length===selected.length&&colors.every((c,i)=>c===selected[i])));}
+}
+collection.addEventListener('toggle',()=>{if(collection.open)showCollection();});
+collectionTarget.oninput=()=>{showCollection();$('collection-status').textContent='';};
 function palette(reset){
  const n=+$('count').value;
  inks.forEach((e,i)=>{e.parentElement.hidden=e.hidden=i>=n});
@@ -888,7 +941,7 @@ function draw(){
   const ctx=preview.getContext('2d');ctx.clearRect(0,0,w,h);ctx.drawImage(canvas,0,0,w,h);
  }
 }
-function refresh(){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
+function refresh(){if(collection.open)showCollection();cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
 
 // Seed the editor from the complete rendered stitch chart.
 // A sparse final paint layer overrides only changed fabric cells; physical fringe is separate.
