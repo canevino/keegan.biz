@@ -20,7 +20,7 @@ import {createCompositionDirector,createVisualTransport,chooseOpeningSubject,tap
 import {createEffects} from './effects.js?v=solstice34';
 import {createRootDirectionalMosh} from './root-directional-mosh.js?v=solstice22';
 import {rootDirectionalEnabled,ROOT_DIRECTIONAL_STEP,rootDirectionalSource} from './root-directional-gate.js?v=solstice22';
-import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=solstice40';
+import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=solstice41';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
 import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './policy.js?v=solstice34';
 import {faces,activeFace,validateSceneManifest} from './faces-jk.js?v=faces-jk2';

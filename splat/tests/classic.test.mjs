@@ -6,9 +6,12 @@ import {vs,fs} from '../engine/shaders.js';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
-test('Classic grid is limited to non-head display splats',()=>{
+test('Classic grid includes faces and preserves raw inspection',()=>{
  assert.match(vs,/scanQuad\(projected,e1,e2,corner,subjectHead\)/);
- assert.match(vs,/head\|\|sourceInspection\|\|guidedParticle\|\|!classicScans/);
+ assert.match(vs,/sourceInspection\|\|guidedParticle\|\|!classicScans/);
+ assert.match(vs,/head\?176\.:192\./);
+ assert.match(vs,/subjectHead&&classicScans&&!sourceInspection&&!guidedParticle/);
+ assert.match(vs,/max\(regions.w,detail.x\)/);
  assert.match(fs,/if\(tileSize>0\.\)\{\s*\/\/ Ordered shading/);
 });
 test('Original mode and inspection bypass the canvas pass',()=>{
@@ -49,7 +52,7 @@ test('Classic module pins match the shipped files',()=>{
  const manifest=JSON.parse(read('build-manifest.json'));
  for(const path of ['engine/scene.js','engine/shaders.js','festival/classic.mjs','scene.js','launch.mjs','festival/objects.mjs','festival/scan.mjs']){
   const pin=manifest.probe.find(row=>row.path===path);
-  assert.equal(pin.url,path+'?v=solstice40');
+  assert.equal(pin.url,path+(path.startsWith('festival/')?'?v=solstice40':'?v=solstice41'));
   assert.equal(pin.sha256,createHash('sha256').update(read(path)).digest('hex'));
  }
 });

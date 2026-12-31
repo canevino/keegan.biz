@@ -17,7 +17,7 @@ out vec2 coord; out vec4 color; out float clipDistance; flat out vec3 worldPos; 
 flat out vec2 scanOrigin;
 flat out vec4 scanBasis;
 vec2 scanQuad(vec2 center,vec2 major,vec2 minor,vec2 corner,bool head){
- tileSize=(head||sourceInspection||guidedParticle||!classicScans)?0.:max(1.,floor(viewport.y/192.+.5));
+ tileSize=(sourceInspection||guidedParticle||!classicScans)?0.:max(1.,floor(viewport.y/(head?176.:192.)+.5));
  if(tileSize==0.)return center+corner.x*major+corner.y*minor;
  scanOrigin=center+.5*viewport;
  scanBasis=vec4(major/max(dot(major,major),.0001),minor/max(dot(minor,minor),.0001))*3.;
@@ -119,7 +119,18 @@ void main(){
  vec3 localP=p-sceneCenter;if(subjectHead&&!piled&&dot(abs(regionalMorph),vec3(1.))>.0001)localP=regionalPoint(localP,regionalMorph);p=sceneCenter+deform*bendPoint(localP,bend,faceRegion,faceShift,subjectHead,baseLayer,0.);if(subjectHead&&slot>0u)alpha=1.-pow(1.-clamp(alpha,0.,.999),1.28);
  if(!subjectHead&&a.w>=3u)alpha*=roomSupport(localDissolution,celestial.y);if(windowBacking&&roomSupport(localDissolution,celestial.y)<=.0001)alpha=0.;alpha*=subjectOpacity;if(sourceInspection&&!subjectHead&&a.w<=3u)alpha=inspectedAlpha*subjectOpacity;p=sceneCenter+(subjectHead?headRotation*((p-sceneCenter)*instanceStretch):p-sceneCenter)*subjectScale+(subjectHead?instanceOffset:roomOffset);if(subjectHead&&dot(surfaceClip.xyz,surfaceClip.xyz)>.5){clipDistance=dot(p,surfaceClip.xyz)-surfaceClip.w;alpha*=smoothstep(0.,.045*max(.12,subjectScale),clipDistance);}worldPos=p;vec3 base=p-eye;vec3 v=view(base);float relativeDepth=v.z/max(.12,subjectScale);if(relativeDepth<.035||v.z>32.||alpha<(a.w>=6u&&a.w<=9u?.0001:.002)){gl_Position=vec4(2.,2.,2.,1.);coord=vec2(8.);color=vec4(0.);return;}
  vec2 projected=focal*v.xy/v.z;float safeReach=max(20.,2.*min(92.*qualityScale,viewport.y*.24));if(any(greaterThan(abs(projected),viewport*.5+vec2(safeReach)))){gl_Position=vec4(2.,2.,2.,1.);coord=vec2(8.);color=vec4(0.);return;}
- vec3 rawScale=exp(bytes(a.y)/16.-10.);vec3 scale=rawScale;scale=min(scale,vec3(1.2))*subjectScale;if(piled){scale=max(scale*mix(3.0,4.9,smoothstep(4.,14.,v.z)),vec3(.026)*subjectScale);alpha=1.-pow(1.-clamp(alpha,0.,.999),1.6);}if(clean&&(!subjectHead||!arrival)&&a.w<3u){float cleanMix=1.-smoothstep(.45,.78,subjectRawMix);float closeFade=mix(1.,smoothstep(.035,.16,relativeDepth),smoothstep(.25,.70,pp.w));closeFade*=mix(1.,smoothstep(.06,.30,relativeDepth),smoothstep(.55,1.05,pp.w));closeFade=mix(closeFade,1.,smoothstep(.35,.80,localShape));alpha*=mix(1.,closeFade,cleanMix);}
+ // Stable, reversible display reduction in scan space. Keep both eyes,
+ // mouth, and hair edges dense. Fade the reduction out during breakup.
+ float facet=0.;
+ if(subjectHead&&classicScans&&!sourceInspection&&!guidedParticle&&!baseLayer&&!piled){
+  vec4 regions;vec2 detail;faceMasks(orig-centerWorld,regions,detail);
+  float protect=max(max(regions.w,detail.x),.65*regions.x);
+  facet=(1.-clamp(protect,0.,1.))*(1.-smoothstep(.02,.30,localShape));
+  if(rnd(id^0x349ab2u)<.14*facet){
+   gl_Position=vec4(2.,2.,2.,1.);coord=vec2(8.);color=vec4(0.);return;
+  }
+ }
+ vec3 rawScale=exp(bytes(a.y)/16.-10.);vec3 scale=rawScale;scale*=inversesqrt(1.-.14*facet);scale=min(scale,vec3(1.2))*subjectScale;if(piled){scale=max(scale*mix(3.0,4.9,smoothstep(4.,14.,v.z)),vec3(.026)*subjectScale);alpha=1.-pow(1.-clamp(alpha,0.,.999),1.6);}if(clean&&(!subjectHead||!arrival)&&a.w<3u){float cleanMix=1.-smoothstep(.45,.78,subjectRawMix);float closeFade=mix(1.,smoothstep(.035,.16,relativeDepth),smoothstep(.25,.70,pp.w));closeFade*=mix(1.,smoothstep(.06,.30,relativeDepth),smoothstep(.55,1.05,pp.w));closeFade=mix(closeFade,1.,smoothstep(.35,.80,localShape));alpha*=mix(1.,closeFade,cleanMix);}
  if(core&&peelStyle==4.)scale=mix(scale,vec3(.007+.012*seed3)*subjectScale,.85);else if(core)scale*=1.15;if(subjectHead&&!baseLayer&&peelMask>.001)scale*=mix(1.,.98,peelMask);float grainSize=.0044+.0108*pow(seed2,2.)+.0012*rhythm.z*highZone+.0022*localShape+.0015*(1.-smoothstep(.0,.5,lum));float detach=arrival&&subjectHead?smoothstep(.38,.94,localShape):max(smoothstep(.10,.38,localShape),driftGate*loose*.24);scale=mix(scale,vec3(grainSize*(1.+tear*.55),grainSize*.86,grainSize)*subjectScale,detach);if(a.w==5u)scale=clamp(scale*.72,vec3(.004),vec3(.026));if(repair>.5)scale*=sourceAdditive?1.:1.12;if(a.w==0u)scale*=mix(1.,.97,subjectRawMix);if(a.w<3u||a.w==10u)scale*=mix(clamp(pow(1./max(coverage,.12),.28),1.,1.45),1.,detach);if(a.w<3u&&(!subjectHead||!arrival)){alpha*=mix(1.,smoothstep(.20,.72,relativeDepth),smoothstep(.04,.32,shape));alpha*=1.-.80*smoothstep(.11,.32,shape)*(1.-detach)*smoothstep(.045,.08,pp.w);}
  if(sourceInspection&&!subjectHead&&a.w<=3u){scale=rawScale*subjectScale;alpha=inspectedAlpha*subjectOpacity;}if(starWeight>.0001){float starSize=.0020+.014*starBright+.0014*seed2;
  if(celestial.z==1.)starSize=.0015+.009*starBright;else if(celestial.z>=4.)starSize=.002+.056*nebulaDensity(dustP)*pow(1.-seed3,2.)+.009*starBright;scale=mix(scale,vec3(starSize)*subjectScale,starWeight);}
@@ -141,6 +152,10 @@ void main(){
  if(guidedParticle&&subjectHead&&!baseLayer&&!piled&&slot==0u){color=vec4(sourceRGB,alpha);return;}
  // The normal is estimated from the transported Gaussian tangent plane, not from view direction.
  float normalConfidence=0.,twoSided=0.;vec3 normal=vec3(0,0,1);if(relightEnabled&&a.w<6u)normal=surfaceNormal(orig,rawScale,scale,q,w,aq,bq,cq,subjectHead,headRotation,normalBits,normalConfidence,twoSided);
+ if(facet>0.&&relightEnabled){
+  vec3 planes=round(normal*5.);
+  if(dot(planes,planes)>.5)normal=normalize(mix(normal,normalize(planes),.72*facet));
+ }
  vec3 rp=roomLightPoint(p);float inRoom=roomLightBounds(rp);
  if(subjectHead){
   // Continuous regions of pigment rather than individual randomly colored pixels.
