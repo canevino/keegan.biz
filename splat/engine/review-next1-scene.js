@@ -30,7 +30,7 @@ import {createEffects,asciiStudyStyles,asciiStudyStyleRow} from './review-next1-
 import {preview} from './review7-studies.js?v=84.55.14-ink1-review7-preview1';
 import {serpentFacing,serpentCameraFrame} from './serpent-facing.js?v=r5-c192223b8490';
 import {paperStudySelected,paperStudyCamera,paperProgress,paperStudyLease,createGuidedPaperRuntime} from './paper-study-runtime.js?v=r5-625413bf6903';
-import {vs,fs,postVS,postFS,copyFS,subjectFS,clusterVertexSource} from './review-next1-shaders-stitch6.js?v=solstice10';
+import {vs,fs,postVS,postFS,copyFS,subjectFS,clusterVertexSource} from './review-next1-shaders-windowfloor1.js?v=solstice12';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
 import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './review7-policy.js?v=84.55.14-ink1-review7-preview1';
 import {faces,activeFace,validateSceneManifest} from './face-library.js?v=84.55.9-sponge1';

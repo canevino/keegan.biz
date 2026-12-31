@@ -1,7 +1,7 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
 // On-demand identity checks; no audio access, extra fetches or frame probes during playback.
 (()=>{
- const build='solstice11-root', evidence={build,sceneBuild:null,manifest:null,state:null,contextEvents:[]};
+ const build='solstice12-root', evidence={build,sceneBuild:null,manifest:null,state:null,contextEvents:[]};
  const buildEvidenceScriptURL=document.currentScript?.src||null;let currentGeometry=()=>null;const runtimeSnapshot=()=>({buildEvidenceScriptURL,sceneModuleURL:evidence.sceneModuleURL||null,geometry:currentGeometry()});const status=()=>document.getElementById('buildStatus');
  const show=()=>{if(status())status().textContent=`V${build} · scene ${evidence.sceneBuild||'not reported'}`;};
  const copy=x=>JSON.parse(JSON.stringify(x));
@@ -9,7 +9,20 @@
  const get=async (url,cache)=>{try{const r=await fetch(url,{cache,signal:AbortSignal.timeout(20000)});return {sha256:await hash(r),status:r.status,url:r.url,cacheControl:r.headers.get('cache-control'),age:r.headers.get('age')};}catch(e){return {error:String(e)};}};
  window.splatBuildEvidence={scene(id,route,moduleURL,geometry){evidence.sceneBuild=id;evidence.route=route;evidence.sceneModuleURL=moduleURL||null;currentGeometry=typeof geometry==='function'?geometry:()=>null;show();},manifest(m){evidence.manifest=copy(m);},state(s){evidence.state=copy(s);},snapshot(){return copy({...evidence,runtime:runtimeSnapshot()});},async verify(){
   const report=copy({...evidence,runtime:runtimeSnapshot()});report.page=location.origin+location.pathname;
-  const r=await fetch('build-manifest.json?v='+build,{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('Build manifest HTTP '+r.status);const manifestRaw=await r.arrayBuffer();report.expectedManifestSHA256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',manifestRaw)),x=>x.toString(16).padStart(2,'0')).join('');const expected=JSON.parse(new TextDecoder().decode(manifestRaw));report.expectedBuild=expected.build;report.expectedBaseline=expected.baseline_sha256;report.expectedSource=expected.sourceCommit||null;report.expectedCacheEpoch=expected.cacheEpoch||null;const urls=[report.runtime.buildEvidenceScriptURL,report.runtime.sceneModuleURL,report.runtime.geometry?.workerURL];report.runtimeURLTagsMatch=urls.every(u=>{try{return !!expected.cacheEpoch&&new URL(u).searchParams.get('v')===expected.cacheEpoch;}catch{return false;}})&&report.runtime.geometry?.cacheEpoch===expected.cacheEpoch;
+  const r=await fetch('build-manifest.json?v='+build,{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('Build manifest HTTP '+r.status);const manifestRaw=await r.arrayBuffer();report.expectedManifestSHA256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',manifestRaw)),x=>x.toString(16).padStart(2,'0')).join('');const expected=JSON.parse(new TextDecoder().decode(manifestRaw));report.expectedBuild=expected.build;report.expectedBaseline=expected.baseline_sha256;report.expectedSource=expected.sourceCommit||null;report.expectedCacheEpoch=expected.cacheEpoch||null;// Mixed epochs are intentional: the scene and diagnostic script changed, the verified worker did not.
+  const pins=expected.runtimePins;
+  if(Object.prototype.hasOwnProperty.call(expected,'runtimePins')){
+   const exactURL=(actual,pinned)=>{try{
+    if(typeof actual!=='string'||!actual||typeof pinned!=='string'||!pinned||!pinned.startsWith('/')||pinned.startsWith('//'))return false;
+    const target=new URL(pinned,location.origin),observed=new URL(actual);
+    return target.origin===location.origin&&observed.href===target.href&&!observed.username&&!observed.password&&!observed.hash;
+   }catch{return false;}};
+   report.runtimePinChecks={buildEvidenceScriptURL:exactURL(report.runtime.buildEvidenceScriptURL,pins?.buildEvidenceScriptURL),sceneModuleURL:exactURL(report.runtime.sceneModuleURL,pins?.sceneModuleURL),workerURL:exactURL(report.runtime.geometry?.workerURL,pins?.workerURL),geometryCacheEpoch:typeof pins?.geometryCacheEpoch==='string'&&!!pins.geometryCacheEpoch&&report.runtime.geometry?.cacheEpoch===pins.geometryCacheEpoch};
+   report.runtimeURLTagsMatch=Object.values(report.runtimePinChecks).every(Boolean);
+  }else{
+   const urls=[report.runtime.buildEvidenceScriptURL,report.runtime.sceneModuleURL,report.runtime.geometry?.workerURL];
+   report.runtimeURLTagsMatch=urls.every(u=>{try{return !!expected.cacheEpoch&&new URL(u).searchParams.get('v')===expected.cacheEpoch;}catch{return false;}})&&report.runtime.geometry?.cacheEpoch===expected.cacheEpoch;
+  }
   const sameInventory=(a,b)=>{if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)||Array.isArray(b))return false;const keys=Object.keys(a).sort(),other=Object.keys(b).sort();return JSON.stringify(keys)===JSON.stringify(other)&&keys.every(k=>Array.isArray(a[k])&&Array.isArray(b[k])&&JSON.stringify(a[k])===JSON.stringify(b[k]));};
   const inventory=m=>Object.fromEntries(Object.entries(m||{}).map(([k,v])=>[k,(v.files||[]).map(f=>[f.file,f.group,f.count,f.sha256,f.source||null,f.source_sha256||null])]));
   report.effectiveManifestMatch=report.manifest?sameInventory(inventory(report.manifest),report.route?expected.soloInventory[report.route]:expected.manifestInventory):null;

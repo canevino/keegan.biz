@@ -1,6 +1,6 @@
 // Silent standalone visual host. No calendar, audio, independent RAF or fake clock. Owner-supplied absolute relative time only.
-import {createCodaVisual} from './coda-v6-visual.mjs?v=solstice11';
-import {createFireworks} from '../nye-preview/fireworks.mjs';import {createNumeralPainter,yearTargetCells,YEAR_PALETTE} from './numerals.mjs?v=r5-c192223b8490';import {createVideoTapestry} from '../nye-preview/video-tapestry.mjs?v=r5-93d442213725';
+import {createCodaVisual} from './coda-v6-visual.mjs?v=solstice12';
+import {createFireworks} from '../nye-preview/fireworks.mjs';import {createNumeralPainter,yearTargetCells,YEAR_PALETTE} from './numerals.mjs?v=r5-c192223b8490';import {createVideoTapestry} from '../nye-preview/video-tapestry.mjs?v=solstice12';
 import {createBallYearTransition} from '../nye-preview/assets/ball/ball-year.mjs?v=r5-63a4c900c1e3';
 import {createNightRoom} from './night-room.mjs?v=r5-c192223b8490';import {nightPalette,yearPalette,countdownPalette} from '../nye-preview/night-palette.mjs?v=r5-63a4c900c1e3';
 const clamp=x=>Math.max(0,Math.min(1,x));const smooth=(a,b,x)=>{let z=clamp((x-a)/(b-a));return z*z*(3-2*z)};
