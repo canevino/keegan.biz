@@ -844,49 +844,49 @@
     {
       "path": "review-next1/ball/index.html",
       "scope": "current-response-reference",
-      "sha256": "6ac6b6ef3f61f7301564a9fbb18fe9b731b9624fdeb25d5dc1a286938f506918",
+      "sha256": "3f9f2d993fd4f2fbdae2c3d01e8d5f852373be15316596fb4fa3b615b83519bf",
       "url": "review-next1/ball/index.html"
     },
     {
       "path": "review-next1/cheese/index.html",
       "scope": "current-response-reference",
-      "sha256": "a0876dd62df8ac84d670ccbb74e7d8195d8ca9a015827d79e835cd2ff8794899",
+      "sha256": "50a7845eed472347e0faaae0d5861f0c086d0bebeec89affe44945e0002e63f3",
       "url": "review-next1/cheese/index.html"
     },
     {
       "path": "review-next1/facei/index.html",
       "scope": "current-response-reference",
-      "sha256": "8b0f1bac216b05fb8ea1d0ceab7590410d8edc3f37ea0c15557a09ad3b70fd89",
+      "sha256": "5c6131ea288c07653ff29eca17f48a0ee325e4af50c4a43872985816af65d0f8",
       "url": "review-next1/facei/index.html"
     },
     {
       "path": "review-next1/facej/index.html",
       "scope": "current-response-reference",
-      "sha256": "54f1a8d42f0317c3aa3a88c985c8be80512de7782494f87e9d7e6b56a2276b0f",
+      "sha256": "4bbe5ec5fb02c4bc5b628b528f09538d79cceaf3184a5a80db35d7b70ec137e3",
       "url": "review-next1/facej/index.html"
     },
     {
       "path": "review-next1/facek/index.html",
       "scope": "current-response-reference",
-      "sha256": "b923ac87b55bdc00cee6aabd6f7d80257a453d996c822c51890db74cdd2cf398",
+      "sha256": "dc057a621579059ec3776721cd8d1fbb661203b5ca3b615500b99c41ac341543",
       "url": "review-next1/facek/index.html"
     },
     {
       "path": "review-next1/gansett/index.html",
       "scope": "current-response-reference",
-      "sha256": "ca54be8964587d3361a6282c4be563c7505daf2436c82a4bc1584b0285bed976",
+      "sha256": "387a16bffc9f5750904daecf23360de9b3b81f8285fee1fb3ccca10409af0d6d",
       "url": "review-next1/gansett/index.html"
     },
     {
       "path": "review-next1/gira/index.html",
       "scope": "current-response-reference",
-      "sha256": "2485135b415544032948e7495dcd2767ed5a7723016708f56a7928e55fc060b4",
+      "sha256": "fa1dae84559faa7b17ca1f87359f772771314d14cd3208ae40044376d0c51905",
       "url": "review-next1/gira/index.html"
     },
     {
       "path": "review-next1/guinness/index.html",
       "scope": "current-response-reference",
-      "sha256": "b18c670caff2ba5e76b90648aaa841cbca7ff4ca880286daaf9141c0955071ba",
+      "sha256": "c2e9fe116f16b83dd896f8e2301f1e6fadbc5871bb7850992eae17090700ae81",
       "url": "review-next1/guinness/index.html"
     },
     {
@@ -898,7 +898,7 @@
     {
       "path": "review-next1/sponge/index.html",
       "scope": "current-response-reference",
-      "sha256": "f5cf2eac7c2a2117bbaf0be7bfb00ebf7e364e2eeee288fc166b0c3c944e715d",
+      "sha256": "e4afc2d5975088e83e85e358f75362e6e8ed5f7b1d762fa63cf9a064ae913ab2",
       "url": "review-next1/sponge/index.html"
     },
     {
@@ -1255,7 +1255,7 @@
       "room": []
     }
   },
-  "sourceArchive": "splat-source-solstice18-7daf4dff1019.zip",
-  "sourceArchiveSHA256": "a236c6ae4aa7c340dc23885f3782a8044683435f6d8ce983e880ed4da34b54de",
-  "sourceCommit": "7daf4dff10195611e5c25034370058e24c6e8a86"
+  "sourceArchive": "splat-source-solstice19-67c8907af491.zip",
+  "sourceArchiveSHA256": "4ab4017a857ecd473669c0e9544b4caa957428b28f440c5849c72d82efd944ba",
+  "sourceCommit": "67c8907af491bed29b71c86f8e059ff0db78623d"
 }
