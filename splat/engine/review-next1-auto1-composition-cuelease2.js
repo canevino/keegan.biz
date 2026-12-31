@@ -17,17 +17,22 @@ const register = keys => Object.fromEntries(keys.map(k => [k,0]));
 // Sample the audible transport once per RAF. Discontinuities re-anchor the clock
 // without replaying skipped cues. Guided playback without a source uses elapsed time.
 export function createVisualTransport() {
-  let last = null, source = null, serial = null;
+  let last = null, source = null, serial = null, alignment = null;
   return (elapsed, sample, playing = true) => {
     const t = sample?.time, live = Number.isFinite(t);
-    const jump = live && (source !== sample.source || serial !== sample.serial ||
+    // Visual sync offset is measured on a different clock configuration;
+    // a small deliberate slider move is not real elapsed playback.
+    const alignmentJump=live&&last!==null&&source===sample.source&&serial===sample.serial&&Number.isFinite(sample.alignment)&&Number.isFinite(alignment)&&sample.alignment!==alignment;
+    const jump = live && (alignmentJump || source !== sample.source || serial !== sample.serial ||
       last === null || t < last - .05 || t - last > Math.max(.7, elapsed * 2 + .1));
     const advance = !playing ? 0 : live ? jump ? 0 : clamp(t-last,0,2) : clamp(elapsed,0,2);
     const dt=clamp(advance,0,.2);
     last = live ? t : null;
     source = sample?.source;
     serial = sample?.serial;
-    return {dt,elapsed:advance, time:live ? t : null, grid:sample?.grid || null, jump};
+    alignment = sample?.alignment;
+    const audio=sample&&Array.isArray(sample.rawBands)&&Array.isArray(sample.bands)&&Array.isArray(sample.rhythm)&&Array.isArray(sample.accent)?{rawBands:sample.rawBands.slice(),bands:sample.bands.slice(),rhythm:alignmentJump?[0,0,0,0]:sample.rhythm.slice(),accent:alignmentJump?[0,0,0]:sample.accent.slice()}:null;
+    return {dt,elapsed:advance, time:live ? t : null, grid:alignmentJump?null:sample?.grid || null, jump,...(alignmentJump?{alignmentJump:true}:{}),...(audio||{})};
   };
 }
 

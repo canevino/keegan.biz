@@ -13,13 +13,13 @@ import {createBandLights,trioLights,createSceneMix,createHeadEnsemble,celestialF
 import {createPassagePlan,openingHeadView} from './routes.js?v=solstice26';
 import {createCloudGuard} from './cloud-guard.js?v=84.54.3';
 import {createGeometryDirector,createMaterialDirector,neutralGeometry,presentedPeelStep,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=r5-35a195a294ac';
-import {createMusicScore} from './music-score.js?v=r5-33a77677e85c';
+import {createMusicScore} from './music-score.js?v=solstice30';
 import {createChoreography,effectAffinity,swellPalette} from './review7-choreography.js?v=r5-33a77677e85c';
 import {createDirector,smoothScene} from './director.js?v=84.54.3';
 import {createPaletteTransition,openingProgress,slew,portraitArrival,createEffectTransition,createCelestialDirector,createSubjectEffects,createLightingDirector,subjectEffectIndices} from './continuity.js?v=r5-5451504bf16b';
 import {createLightRig,lightFrame} from './lighting.js?v=84.55.8-i2a-ball1-visual2';
 import {createPaletteDeck,paletteRoles} from './wada.js?v=84.54.3';
-import {createArtDirection,musicalProfile,choosePalette,gradeRoles,recipeAffinity,createMusicalPaletteClock} from './art-direction.js?v=84.54.3';
+import {createArtDirection,musicalProfile,choosePalette,gradeRoles,recipeAffinity,createMusicalPaletteClock} from './art-direction.js?v=solstice30';
 import {createObjectDirector,presentedObjectFade} from './review7-objects.js?v=r5-5451504bf16b';
 import {createCameraMotion,createCameraIntent,openingCameraPose,passageStep,routePace,frameVisibility,createVisibilityWatch} from './camera-motion.js?v=solstice22';
 import {soloRoutes,selectSoloRoute,soloFiles,soloTestSteps,soloObjectOptions,soloObjectFrame} from './review7-solo-route.js?v=84.55.14-ink1-review7-preview1';

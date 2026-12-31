@@ -25,7 +25,7 @@ async function setup(){
  if(nye){
   const load=$('renderLoad');load.hidden=false;load.value=renderLoadMode(params);load.onchange=()=>{history.replaceState(null,'',setRenderLoadMode(load.value));note.textContent=load.value==='reduced'?'Reduced: smaller buffers and legacy room.':'Automatic load.';};
   for(const id of ['pause','seek','elapsed','next'])$(id).hidden=true;
-  const {install}=await import('./player.mjs?v=solstice28');
+  const {install}=await import('./player.mjs?v=solstice32');
   const [{yearTargetCells},{makeJerseyAtlas},{yearPalette}]=await Promise.all([import('./numerals.mjs?v=solstice22'),import('../nye-preview/jersey-atlas.js'),import('../nye-preview/night-palette.mjs')]);
   function poster(){
    const w=c.width=Math.max(420,Math.min(1440,innerWidth)),h=c.height=Math.max(340,Math.round(w*innerHeight/innerWidth));

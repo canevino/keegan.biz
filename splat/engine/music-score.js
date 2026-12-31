@@ -6,13 +6,13 @@ const semantic=/^(section|harmony|instrument-in|instrument-out|rise|fall|layer-i
 const priority=e=>e.type==='drop'?1.18:e.type==='buildup'?.83:e.type==='resolution'?.88:e.type==='section'?1:e.type==='harmony'?.83:e.type.startsWith('instrument-')?.86:e.type.startsWith('layer-')?.72:.76;
 // Only real analyzed events; pre-roll is used for slow visual changes, not for invented beats.
 export function createCueMemory(){
- let cues=[],last=null,serial=null,seen=[],cueAnchor=null;
- return {reset(){cues=[];seen=[];last=null;serial=null;cueAnchor=null;},update(time,events=[],active=true,key=null){
+ let cues=[],last=null,serial=null,seen=[],cueAnchor=null,notBefore=null;
+ return {reset(){cues=[];seen=[];last=null;serial=null;cueAnchor=null;notBefore=null;},update(time,events=[],active=true,key=null,reanchor=false){
   if(!Number.isFinite(time))time=0;
-  if(!active||key!==serial||last!==null&&(time<last-.05||time-last>.7)){cues=[];seen=[];last=null;serial=key;cueAnchor=null;}
+  if(!active||reanchor||key!==serial||last!==null&&(time<last-.05||time-last>.7)){cues=[];seen=[];last=null;serial=key;cueAnchor=null;notBefore=reanchor?time:null;}
   const previous=last;last=time;if(!active)return {major:null,planned:null,anticipation:0,lift:0,withdraw:0,harmonic:0,texture:0};if(cueAnchor===null)cueAnchor=time;
   const lo=previous===null?time-.10:previous;
-  for(const e of events){if(!semantic.test(e.type)||!Number.isFinite(e.t)||!(e.strength>=.54)||Number.isFinite(e.confidence)&&e.confidence<.45||e.t<Math.max(time-.35,cueAnchor-.001)||e.t>time+18)continue;
+  for(const e of events){if(!semantic.test(e.type)||!Number.isFinite(e.t)||notBefore!==null&&e.t<=notBefore||!(e.strength>=.54)||Number.isFinite(e.confidence)&&e.confidence<.45||e.t<Math.max(time-.35,cueAnchor-.001)||e.t>time+18)continue;
    const same=x=>x.type===e.type&&(x.band??-1)===(e.band??-1)&&(x.instrument??'')===(e.instrument??'')&&Math.abs(x.t-e.t)<.8;
    const old=cues.find(same);if(old){old.confirmed=time;if(e.strength>old.strength)old.strength=e.strength;continue;}if(seen.some(same))continue;cues.push({...e,confirmed:time});
   }
@@ -36,11 +36,11 @@ export function createMusicScore(random=Math.random){
  let energy,voice,bass,texture,harmony,anticipation,accent,mode,previous,blend,beat,gridTrust,floor,peak,lastMode,lastCue,clock,serial,dropFast,dropSlow,dropStrength,dropAt,dropAge,impactLane,previousLane,listenAge,pressure,chordMemory,chordTension,timbreMotion;
  function reset(){cueMemory.reset();energy=voice=bass=texture=harmony=anticipation=beat=gridTrust=0;accent=[0,0,0];floor=[0,0,0];peak=[.20,.20,.20];mode=previous=0;blend=1;lastMode=lastCue=-Infinity;clock=null;serial=null;dropFast=dropSlow=dropStrength=0;dropAt=-Infinity;dropAge=0;impactLane=previousLane="geometry";listenAge=pressure=chordTension=timbreMotion=0;chordMemory=null;}
  reset();
- return {reset,update(dt,{time=0,trackSerial=null,bands=[],onsets=[],grid=null,section={},model=null,character=null,events=[],profile={},gain=1,active=true,spatialReady=false}={}){
+ return {reset,update(dt,{time=0,trackSerial=null,bands=[],onsets=[],grid=null,section={},model=null,character=null,events=[],profile={},gain=1,active=true,spatialReady=false,reanchor=false}={}){
   dt=clamp(dt,0,.2);gain=active?clamp(gain):0;
   if(trackSerial!==serial||clock!==null&&(time<clock-.08||time-clock>2)){reset();serial=trackSerial;}
   clock=time;const quiet=!!section.silence,run=active&&!quiet,level=run?gain:0;
-  const cue=cueMemory.update(time,events,run,trackSerial);listenAge=active?listenAge+dt:0;
+  const cue=cueMemory.update(time,events,run,trackSerial,reanchor);listenAge=active&&!reanchor?listenAge+dt:0;if(reanchor){lastCue=-Infinity;dropAt=-Infinity;dropStrength=dropAge=0;}
   const probs=new Map((model?.instruments||[]).map(x=>[String(x.name).toLowerCase(),clamp(x.p)*(model?.evidence?.instruments??1)]));
   for(const g of section.instrumentPresence||[])probs.set(String(g.name).toLowerCase(),Math.max(probs.get(String(g.name).toLowerCase())||0,clamp(g.p)));
   const p=(...patterns)=>Math.max(0,...[...probs].filter(([name])=>patterns.some(x=>name.includes(x))).map(([,v])=>v));
@@ -66,13 +66,13 @@ export function createMusicScore(random=Math.random){
   const hit=cue.major&&time-lastCue>1.8;if(hit)lastCue=time;
   // A broadband rise after a quieter phrase is different from an isolated percussion hit.
   const inputLevel=level*clamp(.50*d+.30*loud+.20*(bands[0]||0));
-  dropFast=smooth(dropFast,inputLevel,dt,.18);dropSlow=smooth(dropSlow,inputLevel,dt,4.5);
+  if(reanchor)dropFast=dropSlow=inputLevel;else{dropFast=smooth(dropFast,inputLevel,dt,.18);dropSlow=smooth(dropSlow,inputLevel,dt,4.5);}
   const novelty=clamp((dropFast-dropSlow-.12)*3.3),impact=clamp(.55*novelty+.25*(onsets[0]||0)+.20*(onsets[1]||0));
   const structural=hit&&['drop','section','rise','layer-in','instrument-in'].includes(cue.major.type)&&cue.major.strength>.72;
   const drop=run&&listenAge>2.5&&time-dropAt>9&&((structural&&(novelty>.18||['rise','drop'].includes(cue.major.type)))||(novelty>.49&&impact>.42&&Math.max(onsets[0]||0,onsets[1]||0,onsets[2]||0)>=.25));
   if(drop){dropAt=time;dropStrength=clamp(Math.max(.65,impact,structural?cue.major.strength:0));dropAge=0;
    const choices=['geometry','optics','light','space'],weights=[1.1+.85*(profile.drum||0)+.7*(profile.mechanical||0),.65+.95*(profile.mechanical||0)+.55*(profile.tension||0),.55+.8*(profile.atmospheric||0)+.45*cue.harmonic,spatialReady?.85+.95*cue.anticipation+.40*novelty:0].map((v,i)=>v*(choices[i]===previousLane?.45:1));let pick=random()*weights.reduce((a,b)=>a+b,0);impactLane=choices[weights.findIndex(v=>(pick-=v)<0)]||'geometry';previousLane=impactLane;
-  }else dropAge+=dt;
+  }else {dropAge+=dt;if(!run)dropStrength=0;}
   const impactEnvelope=run?dropStrength*ease(dropAge/.32)*(1-ease((dropAge-1.4)/5.5)):0;
   const pace=run&&!grid?.held&&grid?.confidence>.55?clamp(((grid.bpm||0)-100)/65):0;
   if(run&&(lastMode===-Infinity||hit&&time-lastMode>13||time-lastMode>55)){

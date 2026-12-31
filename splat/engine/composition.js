@@ -17,17 +17,22 @@ const register = keys => Object.fromEntries(keys.map(k => [k,0]));
 // Sample the audible transport once per RAF. Discontinuities re-anchor the clock
 // without replaying skipped cues. Guided playback without a source uses elapsed time.
 export function createVisualTransport() {
-  let last = null, source = null, serial = null;
+  let last = null, source = null, serial = null, alignment = null;
   return (elapsed, sample, playing = true) => {
     const t = sample?.time, live = Number.isFinite(t);
-    const jump = live && (source !== sample.source || serial !== sample.serial ||
+    // Visual sync offset is measured on a different clock configuration;
+    // a small deliberate slider move is not real elapsed playback.
+    const alignmentJump=live&&last!==null&&source===sample.source&&serial===sample.serial&&Number.isFinite(sample.alignment)&&Number.isFinite(alignment)&&sample.alignment!==alignment;
+    const jump = live && (alignmentJump || source !== sample.source || serial !== sample.serial ||
       last === null || t < last - .05 || t - last > Math.max(.7, elapsed * 2 + .1));
     const advance = !playing ? 0 : live ? jump ? 0 : clamp(t-last,0,2) : clamp(elapsed,0,2);
     const dt=clamp(advance,0,.2);
     last = live ? t : null;
     source = sample?.source;
     serial = sample?.serial;
-    return {dt,elapsed:advance, time:live ? t : null, grid:sample?.grid || null, jump};
+    alignment = sample?.alignment;
+    const audio=sample&&Array.isArray(sample.rawBands)&&Array.isArray(sample.bands)&&Array.isArray(sample.rhythm)&&Array.isArray(sample.accent)?{rawBands:sample.rawBands.slice(),bands:sample.bands.slice(),rhythm:alignmentJump?[0,0,0,0]:sample.rhythm.slice(),accent:alignmentJump?[0,0,0]:sample.accent.slice()}:null;
+    return {dt,elapsed:advance, time:live ? t : null, grid:alignmentJump?null:sample?.grid || null, jump,...(alignmentJump?{alignmentJump:true}:{}),...(audio||{})};
   };
 }
 
@@ -64,7 +69,7 @@ export function tapestryVisualSource(plan,source={}){
  if(plan.bridge==='room-knit'&&plan.bridgeSource==='room')return source.scene==='room'&&source.mix?.[1]>.98&&source.roomReady&&source.roomCount>0?{kind:'room',epoch:source.epoch,seq:source.seq,planId:plan.id}:null;
  if(plan.bridge!=='object-knit'||plan.bridgeSource!=='ball'||plan.family!=='object'||plan.subject!=='ball'||plan.variant!=='portrait'||source.scene!=='head'||!(source.mix?.[1]<.1&&source.mix?.[3]>.75)||!(source.fade>=.95)||!Number.isFinite(source.budget))return null;
  const threshold=Math.max(1,Math.min(1800,Math.floor(source.budget*.018)));
- const found=source.slots?.filter((slot,i)=>slot.solo===1&&slot.group===11&&slot.opacity>=.95&&slot.cloud<=.12&&Number.isSafeInteger(slot.poseId)&&source.counts?.[i]>=threshold&&source.groups?.[i]===11&&source.props?.[slot.slot]===11)||[];
+ const found=source.slots?.filter((slot,i)=>slot.solo===1&&slot.group===11&&slot.opacity>=.95&&slot.cloud<=.12&&Number.isSafeInteger(slot.poseId)&&source.counts?.[i]>=threshold&&source.groups?.[i]===11&&source.props?.[slot.slot]===11&&source.propPoses?.[slot.slot]===slot.poseId)||[];
  if(found.length!==1)return null;
  const slot=found[0];return {kind:'ball',group:11,slot:slot.slot,poseId:slot.poseId,epoch:source.epoch,seq:source.seq,planId:plan.id};
 }
@@ -88,19 +93,29 @@ const treatmentHash=s=>{let n=2166136261;for(const c of s)n=Math.imul(n^c.charCo
 export const studyInteriorFor=(name,treatment)=>['berlin','mansion'].includes(name)&&treatment?.view===1&&treatment?.scale===1;
 export function createStudyTreatmentSelector(){
  const past=new Map(),last=new Map(),counts=new Map();
- const options=name=>{
-  const pair=treatmentSources[name];if(!pair)return [];
+ const domain=name=>{
+  const pair=treatmentSources[name];if(!pair)return null;
   const [family,basePalette]=pair,church=name==='church',palettes=church?[basePalette]:[...new Set([basePalette,...treatmentPalettes[family]])],
-   recipes=['textile','organic','ceramic'].includes(family)?Object.keys(treatmentRecipes):['impression','rank','glyphPrint'], rows=[];
+   recipes=['textile','organic','ceramic'].includes(family)?Object.keys(treatmentRecipes):['impression','rank','glyphPrint'];
+  return {palettes,recipes,scales:church?[1]:[.86,1,1.16],views:church?[1]:[0,1,2]};
+ };
+ const options=name=>{
+  const d=domain(name);if(!d)return [];
+  const {palettes,recipes,scales,views}=d,rows=[];
   // Even church can acquire unique finishing rhythms and glyph size without
   // changing its accepted 360° camera, composition scale or cobalt palette.
-  for(const recipe of recipes)for(const palette of palettes)for(const phase of [-.045,0,.045])for(const gauge of [.85,1,1.25])for(const flip of [false,true])for(const scale of church?[1]:[.86,1,1.16])for(const view of church?[1]:[0,1,2]){
+  for(const recipe of recipes)for(const palette of palettes)for(const phase of [-.045,0,.045])for(const gauge of [.85,1,1.25])for(const flip of [false,true])for(const scale of scales)for(const view of views){
    const signature=[name,recipe,palette,phase,gauge,+flip,scale,view].join('/');
    if(!past.get(name)?.has(signature))rows.push({recipe,palette,phase,gauge,flip,scale,view,signature});
   }
   return rows;
  };
- function hasAvailable(name){return options(name).length>0;}
+ function hasAvailable(name){
+  const d=domain(name);if(!d)return false;
+  // Every Cartesian tuple has a unique signature; there is no need to
+  // allocate the entire remaining bag merely to test whether it is empty.
+  return (past.get(name)?.size||0)<d.palettes.length*d.recipes.length*3*3*2*d.scales.length*d.views.length;
+ }
  function select(name,lease,story={},profile={}){
   const all=options(name);if(!all.length)return null;const previous=last.get(name);
   const energy=clamp(Number(story.energy)||0),pressure=clamp(Number(story.pressure)||0),harmonic=clamp((Number(story.harmony)||0)+(Number(profile.acoustic)||0)),texture=clamp((Number(story.texture)||0)+(Number(story.textureCue)||0)),mechanical=clamp((Number(profile.mechanical)||0)+(Number(story.impact)||0)),withdraw=clamp(Number(story.withdraw)||0);
@@ -170,7 +185,7 @@ export function createCompositionDirector(random = Math.random) {
     attemptedModels.add(name);lastModel=clock;return name;
   }
   const debt = register(families), deferred = register(families);
-  const motifs=new Map(), actual=register(families), selections=register(families);
+  const motifs=new Map(), actual=register(families), selections=register(families);let pendingMotif=null;
   let laneMix=laneTargets.rest.slice(), clock=0, track=null, cue=null, cueKey=null, lastStart=-Infinity, lastSpatial=-Infinity, lastScene=null, sceneAge=0, settling=false, settleAge=0, scheduled=null, cueDeferralDeadline=null, rejected=0;
   const keyFor=input=>input.motif==null?null:String(input.track??'')+':'+String(input.motif);
   function rememberCue(input){
@@ -214,7 +229,7 @@ export function createCompositionDirector(random = Math.random) {
     return k;
   }
   function pick(input,allowCue=true) {
-    const {scene='head',maxCopies=0,story={},profile={},grid}=input;
+    pendingMotif=null;const {scene='head',maxCopies=0,story={},profile={},grid}=input;
     const head=scene==='head', portrait=scene==='portrait', room=scene==='room';
     const visibleHead=!room, pileReady=head&&(input.pileReady??maxCopies>=4), canEnsemble=(head||portrait)&&maxCopies>=1||pileReady;
     let candidates=families.filter(k=> !['subject','object'].includes(k) && (k!=='ensemble'||canEnsemble) && (k!=='peel'||visibleHead) &&
@@ -306,7 +321,7 @@ export function createCompositionDirector(random = Math.random) {
     else if(k==='optics'){choice=variant(input.effectIds||Array.from({length:43},(_,i)=>i),'optics',v=>opticalAffinity(input,v)*(motif?.variant===v?1.4:1));role='color';}
     let side=random()<.5?-1:1;if(side===lastSide&&sideRun>=2)side=-side;
     sideRun=side===lastSide?sideRun+1:1;lastSide=side;
-    if(mk&&!motifs.has(mk)){if(motifs.size>=64)motifs.delete(motifs.keys().next().value);motifs.set(mk,{family:k,variant:choice});}
+    if(mk&&!motifs.has(mk))pendingMotif={id:number+1,key:mk,value:{family:k,variant:choice}};
     if(cueNow)cue=null;selections[k]++;lastStart=clock;if(k==='spatial')lastSpatial=clock;
     // An embellishment belongs to an established portrait/room lease, not a
     // second independent subject selector. Keep the original modes reachable.
@@ -345,19 +360,19 @@ export function createCompositionDirector(random = Math.random) {
     }
     else if(subject==='room')current=directPlan(subject,'subject','room');
     if(current){current.opening=true;current.phase='enter';}return current;}
-  function reset(){festivalOwner=null;festivalRoom=festivalOptics=false;lastModel=-Infinity;round=0;lastBridgeSource=null;lastGardenSeed=null;lastBridgeAt=-Infinity;introduced.clear();attemptedModels.clear();lastPresentedModel=null;lastPresentedModelId=null;lastMaterial=-Infinity;lastChoice=null;current=null;opticalTurn=0;lastOrdinarySky=null;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=cueDeferralDeadline=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
+  function reset(){festivalOwner=null;festivalRoom=festivalOptics=false;lastModel=-Infinity;round=0;lastBridgeSource=null;lastGardenSeed=null;lastBridgeAt=-Infinity;introduced.clear();attemptedModels.clear();lastPresentedModel=null;lastPresentedModelId=null;lastMaterial=-Infinity;lastChoice=null;current=null;opticalTurn=0;lastOrdinarySky=null;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();pendingMotif=null;laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=cueDeferralDeadline=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
     openingDue={ensemble:3+Math.floor(random()*3),celestial:3+Math.floor(random()*3),peel:5};
     for(const k of families)debt[k]=deferred[k]=0;
     for(const k in occupancy)occupancy[k]=0;
   }
   function update(dt,input={}){
     dt=clamp(dt,0,.2);
-    if(!input.enabled){festivalOwner=null;festivalRoom=festivalOptics=false;current=null;rest=0;settling=false;scheduled=cueDeferralDeadline=null;cue=null;return null;}
+    if(!input.enabled){pendingMotif=null;festivalOwner=null;festivalRoom=festivalOptics=false;current=null;rest=0;settling=false;scheduled=cueDeferralDeadline=null;cue=null;return null;}
     const festive=normalFestivalLease(input.festivalLease);if((festive?.id??null)!==festivalOwner){festivalOwner=festive?.id??null;festivalRoom=festivalOptics=false;}
     // Existing visible material can release for the first six seconds. Never
     // let a concealed material lease survive into countdown or recovery.
     if(festive&&current?.material&&(festive.phase==='recovery'||festive.elapsed>=6)){current=null;rest=0;settling=true;settleAge=0;}
-    if(input.track!==undefined&&track!==input.track){track=input.track;motifs.clear();cue=cueKey=scheduled=cueDeferralDeadline=null;}
+    if(input.track!==undefined&&track!==input.track){track=input.track;motifs.clear();pendingMotif=null;cue=cueKey=scheduled=cueDeferralDeadline=null;}
     if(input.jump){
       cue=cueKey=scheduled=cueDeferralDeadline=null;
       if(current?.material){current=null;rest=1.4}
@@ -397,6 +412,8 @@ export function createCompositionDirector(random = Math.random) {
       if(input.busy||current.age<current.length)return current;
       // Give the recovered base subject an established shot before another
       // standalone object, abstract composition, or layout change.
+      // A nominated motif must survive its logical lease; a rejected/abandoned route is not a returning motif.
+      if(pendingMotif?.id===current.id&&!motifs.has(pendingMotif.key)){if(motifs.size>=64)motifs.delete(motifs.keys().next().value);motifs.set(pendingMotif.key,pendingMotif.value);}pendingMotif=null;
       baseShotDue=['subject','object','celestial','cloud','spatial'].includes(current.family);
       rest=(current.family==='cloud'||current.family==='celestial'?3:2)+random()*2;
       settling=true;settleAge=0;current=null;
@@ -448,6 +465,6 @@ export function createCompositionDirector(random = Math.random) {
     const supportOpen=stable&&!current?.auxiliary;
     return {...out,family,phase:env.phase,dominance:env.amount,allowPalette:supportOpen&&support==='palette',allowChapter:supportOpen&&support==='chapter',allowMaterial:supportOpen&&support==='material',allowLight:supportOpen&&support==='light',allowOpticalChange:!!current&&!settling&&!current.auxiliary&&env.phase!=='exit'&&(family==='optics'||family==='object'||stable&&p<.70),lead:family==='optics'?current.variant:family==='object'?current.effect??-1:-1};
   }
-  function reject(id){if(current?.id!==id)return;if(current.festivalLease===festivalOwner&&festivalOwner!==null){if(current.cue==='festival approach')festivalRoom=false;if(current.cue==='festival optical approach')festivalOptics=false;}const k=current.family;debt[k]+=1;deferred[k]++;selections[k]=Math.max(0,selections[k]-1);current=null;rest=2;settling=true;rejected++;}
+  function reject(id){if(current?.id!==id)return;pendingMotif=null;if(current.festivalLease===festivalOwner&&festivalOwner!==null){if(current.cue==='festival approach')festivalRoom=false;if(current.cue==='festival optical approach')festivalOptics=false;}const k=current.family;debt[k]+=1;deferred[k]++;selections[k]=Math.max(0,selections[k]-1);current=null;rest=2;settling=true;settleAge=0;rejected++;}
   return {update,reset,beginOpening,controls,reject,observeModel,occupancy:()=>({...occupancy}),diagnostics:()=>({clock,sceneAge,festivalOwner,festivalRoom,festivalOptics,lastStart:Number.isFinite(lastStart)?lastStart:null,settling,settleAge,scheduled,cue:cue?.type||null,motifs:motifs.size,selections:{...selections},exposure:{...actual},subjectExposure:{...subjectExposure},subjectSelections:{...subjectSelections},rejected,models:{shown:[...introduced],attempted:[...attemptedModels],lastPresented:lastPresentedModel},lanes:Object.fromEntries(lanes.map((k,i)=>[k,laneMix[i]]))})};
 }

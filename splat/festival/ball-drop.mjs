@@ -52,12 +52,15 @@ export async function createBallDrop({loadImage=defaultImage,makeCanvas=makeDefa
  function render(t,width,height){
   if(t===60&&terminal?.width===width&&terminal.height===height)return terminal;
   if(!Number.isFinite(t)||!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1)throw Error('invalid Ball draw');
-  t=clamp(t,0,60);if((width>=height?'desktop':'portrait')!==mode)throw Error('Room camera mode changed; prepare same-mode provider before presentation');const camera=cameraAt(t,mode);const index=t;const sourceCamera=cameraAt(index,mode),v=renderView(index),w1=ease((t-2)/10),w2=ease((t-18)/12),w3=ease((t-34)/26),registration=.38*ease((t-1)/8)*(1-ease((t-16)/10));
+  t=clamp(t,0,60);if((width>=height?'desktop':'portrait')!==mode)throw Error('Room camera mode changed; prepare same-mode provider before presentation');const camera=cameraAt(t,mode);const index=t;const sourceCamera=cameraAt(index,mode),v=renderView(index),w1=ease((t-2)/10),w2=ease((t-18)/12),w3=ease((t-34)/26),registration=.38*ease((t-1)/8)*(1-ease((t-16)/10)),sourceRelief=.24*ease((t-18)/10)*(1-ease((t-40)/15));
   const data=t===60?og.createImageData(S,S):pixels,a=data.data;let textileCells=0;
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){let k=y*S+x,i=k*4,m=v.mask[k];a[i+3]=m;if(!m)continue;
    const rank=w3>0&&w3<1?sewingOrder[k]:0;
    const sewing=w3===0?0:w3===1?1:ease((w3-rank+.17)/.34);if(sewing>.5)textileCells++;
-   for(let j=0;j<3;j++){const shift=j===0?-2:j===2?2:0,xx=x+shift,neighbor=xx>=0&&xx<S?(y*S+xx):k,owned=v.mask[neighbor]>=Math.min(200,m),raw=v.raw[i+j]+(owned?v.raw[neighbor*4+j]-v.raw[i+j]:0)*registration,d=raw+(v.dither[i+j]-raw)*w1,q=d+(v.ascii[i+j]-d)*w2;a[i+j]=q+(v.sewn[i+j]-q)*sewing;}
+   for(let j=0;j<3;j++){const shift=j===0?-2:j===2?2:0,xx=x+shift,neighbor=xx>=0&&xx<S?(y*S+xx):k,owned=v.mask[neighbor]>=Math.min(200,m),raw=v.raw[i+j]+(owned?v.raw[neighbor*4+j]-v.raw[i+j]:0)*registration,d=raw+(v.dither[i+j]-raw)*w1,q0=d+(v.ascii[i+j]-d)*w2,
+   // Preserve some actual currently projected pigment during the optical panel phase.
+   // No invented shading, geometry or old texture. Retire exactly before terminal Jersey.
+   q=q0+(v.raw[i+j]-q0)*sourceRelief;a[i+j]=q+(v.sewn[i+j]-q)*sewing;}
   }
   og.putImageData(data,0,0);
   const canvas=t===60?make(width,height):composite,ctx=canvas.getContext('2d');

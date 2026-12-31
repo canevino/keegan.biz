@@ -10,9 +10,9 @@ function recoverWindowsImport(){
  return true;
 }
 if(safe){
- try{(await import('./festival/compatible.mjs?v=solstice28')).start()}
+ try{(await import('./festival/compatible.mjs?v=solstice32')).start()}
  catch(e){console.error(e);document.body.classList.remove('compatible');document.getElementById('loadText').textContent='Player unavailable. Reload to try again.'}
 }else{
- try{await import('./engine/scene.js?v=solstice28')}
+ try{await import('./engine/scene.js?v=solstice32')}
  catch(e){console.error(e);if(!recoverWindowsImport())document.getElementById('loadText').textContent='Full player unavailable. Choose Lightweight player.'}
 }

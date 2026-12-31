@@ -1,7 +1,7 @@
 // Independent of GL, the sort worker and the main scene's memory allocations.
-import {install} from './player.mjs?v=solstice28';
+import {install} from './player.mjs?v=solstice32';
 import {loadObject,objectNames} from './objects.mjs?v=solstice22';
-import {createStudyTreatmentSelector,studyInteriorFor} from '../engine/composition.js?v=solstice27';
+import {createStudyTreatmentSelector,studyInteriorFor} from '../engine/composition.js?v=solstice31';
 const interiors=new Set(['mansion','berlin','church','interior','tower']);
 // Lightweight mode has no authenticated audio controls. Honor the same
 // treatment selector and fair, source-presented bag, without fake music.
