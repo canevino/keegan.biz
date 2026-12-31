@@ -13,7 +13,7 @@ const defaultImage=async(url,expected)=>{const r=await fetch(url,{cache:'no-cach
 export async function createBallDrop({loadImage=defaultImage,makeCanvas=makeDefault,baseURL=new URL('./frames/',import.meta.url),mode='desktop'}={}){
  if(!VIEW[mode])throw Error('invalid room camera mode');
  const make=(w=S,h=S)=>{const c=makeCanvas();c.width=w;c.height=h;return c};
- const ball=await (await import('./scan.mjs?v=solstice11')).scan('ball');
+ const ball=await (await import('./scan.mjs?v=solstice20')).scan('ball');
  const palette=jerseyPalette(1,6),colors=palette.map(rgb),atlas=makeJerseyAtlas(P,palette,makeCanvas),grid=jerseyGrid(S,S,P);
  let terminal=null;const composite=make(),pixels=new ImageData(S,S);
  const source=make(),work=make(),cloth=make(),out=make(),g=source.getContext('2d',{willReadFrequently:true}),wg=work.getContext('2d',{willReadFrequently:true}),cg=cloth.getContext('2d',{willReadFrequently:true}),og=out.getContext('2d',{willReadFrequently:true}),cache=new Map();

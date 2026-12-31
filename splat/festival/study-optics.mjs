@@ -32,19 +32,19 @@ const glyphRows=[0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,4,0,0,4,0,4,4,31,4,4,0,0,17,10,
 const bayer=(x,y)=>{x=x&3;y=y&3;const a=((x^y)&1)*2+(y&1),b=(((x>>1)^(y>>1))&1)*2+((y>>1)&1);return (4*a+b+.5)/16};
 export function studyPlan(name,t,materialPlan){const p=studyProfiles[name];if(!p||!Number.isFinite(t))throw Error('Invalid study profile/time');
  if(t<=0||t>=26||materialPlan?.studyOptics===false)return {print:0,sort:0,glyph:0,thread:0,register:0};
- const phase=t/26,global=pulse(0,.12,.86,1,phase),v=clamp(phase+p.offset),pressure=clamp(Number(materialPlan?.pressure)||0),boost=.82+.18*pressure;
+ const phase=t/26,global=pulse(0,.12,.86,1,phase),v=clamp(phase+p.offset+(materialPlan?.studyTreatment?.phase||0)),pressure=clamp(Number(materialPlan?.pressure)||0),boost=.82+.18*pressure;
  let stages;
  if(p.family==='textile')stages=[pulse(.03,.20,.54,.72,v),pulse(.47,.61,.76,.91,v),pulse(.67,.76,.88,.98,v),pulse(.16,.34,.62,.84,v),pulse(.29,.49,.77,.92,v)];
  else if(p.family==='organic')stages=[pulse(.08,.27,.63,.86,v),pulse(.20,.39,.60,.76,v),pulse(.65,.77,.90,.99,v),pulse(.30,.46,.65,.82,v),pulse(.22,.42,.76,.94,v)];
  else if(p.family==='signal')stages=[pulse(.17,.34,.75,.95,v),pulse(.05,.24,.56,.73,v),pulse(.47,.60,.83,.98,v),pulse(.62,.73,.84,.96,v),pulse(.14,.31,.64,.87,v)];
  else if(p.family==='ceramic')stages=[pulse(.03,.22,.60,.81,v),pulse(.37,.50,.73,.93,v),pulse(.61,.75,.90,.99,v),pulse(.24,.43,.57,.76,v),pulse(.21,.42,.74,.91,v)];
  else stages=[pulse(.10,.27,.72,.90,v),pulse(.17,.33,.57,.78,v),pulse(.42,.57,.80,.97,v),pulse(.63,.73,.84,.95,v),pulse(.25,.45,.65,.88,v)];
- const k=['print','sort','glyph','thread','register'];return Object.fromEntries(k.map((key,i)=>[key,p[key]*stages[i]*global*boost]));
+ const k=['print','sort','glyph','thread','register'];return Object.fromEntries(k.map((key,i)=>[key,clamp(p[key]*stages[i]*global*boost*(materialPlan?.studyTreatment?.weights?.[i]??1))]));
 }
 export function createStudyLayer(name){const p=studyProfiles[name];if(!p)throw Error('Unknown source study');
- const yarns=palettes[p.palette],rgb=yarns.map(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)));let W=0,H=0,mask=null,axisBuf=new Int32Array(8),tones=new Float32Array(8);
+ const inks=Object.fromEntries(Object.entries(palettes).map(([key,yarns])=>[key,yarns.map(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)))]));let W=0,H=0,mask=null,axisBuf=new Int32Array(8),tones=new Float32Array(8);
  function apply(base,raw,t,plan,bg=undefined){
-  const q=studyPlan(name,t,plan),w=base.width,h=base.height;if(w!==raw.width||h!==raw.height)throw Error('Mismatched study source');
+  const q=studyPlan(name,t,plan),w=base.width,h=base.height,chosen=plan?.studyTreatment,rgb=inks[chosen?.palette]||inks[p.palette],orientation=chosen?.flip?(p.axis==='h'?'v':'h'):p.axis;if(w!==raw.width||h!==raw.height)throw Error('Mismatched study source');
   if(!Object.values(q).some(x=>x>.015))return base;
   if(W!==w||H!==h){W=w;H=h;mask=new Uint8Array(w*h);}
   const original=raw.data,current=base.data,output=new Uint8ClampedArray(current),N=w*h,opaque=bg!==undefined,word=opaque?new Uint32Array(original.buffer,original.byteOffset,N):null;
@@ -52,7 +52,7 @@ export function createStudyLayer(name){const p=studyProfiles[name];if(!p)throw E
   if(!count)return base;
   // Night Print: exact eight-cell luminance rank exchange on contiguous, owned runs.
   // Never exchange the alpha or background, never read outside a valid source group.
-  if(q.sort>.015){const rows=p.axis==='h'?h:w,cols=p.axis==='h'?w:h,at=(r,c)=>p.axis==='h'?r*w+c:c*w+r;
+  if(q.sort>.015){const rows=orientation==='h'?h:w,cols=orientation==='h'?w:h,at=(r,c)=>orientation==='h'?r*w+c:c*w+r;
    for(let r=0;r<rows;r++){let c=0;while(c<cols){while(c<cols&&!mask[at(r,c)])c++;let stop=c;while(stop<cols&&mask[at(r,stop)])stop++;for(let start=c;start+8<=stop;start+=8){
      let lo=1,hi=0;for(let j=0;j<8;j++){axisBuf[j]=at(r,start+j)*4;tones[j]=lum(original,axisBuf[j]);lo=Math.min(lo,tones[j]);hi=Math.max(hi,tones[j]);}
      let weight=q.sort*smooth(.025,.14,hi-lo);if(weight<.02)continue;
@@ -63,7 +63,7 @@ export function createStudyLayer(name){const p=studyProfiles[name];if(!p)throw E
   }
   // Matter Atlas stage: source-tone two-pass pigment, dither and actual
   // local plate registration. A moving coherent front traverses existing support.
-  const unit=Math.max(1,Math.round(Math.min(w,h)/250)),gp=Math.max(6,Math.round(Math.min(w,h)*.024)),axis=p.axis==='h',front=.10+.80*smooth(.10,.84,t/26),offset=1+Math.floor(5*q.register);
+  const unit=Math.max(1,Math.round(Math.min(w,h)/250)),gp=Math.max(6,Math.round(Math.min(w,h)*.024*(chosen?.gauge||1))),axis=orientation==='h',front=.10+.80*smooth(.10,.84,t/26),offset=1+Math.floor(5*q.register);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let i=y*w+x,k=i*4;if(!mask[i])continue;let L=lum(original,k),sourceChroma=Math.max(original[k],original[k+1],original[k+2])-Math.min(original[k],original[k+1],original[k+2]),protect=name==='coat'?.82*smooth(48,135,sourceChroma):0;
    const local=axis?x/w:y/h,gate=.40+.60*(1-smooth(.035,.30,Math.abs(local-front))),wave=Math.floor((axis?y:x)/(gp+2))%5===0?1:.55;
    if(q.register>.02){const xx=x+(axis?offset:0),yy=y+(axis?0:offset);if(xx<w&&yy<h){let valid=true;for(let j=1;j<=offset;j++){if(!mask[(y+(axis?0:j))*w+x+(axis?j:0)]){valid=false;break;}}if(valid){const n=(yy*w+xx)*4;output[k]=mix(output[k],original[n],q.register*.70*gate);output[k+2]=mix(output[k+2],original[n+2],q.register*.48*wave);}}}

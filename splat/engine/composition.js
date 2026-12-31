@@ -68,9 +68,70 @@ export function tapestryVisualSource(plan,source={}){
  if(found.length!==1)return null;
  const slot=found[0];return {kind:'ball',group:11,slot:slot.slot,poseId:slot.poseId,epoch:source.epoch,seq:source.seq,planId:plan.id};
 }
+// Immutable treatment choice per actual model lease. It never changes the
+// renderer's identity, geometry ownership, elapsed clock, or eligible source.
+// Only combinations already supported by the source-masked study pass enter.
+const treatmentSources=Object.freeze({
+ panel:['textile','oxide'],telegraph:['signal','acid'],orchid:['organic','lichen'],chair:['structure','cobalt'],vase:['ceramic','plum'],shell:['organic','acid'],
+ coral:['organic','plum'],fossil:['print','lichen'],refrigerator:['signal','cobalt'],mansion:['structure','oxide'],
+ berlin:['structure','cyan'],headlamp:['signal','oxide'],church:['structure','cobalt'],jar:['ceramic','lichen'],
+ interior:['structure','cyan'],hammer:['signal','plum'],wall:['print','plum'],stump:['organic','lichen'],tower:['structure','cyan'],coat:['textile','oxide']
+});
+const treatmentPalettes={textile:['oxide','plum','lichen'],signal:['acid','cobalt','oxide'],organic:['lichen','plum','acid'],ceramic:['plum','lichen','oxide'],print:['lichen','plum','cobalt'],structure:['cyan','cobalt','oxide']};
+const treatmentRecipes=Object.freeze({
+ impression:[1.22,.55,.52,.72,1.15],
+ rank:[.78,1.25,.66,.62,1.08],
+ glyphPrint:[1.05,.72,1.25,.48,.78],
+ fiber:[.88,.55,.48,1.25,1.10]
+});
+const treatmentHash=s=>{let n=2166136261;for(const c of s)n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0;};
+export const studyInteriorFor=(name,treatment)=>['berlin','mansion'].includes(name)&&treatment?.view===1&&treatment?.scale===1;
+export function createStudyTreatmentSelector(){
+ const past=new Map(),last=new Map(),counts=new Map();
+ const options=name=>{
+  const pair=treatmentSources[name];if(!pair)return [];
+  const [family,basePalette]=pair,church=name==='church',palettes=church?[basePalette]:[...new Set([basePalette,...treatmentPalettes[family]])],
+   recipes=['textile','organic','ceramic'].includes(family)?Object.keys(treatmentRecipes):['impression','rank','glyphPrint'], rows=[];
+  // Even church can acquire unique finishing rhythms and glyph size without
+  // changing its accepted 360° camera, composition scale or cobalt palette.
+  for(const recipe of recipes)for(const palette of palettes)for(const phase of [-.045,0,.045])for(const gauge of [.85,1,1.25])for(const flip of [false,true])for(const scale of church?[1]:[.86,1,1.16])for(const view of church?[1]:[0,1,2]){
+   const signature=[name,recipe,palette,phase,gauge,+flip,scale,view].join('/');
+   if(!past.get(name)?.has(signature))rows.push({recipe,palette,phase,gauge,flip,scale,view,signature});
+  }
+  return rows;
+ };
+ function hasAvailable(name){return options(name).length>0;}
+ function select(name,lease,story={},profile={}){
+  const all=options(name);if(!all.length)return null;const previous=last.get(name);
+  const energy=clamp(Number(story.energy)||0),pressure=clamp(Number(story.pressure)||0),harmonic=clamp((Number(story.harmony)||0)+(Number(profile.acoustic)||0)),texture=clamp((Number(story.texture)||0)+(Number(story.textureCue)||0)),mechanical=clamp((Number(profile.mechanical)||0)+(Number(story.impact)||0)),withdraw=clamp(Number(story.withdraw)||0);
+  const affinity={impression:1+3*harmonic+withdraw,rank:1+3*mechanical+energy,glyphPrint:1+2*pressure+2*energy,fiber:1+3*texture+harmonic};
+  // Avoid previous treatment family on consecutive visits when possible.
+  const varied=previous?all.filter(x=>x.recipe!==previous.recipe&&x.palette!==previous.palette):all;
+  const pool=varied.length?varied:all.filter(x=>!previous||x.recipe!==previous.recipe);
+  const eligible=pool.length?pool:all;
+  const weights=eligible.map(row=>affinity[row.recipe]*(row.scale>1?1+energy:row.scale<1?1+withdraw:1.2)*(row.gauge>1?1+pressure:1.1)/(1+(counts.get(row.recipe)||0)*.015));
+  const seed=treatmentHash(name+':'+lease.id+':'+lease.length+':'+lease.side),sum=weights.reduce((a,b)=>a+b,0);
+  let v=(seed+.5)/4294967296*sum,pick=eligible.at(-1);for(let i=0;i<eligible.length;i++){v-=weights[i];if(v<=0){pick=eligible[i];break;}}
+  if(!past.has(name))past.set(name,new Set());past.get(name).add(pick.signature);last.set(name,pick);counts.set(pick.recipe,(counts.get(pick.recipe)||0)+1);
+  const factors=treatmentRecipes[pick.recipe].map(x=>name==='church'?1+(x-1)*.30:x);
+  return Object.freeze({...pick,weights:Object.freeze(factors),seed});
+ }
+ return {select,hasAvailable,used:name=>past.get(name)?.size||0};
+}
+
 export function createCompositionDirector(random = Math.random) {
+  const modelTreatments=createStudyTreatmentSelector();
   let lastMaterial=-Infinity,lastChoice=null,lastModel=-Infinity,round=0,lastBridgeSource=null,lastGardenSeed=null,lastBridgeAt=-Infinity;
-  const introduced=new Set();
+  // A nomination may fail to load. Only a visible, current-source receipt
+  // earns coverage; attempted names are merely a retry spread for this cycle.
+  const introduced=new Set(),attemptedModels=new Set();
+  let lastPresentedModel=null,lastPresentedModelId=null;
+  function observeModel(receipt,currentSource){
+    if(currentSource!==true||!current?.studyTreatment||receipt?.planId!==current.id||receipt.material!==current.material||
+       receipt.treatment!==current.studyTreatment.signature||!Number.isFinite(receipt.opacity)||receipt.opacity<.5||receipt.opacity>1||
+       current.id===lastPresentedModelId)return false;
+    introduced.add(current.material);lastPresentedModel=current.material;lastPresentedModelId=current.id;return true;
+  }
   function clothPhrase(plan, name, grid, story={}){
     const bar=grid?.confidence>.55&&!grid.held&&grid.meterConfidence>.55&&grid.meter>0?grid.period*grid.meter:0;
     const dwell=[32,38,44,48];
@@ -86,16 +147,19 @@ export function createCompositionDirector(random = Math.random) {
     return plan;
   }
   function chooseModel(names,profile,story){
-    const pool=names.filter(k=>k!==lastChoice);
+    const all=names.filter(k=>modelTreatments.hasAvailable(k));
+    if(!all.length)return null;
+    if(all.every(k=>introduced.has(k))){introduced.clear();attemptedModels.clear();}
+    const pool=all.filter(k=>!introduced.has(k)&&k!==lastChoice&&k!==lastPresentedModel);
     if(!pool.length)return null;
-    if(pool.every(k=>introduced.has(k)))introduced.clear();
+    if(pool.every(k=>attemptedModels.has(k)))attemptedModels.clear();
     const acoustic=clamp((profile.acoustic||0)+(profile.strings||0)+(story.harmony||0)),
           crisp=clamp((profile.drum||0)+(profile.mechanical||0)+(story.impact||0)),
           spacious=clamp((profile.atmospheric||0)+(story.withdraw||0));
-    const name=weighted(pool.filter(k=>!introduced.has(k)),k=>1+3*(
+    const name=weighted(pool.filter(k=>!attemptedModels.has(k)),k=>1+3*(
       ['orchid','panel','chair','vase'].includes(k)?acoustic:
       ['telegraph','fossil','refrigerator'].includes(k)?crisp:spacious),random);
-    introduced.add(name);lastModel=clock;return name;
+    attemptedModels.add(name);lastModel=clock;return name;
   }
   const debt = register(families), deferred = register(families);
   const motifs=new Map(), actual=register(families), selections=register(families);
@@ -168,7 +232,11 @@ export function createCompositionDirector(random = Math.random) {
       if(name){
         // The underlying camera stays in place and returns to its actual source.
         subjectSelections[subject]--;subjectSelections[scene]++;subjectRecent[0]=scene;
-        return clothPhrase(directPlan(scene,'portrait','portrait',story,grid),name,grid,story)
+        const p=directPlan(scene,'portrait','portrait',story,grid);
+        p.studyTreatment=modelTreatments.select(name,p,story,profile);
+        if(!p.studyTreatment)throw Error('Exhausted treatment selected');
+        p.studyInterior=studyInteriorFor(name,p.studyTreatment);
+        return clothPhrase(p,name,grid,story)
       }
     }
     if(!input.soloSubject&&(subject==='ball'||subject==='can'||subject==='cheese'||subject==='sponge')){const unusual=subject!=='cheese'&&subject!=='sponge'&&input.canNavigate!==false&&(room||random()<.18)&&random()<(.26+.14*energy+.10*(profile.mechanical||0));const v=unusual?variant(['surreal','multiples'],'room object '+subject,v=>v==='surreal'?1.5+energy:1+texture):variant(['portrait','cloud'],'object '+subject,v=>v==='portrait'?4:1);const p=directPlan(subject,'object',v,story,grid);if(unusual)p.target='room';if(p.variant==='portrait')p.effect=variant(input.effectIds||Array.from({length:43},(_,i)=>i),'optics',v=>opticalAffinity(input,v));
@@ -269,7 +337,7 @@ export function createCompositionDirector(random = Math.random) {
     }
     else if(subject==='room')current=directPlan(subject,'subject','room');
     if(current){current.opening=true;current.phase='enter';}return current;}
-  function reset(){lastModel=-Infinity;round=0;lastBridgeSource=null;lastGardenSeed=null;lastBridgeAt=-Infinity;introduced.clear();lastMaterial=-Infinity;lastChoice=null;current=null;opticalTurn=0;lastOrdinarySky=null;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=cueDeferralDeadline=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
+  function reset(){lastModel=-Infinity;round=0;lastBridgeSource=null;lastGardenSeed=null;lastBridgeAt=-Infinity;introduced.clear();attemptedModels.clear();lastPresentedModel=null;lastPresentedModelId=null;lastMaterial=-Infinity;lastChoice=null;current=null;opticalTurn=0;lastOrdinarySky=null;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=cueDeferralDeadline=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
     openingDue={ensemble:3+Math.floor(random()*3),celestial:3+Math.floor(random()*3),peel:5};
     for(const k of families)debt[k]=deferred[k]=0;
     for(const k in occupancy)occupancy[k]=0;
@@ -348,5 +416,5 @@ export function createCompositionDirector(random = Math.random) {
     return {...out,family,phase:env.phase,dominance:env.amount,allowPalette:supportOpen&&support==='palette',allowChapter:supportOpen&&support==='chapter',allowMaterial:supportOpen&&support==='material',allowLight:supportOpen&&support==='light',allowOpticalChange:!!current&&!settling&&!current.auxiliary&&env.phase!=='exit'&&(family==='optics'||family==='object'||stable&&p<.70),lead:family==='optics'?current.variant:family==='object'?current.effect??-1:-1};
   }
   function reject(id){if(current?.id!==id)return;const k=current.family;debt[k]+=1;deferred[k]++;selections[k]=Math.max(0,selections[k]-1);current=null;rest=2;settling=true;rejected++;}
-  return {update,reset,beginOpening,controls,reject,occupancy:()=>({...occupancy}),diagnostics:()=>({clock,sceneAge,lastStart:Number.isFinite(lastStart)?lastStart:null,settling,settleAge,scheduled,cue:cue?.type||null,motifs:motifs.size,selections:{...selections},exposure:{...actual},subjectExposure:{...subjectExposure},subjectSelections:{...subjectSelections},rejected,lanes:Object.fromEntries(lanes.map((k,i)=>[k,laneMix[i]]))})};
+  return {update,reset,beginOpening,controls,reject,observeModel,occupancy:()=>({...occupancy}),diagnostics:()=>({clock,sceneAge,lastStart:Number.isFinite(lastStart)?lastStart:null,settling,settleAge,scheduled,cue:cue?.type||null,motifs:motifs.size,selections:{...selections},exposure:{...actual},subjectExposure:{...subjectExposure},subjectSelections:{...subjectSelections},rejected,models:{shown:[...introduced],attempted:[...attemptedModels],lastPresented:lastPresentedModel},lanes:Object.fromEntries(lanes.map((k,i)=>[k,laneMix[i]]))})};
 }

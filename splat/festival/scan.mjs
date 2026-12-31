@@ -3,7 +3,7 @@ import {lightUniforms,roomLightGLSL,lightFrame,roomLooks} from '../engine/lighti
 export const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 export async function scan(name,{fineRoom=false}={}){
  const safe=new URLSearchParams(location.search).get('safe')==='1';
- if(name==='room'&&!safe&&fineRoom){try{return await (await import('./room-gaussian.mjs?v=solstice16')).gaussianRoom();}catch(e){console.warn('Room Gaussian unavailable',e);}}
+ if(name==='room'&&!safe&&fineRoom){try{return await (await import('./room-gaussian.mjs?v=solstice20')).gaussianRoom();}catch(e){console.warn('Room Gaussian unavailable',e);}}
  const view=canvas(1,1),g=!safe&&view.getContext('webgl2',{preserveDrawingBuffer:false,antialias:false});
  const data=await points(name);
  const backup=async()=> Object.assign((await import("./software.mjs")).project(data,name==="room"),{software:true});

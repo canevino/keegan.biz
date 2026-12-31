@@ -101,7 +101,7 @@ export function createGarden(old,W,H,factory,deps,{seed=41}={}){
   }else if(head&&hw>0){if(portraitTick!==Math.floor(t*8)){portraitTick=Math.floor(t*8);sg.clearRect(0,0,W,H);const q=old.render(t,'portrait');sg.imageSmoothingEnabled=false;sg.drawImage(q.scan,hx,hy,hs,hs)}}
   if(head&&hw>0){ig.save();if(hw<.999){ig.beginPath();for(let y=0;y<H;y+=P*.75)for(let x=0;x<W;x+=P){const u=(x-W/2)/(hs*.52),v=(y-H/2)/(hs*.52);if(Math.min(.98,.12+.70*Math.hypot(u,v))>hw)continue;ig.rect(x,y,P+.5,P*.75+.5);visibleHeadCells++}ig.clip()}else visibleHeadCells=nx*ny;ig.drawImage(scan,0,0);ig.restore()}
   dg.clearRect(0,0,W,H);dg.drawImage(colour.plate,0,0);dg.drawImage(ink,0,0);og.clearRect(0,0,W,H);og.drawImage(decor,0,0);
-  return {canvas:out,decor,scan,coverage,head,horse,symbol,headWeight:hw,fieldCells,horseCells,symbolCells,plantCells,palette,cycle,horseCycle:horse,field:patternOnly||panel?item.pattern:null,symbolName,kind:item.kind,patternOnly,panel,segment:item.id,planSeed:s,borderCells:0,visibleHeadCells,gate,paletteId:colour.paletteId,previousPaletteId:colour.previousPaletteId,paletteProgress:1};
+  return {canvas:out,decor,scan,coverage,head,horse,symbol,headWeight:hw,fieldCells,horseCells,symbolCells,plantCells,palette,cycle,horseCycle:horse,field:patternOnly||panel?item.pattern:null,symbolName,kind:item.kind,patternOnly,panel,segment:item.id,planSeed:s,borderCells:0,visibleHeadCells,gate,paletteId:colour.paletteId,previousPaletteId:colour.previousPaletteId,paletteProgress:1,bridgeMask:score.bridgeMotif?{data:occupied(),nx,ny,rows,cols,W,H,P}:null};
 
  }
 
@@ -120,19 +120,19 @@ export function createGarden(old,W,H,factory,deps,{seed=41}={}){
   ng.clearRect(0,0,W,H);ng.drawImage(next.canvas,0,0);const to=occupied(),rootCells=item.kind==='plant'?occupied(plg):null;
   xg.clearRect(0,0,W,H);xg.drawImage(previousFrame,0,0);
   const role=(mask)=>(x,y)=>x<0||y<0||x>=nx||y>=ny?0:mask[y*nx+x];
-  const a=role(from),b=role(to);let oldInk=0,newInk=0,shared=0,oldKept=0,newShown=0,transfer=0;
+  const a=role(from),b=role(to),visible=from.slice();let oldInk=0,newInk=0,shared=0,oldKept=0,newShown=0,transfer=0;
   xg.save();xg.beginPath();
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
    const k=j*nx+i,x=i-cols,y=j-rows,progress=travel(p,x,y),f=from[k],n=to[k];oldInk+=f;newInk+=n;shared+=f&&n?1:0;
    let choose;
    if(n&&rootCells?.[k]){choose=true;}else if(f===n){choose=progress>=.5;}else{choose=motifRole(a,b,i,j,progress)===(n?'ink':'ground');}
    if(!choose){oldKept+=f;continue}
-   newShown+=n;transfer++;
+   newShown+=n;transfer++;visible[k]=n;
    const x0=Math.round(W/2+P*(x-.5)),x1=Math.round(W/2+P*(x+.5)),y0=Math.round(H/2+P*.75*(y-.5)),y1=Math.round(H/2+P*.75*(y+.5));
    xg.rect(x0,y0,x1-x0,y1-y0);
   }
   xg.clip();xg.drawImage(incomingFrame,0,0);xg.restore();
-  return {...next,canvas:mixed,transition:p,previousKind:old.kind,previousPaletteId:former.paletteId,paletteProgress:p,oldInk,newInk,shared,oldKept,newShown,transfer};
+  return {...next,canvas:mixed,transition:p,previousKind:old.kind,previousPaletteId:former.paletteId,paletteProgress:p,oldInk,newInk,shared,oldKept,newShown,transfer,bridgeMask:score.bridgeMotif?{data:visible,nx,ny,rows,cols,W,H,P}:null};
  }
  return {render,charts,central,palette:sourcePalette,W,H};
 }

@@ -17,11 +17,11 @@ const rows={
 };
 export const compositionProfiles=Object.freeze(Object.fromEntries(Object.entries(rows).map(([id,r])=>[id,Object.freeze({layout:r[0],zoom:r[1],x:r[2],y:r[3],variant:r[4],rhythm:r[5]})])));
 function hash(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
-export function compositionPlan(name,t,lease){const p=compositionProfiles[name];if(!p||!Number.isFinite(t))throw Error('Invalid source composition');if(t<=0||t>=26||lease?.studyComposition===false)return {...p,e:0,turn:0,drift:0,variant:p.variant};
+export function compositionPlan(name,t,lease){const p=compositionProfiles[name];if(!p||!Number.isFinite(t))throw Error('Invalid source composition');if(t<=0||t>=26||lease?.studyComposition===false||name==='berlin'&&lease?.studyInterior===true)return {...p,e:0,turn:0,drift:0,variant:p.variant};
  const u=t/26,seed=hash(name+':'+(lease?.id??'review')),r=(seed%1000)/1000;/* weighted alternate composition, stable within one lease */
- const variant=(p.variant+(r>.72?2:r>.38?1:0))%3;
+ const treatment=lease?.studyTreatment,variant=name==='church'?(p.variant+(r>.72?2:r>.38?1:0))%3:(treatment?.view??(p.variant+(r>.72?2:r>.38?1:0))%3);
  const e=pulse(.025,.25,.76,.975,u),turn=(variant===1?-1:1)*Math.sin(Math.PI*2*u),drift=Math.sin(Math.PI*2*u*p.rhythm+.20*Math.PI*variant);
- return {...p,e,turn,drift,variant,pressure:clamp(Number(lease?.pressure)||0)};
+ return {...p,zoom:p.zoom*(name==='church'?1:(treatment?.scale??1)),e,turn,drift,variant,pressure:clamp(Number(lease?.pressure)||0)};
 }
 const canvas=()=>document.createElement('canvas');
 export function wrapStudyComposition(name,draw){

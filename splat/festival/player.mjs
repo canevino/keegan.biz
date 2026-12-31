@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Only the main player's frame loop advances the sequence. Rehearsals never claim midnight.
-import {createTrustedClock,createEventGate,indexedDBOnceClaim,createOriginClockPump} from '../nye-clock-test/clock.mjs?v=solstice19';
+import {createTrustedClock,createEventGate,indexedDBOnceClaim,createOriginClockPump} from '../nye-clock-test/clock.mjs?v=solstice19-prelude';
 
 // The source owns its transport and may change while the recording is playing.
 // Retire by node identity, so a late ended event cannot unmute a new run.
@@ -53,7 +53,7 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
  const clock=createTrustedClock();
  let event,gate,claim=null,request=null,draw=null,run=null,last=-Infinity,lastGood=0;
  let sound,buffer,preparingSound,muted=false,autoSound=false,blocked=false;
- const prepare=()=>request??=(import('./sequence.mjs?v=solstice19').then(m=>m.prepare({prelude:preludeEnabled})).then(v=>draw=v).catch(e=>{request=null;throw e}));
+ const prepare=(budgetMs=Infinity)=>request??=(import('./sequence.mjs?v=solstice20').then(m=>m.prepare({prelude:preludeEnabled,budgetMs})).then(v=>{draw=v;if(v.roomQuality){layer.dataset.roomQuality=v.roomQuality.mode;layer.dataset.qualityReason=v.roomQuality.reason;}return v;}).catch(e=>{request=null;throw e}));
  function prepareSound(){
   if(!sound||preparingSound)return;
   preparingSound=fetch(new URL('./midnight.mp3',import.meta.url))
@@ -108,7 +108,7 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
    gate?.retire();claim=null;event=e;
    gate=createEventGate({clock,event,enabled:true,claim:indexedDBOnceClaim,leadMs})
   }
-  if(e.start-now.high<180000){autoSound=true;prepareSound();prepare().catch(console.warn)}
+  if(e.start-now.high<180000){autoSound=true;prepareSound();prepare(Math.max(0,e.start-leadMs-now.high)).catch(console.warn)}
  }});
  // Select the season from a trusted observation. A wrong device date must not
  // disable the event. Avoid holding an audio device when the event is distant.
@@ -142,8 +142,8 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
    // Quantize the admission slot, never the camera time. A relative 41.67 ms
    // delay would otherwise fall to 20 fps on 60 Hz and 15 fps on 30 Hz.
    const prelude=t< -60;const slots=prelude?12:24;if(Math.floor(t*slots)<=Math.floor(last*slots))return !prelude;
-   const frame=draw(t);
-   if(!frame){if(prelude){layer.style.display='none';return false;}if(now-lastGood>3500)leave();return layer.style.display==='block'}
+   const frame=draw(t);if(draw.roomQuality){layer.dataset.roomQuality=draw.roomQuality.mode;layer.dataset.qualityReason=draw.roomQuality.reason;}
+   if(!frame){if(prelude){layer.style.display='none';return false;}if(now-lastGood>(draw.roomQuality?.recovering===true?8000:3500))leave();return layer.style.display==='block'}
    if(layer.width!==frame.width||layer.height!==frame.height){layer.width=frame.width;layer.height=frame.height}
    if(prelude)ctx.clearRect(0,0,layer.width,layer.height);
    ctx.drawImage(frame,0,0);layer.style.opacity=String(Math.min(1,(168.2-t)/2));layer.style.display='block';

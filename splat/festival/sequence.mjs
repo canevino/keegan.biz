@@ -1,32 +1,52 @@
-import {createNyeHost} from './nye-host.mjs?v=solstice19';
-import {createBallProvider} from './ball-provider.mjs?v=solstice11';
+import {createNyeHost} from './nye-host.mjs?v=solstice19-prelude';
+import {createBallProvider} from './ball-provider.mjs?v=solstice20';
 import {cameraAt} from './camera-contract.mjs?v=solstice11';
 import * as footage from '../nye-preview/assets/footage/footage-grid.mjs';
-import {scan} from './scan.mjs?v=solstice16';
-export async function prepare({prelude=false}={}){
- const ball=createBallProvider();
- const [render]=await Promise.all([scan('room',{fineRoom:new URLSearchParams(location.search).getAll('nyeFineRoom').length===1&&new URLSearchParams(location.search).get('nyeFineRoom')==='1'}),ball.ensure(innerWidth,innerHeight),footage.loadFootage(0)]);
- const room={get(w,h,t){
+import {scan} from './scan.mjs?v=solstice20';
+import {roomQualityRequest,assessFineRoom,prewarmRequest,prepareWithFallback,hasPreparationTime} from './room-quality.mjs?v=solstice20';
+export async function prepare({prelude=false,budgetMs=Infinity}={}){
+ const started=performance.now(),remaining=()=>budgetMs===Infinity?Infinity:Math.max(0,budgetMs-(performance.now()-started));
+ const options=new URLSearchParams(location.search),request=roomQualityRequest(options,prelude),ball=createBallProvider();
+ const attemptFine=request==='fine'||request==='auto'&&hasPreparationTime(remaining(),30000);
+ let [render]=await Promise.all([scan('room',{fineRoom:attemptFine}),ball.ensure(innerWidth,innerHeight),footage.loadFootage(0)]);
+ const roomFor=renderer=>({get(w,h,t){
   const c=cameraAt(t,w>=h?'desktop':'portrait');
-  const rh=render.gaussian?Math.min(Math.round(h*.64),600,Math.round(900*h/w)):Math.min(c.h/2,Math.round(900*h/w)),rw=Math.round(rh*w/h);return {image:render(rw,rh,c.eye,c.forward,60),receipt:{seconds:t,renderer:render.gaussian?'source-gaussian':'legacy-source'}}
- }};
- const options=new URLSearchParams(location.search),prewarmEnabled=options.getAll('nyePrewarm').length===1&&options.get('nyePrewarm')==='1';
- const host=createNyeHost({ball,footage,room,prewarmEnabled,preludeEnabled:prelude===true});
- // The existing trusted-clock pump begins prepare up to 180 seconds before
- // midnight. Rehearsal likewise enters only after prepare resolves.
+  const rh=renderer.gaussian?Math.min(Math.round(h*.64),600,Math.round(900*h/w)):Math.min(c.h/2,Math.round(900*h/w)),rw=Math.round(rh*w/h);return {image:renderer(rw,rh,c.eye,c.forward,60),receipt:{seconds:t,renderer:renderer.gaussian?'source-gaussian':'legacy-source'}}
+ }});
  const scale=Math.min(1,1120/Math.max(innerWidth,innerHeight)),pw=Math.round(innerWidth*scale),ph=Math.round(innerHeight*scale);
- if(prewarmEnabled&&pw>=285&&ph>=220){await ball.ensure(pw,ph);await footage.ensureFootageFrame(.95);if(!host.prewarm(pw,ph,footage.getFootageFrame(.95)))throw Error('Final chair/Ball source could not be prepared');}
- if(prelude===true&&pw>=285&&ph>=220){await ball.ensure(pw,ph);if(!host.preparePrelude(pw,ph))throw Error('Prelude chair and Ball source could not be prepared');}
- let changing=false,error=null;
- return t=>{
-  if(error)throw error;
+ let quality={request,mode:render.gaussian?'fine':'legacy',reason:request==='fine'?'explicit-source-study':request==='safe'?'safe-mode':'legacy-request',samples:[]};
+ if(request==='auto'&&render.gaussian&&pw>=285&&ph>=220){
+  await ball.ensure(pw,ph);const probe=createNyeHost({ball,footage,room:roomFor(render)}),check=document.createElement('canvas');check.width=pw;check.height=ph;const ctx=check.getContext('2d',{willReadFrequently:true});
+  const outcome=await assessFineRoom(async t=>{const start=performance.now(),f=probe.render(pw,ph,t);if(f.phase!=='countdown'||!f.canvas)throw Error('Room quality frame held');ctx.drawImage(f.canvas,0,0);const data=ctx.getImageData(0,0,pw,ph).data,ms=performance.now()-start;let alpha=0;for(let i=3;i<data.length;i+=4)if(data[i]>=250)alpha++;
+   return {ms,coverage:alpha/(pw*ph),sourceMeanAlpha:f.roomOptics?.sourceWeight/f.roomOptics?.sourceGain,source:f.roomOptics?.camera?.renderer,sourceRows:render.sourceRows,seconds:f.roomOptics?.camera?.seconds,ballSeconds:f.ball?.roomKey};});
+  probe.reset();quality={request,mode:outcome.accepted?'fine':'legacy',reason:outcome.reason,samples:outcome.samples};
+  if(!outcome.accepted){render.dispose?.();render=await scan('room',{fineRoom:false});}
+ }else if(request==='auto'){quality={request,mode:'legacy',reason:attemptFine?'fine-source-unavailable':'deadline',samples:[]};if(render.gaussian){render.dispose?.();render=await scan('room',{fineRoom:false});}}
+ if(request==='fine'&&!render.gaussian)quality.reason='fine-source-unavailable';
+ const warmRequested=prewarmRequest(options,prelude),prewarmEnabled=warmRequested&&hasPreparationTime(remaining(),15000)&&pw>=285&&ph>=220;
+ const make=warm=>createNyeHost({ball,footage,room:roomFor(render),prewarmEnabled:warm,preludeEnabled:prelude===true});
+ const warm=async host=>{await ball.ensure(pw,ph);await footage.ensureFootageFrame(.95);return host.prewarm(pw,ph,footage.getFootageFrame(.95));};
+ let prepared=await prepareWithFallback(make,prewarmEnabled,warm),host=prepared.host;
+ let preludeReady=prelude===true&&hasPreparationTime(remaining(),5000)&&pw>=285&&ph>=220;
+ if(preludeReady){try{await ball.ensure(pw,ph);preludeReady=host.preparePrelude(pw,ph);}catch{preludeReady=false;}}
+ // A fine context which cannot even prepare its genuine opening source is
+ // rejected during loading, never at midnight. Retry the legacy source once.
+ if(prelude===true&&!preludeReady&&render.gaussian&&hasPreparationTime(remaining(),5000)&&pw>=285&&ph>=220){host.reset();render.dispose?.();render=await scan('room',{fineRoom:false});quality.mode='legacy';quality.reason='fine-opening-failed';prepared=await prepareWithFallback(make,prewarmEnabled,warm);host=prepared.host;try{preludeReady=host.preparePrelude(pw,ph);}catch{preludeReady=false;}}
+ quality.prewarm=prepared.prewarm;quality.prewarmReason=warmRequested&&!prewarmEnabled?'deadline':prepared.reason;quality.prelude=preludeReady;
+ const transparent=document.createElement('canvas');
+ let changing=false,error=null,fallbackPending=null,fallbackAttempted=false;
+ const draw=t=>{
+  if(error)throw error;if(fallbackPending)return null;
   const scale=Math.min(1,1120/Math.max(innerWidth,innerHeight)),w=Math.round(innerWidth*scale),h=Math.round(innerHeight*scale);
   if(w<285||h<220)return null;
   if(!ball.ready(w,h)){
    if(!changing){changing=true;ball.ensure(w,h).catch(e=>error=e).finally(()=>changing=false)}
    return null;
   }
-  const result=host.render(w,h,t);
-  return result.phase==='hold'?null:result.canvas
- }
+  if(t< -60&&prelude===true&&!preludeReady){if(transparent.width!==w||transparent.height!==h){transparent.width=w;transparent.height=h;}return transparent;}
+  try{const result=host.render(w,h,t);return result.phase==='hold'?null:result.canvas;}
+  catch(e){if(!render.gaussian||fallbackAttempted)throw e;fallbackAttempted=true;host.reset();try{render.dispose?.();}catch{}quality={...quality,reason:'fine-runtime-recovering',recovering:true};draw.roomQuality=Object.freeze(quality);
+   fallbackPending=scan('room',{fineRoom:false}).then(next=>{render=next;host=make(false);preludeReady=false;quality={...quality,mode:'legacy',reason:'fine-runtime-fallback',recovering:false,prewarm:false,prewarmReason:'runtime-fallback',prelude:false};draw.roomQuality=Object.freeze(quality);}).catch(err=>error=err).finally(()=>fallbackPending=null);return null;}
+
+ };draw.roomQuality=Object.freeze(quality);return draw;
 }
