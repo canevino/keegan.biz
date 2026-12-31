@@ -1,5 +1,5 @@
-import {objectNames,loadObject} from './objects.mjs?v=solstice16';
-import {garden,knit} from './materials.mjs?v=solstice16';
+import {objectNames,loadObject} from './objects.mjs?v=solstice17';
+import {garden,knit} from './materials.mjs?v=solstice17';
 import {cameraAt} from './camera-contract.mjs?v=solstice11';
 import {roomLooks} from '../engine/lighting.js?v=solstice11';
 const $=s=>document.getElementById(s),menu=$('scene'),seek=$('seek'),light=$('light'),note=$('note'),c=$('canvas'),g=c.getContext('2d');

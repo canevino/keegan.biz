@@ -1,3 +1,4 @@
+import {wrapStudyComposition} from './study-composition.mjs?v=solstice17';
 import {createStudyLayer} from './study-optics.mjs?v=solstice16';
 const poses={
  panel:[0,0,0,1.02,1],telegraph:[0,-.32,0,1.31,0],orchid:[0,-.18,0,1.06,2],
@@ -6,13 +7,13 @@ const poses={
 };
 export const objectNames=[...Object.keys(poses),'berlin','headlamp','church','jar','interior','hammer','wall','stump','tower','coat'];
 const {sin,cos,min,max,round}=Math;
-export async function loadObject(name){
+async function loadSourceObject(name){
  if(!objectNames.includes(name))throw Error('Unknown study');
- if(name==='tower'||name==='coat')return (await import('./architecture-fifth-object.mjs?v=solstice16')).loadArchitectureObject(name);
- if(name==='wall'||name==='stump')return (await import('./architecture-fourth-object.mjs?v=solstice16')).loadArchitectureObject(name);
- if(name==='interior'||name==='hammer')return (await import('./architecture-third-object.mjs?v=solstice16')).loadArchitectureObject(name);
- if(name==='church'||name==='jar')return (await import('./architecture-next-object.mjs?v=solstice16')).loadArchitectureObject(name);
- if(name==='berlin'||name==='headlamp')return (await import('./architecture-object.mjs?v=solstice16')).loadArchitectureObject(name);
+ if(name==='tower'||name==='coat')return (await import('./architecture-fifth-object.mjs?v=solstice17')).loadArchitectureObject(name);
+ if(name==='wall'||name==='stump')return (await import('./architecture-fourth-object.mjs?v=solstice17')).loadArchitectureObject(name);
+ if(name==='interior'||name==='hammer')return (await import('./architecture-third-object.mjs?v=solstice17')).loadArchitectureObject(name);
+ if(name==='church'||name==='jar')return (await import('./architecture-next-object.mjs?v=solstice17')).loadArchitectureObject(name);
+ if(name==='berlin'||name==='headlamp')return (await import('./architecture-object.mjs?v=solstice17')).loadArchitectureObject(name);
  const r=await fetch(new URL('./studies/'+name+'.bin',import.meta.url));
  if(!r.ok)throw Error('Study '+r.status);
  const data=new DataView(await r.arrayBuffer()),n=data.byteLength/9;
@@ -32,7 +33,7 @@ export async function loadObject(name){
   const [red,green,blue]=ink.map((k,j)=>round((10+f*(k-10))*(1-h)+[255,231,185][j]*h));
   colors[i]=0xff000000|(blue<<16)|(green<<8)|red
  }
- let frame,depth,pixels;
+ let lastFrame,frame,depth,pixels;
  function draw(t,w,h,source,plan){
   const s=min(1,820/max(w,h)),W=max(1,round(w*s)),H=max(1,round(h*s));
   if(!frame||c.width!==W||c.height!==H){
@@ -51,7 +52,10 @@ export async function loadObject(name){
    if(z>0){pixels[k+2]=pixels[k+W+2]=pixels[k+2*W+1]=col}
    if(shift>.79)pixels[k+3]=colors[230]
   }
-  g.putImageData(studyLayer.apply(frame,frame,t,plan,0xff10090b),0,0);return c
+  lastFrame=studyLayer.apply(frame,frame,t,plan,0xff10090b);g.putImageData(lastFrame,0,0);return c
  }
- draw.dispose=()=>{studyLayer.dispose();frame=depth=pixels=null;c.width=c.height=1};return draw
+ draw.sourceWitness=()=>({raw:frame,treated:lastFrame,backgroundWord:0xff10090b,background:"#0b0910"});
+ draw.dispose=()=>{studyLayer.dispose();lastFrame=frame=depth=pixels=null;c.width=c.height=1};return draw
 }
+
+export async function loadObject(name){return wrapStudyComposition(name,await loadSourceObject(name));}

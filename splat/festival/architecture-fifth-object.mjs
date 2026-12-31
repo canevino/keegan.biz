@@ -18,7 +18,7 @@ export async function loadArchitectureObject(name){
  const v=new DataView(data),N=pin.count,points=new Float32Array(N*3),colors=new Uint32Array(N);
  for(let i=0;i<N;i++){const k=9*i;for(let j=0;j<3;j++)points[i*3+j]=v.getInt16(k+j*2,true)/32000;colors[i]=0xff000000|(v.getUint8(k+8)<<16)|(v.getUint8(k+7)<<8)|v.getUint8(k+6)}
  const c=document.createElement('canvas'),g=c.getContext('2d',{alpha:false}),raw=document.createElement('canvas'),rawG=raw.getContext('2d'),outG=g;
- let frame,pixels,depth,optics,W=0,H=0,disposed=false;
+ let lastFrame,frame,pixels,depth,optics,W=0,H=0,disposed=false;
  const tower=name==='tower';const bg=tower?'#10171b':'#25130f';
  function draw(t,w,h,source,materialPlan){
   if(disposed)throw Error('Architecture study retired');
@@ -56,9 +56,10 @@ export async function loadArchitectureObject(name){
    const color=colors[i];for(let j=max(0,sy-radius);j<=min(H-1,sy+radius);j++){const span=Math.floor(Math.sqrt(radius*radius-(j-sy)*(j-sy)));for(let k=j*W+max(0,sx-span),last=j*W+min(W-1,sx+span);k<=last;k++){if(zv>=depth[k]){depth[k]=zv;pixels[k]=color}}}
   }
   if(a>0){const data=frame.data;for(let k=0;k<depth.length;k++){if(!data[4*k+3])continue;const wave=.5+.5*cos(depth[k]*(tower?60:24)+(tower?t*.22:t*.34)),v=1-a*(tower?.20:.12)*wave;for(let j=0;j<3;j++)data[4*k+j]=round(data[4*k+j]*v)}}
-  const r=optics.apply(frame,t,false);rawG.putImageData(studyLayer.apply(r.image,frame,t,materialPlan),0,0);outG.fillStyle=bg;outG.fillRect(0,0,W,H);outG.drawImage(raw,0,0);
+  const r=optics.apply(frame,t,false);lastFrame=studyLayer.apply(r.image,frame,t,materialPlan);rawG.putImageData(lastFrame,0,0);outG.fillStyle=bg;outG.fillRect(0,0,W,H);outG.drawImage(raw,0,0);
   return c
  }
- draw.dispose=()=>{studyLayer.dispose();disposed=true;frame=pixels=depth=optics=null;c.width=c.height=raw.width=raw.height=1};
+ draw.sourceWitness=()=>({raw:frame,treated:lastFrame,depth,background:bg});
+ draw.dispose=()=>{studyLayer.dispose();disposed=true;lastFrame=frame=pixels=depth=optics=null;c.width=c.height=raw.width=raw.height=1};
  return draw
 }

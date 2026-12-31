@@ -2,7 +2,7 @@
 const factory=()=>document.createElement('canvas');
 export async function garden(){
  const [{createStudy},{makeJerseyAtlas,jerseyGrid},{createGarden,fitViewport},{createBotanyEngine},{parseBotanicalGeometry,chartFromGeometry},{createPatterns},{loadWatchFrames,frameAt,centralSymbolRole}]=await Promise.all([
- import('../stitch-study/render.mjs'),import('../stitch-study/jersey-atlas.js'),import('./garden.mjs?v=solstice15'),import('../../misc/botany-engine.js'),import('../../misc/stitch-botany-chart.js'),import('../../misc/stitch-patterns.js'),import('../../misc/stitch-watch.js')]);
+ import('../stitch-study/render.mjs'),import('../stitch-study/jersey-atlas.js'),import('./garden.mjs?v=solstice17'),import('../../misc/botany-engine.js'),import('../../misc/stitch-botany-chart.js'),import('../../misc/stitch-patterns.js'),import('../../misc/stitch-watch.js')]);
  const image=new Image();image.src='/splat/stitch-study/source/old-j-raw.png';
  const chart=await (await fetch('/splat/stitch-study/source/chart.json')).json();await image.decode();
  const old=createStudy(image,chart,factory),deps={createBotanyEngine,parseBotanicalGeometry,chartFromGeometry,createPatterns,frameAt,centralSymbolRole,makeJerseyAtlas,jerseyGrid,media:null};
@@ -10,7 +10,8 @@ export async function garden(){
  let design;
  return (t,w,h,source,plan)=>{
   const [W,H]=fitViewport(w,h);
-  if(design?.W!==W||design.H!==H)design=createGarden(old,W,H,factory,deps,{seed:41});
+  const seed=Number.isSafeInteger(plan.gardenSeed)?plan.gardenSeed:41;
+  if(design?.W!==W||design.H!==H||design.seed!==seed){design=createGarden(old,W,H,factory,deps,{seed});design.seed=seed;}
   return design.render(t,plan).canvas
  }
 }
@@ -56,7 +57,7 @@ export async function gardenBridge(){
  let key='',ranks=null,cols=0,rows=0;
  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
  return (t,w,h,source,plan)=>{
-  if(plan.bridge!=='room-knit')throw Error('Missing presented scan knit bridge');
+  if(!['room-knit','object-knit'].includes(plan.bridge))throw Error('Missing presented scan knit bridge');
   const u=clamp(plan.materialProgress||0),scan=knitDraw(t,w,h,source,plan),
    incoming=ease((u-.07)/.21),outgoing=ease((u-.77)/.18),weight=incoming*(1-outgoing);
   if(weight<=.001)return scan;
@@ -88,16 +89,18 @@ export function createMaterials(){
  const layer=factory(),g=layer.getContext('2d'),loaded=new Map();
  layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none';
  document.getElementById('stage').append(layer);
- const failed=new WeakSet();let ticket=0,active=null,age=-1,previous=null,objects=[],model=null,currentDraw=null,admitAge=null;
+ const failed=new WeakSet();let ticket=0,active=null,age=-1,previous=null,objects=[],model=null,currentDraw=null,admitAge=null,bridgeStamp=null,bridgeCapture=null;
  // Metadata only. A missing optional catalogue must leave the three local scenes intact.
- import('./objects.mjs?v=solstice16').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
+ import('./objects.mjs?v=solstice17').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
  function hide(){
-  layer.style.display='none';active=null;age=-1;admitAge=null;
+  if(bridgeStamp&&active&&active.age<active.length-.05)failed.add(active);
+  layer.style.display='none';active=null;age=-1;admitAge=null;bridgeStamp=null;bridgeCapture=null;
   currentDraw?.dispose?.();currentDraw=null;
  }
- function show(plan,source){
-  const name=plan?.material,isObject=objects.includes(name),bridged=name==='tapestry'&&plan?.bridge==='room-knit',admission=isObject||bridged;
+ function show(plan,source,visualSource=null){
+  const name=plan?.material,isObject=objects.includes(name),bridged=name==='tapestry'&&['room-knit','object-knit'].includes(plan?.bridge),admission=isObject||bridged;
   if(!name||failed.has(plan)||(!Object.hasOwn(makers,name)&&!isObject)||name==='tapestry'&&!bridged)return hide();
+  if(bridged&&plan.bridge==='object-knit'&&(!visualSource||visualSource.kind!=='ball'||visualSource.planId!==plan.id||visualSource.group!==11))return hide();
   if(active!==plan){
    hide();active=plan;
    if(isObject){
@@ -120,12 +123,15 @@ export function createMaterials(){
   if(admission&&admitAge===null){
    if(!Number.isFinite(plan.age)||!Number.isFinite(plan.length)||!Number.isFinite(entry)||entry<=0||plan.length-plan.age<Math.max(2*entry+4,plan.length*.70)){failed.add(plan);hide();return}
    admitAge=plan.age;
+   if(bridged&&plan.bridge==='object-knit'){bridgeStamp={...visualSource};bridgeCapture=factory();bridgeCapture.width=source.width;bridgeCapture.height=source.height;bridgeCapture.getContext('2d').drawImage(source,0,0);}
   }
+  if(bridgeStamp&&(!visualSource||['kind','group','slot','poseId','epoch','planId'].some(k=>visualSource[k]!==bridgeStamp[k])||visualSource.seq<bridgeStamp.seq)){failed.add(plan);hide();return}
+  if(bridgeStamp)bridgeStamp.seq=visualSource.seq;
   if(plan.age-age<(name==='tapestry'?.041:.048)&&previous===plan)return;
   try{
    const visibleProgress=admission?Math.max(0,Math.min(1,(plan.age-admitAge)/(plan.length-admitAge))):u;
    const t=name==='tapestry'?64*((plan.gardenCycle||0)+visibleProgress):26*visibleProgress;
-   const im=draw(t,innerWidth,innerHeight,source,bridged?{...plan,materialProgress:visibleProgress}:plan);
+   const im=draw(t,innerWidth,innerHeight,bridgeCapture||source,bridged?{...plan,materialProgress:visibleProgress}:plan);
    const w=Math.round(innerWidth*Math.min(1,960/Math.max(innerWidth,innerHeight))),h=Math.round(w*innerHeight/innerWidth);
    if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h}
    g.fillStyle='#0a0907';g.fillRect(0,0,w,h);

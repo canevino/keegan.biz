@@ -56,16 +56,29 @@ function weighted(keys, weight, random) {
   return keys[keys.length-1];
 }
 
+// Typed source ownership for a counted tapestry handoff. No material label,
+ // requested subject, or visible count alone is sufficient; this is called
+ // only after a successful current frame presentation in the renderer.
+export function tapestryVisualSource(plan,source={}){
+ if(plan?.material!=='tapestry'||!source.current||source.changing||!Number.isSafeInteger(source.epoch)||source.epoch<0||!Number.isSafeInteger(source.seq)||source.seq<0)return null;
+ if(plan.bridge==='room-knit'&&plan.bridgeSource==='room')return source.scene==='room'&&source.mix?.[1]>.98&&source.roomReady&&source.roomCount>0?{kind:'room',epoch:source.epoch,seq:source.seq,planId:plan.id}:null;
+ if(plan.bridge!=='object-knit'||plan.bridgeSource!=='ball'||plan.family!=='object'||plan.subject!=='ball'||plan.variant!=='portrait'||source.scene!=='head'||!(source.mix?.[1]<.1&&source.mix?.[3]>.75)||!(source.fade>=.95)||!Number.isFinite(source.budget))return null;
+ const threshold=Math.max(1,Math.min(1800,Math.floor(source.budget*.018)));
+ const found=source.slots?.filter((slot,i)=>slot.solo===1&&slot.group===11&&slot.opacity>=.95&&slot.cloud<=.12&&Number.isSafeInteger(slot.poseId)&&source.counts?.[i]>=threshold&&source.groups?.[i]===11&&source.props?.[slot.slot]===11)||[];
+ if(found.length!==1)return null;
+ const slot=found[0];return {kind:'ball',group:11,slot:slot.slot,poseId:slot.poseId,epoch:source.epoch,seq:source.seq,planId:plan.id};
+}
 export function createCompositionDirector(random = Math.random) {
-  let lastMaterial=-Infinity,lastChoice=null,lastModel=-Infinity,round=0;
+  let lastMaterial=-Infinity,lastChoice=null,lastModel=-Infinity,round=0,lastBridgeSource=null,lastGardenSeed=null,lastBridgeAt=-Infinity;
   const introduced=new Set();
-  function clothPhrase(plan, name, grid){
+  function clothPhrase(plan, name, grid, story={}){
     const bar=grid?.confidence>.55&&!grid.held&&grid.meterConfidence>.55&&grid.meter>0?grid.period*grid.meter:0;
-    const duration=name==='tapestry'?38:plan.length;
+    const dwell=[32,38,44,48];
+    const duration=name==='tapestry'?weighted(dwell,v=>1+3*(v<=38?clamp(story.energy||0):clamp((story.harmony||0)+(story.withdraw||0))),random):plan.length;
     if(bar>.45&&bar<5)plan.length=Math.max(1,Math.round(duration/bar))*bar;
     else plan.length=duration;
     plan.material=name;
-    if(name==='tapestry')plan.bridge='room-knit';
+    if(name==='tapestry'){plan.bridge=plan.subject==='ball'?'object-knit':'room-knit';plan.bridgeSource=plan.subject;lastBridgeSource=plan.subject;lastBridgeAt=clock;let seed=Math.floor(random()*2147483647);if(seed===lastGardenSeed)seed=(seed+1)%2147483647;plan.gardenSeed=seed;lastGardenSeed=seed;plan.gardenDwell=plan.length;}
     plan.gardenCycle=name==='tapestry'?round++:0;
     plan.entry=bar>.45&&bar<5?Math.min(bar,plan.length*.16):Math.min(2.6,plan.length*.14);
     plan.pressure=plan.thread=plan.warmth=0;
@@ -155,10 +168,13 @@ export function createCompositionDirector(random = Math.random) {
       if(name){
         // The underlying camera stays in place and returns to its actual source.
         subjectSelections[subject]--;subjectSelections[scene]++;subjectRecent[0]=scene;
-        return clothPhrase(directPlan(scene,'portrait','portrait',story,grid),name,grid)
+        return clothPhrase(directPlan(scene,'portrait','portrait',story,grid),name,grid,story)
       }
     }
-    if(!input.soloSubject&&(subject==='ball'||subject==='can'||subject==='cheese'||subject==='sponge')){const unusual=subject!=='cheese'&&subject!=='sponge'&&input.canNavigate!==false&&(room||random()<.18)&&random()<(.26+.14*energy+.10*(profile.mechanical||0));const v=unusual?variant(['surreal','multiples'],'room object '+subject,v=>v==='surreal'?1.5+energy:1+texture):variant(['portrait','cloud'],'object '+subject,v=>v==='portrait'?4:1);const p=directPlan(subject,'object',v,story,grid);if(unusual)p.target='room';if(p.variant==='portrait')p.effect=variant(input.effectIds||Array.from({length:43},(_,i)=>i),'optics',v=>opticalAffinity(input,v));return p;}
+    if(!input.soloSubject&&(subject==='ball'||subject==='can'||subject==='cheese'||subject==='sponge')){const unusual=subject!=='cheese'&&subject!=='sponge'&&input.canNavigate!==false&&(room||random()<.18)&&random()<(.26+.14*energy+.10*(profile.mechanical||0));const v=unusual?variant(['surreal','multiples'],'room object '+subject,v=>v==='surreal'?1.5+energy:1+texture):variant(['portrait','cloud'],'object '+subject,v=>v==='portrait'?4:1);const p=directPlan(subject,'object',v,story,grid);if(unusual)p.target='room';if(p.variant==='portrait')p.effect=variant(input.effectIds||Array.from({length:43},(_,i)=>i),'optics',v=>opticalAffinity(input,v));
+      // First measured object bridge is the independently authenticated Ball.
+      // Keep its actual object lease, rather than replacing the requested subject.
+      if(head&&subject==='ball'&&v==='portrait'&&input.materialsReady&&!input.unsettled&&!input.busy&&clock-lastMaterial>=72&&(lastBridgeSource!=='ball'||clock-lastBridgeAt>=360)&&random()<.27+.18*harmony)return clothPhrase(p,'tapestry',grid,story);return p;}
     if(!input.unsettled&&input.canNavigate!==false&&(subject==='head'&&!head||subject==='room'&&!room))return directPlan(subject,'subject',subject,story,grid);
     if(input.soloSubject){candidates=candidates.filter(k=>(input.soloSubject==='head'?['portrait','ensemble','cloud','celestial','peel','geometry','optics']:['portrait','cloud','optics']).includes(k));}
     else if(subject==='abstract'){candidates=candidates.filter(k=>k==='celestial'||k==='cloud');}
@@ -230,14 +246,14 @@ export function createCompositionDirector(random = Math.random) {
       const pool=head?['stitch','hand']:['hand','tapestry'];
       const bias={stitch:1+texture*2+(story.textureCue||0)+(profile.drum||0),
         hand:1+Math.max(0,1-energy)+(profile.voice||0)+(story.withdraw||0),
-        tapestry:1+harmony+energy+(story.harmonicCue||0)+(profile.strings||0)};
+        tapestry:(1+harmony+energy+(story.harmonicCue||0)+(profile.strings||0))*(lastBridgeSource==='room'?.62:1)};
       material=weighted(pool.filter(v=>v!==lastChoice),v=>bias[v],random);
 
     }
     const plan={id:++number,subject,material,family:k,variant:choice,side,count,length,age:0,progress:0,cue:cueNow?.type||'evolution',motif:mk,dominance:0,auxiliary,
       support:role,target:head||k==='geometry'&&choice>=20||k==='celestial'&&choice===1?'head':room?'room':random()<.58?'head':'room',full:choice!=='curl',
       sign:random()<.5?-1:1,region:variant([0,1,2,3,6,7,8],'regions'),axis:Math.floor(random()*3)};
-    return material?clothPhrase(plan,material,grid):plan;
+    return material?clothPhrase(plan,material,grid,story):plan;
   }
   function directPlan(subject,family,variant,story={},grid={}){
     const [lo,hi]=spans[family];let length=lo+(hi-lo)*random();const pace=grid?.confidence>.55&&!grid.held&&Number.isFinite(grid.bpm)?clamp((grid.bpm-100)/80,-.4,.6):0;length*=1-.22*pace;
@@ -253,7 +269,7 @@ export function createCompositionDirector(random = Math.random) {
     }
     else if(subject==='room')current=directPlan(subject,'subject','room');
     if(current){current.opening=true;current.phase='enter';}return current;}
-  function reset(){lastModel=-Infinity;round=0;introduced.clear();lastMaterial=-Infinity;lastChoice=null;current=null;opticalTurn=0;lastOrdinarySky=null;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=cueDeferralDeadline=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
+  function reset(){lastModel=-Infinity;round=0;lastBridgeSource=null;lastGardenSeed=null;lastBridgeAt=-Infinity;introduced.clear();lastMaterial=-Infinity;lastChoice=null;current=null;opticalTurn=0;lastOrdinarySky=null;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=cueDeferralDeadline=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
     openingDue={ensemble:3+Math.floor(random()*3),celestial:3+Math.floor(random()*3),peel:5};
     for(const k of families)debt[k]=deferred[k]=0;
     for(const k in occupancy)occupancy[k]=0;

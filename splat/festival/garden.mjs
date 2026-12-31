@@ -41,69 +41,40 @@ export function createGarden(old,W,H,factory,deps,{seed=41}={}){
   if(growth<=0)return n;
   for(let j=0;j<g.height;j++)for(let i=0;i<g.width;i++){const k=j*g.width+i,r=g.data[k];if(!r||g.arrival[k]>cut)continue;tile(c,[0,5,3,2][r],(i*19+j*7)%6,Math.round(x+i*P),Math.round(y+j*P*.75));n++}
   return n};
- const border=make(),bg=border.getContext('2d'),bands=make(),bc=bands.getContext('2d');let cache='';
- for(let j=ny-1;j>=0;j--)for(let i=nx-1;i>=0;i--){
- const k=(j*nx+i)*4,x=placement[k]+P,y=placement[k+1]+P,d=Math.round(Math.min(x/P,(W-x)/P,y/(P*.75),(H-y)/(P*.75))),l=Math.round(Math.min(x,W-x)/P)<Math.round(Math.min(y,H-y)/(P*.75))?j:i;
- if(d>5)continue;
- const stitch=designs['fair isle yoke'](l,d,0),r=d===1?5:d===5?2:stitch===3?3:stitch?2:4;
- tile(bg,r,placement[k+2],placement[k],placement[k+1])}
- function render(t,score={}){const media=deps.media,pulse=clamp(score.pressure||0);
-  const cycle=Math.floor(t/64),z=((t%64)+64)%64,head=z>=16&&z<24;
-  // Only one of three deterministic cycle classes admits the horse; no invented substitute.
-  const horseCycle=((seed+2*cycle)%3+3)%3===2;
-  const horse=z>=30&&z<42&&horseCycle&&media?.frames?.length,symbol=(z>=46&&z<54)||((!horseCycle||!media?.frames?.length)&&z>=30&&z<42);
-  const hw=head?Math.min(ease((z-16)/.75),ease((24-z)/.75)):0;
-  const section=((Math.floor(t/16)+seed-41)%fields.length+fields.length)%fields.length,age=z%16,a=designs[fields[section]],b=designs[fields[(section+1)%fields.length]],blend=ease((age-12)/4),shift=Math.sin(z*Math.PI/32)*2;
+ // Borderless textile chapters: stand-alone pattern fields, quiet focal motifs,
+ // or a single asymmetric textile panel with a separate focal ownership zone.
+ const repeatFields=Object.keys(designs).filter(name=>{const f=designs[name];let n=0;for(let y=-8;y<8;y++)for(let x=-8;x<8;x++){const v=f(x,y,0);if(!Number.isInteger(v)||v<0||v>3)return false;if(v)n++;}return n>=12&&n<=244});
+ if(!repeatFields.length)throw Error('No usable canonical textile fields');
+ const random=(s,c,k)=>{let x=(Math.imul(s|0,0x9e3779b1)^Math.imul(c|0,0x85ebca6b)^Math.imul(k|0,0xc2b2ae35))>>>0;x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);return ((x^(x>>>16))>>>0)/4294967296};
+ const permutations=bag=>{const rows=[];function visit(left,chosen){if(!left.length){rows.push(chosen);return}for(const k of new Set(left))if(k!==chosen.at(-1)){const next=left.slice();next.splice(next.indexOf(k),1);visit(next,[...chosen,k])}}visit(bag,[]);return rows};
+ function rawCycle(s,c){const r=k=>random(s,c,k),focus=['head','horse','symbol'],first=focus.splice(Math.floor(r(1)*focus.length),1)[0],second=focus[Math.floor(r(2)*focus.length)],bag=['pattern','plant',first,second,r(3)<.72?'pattern':focus.find(x=>x!==second)],choices=permutations(bag);return {choices,chosen:choices[Math.floor(r(4)*choices.length)]}}
+ function cyclePlan(s,c){const q=rawCycle(s,c),prior=rawCycle(s,c-1).chosen.at(-1),valid=q.choices.filter(a=>a[0]!==prior&&a.at(-1)===q.chosen.at(-1)),order=valid.length?valid[Math.floor(random(s,c,5)*valid.length)]:q.chosen,durations=order.map((_,i)=>8+random(s,c,10+i)*9),total=durations.reduce((a,b)=>a+b,0);let start=0;return order.map((kind,i)=>{const length=64*durations[i]/total,entry=Math.min(2.4,length*.24),item={kind,start,length,entry,id:c*order.length+i,pattern:repeatFields[Math.floor(random(s,c,30+i)*repeatFields.length)],key:random(s,c,50+i),variant:random(s,c,70+i),pair:random(s,c,90+i)<.37,panel:random(s,c,110+i)<.60,side:random(s,c,130+i)<.5?-1:1};start+=length;return item})}
+ const plantCache=new Map([['oak',central]]),symbols=['Claddagh','stars','hearts','Alphabet','spades','numbers','celtic cross','eternity knot'];
+ function plantChart(kind){if(plantCache.has(kind))return plantCache.get(kind);let g;try{g=rootedPlant(kind==='holly'?72019:38911,kind,central.width,central.height,deps)}catch{g=central}plantCache.set(kind,g);return g}
+ const bands=make(),bc=bands.getContext('2d');let cache='',bandCount=0,planKey='',plan=null;
+ function render(t,score={}){const media=deps.media,pulse=clamp(score.pressure||0),cycle=Math.floor(t/64),z=((t%64)+64)%64,s=Number.isSafeInteger(score.gardenSeed)?score.gardenSeed:seed,key=s+':'+cycle;if(planKey!==key){plan=cyclePlan(s,cycle);planKey=key}
+  const item=plan.find(p=>z<p.start+p.length)||plan.at(-1),elapsed=z-item.start,phase=clamp(elapsed/item.length),gate=Math.min(ease(elapsed/item.entry),ease((item.length-elapsed)/item.entry)),head=item.kind==='head',horse=item.kind==='horse'&&!!media?.frames?.length,symbol=item.kind==='symbol'||item.kind==='horse'&&!horse,patternOnly=item.kind==='pattern',plant=item.kind==='plant',pair=plant&&item.pair&&charts.length===2,panel=!patternOnly&&!head&&!pair&&item.panel&&Math.max(W,H)>=Math.min(W,H)*1.4,landscape=W>=H,offsetX=panel&&landscape?-item.side*W*.12:0,offsetY=panel&&!landscape?-item.side*H*.12:0;
+  const symbolName=symbols[Math.floor(item.key*symbols.length)],hw=head?gate:0;
   dg.clearRect(0,0,W,H);dg.drawImage(ground,0,0);og.fillStyle='#'+palette[4];og.fillRect(0,0,W,H);
-  const animal=horse?frameAt(media,(z-30)*1000):null,horseWeight=horse?Math.min(ease((z-30)/2),ease((42-z)/2)):0,horseW=side*(.34+.22*horseWeight+.026*pulse),horseH=horseW*(media?media.height/media.width:1);
-  const symbolStart=z>=46?46:30,symbolEnd=z>=46?54:42,symbols=['Claddagh','stars','hearts','Alphabet','spades','numbers'],symbolName=symbols[((cycle+seed-41+(z<46?2:0))%symbols.length+symbols.length)%symbols.length];
-  let fieldCells=0,horseCells=0,symbolCells=0,plantCells=0;
-  const key=[section,Math.round(shift),Math.round(blend*24),Math.round(z*10)].join(':');
-  const stable=(blend===0)&&(z<12||z>=16&&z<24||z>=30&&z<42||z>=46&&z<54||z>=60);
-  const id=stable?[section,Math.round(shift),z<12?0:z<24?1:z<42?2:z<54?3:4].join('/'):key;
-  if(cache!==id){bc.clearRect(0,0,W,H);
-  for(let j=ny-1;j>=0;j--)for(let i=nx-1;i>=0;i--){
-   const k=(j*nx+i)*4,x=i-cols,y=j-rows,px=x*P,py=y*P*.75;
-   const u=px/reserveX,v=py/reserveY,sx=px+W/2,sy=py+H/2;
-   // Continuous signed-distance handoffs between three textile openings; reserve only demanded focus.
-   const pointed=Math.max(Math.abs(u)*.93,Math.abs(v)*.83,Math.abs(u)*.6+Math.max(0,-v)*.62);
-   const oval=Math.hypot(u,v),band=Math.max(Math.abs(u)*.76,Math.abs(v)*1.4),diamond=Math.abs(u)*.90+Math.abs(v)*.72;
-   let center=pointed;const morph=(a,b,k)=>a+(b-a)*ease(k);
-   if(z>=12&&z<16)center=morph(pointed,oval,(z-12)/4);
-   else if(z>=16&&z<24)center=oval;
-   else if(z>=24&&z<30)center=morph(oval,band,(z-24)/6);
-   else if(z>=30&&z<42)center=band;
-   else if(z>=42&&z<46)center=morph(band,diamond,(z-42)/4);
-   else if(z>=46&&z<54)center=diamond;
-   else if(z>=54)center=morph(diamond,pointed,(z-54)/6);
-   const plantReserve=charts.some(({g,x,y})=>sx>=x-2*P&&sx<=x+g.width*P+2*P&&sy>=y-2*P&&sy<=y+g.height*P*.75+2*P),quiet=center<1||plantReserve;
-   let role=4;
-   if(!quiet){const cut=.5+.36*Math.sin(x*.19+y*.13+z*.1),fn=blend>cut?b:a,n=fn(x+Math.round(shift),y,0);role=[4,2,3,5][n]??4;fieldCells++}
-   if(role!==4)tile(bc,role,placement[k+2],placement[k],placement[k+1])
+  let fieldCells=0,horseCells=0,symbolCells=0,plantCells=0,visibleHeadCells=0;
+  const rank=(x,y)=>clamp(.5+.31*Math.sin(x*.083+y*.061+item.key*6.283)+.17*Math.cos(y*.137-x*.029+item.variant*6.283));
+  const inPanel=(px,py)=>item.side*(landscape?px:py)>=(landscape?W:H)*.235+side*.013*Math.sin((landscape?py:px)*.035+phase*Math.PI*2);
+  if(patternOnly||panel){const f=designs[item.pattern],shift=1.65*Math.sin(phase*Math.PI*2+item.key*6.283),integer=Math.floor(shift),frac=shift-integer,roles=panel?[4,2,3,2]:item.variant<.33?[4,5,2,3]:item.variant<.66?[4,2,5,3]:[4,3,2,5],id=[s,item.id,Math.round(gate*32),Math.round(shift*12),Math.floor(phase*10)].join(':');
+   if(cache!==id){bc.clearRect(0,0,W,H);bandCount=0;for(let j=ny-1;j>=0;j--)for(let i=nx-1;i>=0;i--){const k=(j*nx+i)*4,x=i-cols,y=j-rows;if(rank(x,y)>gate||panel&&!inPanel(x*P,y*P*.75))continue;const n=f(x+integer+(rank(x+31,y+13)<frac?1:0),y,phase*2),role=roles[n]??4;if(role!==4){tile(bc,role,placement[k+2],placement[k],placement[k+1]);bandCount++}}cache=id}
+   dg.drawImage(bands,0,0);fieldCells=bandCount;
   }
-  cache=id}dg.drawImage(bands,0,0);
-  if(animal||symbol){
-   const motif={name:symbolName,motion:cycle%2?'grow':'rotate',phase:.37,index:((seed+cycle)%26+26)%26},rx=Math.ceil(side*.56/P),ry=Math.ceil(side*.56/(P*.75));
-   for(let j=Math.min(ny-1,rows+ry);j>=Math.max(0,rows-ry);j--)for(let i=Math.min(nx-1,cols+rx);i>=Math.max(0,cols-rx);i--){
-    const k=(j*nx+i)*4,px=(i-cols)*P,py=(j-rows)*P*.75;
-    let role=4;
-   if(animal&&horseWeight>0){const U=.5+px/horseW,V=.5+py/horseH;if(U>=0&&U<1&&V>=0&&V<1&&animal.mask[Math.floor(V*media.height)*media.width+Math.floor(U*media.width)]>=46){role=5;horseCells++}}
-   if(symbol){const n=centralSymbolRole(motif,designs,px,py,side*(1+.065*pulse),(z-symbolStart)*1000,Math.min(ease((z-symbolStart)/1.5),ease((symbolEnd-z)/1.5)));if(n){role=[4,5,3,2][n]??5;symbolCells++}}
-    if(role!==4)tile(dg,role,placement[k+2],placement[k],placement[k+1])
+  if(plant){if(pair){for(const {g,x,y} of charts)plantCells+=paintPlant(dg,g,x,y,gate)}else{const kind=item.variant<.5?'oak':'holly',g=plantChart(kind);plantCells+=paintPlant(dg,g,(W-g.width*P)/2+offsetX,(H-g.height*P*.75)/2+offsetY,gate)}}
+  else if(horse||symbol){const animal=horse?frameAt(media,elapsed*1000):null,horseW=side*(.49+.32*item.variant+.02*pulse),horseH=horseW*(media?media.height/media.width:1),motif={name:symbolName,motion:item.variant<.5?'grow':'rotate',phase:item.key*6.283,index:Math.floor(item.variant*26)},rx=Math.ceil((side*.52+Math.abs(offsetX))/P),ry=Math.ceil((side*.52+Math.abs(offsetY))/(P*.75));
+   for(let j=Math.min(ny-1,rows+ry);j>=Math.max(0,rows-ry);j--)for(let i=Math.min(nx-1,cols+rx);i>=Math.max(0,cols-rx);i--){const k=(j*nx+i)*4,x=i-cols,y=j-rows,px=x*P-offsetX,py=y*P*.75-offsetY;let role=4;if(panel&&inPanel(x*P,y*P*.75))continue;
+    if(animal&&gate>0){const U=.5+px/horseW,V=.5+py/horseH;if(U>=0&&U<1&&V>=0&&V<1&&animal.mask[Math.floor(V*media.height)*media.width+Math.floor(U*media.width)]>=46&&rank(x,y)<gate){role=5;horseCells++}}
+    if(symbol){const n=centralSymbolRole(motif,designs,px,py,side*(1.45+item.key*.65),elapsed*1000,gate);if(n){role=[4,5,3,2][n]??5;symbolCells++}}
+    if(role!==4)tile(dg,role,placement[k+2],placement[k],placement[k+1]);
    }
-  }
-  for(let i=0;i<charts.length;i++){const {g,x,y}=charts[i],start=i*2,gr=z<14?ease((z-start)/(12-start)):z<56?1:ease((64-z)/8);plantCells+=paintPlant(dg,g,x,y,gr)}
-  if(!head&&!horse&&!symbol){const cg=z<16?Math.min(ease(z/5),ease((16-z)/2)):z>=24&&z<30?Math.min(ease((z-24)/2),ease((30-z)/1.5)):z>=42&&z<46?Math.min(ease((z-42)/1.5),ease((46-z)/1.5)):z>=54?Math.min(ease((z-54)/4),ease((64-z)/3)):0;
-   plantCells+=paintPlant(dg,central,(W-central.width*P)/2,(H-central.height*P*.75)/2,cg)}
-  if(head){
-   dg.globalCompositeOperation='destination-out';dg.drawImage(mask,0,0);dg.globalCompositeOperation='source-over';
-   if(portraitTick!==Math.floor(t*8)){
-    portraitTick=Math.floor(t*8);sg.clearRect(0,0,W,H);
-    const q=old.render(t,'portrait');sg.imageSmoothingEnabled=false;sg.drawImage(q.scan,hx,hy,hs,hs)
-   }
-  }
-  og.drawImage(decor,0,0);if(head&&hw>0){og.globalAlpha=hw;og.drawImage(scan,0,0);og.globalAlpha=1}
-  og.drawImage(border,0,0);return {canvas:out,decor,scan,coverage,head,horse:!!horse,symbol,headWeight:hw,fieldCells,horseCells,symbolCells,plantCells,palette,cycle,horseCycle,field:fields[section],symbolName};
+  }else if(head&&hw>0){if(portraitTick!==Math.floor(t*8)){portraitTick=Math.floor(t*8);sg.clearRect(0,0,W,H);const q=old.render(t,'portrait');sg.imageSmoothingEnabled=false;sg.drawImage(q.scan,hx,hy,hs,hs)}}
+  og.drawImage(decor,0,0);
+  if(head&&hw>0){og.save();if(hw<.999){og.beginPath();for(let y=0;y<H;y+=P*.75)for(let x=0;x<W;x+=P){if(rank((x-W/2)/P,(y-H/2)/(P*.75))>=hw)continue;og.rect(x,y,P+.5,P*.75+.5);visibleHeadCells++}og.clip()}else visibleHeadCells=nx*ny;og.drawImage(scan,0,0);og.restore()}
+  return {canvas:out,decor,scan,coverage,head,horse,symbol,headWeight:hw,fieldCells,horseCells,symbolCells,plantCells,palette,cycle,horseCycle:horse,field:patternOnly||panel?item.pattern:null,symbolName,kind:item.kind,patternOnly,panel,segment:item.id,planSeed:s,borderCells:0,visibleHeadCells,gate};
  }
+
  return {render,charts,central,palette,W,H};
 }
