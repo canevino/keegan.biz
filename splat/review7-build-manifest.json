@@ -31,7 +31,7 @@
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "build": "r5-93d442213725-review7",
   "cacheEpoch": "r5-93d442213725",
-  "executionStatus": "HOLD: subsequent response probes cannot establish bytes already executing",
+  "executionStatus": "HOLD: exact current source and expected response checks are not proof of executing bytes or native rendering; legacy route runtime tags are preserved.",
   "manifestInventory": {
     "head": [
       [
@@ -323,8 +323,8 @@
     },
     {
       "path": "engine/lighting.js",
-      "scope": "static-route-graph",
-      "sha256": "962c7c122101833ce7af30815711393af27a5a2b1abd00b818db9869330ba0f3",
+      "scope": "current-response-reference",
+      "sha256": "96d4c61c07753f13f14b7e0b6e68ceb1c5d732832493a3dc49de384aa3949329",
       "url": "engine/lighting.js?v=84.55.8-i2a-ball1-visual2"
     },
     {
@@ -407,8 +407,8 @@
     },
     {
       "path": "engine/routes.js",
-      "scope": "static-route-graph",
-      "sha256": "da588765b90646838f812512ab6d240f38b8d7f8dddfd2aac106b1cd1c29c8b0",
+      "scope": "current-response-reference",
+      "sha256": "a3965f34da0260ce64058f5e1de972857a2ccfa7f3dde9aff62a5209cc47b83f",
       "url": "engine/routes.js?v=r5-5451504bf16b"
     },
     {
@@ -811,6 +811,7 @@
       "room": []
     }
   },
-  "sourceArchive": "splat-source-r5-93d442213725.zip",
-  "sourceCommit": "e337ac3407d90cb7c9f441367f65020a1b41e6e4"
+  "sourceArchive": "splat-source-solstice12-b2bbac7ab380.zip",
+  "sourceArchiveSHA256": "4ccd9d88748a30f7a0b2281f788c9a7e6c58d7e59f3075fba2f681cebbe2056e",
+  "sourceCommit": "b2bbac7ab3802feb75b340af265f2b03a3a252d4"
 }
