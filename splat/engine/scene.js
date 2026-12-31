@@ -7,21 +7,21 @@ import './r1-identity.js?v=r5-35a195a294ac';
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 import {unlockTest,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope} from './visual-test.js?v=84.55.9-sponge1';
-import {createCompositionDirector,createVisualTransport,chooseOpeningSubject} from './composition.js?v=solstice10';
-import {createEffects} from './effects.js?v=solstice10';
-import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=solstice10';
+import {createCompositionDirector,createVisualTransport,chooseOpeningSubject} from './composition.js?v=solstice11';
+import {createEffects} from './effects.js?v=solstice11';
+import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=solstice11';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
 import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './policy.js?v=84.55.8-i2a-ball1-visual2';
 import {faces,activeFace,validateSceneManifest} from './face-library.js?v=84.55.9-sponge1';
 import {createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './scene-mix.js?v=r5-35a195a294ac';
-import {createPassagePlan,openingHeadView} from './routes.js?v=solstice10';
+import {createPassagePlan,openingHeadView} from './routes.js?v=solstice11';
 import {createCloudGuard} from './cloud-guard.js?v=84.54.3';
 import {createGeometryDirector,createMaterialDirector,neutralGeometry,peelNeutral,peelRequest,verifyPeelProof,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=r5-35a195a294ac';
 import {createMusicScore} from './music-score.js?v=r5-33a77677e85c';
 import {createChoreography,effectAffinity,swellPalette} from './choreography.js?v=r5-33a77677e85c';
 import {createDirector,smoothScene} from './director.js?v=84.54.3';
 import {createPaletteTransition,openingProgress,slew,portraitArrival,createEffectTransition,quietHandoffDrain,createCelestialDirector,createSubjectEffects,createLightingDirector,subjectEffectIndices} from './continuity.js?v=r5-5451504bf16b';
-import {createLightRig,lightFrame} from './lighting.js?v=solstice10';
+import {createLightRig,lightFrame} from './lighting.js?v=solstice11';
 import {createPaletteDeck,paletteRoles} from './wada.js?v=84.54.3';
 import {createArtDirection,musicalProfile,choosePalette,gradeRoles,recipeAffinity,createMusicalPaletteClock} from './art-direction.js?v=84.54.3';
 import {createObjectDirector,presentedObjectFade} from './objects.js?v=84.55.9-sponge1';
@@ -39,7 +39,7 @@ const objectDirector={
  }
 };
 const selectScopedTests=(category='preview',subject='head')=>solo?soloTestSteps(solo,category,selectTestSteps):selectTestSteps(category,subject);
-window.splatBuildEvidence?.scene?.('solstice10-root',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
+window.splatBuildEvidence?.scene?.('solstice11-root',solo?.slug??null,import.meta.url,()=>{const a=activeLoad;return a&&a.owner===worker&&a.epoch===sceneEpoch&&a.serial===loadSerial&&!failed?{...a.runtime,sceneEpoch:a.epoch,loadSerial:a.serial,geometryVariant:a.identity.worker,manifestSHA256:a.identity.manifestSHA256,rows:a.identity.rows}:null;});
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const masterDirector=createCompositionDirector(), readTransport=createVisualTransport();
@@ -70,6 +70,10 @@ $('layerPicker').onchange = () => {
   });
 };
 const params=new URLSearchParams(location.search);
+const windowsDesktop=/Windows/i.test(navigator.userAgent);
+function compatiblePlayer(){
+ if(!test&&!solo&&!params.has('safe'))location.replace('?safe=1');
+}
 const test=await unlockTest(params);const objectDensityStudy=densityEnabled(params,test);const continuousOpticsStudy=test===true&&!solo&&params.getAll('continuousOpticsStudy').length===1&&params.get('continuousOpticsStudy')==='1';const hardMoshStudy=test===true&&!solo&&params.getAll("hardMoshStudy").length===1&&params.get("hardMoshStudy")==="1";let testSteps=selectScopedTests(),testRun=test?createVisualTest(testSteps,{autoAdvance:false}):null,testState=null,eyeRoomDone=false,lastTestStatus=0,testSettle=0,passage=null,passageRecovery=null,nextPassageAt=38,headHandoff=null,sortedSubjects={head:0,room:0},sortPassageId=0;document.body.classList.toggle('testing',test);$('testToggle').hidden=!test;$('modeToggle').hidden=!test;
 if(test){
  const nav=document.createElement('nav'); nav.setAttribute('aria-label','Standalone scenes');
@@ -405,13 +409,13 @@ function updateRoam(now,cameraClockDt){
   return 0;
 }
 
-function fail(error){ if(failed)return;failed=true;sceneEpoch++;window.roomMusic?.haltForRenderer?.();clearTimeout(geometryWatchdog);geometryWatchdog=0;worker?.terminate();worker=null;sortPending=false;sortDiscard=false;sortRestarting=false;sortSnapshot=null;sortSeq++;ready=false;sceneLoading=false;if(probeFence){if(gl&&!gl.isContextLost())gl.deleteSync(probeFence);probeFence=null;} console.error(error); $('loadText').textContent=String(error.message||error); $('loading').hidden=false;$('retry').hidden=false; $('progress').hidden=true;const f=$('fallback');if(!solo){f.src='assets/safe1-fallback.svg';f.hidden=false;}cv.hidden=true; }
+function fail(error){ if(failed)return;failed=true;if(/GPU allocation failed|exceeds GPU|out of memory/i.test(String(error)))compatiblePlayer();sceneEpoch++;window.roomMusic?.haltForRenderer?.();clearTimeout(geometryWatchdog);geometryWatchdog=0;worker?.terminate();worker=null;sortPending=false;sortDiscard=false;sortRestarting=false;sortSnapshot=null;sortSeq++;ready=false;sceneLoading=false;if(probeFence){if(gl&&!gl.isContextLost())gl.deleteSync(probeFence);probeFence=null;} console.error(error); $('loadText').textContent=String(error.message||error); $('loading').hidden=false;$('retry').hidden=false; $('progress').hidden=true;const f=$('fallback');if(!solo){f.src='assets/safe1-fallback.svg';f.hidden=false;}cv.hidden=true; }
 let pendingResize=false;
 // Last submitted guided-particle pixels only, not a resident geometry ticket.
 let particleResizeFrame=null;
 function particleResizeOwner(){return {run:testRun,step:testState?.step,epoch:sceneEpoch,load:activeLoad};}
 
-function resize(immediate=false){if(failed||gl?.isContextLost())return;if(ready&&immediate!==true){pendingResize=true;frameDirty=true;return;}pendingResize=false; const [w,h]=renderSize(innerWidth,innerHeight,devicePixelRatio,resScale,gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):1600);if(cv.width===w&&cv.height===h&&sceneTarget)return;
+function resize(immediate=false){if(failed||gl?.isContextLost())return;if(ready&&immediate!==true){pendingResize=true;frameDirty=true;return;}pendingResize=false; const [w,h]=renderSize(innerWidth,innerHeight,devicePixelRatio,resScale,windowsDesktop&&!test&&!solo?1120:gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):1600);if(cv.width===w&&cv.height===h&&sceneTarget)return;
  const oldFrame=particleResizeFrame,hold=ready&&gl&&particleResizeMatch(oldFrame,particleResizeOwner(),cv.width,cv.height)?captureParticleBackbuffer(gl,cv.width,cv.height):null;
  particleResizeFrame=null;
  try{retireSort();cv.width=w;cv.height=h;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';if(gl){gl.viewport(0,0,cv.width,cv.height);if(postProgram)allocateTargets();}}
@@ -426,7 +430,7 @@ function syncSceneBudget(){
  if(usingRoomBudget)roomPointBudget=budget;else headPointBudget=budget;
  usingRoomBudget=room;budget=room?roomPointBudget:headPointBudget;sortDirty=true;
 }const qualityGovernor=createQualityGovernor();const fixedBudget=test&&params.has('budget');
-function quality(){qualityBudget=1200000;budget=1200000;resScale=.63;if(test&&params.has('budget')){budget=clamp(Number(params.get('budget'))||1200000,90000,1200000);qualityBudget=budget;}headPointBudget=roomPointBudget=budget;usingRoomBudget=sceneMix[1]>.02;resize();sortDirty=true;}
+function quality(){const lean=windowsDesktop&&!test&&!solo;qualityBudget=lean?640000:1200000;budget=qualityBudget;resScale=lean?.48:.63;if(test&&params.has('budget')){budget=clamp(Number(params.get('budget'))||1200000,90000,1200000);qualityBudget=budget;}headPointBudget=roomPointBudget=budget;usingRoomBudget=sceneMix[1]>.02;resize();sortDirty=true;}
  ['darkness','recolor','glitchAmount'].forEach(k=>$(k).oninput=()=>{$(k+'Out').value=$(k).value;frameDirty=true;});['roomPalette','dissolveView'].forEach(k=>$(k).onchange=()=>{frameDirty=true;sortDirty=true;}); $('glitchStyle').onchange=()=>{frameDirty=true;};['colorDrift', 'grainLayer', 'motionLayer', 'cameraDrift', 'cameraRoll', 'fxLayer0', 'fxLayer1', 'fxLayer2', 'fxLayer3', 'pixelLayer', 'foldLayer', 'registerLayer', 'ditherLayer', 'asciiLayer', 'warpLayer', 'fxLayer10', 'fxLayer11', 'fxLayer12', 'fxLayer13', 'fractalLayer', 'materialLayer', 'fxLayer16', 'fxLayer17', 'fxLayer18', 'fxLayer19', 'fxLayer20', 'fxLayer21', 'fxLayer22', 'fxLayer23', 'linewarpLayer', 'posterizeLayer', 'blurLayer', 'halftoneLayer', 'noiseDitherLayer', 'bloomLayer', 'contourLayer', 'sharpenLayer', 'vhsLayer', 'scanlineLayer', 'kaleidoLayer', 'embossLayer', 'displaceLayer', 'mosaicLayer', 'solarizeLayer', 'duotoneLayer', 'lensLayer', 'chromaticLayer', 'motionBlurLayer'].forEach(id=>$(id).oninput=()=>{$(id+'Out').value=$(id).value;frameDirty=true;});window.addEventListener('roompalette',()=>{frameDirty=true;});window.addEventListener('roomtrack',()=>{frameDirty=true;}); window.addEventListener('resize',()=>resize()); ['captured','backing','exterior','clean','sh','lighting','trails','gentle'].forEach(k=>$(k).onchange=()=>{sortDirty=true; frameDirty=true;});
 
 
@@ -968,8 +972,8 @@ function experimentActiveForDrift(){return !!solo;}
 let festival=null,materials=null;
 if(!test&&!solo&&$('rehearse')){
  try{
-  festival=(await import('../festival/player.mjs?v=solstice10')).install();
-  materials=(await import('../festival/materials.mjs?v=solstice10')).createMaterials();
+  festival=(await import('../festival/player.mjs?v=solstice11')).install();
+  materials=(await import('../festival/materials.mjs?v=solstice11')).createMaterials();
   cv.addEventListener('webglcontextlost',()=>{festival.leave();materials?.hide()});
  }catch(e){console.warn('Optional scenes unavailable',e);$('rehearse').hidden=true}
 }
@@ -1407,7 +1411,7 @@ async function loadScene(kind){
 }
 async function start(){
   try{
-    gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:true}); if(!gl) throw Error('WebGL2 is unavailable.');
+    gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:true}); if(!gl){compatiblePlayer();throw Error('WebGL2 is unavailable.')}
     program=link(vs,fs);postProgram=link(postVS,postFS);copyProgram=link(postVS,copyFS);subjectProgram=link(postVS,subjectFS);postVao=gl.createVertexArray();effects=createEffects(gl,link,postVS,postVao,$,hardMoshStudy);
     vao=gl.createVertexArray(); gl.bindVertexArray(vao); idBuffer=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,idBuffer); gl.enableVertexAttribArray(0); gl.vertexAttribIPointer(0,1,gl.UNSIGNED_INT,4,0); gl.vertexAttribDivisor(0,1);
 
@@ -1418,10 +1422,10 @@ async function start(){
     await loadScene(sceneKind);
     if(failed)return;
     gateControls(!sourceReady());panel(test?'test':silent?null:'music'); requestAnimationFrame(loop);
-  }catch(e){ fail(e); }
+  }catch(e){ fail(e);if(windowsDesktop)compatiblePlayer(); }
 }
 // Install before initialization so a loss during allocation is also recoverable.
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('Graphics context lost. Audio stopped. Reload to reconnect.');});
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();compatiblePlayer();fail('Graphics context lost. Audio stopped. Reload to reconnect.');});
 // A full reload is the safe restoration boundary for GPU objects, workers and audio.
 // Do not automatically reacquire capture permission or replay audio.
 cv.addEventListener('webglcontextrestored',()=>{$('loadText').textContent='Graphics restored. Reload to reconnect audio and rebuild the scene.';$('retry').hidden=false;});

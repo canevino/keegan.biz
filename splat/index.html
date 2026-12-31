@@ -5,10 +5,13 @@
 #festivalMessage:empty{display:none}
 body.festival-playing>:is(header,footer,aside,#notice,#loading,#sourceGate){visibility:hidden!important}
 body.festival-playing #stage{pointer-events:none}
+body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#notice),body.festival-playing #compatibleControls{display:none!important}
+#compatibleControls{position:fixed;z-index:100;bottom:18px;right:16px;display:flex;gap:18px;align-items:center;background:#0b0910de;padding:10px;color:#fff}
+#compatibleControls :is(a,button){font:inherit;background:none;border:0;color:inherit;cursor:pointer}
 </style></head><body>
 <main id="stage" aria-label="Interactive splat scene"><canvas id="view" tabindex="0" aria-label="Drag to look around. Arrow keys turn. W A S D to move, Q and E for height, Shift for faster movement."></canvas><img id="fallback" alt="Graphics unavailable" hidden></main>
 <div id="festivalControls" hidden><button id="festivalMessage"></button><button id="skipToYear">Midnight</button><button id="festivalMute">Mute</button><button id="festivalExit">Return to Splat</button></div><header><a href="/">keegan.biz</a> </header>
-<div id="loading" role="status"><span id="loadText">Loading…</span><progress id="progress" max="100" value="0"></progress><button id="retry" hidden>reload</button></div>
+<div id="loading" role="status"><span id="loadText">Loading…</span><progress id="progress" max="100" value="0"></progress><a href="?safe=1" style="color:inherit;pointer-events:auto">Lightweight player</a> <button id="retry" hidden>reload</button></div>
 <div id="sourceGate" role="status"><span id="sourceGateText"></span> <button id="connectMusic">Choose audio</button> <button id="watchQuick">Watch without audio</button></div>
 <div id="notice" role="status" aria-live="polite"></div>
 <footer>
@@ -97,5 +100,5 @@ body.festival-playing #stage{pointer-events:none}
 
 </aside>
 
-<script src="mir.js?v=84.54.3"></script><script src="structure.js?v=r5-33a77677e85c"></script><script src="essentia-adapter.js?v=84.54.3"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="musical-events.js?v=84.54.3"></script><script src="music-structure.js?v=84.54.3"></script><script src="musical-context.js?v=84.54.3"></script><script src="audible-grid.js?v=84.55.8-i2a-ball1-visual2-beat1"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="music.js?v=solstice10"></script><script src="build-evidence.js?v=solstice10"></script><script type="module" src="engine/scene.js?v=solstice10"></script>
+<script src="mir.js?v=84.54.3"></script><script src="structure.js?v=r5-33a77677e85c"></script><script src="essentia-adapter.js?v=84.54.3"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="musical-events.js?v=84.54.3"></script><script src="music-structure.js?v=84.54.3"></script><script src="musical-context.js?v=84.54.3"></script><script src="audible-grid.js?v=84.55.8-i2a-ball1-visual2-beat1"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="music.js?v=solstice11"></script><script src="build-evidence.js?v=solstice11"></script><script type="module" src="launch.mjs?v=solstice11"></script>
 </body></html>

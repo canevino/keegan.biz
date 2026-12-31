@@ -44,3 +44,15 @@ test('Orbit and projected ball crop remain continuous in both orientations',()=>
   assert.equal(prev,Math.PI/2)
  }
 });
+
+test('The full recorded fireworks field stays centered without zoom',async()=>{
+ const {footageFocus}=await import('../festival/coda-v6-visual.mjs');
+ for(let i=0;i<2103;i++)assert.deepEqual(footageFocus(i/12.5),{zoom:1,zoomY:1,anchorY:.5})
+});
+test('The ball clears the countdown and lands inside the frame',()=>{
+ for(const mode of ['desktop','portrait'])for(let i=0;i<=1440;i++){
+  const c=cameraAt(i/24,mode);
+  assert.ok(c.y-c.radius>.18*c.h);
+  assert.ok(c.y+c.radius<.8*c.h)
+ }
+});

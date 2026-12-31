@@ -1,7 +1,7 @@
 // Live Ball scan projection.
 // No clocks, RAF, audio, network except caller-supplied owned image loader.
 import {makeJerseyAtlas,jerseyGrid,jerseyPalette,jerseySample} from '../nye-preview/assets/ball/engine/jersey-atlas.js';
-import {cameraAt,VIEW} from './camera-contract.mjs';
+import {cameraAt,VIEW} from './camera-contract.mjs?v=solstice11';
 
 const S=320,N=61,P=5,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 const rgb=s=>[0,2,4].map(i=>parseInt(s.slice(i,i+2),16)/255);
@@ -13,7 +13,7 @@ const defaultImage=async(url,expected)=>{const r=await fetch(url,{cache:'no-cach
 export async function createBallDrop({loadImage=defaultImage,makeCanvas=makeDefault,baseURL=new URL('./frames/',import.meta.url),mode='desktop'}={}){
  if(!VIEW[mode])throw Error('invalid room camera mode');
  const make=(w=S,h=S)=>{const c=makeCanvas();c.width=w;c.height=h;return c};
- const ball=await (await import('./scan.mjs?v=solstice10')).scan('ball');
+ const ball=await (await import('./scan.mjs?v=solstice11')).scan('ball');
  const palette=jerseyPalette(1,6),colors=palette.map(rgb),atlas=makeJerseyAtlas(P,palette,makeCanvas),grid=jerseyGrid(S,S,P);
  let terminal=null;const composite=make(),pixels=new ImageData(S,S);
  const source=make(),work=make(),cloth=make(),out=make(),g=source.getContext('2d',{willReadFrequently:true}),wg=work.getContext('2d',{willReadFrequently:true}),cg=cloth.getContext('2d',{willReadFrequently:true}),og=out.getContext('2d',{willReadFrequently:true}),cache=new Map();
@@ -61,7 +61,7 @@ export async function createBallDrop({loadImage=defaultImage,makeCanvas=makeDefa
   og.putImageData(data,0,0);
   const canvas=t===60?make(width,height):composite,ctx=canvas.getContext('2d');
   if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}else ctx.clearRect(0,0,width,height);
-  const cover=Math.max(width/camera.w,height/camera.h),ox=(width-camera.w*cover)/2,oy=(height-camera.h*cover)/2,cx=ox+camera.x*cover,cy=oy+camera.y*cover,radius=camera.radius*cover;
+  const cover=height/camera.h,ox=(width-camera.w*cover)/2,oy=(height-camera.h*cover)/2,cx=ox+camera.x*cover,cy=oy+camera.y*cover,radius=camera.radius*cover;
   const scale=cover*camera.radius/sourceCamera.radius,cropLeft=cx+(sourceCamera.cropX-sourceCamera.x)*scale,cropTop=cy+(sourceCamera.cropY-sourceCamera.y)*scale;
   ctx.imageSmoothingEnabled=true;ctx.drawImage(out,cropLeft,cropTop,S*scale,S*scale);
   const result={canvas,width,height,center:[cx,cy],radius,phase:t===60?'jersey':w3>0?'weave':w2>0?'ascii':w1>0?'dither':'clean',sourceView:index,sourceAlpha:v.mask,sourceAlpha16:v.alpha16,sourceRGBA:data.data,sourceYaw:sourceCamera.theta*180/Math.PI,roomKey:camera.key,worldCenter:camera.center,depth:camera.depth,projection:{scale,cropLeft,cropTop,cover,sourceCamera,camera},roles:v.roles,textilePixels:textileCells};

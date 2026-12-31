@@ -2,7 +2,13 @@ import {points} from './decode.mjs';
 import {lightUniforms,roomLightGLSL,lightFrame,roomLooks} from '../engine/lighting.js';
 export const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 export async function scan(name){
- const view=canvas(1,1),g=view.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false}),p=g.createProgram();
+ const safe=new URLSearchParams(location.search).get('safe')==='1';
+ const view=canvas(1,1),g=!safe&&view.getContext('webgl2',{preserveDrawingBuffer:false,antialias:false});
+ const data=await points(name);
+ const backup=async()=> (await import('./software.mjs')).project(data,name==='room');
+ if(!g)return backup();
+ try{
+ const p=g.createProgram();
  for(const [type,src] of [[g.VERTEX_SHADER,`#version 300 es
  precision highp float;
  in vec4 pos,ink; uniform vec3 eye,F,R,U;uniform vec4 lens; uniform float spread; uniform bool lit;
@@ -22,7 +28,6 @@ export async function scan(name){
  gl_FragDepth=gl_FragCoord.z+0.000006*r*r;color=vec4(rgb*(1.-.10*r*r),1.);}`]]){
  const s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));g.attachShader(p,s)}
  g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));g.useProgram(p);
- const data=await points(name);
  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,data,g.STATIC_DRAW);
  for(const [i,k] of ['pos','ink'].entries()){const a=g.getAttribLocation(p,k);g.enableVertexAttribArray(a);g.vertexAttribPointer(a,4,g.FLOAT,false,32,i*16)}
  const locations=new Map();const u=k=>{if(!locations.has(k))locations.set(k,g.getUniformLocation(p,k));return locations.get(k)};g.enable(g.DEPTH_TEST);
@@ -39,4 +44,5 @@ export async function scan(name){
  if(light>=0){const a=roomLooks[light],q=lightFrame({room:a.gain,ambient:[a.ambient,0],head:Array(7).fill(0)},{},{neutral:true});
  for(const [k,v] of Object.entries({Pos:q.positions,Axis:q.axes,Plane:q.planes,Energy:q.room}))g.uniform4fv(u('roomLight'+k+'[0]'),v);g.uniform2fv(u('relightAmbient'),q.ambient)}
  g.drawArrays(g.POINTS,0,data.byteLength/32);return view}
+ }catch(e){console.warn(e);return backup()}
 }

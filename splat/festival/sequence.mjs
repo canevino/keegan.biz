@@ -1,14 +1,14 @@
-import {createNyeHost} from './nye-host.mjs';
-import {createBallProvider} from './ball-provider.mjs?v=solstice10';
-import {cameraAt} from './camera-contract.mjs';
+import {createNyeHost} from './nye-host.mjs?v=solstice11';
+import {createBallProvider} from './ball-provider.mjs?v=solstice11';
+import {cameraAt} from './camera-contract.mjs?v=solstice11';
 import * as footage from '../nye-preview/assets/footage/footage-grid.mjs';
-import {scan} from './scan.mjs?v=solstice10';
+import {scan} from './scan.mjs?v=solstice11';
 export async function prepare(){
  const ball=createBallProvider();
  const [render]=await Promise.all([scan('room'),ball.ensure(innerWidth,innerHeight),footage.loadFootage(0)]);
  const room={get(w,h,t){
   const c=cameraAt(t,w>=h?'desktop':'portrait');
-  return {image:render(c.w/2,c.h/2,c.eye,c.forward,60),receipt:{seconds:t}}
+  const rh=Math.min(c.h/2,Math.round(900*h/w)),rw=Math.round(rh*w/h);return {image:render(rw,rh,c.eye,c.forward,60),receipt:{seconds:t}}
  }};
  const host=createNyeHost({ball,footage,room});
  let changing=false,error=null;
