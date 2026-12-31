@@ -116,11 +116,13 @@ export function createPassagePlan(variant,side,start){
    const exitVel=[0,.036,0],crossEnd=add(roomAt(paneExit,mini),alignedOffset),paneCenter=add(roomAt(pane,mini),alignedOffset);
    // Align in the exterior approach volume, not while passing the sash. The
    // following straight segment actually intersects the calibrated pane.
-   const approachLocal=[pane[0],start.nearWindowStudy===true?-3.075:-3.08,pane[2]],approachPoint=add(roomAt(approachLocal,mini),alignedOffset);
-   const alignTime=5.2,approachV=[0,start.nearWindowStudy===true?.009:.018,0];
-   append('Align outside calibrated window',alignTime,approachPoint,[0,1,0],{scene:[mini,1,startScale,.015],kind:'room',angle:59,endVelocity:approachV,offsetTo:alignedOffset});
+   const approachLocal=[pane[0],start.nearWindowStudy===true?-3.29:-3.35,pane[2]],approachPoint=add(roomAt(approachLocal,mini),alignedOffset);
+   // Reserve distance for the incoming pupil velocity and spend the remaining
+   // time moving through the opening. Keep the combined cue length unchanged.
+   const alignTime=Math.min(3.2,.95/Math.hypot(...v)),approachV=[0,start.nearWindowStudy===true?.038:.048,0];
+   append('Align outside calibrated window',alignTime,approachPoint,[0,1,0],{scene:[mini,1,startScale,.015],kind:'room',angle:66,endVelocity:approachV,offsetTo:alignedOffset});
    marks.windowEnter=time;
-   const throughTime=6.2, crossStart=approachPoint.slice();
+   const throughTime=11.4-alignTime, crossStart=approachPoint.slice();
    // A monotonic collinear cubic crosses the clear pane; calculate its exact
    // intersection time rather than assuming the parameter is arc length.
    const b=add(crossStart,mul(approachV,throughTime/3)),c=sub(crossEnd,mul(exitVel,throughTime/3));
@@ -177,7 +179,7 @@ function reverseWindow(side,start){
    // Before crossing the pupil, face along the reverse path. After crossing,
    // gradually turn back toward the now-visible portrait; no 180-degree cut.
    const retreat=mul(f.forward,-1),look=unit(sub(face,f.eye));
-   const forward=mixGaze(retreat,look,soft(start.nearWindowStudy===true?(crossing+6-f.age)/10:(crossing-f.age)/6));
+   const forward=mixGaze(retreat,look,soft((crossing-.65-f.age)/6));
    return {...f,forward,aim:add(f.eye,mul(forward,2)),kind:f.values[3]>.50?'head':'room',targetKind:'head'};
  };
  const revFirst=reversed(last),revLast=reversed(fwd.sample(0)),look=unit(sub(face,front));

@@ -22,7 +22,10 @@ export function createGarden(old,W,H,factory,deps,{seed=41}={}){
  const tile=(c,r,v,x,y)=>c.drawImage(atlas.canvas,1+v*atlas.stride,1+r*atlas.stride,atlas.tileWidth,atlas.tileWidth,x,y,atlas.tileWidth,atlas.tileWidth);
  gg.fillStyle='#'+palette[4];gg.fillRect(0,0,W,H);for(let k=placement.length-4;k>=0;k-=4)tile(gg,4,placement[k+2],placement[k],placement[k+1]);
  const hs=Math.round(side*1.10),hx=Math.round((W-hs)/2),hy=Math.round((H-hs)/2);mg.imageSmoothingEnabled=false;mg.drawImage(old.source,hx,hy,hs,hs);
- const coverage=mg.getImageData(0,0,W,H).data;
+ const coverage=mg.getImageData(0,0,W,H).data,opaque=mg.createImageData(W,H);
+ for(let i=3;i<coverage.length;i+=4)if(coverage[i])opaque.data[i]=255;
+ mg.putImageData(opaque,0,0);
+ let portraitTick=-1;
  const wide=W>=1.3*H,charts=[],reserveX=side*.34,reserveY=side*.36;
  let cw=wide?Math.min(32,Math.floor((W/2-reserveX-24)/P)):Math.min(40,Math.floor((W-24)/P));
  let ch=wide?Math.min(76,Math.floor((H-24)/(P*.75))):Math.min(36,Math.floor((H/2-reserveY-24)/(P*.75)));
@@ -44,20 +47,20 @@ export function createGarden(old,W,H,factory,deps,{seed=41}={}){
  if(d>10)continue;
  const stitch=designs['fair isle yoke'](l,d,0),r=d===1||d===10?5:d===3||d===8?2:stitch?3:4;
  tile(bg,r,placement[k+2],placement[k],placement[k+1])}
- function render(t){const media=deps.media;
+ function render(t,score={}){const media=deps.media,pulse=clamp(score.pressure||0);
   const cycle=Math.floor(t/64),z=((t%64)+64)%64,head=z>=16&&z<24;
   // Only one of three deterministic cycle classes admits the horse; no invented substitute.
   const horseCycle=((seed+2*cycle)%3+3)%3===2;
-  const horse=z>=30&&z<42&&horseCycle&&media?.frames?.length,symbol=(z>=46&&z<54)||((!horseCycle||!media)&&z>=30&&z<42);
+  const horse=z>=30&&z<42&&horseCycle&&media?.frames?.length,symbol=(z>=46&&z<54)||((!horseCycle||!media?.frames?.length)&&z>=30&&z<42);
   const hw=head?Math.min(ease((z-16)/.75),ease((24-z)/.75)):0;
   const section=((Math.floor(t/16)+seed-41)%fields.length+fields.length)%fields.length,age=z%16,a=designs[fields[section]],b=designs[fields[(section+1)%fields.length]],blend=ease((age-12)/4),shift=Math.sin(z*Math.PI/32)*2;
-  dg.clearRect(0,0,W,H);dg.drawImage(ground,0,0);og.fillStyle='#'+palette[4];og.fillRect(0,0,W,H);sg.clearRect(0,0,W,H);
-  const animal=horse?frameAt(media,(z-30)*1000):null,horseWeight=horse?Math.min(ease((z-30)/2),ease((42-z)/2)):0,horseW=side*(.34+.22*horseWeight),horseH=horseW*(media?media.height/media.width:1);
+  dg.clearRect(0,0,W,H);dg.drawImage(ground,0,0);og.fillStyle='#'+palette[4];og.fillRect(0,0,W,H);
+  const animal=horse?frameAt(media,(z-30)*1000):null,horseWeight=horse?Math.min(ease((z-30)/2),ease((42-z)/2)):0,horseW=side*(.34+.22*horseWeight+.026*pulse),horseH=horseW*(media?media.height/media.width:1);
   const symbolStart=z>=46?46:30,symbolEnd=z>=46?54:42,symbols=['Claddagh','stars','hearts','Alphabet','spades','numbers'],symbolName=symbols[((cycle+seed-41+(z<46?2:0))%symbols.length+symbols.length)%symbols.length];
   let fieldCells=0,horseCells=0,symbolCells=0,plantCells=0;
   const key=[section,Math.round(shift),Math.round(blend*24),Math.round(z*10)].join(':');
-  const stable=!(horse||symbol)&&(z<12||z>=16&&z<24||z>=60);
-  const id=stable?[section,Math.round(shift),z<12?0:z<24?1:2].join('/'):key;
+  const stable=(blend===0)&&(z<12||z>=16&&z<24||z>=30&&z<42||z>=46&&z<54||z>=60);
+  const id=stable?[section,Math.round(shift),z<12?0:z<24?1:z<42?2:z<54?3:4].join('/'):key;
   if(cache!==id){bc.clearRect(0,0,W,H);
   for(let j=ny-1;j>=0;j--)for(let i=nx-1;i>=0;i--){
    const k=(j*nx+i)*4,x=i-cols,y=j-rows,px=x*P,py=y*P*.75;
@@ -76,17 +79,28 @@ export function createGarden(old,W,H,factory,deps,{seed=41}={}){
    const plantReserve=charts.some(({g,x,y})=>sx>=x-2*P&&sx<=x+g.width*P+2*P&&sy>=y-2*P&&sy<=y+g.height*P*.75+2*P),quiet=center<1||plantReserve;
    let role=4;
    if(!quiet){const cut=.5+.36*Math.sin(x*.19+y*.13+z*.1),fn=blend>cut?b:a,n=fn(x+Math.round(shift),y,0);role=[4,2,3,5][n]??4;fieldCells++}
-   if(animal&&horseWeight>0){const U=.5+px/horseW,V=.5+py/horseH;if(U>=0&&U<1&&V>=0&&V<1&&animal.mask[Math.floor(V*media.height)*media.width+Math.floor(U*media.width)]>=46){role=5;horseCells++}}
-   if(symbol){const n=centralSymbolRole({name:symbolName,motion:cycle%2?'grow':'rotate',phase:.37,index:((seed+cycle)%26+26)%26},designs,px,py,side,(z-symbolStart)*1000,Math.min(ease((z-symbolStart)/1.5),ease((symbolEnd-z)/1.5)));if(n){role=[4,5,3,2][n]??5;symbolCells++}}
    if(role!==4)tile(bc,role,placement[k+2],placement[k],placement[k+1])
   }
   cache=id}dg.drawImage(bands,0,0);
+  if(animal||symbol){
+   const motif={name:symbolName,motion:cycle%2?'grow':'rotate',phase:.37,index:((seed+cycle)%26+26)%26},rx=Math.ceil(side*.56/P),ry=Math.ceil(side*.56/(P*.75));
+   for(let j=Math.min(ny-1,rows+ry);j>=Math.max(0,rows-ry);j--)for(let i=Math.min(nx-1,cols+rx);i>=Math.max(0,cols-rx);i--){
+    const k=(j*nx+i)*4,px=(i-cols)*P,py=(j-rows)*P*.75;
+    let role=4;
+   if(animal&&horseWeight>0){const U=.5+px/horseW,V=.5+py/horseH;if(U>=0&&U<1&&V>=0&&V<1&&animal.mask[Math.floor(V*media.height)*media.width+Math.floor(U*media.width)]>=46){role=5;horseCells++}}
+   if(symbol){const n=centralSymbolRole(motif,designs,px,py,side*(1+.065*pulse),(z-symbolStart)*1000,Math.min(ease((z-symbolStart)/1.5),ease((symbolEnd-z)/1.5)));if(n){role=[4,5,3,2][n]??5;symbolCells++}}
+    if(role!==4)tile(dg,role,placement[k+2],placement[k],placement[k+1])
+   }
+  }
   for(let i=0;i<charts.length;i++){const {g,x,y}=charts[i],start=i*2,gr=z<14?ease((z-start)/(12-start)):z<56?1:ease((64-z)/8);plantCells+=paintPlant(dg,g,x,y,gr)}
-  if(!head&&!horse&&!symbol){const cg=z<16?Math.min(ease(z/5),ease((16-z)/2)):z>=54?Math.min(ease((z-54)/4),ease((64-z)/3)):0;
+  if(!head&&!horse&&!symbol){const cg=z<16?Math.min(ease(z/5),ease((16-z)/2)):z>=24&&z<30?Math.min(ease((z-24)/2),ease((30-z)/1.5)):z>=42&&z<46?Math.min(ease((z-42)/1.5),ease((46-z)/1.5)):z>=54?Math.min(ease((z-54)/4),ease((64-z)/3)):0;
    plantCells+=paintPlant(dg,central,(W-central.width*P)/2,(H-central.height*P*.75)/2,cg)}
   if(head){
-   const d=dg.getImageData(0,0,W,H);for(let i=0;i<coverage.length;i+=4)if(coverage[i+3]){d.data[i]=d.data[i+1]=d.data[i+2]=d.data[i+3]=0}dg.putImageData(d,0,0);
-   const q=old.render(t,'portrait');sg.imageSmoothingEnabled=false;sg.drawImage(q.scan,hx,hy,hs,hs)
+   dg.globalCompositeOperation='destination-out';dg.drawImage(mask,0,0);dg.globalCompositeOperation='source-over';
+   if(portraitTick!==Math.floor(t*8)){
+    portraitTick=Math.floor(t*8);sg.clearRect(0,0,W,H);
+    const q=old.render(t,'portrait');sg.imageSmoothingEnabled=false;sg.drawImage(q.scan,hx,hy,hs,hs)
+   }
   }
   og.drawImage(decor,0,0);if(head&&hw>0){og.globalAlpha=hw;og.drawImage(scan,0,0);og.globalAlpha=1}
   og.drawImage(border,0,0);return {canvas:out,decor,scan,coverage,head,horse:!!horse,symbol,headWeight:hw,fieldCells,horseCells,symbolCells,plantCells,palette,cycle,horseCycle,field:fields[section],symbolName};

@@ -1,91 +1,140 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The public renderer owns the frame loop. A rehearsal cannot consume the real event.
+// Only the main player's frame loop advances the sequence. Rehearsals never claim midnight.
 import {createTrustedClock,createEventGate,indexedDBOnceClaim,createOriginClockPump} from '../nye-clock-test/clock.mjs';
 
+// The source owns its transport and may change while the recording is playing.
+// Retire by node identity, so a late ended event cannot unmute a new run.
+export function createInterruption(audio,duck){
+ let owner=null;
+ function release(){
+  const prior=owner;if(!prior)return;
+  owner=null;prior.node.onended=null;
+  try{prior.node.stop()}catch{}
+  prior.node.disconnect();prior.gain.disconnect();
+  audio.muted=prior.muted;duck(false);
+ }
+ function start(sound,buffer,offset){
+  if(owner||!sound||sound.state!=='running'||!buffer||offset<0||offset>=buffer.duration)return false;
+  const gain=sound.createGain(),node=sound.createBufferSource(),at=sound.currentTime;
+  gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.93,at+.65);
+  node.buffer=buffer;node.connect(gain);gain.connect(sound.destination);
+  const run=owner={node,gain,muted:audio.muted};
+  node.onended=()=>{if(owner===run)release()};
+  try{audio.muted=true;duck(true);node.start(at,offset);return true}
+  catch(e){release();throw e}
+ }
+ return {release,start,get active(){return !!owner}}
+}
+
 export function install(){
- const by=id=>document.getElementById(id),trigger=by('rehearse'),audio=by('audio');
+ const by=id=>document.getElementById(id),trigger=by('rehearse');
+ const interruption=createInterruption(by('audio'),on=>window.roomMusic?.setFestivalDucked?.(on));
  const layer=document.createElement('canvas'),ctx=layer.getContext('2d');
  layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none';
  by('stage').append(layer);
  const bar=by('festivalControls'),jump=by('skipToYear'),mute=by('festivalMute'),msg=by('festivalMessage');
- let request=null,draw=null,clock=createTrustedClock(),event,gate,pending=false,armed=false,live=false,preview=false,anchor=null,finish=null;
- let last=-Infinity,lastGood=0,sound,buffer,node,muted=false,originalMuted=null,played=false,preparingSound;
- let blocked=false,manualLoading=false,autoSound=false;
- const prepare=()=>request??=(import('./sequence.mjs').then(m=>m.prepare()).then(v=>draw=v).catch(e=>{request=null;throw e}));
+ const clock=createTrustedClock();
+ let event,gate,claim=null,request=null,draw=null,run=null,last=-Infinity,lastGood=0;
+ let sound,buffer,preparingSound,muted=false,autoSound=false,blocked=false;
+ const prepare=()=>request??=(import('./sequence.mjs?v=solstice10').then(m=>m.prepare()).then(v=>draw=v).catch(e=>{request=null;throw e}));
  function prepareSound(){
-  if(!sound)return;
-  if(!preparingSound)preparingSound=fetch(new URL('./midnight.mp3',import.meta.url)).then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer()}).then(b=>sound.decodeAudioData(b)).then(b=>buffer=b).catch(()=>{preparingSound=null;msg.textContent='Recording unavailable'});
+  if(!sound||preparingSound)return;
+  preparingSound=fetch(new URL('./midnight.mp3',import.meta.url))
+   .then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer()})
+   .then(b=>sound.decodeAudioData(b)).then(b=>buffer=b)
+   .catch(()=>{preparingSound=null;if(run)msg.textContent='Retry sound'});
  }
  function unlock(){
-  try{sound??=new AudioContext();sound.resume().catch(()=>{});if(live||preview||autoSound)prepareSound()}catch{}
- }
- function restore(){
-  try{node?.stop()}catch{}node=null;
-  if(originalMuted!==null){audio.muted=originalMuted;originalMuted=null}
+  try{
+   if(!sound||sound.state==='closed')sound=new AudioContext();
+   if(sound.state!=='running')sound.resume().catch(()=>{if(run)msg.textContent='Tap for sound'});
+   if(run||autoSound)prepareSound();
+  }catch{if(run)msg.textContent='Sound unavailable'}
  }
  function leave(){
-  if(live){gate?.retire();pump.stop();blocked=true}
-  live=armed=preview=played=manualLoading=false;anchor=finish=null;restore();last=-Infinity;
+  if(run?.live){gate?.retire();pump.stop();blocked=true}
+  run=null;interruption.release();last=-Infinity;
   trigger.disabled=false;bar.hidden=true;layer.style.display='none';document.body.classList.remove('festival-playing');
  }
- function enter(real){
-  restore();live=real;preview=!real;anchor=real?null:performance.now();finish=null;last=-Infinity;lastGood=performance.now();played=false;
-  msg.textContent='';jump.hidden=real;bar.hidden=false;trigger.disabled=true;document.body.classList.add('festival-playing');
+ function enter(live){
+  interruption.release();
+  last=-Infinity;lastGood=performance.now();run={live,anchor:lastGood,finish:null,played:false};
+  msg.textContent='';jump.hidden=live;bar.hidden=false;trigger.disabled=true;document.body.classList.add('festival-playing');
   if(!sound||sound.state!=='running')msg.textContent='Tap for sound';
   prepareSound();
  }
- function soundtrack(t){
-  if(t<0||played||muted||!buffer||!sound||sound.state!=='running'||t>=buffer.duration)return;
-  const gain=sound.createGain(),start=sound.currentTime;
-  gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(.93,start+.65);gain.connect(sound.destination);
-  node=sound.createBufferSource();node.buffer=buffer;node.connect(gain);
-  originalMuted=audio.muted;audio.muted=true;node.onended=()=>{if(node?.buffer===buffer&&originalMuted!==null&&sound.currentTime>=start+buffer.duration-t-.1)restore()};
-  node.start(start,t);played=true;msg.textContent='';
- }
  trigger.onclick=()=>{
-  if(live||preview||armed)return;preview=true;manualLoading=true;unlock();trigger.disabled=true;bar.hidden=false;jump.hidden=true;
+  if(run||claim)return;
+  const loading=run={loading:true};unlock();trigger.disabled=true;bar.hidden=false;jump.hidden=true;
   msg.textContent='Loading room and fireworks…';
-  prepare().then(()=>{if(manualLoading&&!live){manualLoading=false;enter(false)}}).catch(e=>{console.warn(e);leave();trigger.textContent='Retry New Year rehearsal'});
+  prepare().then(()=>{if(run===loading&&!document.hidden)enter(false)})
+   .catch(e=>{if(run!==loading)return;console.warn(e);leave();trigger.textContent='Retry New Year rehearsal'});
  };
  by('festivalExit').onclick=leave;
- jump.onclick=()=>{if(preview&&!manualLoading){unlock();restore();anchor=performance.now()-60000;played=false;last=-Infinity;lastGood=performance.now()}};
- mute.onclick=()=>{muted=!muted;mute.textContent=muted?'Sound on':'Mute';if(muted){restore();played=false}else unlock()};
+ jump.onclick=()=>{if(run&&!run.live&&!run.loading){unlock();enter(false);run.anchor-=60000}};
+ mute.onclick=()=>{
+  muted=!muted;mute.textContent=muted?'Sound on':'Mute';
+  if(muted){interruption.release();if(run)run.played=false}else unlock()
+ };
  msg.onclick=unlock;
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(live||preview))leave()});
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&(live||preview))leave()});
- window.addEventListener('pagehide',()=>{leave();pump.stop()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&run)leave()});
+ function interrupt(){
+  if(claim){claim.retire();claim=null}
+  leave()
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt()});
+ window.addEventListener('pagehide',()=>{interrupt();pump.stop()});
  const pump=createOriginClockPump({clock,enabled:true,onSync:({now,event:e})=>{
-  if(!now||!e||blocked||live||e.year!==2027)return;
-  if(!event||event.key!==e.key){event=e;gate=createEventGate({clock,event,enabled:true,claim:indexedDBOnceClaim})}
+  if(!now||!e||blocked||run?.live)return;
+  if(e.year!==2027){if(e.year>2027)pump.stop();return}
+  if(!event||event.key!==e.key){
+   gate?.retire();claim=null;event=e;
+   gate=createEventGate({clock,event,enabled:true,claim:indexedDBOnceClaim})
+  }
   if(e.start-now.high<180000){autoSound=true;prepareSound();prepare().catch(console.warn)}
  }});
- const season=Date.now()>=Date.UTC(2026,11,30)&&Date.now()<Date.UTC(2027,0,2);
- if(season){pump.start();document.addEventListener('pointerdown',unlock,{capture:true});document.addEventListener('keydown',unlock,{capture:true})}
+ // Select the season from a trusted observation. A wrong device date must not
+ // disable the event. Avoid holding an audio device when the event is distant.
+ pump.start();
+ window.addEventListener('pageshow',e=>{if(e.persisted&&!blocked)pump.start()});
+ const gesture=()=>{if(autoSound||run||(!event&&Math.abs(Date.now()-Date.UTC(2027,0,1))<172800000)||event&&event.start-(clock.now(performance.now())?.high??0)<86400000)unlock()};
+ document.addEventListener('pointerdown',gesture,{capture:true});
+ document.addEventListener('keydown',gesture,{capture:true});
+ function advanceGate(now){
+  const current=claim=gate;
+  current.tick(now,{current:true,visible:!document.hidden}).then(r=>{
+   if(current!==claim||current!==gate||document.hidden||blocked)return;
+   if(r.start&&pump.pin(event,r))enter(true);
+   if(r.climax&&run?.live){run.finish=performance.now();pump.stop()}
+   else if(run?.live&&r.state==='off')leave()
+  }).catch(e=>{if(current===claim){console.warn(e);leave()}})
+   .finally(()=>{if(current===claim)claim=null})
+ }
  function intercept(now,eligible){
   try{
-   const n=clock.now(performance.now());
-   if(!blocked&&gate&&draw&&eligible&&!pending&&finish===null&&n&&n.low>=event.start&&n.low<event.end+2200){
-    pending=true;gate.tick(now,{current:true,visible:!document.hidden}).then(r=>{
-     if(document.hidden||blocked)return;
-     if(r.start&&pump.pin(event,r)){manualLoading=false;armed=true;enter(true)}
-     if(r.climax&&live){finish=performance.now();pump.stop()}
-     else if(live&&r.state==='off')leave()
-    }).catch(e=>{console.warn(e);leave()}).finally(()=>pending=false)
-   }
-   if(live&&!eligible){leave();return false}
-   if(manualLoading||(!preview&&!live))return false;
-   if(live&&finish===null&&(!n||n.low>event.end+2200)){leave();return false}
-   const t=live?(finish===null?Math.max(-60,Math.min(-.001,(n.estimate-event.end)/1000)):(now-finish)/1000):Math.max(-60,(now-anchor)/1000-60);
+   const n=clock.now(now);
+   if(!eligible&&claim){claim.retire();claim=null}
+   if(!blocked&&gate&&draw&&eligible&&!claim&&run?.finish==null&&n&&n.low>=event.start&&n.low<event.end+2200)advanceGate(now);
+   if(!run||run.loading)return false;
+   if(run.live&&(!eligible||run.finish===null&&(!n||n.low>event.end+2200))){leave();return false}
+   const t=run.live?(run.finish===null?Math.max(-60,Math.min(-.001,(n.estimate-event.end)/1000)):(now-run.finish)/1000):Math.max(-60,(now-run.anchor)/1000-60);
    if(t>=168.2){leave();return false}
-   soundtrack(t);
-   if(t-last<1/24&&!(t>=0&&last<0))return true;
+   // Quantize the admission slot, never the camera time. A relative 41.67 ms
+   // delay would otherwise fall to 20 fps on 60 Hz and 15 fps on 30 Hz.
+   if(Math.floor(t*24)<=Math.floor(last*24))return true;
    const frame=draw(t);
    if(!frame){if(now-lastGood>3500)leave();return layer.style.display==='block'}
-   last=t;lastGood=now;
    if(layer.width!==frame.width||layer.height!==frame.height){layer.width=frame.width;layer.height=frame.height}
    ctx.drawImage(frame,0,0);layer.style.opacity=String(Math.min(1,(168.2-t)/2));layer.style.display='block';
-   layer.dataset.phase=t<0?'countdown':t<5.4?'year':'fireworks';layer.dataset.sound=node?'playing':'off';return true
-  }catch(e){console.warn('New Year playback',e);leave();return false}
+   last=t;lastGood=now;
+   // Only an accepted reveal can own sound. If preparation took time, join at
+   // the current offset instead of replaying from zero over later fireworks.
+   if(t>=0&&!run.played&&!muted){
+    if(!sound||sound.state!=='running')msg.textContent='Tap for sound';
+    else if(interruption.start(sound,buffer,t)){run.played=true;msg.textContent=''}
+   }
+   layer.dataset.phase=t<0?'countdown':t<5.4?'year':'fireworks';layer.dataset.sound=interruption.active?'playing':'off';return true
+  }catch(e){console.warn('New Year playback',e);request=draw=null;leave();return false}
  }
- return {intercept,leave,layer}
+ return {intercept,leave:interrupt,layer}
 }

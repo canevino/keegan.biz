@@ -1,8 +1,8 @@
 import {createNyeHost} from './nye-host.mjs';
-import {createBallProvider} from './ball-provider.mjs';
+import {createBallProvider} from './ball-provider.mjs?v=solstice10';
 import {cameraAt} from './camera-contract.mjs';
 import * as footage from '../nye-preview/assets/footage/footage-grid.mjs';
-import {scan} from './scan.mjs';
+import {scan} from './scan.mjs?v=solstice10';
 export async function prepare(){
  const ball=createBallProvider();
  const [render]=await Promise.all([scan('room'),ball.ensure(innerWidth,innerHeight),footage.loadFootage(0)]);

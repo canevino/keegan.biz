@@ -2,7 +2,7 @@
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 import './geometry-kernel.js?v=r5-35a195a294ac';
-import {lightUniforms,roomLightGLSL,surfaceLightGLSL} from './lighting.js?v=84.55.8-i2a-ball1-visual2';
+import {lightUniforms,roomLightGLSL,surfaceLightGLSL} from './lighting.js?v=solstice10';
 export const vs=`#version 300 es
 precision highp float; precision highp int; precision highp usampler2D;
 layout(location=0) in uint splatId;
@@ -178,7 +178,8 @@ void main(){
  if(paperPeelPass==2&&baseLayer&&!core&&!sourceInspection){float paperNW=neutralGrade*(1.-smoothstep(.08,.60,localShape));vec3 originalBase=mix(clamp(rgb,0.,1.)*arrivalExposure,neutralPigment(sourceRGB,irradiance),paperNW);vec3 matte=vec3(.20,.19,.17)+vec3(.12,.115,.105)*sqrt(sourceLum);color=vec4(mix(originalBase,matte,.96*smoothstep(.08,.92,reveal)),alpha);return;}
  float nw=neutralGrade*(1.-smoothstep(.08,.60,localShape));float hn=headNaturalGrade*(1.-smoothstep(.08,.60,localShape))*(core?0.:1.);vec3 standard=mix(clamp(rgb,0.,1.)*arrivalExposure,neutralPigment(sourceRGB,irradiance),nw);color=vec4(sourceInspection?sourceRGB:mix(standard,naturalHeadPigment(sourceRGB,irradiance,normalConfidence),hn),alpha);return;
  }
- if(windowBacking){int wi=orig.x<-.8?3:4;float fade=(1.-smoothstep(.06,.70,localDissolution))*(1.-smoothstep(.04,.65,celestial.y));float lane=orig.z+(wi==3?0.:.42);
+ // Keep the luminous backing out of the camera path until inside the room.
+ if(windowBacking){int wi=orig.x<-.8?3:4;float fade=smoothstep(-2.60,-2.12,roomLightPoint(eye).y)*(1.-smoothstep(.06,.70,localDissolution))*(1.-smoothstep(.04,.65,celestial.y));float lane=orig.z+(wi==3?0.:.42);
  float power=mix(bandLamps.x,bandLamps.y,smoothstep(1.15,1.35,lane));
  power=mix(power,bandLamps.z,smoothstep(1.85,2.05,lane));
  color=vec4(windowRadiance(orig,wi)*(1.+power*vec3(.28,.17,.08)),alpha*fade*relightBlend*smoothstep(.005,.18,roomLightEnergy[wi].w));return;}

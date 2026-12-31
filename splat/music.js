@@ -119,7 +119,14 @@ let rendererAvailable=false,rendererRetired=false;
 const rendererControls=['tabAudio','deviceAudio','micAudio','audioFile'];
 function rendererReady(){if(rendererRetired)return;rendererAvailable=true;for(const id of rendererControls)$(id).disabled=false;}
 function haltForRenderer(){if(rendererRetired)return;rendererRetired=true;rendererAvailable=false;captureEpoch++;pendingCapture=null;analysisCancel?.();$('cancelAnalysis').hidden=true;stopStream();audio.pause();resetMeters();for(const id of [...rendererControls,'previous','next'])$(id).disabled=true;$('liveStatus').textContent='Graphics unavailable. Audio stopped; reload to reconnect.';$('sourceGateText').textContent='Graphics unavailable. Reload to reconnect.';}
-window.roomMusic={stopForVisuals(){
+let festivalDucked=false;
+window.roomMusic={
+ setFestivalDucked(active){
+  festivalDucked=!!active;
+  if(festivalDucked)metronomeReset();
+  if(monitorGain&&ctx)monitorGain.gain.setTargetAtTime(festivalDucked?0:1,ctx.currentTime,.035)
+ },
+ stopForVisuals(){
  captureEpoch++;pendingCapture=null;analysisCancel?.();$('cancelAnalysis').hidden=true;
  audio.pause();stopStream();resetMeters();$('audioStatus').textContent='';$('liveStatus').textContent='Audio off.';updateLocal();
 },rendererReady,haltForRenderer,visualTransport(){
@@ -160,7 +167,7 @@ async function connectStream(stream, label, ticket, requested=false){
   if(route==='unsafe'){stopStream();throw Error(policy.reason);}
   bufferReason=policy.reason;
   try{if(localOutputConnected){mediaElementSource.disconnect(ctx.destination);localOutputConnected=false;}streamSource=ctx.createMediaStreamSource(stream);streamSource.connect(analyser);if(worklet)streamSource.connect(worklet);if(route==='buffer'||route==='monitor'){
-    monitorGain=ctx.createGain();monitorGain.gain.value=1;
+    monitorGain=ctx.createGain();monitorGain.gain.value=festivalDucked?0:1;
     if(route==='buffer'){const seconds=bufferDuration();timeline.delay=seconds;delayNode=ctx.createDelay(seconds+1);delayNode.delayTime.value=seconds;streamSource.connect(delayNode);delayNode.connect(monitorGain);lookaheadSeconds=seconds;bufferStart=ctx.currentTime;bufferStatus='filling';timeline.clear();}else{streamSource.connect(monitorGain);bufferStatus='live';}
     monitorGain.connect(ctx.destination);
   }else bufferStatus='live';}catch(e){stopStream();throw e;}
@@ -314,7 +321,7 @@ function analyze(){
 
 
 function metronomeReset(){for(const n of metronomeNodes){try{n.stop();}catch{}}metronomeNodes=[];lastClickTime=-Infinity;}
-function scheduleMetronome(){if(!$('metronome').checked||!transportActive()||!['tab','local'].includes(sourceState)||input==='tab'&&!monitorGain){if(metronomeNodes.length)metronomeReset();return;}const t=eventPosition(),g=musicalGroove();if(!g||g.confidence<.45||!Number.isFinite(g.nextBeatTime))return;const dt=(g.nextBeatTime-t)/(input==='files'?(audio.playbackRate||1):1);if(dt<.02||dt>.17)return;const transport=ctx.currentTime,lag=Math.max(0,transport-audibleContextTime(performance.now()));const when=transport+Math.max(.005,dt-lag);if(when-lastClickTime<.12)return;lastClickTime=when;const osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=g.meter&&g.beatInBar===g.meter?1100:750;gain.gain.setValueAtTime(0,when);gain.gain.linearRampToValueAtTime(.045,when+.003);gain.gain.exponentialRampToValueAtTime(.0001,when+.045);osc.connect(gain);gain.connect(ctx.destination);osc.start(when);osc.stop(when+.05);metronomeNodes.push(osc);osc.onended=()=>{osc.disconnect();gain.disconnect();metronomeNodes=metronomeNodes.filter(n=>n!==osc);};}
+function scheduleMetronome(){if(festivalDucked)return;if(!$('metronome').checked||!transportActive()||!['tab','local'].includes(sourceState)||input==='tab'&&!monitorGain){if(metronomeNodes.length)metronomeReset();return;}const t=eventPosition(),g=musicalGroove();if(!g||g.confidence<.45||!Number.isFinite(g.nextBeatTime))return;const dt=(g.nextBeatTime-t)/(input==='files'?(audio.playbackRate||1):1);if(dt<.02||dt>.17)return;const transport=ctx.currentTime,lag=Math.max(0,transport-audibleContextTime(performance.now()));const when=transport+Math.max(.005,dt-lag);if(when-lastClickTime<.12)return;lastClickTime=when;const osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=g.meter&&g.beatInBar===g.meter?1100:750;gain.gain.setValueAtTime(0,when);gain.gain.linearRampToValueAtTime(.045,when+.003);gain.gain.exponentialRampToValueAtTime(.0001,when+.045);osc.connect(gain);gain.connect(ctx.destination);osc.start(when);osc.stop(when+.05);metronomeNodes.push(osc);osc.onended=()=>{osc.disconnect();gain.disconnect();metronomeNodes=metronomeNodes.filter(n=>n!==osc);};}
 
 function sample(){return outputBands();}
 let analysisRetryAt=0;

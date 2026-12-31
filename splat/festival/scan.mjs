@@ -25,9 +25,14 @@ export async function scan(name){
  const data=await points(name);
  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,data,g.STATIC_DRAW);
  for(const [i,k] of ['pos','ink'].entries()){const a=g.getAttribLocation(p,k);g.enableVertexAttribArray(a);g.vertexAttribPointer(a,4,g.FLOAT,false,32,i*16)}
- const u=k=>g.getUniformLocation(p,k);g.enable(g.DEPTH_TEST);
- return (w,h,eye,F,fov=60,light=-1,spread=name==='room'?4.6:3.2)=>{
- if(view.width!==w||view.height!==h){view.width=w;view.height=h}g.viewport(0,0,w,h);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+ const locations=new Map();const u=k=>{if(!locations.has(k))locations.set(k,g.getUniformLocation(p,k));return locations.get(k)};g.enable(g.DEPTH_TEST);
+ return (w,h,eye,F,fov=60,light=-1,spread=name==='room'?4.6:3.2,crop=null)=>{
+ if(g.isContextLost())throw Error('Scan context lost');
+ const b=crop?.size,tw=b??w,th=b??h;
+ if(view.width!==tw||view.height!==th){view.width=tw;view.height=th}
+ // Use the same full-frame projection with a smaller drawing buffer. The
+ // source Ball crop is top-left based, WebGL viewports are bottom-left.
+ g.viewport(crop?-crop.x:0,crop?b+crop.y-h:0,w,h);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
  const l=Math.hypot(F[0],F[1]),R=[F[1]/l,-F[0]/l,0],U=[R[1]*F[2],-R[0]*F[2],l],y=1/Math.tan(fov*Math.PI/360);
  for(const [k,v] of Object.entries({eye,F,R,U}))g.uniform3fv(u(k),v);
  g.uniform4f(u('lens'),y*h/w,y,h*y/2,0);g.uniform1f(u('spread'),spread);g.uniform1i(u('lit'),light>=0);

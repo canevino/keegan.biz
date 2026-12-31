@@ -2,7 +2,7 @@
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 import './geometry-kernel.js?v=r5-35a195a294ac';
-import {lightUniforms,roomLightGLSL,surfaceLightGLSL} from './lighting.js?v=84.55.8-i2a-ball1-visual2';
+import {lightUniforms,roomLightGLSL,surfaceLightGLSL} from './lighting.js?v=solstice10';
 export const vs=`#version 300 es
 precision highp float; precision highp int; precision highp usampler2D;
 layout(location=0) in uint splatId;
@@ -139,7 +139,8 @@ void main(){
  if(core){vec3 accent=mix(tintA,tintC,seed2);vec3 inner=sourceRGB*.79+accent*(.08+.18*l);rgb=mix(rgb,relightEnabled?mix(inner,lightTone(inner,irradiance),relightBlend):inner,.32);if(peelStyle==4.)rgb+=accent*(.06+.24*pow(seed3,5.))*deepReveal;}
  }rgb=mix(rgb,clamp(rgb*.72+tintB*.28,0.,1.),instanceTint);if(starWeight>.0001){vec3 st=mix(mix(tintA,tintC,seed2),vec3(.90,.94,1.),.65+.30*starBright);if(celestial.z==4.)st=mix(mix(tintA,tintC,nebulaDensity(dustP))*.70,vec3(.91,.93,1.),pow(seed3,9.));if(celestial.z==1.&&seed<.67)st=seed<.23?mix(vec3(1.,.85,.66),tintC,.20):mix(vec3(.64,.80,.97),tintA,.15);rgb=mix(rgb,st*((celestial.z==1.&&seed<.67?.66:.38)+.62*starBright+.16*celestialMotion.y),starWeight);}if(slot>0u){float gray=dot(rgb,vec3(.2126,.7152,.0722));rgb=mix(rgb,vec3(gray),instanceMaterial.x*.78);rgb+=instanceMaterial.y*.28*mix(tintA,tintC,seed)*smoothstep(.18,.78,gray);float ink=smoothstep(.10,.84,.45*hairMask+.30*masks.y+.22*(1.-sourceLum)+.13*smoothstep(-.6,.55,h.x));rgb*=1.-instanceMaterial.z*.23*ink;}float nw=neutralGrade*(1.-smoothstep(.08,.60,localShape));float hn=headNaturalGrade*(1.-smoothstep(.08,.60,localShape))*(core?0.:1.);vec3 standard=mix(clamp(rgb,0.,1.)*arrivalExposure,neutralPigment(sourceRGB,irradiance),nw);color=vec4(sourceInspection?sourceRGB:mix(standard,naturalHeadPigment(sourceRGB,irradiance,normalConfidence),hn),alpha);return;
  }
- if(windowBacking){int wi=orig.x<-.8?3:4;float fade=(1.-smoothstep(.06,.70,localDissolution))*(1.-smoothstep(.04,.65,celestial.y));color=vec4(windowRadiance(orig,wi),alpha*fade*relightBlend*smoothstep(.005,.18,roomLightEnergy[wi].w));return;}
+ // Keep the luminous backing out of the camera path until inside the room.
+ if(windowBacking){int wi=orig.x<-.8?3:4;float fade=smoothstep(-2.60,-2.12,roomLightPoint(eye).y)*(1.-smoothstep(.06,.70,localDissolution))*(1.-smoothstep(.04,.65,celestial.y));color=vec4(windowRadiance(orig,wi),alpha*fade*relightBlend*smoothstep(.005,.18,roomLightEnergy[wi].w));return;}
  if(sourceInspection&&a.w<=3u){color=vec4(inspectedRGB,alpha);return;}
  vec3 roomPrimary=mix(mix(tintA,tintB,smoothstep(0.,.5,roomLook.w)),tintC,smoothstep(.5,1.,roomLook.w));vec3 roomA=mix(tintA,roomPrimary,.62),roomB=mix(tintB,roomPrimary,.20),roomC=tintC;vec3 lp=orig;
  float night=roomDark;
