@@ -1,9 +1,9 @@
-import {objectNames,loadObject} from './objects.mjs?v=solstice14';
-import {garden,knit} from './materials.mjs?v=solstice14';
+import {objectNames,loadObject} from './objects.mjs?v=solstice15';
+import {garden,knit} from './materials.mjs?v=solstice15';
 import {cameraAt} from './camera-contract.mjs?v=solstice11';
 import {roomLooks} from '../engine/lighting.js?v=solstice11';
 const $=s=>document.getElementById(s),menu=$('scene'),seek=$('seek'),light=$('light'),note=$('note'),c=$('canvas'),g=c.getContext('2d');
-const names={midnight:'Midnight',nye:'Full countdown',stitch:'Stitch · room',tapestry:'Tapestry',hand:'Hand',room:'Room · orbit',lighting:'Room · lighting',panel:'Embroidered panel',telegraph:'Telegraph',orchid:'Orchid',chair:'Chair',vase:'Porcelain beaker',shell:'Shell',coral:'Coral',fossil:'Fossil',refrigerator:'Refrigerator',mansion:'Carnegie Mansion',berlin:'Berlin factory hall',headlamp:'Locomotive headlamp',church:'Prague church entry',jar:'Medieval glazed jar'};
+const names={midnight:'Midnight',nye:'Full countdown',stitch:'Stitch · room',tapestry:'Tapestry',hand:'Hand',room:'Room · orbit',lighting:'Room · lighting',panel:'Embroidered panel',telegraph:'Telegraph',orchid:'Orchid',chair:'Chair',vase:'Porcelain beaker',shell:'Shell',coral:'Coral',fossil:'Fossil',refrigerator:'Refrigerator',mansion:'Carnegie Mansion',berlin:'Berlin factory hall',headlamp:'Locomotive headlamp',church:'Prague church entry',jar:'Medieval glazed jar',interior:'Ruined building interior',hammer:'Steam hammer',wall:'Medieval masonry wall',stump:'Woodland stump',tower:'Hexenturm tower interior',coat:'Pieniny sukmana coat'};
 for(const [key,label] of Object.entries(names))menu.add(new Option(label,key));
 const params=new URLSearchParams(location.search),key=params.get('scene'),name=Object.hasOwn(names,key)?key:'midnight';
 menu.value=name;document.title=names[name]+' | Splat';

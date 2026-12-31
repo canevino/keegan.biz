@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "studies": [
+    {
+      "kind": "wall",
+      "originalSHA256": "0b69be06d7473cd7eb203bc7d5f5814c0e642a733c8d3a654977f399a7a4d0fd",
+      "originalBytes": 3964292,
+      "sampleSHA256": "250e7a89dd4871452bd23f5c48e8e2684292e7840cd95ccc59ee93291addb5df",
+      "sampleBytes": 765000,
+      "format": "LE int16 xyz divided by 32000; uint8 base RGB",
+      "sampleCount": 85000,
+      "sourceMeshOwnership": [
+        0
+      ],
+      "excludedSourceMeshes": [
+        1
+      ],
+      "sourceTriangles": 32961,
+      "sourceVertices": 18768,
+      "sourceTriangleCountSampled": 32864,
+      "sourceBounds": [
+        [
+          -6.414894104003906,
+          -0.294473260641098,
+          -0.09016866981983185
+        ],
+        [
+          5.799097061157227,
+          0.7077682614326477,
+          5.992837905883789
+        ]
+      ],
+      "sourceCenter": [
+        -0.30789852142333984,
+        0.20664750039577484,
+        2.9513346180319786
+      ],
+      "sourceLongestAxis": 12.213991165161133,
+      "maxPositionQuantizationError": 1.5624985468448704e-05,
+      "meshCounts": [
+        {
+          "mesh": 0,
+          "triangleCount": 32961,
+          "samples": 85000,
+          "imageSHA256": "eb0e8b9692f9fe4cc9d1483441b1a768c9b37630ab0a42eb85658ff2e2a8f506",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": false
+        }
+      ],
+      "seed": 662031,
+      "sourceSampler": "deterministic stratified area-proportional barycentric surface samples; original sampler wrap / clamp bilinear base colour; no synthetic points or added topology",
+      "attribution": {
+        "key": "wall",
+        "title": "Medieval Wall Scan 01",
+        "creator": "Pers Scans",
+        "sourcePage": "https://sketchfab.com/3d-models/medieval-wall-scan-01-e03c857ecd554a03b707f5dffb063b1e",
+        "license": {
+          "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+          "label": "CC Attribution",
+          "fullName": "Creative Commons Attribution",
+          "requirements": "Author must be credited. Commercial use is allowed.",
+          "url": "http://creativecommons.org/licenses/by/4.0/",
+          "slug": "by"
+        },
+        "archiveURL": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-151/e03c857ecd554a03b707f5dffb063b1e.glb",
+        "sha256": "0b69be06d7473cd7eb203bc7d5f5814c0e642a733c8d3a654977f399a7a4d0fd",
+        "bytes": 3964292,
+        "meshes": 2,
+        "positions": 23302,
+        "triangles": 40915,
+        "extensions": [],
+        "noAudio": true,
+        "noExternalURI": true
+      }
+    },
+    {
+      "kind": "stump",
+      "originalSHA256": "d14dfa0d22df48c2142817289ac2dabecd706d1c936857c55f0a7199f1592639",
+      "originalBytes": 5809968,
+      "sampleSHA256": "c2a84898a7d99e01b91d39cbd2f0f883f5571d7913f1623d84cda872daa6d37f",
+      "sampleBytes": 765000,
+      "format": "LE int16 xyz divided by 32000; uint8 base RGB",
+      "sampleCount": 85000,
+      "sourceMeshOwnership": [
+        0,
+        1
+      ],
+      "excludedSourceMeshes": [],
+      "sourceTriangles": 163242,
+      "sourceVertices": 94386,
+      "sourceTriangleCountSampled": 80766,
+      "sourceBounds": [
+        [
+          -18.04312964005222,
+          5.214126112565062,
+          -6.749639480332629
+        ],
+        [
+          11.019080258469376,
+          34.23996841013726,
+          4.517637720003865
+        ]
+      ],
+      "sourceCenter": [
+        -3.5120246907914225,
+        19.72704726135116,
+        -1.116000880164382
+      ],
+      "sourceLongestAxis": 29.062209898521598,
+      "maxPositionQuantizationError": 1.5624986644702243e-05,
+      "meshCounts": [
+        {
+          "mesh": 0,
+          "triangleCount": 117266,
+          "samples": 61120,
+          "imageSHA256": "bca1841dae55dfedc75fdd2a859a5832f57bff4c0a9092b25ed47c4a27a8b559",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": false
+        },
+        {
+          "mesh": 1,
+          "triangleCount": 45976,
+          "samples": 23880,
+          "imageSHA256": "bca1841dae55dfedc75fdd2a859a5832f57bff4c0a9092b25ed47c4a27a8b559",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": false
+        }
+      ],
+      "seed": 662032,
+      "sourceSampler": "deterministic stratified area-proportional barycentric surface samples; original sampler wrap / clamp bilinear base colour; no synthetic points or added topology",
+      "attribution": {
+        "key": "stump",
+        "title": "Tree stump - Photogrammetry",
+        "creator": "Hullken",
+        "sourcePage": "https://sketchfab.com/3d-models/tree-stump-photogrammetry-cf63b7284400491c987268efc41b2264",
+        "license": {
+          "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+          "label": "CC Attribution",
+          "fullName": "Creative Commons Attribution",
+          "requirements": "Author must be credited. Commercial use is allowed.",
+          "url": "http://creativecommons.org/licenses/by/4.0/",
+          "slug": "by"
+        },
+        "archiveURL": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-078/cf63b7284400491c987268efc41b2264.glb",
+        "sha256": "d14dfa0d22df48c2142817289ac2dabecd706d1c936857c55f0a7199f1592639",
+        "bytes": 5809968,
+        "meshes": 2,
+        "positions": 94386,
+        "triangles": 163242,
+        "extensions": [
+          "KHR_materials_unlit"
+        ],
+        "noAudio": true,
+        "noExternalURI": true
+      }
+    }
+  ]
+}

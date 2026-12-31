@@ -740,6 +740,21 @@ void main(){
 }
 `;
 
+// Display-only optical layer for the authenticated directional comparison.
+// Decoder memory remains the original accepted RGB and motion vectors.
+const codecDitherFS=header+`
+uniform float amount;
+float rank4(ivec2 p){int rank=0;for(int i=0;i<2;i++){int x=(p.x>>i)&1,y=(p.y>>i)&1;rank=rank*4+((x^y)*2+y);}return (float(rank)+.5)/16.;}
+void main(){
+ vec4 a=texture(image,bound(uv));float strength=clamp(amount,0.,1.);
+ // Hard preserve black canvas and decoded-alpha support. No new pigment beyond
+ // existing decoded ribbons; old reference trails remain intentional.
+ if(strength<=.001||a.a<=0.||max(a.r,max(a.g,a.b))<=.001){outColor=a;return;}
+ float levels=12.,d=rank4(ivec2(floor(gl_FragCoord.xy/2.)));
+ vec3 ink=clamp(floor(a.rgb*(levels-1.)+d)/(levels-1.),0.,1.);
+ outColor=vec4(mix(a.rgb,ink,strength),a.a);
+}
+`;
 const hardMoshFS=header+`
 uniform sampler2D memory,flow,previous;uniform float amount,hold,smear,decay,reach,seed,age,historyLimit,fade,frameStep;uniform vec2 fieldSize;
 void main(){
@@ -1072,7 +1087,7 @@ const lease=rawLease(gl);let needsPrior=false,lastSort=null;let codecFailed=fals
 function codecReset(){resetDrift();lease.invalidate();needsPrior=false;codecActive=false;codecIndex=0;codecClock=null;codecAge=-1;codecOwner=null;}
 function codecAvailable(){return !codecFailed;}
 
-function renderCodecStudy(tex,amount,age,clock,owner,ticket){
+function renderCodecStudy(tex,amount,age,clock,owner,ticket,displayDither=false){
  if(!lease.enter(ticket)){codecReset();return false;}
   const owned=Array.isArray(owner)&&owner.length===9&&!!owner[0]&&!!owner[1]&&Number.isSafeInteger(owner[2])&&owner[2]>=0&&!!owner[3]&&typeof owner[4]==='string'&&owner[4].length>0&&!!tex&&owner[5]===tex&&typeof owner[6]==='string'&&/^\d+:\d+$/.test(owner[6])&&typeof owner[7]==='string'&&owner[7].length>0&&(owner[8]===null||Number.isSafeInteger(owner[8]));
  if(codecFailed||!owned||!Number.isFinite(amount)||amount<=0||!Number.isFinite(age)||age<0||!Number.isFinite(clock)){codecReset();return false;}
@@ -1098,7 +1113,11 @@ function renderCodecStudy(tex,amount,age,clock,owner,ticket){
      previousFlowReady:driftMosh?1:(prior?1:0),keyframe:0,diagnostic:0,...(driftMosh?{hold:.95,smear:.86,decay:.30,seed:19,historyLimit:.97,fade:1,frameStep:Math.max(.2,Math.min(3,delta*30)),gopLength:6}:{} )},
      {memory:prev.tex,flow:field.tex,previous:buf.previous.tex,previousFlow:driftPrior??prior?.tex??field.tex});
    run('copy',tex,buf.previous,[w,h]);
-   run('copy',next.tex,null,[w,h]);
+   // The opt-in display pass never writes into decoder history or the raw
+   // prior frame; I-frame recovery and zero amount retain exact source.
+   const phase=((age%6)+6)%6,layer=driftMosh&&displayDither===true?.82*Math.min(1,amount)*Math.max(0,Math.min(1,(phase-.16)/.5)):0;
+   if(layer>.001){programs.codecDither??=link(vs,codecDitherFS);run('codecDither',next.tex,null,[w,h],{amount:layer});}
+   else run('copy',next.tex,null,[w,h]);
    lease.submit(owner,clock,field);
    codecIndex=1-codecIndex;
   }
@@ -1113,7 +1132,7 @@ function disposeMotion(){
  if(!gl.isContextLost()){
   if(buf.rawB){gl.deleteTexture(buf.rawB.tex);gl.deleteFramebuffer(buf.rawB.fb);}
   if(driftMosh){for(const k of ['drift0','drift1'])if(buf[k]){gl.deleteTexture(buf[k].tex);gl.deleteFramebuffer(buf[k].fb);delete buf[k];}if(programs.driftField){loc.delete(programs.driftField);gl.deleteProgram(programs.driftField);delete programs.driftField;}}
-  for(const k of ['fine','predict'])if(programs[k]){loc.delete(programs[k]);gl.deleteProgram(programs[k]);delete programs[k];}
+  for(const k of ['fine','predict','codecDither'])if(programs[k]){loc.delete(programs[k]);gl.deleteProgram(programs[k]);delete programs[k];}
  }
  delete buf.rawB;
 }

@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "studies": [
+    {
+      "kind": "tower",
+      "originalSHA256": "0b3ac247cc5cb7215fa33d732fffccee53f797718042df72e66003878bdba319",
+      "originalBytes": 25703300,
+      "sampleSHA256": "e9b3dde9abe38989ec21ebe7d73b9106d0dd96b359249a915550814dc6628b9e",
+      "sampleBytes": 1035000,
+      "format": "LE int16 xyz divided by 32000; uint8 base RGB",
+      "sampleCount": 115000,
+      "sourceMeshOwnership": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "excludedSourceMeshes": [],
+      "sourceTriangles": 778930,
+      "sourceVertices": 481145,
+      "sourceTriangleCountSampled": 113025,
+      "sourceBounds": [
+        [
+          -4.7478263193476495,
+          -7.9973976694415185,
+          -2.9811256378527276
+        ],
+        [
+          4.645535601423372,
+          -0.34715023055108407,
+          6.262619820898392
+        ]
+      ],
+      "sourceCenter": [
+        -0.051145358962138676,
+        -4.172273949996301,
+        1.6407470915228322
+      ],
+      "sourceLongestAxis": 9.39336192077102,
+      "maxPositionQuantizationError": 1.562492865497811e-05,
+      "meshCounts": [
+        {
+          "mesh": 0,
+          "triangleCount": 113400,
+          "samples": 19309,
+          "imageSHA256": "87a6884a7df528fc6b38f36f6fe39fff7dae2d8d8e0f867437d5ea232ff80c86",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": false
+        },
+        {
+          "mesh": 1,
+          "triangleCount": 114466,
+          "samples": 17576,
+          "imageSHA256": "87a6884a7df528fc6b38f36f6fe39fff7dae2d8d8e0f867437d5ea232ff80c86",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": false
+        },
+        {
+          "mesh": 2,
+          "triangleCount": 108859,
+          "samples": 15382,
+          "imageSHA256": "87a6884a7df528fc6b38f36f6fe39fff7dae2d8d8e0f867437d5ea232ff80c86",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": false
+        },
+        {
+          "mesh": 3,
+          "triangleCount": 96807,
+          "samples": 14837,
+          "imageSHA256": "87a6884a7df528fc6b38f36f6fe39fff7dae2d8d8e0f867437d5ea232ff80c86",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": false
+        },
+        {
+          "mesh": 4,
+          "triangleCount": 106760,
+          "samples": 17672,
+          "imageSHA256": "87a6884a7df528fc6b38f36f6fe39fff7dae2d8d8e0f867437d5ea232ff80c86",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": false
+        },
+        {
+          "mesh": 5,
+          "triangleCount": 25810,
+          "samples": 4635,
+          "imageSHA256": "87a6884a7df528fc6b38f36f6fe39fff7dae2d8d8e0f867437d5ea232ff80c86",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": false
+        },
+        {
+          "mesh": 6,
+          "triangleCount": 106629,
+          "samples": 13034,
+          "imageSHA256": "0d84ecdbfa5ddb8b60538f9b19d8f6cad519fa21629fade78160e3ac365fa091",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": false
+        },
+        {
+          "mesh": 7,
+          "triangleCount": 101096,
+          "samples": 12112,
+          "imageSHA256": "0d84ecdbfa5ddb8b60538f9b19d8f6cad519fa21629fade78160e3ac365fa091",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": false
+        },
+        {
+          "mesh": 8,
+          "triangleCount": 5103,
+          "samples": 443,
+          "imageSHA256": "0d84ecdbfa5ddb8b60538f9b19d8f6cad519fa21629fade78160e3ac365fa091",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": false
+        }
+      ],
+      "seed": 662041,
+      "sourceSampler": "deterministic stratified area-proportional barycentric surface samples; original sampler wrap / clamp bilinear base colour; no synthetic points or added topology",
+      "attribution": {
+        "key": "tower",
+        "title": "Schloss Ulmerfeld, sog. Hexenturm - Innenraum",
+        "creator": "Archaeo Perspectives",
+        "sourcePage": "https://sketchfab.com/3d-models/schloss-ulmerfeld-sog-hexenturm-innenraum-5ade063cbd6b499798f56cb33ef3be92",
+        "license": {
+          "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+          "label": "CC Attribution",
+          "fullName": "Creative Commons Attribution",
+          "requirements": "Author must be credited. Commercial use is allowed.",
+          "url": "http://creativecommons.org/licenses/by/4.0/",
+          "slug": "by"
+        },
+        "archiveURL": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-109/5ade063cbd6b499798f56cb33ef3be92.glb",
+        "sha256": "0b3ac247cc5cb7215fa33d732fffccee53f797718042df72e66003878bdba319",
+        "bytes": 25703300,
+        "meshes": 9,
+        "positions": 481145,
+        "triangles": 778930,
+        "extensions": [
+          "KHR_materials_unlit"
+        ],
+        "noAudio": true,
+        "noExternalURI": true
+      }
+    },
+    {
+      "kind": "coat",
+      "originalSHA256": "011786a48f106526155fe07fb6362b0f3b7ab0e934f6e0cbe5a1f44fdad11006",
+      "originalBytes": 16408036,
+      "sampleSHA256": "ef603f93aa87392abf1a2cec60f0774b4c163c6e32324691ae366a8f3c707a0a",
+      "sampleBytes": 810000,
+      "format": "LE int16 xyz divided by 32000; uint8 base RGB",
+      "sampleCount": 90000,
+      "sourceMeshOwnership": [
+        0,
+        1,
+        2
+      ],
+      "excludedSourceMeshes": [],
+      "sourceTriangles": 306688,
+      "sourceVertices": 191239,
+      "sourceTriangleCountSampled": 88485,
+      "sourceBounds": [
+        [
+          -17.67841569794803,
+          -32.87782174107184,
+          -23.404428958892826
+        ],
+        [
+          12.284084535467764,
+          -14.278603813292225,
+          25.190746307373043
+        ]
+      ],
+      "sourceCenter": [
+        -2.6971655812401325,
+        -23.57821277718203,
+        0.8931586742401088
+      ],
+      "sourceLongestAxis": 48.59517526626587,
+      "maxPositionQuantizationError": 1.562491604573113e-05,
+      "meshCounts": [
+        {
+          "mesh": 0,
+          "triangleCount": 116370,
+          "samples": 33769,
+          "imageSHA256": "b85ed0b938e1521ca06b6ee6a5f90c7856d1191e162afc697e32a43704928e0c",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": false
+        },
+        {
+          "mesh": 1,
+          "triangleCount": 113242,
+          "samples": 33794,
+          "imageSHA256": "b85ed0b938e1521ca06b6ee6a5f90c7856d1191e162afc697e32a43704928e0c",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": false
+        },
+        {
+          "mesh": 2,
+          "triangleCount": 77076,
+          "samples": 22437,
+          "imageSHA256": "b85ed0b938e1521ca06b6ee6a5f90c7856d1191e162afc697e32a43704928e0c",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": false
+        }
+      ],
+      "seed": 662042,
+      "sourceSampler": "deterministic stratified area-proportional barycentric surface samples; original sampler wrap / clamp bilinear base colour; no synthetic points or added topology",
+      "attribution": {
+        "key": "coat",
+        "title": "Pieniny sukmana",
+        "creator": "Virtual Museums of Ma\u0142opolska",
+        "sourcePage": "https://sketchfab.com/3d-models/pieniny-sukmana-1f62f6f68163451b90c451a7d4e310a1",
+        "license": {
+          "uri": "https://api.sketchfab.com/v3/licenses/7c23a1ba438d4306920229c12afcb5f9",
+          "label": "CC0 Public Domain",
+          "fullName": "CC0 Public Domain",
+          "requirements": "Credit is not mandatory. Commercial use is allowed.",
+          "url": "http://creativecommons.org/publicdomain/zero/1.0/",
+          "slug": "cc0"
+        },
+        "archiveURL": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-067/1f62f6f68163451b90c451a7d4e310a1.glb",
+        "sha256": "011786a48f106526155fe07fb6362b0f3b7ab0e934f6e0cbe5a1f44fdad11006",
+        "bytes": 16408036,
+        "meshes": 3,
+        "positions": 191239,
+        "triangles": 306688,
+        "extensions": [],
+        "noAudio": true,
+        "noExternalURI": true
+      }
+    }
+  ]
+}

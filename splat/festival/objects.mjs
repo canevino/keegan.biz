@@ -3,10 +3,13 @@ const poses={
  chair:[0,-.15,0,1.02,0],vase:[0,1.57,0,1.01,1],shell:[0,1.24,0,1.09,2],
  coral:[0,-.22,0,1.02,1],fossil:[0,0,0,1.27,0],refrigerator:[0,0,1.57,1.09,2],mansion:[1.57,-.76,0,1.35,1]
 };
-export const objectNames=[...Object.keys(poses),'berlin','headlamp','church','jar'];
+export const objectNames=[...Object.keys(poses),'berlin','headlamp','church','jar','interior','hammer','wall','stump','tower','coat'];
 const {sin,cos,min,max,round}=Math;
 export async function loadObject(name){
  if(!objectNames.includes(name))throw Error('Unknown study');
+ if(name==='tower'||name==='coat')return (await import('./architecture-fifth-object.mjs?v=solstice15')).loadArchitectureObject(name);
+ if(name==='wall'||name==='stump')return (await import('./architecture-fourth-object.mjs?v=solstice15')).loadArchitectureObject(name);
+ if(name==='interior'||name==='hammer')return (await import('./architecture-third-object.mjs?v=solstice15')).loadArchitectureObject(name);
  if(name==='church'||name==='jar')return (await import('./architecture-next-object.mjs?v=solstice14')).loadArchitectureObject(name);
  if(name==='berlin'||name==='headlamp')return (await import('./architecture-object.mjs?v=solstice13')).loadArchitectureObject(name);
  const r=await fetch(new URL('./studies/'+name+'.bin',import.meta.url));

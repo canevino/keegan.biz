@@ -26,13 +26,13 @@ export function createGarden(old,W,H,factory,deps,{seed=41}={}){
  for(let i=3;i<coverage.length;i+=4)if(coverage[i])opaque.data[i]=255;
  mg.putImageData(opaque,0,0);
  let portraitTick=-1;
- const wide=W>=1.3*H,charts=[],reserveX=side*.34,reserveY=side*.36;
- let cw=wide?Math.min(32,Math.floor((W/2-reserveX-24)/P)):Math.min(40,Math.floor((W-24)/P));
- let ch=wide?Math.min(76,Math.floor((H-24)/(P*.75))):Math.min(36,Math.floor((H/2-reserveY-24)/(P*.75)));
+ const wide=W>=1.3*H,inset=36,charts=[],reserveX=side*.34,reserveY=side*.36;
+ let cw=wide?Math.min(32,Math.floor((W/2-reserveX-inset-12)/P)):Math.min(40,Math.floor((W-24)/P));
+ let ch=wide?Math.min(76,Math.floor((H-24)/(P*.75))):Math.min(36,Math.floor((H/2-reserveY-inset-12)/(P*.75)));
  if(cw>=24&&ch>=32){
   for(let i=0;i<2;i++){
    const g=rootedPlant(i?72019:38911,i?'holly':'oak',cw,ch,deps),w=cw*P,h=ch*P*.75;
-   const x=wide?(i?W-12-w:12):Math.round((W-w)/2),y=wide?Math.round((H-h)/2):(i?H-12-h:12);
+   const x=wide?(i?W-inset-w:inset):Math.round((W-w)/2),y=wide?Math.round((H-h)/2):(i?H-inset-h:inset);
    charts.push({g,x,y});
   }
  }
@@ -44,8 +44,8 @@ export function createGarden(old,W,H,factory,deps,{seed=41}={}){
  const border=make(),bg=border.getContext('2d'),bands=make(),bc=bands.getContext('2d');let cache='';
  for(let j=ny-1;j>=0;j--)for(let i=nx-1;i>=0;i--){
  const k=(j*nx+i)*4,x=placement[k]+P,y=placement[k+1]+P,d=Math.round(Math.min(x/P,(W-x)/P,y/(P*.75),(H-y)/(P*.75))),l=Math.round(Math.min(x,W-x)/P)<Math.round(Math.min(y,H-y)/(P*.75))?j:i;
- if(d>10)continue;
- const stitch=designs['fair isle yoke'](l,d,0),r=d===1||d===10?5:d===3||d===8?2:stitch?3:4;
+ if(d>5)continue;
+ const stitch=designs['fair isle yoke'](l,d,0),r=d===1?5:d===5?2:stitch===3?3:stitch?2:4;
  tile(bg,r,placement[k+2],placement[k],placement[k+1])}
  function render(t,score={}){const media=deps.media,pulse=clamp(score.pressure||0);
   const cycle=Math.floor(t/64),z=((t%64)+64)%64,head=z>=16&&z<24;

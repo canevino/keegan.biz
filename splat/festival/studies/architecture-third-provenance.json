@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "studies": [
+    {
+      "kind": "interior",
+      "originalSHA256": "6c64e752a7ba95d6faed9637f8c081bd51ab3fc8539199fcad49e8b9e6d04e3c",
+      "originalBytes": 16806024,
+      "sampleSHA256": "24e31935c2ce38f042dd2405756c6367ce323eb2340ddbe079378b2bb40ab8d5",
+      "sampleBytes": 990000,
+      "format": "LE int16 xyz divided by 32000; uint8 base RGB",
+      "sampleCount": 110000,
+      "sourceMeshOwnership": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "excludedSourceMeshes": [],
+      "sourceTriangles": 399999,
+      "sourceVertices": 233435,
+      "sourceTriangleCountSampled": 104976,
+      "sourceBounds": [
+        [
+          -61.65102005004883,
+          -35.265898704528816,
+          -45.229008674621575
+        ],
+        [
+          61.96980667114258,
+          32.08965015411376,
+          58.138747215271
+        ]
+      ],
+      "sourceCenter": [
+        0.159393310546875,
+        -1.5881242752075266,
+        6.454869270324714
+      ],
+      "sourceLongestAxis": 123.6208267211914,
+      "maxPositionQuantizationError": 1.562496251045209e-05,
+      "meshCounts": [
+        {
+          "mesh": 0,
+          "triangleCount": 121194,
+          "samples": 28963,
+          "imageSHA256": "04600c08eaab89d295341b3c35d71542ca79a5fd8d42e09a0c7bfea6004bca22",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": true
+        },
+        {
+          "mesh": 1,
+          "triangleCount": 113454,
+          "samples": 40193,
+          "imageSHA256": "04600c08eaab89d295341b3c35d71542ca79a5fd8d42e09a0c7bfea6004bca22",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": true
+        },
+        {
+          "mesh": 2,
+          "triangleCount": 107018,
+          "samples": 24740,
+          "imageSHA256": "04600c08eaab89d295341b3c35d71542ca79a5fd8d42e09a0c7bfea6004bca22",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": true
+        },
+        {
+          "mesh": 3,
+          "triangleCount": 58333,
+          "samples": 16104,
+          "imageSHA256": "04600c08eaab89d295341b3c35d71542ca79a5fd8d42e09a0c7bfea6004bca22",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": true
+        }
+      ],
+      "seed": 662021,
+      "sourceSampler": "deterministic stratified area-proportional barycentric surface samples; original sampler wrap / clamp bilinear base colour; no synthetic points or added topology",
+      "attribution": {
+        "key": "interior",
+        "title": "Empty Building Interior [3rd June 2020]",
+        "creator": "Mehmet Kozal",
+        "sourcePage": "https://sketchfab.com/3d-models/empty-building-interior-3rd-june-2020-34090cc0cef74099a4d48c1e7541ffcb",
+        "license": {
+          "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+          "label": "CC Attribution",
+          "fullName": "Creative Commons Attribution",
+          "requirements": "Author must be credited. Commercial use is allowed.",
+          "url": "http://creativecommons.org/licenses/by/4.0/",
+          "slug": "by"
+        },
+        "archiveURL": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-064/34090cc0cef74099a4d48c1e7541ffcb.glb",
+        "sha256": "6c64e752a7ba95d6faed9637f8c081bd51ab3fc8539199fcad49e8b9e6d04e3c",
+        "bytes": 16806024,
+        "meshes": 4,
+        "positions": 233435,
+        "triangles": 399999,
+        "extensions": [
+          "KHR_materials_unlit"
+        ],
+        "noAudio": true,
+        "noExternalURI": true
+      }
+    },
+    {
+      "kind": "hammer",
+      "originalSHA256": "11642f3c404ef393232823c1216da8f241d0f0a40de01707b4b2f924b27c18b5",
+      "originalBytes": 6868076,
+      "sampleSHA256": "bda452a8ab12ce0f6f2177442d155429d564d63c5a9d72b0d1b4bf351737bc96",
+      "sampleBytes": 585000,
+      "format": "LE int16 xyz divided by 32000; uint8 base RGB",
+      "sampleCount": 65000,
+      "sourceMeshOwnership": [
+        0
+      ],
+      "excludedSourceMeshes": [],
+      "sourceTriangles": 70069,
+      "sourceVertices": 57412,
+      "sourceTriangleCountSampled": 39107,
+      "sourceBounds": [
+        [
+          -0.6513839960098267,
+          -3.131348479254517,
+          -1.7143473318261357
+        ],
+        [
+          0.6737710237503052,
+          -0.510366046402511,
+          1.7370203485259377
+        ]
+      ],
+      "sourceCenter": [
+        0.011193513870239258,
+        -1.820857262828514,
+        0.011336508349900964
+      ],
+      "sourceLongestAxis": 3.4513676803520736,
+      "maxPositionQuantizationError": 1.562488959516717e-05,
+      "meshCounts": [
+        {
+          "mesh": 0,
+          "triangleCount": 70069,
+          "samples": 65000,
+          "imageSHA256": "5a679e384f7a4ce6c9be4b90e6ae3daaed96b714055e2269a211c868e743e769",
+          "textureSize": [
+            1024,
+            1024
+          ],
+          "vertexColor": false
+        }
+      ],
+      "seed": 662022,
+      "sourceSampler": "deterministic stratified area-proportional barycentric surface samples; original sampler wrap / clamp bilinear base colour; no synthetic points or added topology",
+      "attribution": {
+        "key": "hammer",
+        "title": "RG Ross & Sons Steam Hammer",
+        "creator": "Scottish Maritime Museum",
+        "sourcePage": "https://sketchfab.com/3d-models/rg-ross-sons-steam-hammer-d80b52dc800e4c76b6b27749bbd8e782",
+        "license": {
+          "uri": "https://api.sketchfab.com/v3/licenses/7c23a1ba438d4306920229c12afcb5f9",
+          "label": "CC0 Public Domain",
+          "fullName": "CC0 Public Domain",
+          "requirements": "Credit is not mandatory. Commercial use is allowed.",
+          "url": "http://creativecommons.org/publicdomain/zero/1.0/",
+          "slug": "cc0"
+        },
+        "archiveURL": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-095/d80b52dc800e4c76b6b27749bbd8e782.glb",
+        "sha256": "11642f3c404ef393232823c1216da8f241d0f0a40de01707b4b2f924b27c18b5",
+        "bytes": 6868076,
+        "meshes": 1,
+        "positions": 57412,
+        "triangles": 70069,
+        "extensions": [],
+        "noAudio": true,
+        "noExternalURI": true
+      }
+    }
+  ]
+}

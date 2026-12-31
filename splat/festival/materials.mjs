@@ -2,7 +2,7 @@
 const factory=()=>document.createElement('canvas');
 export async function garden(){
  const [{createStudy},{makeJerseyAtlas,jerseyGrid},{createGarden,fitViewport},{createBotanyEngine},{parseBotanicalGeometry,chartFromGeometry},{createPatterns},{loadWatchFrames,frameAt,centralSymbolRole}]=await Promise.all([
- import('../stitch-study/render.mjs'),import('../stitch-study/jersey-atlas.js'),import('./garden.mjs?v=10'),import('../../misc/botany-engine.js'),import('../../misc/stitch-botany-chart.js'),import('../../misc/stitch-patterns.js'),import('../../misc/stitch-watch.js')]);
+ import('../stitch-study/render.mjs'),import('../stitch-study/jersey-atlas.js'),import('./garden.mjs?v=solstice15'),import('../../misc/botany-engine.js'),import('../../misc/stitch-botany-chart.js'),import('../../misc/stitch-patterns.js'),import('../../misc/stitch-watch.js')]);
  const image=new Image();image.src='/splat/stitch-study/source/old-j-raw.png';
  const chart=await (await fetch('/splat/stitch-study/source/chart.json')).json();await image.decode();
  const old=createStudy(image,chart,factory),deps={createBotanyEngine,parseBotanicalGeometry,chartFromGeometry,createPatterns,frameAt,centralSymbolRole,makeJerseyAtlas,jerseyGrid,media:null};
@@ -52,11 +52,11 @@ export function createMaterials(){
  const layer=factory(),g=layer.getContext('2d'),loaded=new Map();
  layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none';
  document.getElementById('stage').append(layer);
- const failed=new WeakSet();let ticket=0,active=null,age=-1,previous=null,objects=[],model=null,currentDraw=null;
+ const failed=new WeakSet();let ticket=0,active=null,age=-1,previous=null,objects=[],model=null,currentDraw=null,admitAge=null;
  // Metadata only. A missing optional catalogue must leave the three local scenes intact.
- import('./objects.mjs?v=solstice14').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
+ import('./objects.mjs?v=solstice15').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
  function hide(){
-  layer.style.display='none';active=null;age=-1;
+  layer.style.display='none';active=null;age=-1;admitAge=null;
   currentDraw?.dispose?.();currentDraw=null;
  }
  function show(plan,source){
@@ -77,21 +77,31 @@ export function createMaterials(){
   }
   const draw=isObject?currentDraw:loaded.get(name),u=plan.progress;
   if(!draw||u<=0||u>=1){layer.style.display="none";return}
+  // Optional model downloads may finish well inside a musical lease. Admit
+  // only on a successfully painted source frame, not the planned nomination.
+  // Keep original endpoint/recovery and never force a late full-opacity cut.
+  const entry=plan.entry||plan.length*.13;
+  if(isObject&&admitAge===null){
+   if(!Number.isFinite(plan.age)||!Number.isFinite(plan.length)||!Number.isFinite(entry)||entry<=0||plan.length-plan.age<Math.max(2*entry+4,plan.length*.70)){failed.add(plan);hide();return}
+   admitAge=plan.age;
+  }
   if(plan.age-age<(name==='tapestry'?.041:.048)&&previous===plan)return;
   try{
-   const t=name==='tapestry'?64*((plan.gardenCycle||0)+u):26*u;
+   const visibleProgress=isObject?Math.max(0,Math.min(1,(plan.age-admitAge)/(plan.length-admitAge))):u;
+   const t=name==='tapestry'?64*((plan.gardenCycle||0)+u):26*visibleProgress;
    const im=draw(t,innerWidth,innerHeight,source,plan);
    const w=Math.round(innerWidth*Math.min(1,960/Math.max(innerWidth,innerHeight))),h=Math.round(w*innerHeight/innerWidth);
    if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h}
    g.fillStyle='#0a0907';g.fillRect(0,0,w,h);
-   const entry=plan.entry||plan.length*.13;
-   const a=Math.max(0,Math.min(1,plan.age/entry,(plan.length-plan.age)/entry)),value=a*a*(3-2*a);
+   const elapsed=isObject?plan.age-admitAge:plan.age;
+   const a=Math.max(0,Math.min(1,elapsed/entry,(plan.length-plan.age)/entry)),value=a*a*(3-2*a);
    const fit=name==='hand'?Math.min(w/im.width,h/im.height)*1.04:0;
-   const scale=(name==='stitch'?1:1+.035*(plan.pressure||0)+.05*(1-value));
+   const scale=(name==='stitch'||name==='tapestry'?1:1+.035*(plan.pressure||0)+.05*(1-value));
    const sw=(fit?im.width*fit:w)*scale,sh=(fit?im.height*fit:h)*scale;
    g.drawImage(im,(w-sw)/2,(h-sh)/2,sw,sh);
    layer.style.opacity=String(value);layer.style.display='block';layer.dataset.material=name;
    age=plan.age;previous=plan;
+   return {planId:plan.id,material:name,opacity:value,localTime:t,admitted:isObject?admitAge:null};
   }catch(e){failed.add(plan);console.warn(name,e);if(!isObject)loaded.set(name,null);hide()}
  }
  return {hide,show,get objects(){return objects}}
