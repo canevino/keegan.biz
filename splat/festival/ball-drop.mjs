@@ -1,9 +1,9 @@
 // Live Ball scan projection.
 // No clocks, RAF, audio, network except caller-supplied owned image loader.
 import {makeJerseyAtlas,jerseyGrid,jerseyPalette,jerseySample} from '../nye-preview/assets/ball/engine/jersey-atlas.js';
-import {cameraAt,VIEW} from './camera-contract.mjs?v=solstice11';
+import {cameraAt,VIEW} from './camera-contract.mjs?v=solstice22';
 
-const S=320,N=61,P=5,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+const S=384,N=61,P=6,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 const rgb=s=>[0,2,4].map(i=>parseInt(s.slice(i,i+2),16)/255);
 const lum=(r,g,b)=>.2126*r+.7152*g+.0722*b;
 const glyphs=' .,:;!ilI?+=xX#@'; // Existing ASCII character family; source-tone ordering.
@@ -14,12 +14,12 @@ export async function createBallDrop({loadImage=defaultImage,makeCanvas=makeDefa
  if(!VIEW[mode])throw Error('invalid room camera mode');
  const make=(w=S,h=S)=>{const c=makeCanvas();c.width=w;c.height=h;return c};
  const ball=await (await import('./scan.mjs?v=solstice20')).scan('ball');
- const palette=jerseyPalette(1,6),colors=palette.map(rgb),atlas=makeJerseyAtlas(P,palette,makeCanvas),grid=jerseyGrid(S,S,P);
+ const palette=['0b1b19','225a48','8aabc0','cf9b54','ede1bf','f9eac2'],colors=palette.map(rgb),atlas=makeJerseyAtlas(P,palette,makeCanvas),grid=jerseyGrid(S,S,P);
  let terminal=null;const composite=make(),pixels=new ImageData(S,S);
  const source=make(),work=make(),cloth=make(),out=make(),g=source.getContext('2d',{willReadFrequently:true}),wg=work.getContext('2d',{willReadFrequently:true}),cg=cloth.getContext('2d',{willReadFrequently:true}),og=out.getContext('2d',{willReadFrequently:true}),cache=new Map();
  function renderView(index){
   if(cache.has(index))return cache.get(index);
-  g.clearRect(0,0,S,S);const c=cameraAt(index,mode),eye=c.eye.map((x,i)=>(x-c.center[i])/.28);
+  g.clearRect(0,0,S,S);const c=cameraAt(index,mode),eye=c.eye.map((x,i)=>(x-c.center[i])/c.scale);
   const view=ball(c.w,c.h,eye,c.forward,60,-1,5,{x:c.cropX,y:c.cropY,size:S});
   g.drawImage(view,0,0);
   const raw=g.getImageData(0,0,S,S),r=raw.data,di=new Uint8ClampedArray(r.length),mask=new Uint8ClampedArray(S*S),bbox=[S,S,0,0];let alpha16=0;
@@ -30,7 +30,7 @@ export async function createBallDrop({loadImage=defaultImage,makeCanvas=makeDefa
   wg.clearRect(0,0,S,S);wg.font='9px monospace';wg.textAlign='center';wg.textBaseline='middle';
   for(let y=0;y<S;y+=9)for(let x=0;x<S;x+=6){let sum=0,n=0;for(let j=y;j<Math.min(S,y+9);j++)for(let i=x;i<Math.min(S,x+6);i++){let k=(j*S+i)*4,a=r[k+3]/255;sum+=a*lum(r[k],r[k+1],r[k+2]);n+=a}if(n<=.1)continue;
    const l=sum/n/255,k=clamp(Math.round(Math.pow(l,.68)*(glyphs.length-1)),1,glyphs.length-1),c=Math.round(65+190*l);
-   wg.fillStyle='rgb(15,23,25)';wg.fillRect(x,y,6,9);wg.fillStyle='rgb('+c+','+Math.min(255,c+6)+','+Math.max(0,c-4)+')';wg.fillText(glyphs[k],x+3,y+4.5);}
+   wg.fillStyle='rgb(10,19,20)';wg.fillRect(x,y,6,9);wg.fillStyle='rgb('+Math.min(255,c+12)+','+Math.min(255,c+6)+','+Math.max(0,c-12)+')';wg.fillText(glyphs[k],x+3,y+4.5);}
   const ascii=wg.getImageData(0,0,S,S).data;
   // Exact source alpha even where glyph ink is absent; dark paper reconstructed, not overlay.
   if(index<=34){const frame={raw:r,dither:di,ascii,sewn:ascii,mask,bbox,alpha16,roles:[],slots:[]};return frame}

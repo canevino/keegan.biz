@@ -50,6 +50,6 @@ export function densityGains({enabled=false,safe=false,step,solo,frame,ticket,id
 // owner protocol. Validate each submitted packed ID against the exact sole scan.
 export function densityDedicatedIds(ids,stamp,id){
  const pin=DENSITY_PINS[id];if(!pin||!stamp||stamp.id!==id||!(ids instanceof Uint32Array)||ids.length<1||ids.length>pin.count)return false;
- for(const v of ids)if((v>>>24)!==stamp.slot||(v&0xffffff)>=pin.count)return false;
+ const seen=new Uint8Array(pin.count);for(const v of ids){const row=v&0xffffff;if((v>>>24)!==stamp.slot||row>=pin.count||seen[row])return false;seen[row]=1;}
  return true;
 }

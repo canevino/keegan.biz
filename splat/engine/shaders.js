@@ -23,7 +23,7 @@ ${lightUniforms}
 ${roomLightGLSL}
 ${surfaceLightGLSL}
 uniform vec4 objectPos[4],objectStyle[4],objectInfo[4];uniform mat3 objectMatrix[4];uniform vec2 objectFaceFade;
-uniform float neutralGrade;
+uniform float neutralGrade;uniform float roomWindowPaneGrade;
 uniform vec4 objectDensityGain;
 uniform float headNaturalGrade;
 uniform float guidedRoomAdditive;
@@ -148,11 +148,15 @@ void main(){
  float pigment=smoothstep(-2.35,1.05,orig.x+.22*(orig.z-1.4));float stain=roomArt.y*(1.-localShape)*(.55+.75*roomLook.z);
  vec3 surfaceTint=mix(vec3(1.),mix(vec3(.72),roomA*1.18,.62),roomRecolor*(.40+.38*roomLook.x));surfaceTint=mix(surfaceTint,mix(roomB,roomC,pigment)*1.40,stain*(.12+.40*wallMask+.20*floorMask));
  vec3 material=clamp(rgb*surfaceTint,0.,1.);vec3 toned=material;
- if(relightEnabled){vec3 light=roomIrradiance(rp,normal,twoSided,normalConfidence,.35+.65*(1.-night));float interior=roomLightBounds(orig);toned=lightTone(material,mix(vec3(relightAmbient.x*.35),light,interior));
+ if(relightEnabled){vec3 light=roomIrradiance(rp,normal,twoSided,normalConfidence,.35+.65*(1.-night));float interior=roomLightBounds(orig);vec3 guidedIrradiance=mix(vec3(relightAmbient.x*.35),light,interior);
+ // A bounded, neutral indoor diffuse component prevents black unlit architectural material.
+ // Existing verified V39 window-wash lease only; do not alter source/alpha, shapes, emitters or panes.
+ if(a.w<=3u&&roomWindowPaneGrade>0.)guidedIrradiance+=vec3(clamp(roomWindowPaneGrade,0.,1.)*max(0.,.185-dot(guidedIrradiance,vec3(.2126,.7152,.0722))));
+ toned=lightTone(material,guidedIrradiance);
  // Local self-emission only at measured practical fixtures; no decorative floating pool.
  vec3 emitted=fixtureEmission(orig,sourceRGB);toned+=emitted*(1.-localShape);
  // Recolor only dark captured glass inside the measured panes. Bright frame points keep their scan material.
- if(a.w<=3u){int wi=orig.x<-.8?3:4;float glass=paneMask(orig,wi)*(1.-smoothstep(.10,.32,dot(sourceRGB,vec3(.2126,.7152,.0722))));float visible=glass*(1.-exp(-roomLightEnergy[wi].w*.45))*(1.-localShape);toned=mix(toned,windowRadiance(orig,wi),visible);}
+ if(a.w<=3u){int wi=orig.x<-.8?3:4;float paneLuma=dot(sourceRGB,vec3(.2126,.7152,.0722));float originalGlass=1.-smoothstep(.10,.32,paneLuma);float midGlass=.48*clamp(roomWindowPaneGrade,0.,1.)*smoothstep(.16,.30,paneLuma)*(1.-smoothstep(.48,.72,paneLuma));float glass=paneMask(orig,wi)*max(originalGlass,midGlass);float visible=glass*(1.-exp(-roomLightEnergy[wi].w*.45))*(1.-localShape);toned=mix(toned,windowRadiance(orig,wi),visible);}
  toned=mix(material,toned,relightBlend);}else{toned=material;}
  float iridescence=.5+.5*sin(seed*6.28+phase*.36+orig.z*.9);vec3 nebula=mix(mix(roomA,roomB,.5+.5*sin(az*2.+radius*1.8+cloudP.z*2.2+phase*.22)),roomC,pow(knots,7.)*.65);nebula=mix(mix(vec3(.33,.35,.37),vec3(.72,.69,.63),lum),nebula,openingLight);nebula=mix(vec3(dot(nebula,vec3(.2126,.7152,.0722)))*vec3(.86,.92,1.),nebula,clamp(.20+.48*structure+.32*compositionColor.z,0.,1.));toned=mix(toned,rgb,subjectRawMix*.06*(1.-night));rgb=mix(toned,nebula*(.14+1.18*structure+.12*lum+.26*beat),localShape*sqrt(colorAmount));
  rgb=mix(rgb,rgb.brg,tear*.52*colorAmount);

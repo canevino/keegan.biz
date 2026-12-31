@@ -1,6 +1,6 @@
-import {objectNames,loadObject} from './objects.mjs?v=solstice20';
-import {garden,knit} from './materials.mjs?v=solstice20';
-import {cameraAt} from './camera-contract.mjs?v=solstice11';
+import {objectNames,loadObject} from './objects.mjs?v=solstice22';
+import {garden,knit} from './materials.mjs?v=solstice22';
+import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import {roomLooks} from '../engine/lighting.js?v=solstice11';
 const $=s=>document.getElementById(s),menu=$('scene'),seek=$('seek'),light=$('light'),note=$('note'),c=$('canvas'),g=c.getContext('2d');
 const names={midnight:'Midnight',nye:'Full countdown',stitch:'Stitch · room',tapestry:'Tapestry · standalone','room-tapestry':'Room → tapestry','ball-tapestry':'Ball → tapestry',hand:'Hand',room:'Room · orbit',lighting:'Room · lighting',panel:'Embroidered panel',telegraph:'Telegraph',orchid:'Orchid',chair:'Chair',vase:'Porcelain beaker',shell:'Shell',coral:'Coral',fossil:'Fossil',refrigerator:'Refrigerator',mansion:'Carnegie Mansion',berlin:'Berlin factory hall',headlamp:'Locomotive headlamp',church:'Prague church entry',jar:'Medieval glazed jar',interior:'Ruined building interior',hammer:'Steam hammer',wall:'Medieval masonry wall',stump:'Woodland stump',tower:'Hexenturm tower interior',coat:'Pieniny sukmana coat'};
@@ -23,8 +23,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classL
 async function setup(){
  if(nye){
   for(const id of ['pause','seek','elapsed','next'])$(id).hidden=true;
-  const {install}=await import('./player.mjs?v=solstice20');
-  const [{yearTargetCells},{makeJerseyAtlas},{yearPalette}]=await Promise.all([import('./numerals.mjs'),import('../nye-preview/jersey-atlas.js'),import('../nye-preview/night-palette.mjs')]);
+  const {install}=await import('./player.mjs?v=solstice22');
+  const [{yearTargetCells},{makeJerseyAtlas},{yearPalette}]=await Promise.all([import('./numerals.mjs?v=solstice22'),import('../nye-preview/jersey-atlas.js'),import('../nye-preview/night-palette.mjs')]);
   function poster(){
    const w=c.width=Math.max(420,Math.min(1440,innerWidth)),h=c.height=Math.max(340,Math.round(w*innerHeight/innerWidth));
    const chart=yearTargetCells(w,h,'archivo-black',2027,Math.min(w/95,h/60),.49),a=makeJerseyAtlas(chart.pitch,yearPalette('midnight'),()=>document.createElement('canvas'));
@@ -38,7 +38,7 @@ async function setup(){
   return
  }
  let draw,phaseAt=null;
- if(sourceTapestry){const {createTapestryRehearsal,tapestryPhase}=await import('./tapestry-rehearsal.mjs?v=solstice20');draw=await createTapestryRehearsal(name==='room-tapestry'?'room':'ball');phaseAt=tapestryPhase;}
+ if(sourceTapestry){const {createTapestryRehearsal,tapestryPhase}=await import('./tapestry-rehearsal.mjs?v=solstice22');draw=await createTapestryRehearsal(name==='room-tapestry'?'room':'ball');phaseAt=tapestryPhase;}
  else if(objectNames.includes(name))draw=await loadObject(name,{interiorPassage:mansionInterior});
  else if(name==='hand'){const hand=await (await import('./hand.mjs')).loadHand();draw=t=>hand.draw(t)}
  else if(name==='tapestry')draw=await garden();
@@ -65,7 +65,7 @@ async function setup(){
    const image=draw(time,w,h,null,{pressure:.48,thread:.7,studyInterior:berlinInterior});
    g.fillStyle='#0b0910';g.fillRect(0,0,W,H);
    const f=Math.min(W/image.width,H/image.height),sw=name==='hand'?image.width*f:W,sh=name==='hand'?image.height*f:H;
-   g.drawImage(image,(W-sw)/2,(H-sh)/2,sw,sh);c.dataset.scene=name;if(mansionInterior){const r=draw.receipt();c.dataset.mansionInterior='source corridor';c.dataset.mansionTime=String(time);c.dataset.mansionEye=r.sourceEye.join(',');c.dataset.mansionOwned=String(r.uniqueOwnedRows);c.dataset.mansionCoverage=String(r.coverageRatio);c.dataset.mansionPhase=r.phase;}if(phaseAt){c.dataset.phase=phaseAt(time);c.dataset.tapestryTime=String(time);c.dataset.tapestrySource=name==='room-tapestry'?'V39 room':'Soccer ball';}
+   g.drawImage(image,(W-sw)/2,(H-sh)/2,sw,sh);c.dataset.scene=name;if(mansionInterior){const r=draw.receipt();c.dataset.mansionInterior='source corridor';c.dataset.mansionTime=String(time);c.dataset.mansionEye=r.sourceEye.join(',');c.dataset.mansionOwned=String(r.uniqueOwnedRows);c.dataset.mansionCoverage=String(r.coverageRatio);c.dataset.mansionPhase=r.phase;}if(phaseAt){c.dataset.phase=phaseAt(time);c.dataset.tapestryTime=String(time);c.dataset.tapestrySource=name==='room-tapestry'?'V39 room':'Soccer ball';if(name==='room-tapestry'&&draw.roomQuality){const q=draw.roomQuality;c.dataset.roomQuality=q.mode;c.dataset.qualityReason=q.reason;const badge=$('roomQuality');badge.hidden=false;badge.title='V39 source: '+q.reason;badge.textContent=q.reason==='fine-runtime-recovering'?'Recovering source':q.mode==='fine'?'High detail':q.mode==='held'?'Source held':'Legacy preview';}}
   }
   requestAnimationFrame(tick)
  }

@@ -109,7 +109,7 @@ export function createMaterials(){
  document.getElementById('stage').append(layer);
  const failed=new WeakSet();let ticket=0,active=null,age=-1,previous=null,objects=[],model=null,currentDraw=null,admitAge=null,bridgeStamp=null,baseOpacity=0;
  // Metadata only. A missing optional catalogue must leave the three local scenes intact.
- import('./objects.mjs?v=solstice20').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
+ import('./objects.mjs?v=solstice22').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
  function hide(){
   if(bridgeStamp&&active&&active.age<active.length-.05)failed.add(active);
   layer.style.display='none';active=null;age=-1;admitAge=null;bridgeStamp=null;baseOpacity=0;

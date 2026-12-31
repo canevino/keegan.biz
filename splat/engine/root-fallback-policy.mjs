@@ -1,0 +1,5 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+export function rootFallbackURL(href){
+ try{const u=new URL(href);if(!['/splat/','/splat/index.html'].includes(u.pathname)||u.searchParams.has('safe')||u.searchParams.has('test'))return null;u.searchParams.set('safe','1');return u.href;}catch{return null;}
+}
+export function graphicsFallbackError(error){const text=String(error?.message||error||'');return /GPU allocation failed|exceeds GPU|GPU texture limit is too small|out of memory|WebGL2 is unavailable|Graphics context lost/i.test(text);}

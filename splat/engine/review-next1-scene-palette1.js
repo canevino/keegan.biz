@@ -1,4 +1,4 @@
-import {densityEnabled,densitySourceId,densityStamp,densityGains} from './object-density-study.js?v=r5-33a77677e85c';
+import {densityEnabled,densitySourceId,densityStamp,densityGains} from './object-density-study.js?v=solstice22';
 import {spongeGuideSelected,spongeGuideTurn} from './sponge-guide.js?v=r5-5451504bf16b';
 import {measuredHeadYarns} from './jersey-head-yarns.js?v=r5-5451504bf16b';
 let capturedHeadYarns=null;
@@ -19,7 +19,7 @@ import {buildLandmarkModel,landmarkVertices,landmarkLabelVertices,createLandmark
 import {unlockTest,visualSteps,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope,printStudyFrame,nodalStudyAmplitude,tvSignalStudyFrame,windowLeakStudyFrame,roomZoneStudyKind,roomZoneStudyEligible,createRoomZoneAudio,roomZoneStudyFrame,stitchEffectFrame,stitchEffectId,crossStitchEffectFrame,crossStitchEffectId,glyphMorphStudyFrame,paperFiberStudyFrame,asciiStudyFrame,asciiStudyId,inkCutoutStudyFrame,inkCutoutStudyId,glyphRainStudyFrame,glyphRainStudyId,codecStudyId,codecStudyFrame,donetskStudyId,donetskStudyFrame,densityStudyId,densityStudyFrame,branchStudyId,branchStudyFrame,erosionStudyId,erosionStudyFrame,hexTunnelStudyId,hexTunnelStudyFrame,charcoalStudyId,charcoalStudyFrame,spectralStudyId,spectralStudyFrame,landmarkStudyId,landmarkStudyFrame,clusterStudyId,clusterStudyFrame,doorwaySpillFrame,filmLeakStudyId,filmLeakStudyFrame,previewExperimentalMaterialScore,createExperimentalMaterialRunner,createExperimentalPacing} from './review-next1-visual-test.js?v=r5-c192223b8490';
 import {createAccentCycleDiagnostic,accentCycleText} from './review-next1-accent-cycle.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix10-room1';
 import {createCompositionDirector,createVisualTransport,chooseOpeningSubject,createPlannedCompositionDirector,plannedScoreSeed,createPlannedPalettePolicy,plannedOpticalTargets,previewPlannedScore} from './review-next1-auto1-composition-palette1.js?v=r5-33a77677e85c';
-import {createEffects,asciiStudyStyles,asciiStudyStyleRow} from './review-next1-ui2-effects-asciitone1-emoji1.js?v=r5-c192223b8490';
+import {createEffects,asciiStudyStyles,asciiStudyStyleRow} from './review-next1-ui2-effects-asciitone1-emoji1.js?v=solstice22';
 import {preview} from './review7-studies.js?v=84.55.14-ink1-review7-preview1';
 import {vs,fs,postVS,postFS,copyFS,subjectFS,clusterVertexSource} from './review-next1-shaders-stitch6.js?v=r5-33a77677e85c';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
@@ -37,7 +37,7 @@ import {createLightRig,lightFrame} from './lighting.js?v=84.55.8-i2a-ball1-visua
 import {createPaletteDeck,paletteRoles} from './wada.js?v=84.54.3';
 import {createArtDirection,musicalProfile,choosePalette,gradeRoles,recipeAffinity,createMusicalPaletteClock} from './art-direction.js?v=84.54.3';
 import {createObjectDirector,presentedObjectFade} from './review7-objects.js?v=r5-5451504bf16b';
-import {createCameraMotion,createCameraIntent,openingCameraPose,checkedPassageStep,protectedAbstraction,routePace,frameVisibility,createVisibilityWatch} from './camera-motion.js?v=r5-35a195a294ac';
+import {createCameraMotion,createCameraIntent,openingCameraPose,checkedPassageStep,protectedAbstraction,routePace,frameVisibility,createVisibilityWatch} from './camera-motion.js?v=solstice22';
 import {soloRoutes,selectSoloRoute,soloFiles,soloTestSteps,soloObjectOptions,soloObjectFrame} from './review7-solo-route.js?v=84.55.14-ink1-review7-preview1';
 const solo=selectSoloRoute(location.pathname.replace(/^\/splat\/review-next1\//,'/splat/'));
 // Isolated verified can manifests; never combine group-12 scans.

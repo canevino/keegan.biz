@@ -81,6 +81,17 @@ export function openingCameraPose({arrivalView=null,entry,head,seat,center,prop=
  return {eye,yaw:Math.atan2(-forward[0],-forward[1]),pitch:Math.atan2(forward[2],Math.hypot(forward[0],forward[1])),fov};
 }
 export function createCameraIntent(){let values=null;return {reset(){values=null;},update(dt,input){dt=clamp(dt,0,.065);if(!values)values=Object.fromEntries(Object.keys(input).map(k=>[k,0]));const a=1-Math.exp(-dt/3.2);for(const [k,v] of Object.entries(input)){const target=Number.isFinite(v)?v:0;values[k]=(values[k]||0)+(target-(values[k]||0))*a;}return {...values};}};}
+// A slow foreground callback must still service the authenticated route sorter
+// and presentation. No hidden, paused, manual or unrelated scene may opt in.
+export function windowGapRecovery({elapsed,hidden,passage,ready,visible,paused,reduced,intro,manual,dragging,keys}){
+ return Number.isFinite(elapsed)&&elapsed>2000&&hidden===false&&ready===true&&Number.isFinite(visible)&&visible>0&&paused===false&&!reduced&&!intro&&!manual&&!dragging&&!keys&&['window','windowReverse'].includes(passage?.plan?.variant)&&!!(passage.plan.prewarm||passage.plan.prewarmHead);
+}
+// Ordinary route renewal only; caller owns request, worker and successful draw.
+export function windowLeaseRefreshDue({passage,paused,hidden,current,now,sortMs}){
+ if(!passage||passage.settle||passage.done||!passage.roomReady||!['window','windowReverse'].includes(passage.plan?.variant)||!(passage.plan.prewarm||passage.plan.prewarmHead)||paused||hidden||!current||!Number.isFinite(now)||!Number.isFinite(passage.readyAt)||now<passage.readyAt)return false;
+ const latency=Number.isFinite(sortMs)?Math.max(0,sortMs):0;
+ return now-passage.readyAt>=Math.max(1200,4200-1.1*latency);
+}
 // Only a known expiry is predictable. Never extrapolate through a revoked owner.
 export function checkedPassageStep(age,rate,dt,{ready,required,at,now,pace,hold,duration,acquired}){
  if(!required)return passageStep(age,rate,dt,{ready:true,pace,duration});

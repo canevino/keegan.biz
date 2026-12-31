@@ -3,13 +3,13 @@
 // Does not compile GLSL or certify appearance of scans.
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs'),{join}=require('node:path');
-const root=join(__dirname,'../../engine');
+const root=process.argv[2]||join(__dirname,'../../engine');
 let policies=0,checks=0,max=0;
 for(const file of ['scene.js','review-next1-scene.js','review-next1-scene-palette1.js']){
  const s=readFileSync(join(root,file),'utf8');let i=s.indexOf('const step=testState?.step,source=step?.sourceInspection'),j=s.indexOf("gl.uniform1i(u(program,'sourceInspection')",i);assert(i>=0&&j>i);
- const f=new Function('ctx','const {testRun,testState,manualMode,introActive,solo,soloEntryAge,openingAge,INTRO_END}=ctx;const $=id=>({value:id==="roomPalette"?ctx.palette:ctx.sequence});const easeSine=t=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,t)));'+s.slice(i,j)+'return neutralGrade;');
- const base={testRun:null,testState:{step:{}},palette:'auto',sequence:'preview',manualMode:false,introActive:false,solo:{group:0},soloEntryAge:0,openingAge:0,INTRO_END:25};
- const cases=[[{testState:{step:{sourceInspection:true}}},0],[{testRun:{},testState:{step:{inspect:true,clean:true}}},1],[{testRun:{},testState:{step:{inspect:true,clean:true,lightOnly:true}}},0],[{testRun:{},palette:'natural'},0],[{introActive:true},1],[{openingAge:33},1],[{openingAge:39},.5],[{openingAge:45},0],[{manualMode:true},0],[{palette:'amber'},0],[{palette:'natural'},1],[{solo:{group:14},soloEntryAge:2},1],[{solo:{group:14},soloEntryAge:20},0]];
+ const f=new Function('ctx','const {testRun,testState,manualMode,introActive,solo,soloEntryAge,openingAge,INTRO_END}=ctx;const openingGradeClock={value:()=>ctx.clock};const $=id=>({value:id==="roomPalette"?ctx.palette:ctx.sequence});const easeSine=t=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,t)));'+s.slice(i,j)+'return neutralGrade;');
+ const base={clock:1,testRun:null,testState:{step:{}},palette:'auto',sequence:'preview',manualMode:false,introActive:false,solo:{group:0},soloEntryAge:0,openingAge:0,INTRO_END:25};
+ const cases=[[{testState:{step:{sourceInspection:true}}},0],[{testRun:{},testState:{step:{inspect:true,clean:true}}},1],[{testRun:{},testState:{step:{inspect:true,clean:true,lightOnly:true}}},0],[{testRun:{},palette:'natural'},0],[{introActive:true},1],[{clock:1},1],[{clock:.5},.5],[{clock:0},0],[{manualMode:true},0],[{palette:'amber'},0],[{palette:'natural'},1],[{solo:{group:14},clock:1},1],[{solo:{group:14},clock:0},0]];
  for(const [p,w] of cases){assert(Math.abs(f({...base,...p})-w)<1e-9);policies++;}
 }
 const pigment=(s,l,on)=>{const g=on?Math.min(1.18,Math.max(.55,Math.sqrt(Math.max(0,.2126*l[0]+.7152*l[1]+.0722*l[2])))):1;return s.map(x=>x*Math.min(g,1/Math.max(.000001,...s)));};

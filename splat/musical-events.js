@@ -31,6 +31,9 @@ function layers(rows){if(rows.length<100)return [];const start=rows[0].t,end=row
  let edge=j,edgeScore=0;const k=best.band,sign=best.type==='layer-in'?1:-1;for(let z=Math.max(2,j-8);z<=Math.min(n-3,j+8);z++){const before=(p[z-2][k]+p[z-1][k])/2,after=(p[z][k]+p[z+1][k])/2;const jump=sign*(after-before);if(jump>edgeScore){edgeScore=jump;edge=z;}}best.t=start+edge*step;const prev=out.at(-1);if(prev&&best.t-prev.t<3){if(best.strength>prev.strength)out[out.length-1]=best;}else out.push(best);}}return out;}
 // Keep pulse phase independent of uncertain meter and require sustained evidence for tempo changes.
 function createGridTracker(){let stable=null,challenger=null,votes=0,lastEvidence=-Infinity,meterVotes=0,meterCandidate=0;return {get prior(){return stable;},update(candidate,end){
+ // A late or malformed same-generation window cannot move accepted pulse phase.
+ if(!Number.isFinite(end))return stable?{...stable,held:true}:null;
+ if(stable&&end<=lastEvidence)return {...stable,held:true};
  const fresh=candidate&&candidate.confidence>=.40&&candidate.coverage>=.43;
  if(!fresh){if(stable&&end-lastEvidence<=8)return {...stable,end,confidence:stable.confidence*Math.max(.72,1-(end-lastEvidence)*.035),held:true};stable=null;challenger=null;votes=0;meterVotes=0;meterCandidate=0;return null;}
  if(stable&&Math.abs(candidate.bpm/stable.bpm-1)>.055){if(challenger&&Math.abs(candidate.bpm/challenger.bpm-1)<.04)votes++;else votes=1;challenger=candidate;if(votes<3&&end-lastEvidence<=10)return {...stable,end,confidence:stable.confidence*.84,held:true};stable=null;meterVotes=0;meterCandidate=0;}

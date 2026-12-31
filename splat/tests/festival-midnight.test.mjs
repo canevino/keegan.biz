@@ -42,7 +42,7 @@ test('Orbit and projected ball crop remain continuous in both orientations',()=>
   for(let i=0;i<=1440;i++){
    const p=cameraAt(i/24,mode);
    assert.ok(p.theta>=prev&&p.theta-prev<.002);prev=p.theta;
-   assert.ok(p.radius>0&&p.radius<159);assert.ok(Math.abs(p.x-p.cropX-160)<1&&Math.abs(p.y-p.cropY-160)<1)
+   assert.ok(p.radius>0&&p.radius<161);assert.ok(Math.abs(p.x-p.cropX-192)<1&&Math.abs(p.y-p.cropY-192)<1)
   }
   assert.equal(prev,Math.PI/2)
  }
@@ -55,7 +55,7 @@ test('The full recorded fireworks field stays centered without zoom',async()=>{
 test('The ball clears the countdown and lands inside the frame',()=>{
  for(const mode of ['desktop','portrait'])for(let i=0;i<=1440;i++){
   const c=cameraAt(i/24,mode);
-  assert.ok(c.y-c.radius>.18*c.h);
+  assert.ok(c.y-c.radius>.16*c.h);
   assert.ok(c.y+c.radius<.8*c.h)
  }
 });

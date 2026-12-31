@@ -31,7 +31,7 @@ const flush=async()=>{for(let i=0;i<80;i++)await Promise.resolve();};
 function files(){return ['first.wav','second.wav'].map(name=>Object.assign(new Blob([new Uint8Array(480)]),{name,lastModified:0}));}
 function prompt(r,label){let grant,deny;const pending=new Promise((a,b)=>{grant=a;deny=b;});r.sandbox.navigator.mediaDevices.getDisplayMedia=()=>pending;r.sandbox.navigator.mediaDevices.getUserMedia=()=>pending;const done=r.$({tab:'tabAudio',device:'deviceAudio',mic:'micAudio'}[label]).onclick();return {grant,deny,done};}
 function end(r){r.$('audio').ended=true;r.$('audio').paused=true;r.$('audio').emit('ended');}
-async function fresh(){const r=runtime(root);await r.p.connectElement();r.p.seedQueue(files());r.$('bufferAudio').checked=true;r.$('bufferDuration').value='30';return r;}
+async function fresh(){const r=runtime(root);for(const id of ['tabAudio','deviceAudio','micAudio','audioFile'])r.$(id).disabled=true;await r.$('tabAudio').onclick();assert.equal(r.p.state().inputStream,null);r.m.rendererReady();assert.equal(r.$('tabAudio').disabled,false);await r.p.connectElement();r.p.seedQueue(files());r.$('bufferAudio').checked=true;r.$('bufferDuration').value='30';return r;}
 (async()=>{
  for(const label of ['tab','device','mic']){
   let r=await fresh(),q=prompt(r,label);end(r);await flush();const s=stream(safe);q.grant(s);await q.done;await flush();
@@ -45,6 +45,7 @@ async function fresh(){const r=runtime(root);await r.p.connectElement();r.p.seed
   r=await fresh();q=prompt(r,label);end(r);const last=prompt(r,'device');last.deny(Object.assign(Error('denied'),{name:'NotAllowedError'}));await last.done;await flush();assert.equal(r.p.state().index,1);const oldGrant=stream(safe);q.grant(oldGrant);await q.done;assert.equal(oldGrant.t.stops,1);assert.equal(r.p.state().inputStream,null);assert.equal(r.p.state().index,1);
   console.log(label,'grant, denial, stop/late grant or denial, newer grant or denial, explicit next, stale ended PASS');
  }
+ for(const [label,surface] of [['tab','monitor'],['device','browser']]){const r=await fresh(),q=prompt(r,label),wrong=stream(safe);const video={stops:0,getSettings:()=>({displaySurface:surface}),stop(){this.stops++}};wrong.getVideoTracks=()=>[video];wrong.getTracks=()=>[wrong.t,video];q.grant(wrong);await q.done;await flush();assert.equal(r.p.state().inputStream,null);assert.equal(wrong.t.stops,1);assert.equal(video.stops,1);}console.log('wrong tab/device display surface retires both tracks PASS');
  const r=await fresh();end(r);await flush();assert.equal(r.p.state().index,1);assert.equal(r.$('audio').paused,false);console.log('ordinary auto advance PASS');
  const b=await fresh();const s=stream(safe);await b.p.connectStream(s,'tab',b.p.ticket(),true);const old=b.p.state();b.p.seedHistory();assert.equal(old.lookaheadSeconds,30);assert.equal(paths(old.streamSource,old.ctx.destination),1);s.t.readyState='ended';s.t.onended();assert.equal(paths(old.streamSource,old.ctx.destination),0);assert.equal(b.p.state().timeline,0);console.log('ended source: simulated monitor disconnect and descriptor discard confirmed; physical tail not measured');
 })().catch(e=>{console.error(e);process.exitCode=1;});

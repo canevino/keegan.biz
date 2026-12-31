@@ -1,4 +1,4 @@
-import {DENSITY_PINS,densityEnabled,densitySourceId,densityStamp,densityGains,densityDedicatedIds} from './object-density-study.js?v=r5-33a77677e85c';
+import {DENSITY_PINS,densityEnabled,densitySourceId,densityStamp,densityGains,densityDedicatedIds} from './object-density-study.js?v=solstice22';
 let densityIdentity=null,densityRequest=null,densityResident=null;
 /* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
@@ -27,7 +27,7 @@ import {createLightRig,lightFrame} from './lighting.js?v=84.55.8-i2a-ball1-visua
 import {createPaletteDeck,paletteRoles} from './wada.js?v=84.54.3';
 import {createArtDirection,musicalProfile,choosePalette,gradeRoles,recipeAffinity,createMusicalPaletteClock} from './art-direction.js?v=84.54.3';
 import {createObjectDirector,presentedObjectFade} from './review7-objects.js?v=r5-5451504bf16b';
-import {createCameraMotion,createCameraIntent,openingCameraPose,passageStep,routePace,frameVisibility,createVisibilityWatch} from './camera-motion.js?v=r5-35a195a294ac';
+import {createCameraMotion,createCameraIntent,openingCameraPose,passageStep,routePace,frameVisibility,createVisibilityWatch} from './camera-motion.js?v=solstice22';
 import {soloRoutes,selectSoloRoute,soloFiles,soloTestSteps,soloObjectOptions,soloObjectFrame} from './review7-solo-route.js?v=84.55.14-ink1-review7-preview1';
 const solo=Object.freeze({slug:'guinness',subject:'can',label:'Guinness V02 (test)',file:'guinness-v02.spz',group:12});
 if(!/^\/splat\/review-next1\/guinness-v02(?:\/index\.html|\/)?$/.test(location.pathname))throw Error('Guinness V02 is a dedicated test route only');

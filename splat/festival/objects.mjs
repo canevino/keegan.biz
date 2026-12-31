@@ -1,5 +1,6 @@
 import {wrapStudyComposition} from './study-composition.mjs?v=solstice20';
 import {createStudyLayer} from './study-optics.mjs?v=solstice20';
+import {authenticateLegacyStudy} from './legacy-study-source.mjs?v=solstice22';
 const poses={
  panel:[0,0,0,1.02,1],telegraph:[0,-.32,0,1.31,0],orchid:[0,-.18,0,1.06,2],
  chair:[0,-.15,0,1.02,0],vase:[0,1.57,0,1.01,1],shell:[0,1.24,0,1.09,2],
@@ -14,10 +15,8 @@ async function loadSourceObject(name){
  if(name==='interior'||name==='hammer')return (await import('./architecture-third-object.mjs?v=solstice20')).loadArchitectureObject(name);
  if(name==='church'||name==='jar')return (await import('./architecture-next-object.mjs?v=solstice20')).loadArchitectureObject(name);
  if(name==='berlin'||name==='headlamp')return (await import('./architecture-object.mjs?v=solstice20')).loadArchitectureObject(name);
- const r=await fetch(new URL('./studies/'+name+'.bin',import.meta.url));
- if(!r.ok)throw Error('Study '+r.status);
- const data=new DataView(await r.arrayBuffer()),n=data.byteLength/9;
- if(n!==(name==='mansion'?96000:54000))throw Error('Incomplete study');
+ const r=await fetch(new URL('./studies/'+name+'.bin',import.meta.url),{credentials:'same-origin'});
+ const data=await authenticateLegacyStudy(name,r),n=data.byteLength/9;
  const c=document.createElement('canvas'),g=c.getContext('2d',{alpha:false}),studyLayer=createStudyLayer(name);
  const [a,b,roll,zoom,palette]=poses[name],ink=[[255,74,23],[33,151,232],[187,201,41]][palette];
  const X=new Float32Array(n),Y=X.slice(),Z=X.slice(),L=X.slice();

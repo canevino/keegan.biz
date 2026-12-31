@@ -1,9 +1,9 @@
-import {createNyeHost} from './nye-host.mjs?v=solstice19-prelude';
-import {createBallProvider} from './ball-provider.mjs?v=solstice20';
-import {cameraAt} from './camera-contract.mjs?v=solstice11';
+import {createNyeHost} from './nye-host.mjs?v=solstice22';
+import {createBallProvider} from './ball-provider.mjs?v=solstice22';
+import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import * as footage from '../nye-preview/assets/footage/footage-grid.mjs';
 import {scan} from './scan.mjs?v=solstice20';
-import {roomQualityRequest,assessFineRoom,prewarmRequest,prepareWithFallback,hasPreparationTime} from './room-quality.mjs?v=solstice20';
+import {roomQualityRequest,assessFineRoom,prewarmRequest,prepareWithFallback,hasPreparationTime} from './room-quality.mjs?v=solstice22';
 export async function prepare({prelude=false,budgetMs=Infinity}={}){
  const started=performance.now(),remaining=()=>budgetMs===Infinity?Infinity:Math.max(0,budgetMs-(performance.now()-started));
  const options=new URLSearchParams(location.search),request=roomQualityRequest(options,prelude),ball=createBallProvider();

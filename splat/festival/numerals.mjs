@@ -20,13 +20,13 @@ export function createNumeralPainter(factory=()=>document.createElement('canvas'
  for(const n of (count?[22,20,18,16]:[22,20,18,16])){let q=numeralChart(text,fontId,n);if((q.width+3)*pitch<=maxW&&(q.height*.75+3)*pitch<=maxH){chart=q;chosen=n;break}}
  if(!chart){chart=numeralChart(text,fontId,16);chosen=16;}
  const place=count?{x:w*.5,y:h*.5}:{x:w*.5,y:desktop?h*.87:h*.10},x0=cols+Math.round((place.x-w/2)/pitch)-Math.floor(chart.width/2),y0=rows+Math.round((place.y-h/2)/(.75*pitch))-Math.floor(chart.height/2);
- let cells=0,accentCells=0,opticalCells=0;const digit=Number(text),last=count&&digit>=1&&digit<=10&&Number.isInteger(digit),role=last&&digit%2===0?3:2,accent=role===2?3:2,age=clamp(t+Math.ceil(-t)),pulse=last?1-smooth(.06,.27,age):0;
+ let cells=0,accentCells=0,opticalCells=0;const digit=Number(text),last=count&&digit>=1&&digit<=10&&Number.isInteger(digit),role=last&&digit%2===0?3:2,accent=role===2?3:2,age=clamp(t+Math.ceil(-t)),pulse=last?1-smooth(.035,.48,age):0;
  const tile=(X,Y,R)=>{let k=(Y*nx+X)*4;g.drawImage(atlas.canvas,1+placement[k+2]*atlas.stride,1+R*atlas.stride,atlas.tileWidth,atlas.tileWidth,placement[k],placement[k+1],atlas.tileWidth,atlas.tileWidth);};
  const alive=(x,y)=>x>=0&&x<chart.width&&y>=0&&y<chart.height&&chart.mask[y*chart.width+x];
- if(count){let outline=new Set();for(let y=0;y<chart.height;y++)for(let x=0;x<chart.width;x++)if(alive(x,y))for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){let X=x0+x+dx,Y=y0+y+dy;if(X>=1&&X<nx-1&&Y>=1&&Y<ny-1)outline.add(Y*nx+X);}for(const k of [...outline].sort((a,b)=>b-a))tile(k%nx,Math.floor(k/nx),0);}
+ if(count){let outline=new Set();for(let y=0;y<chart.height;y++)for(let x=0;x<chart.width;x++)if(alive(x,y))for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(Math.abs(dx)+Math.abs(dy)>1)continue;let X=x0+x+dx,Y=y0+y+dy;if(X>=1&&X<nx-1&&Y>=1&&Y<ny-1)outline.add(Y*nx+X);}for(const k of [...outline].sort((a,b)=>b-a))tile(k%nx,Math.floor(k/nx),0);}
  // Localized single-second thread highlight. The rest of the scene is untouched.
  const stage=t<-38?'jersey':t<-22?'dither':t<-10?'ASCII':digit<=3?'jersey':digit%2===0?'dither':'ASCII';
- const optic=count?stage==='jersey'?0:stage==='dither'?.22:.16:0;
+ const optic=count?stage==='jersey'?0:stage==='dither'?.35:.26:0;
  for(let y=chart.height-1;y>=0;y--)for(let x=chart.width-1;x>=0;x--)if(alive(x,y)){
   const X=x0+x,Y=y0+y;if(X<1||X>=nx-1||Y<1||Y>=ny-1)throw Error('numeral clipped');
   const interior=alive(x-1,y)&&alive(x+1,y)&&alive(x,y-1)&&alive(x,y+1),edge=!interior,band=x/chart.width*.65+y/chart.height*.35,rank=ordered(x,y),on=last&&pulse>.02&&((edge&&rank<pulse*.65)||(Math.abs(band-(.25+age*2.5))<.16*pulse&&rank<pulse*.9)),r=on?accent:role;tile(X,Y,r);if(on)accentCells++;cells++;

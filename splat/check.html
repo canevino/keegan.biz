@@ -15,6 +15,6 @@ button:hover,a:hover,select:hover,#rehearse{color:#27c783}input{flex:1;min-width
 <main id="stage"><canvas id="canvas" aria-label="Tap to hide or restore controls"></canvas></main>
 <nav><select id="scene" aria-label="Scene"></select><select id="light" aria-label="Light" hidden></select><a id="home" href="./">Splat</a><button id="full">Fullscreen</button></nav>
 <p id="note" role="status">Loading…</p>
-<footer><button id="pause">Pause</button><input id="seek" aria-label="Scene time" type="range" min="0" max="26" step=".05" value="0"><output id="elapsed"></output><button id="next">Next</button><button id="rehearse" hidden>Start rehearsal</button></footer>
+<footer><button id="pause">Pause</button><input id="seek" aria-label="Scene time" type="range" min="0" max="26" step=".05" value="0"><output id="elapsed"></output><span id="roomQuality" hidden aria-live="polite"></span><button id="next">Next</button><button id="rehearse" hidden>Start rehearsal</button></footer>
 <div id="festivalControls" hidden><button id="festivalMessage"></button><button id="skipToYear">Midnight</button><button id="festivalMute">Mute</button><button id="festivalExit">Exit</button></div><audio id="audio"></audio>
-<script type="module" src="./festival/check.mjs?v=solstice20"></script></body></html>
+<script type="module" src="./festival/check.mjs?v=solstice22"></script></body></html>
