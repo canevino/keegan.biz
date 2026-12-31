@@ -8,7 +8,7 @@ const clamp=x=>Math.max(0,Math.min(1,x)),smooth=(a,b,t)=>{let u=clamp((t-a)/(b-a
 export const CODA_DURATION=168.2;
 // Keep every edge of the recorded field in view throughout the show.
 export function footageFocus(){return {zoom:1,zoomY:1,anchorY:.5}}
-export function codaPlan(t){return Object.freeze({time:t,scatter:0,burst:clamp(t/2.5),yearOpacity:smooth(1.94,2.12,t)*(1-smooth(6.45,7.85,t)),footageOpacity:smooth(4.8,7.85,t),...footageFocus(t)});}
+export function codaPlan(t){return Object.freeze({time:t,scatter:0,burst:clamp(t/2.5),yearOpacity:clamp((t-1.94)/1.8)*clamp((7.85-t)/1.8),footageOpacity:smooth(4.8,7.85,t),...footageFocus(t)});}
 export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=()=>document.createElement('canvas')}={}){
  let C=null,video=videoFactory(factory),key='',captured=false,sourceCells=null;
  const make=(w,h)=>{let c=factory();c.width=w;c.height=h;return c;};
@@ -20,13 +20,15 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
   const target=yearTargetCells(w,h,'archivo-black',2027,Math.min(22,Math.max(4,Math.min(w/88,h/50))),.445,true);
   const palette=['101b31','94c5ad','e1d4b6','bf9d61','d5c6a5','f8ead0'];
   const a=makeJerseyAtlas(target.pitch,palette,factory),g=C.year.getContext('2d');
-  // Work one course at a time, reversing travel at each selvage.
-  const rows=[...new Set(target.cells.map(c=>c.y))].sort((a,b)=>b-a);
+  // Same fixed chart and reveal thresholds as /misc Stitch layout().
   C.threads=target.cells.map(c=>{
-   const row=rows.indexOf(c.y),along=row%2?1-c.x/w:c.x/w;
-   const start=1.94+2.54*(row+along)/rows.length;
-   return {...c,start,role:hash(c.x,c.y)>.83?5:2};
-  }).sort((a,b)=>a.start-b.start);
+   const x=Math.round((c.x-w/2)/target.pitch),y=Math.round((c.y-h/2)/(.75*target.pitch));
+   const noise=Math.sin(x*37.3+y*83.7)*43758.5453,r=noise-Math.floor(noise);
+   const reveal=.5+.27*Math.sin(.067*x+.08*y)+.1*Math.cos(.21*y-.09*x)+.22*(r-.5);
+   return {...c,reveal,role:r>.83?5:2};
+  }).sort((a,b)=>b.y-a.y||a.x-b.x);
+  C.sparkPitch=Math.max(5,Math.round(Math.min(w,h)/78));
+  C.spark=makeJerseyAtlas(C.sparkPitch,['111931','79b9ac','f8dfad','dc8844','d5ad72','fff4d7'],factory);
   for(const c of C.threads)drawYearCell(g,a,c,c.left,c.top,a.tileWidth);
   C.yarn=a;C.yearCells=target.cells.length;C.yearBounds=target.bounds;
  }
@@ -40,13 +42,16 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
  function burst(g,t){
   if(t>=2.5)return 0;
   const {b,w,h}=C,S=Math.min(w,h);
-  g.save();g.globalCompositeOperation='lighter';g.lineCap='round';
+  g.save();g.globalCompositeOperation='screen';
   const radius=b.r*(1.8+4*t);
   const light=g.createRadialGradient(b.x,b.y,0,b.x,b.y,radius);
   light.addColorStop(0,'#fff6cd');light.addColorStop(.28,'#ffaf54');light.addColorStop(1,'#ff782000');
-  g.globalAlpha=Math.exp(-6*t);g.fillStyle=light;g.fillRect(0,0,w,h);
+  g.globalAlpha=0.65*Math.exp(-9*t);g.fillStyle=light;g.fillRect(0,0,w,h);
+  const p=C.sparkPitch,a=C.spark;
+  g.font='bold '+Math.round(p*1.95)+'px monospace';
+  g.textAlign='center';g.textBaseline='middle';
   let count=0;
-  for(let i=0;i<172;i++){
+  for(let i=0;i<122;i++){
    const seed=hash(i,38),age=t-seed*.048,life=.91+1.55*hash(i,16);
    if(age<=0||age>=life)continue;
    const z=2*hash(i,77)-1,angle=i*2.399963+seed*.19;
@@ -57,14 +62,22 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
     return [b.x+dx*r+S*.018*u*u,b.y+dy*r+S*.076*u*u];
    };
    const fade=(1-smooth(life*.39,life,age))*(.74+.26*Math.sin(age*24+i));
-   let head=point(age);
-   for(let j=0;j<8;j++){
-    const u=age-j*.031;if(u<=0)break;
-    const tail=point(Math.max(0,u-.029));
-    g.strokeStyle=j===0&&age<life*.65?'#fff4cc':j<3?'#ffb954':'#dd6227';
-    g.globalAlpha=fade*(1-j/8)**2;
-    g.lineWidth=Math.max(.55,S*.003*(1-j/10)*(1+z*.3));
-    g.beginPath();g.moveTo(...head);g.lineTo(...tail);g.stroke();head=tail;
+   // Spaced samples keep the stitches distinct as the shell slows.
+   let last=null;
+   for(let j=0;j<11;j++){
+    const u=age-j*.034;if(u<=0)break;
+    const [x,y]=point(u);
+    if(last&&Math.hypot(x-last[0],y-last[1])<p*.92)continue;
+    last=[x,y];
+    g.globalAlpha=fade*(1-j/11)**1.35;
+    const cool=i%7===0;
+    if(j===0&&i%3!==0){
+     const role=cool?1:age>life*.58?3:5;
+     g.drawImage(a.canvas,1+i%6*a.stride,1+role*a.stride,a.tileWidth,a.tileWidth,x-p,y-p,p*2,p*2);
+    }else{
+     g.fillStyle=cool?'#9dd9c8':j<2?'#fff0c8':j<5?'#ffbb63':'#dc8152';
+     g.fillText(j===0?'*':j<3?'x':j<6?(dx*dy>0?'\\':'/') : j<8?':':'.',x,y);
+    }
    }
    count++;
   }
@@ -91,22 +104,11 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
   if(coverage){g.globalAlpha=coverage;g.drawImage(C.snapshot,0,0);}
   g.globalAlpha=1;
   const particles=burst(g,t);
-  if(plan.yearOpacity>0){
-   g.globalAlpha=plan.yearOpacity;
-   if(t>4.6)g.drawImage(C.year,0,0);
-   else for(const c of C.threads){
-    if(t<=c.start)break;
-    const pull=smooth(c.start,c.start+.085,t);
-    g.save();
-    if(pull<1){
-     g.translate(c.x,c.y+c.pitch*.375);
-     g.scale(1+.12*(1-pull),pull);
-     g.translate(-c.x,-c.y-c.pitch*.375);
-    }
+  if(plan.yearOpacity===1)g.drawImage(C.year,0,0);
+  else if(plan.yearOpacity>0){
+   // Change yarn in place, then release in the opposite order.
+   for(const c of C.threads)if(c.reveal<=plan.yearOpacity)
     drawYearCell(g,C.yarn,c,c.left,c.top,C.yarn.tileWidth);
-    g.restore();
-   }
-   g.globalAlpha=1;
   }
   return {canvas:C.canvas,phase:t<1.94?'shell':t<7.85?'knit year':t<30?'full-field ASCII fireworks':'planned source optical afterglow',sourceTime:frame.sourceTime,weights:v.weights,geometry:v.geometry,plan,sourceCoverage:coverage,fragmentCount:0,sourceFragments:C.fragments.length,particles,sourceCells:sourceCells.length,yearCells:C.yearCells,yearBounds:C.yearBounds,captured};
  }
