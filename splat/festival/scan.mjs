@@ -1,3 +1,5 @@
+import {classicRenderer} from './classic.mjs?v=solstice40';
+export async function scan(...args){const draw=await originalRenderer(...args);return args[1]?.rawDisplay?draw:classicRenderer(draw,'scan');}
 import '../engine/geometry-kernel.js?v=r5-35a195a294ac';
 import {points} from './decode.mjs';
 import {lightUniforms,roomLightGLSL,lightFrame,roomLooks} from '../engine/lighting.js';
@@ -31,7 +33,7 @@ function visibleRanges(chunks,eye,F,R,U,w,h,lensY){
   if(range&&range.first+range.count===c.first)range.count+=c.count;else{range={first:c.first,count:c.count};out.push(range);}
  }return {ranges:out,rows};
 }
-export async function scan(name,{fineRoom=false,reducedRoomCulling=false,density=null}={}){
+async function originalRenderer(name,{fineRoom=false,reducedRoomCulling=false,density=null}={}){
  const safe=new URLSearchParams(location.search).get('safe')==='1';
  if(name==='room'&&!safe&&fineRoom){try{return await (await import('./room-gaussian.mjs?v=solstice39b')).gaussianRoom({density});}catch(e){console.warn('Room Gaussian unavailable',e);}}
  const view=canvas(1,1);let g;

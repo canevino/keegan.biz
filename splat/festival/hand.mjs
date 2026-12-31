@@ -1,3 +1,5 @@
+import {classicRenderer} from './classic.mjs?v=solstice40';
+export async function loadHand(...args){const hand=await originalRenderer(...args);return {...hand,draw:classicRenderer(hand.draw,'hand')};}
 const SHA='8e1c0212dd4c78d290adf7485fe30418ad90230e62bd303937ab10ec66022cd3',W=640,H=432,P=7;
 const sourceOnly=false,build=()=>Object.assign(document.createElement('canvas'),{width:W,height:H});
 const roles=['130e20','3f2c56','b8644c','d59e60','f6d98e','f6edd6'],palette=roles.map(s=>[0,2,4].map(i=>parseInt(s.slice(i,i+2),16)));
@@ -6,7 +8,7 @@ const lerp=(a,b,s)=>a+(b-a)*s,norm=v=>{let n=Math.hypot(...v);return v.map(x=>x/
 export function distortionAmount(t){return t<=0||t>=26?0:Math.pow(Math.sin(Math.PI*t/26),1.45)}
 function viewProjection(t){const u=t/26,A=sourceOnly?0:distortionAmount(t),a=(-13+65*u)*Math.PI/180,look=[1.5*A,.3*A,0],pos=[16*Math.sin(a)+look[0],7+4*Math.sin(Math.PI*u)+look[1],16*Math.cos(a)],z=norm(pos.map((x,i)=>x-look[i])),x=norm(cross([0,1,0],z)),y=cross(z,x),r=(-12+39*u-16*A)*Math.PI/180,rx=x.map((v,i)=>v*Math.cos(r)+y[i]*Math.sin(r)),ry=y.map((v,i)=>v*Math.cos(r)-x[i]*Math.sin(r)),h=14.4-6.4*A,v=h*H/W,n=.1,f=100;
  return new Float32Array([2*rx[0]/h,2*ry[0]/v,-2*z[0]/(f-n),0,2*rx[1]/h,2*ry[1]/v,-2*z[1]/(f-n),0,2*rx[2]/h,2*ry[2]/v,-2*z[2]/(f-n),0,-2*dot(rx,pos)/h,-2*dot(ry,pos)/v,(2*dot(z,pos)-f-n)/(f-n),1])}
-export async function loadHand(){
+async function originalRenderer(){
  const resp=await fetch('/splat/real-source-study/hand-decoded.glb',{cache:'no-store'});if(!resp.ok)throw Error('source unavailable');const b=await resp.arrayBuffer(),actual=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(n=>n.toString(16).padStart(2,'0')).join('');if(actual!==SHA||b.byteLength!==5299540)throw Error('source hash mismatch');
  const d=new DataView(b),n=d.getUint32(12,true),q=JSON.parse(new TextDecoder().decode(b.slice(20,20+n))),bin=20+n+8;if(d.getUint32(0,true)!==0x46546c67||d.getUint32(4,true)!==2||q.meshes.length!==1)throw Error('invalid source');
  const raw=build();let gl;try{gl=raw.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:true,preserveDrawingBuffer:true});}catch{}if(!gl)return softwareHand(q,b,bin);

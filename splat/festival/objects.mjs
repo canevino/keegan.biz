@@ -1,3 +1,5 @@
+import {classicRenderer} from './classic.mjs?v=solstice40';
+export async function loadObject(...args){return classicRenderer(await originalRenderer(...args),'study');}
 import {prepareLegacyProjection,renderLegacyProjection} from "./legacy-study-projection.mjs?v=solstice33";
 import {wrapStudyComposition} from './study-composition.mjs?v=solstice38';
 import {createStudyLayer} from './study-optics.mjs?v=solstice33';
@@ -33,4 +35,4 @@ async function loadSourceObject(name){
  draw.dispose=()=>{studyLayer.dispose();lastFrame=frame=depth=pixels=null;c.width=c.height=1};return draw
 }
 
-export async function loadObject(name,options={}){if(name==='mansion'&&options.interiorPassage===true)return (await import('./mansion-interior.mjs?v=solstice34')).loadMansionInterior();return wrapStudyComposition(name,await loadSourceObject(name));}
+async function originalRenderer(name,options={}){if(name==='mansion'&&options.interiorPassage===true)return (await import('./mansion-interior.mjs?v=solstice34')).loadMansionInterior();return wrapStudyComposition(name,await loadSourceObject(name));}

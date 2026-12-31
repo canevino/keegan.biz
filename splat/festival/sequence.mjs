@@ -3,7 +3,7 @@ import {createNyeHost} from './nye-host.mjs?v=solstice39b';
 import {createBallProvider} from './ball-provider.mjs?v=solstice38';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import * as footage from '../nye-preview/assets/footage/footage-grid.mjs?v=solstice33';
-import {scan} from './scan.mjs?v=solstice39b';
+import {scan} from './scan.mjs?v=solstice40';
 import {roomQualityRequest,assessFineRoom,prewarmRequest,prepareWithFallback,hasPreparationTime} from './room-quality.mjs?v=solstice36';
 export async function prepare({prelude=false,budgetMs=Infinity,loadMode=null}={}){
  const started=performance.now(),remaining=()=>budgetMs===Infinity?Infinity:Math.max(0,budgetMs-(performance.now()-started));
@@ -11,7 +11,7 @@ export async function prepare({prelude=false,budgetMs=Infinity,loadMode=null}={}
  const attemptFine=request==='fine'&&hasPreparationTime(remaining(),12000)||request==='auto'&&hasPreparationTime(remaining(),30000);
  const density=[1,2,3].includes(+options.get('roomDensity'))?+options.get('roomDensity'):null;
  let roomScale=1,slowFrames=0,fastFrames=0;
- let [render]=await Promise.all([scan('room',{fineRoom:attemptFine,density,reducedRoomCulling:load==='reduced'}),ball.ensure(pw,ph),footage.loadFootage(0)]);
+ let [render]=await Promise.all([scan('room',{rawDisplay:true,fineRoom:attemptFine,density,reducedRoomCulling:load==='reduced'}),ball.ensure(pw,ph),footage.loadFootage(0)]);
  // Use the main player’s wall fold and room warp. Return to the exact
  // surveyed pose at capture so every burst origin matches its source.
  const roomFor=renderer=>({burstSource(w,h){
@@ -28,8 +28,8 @@ export async function prepare({prelude=false,budgetMs=Infinity,loadMode=null}={}
   const outcome=await assessFineRoom(async t=>{const start=performance.now(),f=probe.render(pw,ph,t);if(f.phase!=='countdown'||!f.canvas)throw Error('Room quality frame held');ctx.drawImage(f.canvas,0,0);const data=ctx.getImageData(0,0,pw,ph).data,ms=performance.now()-start;let alpha=0;for(let i=3;i<data.length;i+=4)if(data[i]>=250)alpha++;
    return {ms,coverage:alpha/(pw*ph),sourceMeanAlpha:f.roomOptics?.sourceWeight/f.roomOptics?.sourceGain,source:f.roomOptics?.camera?.renderer,sourceRows:render.sourceRows,seconds:f.roomOptics?.camera?.seconds,ballSeconds:f.ball?.roomKey};});
   probe.reset();quality={request,mode:outcome.accepted?'fine':'legacy',reason:outcome.reason,samples:outcome.samples};
-  if(!outcome.accepted){render.dispose?.();render=await scan('room',{fineRoom:false,reducedRoomCulling:load==='reduced'});}
- }else if(request==='auto'){quality={request,mode:'legacy',reason:attemptFine?'fine-source-unavailable':'deadline',samples:[]};if(render.gaussian){render.dispose?.();render=await scan('room',{fineRoom:false,reducedRoomCulling:load==='reduced'});}}
+  if(!outcome.accepted){render.dispose?.();render=await scan('room',{rawDisplay:true,fineRoom:false,reducedRoomCulling:load==='reduced'});}
+ }else if(request==='auto'){quality={request,mode:'legacy',reason:attemptFine?'fine-source-unavailable':'deadline',samples:[]};if(render.gaussian){render.dispose?.();render=await scan('room',{rawDisplay:true,fineRoom:false,reducedRoomCulling:load==='reduced'});}}
  if(request==='fine'&&!render.gaussian)quality.reason='fine-source-unavailable';
  const warmRequested=prewarmRequest(options,prelude);
  let warmDeadline=false;
@@ -50,7 +50,7 @@ export async function prepare({prelude=false,budgetMs=Infinity,loadMode=null}={}
  if(preludeReady){try{await ball.ensure(pw,ph);preludeReady=host.preparePrelude(pw,ph);}catch{preludeReady=false;}}
  // A fine context which cannot even prepare its genuine opening source is
  // rejected during loading, never at midnight. Retry the legacy source once.
- if(prelude===true&&!preludeReady&&render.gaussian&&hasPreparationTime(remaining(),5000)&&pw>=285&&ph>=220){host.reset();render.dispose?.();render=await scan('room',{fineRoom:false,reducedRoomCulling:load==='reduced'});quality.mode='legacy';quality.reason='fine-opening-failed';prepared=await prepareWithFallback(make,canWarm(),warm);host=prepared.host;try{preludeReady=hasPreparationTime(remaining(),5000)&&host.preparePrelude(pw,ph);}catch{preludeReady=false;}}
+ if(prelude===true&&!preludeReady&&render.gaussian&&hasPreparationTime(remaining(),5000)&&pw>=285&&ph>=220){host.reset();render.dispose?.();render=await scan('room',{rawDisplay:true,fineRoom:false,reducedRoomCulling:load==='reduced'});quality.mode='legacy';quality.reason='fine-opening-failed';prepared=await prepareWithFallback(make,canWarm(),warm);host=prepared.host;try{preludeReady=hasPreparationTime(remaining(),5000)&&host.preparePrelude(pw,ph);}catch{preludeReady=false;}}
  quality.sourceRows=render.sourceRows??null;quality.sourceStep=render.sourceStep??null;quality.load=load;quality.width=pw;quality.height=ph;if(load==='reduced'&&quality.mode==='legacy')quality.reason='reduced-load';quality.prewarm=prepared.prewarm;quality.prewarmReason=!prepared.prewarm&&warmDeadline?'deadline':prepared.reason;quality.prelude=preludeReady;
  const transparent=document.createElement('canvas');
  let changing=false,error=null,fallbackPending=null,fallbackAttempted=false;
@@ -73,7 +73,7 @@ export async function prepare({prelude=false,budgetMs=Infinity,loadMode=null}={}
    }
    return result.phase==='hold'?null:result.canvas;}
   catch(e){if(!render.gaussian||fallbackAttempted)throw e;fallbackAttempted=true;host.reset();try{render.dispose?.();}catch{}quality={...quality,reason:'fine-runtime-recovering',recovering:true};draw.roomQuality=Object.freeze(quality);
-   fallbackPending=scan('room',{fineRoom:false,reducedRoomCulling:load==='reduced'}).then(next=>{render=next;host=make(false);preludeReady=false;quality={...quality,sourceRows:null,sourceStep:null,mode:'legacy',reason:'fine-runtime-fallback',recovering:false,prewarm:false,prewarmReason:'runtime-fallback',prelude:false};draw.roomQuality=Object.freeze(quality);}).catch(err=>error=err).finally(()=>fallbackPending=null);return null;}
+   fallbackPending=scan('room',{rawDisplay:true,fineRoom:false,reducedRoomCulling:load==='reduced'}).then(next=>{render=next;host=make(false);preludeReady=false;quality={...quality,sourceRows:null,sourceStep:null,mode:'legacy',reason:'fine-runtime-fallback',recovering:false,prewarm:false,prewarmReason:'runtime-fallback',prelude:false};draw.roomQuality=Object.freeze(quality);}).catch(err=>error=err).finally(()=>fallbackPending=null);return null;}
 
  };draw.roomQuality=Object.freeze(quality);draw.dispose=()=>{host.reset();render.dispose?.();ball.dispose();};return draw;
 }
