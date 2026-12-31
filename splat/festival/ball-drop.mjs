@@ -27,10 +27,11 @@ export async function createBallDrop({loadImage=defaultImage,makeCanvas=makeDefa
    let b=bayer(Math.floor(x/2),Math.floor(y/2));for(let j=0;j<3;j++)di[i+j]=a?Math.floor(r[i+j]/255*4+b)*255/4:0;di[i+3]=a;}
   if(index<=18){const frame={raw:r,dither:di,ascii:di,sewn:di,mask,bbox,alpha16,roles:[],slots:[]};return frame}
   // ASCII source reconstruction: tone-sampled current support, no source pixel underlay.
-  wg.clearRect(0,0,S,S);wg.font='9px monospace';wg.textAlign='center';wg.textBaseline='middle';
+  wg.clearRect(0,0,S,S);wg.font='bold 9px monospace';wg.textAlign='center';wg.textBaseline='middle';
   for(let y=0;y<S;y+=9)for(let x=0;x<S;x+=6){let sum=0,n=0;for(let j=y;j<Math.min(S,y+9);j++)for(let i=x;i<Math.min(S,x+6);i++){let k=(j*S+i)*4,a=r[k+3]/255;sum+=a*lum(r[k],r[k+1],r[k+2]);n+=a}if(n<=.1)continue;
-   const l=sum/n/255,k=clamp(Math.round(Math.pow(l,.68)*(glyphs.length-1)),1,glyphs.length-1),c=Math.round(65+190*l);
-   wg.fillStyle='rgb(10,19,20)';wg.fillRect(x,y,6,9);wg.fillStyle='rgb('+Math.min(255,c+12)+','+Math.min(255,c+6)+','+Math.max(0,c-12)+')';wg.fillText(glyphs[k],x+3,y+4.5);}
+   const l=sum/n/255,k=clamp(Math.round(Math.pow(l,.60)*(glyphs.length-1)),1,glyphs.length-1),c=Math.round(108+132*l);
+   // Reconstruct actual dark/light football panels as two pigment ranges; no extra alpha or source geometry.
+   const paper=Math.round(16+104*Math.pow(l,1.18));wg.fillStyle='rgb('+paper+','+Math.min(255,paper+10)+','+Math.min(255,paper+7)+')';wg.fillRect(x,y,6,9);wg.fillStyle='rgb('+Math.min(255,c+12)+','+Math.min(255,c+6)+','+Math.max(0,c-12)+')';wg.fillText(glyphs[k],x+3,y+4.5);}
   const ascii=wg.getImageData(0,0,S,S).data;
   // Exact source alpha even where glyph ink is absent; dark paper reconstructed, not overlay.
   if(index<=34){const frame={raw:r,dither:di,ascii,sewn:ascii,mask,bbox,alpha16,roles:[],slots:[]};return frame}

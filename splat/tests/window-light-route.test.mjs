@@ -16,12 +16,16 @@ for(const source of ['routes','review-next1-routes']){
    const {marks:m}=plan,sign=reverse?-1:1;
    const pupil=plan.sample(m.pupilEnter),pane=plan.sample(m.windowCenter);
    assert.ok(distance(pupil.eye,[center[0]+x*c-y*s,center[1]+x*s+y*c,center[2]+z])<1e-6);
-   if(reverse&&nearWindowStudy){
-     // The guided reverse camera backs out while gradually turning toward the authentic portrait.
-     // It still has a retreat component at the precisely unchanged pupil position.
+   if(reverse){
+     // Both ordinary and guided reverse paths retain the pupil position and
+     // retreat component, then face the genuine portrait before external
+     // geometry leaves the field. The latter is the fixed black-frame point.
      const retreat=[-s*sign,c*sign,0],component=pupil.forward.reduce((v,x,i)=>v+x*retreat[i],0);
      assert.ok(component>0&&component<.4);
      assert.ok(Math.abs(Math.hypot(...pupil.forward)-1)<1e-6);
+     const f=plan.sample(m.pupilEnter+3),[ax,ay,az]=activeFace.aim;
+     const face=[center[0]+ax*c-ay*s,center[1]+ax*s+ay*c,center[2]+az],d=face.map((x,i)=>x-f.eye[i]),n=Math.hypot(...d);
+     assert.ok(f.forward.reduce((v,x,i)=>v+x*d[i]/n,0)>.995,'gaze must return to source portrait before exterior coverage vanishes');
    }else assert.ok(distance(pupil.forward,[-s*sign,c*sign,0])<1e-6);
    assert.ok(distance(local(pane),windowPane(side))<1e-6);
    assert.ok(distance(pane.forward,[0,sign,0])<1e-6);

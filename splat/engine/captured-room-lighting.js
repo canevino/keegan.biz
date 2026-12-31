@@ -20,3 +20,18 @@ export function capturedRoomLighting(frame,step,{verified=false,lighting=false,r
  const ambient=[a[0]+Math.max(0,.060-a[0])*w,a[1]];
  return {frame:{...frame,ambient},paneGrade:step.roomLight===1?w:0};
 }
+
+// Daylight conservation is separate from practical/window-night correction.
+// The active real rig must have both neutral window emitters dominant; its actual
+// crossfade gain smoothed, not inferred from a look name alone.
+export function capturedRoomDaylight(frame,step,{verified=false,lighting=false,roomOnly=false,safe=false,source=false,automatic=false,neutral=false}={}){
+ if(!verified||!lighting||!roomOnly||!safe||source||step?.sourceInspection||frame?.roomName!=='Overcast daylight')return 0;
+ const guided=step?.scene==='room'&&step.roomLight===14&&step.lightOnly===true&&step.clean===true&&!Object.keys(step).some(k=>!fields.has(k)&&present(step[k]));
+ if(!guided&&!(automatic&&neutral&&(!step||step.scene==='auto')))return 0;
+ const e=frame.room;if(!Array.isArray(e)||e.length!==32||!e.every(x=>Number.isFinite(x)&&x>=0))return 0;
+ const a=e[15],b=e[19],active=a+b,total=e.filter((x,i)=>i%4===3).reduce((s,v)=>s+v,0);
+ if(!(total>0&&active>0))return 0;
+ const chroma=Math.max(...[3,4].map(i=>{const rgb=e.slice(4*i,4*i+3);return Math.max(...rgb)-Math.min(...rgb);}));
+ const w=smooth(.25,2,a)*smooth(.25,2,b)*smooth(.85,.995,active/total)*(1-smooth(.13,.22,chroma));
+ return .70*w;
+}

@@ -17,8 +17,14 @@ export function createNightRoom(factory=()=>document.createElement('canvas')){
  const sw=small.width,sh=small.height,N=sw*sh,tone=new Float32Array(N),edges=new Float32Array(N),ink=rgb(palette[2]),gold=rgb(palette[3]);
  const at=(x,y)=>Math.max(0,Math.min(sh-1,y))*sw+Math.max(0,Math.min(sw-1,x));
  for(let k=0;k<N;k++)tone[k]=lum(raw[k*4],raw[k*4+1],raw[k*4+2])/255;
- const plate=smooth(5,28,elapsed)*.55,step=6;
- for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const k=y*sw+x,i=k*4,p=raw[i+3]/255,l=tone[k],dx=tone[at(x+1,y)]-tone[at(x-1,y)],dy=tone[at(x,y+1)]-tone[at(x,y-1)],edge=clamp(Math.hypot(dx,dy)*2.1),d=bayer(x,y)-.5,quant=clamp(Math.floor(l*step+.5+d*dither*.9)/step),light=Math.pow(l+(quant-l)*dither*.62,1.06),warm=clamp((raw[i]-raw[i+2])/96)*smooth(.12,.68,l)*.57;edges[k]=edge;for(let j=0;j<3;j++){const neutral=bg[j]+(ink[j]-bg[j])*light*.90,screen=neutral+(gold[j]-neutral)*warm,original=(raw[i+j]*[.83,.83,.86][j]+ink[j]*l*.10),pigment=original+(screen-original)*plate+edge*ink[j]*.045;a.data[i+j]=Math.round(bg[j]+(pigment-bg[j])*gain*p)}a.data[i+3]=255;sourceWeight+=gain*p;}
+ const plate=smooth(5,28,elapsed)*.55,step=6,nightExposure=1-smooth(38,55,elapsed);
+ for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const k=y*sw+x,i=k*4,p=raw[i+3]/255,l=tone[k],dx=tone[at(x+1,y)]-tone[at(x-1,y)],dy=tone[at(x,y+1)]-tone[at(x,y-1)],edge=clamp(Math.hypot(dx,dy)*2.1),d=bayer(x,y)-.5,quant=clamp(Math.floor(l*step+.5+d*dither*.9)/step),light=Math.pow(l+(quant-l)*dither*.62,1.06),warm=clamp((raw[i]-raw[i+2])/96)*smooth(.12,.68,l)*.57;edges[k]=edge;for(let j=0;j<3;j++){const neutral=bg[j]+(ink[j]-bg[j])*light*.90,screen=neutral+(gold[j]-neutral)*warm,original=(raw[i+j]*[.83,.83,.86][j]+ink[j]*l*.10),pigment=original+(screen-original)*plate+edge*ink[j]*.045;
+ // Source-tonal low-key exposure. Preserve honest deep shadow, selectively keep the
+ // captured warm practical surfaces and bright source edges instead of bleaching
+ // the entire room blue. Retire exactly before final source-to-year capture.
+ const lowKey=.22+.43*smooth(.18,.96,l)+.10*edge+.03*warm;
+ const print=bg[j]+(pigment-bg[j])*(1-nightExposure*(1-lowKey));
+ a.data[i+j]=Math.round(bg[j]+(print-bg[j])*gain*p)}a.data[i+3]=255;sourceWeight+=gain*p;}
 
  q.putImageData(a,0,0);g.imageSmoothingEnabled=true;g.drawImage(graded,0,0,w,h);
  // Actual source-luminance marks only; modest temporary optical treatment, not a constant random overlay.

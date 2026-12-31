@@ -3,7 +3,7 @@
 import {scan} from './scan.mjs?v=solstice20';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import {roomQualityRequest,assessDirectFineRoom} from './room-quality.mjs?v=solstice22';
-import {gardenBridge} from './materials.mjs?v=solstice22';
+import {gardenBridge} from './materials.mjs?v=solstice25';
 export const tapestryDuration=38;
 export function tapestryPhase(t){
  const u=Math.max(0,Math.min(1,t/tapestryDuration));
@@ -30,7 +30,7 @@ export async function createTapestryRehearsal(kind){
   quality={request,mode:result.accepted?'fine':'legacy',reason:result.reason,samples:result.samples};
   if(!result.accepted){render.dispose?.();render=await scan('room',{fineRoom:false});}
  }else if(request==='auto')quality.reason='fine-source-unavailable';
- const plan={id:kind==='room'?41001:41002,bridge:kind==='room'?'room-knit':'object-knit',bridgeSource:kind,gardenSeed:41,gardenCycle:0,gardenDwell:tapestryDuration,pressure:.48,thread:.7};
+ const plan={id:kind==='room'?41001:41002,bridge:kind==='room'?'room-knit':'object-knit',bridgeSource:kind,gardenSeed:kind==='room'?128:82,gardenCycle:0,gardenDwell:tapestryDuration,pressure:.48,thread:.7};
  let sourceKey='';
  function take(w,h,seconds,key){const r=renderSource(render,w,h,seconds);source.width=r.W;source.height=r.H;sx.fillStyle='#000';sx.fillRect(0,0,r.W,r.H);sx.drawImage(r.image,0,0,r.W,r.H);sourceKey=key;}
  // Materialize a genuine first source so later optional failures never need

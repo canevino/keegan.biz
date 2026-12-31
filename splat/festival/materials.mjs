@@ -3,7 +3,7 @@ import {motifRole} from '../../misc/stitch-watch.js';
 const factory=()=>document.createElement('canvas');
 export async function garden({waitForMedia=false}={}){
  const [{createStudy},{makeJerseyAtlas,jerseyGrid},{createGarden,fitViewport},{createBotanyEngine},{parseBotanicalGeometry,chartFromGeometry},{createPatterns},{loadWatchFrames,frameAt,centralSymbolRole}]=await Promise.all([
- import('../stitch-study/render.mjs'),import('../stitch-study/jersey-atlas.js'),import('./garden.mjs?v=solstice20'),import('../../misc/botany-engine.js'),import('../../misc/stitch-botany-chart.js'),import('../../misc/stitch-patterns.js'),import('../../misc/stitch-watch.js')]);
+ import('../stitch-study/render.mjs'),import('../stitch-study/jersey-atlas.js'),import('./garden.mjs?v=solstice24'),import('../../misc/botany-engine.js'),import('../../misc/stitch-botany-chart.js'),import('../../misc/stitch-patterns.js'),import('../../misc/stitch-watch.js')]);
  const image=new Image();image.src='/splat/stitch-study/source/old-j-raw.png';
  const chart=await (await fetch('/splat/stitch-study/source/chart.json')).json();await image.decode();
  const old=createStudy(image,chart,factory),deps={createBotanyEngine,parseBotanicalGeometry,chartFromGeometry,createPatterns,frameAt,centralSymbolRole,makeJerseyAtlas,jerseyGrid,media:null};
@@ -16,14 +16,39 @@ export async function garden({waitForMedia=false}={}){
   const frame=design.render(t,plan);draw.witness=frame.bridgeMask;return frame.canvas
  };return draw
 }
+
+// Reuse source-measured counted material only for a room/Ball bridge. The
+// existing local Jersey and ordinary stand-alone knit palette stay untouched.
+// Six actual source color representatives, including the deepest captured role.
+const yarnLuma=c=>.2126*c[0]+.7152*c[1]+.0722*c[2];
+const yarnCost=(a,b)=>{const r=a[0]-b[0],g=a[1]-b[1],q=a[2]-b[2],l=.2126*r+.7152*g+.0722*q;return .75*r*r+1.1*g*g+.65*q*q+1.4*l*l;};
+const yarnHex=c=>c.map(x=>Math.round(x).toString(16).padStart(2,'0')).join('');
+const yarnRGB=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));
+export function bridgeSourceYarns(bytes){
+ if(!(bytes instanceof Uint8ClampedArray)||bytes.length%4||bytes.length<64)return null;
+ const map=new Map();let support=0;
+ for(let i=0;i<bytes.length;i+=4){if(bytes[i+3]<128)continue;const rgb=[bytes[i],bytes[i+1],bytes[i+2]],key=(rgb[0]>>4)*256+(rgb[1]>>4)*16+(rgb[2]>>4);let b=map.get(key);if(!b)map.set(key,b={n:0,sum:[0,0,0],sample:rgb});b.n++;for(let j=0;j<3;j++)b.sum[j]+=rgb[j];support++;}
+ if(support<16||map.size<4)return null;
+ const points=[...map.values()].map(b=>({rgb:b.sum.map(x=>x/b.n),sample:b.sample,n:b.n})).sort((a,b)=>yarnLuma(a.rgb)-yarnLuma(b.rgb)||yarnHex(a.sample).localeCompare(yarnHex(b.sample)));
+ const count=Math.min(6,points.length),minSupport=Math.max(1,Math.floor(support*.001)),dark=points.find(p=>p.n>=minSupport)||points[0],means=[dark.rgb];
+ // Distance plus bounded population chooses real blue seams as well as the
+ // large neutral panels; a dark background cannot consume every role.
+ while(means.length<count){let selected=null,best=-1;for(const p of points){const gap=Math.min(...means.map(m=>yarnCost(p.rgb,m))),score=gap*Math.sqrt(Math.min(36,p.n));if(score>best){best=score;selected=p;}}if(!selected||best<=0)break;means.push(selected.rgb);}
+ if(means.length<4)return null;
+ for(let pass=0;pass<6;pass++){const sums=means.map(()=>[0,0,0,0]);for(const p of points){let k=0,best=Infinity;for(let j=0;j<means.length;j++){const d=yarnCost(p.rgb,means[j]);if(d<best){k=j;best=d;}}const w=Math.sqrt(p.n);for(let j=0;j<3;j++)sums[k][j]+=p.rgb[j]*w;sums[k][3]+=w;}for(let k=1;k<means.length;k++)if(sums[k][3]>0)means[k]=sums[k].slice(0,3).map(x=>x/sums[k][3]);}
+ // Snap each representative to an actual sampled source cell, not a guessed
+ // palette. Resolve any duplicate role without introducing a new color.
+ const out=[];for(const m of means.sort((a,b)=>yarnLuma(a)-yarnLuma(b))){let best=null,v=Infinity;for(const p of points){const h=yarnHex(p.sample);if(out.includes(h))continue;const d=yarnCost(p.sample,m);if(d<v){v=d;best=h;}}if(best)out.push(best);}
+ return out.length>=4&&out.length<=6?Object.freeze(out):null;
+}
 export async function knit(){
  const {makeJerseyAtlas}=await import('../stitch-study/jersey-atlas.js');
  const colors=['181333','402041','993839','eb7541','ffc958','ffedbd','629b86'],P=6,A=makeJerseyAtlas(P,colors);
  const mix=factory(),q=mix.getContext('2d',{willReadFrequently:true}),out=factory(),g=out.getContext('2d');
- let previousW,previousH;
+ let previousW,previousH,measuredOwner=null,measuredAtlas=null,measuredPalette=null,measuredRGB=null;
  const {createPatterns}=await import('../../misc/stitch-patterns.js');
  const patterns=createPatterns(()=>false),border=factory();
- return (t,w,h,source,plan)=>{
+ const draw=(t,w,h,source,plan)=>{
   const s=Math.min(1,730/Math.max(w,h)),W=Math.ceil(w*s/P),H=Math.ceil(h*s/(P*.75));
   if(mix.width!==W||mix.height!==H){mix.width=W;mix.height=H;out.width=W*P;out.height=H*P*.75}
   if(W!==previousW||H!==previousH){
@@ -38,16 +63,21 @@ export async function knit(){
    }
   }
   q.drawImage(source,0,0,W,H);const a=q.getImageData(0,0,W,H).data;
-  g.fillStyle='#181333';g.fillRect(0,0,out.width,out.height);
+  const bridged=['room-knit','object-knit'].includes(plan.bridge),owner=plan.bridgePaletteOwner??plan.id;
+  if(bridged&&owner!==measuredOwner){measuredOwner=owner;measuredPalette=null;measuredAtlas=null;measuredRGB=null;}
+  if(bridged&&!measuredAtlas){const pal=bridgeSourceYarns(a);if(!pal)return source;measuredPalette=pal;measuredRGB=pal.map(yarnRGB);measuredAtlas=makeJerseyAtlas(P,pal);}
+  const atlas=bridged?measuredAtlas:A;
+  g.fillStyle=bridged?'#'+measuredPalette[0]:'#181333';g.fillRect(0,0,out.width,out.height);
   for(let j=H-1;j>=0;j--)for(let i=W-1;i>=0;i--){
    const k=(j*W+i)*4,L=(a[k]*.32+a[k+1]*.56+a[k+2]*.12)/255;
-   const role=Math.min(5,Math.floor(.32+L*(6+.7*(plan.pressure||0))));
+   let role=Math.min(5,Math.floor(.32+L*(6+.7*(plan.pressure||0))));
+   if(bridged){const rgb=[a[k],a[k+1],a[k+2]];let best=Infinity;for(let n=0;n<measuredRGB.length;n++){const d=yarnCost(rgb,measuredRGB[n]);if(d<best){best=d;role=n;}}}
    if(role===0)continue;
-   g.drawImage(A.canvas,1+((i*7+j*3)%6)*A.stride,1+role*A.stride,A.tileWidth,A.tileWidth,i*P-P/2,j*P*.75-P/2,A.tileWidth,A.tileWidth)
+   g.drawImage(atlas.canvas,1+((i*7+j*3)%6)*atlas.stride,1+role*atlas.stride,atlas.tileWidth,atlas.tileWidth,i*P-P/2,j*P*.75-P/2,atlas.tileWidth,atlas.tileWidth)
   }
   if(!plan.bridge){g.globalAlpha=.65+.35*(plan.thread||0);g.drawImage(border,0,0);g.globalAlpha=1;}
-  return out
- }
+  draw.yarns=bridged?measuredPalette:null;return out
+ };return draw
 }
 // The garden comes from an actual counted scan, not an unrelated full-frame
 // overlay. Its cells take over in a stable source-tone/field order, then the
@@ -73,7 +103,15 @@ export async function gardenBridge(){
   const W=scan.width,H=scan.height;
   if(out.width!==W||out.height!==H){out.width=W;out.height=H;plate.width=W;plate.height=H}
   g.clearRect(0,0,W,H);g.globalAlpha=1;
-  if(phase.field<=.001){g.drawImage(source,0,0,W,H);g.globalAlpha=phase.knit;g.drawImage(scan,0,0);g.globalAlpha=1;return out}
+  if(phase.field<=.001){
+   // Re-knit the current projection in locally travelling counted cells,
+   // not a full-screen alpha fade. Group equal yarn arrival weights to keep
+   // the source and knit pass bounded; off/fully woven endpoints stay exact.
+   g.drawImage(source,0,0,W,H);const cols=Math.ceil(W/6),rows=Math.ceil(H/4.5);sample.width=cols;sample.height=rows;s.drawImage(source,0,0,cols,rows);const d=s.getImageData(0,0,cols,rows).data,bins=Array.from({length:13},()=>[]);
+   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const k=(y*cols+x)*4,l=(.32*d[k]+.56*d[k+1]+.12*d[k+2])/255,threshold=.19+.56*(.52*l+.25*(.5+.5*Math.sin(x*.088+y*.047))+.23*(.5+.5*Math.cos(y*.10-x*.051))),a=Math.round(12*ease((phase.knit-threshold+.20)/.40));if(a)bins[a].push([x,y]);}
+   for(let a=1;a<=12;a++)if(bins[a].length){g.save();g.globalAlpha=a/12;g.beginPath();for(const [x,y] of bins[a]){const x0=x*6,x1=Math.min(W,(x+1)*6),y0=Math.round(y*4.5),y1=Math.min(H,Math.round((y+1)*4.5));g.rect(x0,y0,x1-x0,y1-y0)}g.clip();g.drawImage(scan,0,0);g.restore();}
+   return out
+  }
   g.drawImage(scan,0,0);p.clearRect(0,0,W,H);p.drawImage(field,0,0,W,H);
   const A=g.getImageData(0,0,W,H),B=p.getImageData(0,0,W,H),cols=Math.ceil(W/6),rows=Math.ceil(H/4.5);
   sample.width=cols;sample.height=rows;s.drawImage(source,0,0,cols,rows);
@@ -107,7 +145,7 @@ export function createMaterials(){
  const layer=factory(),g=layer.getContext('2d'),loaded=new Map();
  layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none';
  document.getElementById('stage').append(layer);
- const failed=new WeakSet();let ticket=0,active=null,age=-1,previous=null,objects=[],model=null,currentDraw=null,admitAge=null,bridgeStamp=null,baseOpacity=0;
+ const failed=new WeakSet();let ticket=0,active=null,age=-1,previous=null,objects=[],model=null,currentDraw=null,admitAge=null,bridgeStamp=null,baseOpacity=0,bridgeSerial=0;
  // Metadata only. A missing optional catalogue must leave the three local scenes intact.
  import('./objects.mjs?v=solstice22').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
  function hide(){
@@ -143,7 +181,7 @@ export function createMaterials(){
   if(admission&&admitAge===null){
    if(!Number.isFinite(plan.age)||!Number.isFinite(plan.length)||!Number.isFinite(entry)||entry<=0||plan.length-plan.age<Math.max(2*entry+4,plan.length*.70)){failed.add(plan);hide();return}
    admitAge=plan.age;
-   if(bridged)bridgeStamp={...visualSource};
+   if(bridged){bridgeStamp={...visualSource};bridgeSerial++;}
   }
   if(bridgeStamp&&!sameBridgeSource(plan,bridgeStamp,visualSource)){failed.add(plan);hide();return}
   if(bridgeStamp)bridgeStamp.seq=visualSource.seq;
@@ -151,7 +189,7 @@ export function createMaterials(){
   try{
    const visibleProgress=admission?Math.max(0,Math.min(1,(plan.age-admitAge)/(plan.length-admitAge))):u;
    const t=name==='tapestry'?64*((plan.gardenCycle||0)+visibleProgress):26*visibleProgress;
-   const im=draw(t,innerWidth,innerHeight,source,bridged?{...plan,materialProgress:visibleProgress}:plan);
+   const im=draw(t,innerWidth,innerHeight,source,bridged?{...plan,materialProgress:visibleProgress,bridgePaletteOwner:bridgeSerial}:plan);
    const w=Math.round(innerWidth*Math.min(1,960/Math.max(innerWidth,innerHeight))),h=Math.round(w*innerHeight/innerWidth);
    if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h}
    g.fillStyle='#0a0907';g.fillRect(0,0,w,h);

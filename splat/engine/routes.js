@@ -70,11 +70,11 @@ export function createPassagePlan(variant,side,start){
    const pupilV=mul(sub(outerEye,innerEye),1/5.6);
    append('Turn toward pupil',5.3,innerEye,out,{angle:57,endVelocity:pupilV});
    marks.pupilEnter=time+5.6*(.40/1.22);
-   append('Leave through pupil',5.6,outerEye,out,{angle:56,endVelocity:pupilV,
-     controls:[add(innerEye,mul(sub(outerEye,innerEye),1/3)),add(innerEye,mul(sub(outerEye,innerEye),2/3))]});
+   append('Leave through pupil',5.6,outerEye,unit(sub(face,outerEye)),{angle:56,endVelocity:pupilV,
+     controls:[add(innerEye,mul(sub(outerEye,innerEye),1/3)),add(innerEye,mul(sub(outerEye,innerEye),2/3))],gazeCurve:(u,q,pos)=>mixGaze(out,unit(sub(face,pos)),smooth(u/.82))});
    marks.exit=time;
    const finish=world([sign*.42,-3.25,.18]);
-   append('Turn back to portrait',7.6,finish,unit(sub(face,finish)),{scene:HEAD,angle:49});
+   append('Turn back to portrait',7.6,finish,unit(sub(face,finish)),{scene:HEAD,angle:49,gazeCurve:(u,q,pos)=>unit(sub(face,pos))});
    return {variant,side,kind:'head',duration:time,segments,marks,pose:{rotation:R,offset},startScale,
      finalLayout:HEAD.slice(),prewarm:false,sample(age){const t=clamp(age/time)*time,seg=segments.find(x=>t<x.t1)||segments.at(-1);
        return {...seg.sample(clamp((t-seg.t0)/(seg.t1-seg.t0))),age:t,done:t>=time,progress:t/time,
@@ -91,7 +91,7 @@ export function createPassagePlan(variant,side,start){
    const innerEar=world([ear[0]*.48,ear[1],ear[2]]),outside=world([ear[0]*1.70,ear[1],ear[2]]),earVel=mul(sub(outside,innerEar),1/5.4);
    append('Turn within head',5,innerEar,across,{endVelocity:earVel,angle:61});
    marks.earCenter=time+5.4*(.52/1.22);
-   append('Through ear',5.4,outside,unit(sub(world(activeFace.aim),outside)),{endVelocity:earVel,controls:[add(innerEar,mul(sub(outside,innerEar),1/3)),add(innerEar,mul(sub(outside,innerEar),2/3))],angle:56,gazeCurve:(u,q,pos)=>mixGaze(across,unit(sub(world(activeFace.aim),pos)),smooth((u-.42)/.58))});
+   append('Through ear',5.4,outside,unit(sub(world(activeFace.aim),outside)),{endVelocity:earVel,controls:[add(innerEar,mul(sub(outside,innerEar),1/3)),add(innerEar,mul(sub(outside,innerEar),2/3))],angle:56,gazeCurve:(u,q,pos)=>mixGaze(across,unit(sub(world(activeFace.aim),pos)),smooth(u/.72))});
    marks.exit=time;
    const focus=world(activeFace.aim),portrait=world([sign*.38,-3.0,.18]),sideFront=world([sign*2.15,-1.05,.34]),sideHigh=world([sign*1.72,-2.05,.52]);
    append('Immediate turn back to FACE J',5.2,sideFront,unit(sub(focus,sideFront)),{endVelocity:mul(unit(sub(sideHigh,sideFront)),.13),angle:54,gazeCurve:(u,q,pos)=>unit(sub(focus,pos))});
@@ -181,7 +181,7 @@ function reverseWindow(side,start){
    const retreat=mul(f.forward,-1),look=unit(sub(face,f.eye));
    // Guided near-window review: turn while backing out, before the exterior view has no source coverage.
    // Pane gaze and all positions, scales, timings and endpoints remain exactly the same.
-   const forward=mixGaze(retreat,look,soft(start.nearWindowStudy===true?(crossing+6-f.age)/10:(crossing-.65-f.age)/6));
+   const forward=mixGaze(retreat,look,soft((crossing+6-f.age)/10));
    return {...f,forward,aim:add(f.eye,mul(forward,2)),kind:f.values[3]>.50?'head':'room',targetKind:'head'};
  };
  const revFirst=reversed(last),revLast=reversed(fwd.sample(0)),look=unit(sub(face,front));
@@ -236,7 +236,7 @@ export function rhythmicEyePlan(side,start,{period=.5,meter=4,cycles=2,phase=0}=
 
 // Measured from the converted V33 capture: TV black panel near X=-.72, Y=-2.30,
 // Z=1.28; rug/floor near Z=.31. Real scan geometry emerges through the plane.
-export const roomSurfaces={tv:{point:[-.72,-2.253,1.28],normal:[0,1,0],radius:.26,view:[-.70,-.72,1.54]},floor:{point:[-.60,-.62,.325],normal:[0,0,1],radius:.30,view:[-.63,.62,1.44]},table:{point:[-.65,-.55,.775],normal:[0,0,1],radius:.19,view:[-.78,.52,1.42]},rearFurniture:{point:[-.65,.85,.95],normal:[0,-1,0],radius:.18,view:[-.65,-.58,1.45]},windowWall:{point:[-2.35,-2.85,2.02],normal:[0,1,0],radius:.18,view:[-1.90,-1.28,1.72]}};
+export const roomSurfaces={tv:{point:[-.72,-2.253,1.28],normal:[0,1,0],radius:.26,view:[-.70,-.72,1.54]},floor:{point:[.10,-.85,.325],normal:[0,0,1],radius:.30,view:[.08,.62,1.44]},table:{point:[-.65,-.55,.775],normal:[0,0,1],radius:.19,view:[-.78,.52,1.42]},rearFurniture:{point:[-.65,.85,.95],normal:[0,-1,0],radius:.18,view:[-.65,-.58,1.45]},windowWall:{point:[-2.35,-2.85,2.02],normal:[0,1,0],radius:.18,view:[-1.90,-1.28,1.72]}};
 export function surfacePlan(variant,start){
  const surface=roomSurfaces[variant]||roomSurfaces.tv,{normal,radius,view}=surface;
  const style=start.surfaceStyle||[.5,.5,.5],margin=variant==='table'||variant==='rearFurniture'||variant==='windowWall'?.065:variant==='floor'?.20:.12;

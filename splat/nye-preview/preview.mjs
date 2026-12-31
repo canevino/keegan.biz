@@ -1,4 +1,4 @@
-import {createNyeHost} from './nye-host.mjs?v=r5-93d442213725';import {createBallProvider} from './ball-provider.mjs?v=r5-c192223b8490';import * as footage from './assets/footage/footage-grid.mjs';import {loadChairArc as loadRoom} from './assets/room-arc/room-arc-provider.mjs';
+import {createNyeHost} from './nye-host.mjs?v=solstice23';import {createBallProvider} from './ball-provider.mjs?v=r5-c192223b8490';import * as footage from './assets/footage/footage-grid.mjs';import {loadChairArc as loadRoom} from './assets/room-arc/room-arc-provider.mjs';
 import {mountLocalRehearsalAudio} from './local-rehearsal-audio.mjs?v=r5-c192223b8490';
 const $=id=>document.getElementById(id),canvas=$('view'),ctx=canvas.getContext('2d');const localAudio=mountLocalRehearsalAudio($('controls'));let audioRunKey=0;let ballProvider=null,studio=createNyeHost({}),t=-60,playing=false,raf=0,anchor=0,start=0,serial=0,lastPaint=-Infinity,ready=false,loading=false,assetError=null;
 function mode(){return $('mode').value}function end(){return mode()==='procedural'?18:168.2}

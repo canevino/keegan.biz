@@ -1,19 +1,19 @@
-import {createNyeHost} from './nye-host.mjs?v=solstice22';
-import {createBallProvider} from './ball-provider.mjs?v=solstice22';
+import {renderLoadMode,nyeRenderSize} from '../engine/root-quality.mjs?v=solstice28';
+import {createNyeHost} from './nye-host.mjs?v=solstice28';
+import {createBallProvider} from './ball-provider.mjs?v=solstice23';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import * as footage from '../nye-preview/assets/footage/footage-grid.mjs';
 import {scan} from './scan.mjs?v=solstice20';
 import {roomQualityRequest,assessFineRoom,prewarmRequest,prepareWithFallback,hasPreparationTime} from './room-quality.mjs?v=solstice22';
-export async function prepare({prelude=false,budgetMs=Infinity}={}){
+export async function prepare({prelude=false,budgetMs=Infinity,loadMode=null}={}){
  const started=performance.now(),remaining=()=>budgetMs===Infinity?Infinity:Math.max(0,budgetMs-(performance.now()-started));
- const options=new URLSearchParams(location.search),request=roomQualityRequest(options,prelude),ball=createBallProvider();
+ const options=new URLSearchParams(location.search),load=loadMode??renderLoadMode(options),requestedRoom=roomQualityRequest(options,prelude),request=load==='reduced'&&requestedRoom!=='safe'?'legacy':requestedRoom,ball=createBallProvider(),[pw,ph]=nyeRenderSize(innerWidth,innerHeight,load);
  const attemptFine=request==='fine'||request==='auto'&&hasPreparationTime(remaining(),30000);
- let [render]=await Promise.all([scan('room',{fineRoom:attemptFine}),ball.ensure(innerWidth,innerHeight),footage.loadFootage(0)]);
+ let [render]=await Promise.all([scan('room',{fineRoom:attemptFine}),ball.ensure(pw,ph),footage.loadFootage(0)]);
  const roomFor=renderer=>({get(w,h,t){
   const c=cameraAt(t,w>=h?'desktop':'portrait');
-  const rh=renderer.gaussian?Math.min(Math.round(h*.64),600,Math.round(900*h/w)):Math.min(c.h/2,Math.round(900*h/w)),rw=Math.round(rh*w/h);return {image:renderer(rw,rh,c.eye,c.forward,60),receipt:{seconds:t,renderer:renderer.gaussian?'source-gaussian':'legacy-source'}}
+  const baseHeight=renderer.gaussian?Math.min(Math.round(h*.64),600,Math.round(900*h/w)):Math.min(c.h/2,Math.round(900*h/w)),rh=load==='reduced'?Math.max(72,Math.min(baseHeight,Math.round(h*.34),240)):baseHeight,rw=Math.round(rh*w/h);return {image:renderer(rw,rh,c.eye,c.forward,60),receipt:{seconds:t,renderer:renderer.gaussian?'source-gaussian':'legacy-source',width:rw,height:rh}}
  }});
- const scale=Math.min(1,1120/Math.max(innerWidth,innerHeight)),pw=Math.round(innerWidth*scale),ph=Math.round(innerHeight*scale);
  let quality={request,mode:render.gaussian?'fine':'legacy',reason:request==='fine'?'explicit-source-study':request==='safe'?'safe-mode':'legacy-request',samples:[]};
  if(request==='auto'&&render.gaussian&&pw>=285&&ph>=220){
   await ball.ensure(pw,ph);const probe=createNyeHost({ball,footage,room:roomFor(render)}),check=document.createElement('canvas');check.width=pw;check.height=ph;const ctx=check.getContext('2d',{willReadFrequently:true});
@@ -32,12 +32,12 @@ export async function prepare({prelude=false,budgetMs=Infinity}={}){
  // A fine context which cannot even prepare its genuine opening source is
  // rejected during loading, never at midnight. Retry the legacy source once.
  if(prelude===true&&!preludeReady&&render.gaussian&&hasPreparationTime(remaining(),5000)&&pw>=285&&ph>=220){host.reset();render.dispose?.();render=await scan('room',{fineRoom:false});quality.mode='legacy';quality.reason='fine-opening-failed';prepared=await prepareWithFallback(make,prewarmEnabled,warm);host=prepared.host;try{preludeReady=host.preparePrelude(pw,ph);}catch{preludeReady=false;}}
- quality.prewarm=prepared.prewarm;quality.prewarmReason=warmRequested&&!prewarmEnabled?'deadline':prepared.reason;quality.prelude=preludeReady;
+ quality.load=load;quality.width=pw;quality.height=ph;if(load==='reduced'&&quality.mode==='legacy')quality.reason='reduced-load';quality.prewarm=prepared.prewarm;quality.prewarmReason=warmRequested&&!prewarmEnabled?'deadline':prepared.reason;quality.prelude=preludeReady;
  const transparent=document.createElement('canvas');
  let changing=false,error=null,fallbackPending=null,fallbackAttempted=false;
  const draw=t=>{
   if(error)throw error;if(fallbackPending)return null;
-  const scale=Math.min(1,1120/Math.max(innerWidth,innerHeight)),w=Math.round(innerWidth*scale),h=Math.round(innerHeight*scale);
+  const [w,h]=nyeRenderSize(innerWidth,innerHeight,load);
   if(w<285||h<220)return null;
   if(!ball.ready(w,h)){
    if(!changing){changing=true;ball.ensure(w,h).catch(e=>error=e).finally(()=>changing=false)}
@@ -48,5 +48,5 @@ export async function prepare({prelude=false,budgetMs=Infinity}={}){
   catch(e){if(!render.gaussian||fallbackAttempted)throw e;fallbackAttempted=true;host.reset();try{render.dispose?.();}catch{}quality={...quality,reason:'fine-runtime-recovering',recovering:true};draw.roomQuality=Object.freeze(quality);
    fallbackPending=scan('room',{fineRoom:false}).then(next=>{render=next;host=make(false);preludeReady=false;quality={...quality,mode:'legacy',reason:'fine-runtime-fallback',recovering:false,prewarm:false,prewarmReason:'runtime-fallback',prelude:false};draw.roomQuality=Object.freeze(quality);}).catch(err=>error=err).finally(()=>fallbackPending=null);return null;}
 
- };draw.roomQuality=Object.freeze(quality);return draw;
+ };draw.roomQuality=Object.freeze(quality);draw.dispose=()=>{host.reset();render.dispose?.();};return draw;
 }

@@ -1,4 +1,4 @@
-import {rootFallbackURL} from './engine/root-fallback-policy.mjs?v=solstice22';
+import {rootFallbackURL} from './engine/root-fallback-policy.mjs?v=solstice28';
 const params=new URLSearchParams(location.search);
 const safe=params.get('safe')==='1';
 // Only the public, automatic player may switch modes. Keep explicit full
@@ -10,9 +10,9 @@ function recoverWindowsImport(){
  return true;
 }
 if(safe){
- try{(await import('./festival/compatible.mjs?v=solstice22')).start()}
+ try{(await import('./festival/compatible.mjs?v=solstice28')).start()}
  catch(e){console.error(e);document.body.classList.remove('compatible');document.getElementById('loadText').textContent='Player unavailable. Reload to try again.'}
 }else{
- try{await import('./engine/scene.js?v=solstice22')}
+ try{await import('./engine/scene.js?v=solstice28')}
  catch(e){console.error(e);if(!recoverWindowsImport())document.getElementById('loadText').textContent='Full player unavailable. Choose Lightweight player.'}
 }

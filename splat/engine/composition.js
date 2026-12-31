@@ -362,7 +362,12 @@ export function createCompositionDirector(random = Math.random) {
       cue=cueKey=scheduled=cueDeferralDeadline=null;
       if(current?.material){current=null;rest=1.4}
     }
-    clock+=dt;rememberCue(input);if(!cue)scheduled=cueDeferralDeadline=null;
+    clock+=dt;
+    // A re-anchored transport sample is not an audible cue. The score may
+    // report a same-time major event while initializing its new timeline;
+    // never carry it into the next presentable frame as a stale structural
+    // nomination. Fresh subsequent events keep their ordinary admission.
+    if(!input.jump)rememberCue(input);if(!cue)scheduled=cueDeferralDeadline=null;
     if(lastScene!==input.scene){lastScene=input.scene;sceneAge=0;}else sceneAge+=dt;
     const seen=input.abstract>.30?'abstract':input.layers>.25||['portrait','interior'].includes(input.scene)?'layered':input.scene==='room'?'architecture':'portrait';
     // Use rolling exposure, not lifetime totals. Long previous tracks cannot starve new compositions.

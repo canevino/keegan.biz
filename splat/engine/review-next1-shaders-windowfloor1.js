@@ -56,7 +56,11 @@ void renderObject(uint id,int k,vec4 pp,uvec4 a){
    float response=(a.w&255u)==12u?bandLamps.w:bandLamps.y;
    rgb+=mix(ink,vec3(1.,.62,.28),.32)*(.12*response+.08*bandLamps.z*edge)*(1.-h)*relightBlend;
  }
- float pigmentFloor=spongeNaturalAuto&&(a.w&255u)==14u?.70:0.;float nw=max(neutralGrade,pigmentFloor)*(1.-smoothstep(.08,.60,h));color=vec4(sourceInspection?objectSource:mix(clamp(rgb,0.,1.)*arrivalExposure,neutralPigment(objectSource,neutralLight),nw),alpha);
+ float pigmentFloor=spongeNaturalAuto&&(a.w&255u)==14u?.70:0.;float nw=max(neutralGrade,pigmentFloor)*(1.-smoothstep(.08,.60,h));vec3 outPigment=sourceInspection?objectSource:mix(clamp(rgb,0.,1.)*arrivalExposure,neutralPigment(objectSource,neutralLight),nw);
+ // Apply the verified source-coordinate highlight trim only to intact automatic SpongeBob.
+ // Keep source inspection, deliberate/manual palette, dissolved shape and other objects exactly as before.
+ if(!sourceInspection&&spongeNaturalAuto&&(a.w&255u)==14u)outPigment*=mix(1.,spongeLabelGain(pp.xyz,objectSource),1.-smoothstep(.002,.08,h));
+ color=vec4(outPigment,alpha);
 }
 // Measured front-wall aperture masks, in original scan coordinates. Exclude sash/mullions.
 float edgeBox(float x,float lo,float hi){return smoothstep(lo,lo+.018,x)*(1.-smoothstep(hi-.018,hi,x));}

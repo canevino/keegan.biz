@@ -1,5 +1,6 @@
+import {renderLoadMode,setRenderLoadMode} from '../engine/root-quality.mjs?v=solstice28';
 import {objectNames,loadObject} from './objects.mjs?v=solstice22';
-import {garden,knit} from './materials.mjs?v=solstice22';
+import {garden,knit} from './materials.mjs?v=solstice25';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import {roomLooks} from '../engine/lighting.js?v=solstice11';
 const $=s=>document.getElementById(s),menu=$('scene'),seek=$('seek'),light=$('light'),note=$('note'),c=$('canvas'),g=c.getContext('2d');
@@ -22,8 +23,9 @@ window.onresize=()=>dirty=true;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('clean');if(e.code==='Space'&&!nye&&e.target===document.body){e.preventDefault();toggle()}});
 async function setup(){
  if(nye){
+  const load=$('renderLoad');load.hidden=false;load.value=renderLoadMode(params);load.onchange=()=>{history.replaceState(null,'',setRenderLoadMode(load.value));note.textContent=load.value==='reduced'?'Reduced: smaller buffers and legacy room.':'Automatic load.';};
   for(const id of ['pause','seek','elapsed','next'])$(id).hidden=true;
-  const {install}=await import('./player.mjs?v=solstice22');
+  const {install}=await import('./player.mjs?v=solstice28');
   const [{yearTargetCells},{makeJerseyAtlas},{yearPalette}]=await Promise.all([import('./numerals.mjs?v=solstice22'),import('../nye-preview/jersey-atlas.js'),import('../nye-preview/night-palette.mjs')]);
   function poster(){
    const w=c.width=Math.max(420,Math.min(1440,innerWidth)),h=c.height=Math.max(340,Math.round(w*innerHeight/innerWidth));
@@ -38,7 +40,7 @@ async function setup(){
   return
  }
  let draw,phaseAt=null;
- if(sourceTapestry){const {createTapestryRehearsal,tapestryPhase}=await import('./tapestry-rehearsal.mjs?v=solstice22');draw=await createTapestryRehearsal(name==='room-tapestry'?'room':'ball');phaseAt=tapestryPhase;}
+ if(sourceTapestry){const {createTapestryRehearsal,tapestryPhase}=await import('./tapestry-rehearsal.mjs?v=solstice25');draw=await createTapestryRehearsal(name==='room-tapestry'?'room':'ball');phaseAt=tapestryPhase;}
  else if(objectNames.includes(name))draw=await loadObject(name,{interiorPassage:mansionInterior});
  else if(name==='hand'){const hand=await (await import('./hand.mjs')).loadHand();draw=t=>hand.draw(t)}
  else if(name==='tapestry')draw=await garden();

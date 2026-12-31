@@ -23,11 +23,17 @@ ${lightUniforms}
 ${roomLightGLSL}
 ${surfaceLightGLSL}
 uniform vec4 objectPos[4],objectStyle[4],objectInfo[4];uniform mat3 objectMatrix[4];uniform vec2 objectFaceFade;
-uniform float neutralGrade;uniform float roomWindowPaneGrade;
+uniform float neutralGrade;uniform float roomWindowPaneGrade;uniform float capturedRoomDaylight;
 uniform vec4 objectDensityGain;
 uniform float headNaturalGrade;
 uniform float guidedRoomAdditive;
 uniform bool spongeNaturalAuto;
+// Existing source-local measured bright-label mask; normal automatic SpongeBob only.
+float spongeLabelGain(vec3 p,vec3 captured){
+ float az=atan(p.y,p.x),mask=smoothstep(-.435,-.39,p.z)*(1.-smoothstep(-.237,-.19,p.z))*smoothstep(-2.05,-1.82,az)*(1.-smoothstep(-.83,-.55,az));
+ float l=dot(captured,vec3(.2126,.7152,.0722)),chroma=max(captured.r,max(captured.g,captured.b))-min(captured.r,min(captured.g,captured.b));
+ return 1.-.23*mask*smoothstep(.62,.89,l)*(1.-smoothstep(.20,.43,chroma));
+}
 vec3 neutralPigment(vec3 src,vec3 irradiance){float gain=relightEnabled?clamp(sqrt(max(0.,dot(irradiance,vec3(.2126,.7152,.0722)))),.55,1.18):1.;return src*min(gain,1./max(.000001,max(src.r,max(src.g,src.b))));}
 vec3 naturalHeadPigment(vec3 src,vec3 irradiance,float confidence){
  float l=max(0.,dot(irradiance,vec3(.2126,.7152,.0722)));
@@ -40,7 +46,11 @@ void renderObject(uint id,int k,vec4 pp,uvec4 a){
  vec3 q=bytes(a.z)/127.5-1.;float w=sqrt(max(0.,1.-dot(q,q)));float qn=max(.001,length(vec4(q,w)));q/=qn;w/=qn;vec3 sc=exp(bytes(a.y)/16.-10.)*op.w;sc*=mix(clamp(pow(1./max(.08,oi.y),.34),1.,2.4),.65,h);vec3 aq=M*J*rotateQ(vec3(sc.x,0,0),q,w),bq=M*J*rotateQ(vec3(0,sc.y,0),q,w),cq=M*J*rotateQ(vec3(0,0,sc.z),q,w);vec2 A=jac(view(aq),v),B=jac(view(bq),v),D=jac(view(cq),v);float xx=dot(vec3(A.x,B.x,D.x),vec3(A.x,B.x,D.x))+.27,yy=dot(vec3(A.y,B.y,D.y),vec3(A.y,B.y,D.y))+.27,xy=A.x*A.y+B.x*B.y+D.x*D.y;float mid=(xx+yy)*.5,rad=sqrt(max(0.,(xx-yy)*(xx-yy)*.25+xy*xy));float l1=max(.27,mid+rad),l2=max(.27,mid-rad);vec2 axis=abs(xy)>.00001?normalize(vec2(l1-yy,xy)):(xx>=yy?vec2(1,0):vec2(0,1));vec2 ortho=vec2(-axis.y,axis.x);vec2 corner=vec2((gl_VertexID&1)==0?-1.:1.,(gl_VertexID&2)==0?-1.:1.);float cap=min(80.*qualityScale,viewport.y*.24);vec2 pixel=focal*v.xy/v.z+corner.x*axis*min(cap,3.*sqrt(l1))+corner.y*ortho*min(cap,3.*sqrt(l2));gl_Position=vec4(pixel*2./viewport,0.,1.);coord=corner*3.;
  vec3 rgb=clamp(vec3(.5)+(bytes(a.x)/255.-.5)*(.2820948/.15),0.,1.);vec3 objectSource=rgb;vec3 neutralLight=vec3(1.);if(!sourceInspection&&useSh&&h<.35){uvec4 sh=texelFetch(shTex,ivec2(int(id)%texWidth,int(id)/texWidth),0);if(sh.w!=0u){vec3 d=normalize(inverse(M)*(p-eye));vec3 x=(bytes(sh.x)-128.)/128.,y=(bytes(sh.y)-128.)/128.,z=(bytes(sh.z)-128.)/128.;rgb=clamp(rgb+.34*.4886025*(-d.y*x+d.z*y-d.x*z),0.,1.);}}
  float lum=dot(rgb,vec3(.2126,.7152,.0722));vec3 ink=((a.w&255u)==12u||(a.w&255u)==14u)?tintC:tintA;rgb=mix(rgb,rgb*.48+ink*(.25+.55*lum),os.y*colorAmount);vec3 n=normalize(pp.xyz+vec3(.0001));if(((a.w&255u)==12u||((a.w&255u)==14u&&neutralGrade<=.00001))){float capN=smoothstep(.43,.49,abs(pp.z));n=normalize(mix(vec3(pp.xy,.0001),vec3(0,0,sign(pp.z)),capN));}n=normalize(transpose(inverse(M*J))*n);if(relightEnabled){vec3 rp=roomLightPoint(p);float roomWeight=clamp(oi.x,0.,1.)*roomTargetWeight(rp,sceneMix.y,subjectShapes.y);vec3 light=portraitIrradiance(n,1.);if(roomWeight>.0001)light=mix(light,roomIrradiance(rp,n,0.,1.,1.),roomWeight);neutralLight=light;rgb=mix(rgb,lightTone(rgb,light),relightBlend);rgb+=os.z*glowAmount*relightBlend*mix(ink,vec3(1),.35)*(.12+.36*lum);}
- rgb=mix(rgb,mix(ink,vec3(.86,.91,1.),pow(seed,7.))*(.3+.7*seed),h*.8);alpha=mix(alpha,os.x*(.15+.70*pow(seed,3.)),h);float pigmentFloor=spongeNaturalAuto&&(a.w&255u)==14u?.70:0.;float nw=max(neutralGrade,pigmentFloor)*(1.-smoothstep(.08,.60,h));color=vec4(sourceInspection?objectSource:mix(clamp(rgb,0.,1.)*arrivalExposure,neutralPigment(objectSource,neutralLight),nw),alpha);
+ rgb=mix(rgb,mix(ink,vec3(.86,.91,1.),pow(seed,7.))*(.3+.7*seed),h*.8);alpha=mix(alpha,os.x*(.15+.70*pow(seed,3.)),h);float pigmentFloor=spongeNaturalAuto&&(a.w&255u)==14u?.70:0.;float nw=max(neutralGrade,pigmentFloor)*(1.-smoothstep(.08,.60,h));vec3 outPigment=sourceInspection?objectSource:mix(clamp(rgb,0.,1.)*arrivalExposure,neutralPigment(objectSource,neutralLight),nw);
+ // Apply the verified source-coordinate highlight trim only to intact automatic SpongeBob.
+ // Keep source inspection, deliberate/manual palette, dissolved shape and other objects exactly as before.
+ if(!sourceInspection&&spongeNaturalAuto&&(a.w&255u)==14u)outPigment*=mix(1.,spongeLabelGain(pp.xyz,objectSource),1.-smoothstep(.002,.08,h));
+ color=vec4(outPigment,alpha);
 }
 // Measured front-wall aperture masks, in original scan coordinates. Exclude sash/mullions.
 float edgeBox(float x,float lo,float hi){return smoothstep(lo,lo+.018,x)*(1.-smoothstep(hi-.018,hi,x));}
@@ -157,7 +167,11 @@ void main(){
  vec3 emitted=fixtureEmission(orig,sourceRGB);toned+=emitted*(1.-localShape);
  // Recolor only dark captured glass inside the measured panes. Bright frame points keep their scan material.
  if(a.w<=3u){int wi=orig.x<-.8?3:4;float paneLuma=dot(sourceRGB,vec3(.2126,.7152,.0722));float originalGlass=1.-smoothstep(.10,.32,paneLuma);float midGlass=.48*clamp(roomWindowPaneGrade,0.,1.)*smoothstep(.16,.30,paneLuma)*(1.-smoothstep(.48,.72,paneLuma));float glass=paneMask(orig,wi)*max(originalGlass,midGlass);float visible=glass*(1.-exp(-roomLightEnergy[wi].w*.45))*(1.-localShape);toned=mix(toned,windowRadiance(orig,wi),visible);}
- toned=mix(material,toned,relightBlend);}else{toned=material;}
+ toned=mix(material,toned,relightBlend);
+ // Preserve authentic measured source color when the director intentionally chooses neutral daylight.
+ // No shape, coverage, opacity, emitter, manual or deliberate color-effect changes.
+ toned=mix(toned,sourceRGB,clamp(capturedRoomDaylight,0.,1.)*(a.w<=3u?1.:0.));
+ }else{toned=material;}
  float iridescence=.5+.5*sin(seed*6.28+phase*.36+orig.z*.9);vec3 nebula=mix(mix(roomA,roomB,.5+.5*sin(az*2.+radius*1.8+cloudP.z*2.2+phase*.22)),roomC,pow(knots,7.)*.65);nebula=mix(mix(vec3(.33,.35,.37),vec3(.72,.69,.63),lum),nebula,openingLight);nebula=mix(vec3(dot(nebula,vec3(.2126,.7152,.0722)))*vec3(.86,.92,1.),nebula,clamp(.20+.48*structure+.32*compositionColor.z,0.,1.));toned=mix(toned,rgb,subjectRawMix*.06*(1.-night));rgb=mix(toned,nebula*(.14+1.18*structure+.12*lum+.26*beat),localShape*sqrt(colorAmount));
  rgb=mix(rgb,rgb.brg,tear*.52*colorAmount);
  

@@ -81,7 +81,7 @@ export function createEffectBalance(){
 // Adapt only on active render windows. Explicit test budgets are never modified.
 export function createQualityGovernor(){
  let slow=0,fast=0,lastTarget=0;
- return {reset(){slow=fast=0;lastTarget=0;},update({fps,target,active,changing,scale,budget,ceiling,locked,room,sortMs=0}){
+ return {reset(){slow=fast=0;lastTarget=0;},update({fps,target,active,changing,scale,budget,ceiling,locked,room,sortMs=0,scaleCeiling=.80}){
   if(!active||changing||!Number.isFinite(fps)||target<=0){slow=fast=0;return {scale,budget};}
   if(lastTarget!==target){slow=fast=0;lastTarget=target;}
   const sortLimited=sortMs>Math.max(850,1000/target*25);
@@ -95,7 +95,7 @@ export function createQualityGovernor(){
     else if(scale>.63)scale=Math.max(.63,scale*.90);
    }else if(scale>.63)scale=Math.max(.63,scale*.90);
   }else if(fast>=12){fast=0;
-   if(scale<.80)scale=Math.min(.80,scale+.04);else if(!locked)budget=Math.min(ceiling,Math.round(budget*1.05));
+   if(scale<scaleCeiling)scale=Math.min(scaleCeiling,scale+.04);else if(!locked)budget=Math.min(ceiling,Math.round(budget*1.05));
   }
   return {scale,budget};
  }};
