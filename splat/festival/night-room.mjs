@@ -61,9 +61,34 @@ export function createNightRoom(factory=()=>document.createElement('canvas')){
  if(elapsed>43){
   const lens=state.lens??=factory();
   if(lens.width!==w||lens.height!==h){lens.width=w;lens.height=h;}
-  const q=lens.getContext('2d'),blur=Math.min(w,h)*.009*smooth(43,58,elapsed);
+  const q=lens.getContext('2d'),blur=Math.min(w,h)*.005*smooth(43,58,elapsed);
   q.clearRect(0,0,w,h);q.filter='blur('+blur+'px)';q.drawImage(out,0,0);q.filter='none';
   g.drawImage(lens,0,0);
+  // Let the actual architecture catch successive bands of printed light.
+  // Keep the dark areas quiet and the ball and countdown on their own plane.
+  const strength=smooth(43,49,elapsed)*(1-.52*smooth(58,60,elapsed));
+  const {nx,ny,cols,rows,placement}=grid;
+  const bright=state.bright??=makeJerseyAtlas(pitch,['101b31','84bcad','becbd9','e4aa62','849ab9','ffe4a9'],factory);
+  g.save();g.textAlign='center';g.textBaseline='middle';g.font=Math.round(pitch*1.5)+'px monospace';
+  for(let y=ny-1;y>=0;y--)for(let x=0;x<nx;x++){
+   const X=w/2+pitch*(x-cols),Y=h/2+pitch*.75*(y-rows);
+   if(X<0||Y<0||X>=w||Y>=h)continue;
+   const i=Math.floor(Y/h*small.height)*sw+Math.floor(X/w*sw);
+   const l=tone[i],e=edges[i],k=(y*nx+x)*4;
+   if(raw[i*4+3]<128||l<.07)continue;
+   const wave=.5+.5*Math.cos(10*X/w+4*Y/h+1.1*Math.sin(7*Y/h)-elapsed*1.25);
+   const weight=strength*(.14+.86*wave**3)*(.62*smooth(.055,.43,e)+.33*smooth(.31,.9,l));
+   if(weight<.055)continue;
+   g.globalAlpha=weight;
+   if(e>.19&&wave>.65){
+    const role=l>.62?5:l>.37?3:1;
+    g.drawImage(bright.canvas,1+placement[k+2]*bright.stride,1+role*bright.stride,bright.tileWidth,bright.tileWidth,placement[k],placement[k+1],bright.tileWidth,bright.tileWidth);
+   }else{
+    g.fillStyle=l>.57?'#f8d397':'#9ab8d3';
+    g.fillText('.,:;+x#@'[Math.min(7,Math.floor(l*8))],X,Y);
+   }
+  }
+  g.restore();
  }
  return {canvas:out,sourceGain:gain,sourceWeight:sourceWeight/(small.width*small.height),dither,ascii,jersey,registration,relief,sourceOnly:true};}
  return {render,reset(){state=null;previous=null;}};
