@@ -67,6 +67,49 @@ export function festivalManualFadeNotice(current,required,countdown){
  const clean=prior===manualFadeNotice?'':prior.endsWith(' · '+manualFadeNotice)?prior.slice(0,-(' · '+manualFadeNotice).length):prior;
  return required===true&&countdown===true?(clean?clean+' · '+manualFadeNotice:manualFadeNotice):clean;
 }
+// A staggered salute around the knitted year. Sample by show time so a
+// delayed frame or a rehearsal seek always lands on the same stitches.
+const shells=[
+ [1.18,.18,.22,.25,32,0],[1.64,.82,.235,.28,40,1],
+ [2.6,.64,.78,.22,28,2],[3.38,.24,.79,.31,44,1],
+ [4.35,.55,.17,.27,36,0],[5.46,.88,.61,.24,32,2],
+ [6.32,.1,.41,.31,40,0],[7.76,.62,.42,.41,52,1],
+ [9.15,.32,.36,.36,48,2],[10.45,.76,.63,.32,44,0]
+];
+const silk=['#ffcf79','#9cdbec','#ffa69d','#fff0c9'];
+export function salute(g,w,h,t){
+ if(!(t>1.18&&t<13.45))return;
+ const side=Math.min(w,h),pitch=Math.max(3,Math.round(side/136));
+ g.save();
+ g.globalCompositeOperation='screen';
+ g.font='bold '+Math.round(pitch*2.1)+'px monospace';
+ g.textAlign='center';g.textBaseline='middle';
+ for(const [start,x,y,r,count,color] of shells){
+  const u=(t-start)/3;
+  if(u<=0||u>=1)continue;
+  const radius=side*r*(1-Math.pow(1-u,4));
+  for(let i=0;i<count;i++){
+   const a=i*2*Math.PI/count+start;
+   const length=radius*(.72+.28*Math.sin(23*i+start)**2);
+   const dx=Math.cos(a)*length,dy=Math.sin(a)*length;
+   for(let j=0;j<5;j++){
+    const f=1-j*.078;
+    const X=Math.round((x*w+dx*f)/pitch)*pitch;
+    const Y=Math.round((y*h+dy*f+side*.2*u*u*f*f)/pitch)*pitch;
+    const clear=Math.min(1,Math.max(0,(Math.abs(Y/h-.445)-.115)*14));
+    const mask=clear+(1-clear)*Math.min(1,Math.max(0,t-6.85));
+    const alpha=mask*Math.min(1,u*16)*(1-u*u)*(1-j*.18);
+    if(alpha<.05)continue;
+    g.globalAlpha=Math.min(1,alpha*1.45);
+    g.fillStyle=silk[j===0?3:color];
+    if(j===0)g.fillRect(X-pitch*.32,Y-pitch*.32,pitch*.64,pitch*.64);
+    g.fillText(j===0?(i%3?'+' : '*'):j===1?'x':j===2?(dx*dy>0?'\\':'/') : '.',X,Y);
+   }
+  }
+ }
+ g.restore();
+}
+
 export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehearsal=false,visualOnly=false}={}){
  const silentRehearsal=rehearsalOnly===true&&visualOnly===true;
  const preludeEnabled=!rehearsalOnly||preludeRehearsal===true,leadMs=preludeEnabled?60000:0,leadSeconds=leadMs/1000;
@@ -127,12 +170,13 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
  function leave(){
   if(run?.live){gate?.retire();pump.stop();blocked=true;report('New Year sequence ended')}
   run=null;normalState=null;interruption.release();manualGate.reset();last=-Infinity;
-  trigger.disabled=false;if(loadControl)loadControl.disabled=false;bar.hidden=true;layer.style.display='none';document.body.classList.remove('festival-playing');
+  mute.hidden=silentRehearsal;msg.hidden=silentRehearsal;trigger.disabled=false;if(loadControl)loadControl.disabled=false;bar.hidden=true;layer.style.display='none';document.body.classList.remove('festival-playing');
  }
  function enter(live){
   interruption.release();manualGate.reset();
   last=-Infinity;normalState=null;lastGood=performance.now();run={live,anchor:lastGood,finish:null,played:false,leaseId:++leaseSerial};
-  msg.textContent='';if(silentRehearsal)msg.hidden=true;jump.hidden=live;bar.hidden=false;trigger.disabled=true;if(loadControl)loadControl.disabled=true;document.body.classList.add('festival-playing');
+  msg.textContent='';
+  msg.hidden=silentRehearsal||live;jump.hidden=live;bar.hidden=false;trigger.disabled=true;if(loadControl)loadControl.disabled=true;document.body.classList.add('festival-playing');
   if(!silentRehearsal&&(!sound||sound.state!=='running'))msg.textContent='Tap for sound';
   prepareSound();
  }
@@ -145,6 +189,7 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
   if(!frame||!Number.isSafeInteger(frame.width)||!Number.isSafeInteger(frame.height)||frame.width<285||frame.height<220)throw Error('Exact first rehearsal source plate unavailable');
   if(layer.width!==frame.width||layer.height!==frame.height){layer.width=frame.width;layer.height=frame.height}
   ctx.drawImage(frame,0,0);
+  salute(ctx,layer.width,layer.height,target);
   enter(false);
   if(target===0){run.anchor-=60000+leadMs;run.rehearsalFloor=0;}
   last=target;lastGood=performance.now();
@@ -153,6 +198,11 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
  }
  trigger.onclick=()=>{
   if(run||claim)return;
+  // Do not start a 288-second rehearsal across the live reservation.
+  const reading=clock.now(performance.now());
+  if(event&&reading&&reading.high>=event.start-leadMs-300000&&reading.low<event.end+2200){
+   report('Midnight show reserved · starts automatically');return;
+  }
   if(review&&slider)for(const el of [slider,pause,replay,at])el.hidden=true;
   const loading=run={loading:true};unlock();trigger.disabled=true;if(loadControl)loadControl.disabled=true;bar.hidden=false;jump.hidden=true;
   if(silentRehearsal)msg.hidden=false;msg.textContent='Loading room and fireworks…';
@@ -229,6 +279,8 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
   try{
    const n=scheduleReading(clock.now(now));
    if(!eligible&&claim){claim.retire();claim=null}
+   // A rehearsal started before sync must yield before claiming midnight.
+   if(run&&!run.live&&event&&n&&n.high>=event.start-leadMs&&n.low<event.end+2200)leave();
    if(!blocked&&gate&&draw&&eligible&&(run?.live||normalCurrent===true)&&!claim&&run?.finish==null&&n&&n.low>=event.start-leadMs&&n.low<event.end+2200)advanceGate(now,n);
    if(!run||run.loading)return false;
    if(run.live&&(!eligible||run.finish===null&&(!n||n.low>event.end+2200))){leave();return false}
@@ -240,7 +292,16 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
    if(seeking)t=run.pending;
    else if(review&&slider&&run.paused)return true;
    if(t>=168.2){leave();return false}
-   const manual=manualGate.state(window.roomMusic),needsManual=!silentRehearsal&&manual.required&&!manual.allowed;
+   const manual=manualGate.state(window.roomMusic);
+   // An external player cannot be paused by this page. Keep its audio
+   // intact throughout this live run, even if the input changes again.
+   if(run.live&&manual.required){
+    run.external=true;
+    mute.hidden=true;
+    interruption.release();
+   }
+   const needsManual=!silentRehearsal&&!run.live&&manual.required&&!manual.allowed;
+   const quiet=muted||run.external;
    const notice=festivalManualFadeNotice(msg.textContent,needsManual,!run.played);
    // A newly selected direct external source is not covered by a prior tap.
    if(t>=0&&interruption.active&&needsManual){interruption.release();run.played=false;}
@@ -263,7 +324,9 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
    if(!frame){if(prelude){normalState=ownNormal(t,'prelude',false);layer.style.display='none';return false;}if(tail){normalState=ownNormal(t,'recovery',false);layer.style.opacity=String(Math.max(0,(168.2-t)/2));return false;}if(now-lastGood>(seeking?15000:draw.roomQuality?.recovering===true?8000:3500))leave();return layer.style.display==='block'}
    if(layer.width!==frame.width||layer.height!==frame.height){layer.width=frame.width;layer.height=frame.height}
    if(prelude)ctx.clearRect(0,0,layer.width,layer.height);
-   ctx.drawImage(frame,0,0);layer.style.opacity=String(Math.min(1,(168.2-t)/2));layer.style.display='block';
+   ctx.drawImage(frame,0,0);
+   salute(ctx,layer.width,layer.height,visualTime);
+   layer.style.opacity=String(Math.min(1,(168.2-t)/2));layer.style.display='block';
    last=t;lastGood=now;
    if(review&&slider){
     if(seeking){run.anchor=performance.now()-(t+60)*1000;run.pending=null;run.rehearsalFloor=-60;}
@@ -275,12 +338,12 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
    // do so when this accepted rehearsal/live frame has decoded and unlocked
    // festival audio; never silence existing music for a blocked recording.
    if(t>=-15&&t<0){
-    if(!muted&&!needsManual&&sound?.state==='running'&&buffer)interruption.prepareDuck(Math.max(.08,Math.min(3.5,-10.5-t)));
+    if(!quiet&&!needsManual&&sound?.state==='running'&&buffer)interruption.prepareDuck(Math.max(.08,Math.min(3.5,-10.5-t)));
     else interruption.release();
    }
    // Only an accepted reveal can own sound. If preparation took time, join at
    // the current offset instead of replaying from zero over later fireworks.
-   if(t>=0&&!run.played&&!muted){
+   if(t>=0&&!run.played&&!quiet){
     if(needsManual){interruption.release();msg.textContent=manualFadeNotice;}
     else if(!sound||sound.state!=='running'){interruption.release();msg.textContent='Tap for sound'}
     else if(buffer&&t>=buffer.duration){interruption.release();run.played=true;msg.textContent=''}
