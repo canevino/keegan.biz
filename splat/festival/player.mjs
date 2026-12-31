@@ -67,68 +67,6 @@ export function festivalManualFadeNotice(current,required,countdown){
  const clean=prior===manualFadeNotice?'':prior.endsWith(' · '+manualFadeNotice)?prior.slice(0,-(' · '+manualFadeNotice).length):prior;
  return required===true&&countdown===true?(clean?clean+' · '+manualFadeNotice:manualFadeNotice):clean;
 }
-// Each cue has a time, normalized center, radius and thread palette.
-// The first pair frames the type. The willow takes the center as it clears.
-const score=[
- [2.32,.19,.205,.22,0],[2.69,.81,.205,.22,1],
- [4.12,.51,.135,.19,0],[5.35,.13,.71,.19,2],[5.64,.87,.71,.19,2],
- [7.68,.5,.365,.43,0],[9.16,.22,.45,.27,1],[9.52,.78,.43,.27,1],
- [10.82,.47,.32,.34,2]
-];
-const threads=['#ffbd55','#79d6cb','#f59074'];
-const unit=x=>Math.min(1,Math.max(0,x));
-export function salute(g,w,h,t){
- if(!(t>1.32&&t<14.62))return;
- const side=Math.min(w,h),pitch=Math.max(3,Math.round(side/130));
- g.save();
- g.globalCompositeOperation='screen';
- g.font='bold '+Math.round(pitch*2.3)+'px monospace';
- g.textAlign='center';g.textBaseline='middle';
- function stitch(x,y,alpha,ink,glyph){
-  // Reserve the knit silhouette until its last loops fall away.
-  const clearance=unit((Math.abs(y/h-.445)-(w<h?.065:.14))*16);
-  alpha*=clearance+(1-clearance)*unit(t-6.75);
-  if(alpha<.035)return;
-  g.globalAlpha=unit(alpha);
-  g.fillStyle=ink;
-  g.fillText(glyph,x,y);
- }
- for(const [at,cx,cy,size,ink] of score){
-  const age=t-at,willow=size>.3,life=willow?3.8:2.65;
-  if(age<=-1||age>=life)continue;
-  const x=cx*w,y=cy*h,color=threads[ink];
-  // A rising seam, with a slightly curved path and a short trailing tail.
-  if(age<.38){
-   for(let k=0;k<16;k++){
-    const a=age+1-k*.025;
-    if(a<=0||a>1)continue;
-    const f=1-(1-a)**1.65;
-    stitch(x+(w*.5-x)*(1-f)**1.5,y+(.89*h-y)*(1-f),
-      (1-k/16)*unit(a*5),k<2?'#fff6d9':color,k===0?'*':k<5?'+':'.');
-   }
-  }
-  if(age<=0)continue;
-  const u=age/life,arms=willow?62:34;
-  for(let i=0;i<arms;i++){
-   const theta=i*2*Math.PI/arms+at;
-   const dx=Math.cos(theta),dy=Math.sin(theta);
-   const inner=i%3===0;
-   const r=side*size*(inner?.55:1)*(.88+.12*Math.sin(i*7+at));
-   const count=willow?13:8;
-   for(let j=0;j<count;j++){
-    const v=u-j*.017;
-    if(v<=0)break;
-    const span=r*(1-Math.exp(-5*v));
-    const X=x+dx*span+side*.046*v*v;
-    const Y=y+dy*span+side*(willow?.5:.23)*v*v;
-    const alpha=unit(v*22)*unit((1-u)*1.7)*(1-j/count)**.8;
-    stitch(X,Y,alpha,j===0?'#fff4d1':inner?'#ffda95':color,
-      j===0?'*':j<3?'+':j%3===0?'x':'.');
-   }
-  }
- }
- g.restore();
-}
 export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehearsal=false,visualOnly=false}={}){
  const silentRehearsal=rehearsalOnly===true&&visualOnly===true;
  const preludeEnabled=!rehearsalOnly||preludeRehearsal===true,leadMs=preludeEnabled?60000:0,leadSeconds=leadMs/1000;
@@ -208,7 +146,6 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
   if(!frame||!Number.isSafeInteger(frame.width)||!Number.isSafeInteger(frame.height)||frame.width<285||frame.height<220)throw Error('Exact first rehearsal source plate unavailable');
   if(layer.width!==frame.width||layer.height!==frame.height){layer.width=frame.width;layer.height=frame.height}
   ctx.drawImage(frame,0,0);
-  salute(ctx,layer.width,layer.height,target);
   enter(false);
   if(target===0){run.anchor-=60000+leadMs;run.rehearsalFloor=0;}
   last=target;lastGood=performance.now();
@@ -344,7 +281,6 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
    if(layer.width!==frame.width||layer.height!==frame.height){layer.width=frame.width;layer.height=frame.height}
    if(prelude)ctx.clearRect(0,0,layer.width,layer.height);
    ctx.drawImage(frame,0,0);
-   salute(ctx,layer.width,layer.height,visualTime);
    layer.style.opacity=String(Math.min(1,(168.2-t)/2));layer.style.display='block';
    last=t;lastGood=now;
    if(review&&slider){
