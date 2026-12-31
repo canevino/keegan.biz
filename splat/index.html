@@ -42,7 +42,7 @@ body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#
   </section>
   <section id="liveInput" aria-label="Live audio">
     <div class="choices tight"><button id="tabAudio" disabled aria-pressed="false">tab audio</button><button id="deviceAudio" disabled aria-pressed="false">system audio</button><button id="micAudio" disabled aria-pressed="false">microphone</button><button id="stopInput" disabled>stop</button></div>
-    <details><summary>Audio options</summary><span hidden aria-hidden="true"><input id="bufferAudio" type="checkbox" disabled><select id="bufferDuration" disabled><option value="0">Live</option></select></span></details>
+    <div><label class="check"><input id="bufferAudio" type="checkbox" checked> Buffer shared audio for the director</label><label>Lookahead <select id="bufferDuration"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90" selected>90 seconds</option></select></label></div>
     <p id="liveStatus" role="status">Share sound when prompted. The microphone only drives the visuals.</p>
   </section>
   <details id="renderOptions"><summary>Rendering</summary><label>Rendering load <select id="renderLoad"><option value="auto">Automatic</option><option value="reduced">Reduced</option></select></label><p id="renderLoadInfo" class="note">Adapts to your device.</p><a href="?safe=1">Lightweight player</a></details>
@@ -61,7 +61,7 @@ body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#
     </details>
   </div>
   <details class="test-only"><summary>Check files</summary><p id="buildStatus" hidden></p><button id="verifyBuild" type="button">Save build evidence</button><p id="buildCheckResult" role="status"></p><p class="note">Pause playback before checking file responses. No audio is collected.</p></details>
-  <p class="note"><a href="privacy.html?v=solstice22">Privacy</a> · <a href="source.html?v=solstice37">Source &amp; credits</a></p>
+  <p class="note"><a href="privacy.html?v=solstice22">Privacy</a> · <a href="source.html?v=solstice37a">Source &amp; credits</a></p>
 </aside>
 
 <aside id="testPanel" hidden aria-label="Visual test">
@@ -101,5 +101,5 @@ body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#
 
 </aside>
 
-<script src="mir.js?v=solstice33"></script><script src="structure.js?v=solstice33"></script><script src="essentia-adapter.js?v=solstice29"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="musical-events.js?v=solstice22"></script><script src="music-structure.js?v=solstice33"></script><script src="musical-context.js?v=solstice33"></script><script src="audible-grid.js?v=84.55.8-i2a-ball1-visual2-beat1"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="music.js?v=solstice36"></script><script src="build-evidence.js?v=solstice37"></script><script type="module" src="launch.mjs?v=solstice37"></script>
+<script src="mir.js?v=solstice33"></script><script src="structure.js?v=solstice33"></script><script src="essentia-adapter.js?v=solstice29"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="musical-events.js?v=solstice22"></script><script src="music-structure.js?v=solstice33"></script><script src="musical-context.js?v=solstice33"></script><script src="audible-grid.js?v=84.55.8-i2a-ball1-visual2-beat1"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="music.js?v=solstice37a"></script><script src="build-evidence.js?v=solstice37"></script><script type="module" src="launch.mjs?v=solstice37"></script>
 </body></html>

@@ -256,7 +256,7 @@ async function connectStream(stream, label, ticket, requested=false){
   if(!stream.getAudioTracks().some(t=>t.readyState==='live')){stopStream();throw Error('Audio sharing ended before capture started. Reconnect to continue.');}
   input=label; resetMeters(); $('stopInput').disabled=false; $('bufferAudio').disabled=true;$('bufferDuration').disabled=true;
   const settings=stream.getAudioTracks()[0]?.getSettings?.()||{};
-  const policy=AudioTimeline.describe(label,false,settings),route=policy.route;capturePolicy=policy;
+  const policy=AudioTimeline.describe(label,requested,settings),route=policy.route;capturePolicy=policy;
   if(route==='unsafe'){stopStream();throw Error(policy.reason);}
   bufferReason=policy.reason;
   try{if(localOutputConnected){mediaElementSource.disconnect(ctx.destination);localOutputConnected=false;}streamSource=ctx.createMediaStreamSource(stream);streamSource.connect(analyser);if(worklet)streamSource.connect(worklet);if(route==='buffer'||route==='monitor'){
@@ -292,9 +292,9 @@ audio.addEventListener('pause',()=>{suspendMedia();updateLocal();}); audio.addEv
 // Hold automatic queue advance while explicit capture permission is pending.
 function beginCapture(){const next=pendingCapture?.ticket===captureEpoch?pendingCapture.next:null;setMode('live');const ticket=++captureEpoch;pendingCapture={ticket,next};return ticket;}
 function finishCapture(ticket){if(pendingCapture?.ticket!==ticket)return;const next=pendingCapture.next;pendingCapture=null;if(ticket===captureEpoch&&!inputStream&&input==='files'&&audio.ended&&next!==null&&next===index+1&&next<files.length)load(next,true);}
-async function captureDisplay(label){if(!rendererAvailable)return;const requested=false;const ticket=beginCapture();let stream=null;
+async function captureDisplay(label){if(!rendererAvailable)return;const requested=$('bufferAudio').checked;const ticket=beginCapture();let stream=null;
  try{if(inputStream)stopStream();$('stopInput').disabled=false;$('liveStatus').textContent='Choose a source in the browser sharing dialog.';if(!navigator.mediaDevices?.getDisplayMedia)throw Error('Screen audio capture is unavailable. Try uploaded audio.');
- const tab=label==='tab';stream=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:tab?'browser':'monitor'},audio:{suppressLocalAudioPlayback:false,restrictOwnAudio:true,echoCancellation:false,noiseSuppression:false,autoGainControl:false},systemAudio:tab?'exclude':'include',selfBrowserSurface:'exclude'});
+ const tab=label==='tab';stream=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:tab?'browser':'monitor'},audio:{suppressLocalAudioPlayback:requested,restrictOwnAudio:true,echoCancellation:false,noiseSuppression:false,autoGainControl:false},systemAudio:tab?'exclude':'include',selfBrowserSurface:'exclude'});
  if(ticket!==captureEpoch){stream.getTracks().forEach(t=>t.stop());return;}
  const surface=stream.getVideoTracks()[0]?.getSettings?.().displaySurface;
  if(surface&&(tab?surface!=='browser':surface==='browser'))throw Error(tab?'Choose a browser tab and share its audio.':'Choose a screen or window with system audio sharing enabled.');
