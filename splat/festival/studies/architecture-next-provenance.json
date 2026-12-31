@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "studies": [
+    {
+      "kind": "church",
+      "originalSHA256": "234227c48203eb7a14cbe0649ac0c4fcb33d3c305e10c5b923d1d3ffc7621c18",
+      "originalBytes": 11014232,
+      "sampleSHA256": "04ffa9dd40747d2974d59b4003b22298d90897079c29d069b16c89877055c920",
+      "sampleBytes": 855000,
+      "format": "LE int16 xyz divided by 32000; uint8 base RGB",
+      "sampleCount": 95000,
+      "sourceMeshOwnership": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "excludedSourceMeshes": [],
+      "sourceTriangles": 249046,
+      "sourceVertices": 229542,
+      "sourceTriangleCountSampled": 77543,
+      "sourceBounds": [
+        [
+          -14.595696324496387,
+          -19.353661136176342,
+          -17.249934653150913
+        ],
+        [
+          13.250573859727144,
+          -14.740631360965917,
+          17.462602617440023
+        ]
+      ],
+      "sourceCenter": [
+        -0.6725612323846217,
+        -17.04714624857113,
+        0.10633398214455525
+      ],
+      "sourceLongestAxis": 34.712537270590936,
+      "maxPositionQuantizationError": 1.5624976632148957e-05,
+      "meshCounts": [
+        {
+          "mesh": 0,
+          "triangleCount": 91245,
+          "samples": 42284,
+          "imageSHA256": "f03659eb682bda4fe2709d26b2b0d4321529f4b3e1478dbd8da7d320af64413a",
+          "textureSize": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "mesh": 1,
+          "triangleCount": 84427,
+          "samples": 33042,
+          "imageSHA256": "f03659eb682bda4fe2709d26b2b0d4321529f4b3e1478dbd8da7d320af64413a",
+          "textureSize": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "mesh": 2,
+          "triangleCount": 57910,
+          "samples": 16512,
+          "imageSHA256": "f03659eb682bda4fe2709d26b2b0d4321529f4b3e1478dbd8da7d320af64413a",
+          "textureSize": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "mesh": 3,
+          "triangleCount": 15464,
+          "samples": 3162,
+          "imageSHA256": "f03659eb682bda4fe2709d26b2b0d4321529f4b3e1478dbd8da7d320af64413a",
+          "textureSize": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "seed": 662011,
+      "sourceSampler": "deterministic stratified area-proportional barycentric surface samples; original sampler wrap / clamp bilinear base colour; no synthetic points or added topology",
+      "attribution": {
+        "key": "church",
+        "title": "Entry to Church of Saints Cyril and Methodius",
+        "creator": "VR3D.CZ | Libor Telupil",
+        "sourcePage": "https://sketchfab.com/3d-models/entry-to-church-of-saints-cyril-and-methodius-3da761737f174f9c9fd79993f4485a3c",
+        "license": {
+          "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+          "label": "CC Attribution",
+          "fullName": "Creative Commons Attribution",
+          "requirements": "Author must be credited. Commercial use is allowed.",
+          "url": "http://creativecommons.org/licenses/by/4.0/",
+          "slug": "by"
+        },
+        "archiveURL": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-058/3da761737f174f9c9fd79993f4485a3c.glb",
+        "sha256": "234227c48203eb7a14cbe0649ac0c4fcb33d3c305e10c5b923d1d3ffc7621c18",
+        "bytes": 11014232,
+        "meshes": 4,
+        "positions": 229542,
+        "triangles": 249046,
+        "extensions": [
+          "KHR_materials_unlit"
+        ],
+        "noAudio": true,
+        "noExternalURI": true
+      }
+    },
+    {
+      "kind": "jar",
+      "originalSHA256": "aa3d2200345f2cedc6a475a1f021fd6ae9a6784c0c08b54cb2b5e0e3e012be31",
+      "originalBytes": 5970204,
+      "sampleSHA256": "16fbc22d9f512a3ec080bc7ded5cdbacf596963d715af6a177a1c0e2849a6986",
+      "sampleBytes": 585000,
+      "format": "LE int16 xyz divided by 32000; uint8 base RGB",
+      "sampleCount": 65000,
+      "sourceMeshOwnership": [
+        0,
+        1
+      ],
+      "excludedSourceMeshes": [],
+      "sourceTriangles": 180000,
+      "sourceVertices": 104429,
+      "sourceTriangleCountSampled": 61648,
+      "sourceBounds": [
+        [
+          -1.2382179498672485,
+          5.9657311438678144,
+          -1.0192859631157196
+        ],
+        [
+          1.0072710514068604,
+          8.21003385726793,
+          1.1664197618832057
+        ]
+      ],
+      "sourceCenter": [
+        -0.11547344923019409,
+        7.087882500567872,
+        0.07356689938374306
+      ],
+      "sourceLongestAxis": 2.245489001274109,
+      "maxPositionQuantizationError": 1.5624804077296606e-05,
+      "meshCounts": [
+        {
+          "mesh": 0,
+          "triangleCount": 119237,
+          "samples": 44998,
+          "imageSHA256": "6b86c80b48cd71dc6e807022d9e3c8674c0dd7b42e8bbc8db2f1e8003173f9d4",
+          "textureSize": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "mesh": 1,
+          "triangleCount": 60763,
+          "samples": 20002,
+          "imageSHA256": "6b86c80b48cd71dc6e807022d9e3c8674c0dd7b42e8bbc8db2f1e8003173f9d4",
+          "textureSize": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "seed": 662012,
+      "sourceSampler": "deterministic stratified area-proportional barycentric surface samples; original sampler wrap / clamp bilinear base colour; no synthetic points or added topology",
+      "attribution": {
+        "key": "jar",
+        "title": "Pottery Jar",
+        "creator": "The Hunt Museum",
+        "sourcePage": "https://sketchfab.com/3d-models/pottery-jar-0576d43d28924c948ed3bbae02e4e0cb",
+        "license": {
+          "uri": "https://api.sketchfab.com/v3/licenses/7c23a1ba438d4306920229c12afcb5f9",
+          "label": "CC0 Public Domain",
+          "fullName": "CC0 Public Domain",
+          "requirements": "Credit is not mandatory. Commercial use is allowed.",
+          "url": "http://creativecommons.org/publicdomain/zero/1.0/",
+          "slug": "cc0"
+        },
+        "archiveURL": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-004/0576d43d28924c948ed3bbae02e4e0cb.glb",
+        "sha256": "aa3d2200345f2cedc6a475a1f021fd6ae9a6784c0c08b54cb2b5e0e3e012be31",
+        "bytes": 5970204,
+        "meshes": 2,
+        "positions": 104429,
+        "triangles": 180000,
+        "extensions": [],
+        "noAudio": true,
+        "noExternalURI": true
+      }
+    }
+  ]
+}

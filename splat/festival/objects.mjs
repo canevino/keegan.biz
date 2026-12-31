@@ -3,10 +3,11 @@ const poses={
  chair:[0,-.15,0,1.02,0],vase:[0,1.57,0,1.01,1],shell:[0,1.24,0,1.09,2],
  coral:[0,-.22,0,1.02,1],fossil:[0,0,0,1.27,0],refrigerator:[0,0,1.57,1.09,2],mansion:[1.57,-.76,0,1.35,1]
 };
-export const objectNames=[...Object.keys(poses),'berlin','headlamp'];
+export const objectNames=[...Object.keys(poses),'berlin','headlamp','church','jar'];
 const {sin,cos,min,max,round}=Math;
 export async function loadObject(name){
  if(!objectNames.includes(name))throw Error('Unknown study');
+ if(name==='church'||name==='jar')return (await import('./architecture-next-object.mjs?v=solstice14')).loadArchitectureObject(name);
  if(name==='berlin'||name==='headlamp')return (await import('./architecture-object.mjs?v=solstice13')).loadArchitectureObject(name);
  const r=await fetch(new URL('./studies/'+name+'.bin',import.meta.url));
  if(!r.ok)throw Error('Study '+r.status);

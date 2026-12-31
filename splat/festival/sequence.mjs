@@ -1,4 +1,4 @@
-import {createNyeHost} from './nye-host.mjs?v=solstice12';
+import {createNyeHost} from './nye-host.mjs?v=solstice14';
 import {createBallProvider} from './ball-provider.mjs?v=solstice11';
 import {cameraAt} from './camera-contract.mjs?v=solstice11';
 import * as footage from '../nye-preview/assets/footage/footage-grid.mjs';

@@ -1,6 +1,6 @@
 // Independent of GL, the sort worker and the main scene's memory allocations.
-import {install} from './player.mjs?v=solstice13';
-import {loadObject,objectNames} from './objects.mjs?v=solstice13';
+import {install} from './player.mjs?v=solstice14';
+import {loadObject,objectNames} from './objects.mjs?v=solstice14';
 export function start(){
  const by=id=>document.getElementById(id);
  document.body.classList.add('compatible');
