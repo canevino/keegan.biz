@@ -37,8 +37,8 @@
     "assets/window-light-backing.spz": "1b3040cc3b9cc2c13bff108bfea731fd0b2093468f42025af9b2f9b6b331630c"
   },
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
-  "build": "solstice32-advanced-evidence",
-  "cacheEpoch": "solstice32",
+  "build": "solstice33-advanced-evidence",
+  "cacheEpoch": "solstice33",
   "executionStatus": "HOLD: exact source response references are not proof of native rendering; historical explicit runtime tags are preserved.",
   "manifestInventory": {
     "head": [
@@ -483,8 +483,8 @@
     {
       "path": "engine/nye-v5-coda.mjs",
       "scope": "current-source-reference",
-      "sha256": "546499c471819b7ba3c81943d1e929dae01db73986167d119f166421c8c2c677",
-      "url": "engine/nye-v5-coda.mjs?v=solstice28"
+      "sha256": "7cc1c272171c0fa4816f5e60916407d10b743ecda1bc7ca34f17ecae3655a4f3",
+      "url": "engine/nye-v5-coda.mjs?v=solstice33"
     },
     {
       "path": "engine/nye-v5-native-countdown.mjs",
@@ -585,8 +585,8 @@
     {
       "path": "engine/review-next1-coherent-scene.js",
       "scope": "current-source-reference",
-      "sha256": "7479ded1ed84ca10a9b5f98ec0e1bd483e5ccfc030aaa477290ce15f2818fd18",
-      "url": "engine/review-next1-coherent-scene.js?v=solstice32"
+      "sha256": "fc0086cdbea6b6e67823f26374dfb31021b5347e0d4daedd27576e1e9e6232c9",
+      "url": "engine/review-next1-coherent-scene.js?v=solstice33"
     },
     {
       "path": "engine/review-next1-coherent-test-case.js",
@@ -639,8 +639,8 @@
     {
       "path": "engine/review-next1-nye-v5-scene.js",
       "scope": "current-source-reference",
-      "sha256": "9bb90cbe2552c64279f69eb4533c9c8e73d98b21aac3f5bf3564ee268a3004e9",
-      "url": "engine/review-next1-nye-v5-scene.js?v=solstice32"
+      "sha256": "d765c8bd1dd7199d36b647746bf46d51ba009610742e7f1ca7bd44388fccc5cd",
+      "url": "engine/review-next1-nye-v5-scene.js?v=solstice33"
     },
     {
       "path": "engine/review-next1-room-ab-decoder.js",
@@ -663,8 +663,8 @@
     {
       "path": "engine/review-next1-scene.js",
       "scope": "current-source-reference",
-      "sha256": "800501905654f0492a1bdf8326cee23204ceb830d65d6b0861714afab09676ef",
-      "url": "engine/review-next1-scene.js?v=solstice32"
+      "sha256": "6403bf82e4ebc9e942d5dad64ea65eca263785169d7a152fbc652279771424af",
+      "url": "engine/review-next1-scene.js?v=solstice33"
     },
     {
       "path": "engine/review-next1-score-enrollment.js",
@@ -674,9 +674,9 @@
     },
     {
       "path": "engine/review-next1-shaders-stitch6.js",
-      "scope": "current-response-reference",
-      "sha256": "f114bedc4ab2b5edb48a2f13d98ba19da79f78ebc963e00fb2b622a350c04773",
-      "url": "engine/review-next1-shaders-stitch6.js?v=r5-33a77677e85c"
+      "scope": "current-source-reference",
+      "sha256": "500fc20bd4c2773bddc5b100d67212c4562a58ba0e328d7ea1d4357f5424870c",
+      "url": "engine/review-next1-shaders-stitch6.js?v=solstice33"
     },
     {
       "path": "engine/review-next1-test-case.js",
@@ -692,9 +692,9 @@
     },
     {
       "path": "engine/review-next1-ui2-effects-asciitone1-emoji1.js",
-      "scope": "current-response-reference",
-      "sha256": "c44fc51c052b126e9c328bf55b45ae40e95f9e65f625cc878cb62c3de77238b9",
-      "url": "engine/review-next1-ui2-effects-asciitone1-emoji1.js?v=r5-c192223b8490"
+      "scope": "current-source-reference",
+      "sha256": "b108afb9c621fc1f3e12151761060b72f291e39d633efe9b449a3f867b499083",
+      "url": "engine/review-next1-ui2-effects-asciitone1-emoji1.js?v=solstice33"
     },
     {
       "path": "engine/review-next1-visual-test.js",
@@ -795,20 +795,20 @@
     {
       "path": "essentia-worker.js",
       "scope": "current-source-reference",
-      "sha256": "324880af9e31601025f0453e00d64a2d049405fc627bd2cea1e9e5dcf9c44e9f",
-      "url": "essentia-worker.js?v=solstice32"
+      "sha256": "a7d37d177b24f5419896c52f9882f57069f82698c749b770a92964e98f390382",
+      "url": "essentia-worker.js?v=solstice33"
     },
     {
       "path": "mir.js",
-      "scope": "static-route-graph",
-      "sha256": "a829e29a47a3da24a909c8e29dcf86cfb9eee06fec3da152a14eb886ca2ae077",
+      "scope": "current-response-reference",
+      "sha256": "50bf096e32a0867dd2dd93a7d14b9abe5fad64ade7b39271228ec810dbbadb58",
       "url": "mir.js"
     },
     {
       "path": "mir.js",
-      "scope": "static-route-graph",
-      "sha256": "a829e29a47a3da24a909c8e29dcf86cfb9eee06fec3da152a14eb886ca2ae077",
-      "url": "mir.js?v=84.54.3"
+      "scope": "current-source-reference",
+      "sha256": "50bf096e32a0867dd2dd93a7d14b9abe5fad64ade7b39271228ec810dbbadb58",
+      "url": "mir.js?v=solstice33"
     },
     {
       "path": "model-client.js",
@@ -842,15 +842,15 @@
     },
     {
       "path": "music-structure.js",
-      "scope": "static-route-graph",
-      "sha256": "d08c4ea56cbc18de43c663d45267c18af97f0f0a02f3f7e4462a1ebbee7bba49",
-      "url": "music-structure.js?v=84.54.3"
+      "scope": "current-source-reference",
+      "sha256": "0f30da0a690b994061a0fe5c217bc4cac237cc4874f62126c54cc0a1203d769d",
+      "url": "music-structure.js?v=solstice33"
     },
     {
       "path": "musical-context.js",
-      "scope": "static-route-graph",
-      "sha256": "6b3c52c08a861bed2779c104fd13455d0b95aaba391fafa53cf929624e8a4961",
-      "url": "musical-context.js?v=84.54.3"
+      "scope": "current-source-reference",
+      "sha256": "94e37342008d36bfa4435ff17e5b58e2e678d877780ab4a75d78aee75f4fa84b",
+      "url": "musical-context.js?v=solstice33"
     },
     {
       "path": "native-rhythm-worker.js",
@@ -896,8 +896,8 @@
     },
     {
       "path": "nye-preview/assets/footage/footage-grid.mjs",
-      "scope": "static-route-graph",
-      "sha256": "94f67fe2254cb4a126a9b4dbf436423132baae52b3df06e4d02dac16a8deaba1",
+      "scope": "current-response-reference",
+      "sha256": "aa50d60a4d3f1210c73f17de8ef9edb381d3473efd18c42f5bb1788116c1f8cf",
       "url": "nye-preview/assets/footage/footage-grid.mjs"
     },
     {
@@ -909,8 +909,8 @@
     {
       "path": "nye-preview/coda-v6-visual.mjs",
       "scope": "current-source-reference",
-      "sha256": "bff01091f16fbebe7a15c8b368aee683e21f724e187fcbbdc9e0842d41e17f7c",
-      "url": "nye-preview/coda-v6-visual.mjs?v=solstice28"
+      "sha256": "360996beca43b56c771f0ef2988ae7991bb702e53d13df6bffc40f34c69b3e4e",
+      "url": "nye-preview/coda-v6-visual.mjs?v=solstice33"
     },
     {
       "path": "nye-preview/jersey-atlas.js",
@@ -951,8 +951,8 @@
     {
       "path": "nye-preview/video-tapestry.mjs",
       "scope": "current-source-reference",
-      "sha256": "ca85ff819aa9bfcedced20d4f8c672909313a2ae6129e6059c2378723bdb0b52",
-      "url": "nye-preview/video-tapestry.mjs?v=solstice28"
+      "sha256": "881b6c21b6476999343eb30867694648fa0511079878ca6a5da9fbe8961e93ed",
+      "url": "nye-preview/video-tapestry.mjs?v=solstice33"
     },
     {
       "path": "review-next1-audible-grid.js",
@@ -963,8 +963,8 @@
     {
       "path": "review-next1-build-evidence.js",
       "scope": "current-source-reference",
-      "sha256": "2aefe6fca11befdc8340112bbab14c7427ae1fdbe7efa1a7cc9d463eae118c10",
-      "url": "review-next1-build-evidence.js?v=solstice32"
+      "sha256": "77bd45e42e3ac0e3ef4d917ff49f698295d7f0796221f86cadff1cde7a6a2e5b",
+      "url": "review-next1-build-evidence.js?v=solstice33"
     },
     {
       "path": "review-next1-load-worker.js",
@@ -975,8 +975,8 @@
     {
       "path": "review-next1-music.js",
       "scope": "current-source-reference",
-      "sha256": "80cc5b717219ed59a1a666bfe5df7dcc2ee5ceb2e267edc8840fa5e7c2a0ff4f",
-      "url": "review-next1-music.js?v=solstice32"
+      "sha256": "0b0b96c263b65130252c4b10828f4873f8d955bf8c5d8fb33729856cea4ee0b0",
+      "url": "review-next1-music.js?v=solstice33"
     },
     {
       "path": "review-next1-musical-events.js",
@@ -992,9 +992,9 @@
     },
     {
       "path": "review-next1-rhythm-worker.js",
-      "scope": "static-route-graph",
-      "sha256": "7f568ec22c008ad975025291e8e759f947eebc21920748d1eef3b47b9acd49b3",
-      "url": "review-next1-rhythm-worker.js?v=r5-35a195a294ac"
+      "scope": "current-source-reference",
+      "sha256": "38d2eccc83f9f7ea4f54e346e7d7c9972564720cced51a21add0f79c44a7b069",
+      "url": "review-next1-rhythm-worker.js?v=solstice33"
     },
     {
       "path": "review-next1-room-load-worker.js",
@@ -1005,8 +1005,8 @@
     {
       "path": "review-next1-scene.js",
       "scope": "current-source-reference",
-      "sha256": "e5d273c6153f4c5ce8cb72c98a2728620484986cc6040a109dfd1e9aa0cbf57f",
-      "url": "review-next1-scene.js?v=solstice32"
+      "sha256": "3b0532760427558c63023631062478b97f76dc0e10e20ad83354b34f874335fe",
+      "url": "review-next1-scene.js?v=solstice33"
     },
     {
       "path": "review-next1-source.html",
@@ -1071,67 +1071,67 @@
     {
       "path": "review-next1-track-analysis.js",
       "scope": "current-source-reference",
-      "sha256": "bb9e6ade621e1bd4deef950ce07781ad1fc60f0fdca97180dc5e18a339dcdd0d",
-      "url": "review-next1-track-analysis.js?v=solstice32"
+      "sha256": "9d7a979c789fd89015b1b0d822cf608a6fce6726b2ca73bee9ba4d96bdc41340",
+      "url": "review-next1-track-analysis.js?v=solstice33"
     },
     {
       "path": "review-next1/ball/index.html",
       "scope": "current-response-reference",
-      "sha256": "84be1464075a5e1746dde3858fb56d14d1d04be3213d2fd41304068f6fee2148",
+      "sha256": "281efdf9172b9acafa193e3466e03e5b34e3d133fa798503fff8c74ea713e0c1",
       "url": "review-next1/ball/index.html"
     },
     {
       "path": "review-next1/cheese/index.html",
       "scope": "current-response-reference",
-      "sha256": "fc5a03fe8c93cc9e62aab142094026c4d5e9889c44cb16c8d983cb07cf34c53f",
+      "sha256": "25fb95c39cf4999345bf9de1efa63cdefaee54c1faf3f9966f2df1e9e16d5364",
       "url": "review-next1/cheese/index.html"
     },
     {
       "path": "review-next1/facei/index.html",
       "scope": "current-response-reference",
-      "sha256": "3f894f6334c0a96ba01995146a3668bc58d6d109114d77a05aa64b882b7e9c49",
+      "sha256": "a08b437b92c5f3d0ae17047abf3c82804fe0d4617a09e08559d7f0f56928150e",
       "url": "review-next1/facei/index.html"
     },
     {
       "path": "review-next1/facej/index.html",
       "scope": "current-response-reference",
-      "sha256": "51c205defe65437f0913473ae96663f69d5b8ff8af4b9ce10218b021077dda6c",
+      "sha256": "f6b8116fe9fd7a6339feb3df66c687feebbea7b04b9df517deb364ba4b0f1578",
       "url": "review-next1/facej/index.html"
     },
     {
       "path": "review-next1/facek/index.html",
       "scope": "current-response-reference",
-      "sha256": "8248e60fab20d2d5cf4b73a30f8f94e475a5bf037126dc327516c649c8492b74",
+      "sha256": "a70ef6a3889786c9bd892170673836629b5e42ca7c46674f68ce295feed3aec8",
       "url": "review-next1/facek/index.html"
     },
     {
       "path": "review-next1/gansett/index.html",
       "scope": "current-response-reference",
-      "sha256": "d4ec908d50d96ea3341f81fa0fc1c88da0cc888add621e2c842e03b18d09ac66",
+      "sha256": "a152614c476ac3c129343b0762096938a51c515b68898ab52214fe05a0ae82d2",
       "url": "review-next1/gansett/index.html"
     },
     {
       "path": "review-next1/gira/index.html",
       "scope": "current-response-reference",
-      "sha256": "3fba91a68c0958f4abc02eda1778174b857e802aeab4b80550b19f8fddd1206e",
+      "sha256": "9117c7c2e7bf42ec235c7c4b1a3a07570e8c088d9960ca2681dba3d0d7c95139",
       "url": "review-next1/gira/index.html"
     },
     {
       "path": "review-next1/guinness/index.html",
       "scope": "current-response-reference",
-      "sha256": "e398911a162f83a4cb8f440777cc0c07a15a6f337e4c6c4a880429c9d6ab09fc",
+      "sha256": "e391f63abf75b6fbde7673691662ba0878b9c7aa80d0a98cfd28e53e7ca90a5b",
       "url": "review-next1/guinness/index.html"
     },
     {
       "path": "review-next1/index.html",
       "scope": "current-response-reference",
-      "sha256": "9504ada6fa7e352cf36dd4e526cf263fb9b71ce3e73d1771f9acbafd76879568",
+      "sha256": "14f99c3003bdfbc67ab6943a31f8588fd40c132494e668098a7133e61320fc9a",
       "url": "review-next1/index.html"
     },
     {
       "path": "review-next1/sponge/index.html",
       "scope": "current-response-reference",
-      "sha256": "29bdd0b2115b61f56c4c7a522277cec442b48227d613e5fae7d05018b491e72f",
+      "sha256": "bed83c0503979f5d6fd1858352cdd9831cfa21dcbc470509e0d6ada20985fc50",
       "url": "review-next1/sponge/index.html"
     },
     {
@@ -1142,9 +1142,9 @@
     },
     {
       "path": "structure.js",
-      "scope": "static-route-graph",
-      "sha256": "86fef901f89dc87a7b1c68ea004615ac71c1bdaaf435815205a5c474d88f06a4",
-      "url": "structure.js?v=r5-33a77677e85c"
+      "scope": "current-source-reference",
+      "sha256": "d572b88e551c921338550c00b7c362ff55c2a943c47f2ba0687b8a8394235eb9",
+      "url": "structure.js?v=solstice33"
     },
     {
       "path": "tools/grade-cue-lease-cpu.mjs",
@@ -1155,80 +1155,74 @@
     {
       "path": "engine/review-next1-shaders-windowfloor1.js",
       "scope": "current-source-reference",
-      "sha256": "7af941c8829a9e9065b58d9e0af6b1c219f9c33b0c28ec42b093a04e61584027",
-      "url": "engine/review-next1-shaders-windowfloor1.js?v=solstice28"
+      "sha256": "01192a0bc6bb6fd8821384bca829088ea4b8bb557667bf533d61576d02f7071c",
+      "url": "engine/review-next1-shaders-windowfloor1.js?v=solstice33"
     },
     {
       "path": "review-next1/index.html",
       "scope": "current-source-reference",
-      "sha256": "9504ada6fa7e352cf36dd4e526cf263fb9b71ce3e73d1771f9acbafd76879568",
-      "url": "review-next1/index.html?v=solstice32"
+      "sha256": "14f99c3003bdfbc67ab6943a31f8588fd40c132494e668098a7133e61320fc9a",
+      "url": "review-next1/index.html?v=solstice33"
     },
     {
       "path": "review-next1/ball/index.html",
       "scope": "current-source-reference",
-      "sha256": "84be1464075a5e1746dde3858fb56d14d1d04be3213d2fd41304068f6fee2148",
-      "url": "review-next1/ball/index.html?v=solstice32"
+      "sha256": "281efdf9172b9acafa193e3466e03e5b34e3d133fa798503fff8c74ea713e0c1",
+      "url": "review-next1/ball/index.html?v=solstice33"
     },
     {
       "path": "review-next1/facek/index.html",
       "scope": "current-source-reference",
-      "sha256": "8248e60fab20d2d5cf4b73a30f8f94e475a5bf037126dc327516c649c8492b74",
-      "url": "review-next1/facek/index.html?v=solstice32"
+      "sha256": "a70ef6a3889786c9bd892170673836629b5e42ca7c46674f68ce295feed3aec8",
+      "url": "review-next1/facek/index.html?v=solstice33"
     },
     {
       "path": "review-next1/cheese/index.html",
       "scope": "current-source-reference",
-      "sha256": "fc5a03fe8c93cc9e62aab142094026c4d5e9889c44cb16c8d983cb07cf34c53f",
-      "url": "review-next1/cheese/index.html?v=solstice32"
+      "sha256": "25fb95c39cf4999345bf9de1efa63cdefaee54c1faf3f9966f2df1e9e16d5364",
+      "url": "review-next1/cheese/index.html?v=solstice33"
     },
     {
       "path": "review-next1/gansett/index.html",
       "scope": "current-source-reference",
-      "sha256": "d4ec908d50d96ea3341f81fa0fc1c88da0cc888add621e2c842e03b18d09ac66",
-      "url": "review-next1/gansett/index.html?v=solstice32"
+      "sha256": "a152614c476ac3c129343b0762096938a51c515b68898ab52214fe05a0ae82d2",
+      "url": "review-next1/gansett/index.html?v=solstice33"
     },
     {
       "path": "review-next1/guinness/index.html",
       "scope": "current-source-reference",
-      "sha256": "e398911a162f83a4cb8f440777cc0c07a15a6f337e4c6c4a880429c9d6ab09fc",
-      "url": "review-next1/guinness/index.html?v=solstice32"
+      "sha256": "e391f63abf75b6fbde7673691662ba0878b9c7aa80d0a98cfd28e53e7ca90a5b",
+      "url": "review-next1/guinness/index.html?v=solstice33"
     },
     {
       "path": "review-next1/facej/index.html",
       "scope": "current-source-reference",
-      "sha256": "51c205defe65437f0913473ae96663f69d5b8ff8af4b9ce10218b021077dda6c",
-      "url": "review-next1/facej/index.html?v=solstice32"
+      "sha256": "f6b8116fe9fd7a6339feb3df66c687feebbea7b04b9df517deb364ba4b0f1578",
+      "url": "review-next1/facej/index.html?v=solstice33"
     },
     {
       "path": "review-next1/facei/index.html",
       "scope": "current-source-reference",
-      "sha256": "3f894f6334c0a96ba01995146a3668bc58d6d109114d77a05aa64b882b7e9c49",
-      "url": "review-next1/facei/index.html?v=solstice32"
+      "sha256": "a08b437b92c5f3d0ae17047abf3c82804fe0d4617a09e08559d7f0f56928150e",
+      "url": "review-next1/facei/index.html?v=solstice33"
     },
     {
       "path": "review-next1/sponge/index.html",
       "scope": "current-source-reference",
-      "sha256": "29bdd0b2115b61f56c4c7a522277cec442b48227d613e5fae7d05018b491e72f",
-      "url": "review-next1/sponge/index.html?v=solstice32"
+      "sha256": "bed83c0503979f5d6fd1858352cdd9831cfa21dcbc470509e0d6ada20985fc50",
+      "url": "review-next1/sponge/index.html?v=solstice33"
     },
     {
       "path": "review-next1/gira/index.html",
       "scope": "current-source-reference",
-      "sha256": "3fba91a68c0958f4abc02eda1778174b857e802aeab4b80550b19f8fddd1206e",
-      "url": "review-next1/gira/index.html?v=solstice32"
+      "sha256": "9117c7c2e7bf42ec235c7c4b1a3a07570e8c088d9960ca2681dba3d0d7c95139",
+      "url": "review-next1/gira/index.html?v=solstice33"
     },
     {
       "path": "engine/head-pigment-policy.js",
       "scope": "current-source-reference",
       "sha256": "03e330b131f23ea422e630973451937f22f7edf7e1dd02cdfad7580c98ee8b8c",
       "url": "engine/head-pigment-policy.js?v=solstice15"
-    },
-    {
-      "path": "engine/review-next1-ui2-effects-asciitone1-emoji1.js",
-      "scope": "current-source-reference",
-      "sha256": "c44fc51c052b126e9c328bf55b45ae40e95f9e65f625cc878cb62c3de77238b9",
-      "url": "engine/review-next1-ui2-effects-asciitone1-emoji1.js?v=solstice22"
     },
     {
       "path": "engine/review-next1-room-ab.js",
@@ -1239,8 +1233,8 @@
     {
       "path": "review-next1-scene-palette1.js",
       "scope": "current-source-reference",
-      "sha256": "6fa7b3bf59c11943c2c88a19489c1688c08b1dfaefc5ca4b03a498847b798a94",
-      "url": "review-next1-scene-palette1.js?v=solstice32"
+      "sha256": "a1b9365c99c1836997bcf2ef7272deecabd737a4ca9168b61b8733e42d374a90",
+      "url": "review-next1-scene-palette1.js?v=solstice33"
     },
     {
       "path": "engine/effects.js",
@@ -1251,56 +1245,56 @@
     {
       "path": "engine/review-next1-scene-palette1.js",
       "scope": "current-source-reference",
-      "sha256": "791e40ad63563228cb0cfe09efe70aafd05dec98569c6944bf4321d93b2969d8",
-      "url": "engine/review-next1-scene-palette1.js?v=solstice32"
+      "sha256": "17fa49283ed3162af2cc52f687cf5f1ddc81d15a0267a02c699df25e43eea64b",
+      "url": "engine/review-next1-scene-palette1.js?v=solstice33"
     },
     {
       "path": "review-next1/guinness-v02/index.html",
       "scope": "current-source-reference",
-      "sha256": "ff5e67ff042e36c6eb33860d65921943dc33c37fcd2662fa798dc0421ffdca2b",
-      "url": "review-next1/guinness-v02/index.html?v=solstice32"
+      "sha256": "3458283d8fe16be2acbf9a43ceab3803a03e82b5b10a36bc9a71da7840529981",
+      "url": "review-next1/guinness-v02/index.html?v=solstice33"
     },
     {
       "path": "review-next1/palette/index.html",
       "scope": "current-source-reference",
-      "sha256": "b1665a0ba36f3791ab751ae95d75710df8b5eb2845f07ce9f63806207c3eb950",
-      "url": "review-next1/palette/index.html?v=solstice32"
+      "sha256": "643680c8bdad19de17e220fc9cb4b821e4e7902147d88eae674fb57ff3e9caa8",
+      "url": "review-next1/palette/index.html?v=solstice33"
     },
     {
       "path": "review-next1/gansett-v10/index.html",
       "scope": "current-source-reference",
-      "sha256": "8c67416d524c1f8d615cb7188bb7c4f466fb77598ad5d4cc79ff3153a53f2b59",
-      "url": "review-next1/gansett-v10/index.html?v=solstice32"
+      "sha256": "c60f37dd4edc97fa9d68ef46afc3ea5fca59a4a65e47cc40108a72f248a04040",
+      "url": "review-next1/gansett-v10/index.html?v=solstice33"
     },
     {
       "path": "ball/index.html",
       "scope": "current-source-reference",
-      "sha256": "a7e0d88744f56b66bd5aff6af6af04ff562039926605eb8549ed7bb1e3819feb",
-      "url": "ball/index.html?v=solstice32"
+      "sha256": "260b729f88d84018501085a19f571f505fe50e8d9d0cf4d62ec2f0fcf4747bfe",
+      "url": "ball/index.html?v=solstice33"
     },
     {
       "path": "build-evidence.js",
       "scope": "current-source-reference",
-      "sha256": "3a4cba42f6312141be1531896df96ed7cb31a2fb73bae30241c1159472a2415b",
-      "url": "build-evidence.js?v=solstice32"
+      "sha256": "6a3b76374ac4a59cb3c1ab0462183d2735f69fd96d69edd366dbae23f65a7158",
+      "url": "build-evidence.js?v=solstice33"
     },
     {
       "path": "check.html",
       "scope": "current-source-reference",
-      "sha256": "482a797fc6d67ab3b966c9dc5ab300a3dd07521e101ed7ba77a6aea395c80dbf",
-      "url": "check.html?v=solstice32"
+      "sha256": "9a539f805747ea7875d31c57c50cf1bb61344786a12aafe0e802a04001b00382",
+      "url": "check.html?v=solstice33"
     },
     {
       "path": "cheese/index.html",
       "scope": "current-source-reference",
-      "sha256": "3fd045068052964bc9e46215bf023da49f28000d7332f48b4435d25883c6a574",
-      "url": "cheese/index.html?v=solstice32"
+      "sha256": "bb56bb1500bbc462418d78d114c0adf293bae463129b647548a51d21f12f107b",
+      "url": "cheese/index.html?v=solstice33"
     },
     {
       "path": "engine/composition.js",
       "scope": "current-source-reference",
-      "sha256": "08bf9aa86636741e090cdaa5d9d74d2540838c007e60fa09ac70a5ab18e556c5",
-      "url": "engine/composition.js?v=solstice32"
+      "sha256": "2118c2530c912f4604850e11795faf8414ca5e811098dd32b9faa654b5fb1847",
+      "url": "engine/composition.js?v=solstice33"
     },
     {
       "path": "engine/foreground-source-gap.mjs",
@@ -1317,14 +1311,14 @@
     {
       "path": "engine/review-gansett-v10-scene.js",
       "scope": "current-source-reference",
-      "sha256": "28959f8062c76cda2e7d37ae52fc3ebb44a75a13253024d802b8c7e60a3cd23f",
-      "url": "engine/review-gansett-v10-scene.js?v=solstice32"
+      "sha256": "f5dc4282f9a5387cf6cc1f182345890a12479ed96589582b379d76c0e6d68bb3",
+      "url": "engine/review-gansett-v10-scene.js?v=solstice33"
     },
     {
       "path": "engine/review-guinness-v02-scene.js",
       "scope": "current-source-reference",
-      "sha256": "96c6105e56f7067044d779f89178376ddb03b0c525606e388dd65354b7e74492",
-      "url": "engine/review-guinness-v02-scene.js?v=solstice32"
+      "sha256": "2b472886bfb5c15edb8b51eeed829f1f30b7ffac88f32b02dbd382fdf7958bf4",
+      "url": "engine/review-guinness-v02-scene.js?v=solstice33"
     },
     {
       "path": "engine/review7-scene.js",
@@ -1353,14 +1347,14 @@
     {
       "path": "engine/scene.js",
       "scope": "current-source-reference",
-      "sha256": "1f082d6ba559ca14fefa8d81a80f6d2fa5f979dce3f1c200417772ffadee3087",
-      "url": "engine/scene.js?v=solstice32"
+      "sha256": "fada92a9d1c0be9cd9ee405150f08fa1a3646b0d7e4d70cd766c9a61ee62b588",
+      "url": "engine/scene.js?v=solstice33"
     },
     {
       "path": "engine/shaders.js",
       "scope": "current-source-reference",
-      "sha256": "f62fb555865148b46b12523888661c007963f4077be9163b5c89685bf03b494d",
-      "url": "engine/shaders.js?v=solstice28"
+      "sha256": "0429d90f37943251ed05da1d1352c02ecfcae8c76b8662f8345afc46337e4d3d",
+      "url": "engine/shaders.js?v=solstice33"
     },
     {
       "path": "engine/visual-test.js",
@@ -1371,8 +1365,8 @@
     {
       "path": "facej/index.html",
       "scope": "current-source-reference",
-      "sha256": "cbde7c5e0ea81940071011afc1fe3a7bc66e6d1d630a505ef2cc9c8781bbcdad",
-      "url": "facej/index.html?v=solstice32"
+      "sha256": "90997e367070af4deef88f29f212db382dbbb4d8f4ed3cef6f30a1576f1472de",
+      "url": "facej/index.html?v=solstice33"
     },
     {
       "path": "festival/ball-drop.mjs",
@@ -1389,110 +1383,110 @@
     {
       "path": "festival/check.mjs",
       "scope": "current-source-reference",
-      "sha256": "8be9292d4e20a38be487e589d982ad77cd76c7bfd47254a4d9d5bf56b9a0bd87",
-      "url": "festival/check.mjs?v=solstice32"
+      "sha256": "f265a4c03bcbb8a8b32423e0f5455de379ce1330584883589be25c89c575a48a",
+      "url": "festival/check.mjs?v=solstice33"
     },
     {
       "path": "festival/coda-v6-visual.mjs",
       "scope": "current-source-reference",
-      "sha256": "2d1d84ac7e2d9c80d23608e3471609eedd6517684483b7e1cb62deb434b39a41",
-      "url": "festival/coda-v6-visual.mjs?v=solstice28"
+      "sha256": "e27a07eea7d71974efa23ae66f96b3531aa8a1df0b7469163caebc573478dd88",
+      "url": "festival/coda-v6-visual.mjs?v=solstice33"
     },
     {
       "path": "festival/compatible.mjs",
       "scope": "current-source-reference",
-      "sha256": "facefe1845e76cc37d576ecb7e0a8fa079bac2bf6810b2ab8cdf6a6a1c172e8c",
-      "url": "festival/compatible.mjs?v=solstice32"
+      "sha256": "dbcfa02bdb8e35640378538eef9377a3e8052126930839f53c84e7dbd29ee6a7",
+      "url": "festival/compatible.mjs?v=solstice33"
     },
     {
       "path": "festival/garden.mjs",
       "scope": "current-source-reference",
-      "sha256": "0ba30977b72b4934ab0c2dd506672b00130c6b71ead0d5f49f0a591b1be9a7c5",
-      "url": "festival/garden.mjs?v=solstice28"
+      "sha256": "3235b8160500beecb45e19967b577a342dcfec60da9025db807b1201d4685713",
+      "url": "festival/garden.mjs?v=solstice33"
     },
     {
       "path": "festival/materials.mjs",
       "scope": "current-source-reference",
-      "sha256": "77385ae935a85f346a0b144245670e7074498a6c4960b8e5fceacedf6ca20e1b",
-      "url": "festival/materials.mjs?v=solstice28"
+      "sha256": "fd66e1c06facd692e259bd6491bd4e75b0b14c85c90e015e2712326c0f7f12d3",
+      "url": "festival/materials.mjs?v=solstice33"
     },
     {
       "path": "festival/night-room.mjs",
       "scope": "current-source-reference",
-      "sha256": "d2983546faa567095383d0b2370a2fe860937ae2d0427874f1a6af0dd932dfdb",
-      "url": "festival/night-room.mjs?v=solstice28"
+      "sha256": "300afc0fb36f72474588ce048db03bf821131826822cac27c8bf55215d9de8a1",
+      "url": "festival/night-room.mjs?v=solstice33"
     },
     {
       "path": "festival/nye-host.mjs",
       "scope": "current-source-reference",
-      "sha256": "a41a995954eb59bdb550b076ebca03e74ea3696b80ae22d3a299955b192cfb6c",
-      "url": "festival/nye-host.mjs?v=solstice28"
+      "sha256": "a8becbc3f45197a2c5e9c8d593f34c7e5832be52006835ebc633b65e0236ab3a",
+      "url": "festival/nye-host.mjs?v=solstice33"
     },
     {
       "path": "festival/player.mjs",
       "scope": "current-source-reference",
-      "sha256": "568d51dbe80b3737822b98c96d22aeadd3b42dd8444da9ead6af343350102d58",
-      "url": "festival/player.mjs?v=solstice32"
+      "sha256": "85c10cca3c8ef9ad8efea964e86879bcb9fb82f036d1e1410c8f0533b667844f",
+      "url": "festival/player.mjs?v=solstice33"
     },
     {
       "path": "festival/sequence.mjs",
       "scope": "current-source-reference",
-      "sha256": "a78c819020bdd58769a0673d640671605feca3a22bc02f5ff7e2ae0f9f1bb568",
-      "url": "festival/sequence.mjs?v=solstice32"
+      "sha256": "00e58492ae964bc6b7903e3d0a5cdde3b21e6c6f830f59b28dce5f6c1a0f0d1e",
+      "url": "festival/sequence.mjs?v=solstice33"
     },
     {
       "path": "festival/tapestry-rehearsal.mjs",
       "scope": "current-source-reference",
-      "sha256": "1304c55b3e2bbe522701a20f81e3095691b07ef416e8bc2408257c7e7e090455",
-      "url": "festival/tapestry-rehearsal.mjs?v=solstice28"
+      "sha256": "6bd633aa02ef409491a02cd800de81dcefc98c233963f5e0a2ffd84303935c10",
+      "url": "festival/tapestry-rehearsal.mjs?v=solstice33"
     },
     {
       "path": "gira/index.html",
       "scope": "current-source-reference",
-      "sha256": "1e239a422da16b25197cfb29083b2bd90ac6c44d8cdec6af20959920a067ac87",
-      "url": "gira/index.html?v=solstice32"
+      "sha256": "052c9a350290925394f8c30655cd6a9278d142e0d7df0a818669565d2dc89525",
+      "url": "gira/index.html?v=solstice33"
     },
     {
       "path": "index.html",
       "scope": "current-source-reference",
-      "sha256": "aad7a642ea0f78cba8d21f4871cf0da92487eb3feaa614716b220ce7389a760d",
-      "url": "index.html?v=solstice32"
+      "sha256": "572b8bc7ad3f160c6b16411a40d5d7ae3b8ac2b5a612a49651a5d0b96da6aa49",
+      "url": "index.html?v=solstice33"
     },
     {
       "path": "launch.mjs",
       "scope": "current-source-reference",
-      "sha256": "c8399eb5a9b0f631aa022c492b5dacaade0a90fb6843212babbd80f41e728fad",
-      "url": "launch.mjs?v=solstice32"
+      "sha256": "7adb262410a59224421bb0159bac5395c7ca856d2282d91584844c9b6b57a635",
+      "url": "launch.mjs?v=solstice33"
     },
     {
       "path": "nye-preview/index.html",
       "scope": "current-source-reference",
-      "sha256": "3f072650bc175c8f1773485fbabb6d65cf3be0506e2e6e11f46cd19ef1e72ded",
-      "url": "nye-preview/index.html?v=solstice28"
+      "sha256": "f9f96cfbc2f8d676f77699aba744781f7f004cb0098671a79c2da5f36c44d487",
+      "url": "nye-preview/index.html?v=solstice33"
     },
     {
       "path": "nye-preview/nye-host.mjs",
       "scope": "current-source-reference",
-      "sha256": "03c4eba52d8cdbb15c14df87b81a337da9d0a3125bba4e54d78a63af330e80d9",
-      "url": "nye-preview/nye-host.mjs?v=solstice28"
+      "sha256": "1083fb0f1cbbf20008d9c517275e60c72dba8d9eba05985e4f697eddc67a6340",
+      "url": "nye-preview/nye-host.mjs?v=solstice33"
     },
     {
       "path": "nye-preview/preview.mjs",
       "scope": "current-source-reference",
-      "sha256": "a9dffd771a84d8fc06284eaae42173242e60c377322d2d349b33c03452cbdd19",
-      "url": "nye-preview/preview.mjs?v=solstice28"
+      "sha256": "57ff37ed27f22ebf326bbdf63185f47fbdb218cf069274edba85b5ff0c4c620d",
+      "url": "nye-preview/preview.mjs?v=solstice33"
     },
     {
       "path": "review-gansett-v10-scene.js",
       "scope": "current-source-reference",
-      "sha256": "bf29232d1aa07e1c264141da0aacdc67936f38f0ac3b04c4d3d6f8cc02c1feaa",
-      "url": "review-gansett-v10-scene.js?v=solstice32"
+      "sha256": "3824a96a6986b8dab9bd5877ef0463c5014000c1410d5a7a276a34fddae7ef73",
+      "url": "review-gansett-v10-scene.js?v=solstice33"
     },
     {
       "path": "review-guinness-v02-scene.js",
       "scope": "current-source-reference",
-      "sha256": "956f7a7026f0555e463809c990af833f872a1e59e1901f6969f324b2bfff4618",
-      "url": "review-guinness-v02-scene.js?v=solstice32"
+      "sha256": "25e3a757179a79f492244788b71046d45f08b1fa9a5c5aab66581fe9aeb48cdd",
+      "url": "review-guinness-v02-scene.js?v=solstice33"
     },
     {
       "path": "review7-scene.js",
@@ -1503,74 +1497,74 @@
     {
       "path": "review7/ball/index.html",
       "scope": "current-source-reference",
-      "sha256": "a764b6618f62abb8690c65ad25229a56612853a5cee4ffc1b1a403c0ab3b405c",
-      "url": "review7/ball/index.html?v=solstice32"
+      "sha256": "cf65bffd168c27cdec6567f8c0494f963aae1d1fa516b21b07486272bc775e78",
+      "url": "review7/ball/index.html?v=solstice33"
     },
     {
       "path": "review7/cheese/index.html",
       "scope": "current-source-reference",
-      "sha256": "e5cccfb8e5be3050088fdaf0c4699444517dcc9509f0c3dd25d70c23147f501b",
-      "url": "review7/cheese/index.html?v=solstice32"
+      "sha256": "68bdb252914800e9708234f474c3dd36843d3990a1c507089ee5d5462bd5f443",
+      "url": "review7/cheese/index.html?v=solstice33"
     },
     {
       "path": "review7/facei/index.html",
       "scope": "current-source-reference",
-      "sha256": "9c58f6799733a03dcae0fe38cf6cbc0f8964213126dc46157a2a5682d4eff352",
-      "url": "review7/facei/index.html?v=solstice32"
+      "sha256": "f461754e5d9c2d7307f6a267d0a047a3cd19911a09c471e52e1b45fb967e6317",
+      "url": "review7/facei/index.html?v=solstice33"
     },
     {
       "path": "review7/facej/index.html",
       "scope": "current-source-reference",
-      "sha256": "02d43bfcef7a9fb9d1f2d7069b07fd04de1f33948af83dc0a6738d1430012b1a",
-      "url": "review7/facej/index.html?v=solstice32"
+      "sha256": "03d57c2b8798cf25ad8c72604a1583725012ef97b701ed9d5fa398b02a063cea",
+      "url": "review7/facej/index.html?v=solstice33"
     },
     {
       "path": "review7/facek/index.html",
       "scope": "current-source-reference",
-      "sha256": "1e76c0d58fe3bcdae898896a3398c23ccf7997ae00918fa21ee44e770373ac0d",
-      "url": "review7/facek/index.html?v=solstice32"
+      "sha256": "108830606fe5f7fc811e7046d45d647e5e4a396a479e266b7e38e7d3fcf57a3c",
+      "url": "review7/facek/index.html?v=solstice33"
     },
     {
       "path": "review7/gansett/index.html",
       "scope": "current-source-reference",
-      "sha256": "034e0a34afd6155fd3622aadad077a03a0a6c8378e8979ef2f73bee0f9ffe2e2",
-      "url": "review7/gansett/index.html?v=solstice32"
+      "sha256": "59044c1c86dec8c207c6088aaa051eca60185031e3ffdc29008e5b68f9cfb04a",
+      "url": "review7/gansett/index.html?v=solstice33"
     },
     {
       "path": "review7/gira/index.html",
       "scope": "current-source-reference",
-      "sha256": "28698f92beb9c4283f895a0f2e3b9cae97558e87df688b8844b109c39a028f83",
-      "url": "review7/gira/index.html?v=solstice32"
+      "sha256": "087b4e3b2a6a6723b502e6d361542f6af061b573c3c003eac16ea82dbd98cdf7",
+      "url": "review7/gira/index.html?v=solstice33"
     },
     {
       "path": "review7/guinness/index.html",
       "scope": "current-source-reference",
-      "sha256": "c98469cbea696ad0e893ce7a145f2a8858d9d440271cdb4a4f96c0f0bbb7b503",
-      "url": "review7/guinness/index.html?v=solstice32"
+      "sha256": "cb41640933dc132ec05e37e54a9d2ed39a0427d577c43ce1500a9c43866614a4",
+      "url": "review7/guinness/index.html?v=solstice33"
     },
     {
       "path": "review7/index.html",
       "scope": "current-source-reference",
-      "sha256": "0747b9a9583c7a0d40f15a44c8260e165cbc18fc261cfe2205af0a7f5129569d",
-      "url": "review7/index.html?v=solstice32"
+      "sha256": "9378c9e8c4ba0a1d619f1aed12861d07d2546cad888274917a84ab0c71c3ab8e",
+      "url": "review7/index.html?v=solstice33"
     },
     {
       "path": "review7/sponge/index.html",
       "scope": "current-source-reference",
-      "sha256": "6297620b98b270a060a7b5a1e80c90bcb5c7ad15fa6a44b062e7625b0f42370a",
-      "url": "review7/sponge/index.html?v=solstice32"
+      "sha256": "c892bceefffb3fbf6cdaa7219fff610b46195e46bb3fb4e7f7eb8a242cca3fcc",
+      "url": "review7/sponge/index.html?v=solstice33"
     },
     {
       "path": "scene.js",
       "scope": "current-source-reference",
-      "sha256": "d4f2d2d00b8914e03ce02827925c1e795c832c33576d9f6360ad9837f568fdc7",
-      "url": "scene.js?v=solstice32"
+      "sha256": "418eb0fbc2d5bf2c71d6970e3a7b904dec226f649497a813401b121a39bfb142",
+      "url": "scene.js?v=solstice33"
     },
     {
       "path": "sponge/index.html",
       "scope": "current-source-reference",
-      "sha256": "83f8e31bf6a88a9e545de82f60fc340f6b818e64e9839f2dbd48863005af669b",
-      "url": "sponge/index.html?v=solstice32"
+      "sha256": "1f6d9e4da1edc411d0670b39e336085ebd54ad8343305d18c88acbf48f9e14a5",
+      "url": "sponge/index.html?v=solstice33"
     },
     {
       "path": "engine/choreography.js",
@@ -1605,26 +1599,116 @@
     {
       "path": "music.js",
       "scope": "current-source-reference",
-      "sha256": "56347d625aebc8ec37562468fd56f7a7833bfc5be32c1657daa0e52e6459f17a",
-      "url": "music.js?v=solstice32"
+      "sha256": "4c14df0df2bd7cbe71bbd649a2028854eb7241eb18132670fb8cdfb6bd24503e",
+      "url": "music.js?v=solstice33"
     },
     {
       "path": "review7-music.js",
       "scope": "current-source-reference",
-      "sha256": "255d2e03d135b7119df34a5fe281af5d0571c61be971aba4b7e77533e0b242b8",
-      "url": "review7-music.js?v=solstice32"
+      "sha256": "4c1dc4a3ee7263165a4a2b1b435023d128163325198dbb7544dc268309d62cae",
+      "url": "review7-music.js?v=solstice33"
     },
     {
       "path": "review7-track-analysis.js",
       "scope": "current-source-reference",
-      "sha256": "f772d2c5f483d653eb7281f75918ee5db653bd086afadcdb4b3220a9e69a7be5",
-      "url": "review7-track-analysis.js?v=solstice32"
+      "sha256": "3e04e652848eed764c559df20c414291b2a230d6ae05aa353889fcc92399f1f5",
+      "url": "review7-track-analysis.js?v=solstice33"
     },
     {
       "path": "track-analysis.js",
       "scope": "current-source-reference",
-      "sha256": "7c3f70b8a920f3864f073f81cfa28e97a67b0728bfd6914f1a64ec59c8efdab2",
-      "url": "track-analysis.js?v=solstice32"
+      "sha256": "0b315850e0ee690ed45cbd463cdc7e633e01685102f38c6ef791a6ef9575e254",
+      "url": "track-analysis.js?v=solstice33"
+    },
+    {
+      "path": "engine/review-next1-shaders.js",
+      "scope": "current-source-reference",
+      "sha256": "745a26b95a3593e5051afff4cc074b616883ecdc14b1d7c2495691ca495afbf9",
+      "url": "engine/review-next1-shaders.js?v=solstice33"
+    },
+    {
+      "path": "festival/architecture-fifth-object.mjs",
+      "scope": "current-source-reference",
+      "sha256": "5edb072d648ecc79b7ac30583caad76aa5a58e0fc86db755b06294fc795a0132",
+      "url": "festival/architecture-fifth-object.mjs?v=solstice33"
+    },
+    {
+      "path": "festival/architecture-fourth-object.mjs",
+      "scope": "current-source-reference",
+      "sha256": "6628238acdf6f7030a8ec33379f26421571260621543ae17e1dd2df4e1656e13",
+      "url": "festival/architecture-fourth-object.mjs?v=solstice33"
+    },
+    {
+      "path": "festival/architecture-next-object.mjs",
+      "scope": "current-source-reference",
+      "sha256": "dc2df519950be25f8efe20be275bc7b8af0b59dfec4e58262fc6ac67d12d82bc",
+      "url": "festival/architecture-next-object.mjs?v=solstice33"
+    },
+    {
+      "path": "festival/architecture-object.mjs",
+      "scope": "current-source-reference",
+      "sha256": "832b1f1edf74b6ff567d9b14aa36fec87146c48895e679f39b1d5add9ed72240",
+      "url": "festival/architecture-object.mjs?v=solstice33"
+    },
+    {
+      "path": "festival/architecture-study-optics.mjs",
+      "scope": "current-source-reference",
+      "sha256": "6b86db03fde627d298b2a636b34790c6baa20c7d05aecbfc7e56ac447da9a45a",
+      "url": "festival/architecture-study-optics.mjs?v=solstice33"
+    },
+    {
+      "path": "festival/architecture-third-object.mjs",
+      "scope": "current-source-reference",
+      "sha256": "298f82fa1bacc9b2ac6837a6d2042e75a34558abfa7e9b2609236c84c134b4a4",
+      "url": "festival/architecture-third-object.mjs?v=solstice33"
+    },
+    {
+      "path": "festival/legacy-study-projection.mjs",
+      "scope": "current-source-reference",
+      "sha256": "5dea36ea80797c6424f357af681d18ca4d77ffeba69a9377f193517ef3bb5b3b",
+      "url": "festival/legacy-study-projection.mjs?v=solstice33"
+    },
+    {
+      "path": "festival/mansion-interior.mjs",
+      "scope": "current-source-reference",
+      "sha256": "ae225c87d82983032034805bff01faba10cc7a3b843eb383a7bdb3e55f91690f",
+      "url": "festival/mansion-interior.mjs?v=solstice33"
+    },
+    {
+      "path": "festival/numerals.mjs",
+      "scope": "current-source-reference",
+      "sha256": "dc7cdc653a0347bc2b710f6dcad872418bb302a137b2dbf0bbbf312c73bfa04f",
+      "url": "festival/numerals.mjs?v=solstice33"
+    },
+    {
+      "path": "festival/objects.mjs",
+      "scope": "current-source-reference",
+      "sha256": "f5df5652ed71500975590c03483cef16000df10473f8447bb68520688a9d4979",
+      "url": "festival/objects.mjs?v=solstice33"
+    },
+    {
+      "path": "festival/study-composition.mjs",
+      "scope": "current-source-reference",
+      "sha256": "589234b25c00d218ed2e643f32e25e6d7713395ad1dc6b4c10c20e270d27fa46",
+      "url": "festival/study-composition.mjs?v=solstice33"
+    },
+    {
+      "path": "festival/study-optics.mjs",
+      "scope": "current-source-reference",
+      "sha256": "b4c0839bba72d95358f72837ef7ac1bdc8aaeedb56b0923ed60463be21095a45",
+      "url": "festival/study-optics.mjs?v=solstice33"
+    },
+    {
+      "path": "nye-preview/assets/footage/footage-grid.mjs",
+      "scope": "current-source-reference",
+      "sha256": "aa50d60a4d3f1210c73f17de8ef9edb381d3473efd18c42f5bb1788116c1f8cf",
+      "url": "nye-preview/assets/footage/footage-grid.mjs?v=solstice33"
+    },
+    {
+      "path": "rhythm-worker.js",
+      "scope": "current-source-reference",
+      "sha256": "148fc1714245d8760dad74a4499af03e58f0ee73482d9272a00ac1bef6cedee6",
+      "url": "rhythm-worker.js?v=solstice33"
     }
   ],
   "roomABInventory": {
@@ -1832,18 +1916,18 @@
     "branches": {
       "coherent": {
         "marker": "r5-93d442213725-advanced",
-        "url": "/splat/engine/review-next1-coherent-scene.js?v=solstice31"
+        "url": "/splat/engine/review-next1-coherent-scene.js?v=solstice33"
       },
       "default": {
         "marker": "r5-93d442213725-advanced",
-        "url": "/splat/engine/review-next1-scene.js?v=solstice32"
+        "url": "/splat/engine/review-next1-scene.js?v=solstice33"
       },
       "nye": {
         "marker": "r5-93d442213725-advanced",
-        "url": "/splat/engine/review-next1-nye-v5-scene.js?v=solstice31"
+        "url": "/splat/engine/review-next1-nye-v5-scene.js?v=solstice33"
       }
     },
-    "buildEvidenceScriptURL": "/splat/review-next1-build-evidence.js?v=solstice32",
+    "buildEvidenceScriptURL": "/splat/review-next1-build-evidence.js?v=solstice33",
     "geometryCacheEpoch": "r5-c192223b8490",
     "manifestSHA256": {
       "v33": "541eb860fe2be942d9ca39a470d11abb7d840d911856285161f0cf77828ee546",
@@ -1980,7 +2064,7 @@
       "room": []
     }
   },
-  "sourceArchive": "splat-source-solstice32-857d72bae9cd.zip",
-  "sourceArchiveSHA256": "86a322a9726d2f794c72b9ce46e799516aa1663fc1640f3bd8ea45b8ad7dc219",
-  "sourceCommit": "857d72bae9cd483ca763c2a6ca40451b1ea5927f"
+  "sourceArchive": "splat-source-solstice33-e4dc722573ef.zip",
+  "sourceArchiveSHA256": "4edbc234dc728a8aa532afeff935dd833679614c9ab0a11060d25e2b7b1e8e37",
+  "sourceCommit": "e4dc722573efd9063c8e2b1a54d9485f0df2bd77"
 }
