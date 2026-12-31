@@ -1,9 +1,11 @@
+const softCell=(amount,rank,width)=>{const lo=Math.max(0,rank-width/2),hi=Math.min(1,rank+width/2);return Math.max(0,Math.min(1,(amount-lo)/(hi-lo)))**2*(3-2*Math.max(0,Math.min(1,(amount-lo)/(hi-lo))));};
+import {createSourceHandoff} from './source-handoff.mjs?v=solstice36';
 // A frame is sampled only after the source renderer presented successfully.
 import {motifRole} from '../../misc/stitch-watch.js';
 const factory=()=>document.createElement('canvas');
 export async function garden({waitForMedia=false,prepare=false}={}){
  const [{createStudy},{makeJerseyAtlas,jerseyGrid},{createGarden,prepareGarden,fitViewport},{createBotanyEngine},{parseBotanicalGeometry,chartFromGeometry},{createPatterns},{loadWatchFrames,frameAt,centralSymbolRole}]=await Promise.all([
- import('../stitch-study/render.mjs'),import('../stitch-study/jersey-atlas.js'),import('./garden.mjs?v=solstice35'),import('../../misc/botany-engine.js'),import('../../misc/stitch-botany-chart.js'),import('../../misc/stitch-patterns.js'),import('../../misc/stitch-watch.js')]);
+ import('../stitch-study/render.mjs'),import('../stitch-study/jersey-atlas.js'),import('./garden.mjs?v=solstice36'),import('../../misc/botany-engine.js'),import('../../misc/stitch-botany-chart.js'),import('../../misc/stitch-patterns.js'),import('../../misc/stitch-watch.js')]);
  const image=new Image();image.src='/splat/stitch-study/source/old-j-raw.png';
  const chart=await (await fetch('/splat/stitch-study/source/chart.json')).json();await image.decode();
  const gardenFactory=()=>{const c=factory();c.getContext('2d',{willReadFrequently:true});return c;};const old=createStudy(image,chart,gardenFactory),deps={createBotanyEngine,parseBotanicalGeometry,chartFromGeometry,createPatterns,frameAt,centralSymbolRole,makeJerseyAtlas,jerseyGrid,media:null};
@@ -114,7 +116,7 @@ export async function knit(){
 // The garden comes from an actual counted scan, not an unrelated full-frame
 // overlay. Its cells take over in a stable source-tone/field order, then the
 // same musical lease returns to the CURRENT scan knit before releasing.
-export function bridgePhases(u,duration=38){const clamp=x=>Math.max(0,Math.min(1,x)),s=x=>{x=clamp(x);return x*x*(3-2*x)},length=Number.isFinite(duration)&&duration>0?duration:38;return {knit:s(u/.14)*s((1-u)/.10),field:s((u-.23)/.19)*s((.90-u)/.18),time:clamp(u)*length}}
+export function bridgePhases(u,duration=38){const clamp=x=>Math.max(0,Math.min(1,x)),s=x=>{x=clamp(x);return x*x*(3-2*x)},length=Number.isFinite(duration)&&duration>0?duration:38;return {knit:s(u/.20)*s((1-u)/.17),field:s((u-.17)/.29)*s((.86-u)/.25),time:clamp(u)*length}}
 export async function gardenBridge(){
  const [gardenDraw,knitDraw]=await Promise.all([garden({waitForMedia:true,prepare:true}),knit()]);
  const out=factory(),g=out.getContext('2d',{willReadFrequently:true}),sample=factory(),s=sample.getContext('2d',{willReadFrequently:true}),plate=factory(),p=plate.getContext('2d',{willReadFrequently:true});
@@ -132,10 +134,10 @@ export async function gardenBridge(){
   let field=null;
   if(phase.field>.001){
    const local=64*(plan.gardenCycle||0)+phase.time;
-   field=gardenDraw(local,w,h,source,{...plan,bridgeMotif:phase.field<.999});
+   field=gardenDraw(local,w,h,source,{...plan,bridgeMotif:phase.field<.999,bridgeChapter:true,bridgeProgress:u});
    if(!field)return knitDraw(t,w,h,source,plan);
    bridge.gardenTime=local;
-   if(phase.field>=.999)return field;
+   if(phase.field>=.999&&phase.knit>=.999)return field;
   }
   const ball=plan.bridge==='object-knit',pattern=ball&&(field&&authored[gardenDraw.pattern]?gardenDraw.pattern:ballPattern(plan));
   let currentSample=null;
@@ -153,25 +155,28 @@ export async function gardenBridge(){
   };
   if(out.width!==W||out.height!==H){out.width=W;out.height=H;plate.width=W;plate.height=H}
   g.clearRect(0,0,W,H);g.globalAlpha=1;
-  if(phase.field<=.001){
-   // Re-knit the current projection in locally travelling counted cells,
-   // not a full-screen alpha fade. Group equal yarn arrival weights to keep
-   // the source and knit pass bounded; off/fully woven endpoints stay exact.
-   g.drawImage(source,0,0,W,H);
-   if(ball){
-    // Actual current scan cells are replaced by one fully formed loop at a
-    // time. A deterministic woven order advances through source luminance,
-    // avoiding opacity gradients or a covering rectangle.
-    const grid=currentBallGrid();g.save();g.beginPath();let cells=0;
-    for(let y=0;y<grid.rows;y++)for(let x=0;x<grid.cols;x++){const k=(y*grid.cols+x)*4,d=grid.data,l=(.32*d[k]+.56*d[k+1]+.12*d[k+2])/255,v=authored[pattern](x-grid.centerX,y-grid.centerY,0),wave=.5+.5*Math.sin(x*.15+y*.06),rank=.08+.82*(.49*(1-l)+.25*wave+.26*(v?0.15:.85));if(phase.knit<rank)continue;cellBall(W,H,x,y,grid);cells++}
-    g.clip();g.drawImage(scan,0,0);g.restore();return out;
-   }
-   const cols=Math.ceil(W/6),rows=Math.ceil(H/4.5);sample.width=cols;sample.height=rows;s.drawImage(source,0,0,cols,rows);const d=s.getImageData(0,0,cols,rows).data,bins=Array.from({length:13},()=>[]);
-   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const k=(y*cols+x)*4,l=(.32*d[k]+.56*d[k+1]+.12*d[k+2])/255,threshold=.19+.56*(.52*l+.25*(.5+.5*Math.sin(x*.088+y*.047))+.23*(.5+.5*Math.cos(y*.10-x*.051))),a=Math.round(12*ease((phase.knit-threshold+.20)/.40));if(a)bins[a].push([x,y]);}
-   for(let a=1;a<=12;a++)if(bins[a].length){g.save();g.globalAlpha=a/12;g.beginPath();for(const [x,y] of bins[a]){const x0=x*6,x1=Math.min(W,(x+1)*6),y0=Math.round(y*4.5),y1=Math.min(H,Math.round((y+1)*4.5));g.rect(x0,y0,x1-x0,y1-y0)}g.clip();g.drawImage(scan,0,0);g.restore();}
-   return out
+  function paintCells(target,cols,rows,weight,cell){
+   const bins=Array.from({length:17},()=>[]);
+   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const level=Math.round(16*clamp(weight(x,y)));if(level)bins[level].push([x,y]);}
+   for(let n=1;n<=16;n++)if(bins[n].length){g.save();g.globalAlpha=n/16;g.beginPath();for(const [x,y] of bins[n])cell(x,y);g.clip();g.drawImage(target,0,0,W,H);g.restore();}
   }
-  g.drawImage(scan,0,0);p.clearRect(0,0,W,H);p.drawImage(field,0,0,W,H);
+  const rect=(x,y)=>{const x0=x*6,x1=Math.min(W,(x+1)*6),y0=Math.round(y*4.5),y1=Math.min(H,Math.round((y+1)*4.5));g.rect(x0,y0,x1-x0,y1-y0)};
+  // Counted source material forms by travelling pigment fronts, with a
+  // continuous partial loop weight. No popping isolated on/off cells.
+  if(phase.knit<.999){
+   g.drawImage(source,0,0,W,H);
+   const grid=ball?currentBallGrid():null,cols=grid?grid.cols:Math.ceil(W/6),rows=grid?grid.rows:Math.ceil(H/4.5);
+   if(!grid){sample.width=cols;sample.height=rows;s.drawImage(source,0,0,cols,rows)}
+   const d=grid?grid.data:s.getImageData(0,0,cols,rows).data;
+   const luminance=(x,y)=>{const k=(Math.max(0,Math.min(rows-1,y))*cols+Math.max(0,Math.min(cols-1,x)))*4;return (.32*d[k]+.56*d[k+1]+.12*d[k+2])/255};
+   paintCells(scan,cols,rows,(x,y)=>{
+    const l=luminance(x,y),edge=Math.min(1,2.6*(Math.abs(l-luminance(x+1,y))+Math.abs(l-luminance(x,y+1)))),wave=.5+.5*Math.sin(x*.10+y*.064),rank=.18+.50*(.47*(1-edge)+.32*wave+.21*(1-l));
+    return softCell(phase.knit,rank,.54);
+   },grid?(x,y)=>cellBall(W,H,x,y,grid):rect);
+   if(phase.field<=.001)return out;
+  }else g.drawImage(scan,0,0);
+  if(phase.field<=.001)return out;
+  p.clearRect(0,0,W,H);p.drawImage(field,0,0,W,H);
   if(ball){
    const mask=gardenDraw.witness,zoom=ballZoom(phase.field,W,H),grid=currentBallGrid(zoom),{cols,rows,data:d}=grid,N=cols*rows,from=new Uint8Array(N),to=new Uint8Array(N);
    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const j=y*cols+x,k=j*4,l=(.32*d[k]+.56*d[k+1]+.12*d[k+2])/255;from[j]=l>.21?1:0;
@@ -196,17 +201,15 @@ export async function gardenBridge(){
     const start=.06+.35*distance(seed);
     for(let k=0;k<n;k++){const j=walk[k];along[j]=level[j]/Math.max(1,m);delay[j]=start;}
    }
-   g.save();g.beginPath();let chosen=0,shared=0,retained=0;
-   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const j=y*cols+x,f=from[j],n=to[j];
-    if(f&&n)shared++;
-    // Target ink grows along actual connected motif geometry; panel ground
-    // is retired only after the motif has started to occupy the expanding
-    // cloth. Background texture changes by yarn tone, not transparent holes.
-    let rank=n?delay[j]+.46*along[j]+(f?.22:0):f?.58+.38*distance(j):.20+.42*distance(j);
-    if(phase.field<rank){retained+=f;continue;}
-    cellBall(W,H,x,y,grid);chosen++;
-   }
-   g.clip();g.drawImage(plate,0,0);g.restore();
+   let chosen=0,shared=0,retained=0;
+   paintCells(plate,cols,rows,(x,y)=>{
+    const j=y*cols+x,f=from[j],n=to[j];if(f&&n)shared++;
+    // First connected motif grows at the source seam, its ground follows.
+    // Every stitch passes through a continuous color/weight exchange
+    // before ownership changes; the Ball does not suddenly disappear.
+    const rank=n?delay[j]+.40*along[j]+(f?.18:0):f?.47+.35*distance(j):.25+.38*distance(j);
+    const q=softCell(phase.field,rank,.40);if(q>.5)chosen++;else retained+=f;return q;
+   },(x,y)=>cellBall(W,H,x,y,grid));
    out.dataset.reknit=JSON.stringify({chosen,total:N,shared,retained,pattern,zoom,field:phase.field});
    return out;
   }
@@ -218,15 +221,15 @@ export async function gardenBridge(){
    if(mask){const i=Math.round((x+.5)*mask.W/cols/mask.P-mask.W/2/mask.P+mask.cols),v=Math.round((y+.5)*mask.H/rows/(mask.P*.75)-mask.H/2/(mask.P*.75)+mask.rows);to[j]=i>=0&&v>=0&&i<mask.nx&&v<mask.ny?mask.data[v*mask.nx+i]:0}
   }
   const role=a=>(x,y)=>x<0||y<0||x>=cols||y>=rows?0:a[y*cols+x],a=role(from),b=role(to);
-  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const j=y*cols+x,stagger=(bayer[(y&3)*4+(x&3)]/15-.5)*.10;
-   let threshold=.50+stagger;if(mask&&from[j]!==to[j]){let lo=0,hi=1;const target=to[j]?'ink':'ground';for(let k=0;k<6;k++){const m=(lo+hi)/2;if(motifRole(a,b,x,y,m)===target)hi=m;else lo=m;}threshold=(lo+hi)/2+stagger;}
-   const lo=Math.max(0,threshold-.20),hi=Math.min(1,threshold+.20);weights[j]=ease((phase.field-lo)/(hi-lo));
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const j=y*cols+x,stagger=.07*Math.sin(x*.09+y*.055)+.04*Math.cos(y*.13-x*.047);
+   let threshold=.50+stagger;if(mask&&from[j]!==to[j]){let lo=0,hi=1;const target=to[j]?'ink':'ground';for(let k=0;k<6;k++){const m=(lo+hi)/2;if(motifRole(a,b,x,y,m)===target)hi=m;else lo=m;}threshold=.14+.72*(lo+hi)/2+stagger;}
+   const lo=Math.max(0,threshold-.28),hi=Math.min(1,threshold+.28);weights[j]=ease((phase.field-lo)/(hi-lo));
   }
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=(y*W+x)*4,q=weights[Math.min(rows-1,Math.floor(y/4.5))*cols+Math.min(cols-1,Math.floor(x/6))];for(let c=0;c<3;c++)A.data[k+c]=Math.round(A.data[k+c]+(B.data[k+c]-A.data[k+c])*q);}
   g.putImageData(A,0,0);return out
  };Object.defineProperty(bridge,'preparation',{get:()=>gardenDraw.prepared});return bridge;
 }
-const makers={tapestry:gardenBridge,stitch:knit,hand:async()=>{const hand=await (await import('./hand.mjs?v=solstice35')).loadHand();return t=>hand.draw(t)}};
+const makers={tapestry:gardenBridge,stitch:knit,hand:async()=>{const hand=await (await import('./hand.mjs?v=solstice36')).loadHand();return t=>hand.draw(t)}};
 // Both bridge source kinds are admitted by an actual current frame. A room
 // epoch is just as important as a Ball slot/pose identity; a fresh source
 // cannot resume the same old material lease after loss of ownership.
@@ -239,28 +242,28 @@ export function sameBridgeSource(plan,old,next){
  return validBridgeSource(plan,next)&&!!old&&['kind','group','slot','poseId','epoch','planId'].every(k=>next[k]===old[k])&&next.seq>=old.seq;
 }
 export function createMaterials(){
- const layer=factory(),g=layer.getContext('2d'),loaded=new Map();
+ const layer=factory(),g=layer.getContext('2d'),loaded=new Map(),handoff=createSourceHandoff();
  layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none';
  document.getElementById('stage').append(layer);
  const failed=new WeakSet();let ticket=0,active=null,age=-1,previous=null,objects=[],model=null,currentDraw=null,admitAge=null,bridgeStamp=null,baseOpacity=0,bridgeSerial=0;
  // Metadata only. A missing optional catalogue must leave the three local scenes intact.
- import('./objects.mjs?v=solstice35').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
+ import('./objects.mjs?v=solstice36').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
  function hide(){
   if((bridgeStamp||admitAge!==null)&&active&&active.age<active.length-.05)failed.add(active);
-  layer.style.display='none';active=null;age=-1;admitAge=null;bridgeStamp=null;baseOpacity=0;
+  layer.style.display='none';handoff.reset();active=null;age=-1;admitAge=null;bridgeStamp=null;baseOpacity=0;
   currentDraw?.dispose?.();currentDraw=null;
  }
  function show(plan,source,visualSource=null,opacityScale=1){
   const opacityLimit=Number.isFinite(opacityScale)?Math.max(0,Math.min(1,opacityScale)):0;
   if(opacityLimit===0){if(plan&&typeof plan==='object')failed.add(plan);return hide();}
-  const name=plan?.material,isObject=objects.includes(name),isAbstract=['matter-atlas','night-print'].includes(name),owned=isObject||isAbstract,bridged=name==='tapestry'&&['room-knit','object-knit'].includes(plan?.bridge),admission=owned||bridged;
+  const name=plan?.material,isObject=objects.includes(name),owned=isObject,bridged=name==='tapestry'&&['room-knit','object-knit'].includes(plan?.bridge),admission=owned||bridged;
   if(!name||failed.has(plan)||(!Object.hasOwn(makers,name)&&!owned)||name==='tapestry'&&!bridged)return hide();
   if(bridged&&!validBridgeSource(plan,visualSource))return hide();
   if(active!==plan){
    hide();active=plan;
    if(owned){
     const key=++ticket;
-    Promise.resolve().then(()=>isAbstract?import('./abstract-material.mjs?v=solstice35').then(m=>m.createAbstractMaterial(name,plan.id)):model.loadObject(name,{interiorPassage:plan.studyInterior===true})).then(draw=>{
+    Promise.resolve().then(()=>model.loadObject(name,{interiorPassage:plan.studyInterior===true})).then(draw=>{
      if(active!==plan||ticket!==key){draw.dispose?.();return}
      currentDraw=draw;
     }).catch(e=>console.warn(name,e))
@@ -287,19 +290,19 @@ export function createMaterials(){
    const visibleProgress=admission?Math.max(0,Math.min(1,(plan.age-admitAge)/(plan.length-admitAge))):u;
    const materialDuration=admission?plan.length-admitAge:plan.length;
    const t=name==='tapestry'?64*(plan.gardenCycle||0)+visibleProgress*materialDuration:26*visibleProgress;
-   const im=draw(t,innerWidth,innerHeight,source,bridged||isAbstract?{...plan,materialProgress:visibleProgress,materialDuration,bridgePaletteOwner:bridgeSerial}:plan);
+   const im=draw(t,innerWidth,innerHeight,source,bridged?{...plan,materialProgress:visibleProgress,materialDuration,bridgePaletteOwner:bridgeSerial}:plan);
    if(!im?.width||!im.height){layer.style.display='none';return}
-   if((plan.bridge==='object-knit'||isAbstract)&&im===source){layer.style.display='none';baseOpacity=0;age=plan.age;previous=plan;return {planId:plan.id,material:name,opacity:0,layerOpacity:0,localTime:t,admitted:admission?admitAge:null,treatment:plan.studyTreatment?.signature??null};}
+   if(bridged&&im===source){layer.style.display='none';baseOpacity=0;age=plan.age;previous=plan;return {planId:plan.id,material:name,opacity:0,layerOpacity:0,localTime:t,admitted:admission?admitAge:null,treatment:plan.studyTreatment?.signature??null};}
    const w=Math.round(innerWidth*Math.min(1,960/Math.max(innerWidth,innerHeight))),h=Math.round(w*innerHeight/innerWidth);
    if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h}
    g.fillStyle='#0a0907';g.fillRect(0,0,w,h);
    const elapsed=admission?plan.age-admitAge:plan.age;
    const a=Math.max(0,Math.min(1,elapsed/entry,(plan.length-plan.age)/entry)),value=a*a*(3-2*a);
    const fit=name==='hand'?Math.min(w/im.width,h/im.height)*1.04:0;
-   const scale=(name==='stitch'||name==='tapestry'||isAbstract?1:1+.035*(plan.pressure||0)+.05*(1-value));
+   const scale=(name==='stitch'||name==='tapestry'||isObject?1:1+.035*(plan.pressure||0)+.05*(1-value));
    const sw=(fit?im.width*fit:w)*scale,sh=(fit?im.height*fit:h)*scale;
-   g.drawImage(im,(w-sw)/2,(h-sh)/2,sw,sh);
-   baseOpacity=plan.bridge==='object-knit'||isAbstract?1:value;layer.style.opacity=String(baseOpacity*opacityLimit);layer.style.display='block';layer.dataset.material=name;
+   if(isObject&&source?.width&&source?.height){const merged=handoff.draw(source,im,w,h,value,plan.id);g.drawImage(merged,0,0,w,h);}else g.drawImage(im,(w-sw)/2,(h-sh)/2,sw,sh);
+   baseOpacity=bridged||isObject?1:value;layer.style.opacity=String(baseOpacity*opacityLimit);layer.style.display='block';layer.dataset.material=name;
    age=plan.age;previous=plan;
    const witness=isObject&&draw.studyPresentation?.canvas===im?draw.studyPresentation.layout:null;
    return {planId:plan.id,material:name,opacity:value*opacityLimit,layerOpacity:baseOpacity*opacityLimit,localTime:t,admitted:admission?admitAge:null,treatment:plan.studyTreatment?.signature??null,studyLayout:witness};

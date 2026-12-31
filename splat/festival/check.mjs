@@ -1,10 +1,10 @@
-import {renderLoadMode,setRenderLoadMode} from '../engine/root-quality.mjs?v=solstice28';
-import {objectNames,loadObject} from './objects.mjs?v=solstice35';
-import {garden,knit} from './materials.mjs?v=solstice35';
+import {renderLoadMode,setRenderLoadMode} from '../engine/root-quality.mjs?v=solstice36';
+import {objectNames,loadObject} from './objects.mjs?v=solstice36';
+import {garden,knit} from './materials.mjs?v=solstice36';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import {roomLooks} from '../engine/lighting.js?v=solstice11';
 const $=s=>document.getElementById(s),menu=$('scene'),seek=$('seek'),light=$('light'),note=$('note'),c=$('canvas'),g=c.getContext('2d');
-const names={'matter-atlas':'Matter Atlas','night-print':'Night Print',midnight:'Midnight',nye:'Full countdown',stitch:'Stitch · room',tapestry:'Tapestry · standalone','room-tapestry':'Room → tapestry','ball-tapestry':'Ball → tapestry',hand:'Hand',room:'Room · orbit',lighting:'Room · lighting',panel:'Embroidered panel',telegraph:'Telegraph',orchid:'Orchid',chair:'Chair',vase:'Porcelain beaker',shell:'Shell',coral:'Coral',fossil:'Fossil',refrigerator:'Refrigerator',mansion:'Carnegie Mansion',berlin:'Berlin factory hall',headlamp:'Locomotive headlamp',church:'Prague church entry',jar:'Medieval glazed jar',interior:'Ruined building interior',hammer:'Steam hammer',wall:'Medieval masonry wall',stump:'Woodland stump',tower:'Hexenturm tower interior',coat:'Pieniny sukmana coat'};
+const names={midnight:'Midnight',nye:'Full countdown',stitch:'Stitch · room',tapestry:'Tapestry · standalone','room-tapestry':'Room → tapestry','ball-tapestry':'Ball → tapestry',hand:'Hand',room:'Room · orbit',lighting:'Room · lighting',panel:'Embroidered panel',telegraph:'Telegraph',orchid:'Orchid',chair:'Chair',vase:'Porcelain beaker',shell:'Shell',coral:'Coral',fossil:'Fossil',refrigerator:'Refrigerator',mansion:'Carnegie Mansion',berlin:'Berlin factory hall',headlamp:'Locomotive headlamp',church:'Prague church entry',jar:'Medieval glazed jar',interior:'Ruined building interior',hammer:'Steam hammer',wall:'Medieval masonry wall',stump:'Woodland stump',tower:'Hexenturm tower interior',coat:'Pieniny sukmana coat'};
 for(const [key,label] of Object.entries(names))menu.add(new Option(label,key));
 const params=new URLSearchParams(location.search),key=params.get('scene'),name=Object.hasOwn(names,key)?key:'midnight';
 const berlinInterior=name==='berlin'&&params.getAll('interiorView').length===1&&params.get('interiorView')==='1';
@@ -12,10 +12,10 @@ const towerInterior=name==='tower'&&params.getAll('interiorView').length<=1&&par
 const mansionInterior=name==='mansion'&&params.getAll('interiorPassage').length===1&&params.get('interiorPassage')==='1';menu.value=name;document.title=(mansionInterior?'Carnegie Mansion · interior':berlinInterior?'Berlin factory hall · interior':towerInterior?'Hexenturm tower · interior':name==='tower'?'Hexenturm tower · section':names[name])+' | Splat';
 const go=id=>{const url=new URL(location.href);url.searchParams.set('scene',id);if(id!=='mansion')url.searchParams.delete('interiorPassage');if(id!=='berlin'&&id!=='tower')url.searchParams.delete('interiorView');location.href=url};
 menu.onchange=()=>go(menu.value);$('next').onclick=()=>go(menu.options[(menu.selectedIndex+1)%menu.length].value);
-$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
-if(!document.fullscreenEnabled)$('full').hidden=true;
+$('full').onclick=()=>(document.fullscreenElement||document.webkitFullscreenElement)?(document.exitFullscreen||document.webkitExitFullscreen)?.call(document):(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?.call(document.documentElement);
+if(!document.fullscreenEnabled&&!document.webkitFullscreenEnabled)$('full').hidden=true;
 c.onclick=()=>{if(!$('rehearse').hidden)return;document.body.classList.toggle('clean')};
-const nye=['midnight','nye'].includes(name),sourceTapestry=['room-tapestry','ball-tapestry'].includes(name),duration=['matter-atlas','night-print'].includes(name)?34:sourceTapestry?38:name==='tapestry'?64:['room','lighting','stitch'].includes(name)?60:26;
+const nye=['midnight','nye'].includes(name),sourceTapestry=['room-tapestry','ball-tapestry'].includes(name),duration=sourceTapestry?38:name==='tapestry'?64:['room','lighting','stitch'].includes(name)?60:26;
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches||name==='lighting',time=sourceTapestry?0:name==='lighting'?26:paused?6:0,dirty=true;
 function toggle(){if(mansionInterior&&paused&&time>=duration){time=0;dirty=true}paused=!paused;$('pause').textContent=paused?'Play':'Pause'}
 $('pause').textContent=paused?'Play':'Pause';$('pause').onclick=toggle;seek.max=duration;
@@ -24,9 +24,9 @@ window.onresize=()=>dirty=true;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('clean');if(e.code==='Space'&&!nye&&e.target===document.body){e.preventDefault();toggle()}});
 async function setup(){
  if(nye){
-  const load=$('renderLoad');load.hidden=false;load.value=renderLoadMode(params);load.onchange=()=>{history.replaceState(null,'',setRenderLoadMode(load.value));note.textContent=load.value==='reduced'?'Reduced: smaller buffers and legacy room.':'Automatic load.';};
+  const load=$('renderLoad');load.hidden=false;load.value=renderLoadMode(params);load.onchange=()=>{history.replaceState(null,'',setRenderLoadMode(load.value));note.textContent=load.value==='reduced'?'Reduced: smaller buffers and legacy room.':'High-detail room preferred.';};
   for(const id of ['pause','seek','elapsed','next'])$(id).hidden=true;
-  const {install}=await import('./player.mjs?v=solstice35');
+  const {install}=await import('./player.mjs?v=solstice36');
   const [{yearTargetCells},{makeJerseyAtlas},{yearPalette}]=await Promise.all([import('./numerals.mjs?v=solstice33'),import('../nye-preview/jersey-atlas.js'),import('../nye-preview/night-palette.mjs')]);
   function poster(){
    const w=c.width=Math.max(420,Math.min(1440,innerWidth)),h=c.height=Math.max(340,Math.round(w*innerHeight/innerWidth));
@@ -42,16 +42,15 @@ async function setup(){
   return
  }
  let draw,phaseAt=null;
- if(sourceTapestry){const {createTapestryRehearsal,tapestryPhase}=await import('./tapestry-rehearsal.mjs?v=solstice35');draw=await createTapestryRehearsal(name==='room-tapestry'?'room':'ball');phaseAt=tapestryPhase;}
- else if(['matter-atlas','night-print'].includes(name)){draw=await (await import('./abstract-material.mjs?v=solstice35')).createAbstractMaterial(name,41);}
+ if(sourceTapestry){const {createTapestryRehearsal,tapestryPhase}=await import('./tapestry-rehearsal.mjs?v=solstice36');draw=await createTapestryRehearsal(name==='room-tapestry'?'room':'ball');phaseAt=tapestryPhase;}
  else if(objectNames.includes(name))draw=await loadObject(name,{interiorPassage:mansionInterior});
- else if(name==='hand'){const hand=await (await import('./hand.mjs?v=solstice35')).loadHand();draw=t=>hand.draw(t)}
+ else if(name==='hand'){const hand=await (await import('./hand.mjs?v=solstice36')).loadHand();draw=t=>hand.draw(t)}
  else if(name==='tapestry')draw=await garden();
  else{
-  const {scan}=await import('./scan.mjs?v=solstice35'),requestFine=name==='room'&&params.get('nyeFineRoom')==='1';
-  let render=await scan('room',{fineRoom:requestFine,reducedRoomCulling:renderLoadMode(params)==='reduced'||params.get('safe')==='1'}),recovering=false,lastFrame=null;
+  const {scan}=await import('./scan.mjs?v=solstice36'),requestFine=name==='room'&&renderLoadMode(params)!=='reduced'&&params.get('safe')!=='1';
+  let render=await scan('room',{fineRoom:requestFine,density:[1,2,3].includes(+params.get('roomDensity'))?+params.get('roomDensity'):null,reducedRoomCulling:renderLoadMode(params)==='reduced'||params.get('safe')==='1'}),recovering=false,lastFrame=null;
   const stitch=name==='stitch'?await knit():null;
-  if(requestFine){const badge=$('roomQuality');badge.hidden=false;badge.textContent=render.gaussian?'High detail · V39':'Legacy source';}
+  if(requestFine){const badge=$('roomQuality');badge.hidden=false;badge.textContent=render.gaussian?'High detail · V39':'Legacy source';badge.title=render.gaussian?render.sourceRows.toLocaleString()+' original rows '+(render.sourceStep===1?'(full density)':'(sampled)'):'Legacy source';}
   if(name==='lighting'){
    if(render.software)throw Error('The lighting comparison needs WebGL2. Choose Room · orbit for software playback.');
    light.hidden=false;light.add(new Option('Source','-1'));roomLooks.forEach((l,i)=>light.add(new Option(l.name,i)));light.onchange=()=>dirty=true

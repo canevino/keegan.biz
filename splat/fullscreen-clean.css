@@ -1,0 +1,4 @@
+/* Take over the entire presentation surface; Exit with Escape. */
+:is(html:fullscreen,html:-webkit-full-screen) body>:is(header,footer,aside,nav,#sourceGate,#notice,#loading,#festivalControls,#compatibleControls){display:none!important;visibility:hidden!important;pointer-events:none!important}
+:is(html:fullscreen,html:-webkit-full-screen) body>#stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;margin:0!important}
+body [hidden]{display:none!important}

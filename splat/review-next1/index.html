@@ -1,4 +1,4 @@
-<!doctype html><!-- Splat visualizer: Copyright (C) 2026 Keegan Andrulis. AGPL-3.0-only. Modified 2026-12-08. See LICENSE.txt. --><html lang="en"><head><meta charset="utf-8"><base href="/splat/"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>splat | keegan.biz</title><link rel="stylesheet" href="review7-style.css?v=84.55.14-ink1-review7-preview1"><link rel="stylesheet" href="review-next1-test-ui.css?v=r5-35a195a294ac"><link rel="stylesheet" href="/splat/chrome-green-white.css?v=r5-c192223b8490"></head><body>
+<!doctype html><!-- Splat visualizer: Copyright (C) 2026 Keegan Andrulis. AGPL-3.0-only. Modified 2026-12-08. See LICENSE.txt. --><html lang="en"><head><meta charset="utf-8"><base href="/splat/"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>splat | keegan.biz</title><link rel="stylesheet" href="review7-style.css?v=84.55.14-ink1-review7-preview1"><link rel="stylesheet" href="review-next1-test-ui.css?v=r5-35a195a294ac"><link rel="stylesheet" href="/splat/chrome-green-white.css?v=r5-c192223b8490"><link rel="stylesheet" href="/splat/fullscreen-clean.css?v=solstice36"></head><body>
 <main id="stage" aria-label="Interactive splat scene"><canvas id="view" tabindex="0" aria-label="Drag to look around. Arrow keys turn. W A S D to move, Q and E for height, Shift for faster movement."></canvas><img id="fallback" alt="Graphics unavailable" hidden></main>
 <header><a href="/">keegan.biz</a> </header>
 <div id="loading" role="status"><span id="loadText">Loading…</span><progress id="progress" max="100" value="0"></progress><button id="retry" hidden>reload</button></div>
@@ -32,7 +32,7 @@
   </section>
   <section id="liveInput" aria-label="Live audio">
     <div class="choices tight"><button id="tabAudio" disabled aria-pressed="false">tab audio</button><button id="deviceAudio" disabled aria-pressed="false">system audio</button><button id="micAudio" disabled aria-pressed="false">microphone</button><button id="stopInput" disabled>stop</button></div>
-    <details><summary>Audio options</summary><label class="check"><input id="bufferAudio" type="checkbox" checked> Buffer shared audio</label><label class="test-only">Buffer length <select id="bufferDuration"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90" selected>90 seconds</option></select></label></details>
+    <details><summary>Audio options</summary><span hidden aria-hidden="true"><input id="bufferAudio" type="checkbox" disabled><select id="bufferDuration" disabled><option value="0">Live</option></select></span></details>
     <p id="liveStatus" role="status">Share audio when prompted. Microphone controls visuals only.</p>
   </section>
   <div class="music-response">
@@ -50,7 +50,7 @@
     </details>
   </div>
   <details class="test-only"><summary>Check files</summary><p id="buildStatus" hidden></p><button id="verifyBuild" type="button">Save build evidence</button><p id="buildCheckResult" role="status"></p><p class="note">Pause playback before checking file responses. No audio is collected.</p></details>
-  <p class="note"><a href="review-next1-privacy.html?v=solstice22">Privacy</a> · <a href="review-next1-source.html?v=solstice35">Source &amp; credits</a></p>
+  <p class="note"><a href="review-next1-privacy.html?v=solstice22">Privacy</a> · <a href="review-next1-source.html?v=solstice36">Source &amp; credits</a></p>
 </aside>
 
 <aside id="testPanel" hidden aria-label="Visual test">
@@ -102,5 +102,5 @@
 
 </aside>
 
-<script src="mir.js?v=solstice33"></script><script src="structure.js?v=solstice33"></script><script src="essentia-adapter.js?v=solstice29"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="review-next1-musical-events.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9"></script><script src="music-structure.js?v=solstice33"></script><script src="musical-context.js?v=solstice33"></script><script src="review-next1-audible-grid.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="review-next1-music.js?v=solstice33"></script><script src="review-next1-build-evidence.js?v=solstice35"></script><script type="module" src="review-next1-scene.js?v=solstice35"></script>
+<script src="mir.js?v=solstice33"></script><script src="structure.js?v=solstice33"></script><script src="essentia-adapter.js?v=solstice29"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="review-next1-musical-events.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9"></script><script src="music-structure.js?v=solstice33"></script><script src="musical-context.js?v=solstice33"></script><script src="review-next1-audible-grid.js?v=84.55.14-ink1-review-next1-ui2-knit2-auto1-mix9"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="review-next1-music.js?v=solstice36"></script><script src="review-next1-build-evidence.js?v=solstice36"></script><script type="module" src="review-next1-scene.js?v=solstice35"></script>
 </body></html>

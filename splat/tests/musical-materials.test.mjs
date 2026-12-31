@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createCompositionDirector} from '../engine/composition.js';
+import {createCompositionDirector} from '../engine/composition.js?v=solstice36';
 let seed=41;
 const director=createCompositionDirector(()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296));
 const materialObjects='panel telegraph orchid chair vase shell coral fossil refrigerator mansion'.split(' ');
@@ -16,10 +16,10 @@ for(let i=0;i<54000;i++){
   if(!jumped&&p.age>2){assert.equal(director.update(0,{...input,time:t,jump:true}),null);jumped=true}
   continue;
  }
- assert.ok(t-start>=71.8);id=p.id;start=t;
+ assert.ok(t-start>=49.8);id=p.id;start=t;
  assert.equal(p.length%2,0);
  if(p.material==='tapestry'){assert.equal(p.bridge,'object-knit');assert.equal(p.bridgeSource,'ball');assert.equal(p.subject,'ball');assert.ok([32,38,44,48].includes(p.length));assert.ok(Number.isSafeInteger(p.gardenSeed));assert.equal(p.gardenCycle,garden++)}
- if(materialObjects.includes(p.material)){assert.ok(t-modelStart>=139.8);modelStart=t;models.push(p.material)}
+ if(materialObjects.includes(p.material)){assert.ok(t-modelStart>=57.8);modelStart=t;models.push(p.material)}
 }
 assert.ok(responded&&jumped&&garden>=0);
 assert.equal(new Set(models.slice(0,10)).size,10);

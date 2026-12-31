@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Only the main player's frame loop advances the sequence. Rehearsals never claim midnight.
-import {renderLoadMode} from '../engine/root-quality.mjs?v=solstice28';
+import {renderLoadMode} from '../engine/root-quality.mjs?v=solstice36';
 import {createTrustedClock,createEventGate,indexedDBOnceClaim,createOriginClockPump} from '../nye-clock-test/clock.mjs?v=solstice19-prelude';
 
 // The source owns its transport and may change while the recording is playing.
@@ -100,7 +100,7 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
   if(request&&(preparedLoad===load||run?.live))return request;
   if(draw){draw.dispose?.();draw=null;}
   preparedLoad=load;const generation=++prepareGeneration;
-  request=import('./sequence.mjs?v=solstice35').then(m=>m.prepare({prelude:preludeEnabled,budgetMs,loadMode:load})).then(v=>{if(generation!==prepareGeneration){v.dispose?.();throw Error('Rendering load changed');}draw=v;if(v.roomQuality){layer.dataset.roomQuality=v.roomQuality.mode;layer.dataset.qualityReason=v.roomQuality.reason;layer.dataset.renderLoad=load;}return v;}).catch(e=>{if(generation===prepareGeneration)request=null;throw e});return request;
+  request=import('./sequence.mjs?v=solstice36').then(m=>m.prepare({prelude:preludeEnabled,budgetMs,loadMode:load})).then(v=>{if(generation!==prepareGeneration){v.dispose?.();throw Error('Rendering load changed');}draw=v;if(v.roomQuality){layer.dataset.roomQuality=v.roomQuality.mode;layer.dataset.qualityReason=v.roomQuality.reason;layer.dataset.renderLoad=load;}return v;}).catch(e=>{if(generation===prepareGeneration)request=null;throw e});return request;
  };
  function prepareSound(){
   if(silentRehearsal||!sound||preparingSound)return;
@@ -244,7 +244,7 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
    // hold through a temporary sort/resize gap, but cannot mint new credit.
    if(prelude&&normalCurrent!==true){normalState=ownNormal(t,'prelude',false);layer.style.display='none';return false;}
    const slots=prelude?12:24;if(!prelude&&!tail)normalState=null;if(!seeking&&Math.floor(t*slots)<=Math.floor(last*slots)){if(tail&&!normalState)normalState=ownNormal(t,'recovery',false);return !prelude&&!tail;}
-   const frame=draw(t);if(draw.roomQuality){layer.dataset.roomQuality=draw.roomQuality.mode;layer.dataset.qualityReason=draw.roomQuality.reason;}
+   const frame=draw(t);if(draw.roomQuality){layer.dataset.roomQuality=draw.roomQuality.mode;layer.dataset.qualityReason=draw.roomQuality.reason;layer.dataset.roomRows=String(draw.roomQuality.sourceRows??'legacy');}
    if(!frame){if(prelude){normalState=ownNormal(t,'prelude',false);layer.style.display='none';return false;}if(tail){normalState=ownNormal(t,'recovery',false);layer.style.opacity=String(Math.max(0,(168.2-t)/2));return false;}if(now-lastGood>(seeking?15000:draw.roomQuality?.recovering===true?8000:3500))leave();return layer.style.display==='block'}
    if(layer.width!==frame.width||layer.height!==frame.height){layer.width=frame.width;layer.height=frame.height}
    if(prelude)ctx.clearRect(0,0,layer.width,layer.height);

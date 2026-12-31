@@ -167,6 +167,16 @@ function* gardenBuild(old,W,H,factory,deps,{seed=41}={}){
  }
 
  function render(t,score={}){const cycle=Math.floor(t/64),z=((t%64)+64)%64,s=Number.isSafeInteger(score.gardenSeed)?score.gardenSeed:seed,key=s+':'+cycle;if(planKey!==key){plan=cyclePlan(s,cycle);planKey=key}
+  // A source bridge owns one authored chapter and yarn family for its
+  // entire appearance. A separate 64s stand-alone sequence can still
+  // evolve through the full repertoire without leaking into the bridge.
+  if(score.bridgeChapter===true){
+   const q=random(s,cycle,241),kind=score.bridgeKind|| (q<.56?'plant':q<.84?'pattern':q<.96?'symbol':'horse'),
+    item=plan.find(v=>v.kind===kind)||plan.find(v=>v.kind==='pattern')||plan[0],u=clamp(score.bridgeProgress??0),
+    elapsed=item.length*clamp((u-.16)/.46),
+    gate=item.kind==='pattern'?1:Math.max(.24,ease((u-.17)/.31));
+   return {...paintChapter(t,score,s,cycle,item,elapsed,gate),transition:1,previousKind:null};
+  }
   const item=plan.find(p=>z<p.start+p.length)||plan.at(-1),elapsed=z-item.start,p=ease(elapsed/item.entry);
   if(p>=1)return {...paintChapter(t,score,s,cycle,item,elapsed,1),transition:1,previousKind:null};
   const index=plan.indexOf(item),oldCycle=index===0?cycle-1:cycle,old=index===0?cyclePlan(s,oldCycle).at(-1):plan[index-1];

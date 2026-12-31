@@ -30,9 +30,9 @@ function visibleRanges(chunks,eye,F,R,U,w,h,lensY){
   if(range&&range.first+range.count===c.first)range.count+=c.count;else{range={first:c.first,count:c.count};out.push(range);}
  }return {ranges:out,rows};
 }
-export async function scan(name,{fineRoom=false,reducedRoomCulling=false}={}){
+export async function scan(name,{fineRoom=false,reducedRoomCulling=false,density=null}={}){
  const safe=new URLSearchParams(location.search).get('safe')==='1';
- if(name==='room'&&!safe&&fineRoom){try{return await (await import('./room-gaussian.mjs?v=solstice20')).gaussianRoom();}catch(e){console.warn('Room Gaussian unavailable',e);}}
+ if(name==='room'&&!safe&&fineRoom){try{return await (await import('./room-gaussian.mjs?v=solstice36')).gaussianRoom({density});}catch(e){console.warn('Room Gaussian unavailable',e);}}
  const view=canvas(1,1);let g;
  if(!safe)try{g=view.getContext('webgl2',{preserveDrawingBuffer:false,antialias:false});}catch(e){console.warn('Using software projection',e);}
  const data=await points(name),chunks=name==='room'&&reducedRoomCulling===true?sourceChunks(data):null;

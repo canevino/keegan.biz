@@ -15,10 +15,10 @@ button:hover,a:hover,select:hover,#rehearse{color:#27c783}input{flex:1;min-width
 #festivalControls input{min-width:70px;width:0}
 #festivalControls output{font-variant-numeric:tabular-nums}
 @media(max-width:540px){#festivalControls input{order:5;flex-basis:100%}#festivalControls{gap:6px 14px}}
-</style></head><body>
+</style><link rel="stylesheet" href="/splat/fullscreen-clean.css?v=solstice36"></head><body>
 <main id="stage"><canvas id="canvas" aria-label="Tap to hide or restore controls"></canvas></main>
 <nav><select id="scene" aria-label="Scene"></select><select id="light" aria-label="Light" hidden></select><select id="renderLoad" aria-label="Rendering load" hidden><option value="auto">Automatic load</option><option value="reduced">Reduced load</option></select><a id="home" href="./">Splat</a><button id="full">Fullscreen</button></nav>
 <p id="note" role="status">Loading…</p>
 <footer><button id="pause">Pause</button><input id="seek" aria-label="Scene time" type="range" min="0" max="26" step=".05" value="0"><output id="elapsed"></output><span id="roomQuality" hidden aria-live="polite"></span><button id="next">Next</button><button id="rehearse" hidden>Start rehearsal</button></footer>
 <div id="festivalControls" hidden><button hidden id="reviewPause">Pause</button><input hidden id="reviewTime" aria-label="Silent rehearsal time in seconds from midnight" type="range" min="-60" max="168.1" step=".1"><output hidden id="reviewAt"></output><button hidden id="reviewReplay">Replay</button><button id="festivalMessage"></button><button id="skipToYear">Midnight</button><button id="festivalMute">Mute</button><button id="festivalExit">Exit</button></div><audio id="audio"></audio>
-<script type="module" src="./festival/check.mjs?v=solstice35"></script></body></html>
+<script type="module" src="./festival/check.mjs?v=solstice36"></script></body></html>

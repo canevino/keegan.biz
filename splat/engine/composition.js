@@ -48,10 +48,10 @@ export function subjectWeights({profile={},story={},grid={},exposure={},recent=[
  const v=k=>clamp(profile[k]||0), total=Object.values(exposure).reduce((a,b)=>a+b,0)||1;
  const tempo=grid?.confidence>.55&&!grid.held&&Number.isFinite(grid.bpm)?clamp((grid.bpm-85)/85):0;
  const fit={head:1+.50*v('voice')+.22*v('acoustic'),room:1.45+.50*v('acoustic')+.35*v('strings'),ball:1+.65*v('drum')+.55*tempo,can:1+.60*v('mechanical')+.48*v('synth')+.25*tempo,cheese:1,sponge:1,abstract:1+.68*v('atmospheric')+.42*v('strings')+.35*(story.harmony||0)};
- const target={head:.12,room:.38,ball:.14,can:.13,cheese:.05,sponge:.05,abstract:.13};
+ const target={head:.07,room:.45,ball:.14,can:.13,cheese:.05,sponge:.05,abstract:.11};
  return Object.fromEntries(allowed.map(k=>[k,fit[k]*Math.exp(clamp((target[k]-(exposure[k]||0)/total)*5,-2,2))*(recent[0]===k?.20:recent[1]===k?.60:1)]));
 }
-export function chooseOpeningSubject(random=Math.random){return weighted(primarySubjects,k=>({head:1.6,room:1.2,ball:1,can:1,cheese:0,sponge:0,abstract:.8})[k],random);}
+export function chooseOpeningSubject(random=Math.random){return weighted(primarySubjects,k=>({head:.15,room:3.0,ball:1.25,can:1.25,cheese:0,sponge:0,abstract:.8})[k],random);}
 // Shared phase metadata. A plan may keep its geometry after the nominal exit
 // while a crossing is busy; no other primary subject can then acquire the lease.
 export function compositionEnvelope(plan){
@@ -165,7 +165,7 @@ export function normalFestivalLease(value){
 }
 export function createCompositionDirector(random = Math.random) {
   const modelTreatments=createStudyTreatmentSelector();
-  let lastMaterial=-Infinity,lastChoice=null,lastModel=-Infinity,lastAbstract=-Infinity,lastAbstractName=null,round=0,lastBridgeSource=null,lastGardenSeed=null,lastBridgeAt=-Infinity,festivalOwner=null,festivalRoom=false,festivalOptics=false;
+  let lastMaterial=-Infinity,lastChoice=null,lastModel=-Infinity,round=0,lastBridgeSource=null,lastGardenSeed=null,lastBridgeAt=-Infinity,festivalOwner=null,festivalRoom=false,festivalOptics=false;
   // A nomination may fail to load. Only a visible, current-source receipt
   // earns coverage; attempted names are merely a retry spread for this cycle.
   const introduced=new Set(),attemptedModels=new Set();
@@ -266,31 +266,22 @@ export function createCompositionDirector(random = Math.random) {
       spatial:.6+owed(head?'architecture':'portrait')+(head?.85:0)+(story.drop&&story.impactLane==='space'?2:0),
       cloud:.26+texture+owed('abstract'), peel:.35+energy, geometry:.45+energy, optics:.4+(profile.mechanical||0)};
     // Fixed camera and unfinished geometry cannot safely start a layout change.
+    const leaveHead=head&&sceneAge>=24&&!input.soloSubject&&!input.unsettled&&!input.busy&&input.canNavigate!==false;
+    if(leaveHead){baseShotDue=false;subjectRecent=['room',...subjectRecent].slice(0,4);subjectSelections.room++;return directPlan('room','subject','room',story,grid);}
     const retainBase=(head||room)&&baseShotDue&&!input.unsettled;
     const allowedSubjects=input.soloSubject?[input.soloSubject]:input.unsettled?[room?'room':'head']:retainBase||room&&sceneAge<30?[scene]:input.canNavigate===false?(room?['room','abstract']:head?['head','ball','can','cheese','sponge','abstract']:['head','abstract']):primarySubjects;
     const sw=subjectWeights({profile,story,grid,exposure:subjectExposure,recent:subjectRecent,allowed:allowedSubjects});if(cueNow?.type==='drop'&&cueNow.families.includes('spatial')){const target=head?'room':'head';if(sw[target])sw[target]*=1.6;}
     const subject=weighted(allowedSubjects,k=>sw[k],random);
     subjectRecent=[subject,...subjectRecent].slice(0,4);subjectSelections[subject]++;baseShotDue=false;
-    // Two approved authored passages can take a bounded material lease from
-    // the very same director. Keep the captured source camera underneath.
-    // Only a renderer advertising the explicit capability can nominate them.
-    if(input.abstractMaterialsReady===true&&(head||room)&&!input.soloSubject&&!input.unsettled&&!input.busy&&!retainBase&&clock>=70&&clock-lastMaterial>=72&&clock-lastAbstract>=160&&subject==='abstract'){
-      const choices=['matter-atlas','night-print'].filter(k=>k!==lastAbstractName);
-      const name=weighted(choices,k=>k==='matter-atlas'?1+2*harmony:1+2*texture,random);
-      const p=directPlan(scene,'portrait','portrait',story,grid);p.length=name==='matter-atlas'?38:34;
-      subjectSelections[subject]--;subjectSelections[scene]++;subjectRecent[0]=scene;
-      lastAbstract=clock;lastAbstractName=name;
-      return clothPhrase(p,name,grid,story);
-    }
     // A model study can replace an ordinary object slot, never a protected crossing.
     if(input.materialsReady&&input.materialObjects?.length&&!input.soloSubject&&!input.unsettled&&!input.busy&&
-       !retainBase&&clock>=35&&clock-lastMaterial>=72&&clock-lastModel>=140&&
-       ['ball','can','cheese','sponge'].includes(subject)&&(head||room)){
+       !retainBase&&clock>=24&&clock-lastMaterial>=50&&clock-lastModel>=58&&
+       (['ball','can','cheese','sponge','abstract'].includes(subject)||clock-lastModel>=90)&&(head||room)){
       const name=chooseModel(input.materialObjects,profile,story);
       if(name){
         // The underlying camera stays in place and returns to its actual source.
         subjectSelections[subject]--;subjectSelections[scene]++;subjectRecent[0]=scene;
-        const p=directPlan(scene,'portrait','portrait',story,grid);
+        const p=directPlan(scene,'portrait','portrait',story,grid);p.length=30+8*random();
         p.studyTreatment=modelTreatments.select(name,p,story,profile,lastPresentedLayout);
         if(!p.studyTreatment)throw Error('Exhausted treatment selected');
         p.studyInterior=studyInteriorFor(name,p.studyTreatment);
@@ -328,6 +319,7 @@ export function createCompositionDirector(random = Math.random) {
     if(grid?.confidence>.6&&!grid.held&&grid.period>.2&&grid.meterConfidence>.55&&grid.meter){
       const bar=grid.period*grid.meter;length=Math.max(lo-1,Math.round(length/bar)*bar);
     }
+    if(head&&!input.soloSubject&&input.canNavigate!==false)length=Math.min(length,18);
     let choice=null, role='lighting', count=0;
     if(k==='ensemble'){
       const cap=Math.min(8,maxCopies,portrait?2:8);
@@ -395,7 +387,7 @@ export function createCompositionDirector(random = Math.random) {
     }
     else if(subject==='room')current=directPlan(subject,'subject','room');
     if(current){current.opening=true;current.phase='enter';}return current;}
-  function reset(){festivalOwner=null;festivalRoom=festivalOptics=false;lastModel=-Infinity;lastAbstract=-Infinity;lastAbstractName=null;round=0;lastBridgeSource=null;lastGardenSeed=null;lastBridgeAt=-Infinity;introduced.clear();attemptedModels.clear();lastPresentedModel=null;lastPresentedModelId=null;lastPresentedLayout=lastPresentedLayoutId=null;lastMaterial=-Infinity;lastChoice=null;current=null;opticalTurn=0;lastOrdinarySky=null;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();pendingMotif=null;laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=cueDeferralDeadline=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
+  function reset(){festivalOwner=null;festivalRoom=festivalOptics=false;lastModel=-Infinity;round=0;lastBridgeSource=null;lastGardenSeed=null;lastBridgeAt=-Infinity;introduced.clear();attemptedModels.clear();lastPresentedModel=null;lastPresentedModelId=null;lastPresentedLayout=lastPresentedLayoutId=null;lastMaterial=-Infinity;lastChoice=null;current=null;opticalTurn=0;lastOrdinarySky=null;subjectRecent=[];for(const k of primarySubjects)subjectExposure[k]=subjectSelections[k]=0;rest=0;recent=[];choices.clear();motifs.clear();pendingMotif=null;laneMix=laneTargets.rest.slice();clock=0;track=null;cue=cueKey=scheduled=cueDeferralDeadline=null;lastStart=lastSpatial=-Infinity;lastScene=null;sceneAge=0;settling=false;settleAge=0;rejected=0;for(const k of families)actual[k]=selections[k]=0;lastSide=1;sideRun=0;shownSerpent=false;fullWait=0;lastAuxiliary=-Infinity;baseShotDue=false;firstFullDue=5+Math.floor(random()*4);
     openingDue={ensemble:3+Math.floor(random()*3),celestial:3+Math.floor(random()*3),peel:5};
     for(const k of families)debt[k]=deferred[k]=0;
     for(const k in occupancy)occupancy[k]=0;
@@ -449,7 +441,7 @@ export function createCompositionDirector(random = Math.random) {
       // standalone object, abstract composition, or layout change.
       // A nominated motif must survive its logical lease; a rejected/abandoned route is not a returning motif.
       if(pendingMotif?.id===current.id&&!motifs.has(pendingMotif.key)){if(motifs.size>=64)motifs.delete(motifs.keys().next().value);motifs.set(pendingMotif.key,pendingMotif.value);}pendingMotif=null;
-      baseShotDue=['subject','object','celestial','cloud','spatial'].includes(current.family);
+      baseShotDue=!!current.studyTreatment||['subject','object','celestial','cloud','spatial'].includes(current.family);
       rest=(current.family==='cloud'||current.family==='celestial'?3:2)+random()*2;
       settling=true;settleAge=0;current=null;
     }

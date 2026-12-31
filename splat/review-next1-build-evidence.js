@@ -24,7 +24,7 @@ function advancedRuntimePins(report,pins,loc){
 }
 // On-demand identity checks; no audio access, extra fetches or frame probes during playback.
 (()=>{
- const build='solstice35-advanced-evidence', evidence={build,sceneBuild:null,manifest:null,state:null,contextEvents:[]};
+ const build='solstice36-advanced-evidence', evidence={build,sceneBuild:null,manifest:null,state:null,contextEvents:[]};
  const buildEvidenceScriptURL=document.currentScript?.src||null;let currentGeometry=()=>null;const runtimeSnapshot=()=>({buildEvidenceScriptURL,sceneModuleURL:evidence.sceneModuleURL||null,geometry:currentGeometry()});const status=()=>document.getElementById('buildStatus');
  const show=()=>{if(status())status().textContent=`V${build} · scene ${evidence.sceneBuild||'not reported'}`;};
  const copy=x=>JSON.parse(JSON.stringify(x));

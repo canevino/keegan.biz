@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 // Only the ordinary public full player may use this workload control.
 // The default is byte-for-byte equivalent to the platform defaults.
-export function rootRenderProfile({windows=false,mode='auto',eligible=true}={}){
+export function rootRenderProfile({windows=false,mac=false,mode='auto',eligible=true}={}){
  if(!eligible)return null;
  if(mode==='reduced')return {mode:'reduced',ceiling:320000,scale:.36,maxScale:.42,cap:768};
+ if(mac)return {mode:'auto',ceiling:920000,scale:.55,maxScale:.72,cap:1440};
  return {mode:'auto',ceiling:windows?640000:1200000,scale:windows?.48:.63,maxScale:.80,cap:windows?1120:1600};
 }
 export function rootRenderCap(profile,actualMax){

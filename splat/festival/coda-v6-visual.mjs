@@ -3,7 +3,7 @@
 import {makeJerseyAtlas} from '../nye-preview/jersey-atlas.js';
 import {yearTargetCells} from './numerals.mjs?v=solstice33';
 import {nightPalette,yearPalette} from '../nye-preview/night-palette.mjs';
-import {createVideoTapestry} from '../nye-preview/video-tapestry.mjs?v=solstice33';
+import {createVideoTapestry} from '../nye-preview/video-tapestry.mjs?v=solstice36';
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=(a,b,t)=>{let u=clamp((t-a)/(b-a));return u*u*(3-2*u)},hash=(x,y)=>{let u=Math.sin(x*12.9898+y*78.233)*43758.5453;return u-Math.floor(u)};
 export const CODA_DURATION=168.2;
 // Keep every edge of the recorded field in view throughout the show.
@@ -21,7 +21,7 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
   // The same exact Archivo occupancy, larger at the center. Every fabric
   // cell borrows its impulse origin from a real counted Ball cell.
   const target=yearTargetCells(w,h,'archivo-black',2027,Math.min(22,Math.max(4,Math.min(w/75,h/44))),.49,true);
-  const palette=['101b31','94c5ad','f8f3e5','d5cbb8','a8c9ee','fffdf4'];
+  const palette=['101b31','94c5ad','e1d4b6','bf9d61','d5c6a5','f8ead0'];
   const a=makeJerseyAtlas(target.pitch,palette,factory),g=C.year.getContext('2d');
   const angular=sourceCells.slice().sort((p,q)=>Math.atan2(p.uy,p.ux)-Math.atan2(q.uy,q.ux));
   const targets=target.cells.slice().sort((p,q)=>Math.atan2(p.y-b.y,p.x-b.x)-Math.atan2(q.y-b.y,q.x-b.x));
@@ -29,13 +29,12 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
   C.threads=targets.map((c,i)=>{
    const source=angular[Math.min(angular.length-1,Math.floor(i*angular.length/targets.length))],r=hash(c.left,c.top);
    const dx=c.x-b.x,dy=c.y-b.y,len=Math.max(1,Math.hypot(dx,dy));
-   // Large, solid Archivo. Break only the interior cells in a narrow
-   // central source-ordered scan line, using original Ball seam roles.
-   // The glyph perimeter is always continuous, never an overlay.
-   const yUnit=(c.y-target.bounds.y)/target.bounds.height;
-   const interior=[[0,-.75],[0,.75],[-1,0],[1,0]].every(([x,y])=>present.has(point({x:c.x+x*target.pitch,y:c.y+y*target.pitch})));
-   const woven=interior&&Math.abs(yUnit-.53)<.14&&source.role<=3;
-   return {...c,role:2,woven,r,sourceId:source.id,ux:dx/len,uy:dy/len,fromX:source.x,fromY:source.y};
+   // Every target cell is genuinely knitted. Seam and warm light roles
+   // vary by actual source Ball role and position, but keep the whole
+   // four-digit glyph readable; no flat untextured perimeter or inset patch.
+   const rim=![[0,-.75],[0,.75],[-1,0],[1,0]].every(([x,y])=>present.has(point({x:c.x+x*target.pitch,y:c.y+y*target.pitch})));
+   const role=rim?4:source.role===0||source.role===1?2:source.role===3?3:source.role>=4?5:2;
+   return {...c,role,r,sourceId:source.id,ux:dx/len,uy:dy/len,fromX:source.x,fromY:source.y};
   }).sort((p,q)=>q.y-p.y||q.x-p.x);
   for(const c of C.threads)drawYearCell(g,a,c,c.left,c.top,a.tileWidth);
   C.yarn=a;C.yearCells=target.cells.length;C.yearBounds=target.bounds;
@@ -76,19 +75,13 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
   }
   g.globalAlpha=1;return {coverage:Math.max(baseFade,retained/Math.max(1,fragments.length)),drawn};
  }
- function drawYearCell(g,a,c,x,y,size,flatMix=1){
-  const scale=size/a.tileWidth,px=c.pitch*scale,cy=y+(c.y-c.top)*scale,cx=x+(c.x-c.left)*scale,alpha=g.globalAlpha;
-  const left=Math.floor(cx-px*.5),top=Math.floor(cy-px*.375),width=Math.ceil(cx+px*.5)-left,height=Math.ceil(cy+px*.375)-top;
-  const weave=()=>g.drawImage(a.canvas,1+c.variant*a.stride,1+c.role*a.stride,a.tileWidth,a.tileWidth,x,y,size,size);
-  if(c.woven&&flatMix>.001){
-   // Carry the yarn across the seam without punching through to the fireworks.
-   g.save();g.fillStyle='#e6d6b7';g.globalAlpha=alpha*flatMix;g.fillRect(left,top,width,height);
-   g.globalAlpha=alpha;g.beginPath();g.rect(left,top,width,height);g.clip();weave();g.restore();
-  }else{
-   if(flatMix<.999){g.globalAlpha=alpha*(1-flatMix);weave();}
-   if(flatMix>.001){g.globalAlpha=alpha*flatMix;g.fillStyle='#f8f3e5';g.fillRect(left,top,width,height);}
-  }
-  g.globalAlpha=alpha;
+ function drawYearCell(g,a,c,x,y,size){
+  const scale=size/a.tileWidth,px=c.pitch*scale,cy=y+(c.y-c.top)*scale,cx=x+(c.x-c.left)*scale;
+  // A dark yarn base closes the inter-loop openings only within the
+  // actual occupied cell, and the physical Jersey loop supplies ALL ink.
+  g.save();g.beginPath();g.rect(cx-px*.5-.3,cy-px*.375-.3,px+.6,px*.75+.6);g.clip();
+  g.fillStyle='#75694e';g.fillRect(cx-px*.5-.3,cy-px*.375-.3,px+.6,px*.75+.6);
+  g.drawImage(a.canvas,1+c.variant*a.stride,1+c.role*a.stride,a.tileWidth,a.tileWidth,x,y,size,size);g.restore();
  }
  function targetShift(c,arrival,depart,tile){
   const approach=(1-arrival),dx=(c.fromX-c.x)*approach*.78,dy=(c.fromY-c.y)*approach*.78;
@@ -98,7 +91,7 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
  function render(w,h,t,frame,b,nativeFrame=null){setup(w,h,b);const g=C.canvas.getContext('2d');g.clearRect(0,0,w,h);if(t<0||t>=CODA_DURATION)return {canvas:C.canvas,phase:'source',sourceTime:null};
   if(!frame)return null;if(t===0){if(!capture(nativeFrame))return null;return {canvas:C.canvas,phase:'source-entry',sourceTime:frame.sourceTime,capture:true,sourceCells:sourceCells.length};}
   if(!captured)return null;
-  const plan=codaPlan(t),palette=nightPalette('midnight'),fireworkPalette=[palette[0],'dca194','aac5e6','e9c780','94c5ad','f6e6be'],v=plan.footageOpacity>0?video.render(w,h,t,frame,fireworkPalette,CODA_DURATION,{zoom:plan.zoom,zoomY:plan.zoomY,anchorY:plan.anchorY,contain:true,fieldScale:.92,legibleSourceInk:true}):{weights:[0,0,1],geometry:null};if(t>=2.15){g.drawImage(v.canvas,0,0);}else{g.fillStyle='#'+palette[0];g.fillRect(0,0,w,h);if(v.canvas){g.globalAlpha=plan.footageOpacity;g.drawImage(v.canvas,0,0);g.globalAlpha=1;}}
+  const plan=codaPlan(t),palette=nightPalette('midnight'),fireworkPalette=[palette[0],'dca194','aac5e6','e9c780','94c5ad','f6e6be'],v=plan.footageOpacity>0?video.render(w,h,t,frame,fireworkPalette,CODA_DURATION,{zoom:plan.zoom,zoomY:plan.zoomY,anchorY:plan.anchorY,contain:true,fieldScale:.98,legibleSourceInk:true}):{weights:[0,0,1],geometry:null};if(t>=2.15){g.drawImage(v.canvas,0,0);}else{g.fillStyle='#'+palette[0];g.fillRect(0,0,w,h);if(v.canvas){g.globalAlpha=plan.footageOpacity;g.drawImage(v.canvas,0,0);g.globalAlpha=1;}}
   const d=dissolve(g,t),particles=burst(g,t);
   // Individually settle source-directed yarn into its target Archivo cell.
   // There is no mask wipe or camera cut: the exact chart is fully held from

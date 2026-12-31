@@ -13,8 +13,8 @@ export function createNightRoom(factory=()=>document.createElement('canvas')){
  if(previous!==im||im.tagName==="CANVAS"){s.clearRect(0,0,small.width,small.height);const iw=im.naturalWidth??im.width,ih=im.naturalHeight??im.height,k=Math.max(w/iw,h/ih);s.drawImage(im,(w-iw*k)/2*small.width/w,(h-ih*k)/2*small.height/h,iw*k*small.width/w,ih*k*small.height/h);previous=im;state.pristine=s.getImageData(0,0,small.width,small.height);}
  const finalPrint=smooth(47,52,elapsed);
  const raw=state.pristine.data,a=q.createImageData(small.width,small.height),bg=state.bg,gain=.98-.17*smooth(24,46,elapsed)-(.22-.09*finalPrint)*smooth(48,60,elapsed),
-  dither=.22+.76*smooth(6,17,elapsed)*(1-smooth(28,40,elapsed))+.64*smooth(43,55,elapsed),
-  ascii=.72*smooth(22,31,elapsed)*(1-smooth(42,51,elapsed)),jersey=.88*smooth(43,57,elapsed);let sourceWeight=0;
+  dither=.25+.72*smooth(5,16,elapsed)*(1-smooth(25,38,elapsed))+.44*smooth(43,55,elapsed),
+  ascii=.88*smooth(18,29,elapsed)*(1-smooth(40,50,elapsed)),jersey=.91*smooth(40,57,elapsed),registration=.72*smooth(9,20,elapsed)*(1-smooth(32,45,elapsed)),relief=.63*smooth(28,39,elapsed)*(1-smooth(49,57,elapsed));let sourceWeight=0;
  // A real low-key print rather than uniformly dimmed daylight. Tone roles are
  // derived from THIS native camera's captured luma/chroma only. The near-black
  // sheet holds dark apertures; warm high-luma existing surfaces become small
@@ -25,14 +25,14 @@ export function createNightRoom(factory=()=>document.createElement('canvas')){
  const plate=smooth(5,22,elapsed)*.82,step=7;
  for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){
   const k=y*sw+x,i=k*4,p=raw[i+3]/255,l=tone[k],dx=tone[at(x+1,y)]-tone[at(x-1,y)],dy=tone[at(x,y+1)]-tone[at(x,y-1)],edge=clamp(Math.hypot(dx,dy)*3.1),rank=bayer(x,y)-.5;
-  const ql=clamp(Math.floor(l*step+.5+rank*dither*1.12)/step),v=l+(ql-l)*dither*.82;
+  const ql=clamp(Math.floor(l*step+.5+rank*dither*.82)/step),v=l+(ql-l)*dither*.68;
   const darkTone=Math.pow(clamp((v-.055)/.945),2.05),high=smooth(.63,.95,l),warm=clamp((raw[i]-raw[i+2])/94)*smooth(.13,.68,l),practical=high*(.58+.42*warm),edgeInk=edge*smooth(.15,.62,l)*(.085+.10*plate);
   edges[k]=edge;
   // The final ink plate uses the original source luma, not a blanket
   // threshold. Warm practicals are existing local bright edges/peaks only.
   const neighborhood=(tone[at(x-1,y)]+tone[at(x+1,y)]+tone[at(x,y-1)]+tone[at(x,y+1)])*.25,localPeak=Math.max(0,l-neighborhood),localLight=smooth(.70,.96,l)*smooth(.025,.22,localPeak+.30*edge),coolTone=Math.pow(clamp((l-.03)/.97),1.36);
   for(let j=0;j<3;j++){
-   const orig=raw[i+j]/255,basePigment=bg[j]+(ink[j]-bg[j])*darkTone*(.36+.13*(1-plate)),sourcePigment=(orig-l)*255*.24*smooth(.12,.65,l),
+   const offset=j===0?-2:j===2?2:0,neighbor=at(x+offset,y),ns=raw[neighbor*4+3]/255,orig=raw[i+j]/255+registration*edge*Math.min(p,ns)*.56*(raw[neighbor*4+j]-raw[i+j])/255,basePigment=bg[j]+(ink[j]-bg[j])*darkTone*(.36+.13*(1-plate)),sourcePigment=(orig-l)*255*.24*smooth(.12,.65,l),
     // Luminous captured pale fixtures and source highlights, never a synthetic halo.
     practicalPigment=(gold[j]-bg[j])*practical*.47+cream[j]*Math.pow(high,2)*.12,
     mark=ink[j]*edgeInk*(.28+.72*clamp(rank+.5)),oldWash=basePigment+sourcePigment+practicalPigment+mark,
@@ -40,7 +40,7 @@ export function createNightRoom(factory=()=>document.createElement('canvas')){
     // Broad captured walls remain navy. Only the original light's local
     // contrast permits a warm practical accent; no synthetic halo or mask.
     finalWash=bg[j]+(navy-bg[j])*coolTone+(gold[j]-navy)*localLight*.54+cream[j]*localLight*.12+sourceChroma,
-    wash=oldWash+(finalWash-oldWash)*finalPrint;
+    wash=oldWash+(finalWash-oldWash)*finalPrint+relief*edge*(l-neighborhood)*ink[j]*.40;
    a.data[i+j]=Math.round(clamp((bg[j]+(wash-bg[j])*gain*p)/255)*255);
   }a.data[i+3]=255;sourceWeight+=gain*p;
  }
@@ -56,6 +56,6 @@ export function createNightRoom(factory=()=>document.createElement('canvas')){
  if(finalPrint>.001){const edge=edges[sy*sw+sx],e=smooth(.09,.54,edge),light=smooth(.72,.96,l)*smooth(.12,.58,edge);g.globalAlpha=jersey*finalPrint*(.10+.52*e+.20*light);if(g.globalAlpha>.015)yarn(light>.42?3:l>.70?5:2);}
 }g.globalAlpha=1;}
  const withdraw=(.20-.08*finalPrint)*smooth(50,60,elapsed);if(withdraw>0){g.globalAlpha=withdraw;g.fillStyle='#'+roomYarns[0];g.fillRect(0,0,w,h);g.globalAlpha=1;}
- return {canvas:out,sourceGain:gain,sourceWeight:sourceWeight/(small.width*small.height),dither,ascii,jersey,sourceOnly:true};}
+ return {canvas:out,sourceGain:gain,sourceWeight:sourceWeight/(small.width*small.height),dither,ascii,jersey,registration,relief,sourceOnly:true};}
  return {render,reset(){state=null;previous=null;}};
 }
