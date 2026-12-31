@@ -10,7 +10,7 @@ function recoverWindowsImport(){
  return true;
 }
 if(safe){
- try{(await import('./festival/compatible.mjs?v=solstice39')).start()}
+ try{(await import('./festival/compatible.mjs?v=solstice39b')).start()}
  catch(e){console.error(e);document.body.classList.remove('compatible');document.getElementById('loadText').textContent='Player unavailable. Reload to try again.'}
 }else{
  try{await import('./engine/scene.js?v=solstice38')}

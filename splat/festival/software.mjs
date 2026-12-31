@@ -1,8 +1,9 @@
+import '../engine/geometry-kernel.js?v=r5-35a195a294ac';
 // CPU projection for the two NYE scans. Same world coordinates and crop as the GL camera.
 export function project(data,room,selectRanges=null){
  const c=document.createElement('canvas'),ctx=c.getContext('2d');
  let pixels,zbuf,im;
- return (w,h,eye,F,fov=60,light=-1,spread=room?4.6:3.2,crop=null)=>{
+ return (w,h,eye,F,fov=60,light=-1,spread=room?4.6:3.2,crop=null,motion=null)=>{
   const W=crop?.size??w,H=crop?.size??h;
   if(!im||c.width!==W||c.height!==H){
    c.width=W;c.height=H;im=ctx.createImageData(W,H);pixels=new Uint32Array(im.data.buffer);zbuf=new Float32Array(W*H)
@@ -11,8 +12,10 @@ export function project(data,room,selectRanges=null){
   const l=Math.hypot(F[0],F[1]),rx=F[1]/l,ry=-F[0]/l,ux=ry*F[2],uy=-rx*F[2];
   const focus=h*.5/Math.tan(fov*Math.PI/360),cx=w*.5-(crop?.x||0),cy=h*.5-(crop?.y||0);
   const ranges=!crop&&selectRanges?selectRanges(w,h,eye,F,[rx,ry,0],[ux,uy,l],2*focus/h):[{first:0,count:data.length/8}];
+  const p=[0,0,0];
   for(const range of ranges)for(let i=8*range.first,end=i+8*range.count;i<end;i+=8){
-   const x=data[i]-eye[0],y=data[i+1]-eye[1],z=data[i+2]-eye[2],depth=x*F[0]+y*F[1]+z*F[2];
+   if(motion)globalThis.SplatGeometry.architecturePoint(data[i],data[i+1],data[i+2],13,motion[0],motion[1],motion[2],p);
+   const x=(motion?p[0]:data[i])-eye[0],y=(motion?p[1]:data[i+1])-eye[1],z=(motion?p[2]:data[i+2])-eye[2],depth=x*F[0]+y*F[1]+z*F[2];
    if(depth<.01||data[i+7]<.07)continue;
    const f=focus/depth,a=Math.round(cx+f*(x*rx+y*ry)),b=Math.round(cy-f*(ux*x+uy*y+l*z));
    if(a< -7||a>W+7||b< -7||b>H+7)continue;

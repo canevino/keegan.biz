@@ -1,5 +1,5 @@
 // Source-owned visual coda only; caller owns time and verifies the native final presentation.
-// The room remains intact. The shell and stitch chart have independent timelines.
+// Room and ball share one impulse. The shell and stitch chart have independent timelines.
 import {makeJerseyAtlas} from '../nye-preview/jersey-atlas.js';
 import {yearTargetCells} from './numerals.mjs?v=solstice33';
 import {nightPalette,yearPalette} from '../nye-preview/night-palette.mjs';
@@ -8,7 +8,7 @@ const clamp=x=>Math.max(0,Math.min(1,x)),smooth=(a,b,t)=>{let u=clamp((t-a)/(b-a
 export const CODA_DURATION=168.2;
 // Keep every edge of the recorded field in view throughout the show.
 export function footageFocus(){return {zoom:1,zoomY:1,anchorY:.5}}
-export function codaPlan(t){return Object.freeze({time:t,scatter:0,burst:clamp(t/2.5),yearOpacity:clamp((t-1.94)/1.8)*clamp((7.85-t)/1.8),footageOpacity:smooth(4.8,7.85,t),...footageFocus(t)});}
+export function codaPlan(t){return Object.freeze({time:t,scatter:0,burst:clamp(t/2.5),yearOpacity:clamp((t-.85)/1.8)*clamp((7.85-t)/1.8),footageOpacity:smooth(4.8,7.85,t),...footageFocus(t)});}
 export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=()=>document.createElement('canvas')}={}){
  let C=null,video=videoFactory(factory),key='',captured=false,sourceCells=null;
  const make=(w,h)=>{let c=factory();c.width=w;c.height=h;return c;};
@@ -39,6 +39,83 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
  }
  // Project a spherical chrysanthemum shell. Stars coast under drag,
  // fall under gravity and burn out at different times along their arcs.
+ // Splat engine/shaders.js hash32, rnd and cloudTarget, evaluated once
+ // per visible scan row. Use the target as an impulse around the ball.
+ function rnd(x){
+  x^=x>>>16;x=Math.imul(x,0x7feb352d);x^=x>>>15;
+  x=Math.imul(x,0x846ca68b);x^=x>>>16;return (x&0xffffff)/16777216;
+ }
+ function projectRoom(source){
+  if(!source)return [];
+  const {data,stride,camera:{eye,forward:F}}=source,{w,h,b}=C;
+  const l=Math.hypot(F[0],F[1]),rx=F[1]/l,ry=-F[0]/l,focus=h*.5/Math.tan(Math.PI/6);
+  const step=Math.max(2.6,Math.sqrt(w*h/19000)),cols=Math.ceil(w/step);
+  const bins=new Int32Array(cols*Math.ceil(h/step)).fill(-1),depth=new Float32Array(bins.length).fill(Infinity);
+  const screen=(i,out)=>{
+   const x=data[i]-eye[0],y=data[i+1]-eye[1],z=data[i+2]-eye[2],d=x*F[0]+y*F[1]+z*F[2];
+   if(d<.035||data[i+stride-1]<.07)return false;
+   out[0]=w/2+focus*(x*rx+y*ry)/d;
+   out[1]=h/2-focus*((ry*x-rx*y)*F[2]+l*z)/d;
+   out[2]=d;return out[0]>=0&&out[0]<w&&out[1]>=0&&out[1]<h;
+  };
+  const p=[0,0,0];
+  for(let i=0;i<data.length;i+=stride){
+   if(!screen(i,p))continue;
+   const k=Math.floor(p[1]/step)*cols+Math.floor(p[0]/step);
+   if(p[2]<depth[k]){depth[k]=p[2];bins[k]=i;}
+  }
+  const stars=[],S=Math.min(w,h);
+  for(const i of bins){
+   if(i<0)continue;
+   screen(i,p);
+   // Neighbouring splats start together in small world-space clusters.
+   const cluster=(Math.floor(data[i]*7)*73856093)^(Math.floor(data[i+1]*7)*19349663)^(Math.floor(data[i+2]*7)*83492791);
+   const [x,y,d]=p,id=cluster,z=2*rnd(id^0x19a2)-1,a=2*Math.PI*rnd(id^0x94bd);
+   const r=2.85*rnd(id^0xafe2)**.55*(.72+.24*Math.sin(a*3+z*4)+.16*Math.sin(a*7-z*5)+.12*Math.sin(a*13+z*11)+.12*(rnd(id^0x6b19)-.5));
+   const k=r*Math.sqrt(1-z*z),speed=S*(.40+.27*rnd(id)+.09*rnd(i))/Math.max(.85,Math.sqrt(d));
+   const dist=Math.max(1,Math.hypot(x-b.x,y-b.y));
+   const vx=speed*((x-b.x)/dist+.21*k*Math.cos(a)*1.08);
+   const vy=speed*((y-b.y)/dist+.21*k*Math.sin(a)*.94);
+   stars.push({x,y,vx,vy,focal:.9*z*r,life:1.08+1.25*rnd(i^157),delay:.19*dist/Math.hypot(w,h),size:step*(.7+.65*rnd(i^13)),jitter:rnd(i^17)-.5});
+  }
+  // Cache a small Gaussian for each selected source sample. The outer
+  // transparent texels prevent filtering across neighbours in the atlas.
+  const atlas=make(1024,8*Math.ceil(stars.length/128)||8),ctx=atlas.getContext('2d');
+  const pixels=C.room.getContext('2d').getImageData(0,0,w,h).data;
+  const tiles=ctx.createImageData(atlas.width,atlas.height),dst=tiles.data;
+  const mask=Array.from({length:64},(_,j)=>Math.round(255*Math.exp(-.29*((j%8-3.5)**2+((j>>3)-3.5)**2))));
+  stars.forEach((s,n)=>{
+   const i=4*(Math.floor(s.y)*w+Math.floor(s.x));
+   s.tx=(n%128)*8;s.ty=(n>>7)*8;
+   for(let j=0;j<64;j++){
+    const k=4*((s.ty+(j>>3))*1024+s.tx+j%8);
+    dst[k]=pixels[i];dst[k+1]=pixels[i+1];dst[k+2]=pixels[i+2];dst[k+3]=mask[j];
+   }
+  });
+  ctx.putImageData(tiles,0,0);C.atlas=atlas;
+  return stars;
+ }
+ function roomBurst(g,t){
+  if(t>=2.5)return 0;
+  const {w,h,room,stars,b}=C;
+  const cover=1-smooth(0,stars.length ? .24 : .48,t);
+  g.save();
+  if(cover){g.globalAlpha=cover;g.drawImage(room,0,0);}
+  const gravity=Math.min(w,h)*.17;
+  for(const s of stars){
+   const age=t-s.delay;
+   if(age<0||age>=s.life)continue;
+   const u=age/s.life,travel=1-Math.exp(-2.9*age),zoom=1/(1-.21*s.focal*travel);
+   const shear=s.jitter*travel*age*.32;
+   const x=b.x+(s.x-b.x+s.vx*travel-s.vy*shear)*zoom;
+   const y=b.y+(s.y-b.y+s.vy*travel+s.vx*shear)*zoom+gravity*age*age;
+   if(x<0||x>=w||y<0||y>=h)continue;
+   const size=s.size*zoom*(2.45-1.86*u);
+   g.globalAlpha=(1-smooth(.32,1,u))*smooth(0,.08,age)*(.97-.47*travel);
+   g.drawImage(C.atlas,s.tx,s.ty,8,8,x-size/2,y-size/2,size,size);
+  }
+  g.restore();return cover;
+ }
  function burst(g,t){
   if(t>=2.5)return 0;
   const {b,w,h}=C,S=Math.min(w,h);
@@ -96,9 +173,7 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
   if(!captured)return null;
   const plan=codaPlan(t),palette=nightPalette('midnight'),fireworkPalette=[palette[0],'dca194','aac5e6','e9c780','94c5ad','f6e6be'],v=plan.footageOpacity>0?video.render(w,h,t,frame,fireworkPalette,CODA_DURATION,{zoom:plan.zoom,zoomY:plan.zoomY,anchorY:plan.anchorY,contain:true,fieldScale:.98,legibleSourceInk:true}):{weights:[0,0,1],geometry:null};
   g.fillStyle='#'+palette[0];g.fillRect(0,0,w,h);
-  if(C.room&&t<6.5){
-   g.globalAlpha=1-smooth(.1,6.5,t);g.drawImage(C.room,0,0);
-  }
+  const roomCoverage=C.room?roomBurst(g,t):0;
   if(v.canvas){g.globalAlpha=plan.footageOpacity;g.drawImage(v.canvas,0,0);}
   const coverage=1-smooth(0,.13,t);
   if(coverage){g.globalAlpha=coverage;g.drawImage(C.snapshot,0,0);}
@@ -110,8 +185,7 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
    for(const c of C.threads)if(c.reveal<=plan.yearOpacity)
     drawYearCell(g,C.yarn,c,c.left,c.top,C.yarn.tileWidth);
   }
-  return {canvas:C.canvas,phase:t<1.94?'shell':t<7.85?'knit year':t<30?'full-field ASCII fireworks':'planned source optical afterglow',sourceTime:frame.sourceTime,weights:v.weights,geometry:v.geometry,plan,sourceCoverage:coverage,fragmentCount:0,sourceFragments:C.fragments.length,particles,sourceCells:sourceCells.length,yearCells:C.yearCells,yearBounds:C.yearBounds,captured};
+  return {canvas:C.canvas,phase:t<.85?'shell':t<7.85?'knit year':t<30?'full-field ASCII fireworks':'planned source optical afterglow',sourceTime:frame.sourceTime,weights:v.weights,geometry:v.geometry,plan,sourceCoverage:Math.max(roomCoverage,coverage),fragmentCount:t<2.5?C.stars?.length??0:0,sourceFragments:C.stars?.length??0,particles,sourceCells:sourceCells.length,yearCells:C.yearCells,yearBounds:C.yearBounds,captured};
  }
- return {render,keepRoom(w,h,b,image){setup(w,h,b);C.room=make(w,h);C.room.getContext("2d").drawImage(image,0,0)},warmFootage(w,h,frame,b){if(!frame||!captured)return false;const r=render(w,h,.95,frame,b);if(!r)return false;r.canvas.getContext('2d').getImageData(0,0,w,h);return video.prewarmPrint(w,h,[nightPalette('midnight')[0],'dca194','aac5e6','e9c780','94c5ad','f6e6be']);},prime(w,h,b,frame){setup(w,h,b);return capture(frame);},reset(){C=null;captured=false;key='';sourceCells=null;video.reset();}};
+ return {render,keepRoom(w,h,b,image,source){setup(w,h,b);C.room=make(w,h);C.room.getContext("2d").drawImage(image,0,0);C.stars=projectRoom(source)},warmFootage(w,h,frame,b){if(!frame||!captured)return false;const r=render(w,h,.95,frame,b);if(!r)return false;r.canvas.getContext('2d').getImageData(0,0,w,h);return video.prewarmPrint(w,h,[nightPalette('midnight')[0],'dca194','aac5e6','e9c780','94c5ad','f6e6be']);},prime(w,h,b,frame){setup(w,h,b);return capture(frame);},reset(){C=null;captured=false;key='';sourceCells=null;video.reset();}};
 }
-

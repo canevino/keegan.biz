@@ -1,6 +1,6 @@
 import {createSourceHandoff} from './source-handoff.mjs?v=solstice36';
 // Independent of GL, the sort worker and the main scene's memory allocations.
-import {install} from './player.mjs?v=solstice39';
+import {install} from './player.mjs?v=solstice39b';
 import {loadObject,objectNames} from './objects.mjs?v=solstice38';
 import {createStudyTreatmentSelector,studyInteriorFor} from '../engine/composition.js?v=solstice38';
 const interiors=new Set(['mansion','berlin','church','interior','tower']);

@@ -26,7 +26,7 @@ async function setup(){
  if(nye){
   const load=$('renderLoad');load.hidden=false;load.value=renderLoadMode(params);load.onchange=()=>{history.replaceState(null,'',setRenderLoadMode(load.value));note.textContent=load.value==='reduced'?'Reduced: smaller buffers and legacy room.':'High-detail room preferred.';};
   for(const id of ['pause','seek','elapsed','next'])$(id).hidden=true;
-  const {install}=await import('./player.mjs?v=solstice39');
+  const {install}=await import('./player.mjs?v=solstice39b');
   // A rehearsal must not expose the year before the reveal.
   const {createNumeralPainter}=await import('./numerals.mjs?v=solstice33');
   const preview=createNumeralPainter();

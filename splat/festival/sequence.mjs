@@ -1,9 +1,9 @@
 import {renderLoadMode,nyeRenderSize} from '../engine/root-quality.mjs?v=solstice36';
-import {createNyeHost} from './nye-host.mjs?v=solstice39';
+import {createNyeHost} from './nye-host.mjs?v=solstice39b';
 import {createBallProvider} from './ball-provider.mjs?v=solstice38';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import * as footage from '../nye-preview/assets/footage/footage-grid.mjs?v=solstice33';
-import {scan} from './scan.mjs?v=solstice36';
+import {scan} from './scan.mjs?v=solstice39b';
 import {roomQualityRequest,assessFineRoom,prewarmRequest,prepareWithFallback,hasPreparationTime} from './room-quality.mjs?v=solstice36';
 export async function prepare({prelude=false,budgetMs=Infinity,loadMode=null}={}){
  const started=performance.now(),remaining=()=>budgetMs===Infinity?Infinity:Math.max(0,budgetMs-(performance.now()-started));
@@ -12,9 +12,15 @@ export async function prepare({prelude=false,budgetMs=Infinity,loadMode=null}={}
  const density=[1,2,3].includes(+options.get('roomDensity'))?+options.get('roomDensity'):null;
  let roomScale=1,slowFrames=0,fastFrames=0;
  let [render]=await Promise.all([scan('room',{fineRoom:attemptFine,density,reducedRoomCulling:load==='reduced'}),ball.ensure(pw,ph),footage.loadFootage(0)]);
- const roomFor=renderer=>({get(w,h,t){
+ // Use the main player’s wall fold and room warp. Return to the exact
+ // surveyed pose at capture so every burst origin matches its source.
+ const roomFor=renderer=>({burstSource(w,h){
+  return renderer.scanRows?{...renderer.scanRows,camera:cameraAt(60,w>=h?'desktop':'portrait')}:null;
+ },get(w,h,t){
   const c=cameraAt(t,w>=h?'desktop':'portrait');
-  const baseHeight=renderer.gaussian?Math.min(Math.round(h*.76*roomScale),660,Math.round(1050*h/w*roomScale)):Math.min(c.h/2,Math.round(900*h/w)),rh=load==='reduced'?Math.max(72,Math.min(baseHeight,Math.round(h*.34),240)):baseHeight,rw=Math.round(rh*w/h);return {image:renderer(rw,rh,c.eye,c.forward,60),receipt:{seconds:t,renderer:renderer.gaussian?'source-gaussian':'legacy-source',width:rw,height:rh}}
+  const weight=t>43&&t<60?Math.sin(Math.PI*(t-43)/17)**2:0;
+  const motion=weight?[weight*.48,weight*.68,(t-43)*4.2]:null;
+  const baseHeight=renderer.gaussian?Math.min(Math.round(h*.76*roomScale),660,Math.round(1050*h/w*roomScale)):Math.min(c.h/2,Math.round(900*h/w)),rh=load==='reduced'?Math.max(72,Math.min(baseHeight,Math.round(h*.34),240)):baseHeight,rw=Math.round(rh*w/h);return {image:renderer(rw,rh,c.eye,c.forward,60,-1,undefined,null,motion),receipt:{seconds:t,renderer:renderer.gaussian?'source-gaussian':'legacy-source',width:rw,height:rh}}
  }});
  let quality={request,mode:render.gaussian?'fine':'legacy',reason:request==='fine'?'preferred-high-detail-source':request==='safe'?'safe-mode':'legacy-request',samples:[]};
  if(request==='auto'&&render.gaussian&&pw>=285&&ph>=220){
