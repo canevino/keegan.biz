@@ -8,7 +8,7 @@ import {densityEnabled,densitySourceId,densityStamp,densityGains} from './object
 import {naturalHeadGrade,guidedRoomAdditive,calmCapturedGrade} from './head-pigment-policy.js?v=solstice34';
 import {guidedParticleStep,particleShape,particleCamera,particleSortMatch,particleSortDemand,particleSortInterval,particleResizeMatch,captureParticleBackbuffer,restoreParticleBackbuffer} from './guided-particle-study.js?v=r5-5451504bf16b';
 import {inventory,inspectIds,sameOwner} from './r1-presentation.js?v=r5-35a195a294ac';
-import './r1-identity.js?v=r5-35a195a294ac';
+import './r1-identity.js?v=faces-jk2';
 import {V33,V39,selectRoomManifest,verifiedRoomFiles,roomReceiptMatch} from './review-next1-room-ab.js?v=solstice16';
 import {capturedRoomLighting,capturedRoomDaylight} from './captured-room-lighting.js?v=solstice23';
 import {rootV39Selection,verifyRootV39Load} from './root-v39-study.js?v=solstice16';
@@ -23,11 +23,11 @@ import {rootDirectionalEnabled,ROOT_DIRECTIONAL_STEP,rootDirectionalSource} from
 import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=solstice34';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
 import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './policy.js?v=solstice34';
-import {faces,activeFace,validateSceneManifest} from './face-library.js?v=84.55.9-sponge1';
-import {createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './scene-mix.js?v=r5-35a195a294ac';
-import {createPassagePlan,openingHeadView} from './routes.js?v=solstice35';
+import {faces,activeFace,validateSceneManifest} from './faces-jk.js?v=faces-jk2';
+import {createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './scene-mix.js?v=faces-jk2';
+import {createPassagePlan,openingHeadView} from './routes.js?v=faces-jk2';
 import {createCloudGuard} from './cloud-guard.js?v=84.54.3';
-import {createGeometryDirector,createMaterialDirector,neutralGeometry,peelNeutral,peelRequest,verifyPeelProof,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=r5-35a195a294ac';
+import {createGeometryDirector,createMaterialDirector,neutralGeometry,peelNeutral,peelRequest,verifyPeelProof,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=faces-jk2';
 import {createMusicScore} from './music-score.js?v=solstice30';
 import {createChoreography,effectAffinity,swellPalette} from './choreography.js?v=solstice30';
 import {createDirector,smoothScene} from './director.js?v=84.54.3';
@@ -37,7 +37,7 @@ import {createPaletteDeck,paletteRoles} from './wada.js?v=84.54.3';
 import {createArtDirection,musicalProfile,choosePalette,gradeRoles,recipeAffinity,createMusicalPaletteClock} from './art-direction.js?v=solstice30';
 import {createObjectDirector,presentedObjectFade} from './objects.js?v=solstice35';
 import {createCameraMotion,createCameraIntent,openingCameraPose,checkedPassageStep,windowGapRecovery,windowLeaseRefreshDue,protectedAbstraction,routePace,frameVisibility,createVisibilityWatch} from './camera-motion.js?v=solstice22';
-import {soloRoutes,selectSoloRoute,soloFiles,soloTestSteps,soloObjectOptions,soloObjectFrame} from './solo-route.js?v=84.55.9-sponge1';
+import {soloRoutes,selectSoloRoute,soloFiles,soloTestSteps,soloObjectOptions,soloObjectFrame} from './solo-route.js?v=faces-jk2';
 const solo=selectSoloRoute(location.pathname);
 const baseObjects=createObjectDirector();
 let soloEntryAge=0;
@@ -58,7 +58,7 @@ let lastOpticalAudioSource=null,audibleFrame=null,masterAuto=false,masterPlan=nu
 let festival=null,materials=null,festivalNormalOwner=null,festivalMaterialPlan=null;
 const masterPermission=key=>!masterAuto||masterMix[key];
 const masterGain=key=>masterAuto?masterMix[key]:1;
-let headPointCount=116112,fixturePointCount=8250;
+let headPointCount=activeFace.count||116112,fixturePointCount=8250;
 function copyCapacity(){
  if(solo?.group)return 0;
  const available=budget*(sceneMix[1]>.003?.35:1);
@@ -99,7 +99,7 @@ if(solo){
 }
 // Persistent passage scheduler state (shared by guided and automatic playback).
 let nextSurfaceAt=45,lastSurface="",lastPulseBeat=-Infinity;let passageSerial=0,lastAutomaticPassage="";
-const requestedScene=!solo&&test&&['head','room','portrait','interior'].includes(params.get('scene'))?params.get('scene'):'auto';const sceneMixer=createSceneMix(solo?'head':requestedScene),musicScore=createMusicScore();let sceneState=sceneMixer.update(0),sceneKind=sceneState.kind,sceneMix=sceneState.values,sceneLoading=false,sceneEpoch=0;let subjectPose=headPose(0,sceneMix),poseClock=0,poseRelease=null;const isHead=()=>sceneKind!=='room';$("sceneChoice").value=requestedScene;for(const opt of $("sceneChoice").options)if(sceneLabels[opt.value])opt.textContent=sceneLabels[opt.value];for(const f of faces)$("faceLibrary").add(new Option(f.label,f.id));$("faceLibrary").value=activeFace.id;$("faceLibraryLabel").hidden=faces.length<2;$("faceLibrary").onchange=()=>{const url=new URL(location.href);url.searchParams.set('face',$("faceLibrary").value);location.href=url.href;};let musicStory={energy:0,space:0,color:0,light:0,strand:0,register:0,bass:0,texture:0,voice:0,harmony:0,anticipation:0,accent:[0,0,0],role:'waiting'};
+const requestedScene=!solo&&test&&['head','room','portrait','interior'].includes(params.get('scene'))?params.get('scene'):'auto';const sceneMixer=createSceneMix(solo?'head':requestedScene),musicScore=createMusicScore();let sceneState=sceneMixer.update(0),sceneKind=sceneState.kind,sceneMix=sceneState.values,sceneLoading=false,sceneEpoch=0;let subjectPose=headPose(0,sceneMix),poseClock=0,poseRelease=null;const isHead=()=>sceneKind!=='room';$("sceneChoice").value=requestedScene;for(const opt of $("sceneChoice").options)if(sceneLabels[opt.value])opt.textContent=sceneLabels[opt.value];for(const f of faces)$("faceLibrary").add(new Option(f.label,f.id));$("faceLibrary").value=activeFace.id;$("faceLibraryLabel").hidden=!!solo||faces.length<2;$("faceLibrary").onchange=()=>{const url=new URL(location.href);url.searchParams.set('face',$("faceLibrary").value);location.href=url.href;};let musicStory={energy:0,space:0,color:0,light:0,strand:0,register:0,bass:0,texture:0,voice:0,harmony:0,anticipation:0,accent:[0,0,0],role:'waiting'};
 let editor=test;let manualMode=false;
 $('effectsToggle').hidden=!editor;document.body.classList.toggle('editor',editor);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -775,7 +775,7 @@ function startGeometryWorker(epoch,recovering){
  const serial=++loadSerial,variant=rootV39.enabled?'v39':'v33';
  const identity=SplatR1.identity(geometryFiles,epoch,serial,variant,document.baseURI);
  activeLoad=null;let accepted=false;
- const workerPath=rootV39.enabled?'review-next1-room-load-worker.js?v=r5-c192223b8490':'r1-worker.js?v=r5-c192223b8490';const workerURL=new URL(workerPath,document.baseURI).href;const w=new Worker(workerURL);worker=w;clearTimeout(geometryWatchdog);
+ const workerPath=rootV39.enabled?'review-next1-room-load-worker.js?v=r5-c192223b8490':'r1-worker.js?v=faces-jk2';const workerURL=new URL(workerPath,document.baseURI).href;const w=new Worker(workerURL);worker=w;clearTimeout(geometryWatchdog);
  const current=()=>epoch===sceneEpoch&&worker===w&&!failed;
  const onFailure=error=>{if(!current())return;if(ready){if(recovering){clearTimeout(geometryWatchdog);w.terminate();worker=null;sortRestartDeadline=performance.now()+Math.min(8000,1000*2**sortFailures);}else recoverSorter(performance.now());}else fail(error);};
  const arm=()=>{clearTimeout(geometryWatchdog);geometryWatchdog=setTimeout(()=>onFailure('Geometry download or decoding timed out.'),120000);};arm();
@@ -1484,7 +1484,7 @@ async function loadScene(kind){
   headPointCount=headManifest.files.reduce((sum,f)=>sum+f.count,0);
   fixturePointCount=roomManifest.files.reduce((sum,f)=>sum+(f.group>=6&&f.group<=9?f.count:0),0);
   roomSourceLayers=roomPlan?roomPlan.layers:roomManifest.source_layers.map((l,i)=>({...l,id:i+1}));roomSourceCount=roomSourceLayers.reduce((s,l)=>s+l.count,0);lastLayerReport=null;
-  geometryFiles=manifest.files.map(f=>({bytes:f.bytes,sha256:f.sha256,layers:roomSourceLayers.filter(l=>f.file===`v33-part-${l.part}-${l.group}.spz`).map(({id,count})=>({id,count})),file:new URL('assets/'+f.file+'?v='+f.sha256.slice(0,12),document.baseURI).href,group:f.group,count:f.count,windowBacking:f.synthetic==='window-light-backing',head:f.head===true,normalFile:f.head&&f.file==='maverick-head.spz'?new URL('assets/maverick-head-normals.bin?v=1c11638bfd371788',document.baseURI).href:null,additive:f.group===3}));if(roomPlan){rootV39RoomFiles=verifiedRoomFiles(roomPlan,document.baseURI);geometryFiles=[...rootV39RoomFiles,...geometryFiles.slice(roomPlan.files.length)];$('loadText').textContent='Root V39 room · verified loading';}startGeometryWorker(epoch,false);
+  geometryFiles=manifest.files.map(f=>({bytes:f.bytes,sha256:f.sha256,layers:roomSourceLayers.filter(l=>f.file===`v33-part-${l.part}-${l.group}.spz`).map(({id,count})=>({id,count})),file:new URL('assets/'+f.file+'?v='+f.sha256.slice(0,12),document.baseURI).href,group:f.group,count:f.count,windowBacking:f.synthetic==='window-light-backing',head:f.head===true,normalFile:f.head&&f.normal?new URL('assets/'+f.normal.file+'?v='+f.normal.sha256.slice(0,16),document.baseURI).href:f.head&&f.file==='maverick-head.spz'?new URL('assets/maverick-head-normals.bin?v=1c11638bfd371788',document.baseURI).href:null,additive:f.group===3}));if(roomPlan){rootV39RoomFiles=verifiedRoomFiles(roomPlan,document.baseURI);geometryFiles=[...rootV39RoomFiles,...geometryFiles.slice(roomPlan.files.length)];$('loadText').textContent='Root V39 room · verified loading';}startGeometryWorker(epoch,false);
  }catch(e){if(epoch===sceneEpoch)fail(e);}
 }
 async function start(){

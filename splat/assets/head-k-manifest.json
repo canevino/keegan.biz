@@ -1,0 +1,50 @@
+{
+  "version": "JK-review-2",
+  "files": [
+    {
+      "file": "head-k.spz",
+      "group": 0,
+      "count": 68379,
+      "bytes": 1089712,
+      "sha256": "4af3c019becb26baf82d47816467c542ddd5fbd1f193ee37a90a0cdb1c0ededf",
+      "normal": {
+        "file": "head-k-normals.bin",
+        "sha256": "d06567af2c4066ecee83ec6415f5eac8f3e4cde8b3b9ddcba3d5ef763636e0a5",
+        "bytes": 136758,
+        "sourceSHA256": "4af3c019becb26baf82d47816467c542ddd5fbd1f193ee37a90a0cdb1c0ededf"
+      }
+    }
+  ],
+  "source": "Face-K-v2.ply",
+  "source_sha256": "f2252546c0d573e86db8621ee6d628f97065e720c2b2795318c8368b108ab7d4",
+  "transform": {
+    "scale": 9.0,
+    "center": [
+      0.002,
+      0.035,
+      -0.023
+    ],
+    "rotation": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        -1,
+        0
+      ]
+    ],
+    "destination": [
+      -0.65,
+      -0.55,
+      1.45
+    ]
+  }
+}

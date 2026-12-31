@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Keegan Andrulis. SPDX-License-Identifier: AGPL-3.0-only */
 export const soloRoutes=Object.freeze([
-  Object.freeze({slug:'facej',subject:'head',label:'Face J',file:'maverick-head.spz',group:0}),
+  Object.freeze({slug:'facej',subject:'head',label:'Face J',file:'head-j.spz',group:0}),
+  Object.freeze({slug:'facek',subject:'head',label:'Face K',file:'head-k.spz',group:0}),
   Object.freeze({slug:'ball',subject:'ball',label:'Soccer ball',file:'soccer-ball.spz',group:11}),
   Object.freeze({slug:'gira',subject:'can',label:'Gira can',file:'gira-can.spz',group:12}),
   Object.freeze({slug:'cheese',subject:'cheese',label:'Cheese',file:'cheese-v4.spz',group:13}),
