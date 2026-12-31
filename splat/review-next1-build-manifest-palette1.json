@@ -39,7 +39,7 @@
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "build": "r5-93d442213725-palette",
   "cacheEpoch": "r5-93d442213725",
-  "executionStatus": "HOLD: exact current source and expected response checks are not proof of executing bytes or native rendering; legacy route runtime tags are preserved.",
+  "executionStatus": "HOLD: expected source response bytes are not proof of native execution; legacy runtime tags preserved.",
   "manifestInventory": {
     "head": [
       [
@@ -544,7 +544,7 @@
     {
       "path": "engine/review-next1-routes.js",
       "scope": "current-response-reference",
-      "sha256": "73f4d6e6968af0617b8ab90c76b82c1e676c76435fb716352de718b4ceadd250",
+      "sha256": "bf9b4ebb83a28e398eaa2746f9763aabb723d8594d7f69a69a9ca07066e60c87",
       "url": "engine/review-next1-routes.js?v=r5-5451504bf16b"
     },
     {
@@ -844,49 +844,49 @@
     {
       "path": "review-next1/ball/index.html",
       "scope": "current-response-reference",
-      "sha256": "db536a6086d67d0a6c82f83668a713e3c7e8e9f883796019030061704a6e3909",
+      "sha256": "e4a267a86c6ebe39148248866e2d80049629651b7d9e7d09b2aedf23d160d81c",
       "url": "review-next1/ball/index.html"
     },
     {
       "path": "review-next1/cheese/index.html",
       "scope": "current-response-reference",
-      "sha256": "1e273aebbef669ce4adad37621b551e550673f5ca963aaf8de4a97afbba7e6a4",
+      "sha256": "4f814a81cd93e16115fe343af380eed8ec3d4417511792ff03e4da8bd4850d98",
       "url": "review-next1/cheese/index.html"
     },
     {
       "path": "review-next1/facei/index.html",
       "scope": "current-response-reference",
-      "sha256": "b53b136cd336c6aeeea04b427066ad31b84a407403f0a4e8a4c595dc1f278b49",
+      "sha256": "17e6a4413b28da01032b1e8b12045526fc44c32bf96efd2bb749e40ed15c3d5a",
       "url": "review-next1/facei/index.html"
     },
     {
       "path": "review-next1/facej/index.html",
       "scope": "current-response-reference",
-      "sha256": "c9aff3d5c44407e83e32f26ee13cb6f9f91ca9b62a6e0b21cd68a1e25fea841f",
+      "sha256": "4f66911551d001f7c33f4816dc171cc869f2ecce7d251fa77babea63e36cb585",
       "url": "review-next1/facej/index.html"
     },
     {
       "path": "review-next1/facek/index.html",
       "scope": "current-response-reference",
-      "sha256": "e891ff1904ca385b318a0ee7e70f488f6e48a37a24a2769d659cd88cfeb5ddcb",
+      "sha256": "3d3c7fdf469caa89b8b494428a525c0ba5ed7d325eac22cbf32c4b0fd55e42fb",
       "url": "review-next1/facek/index.html"
     },
     {
       "path": "review-next1/gansett/index.html",
       "scope": "current-response-reference",
-      "sha256": "dbcf0633a6858a56b19bca17eadf833966389e557f2d733af981db96c2a1525e",
+      "sha256": "1c5935083266a6e1e28a01fd56ddf7f93331e77da49c97189e644554cc527312",
       "url": "review-next1/gansett/index.html"
     },
     {
       "path": "review-next1/gira/index.html",
       "scope": "current-response-reference",
-      "sha256": "938f5101a3f6522927a084034966876288cba4b086df3dce18a83e18bd666dee",
+      "sha256": "acd58160d94956f25175f88ba36fdf3ec752599dd2c49645beed3b5da351a254",
       "url": "review-next1/gira/index.html"
     },
     {
       "path": "review-next1/guinness/index.html",
       "scope": "current-response-reference",
-      "sha256": "452a0aecd270e5c1b9e37a5a16a9fbe3e422ddbca622e023d53f2204dd2145f4",
+      "sha256": "1d81b2da486bd84662d4205e544a9599757e554eddea3bc4cb11861c10cafe94",
       "url": "review-next1/guinness/index.html"
     },
     {
@@ -898,7 +898,7 @@
     {
       "path": "review-next1/sponge/index.html",
       "scope": "current-response-reference",
-      "sha256": "21c5a84402d6234dd002444c2e0487c1a6c4989ace022a546ec285a99f917799",
+      "sha256": "79fe6ec8fae8b0b63d5a42e1679ca01df3e2687c5b2932668093118ff7e8144d",
       "url": "review-next1/sponge/index.html"
     },
     {
@@ -1255,7 +1255,7 @@
       "room": []
     }
   },
-  "sourceArchive": "splat-source-solstice12-b2bbac7ab380.zip",
-  "sourceArchiveSHA256": "4ccd9d88748a30f7a0b2281f788c9a7e6c58d7e59f3075fba2f681cebbe2056e",
-  "sourceCommit": "b2bbac7ab3802feb75b340af265f2b03a3a252d4"
+  "sourceArchive": "splat-source-solstice13-313d6df50841.zip",
+  "sourceArchiveSHA256": "05b20bc6677bb548a6a9fe874f918a1b77a657afecdfca9709a5df35286afcaa",
+  "sourceCommit": "313d6df50841bd4aca07667be9800a621d9c8505"
 }

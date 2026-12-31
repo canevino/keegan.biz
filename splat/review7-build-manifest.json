@@ -31,7 +31,7 @@
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "build": "r5-93d442213725-review7",
   "cacheEpoch": "r5-93d442213725",
-  "executionStatus": "HOLD: exact current source and expected response checks are not proof of executing bytes or native rendering; legacy route runtime tags are preserved.",
+  "executionStatus": "HOLD: expected source response bytes are not proof of native execution; legacy runtime tags preserved.",
   "manifestInventory": {
     "head": [
       [
@@ -408,7 +408,7 @@
     {
       "path": "engine/routes.js",
       "scope": "current-response-reference",
-      "sha256": "a3965f34da0260ce64058f5e1de972857a2ccfa7f3dde9aff62a5209cc47b83f",
+      "sha256": "35a513995e474b8f47e26d8f9cc7c811402c6222cc819be2842c2d2114dddd31",
       "url": "engine/routes.js?v=r5-5451504bf16b"
     },
     {
@@ -811,7 +811,7 @@
       "room": []
     }
   },
-  "sourceArchive": "splat-source-solstice12-b2bbac7ab380.zip",
-  "sourceArchiveSHA256": "4ccd9d88748a30f7a0b2281f788c9a7e6c58d7e59f3075fba2f681cebbe2056e",
-  "sourceCommit": "b2bbac7ab3802feb75b340af265f2b03a3a252d4"
+  "sourceArchive": "splat-source-solstice13-313d6df50841.zip",
+  "sourceArchiveSHA256": "05b20bc6677bb548a6a9fe874f918a1b77a657afecdfca9709a5df35286afcaa",
+  "sourceCommit": "313d6df50841bd4aca07667be9800a621d9c8505"
 }
