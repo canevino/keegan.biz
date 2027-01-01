@@ -393,7 +393,7 @@
       "path": "engine/composition.js",
       "scope": "current-source-reference",
       "sha256": "cdd7f263859f0d3788c61b27597b5f473131aa39f7a7d0088e5858f329fa82d0",
-      "url": "engine/composition.js?v=optics1"
+      "url": "engine/composition.js?v=optics2"
     },
     {
       "path": "engine/continuity.js",
@@ -417,7 +417,7 @@
       "path": "engine/effects.js",
       "scope": "current-source-reference",
       "sha256": "c2054c5158f021d75f5e9803fda3caed362a93d3a9f22edd0d65d5e73c581468",
-      "url": "engine/effects.js?v=optics1"
+      "url": "engine/effects.js?v=optics2"
     },
     {
       "path": "engine/face-library.js",
@@ -483,7 +483,7 @@
       "path": "engine/policy.js",
       "scope": "current-source-reference",
       "sha256": "4cfc934c09c18adfa9e91bb974e7ec22a3b3e20b2c31372a4eafdc74593f37ae",
-      "url": "engine/policy.js?v=optics1"
+      "url": "engine/policy.js?v=optics2"
     },
     {
       "path": "engine/r1-identity.js",
@@ -518,8 +518,8 @@
     {
       "path": "engine/scene.js",
       "scope": "current-source-reference",
-      "sha256": "c7777fc33eec37ef9e3d54d8ce3860bb84bb06a9834bc8b8dc6ec351469e11c8",
-      "url": "engine/scene.js?v=optics1"
+      "sha256": "e0ee90f838d1e43d74784801523f97f14ac279de66fd95db2a41006a8498bc6f",
+      "url": "engine/scene.js?v=optics2"
     },
     {
       "path": "engine/shaders.js",
@@ -578,8 +578,8 @@
     {
       "path": "index.html",
       "scope": "current-response-reference",
-      "sha256": "c658a4728fbc4427430eb79b3c963eddcd73a510ce6833b5a7dba5d19ab7473b",
-      "url": "index.html?v=optics1"
+      "sha256": "77ded81d4093def4f50153afd4bc46a6e10fdfd84238c70eee50cf1daa64fb01",
+      "url": "index.html?v=optics2"
     },
     {
       "path": "mir.js",
@@ -680,14 +680,14 @@
     {
       "path": "scene.js",
       "scope": "current-source-reference",
-      "sha256": "e5f174a54ecbeefcb35d91f2a20997e1ab53cca53a546d426f5dcc791a2d3a5f",
-      "url": "scene.js?v=optics1"
+      "sha256": "7bef5bf8a874906f7be7170883be508c396a027d320e28892d7998e8f0295cc6",
+      "url": "scene.js?v=optics2"
     },
     {
       "path": "source.html",
       "scope": "current-response-reference",
-      "sha256": "071d67c16ca3fcd9ace8d220761d498ae79e0c1fa9c212a5277c559804e67286",
-      "url": "source.html?v=optics1"
+      "sha256": "337b3408c8224727bd9943ebacc964ed0e804d757bc0b9e0898c8ed96dd9ec4c",
+      "url": "source.html?v=optics2"
     },
     {
       "path": "sponge/index.html",
@@ -722,8 +722,8 @@
     {
       "path": "launch.mjs",
       "scope": "current-source-reference",
-      "sha256": "cae4e1640c1572efe5a7c250875e39b7e723eb67f3e7d617b68a3b245bbfa1ae",
-      "url": "launch.mjs?v=optics1"
+      "sha256": "075135e48739521fc1cbe0ad6815d41696fbd99ff487a74bcaee2382020b29a2",
+      "url": "launch.mjs?v=optics2"
     },
     {
       "path": "check.html",
@@ -878,8 +878,8 @@
     {
       "path": "index.html",
       "scope": "current-source-reference",
-      "sha256": "c658a4728fbc4427430eb79b3c963eddcd73a510ce6833b5a7dba5d19ab7473b",
-      "url": "index.html?v=optics1"
+      "sha256": "77ded81d4093def4f50153afd4bc46a6e10fdfd84238c70eee50cf1daa64fb01",
+      "url": "index.html?v=optics2"
     },
     {
       "path": "festival/materials.mjs",
@@ -1742,8 +1742,8 @@
     {
       "path": "tests/classic.test.mjs",
       "scope": "current-source-reference",
-      "sha256": "cf5114201b9ec9131c2ea2ae1692ab601207ead64e805dc23472ed6ecc78a601",
-      "url": "tests/classic.test.mjs?v=optics1"
+      "sha256": "d8b4e5fa411c33f125612712cc39a3f246671c2cba7530e23ae1150b3c42ab97",
+      "url": "tests/classic.test.mjs?v=optics2"
     },
     {
       "path": "engine/faces-jk.js",
@@ -1862,7 +1862,7 @@
     {
       "path": "tools/verify-effect-frames.cjs",
       "scope": "current-source-reference",
-      "url": "tools/verify-effect-frames.cjs?v=optics1",
+      "url": "tools/verify-effect-frames.cjs?v=optics2",
       "sha256": "944de054e6cb2be625e6a142bc19051a7c733f7b9581ab9cc6a3b303ffd5b702"
     },
     {
@@ -1880,27 +1880,27 @@
     {
       "path": "README.txt",
       "scope": "current-source-reference",
-      "url": "README.txt?v=optics1",
-      "sha256": "77d798161f473157528ba0a47d6ae91ab19e0556a24bd0ff41df1650d74570b4"
+      "url": "README.txt?v=optics2",
+      "sha256": "88280bf64a21ba7b3929c4405a5007b040a0304e0abedf67562415fd4fd27ec4"
     },
     {
       "path": "engine/effect-repertoire.js",
       "scope": "current-source-reference",
-      "url": "engine/effect-repertoire.js?v=optics1",
-      "sha256": "5c9a1013abf2c9cbf9e929be98ffa640215f7323d676f2250470fec0694c13f5"
+      "url": "engine/effect-repertoire.js?v=optics2",
+      "sha256": "06572d851d880b08be1fedd7fae87a10302ac5bd81289f3c3aa5643d5b0ac4c0"
     },
     {
       "path": "tests/effect-repertoire.test.mjs",
       "scope": "current-source-reference",
-      "url": "tests/effect-repertoire.test.mjs?v=optics1",
-      "sha256": "eda14f8485f31ae6d2dd4e2f3a3740206d919034b4f3b263c049378074e55de2"
+      "url": "tests/effect-repertoire.test.mjs?v=optics2",
+      "sha256": "4483e1e8c7c27b96a12d5a2890a8ce3e1690b4108c4fa51cb2b662c303c57285"
     }
   ],
   "routeBuild": "root",
   "runtimePins": {
     "buildEvidenceScriptURL": "/splat/build-evidence.js?v=solstice40",
     "geometryCacheEpoch": "director1",
-    "sceneModuleURL": "/splat/engine/scene.js?v=optics1",
+    "sceneModuleURL": "/splat/engine/scene.js?v=optics2",
     "workerURL": "/splat/r1-worker.js?v=director1"
   },
   "soloInventory": {
@@ -1991,11 +1991,11 @@
   },
   "sourceArchive": "splat-source-solstice34-fa2cb156a737.zip",
   "sourceArchiveSHA256": "719087e17775bff58d4cb475b76315badb679fa011586bda4bf354bc0f2adcfc",
-  "sourceCommit": "76e220782e7198e26267030fdb618908ded5ca6c",
+  "sourceCommit": "815c637bde0845c8cf8f74c1c9cb42b9e0de7238",
   "sourceArchiveBaseCommit": "fa2cb156a7376ca134f9a9d72c01bd1574cd57c6",
   "sourcePatch": "splat-source-solstice44.patch",
   "sourcePatchSHA256": "1973a86b9e6bcd01d14422d2ece85a041e7cf3d9471a2b1b7d3bc64094b3ab78",
   "sourceArchiveFormat": "Extract sourceArchive, then apply sourcePatch and sourceUpdate in order from the extracted root.",
   "sourceUpdate": "splat-source-device1.patch",
-  "sourceUpdateSHA256": "9f28bae54a897c037d501165be9b922af157414f0fbc241b499487156ed172cd"
+  "sourceUpdateSHA256": "e254f900706d2ace25bf839d49166cad97302823bfd4559404938600ee567b6e"
 }
