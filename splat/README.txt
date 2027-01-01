@@ -1,3 +1,15 @@
+Player links
+
+/splat/ runs regular Splat year-round. /splat/nye/ adds the New Year show.
+For the 2027 countdown, start playback on /splat/nye/ with audio or choose
+Watch without audio. Leave the tab visible with playback running. The live
+sequence starts at 11:58 PM local time on December 31, 2026 and the countdown
+starts at 11:59 PM. Play NYE show now runs it manually outside the live window.
+Both links support ?safe=1 for lightweight playback.
+
+After editing index.html, run node tools/build-nye.mjs from the splat directory
+and commit nye/index.html with it.
+
 Device audio in the full /splat player
 
 For uninterrupted desktop music in Chrome, open Music → Continuous device audio.

@@ -1,4 +1,4 @@
-import {rootFallbackURL} from './engine/root-fallback-policy.mjs?v=solstice35';
+import {rootFallbackURL} from './engine/root-fallback-policy.mjs?v=nye1';
 const params=new URLSearchParams(location.search);
 const safe=params.get('safe')==='1';
 // Only the public, automatic player may switch modes. Keep explicit full
@@ -26,9 +26,9 @@ function showRecovery(){
  by('retry').hidden=false;by('retry').onclick=()=>location.reload();
 }
 if(safe){
- try{(await import('./festival/compatible.mjs?v=solstice44')).start()}
+ try{await (await import('./festival/compatible.mjs?v=nye1')).start()}
  catch(e){console.error(e);showRecovery()}
 }else{
- try{await import('./engine/scene.js?v=optics3')}
+ try{await import('./engine/scene.js?v=nye1')}
  catch(e){console.error(e);if(!recoverWindowsImport())showRecovery()}
 }

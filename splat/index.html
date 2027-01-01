@@ -8,18 +8,12 @@
 #musicPanel #playBuffer:disabled{border:1px solid var(--ui-line)}
 #musicPanel #liveStatus{margin-bottom:8px}
 
-#festivalControls[hidden]{display:none!important}
-#festivalControls{position:fixed;z-index:99999;bottom:max(12px,env(safe-area-inset-bottom));right:12px;display:flex;align-items:center;flex-wrap:wrap;gap:12px;background:#10101adc;color:#f7dfac;padding:8px 14px;max-width:94vw;font:14px Arial,sans-serif}
-#festivalControls button{font:inherit;color:inherit;background:none;border:none;padding:6px;cursor:pointer}
-#festivalMessage:empty{display:none}
-body.festival-playing>:is(header,footer,aside,#notice,#loading,#sourceGate){visibility:hidden!important}
-body.festival-playing #stage{pointer-events:none}
-body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#notice),body.festival-playing #compatibleControls{display:none!important}
+body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#notice){display:none!important}
 #compatibleControls{position:fixed;z-index:100;bottom:18px;right:16px;display:flex;gap:18px;align-items:center;background:#0b0910de;padding:10px;color:#fff}
 #compatibleControls :is(a,button){font:inherit;background:none;border:0;color:inherit;cursor:pointer}
 </style><link rel="stylesheet" href="/splat/fullscreen-clean.css?v=solstice36"></head><body>
 <main id="stage" aria-label="Interactive splat scene"><canvas id="view" tabindex="0" aria-label="Drag to look around. Arrow keys turn. W A S D to move, Q and E for height, Shift for faster movement."></canvas><img id="fallback" alt="Graphics unavailable" hidden></main>
-<div id="festivalControls" hidden><button id="festivalMessage"></button><button id="skipToYear">Midnight</button><button id="festivalMute">Mute</button><button id="festivalExit">Return to Splat</button></div><header><a href="/">keegan.biz</a> </header>
+<header><a href="/">keegan.biz</a> </header>
 <div id="loading" role="status"><span id="loadText">Loading…</span><progress id="progress" max="100" value="0"></progress><a class="test-only" href="?safe=1" style="color:inherit;pointer-events:auto">Lightweight player</a> <button id="retry" hidden>reload</button></div>
 <div id="sourceGate" role="status"><span id="sourceGateText"></span> <button id="connectMusic">Choose audio</button> <button id="watchQuick">Watch without audio</button></div>
 <div id="notice" role="status" aria-live="polite"></div>
@@ -41,7 +35,7 @@ body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#
 <aside id="musicPanel" hidden aria-label="Music">
   <div class="panelhead"><h1>SPLAT</h1><button data-close aria-label="Close music">×</button></div>
   <label class="scene-choice test-only">Scene<select id="sceneChoice"><option value="auto">Automatic</option><option value="head">FACE J</option><option value="room">Living room</option><option value="portrait">FACE J in room</option><option value="interior">Room inside FACE J</option></select></label><label id="faceLibraryLabel" hidden>Face<select id="faceLibrary"></select></label><p id="activeSource" class="source-line" role="status">No audio</p>
-  <div class="test-only" id="nyeTiming" style="font-size:13px;line-height:1.45"></div><button type="button" id="rehearse" class="test-only">New Year rehearsal</button> <button id="watchOnly">Watch without audio</button>
+  <button id="watchOnly">Watch without audio</button>
   <section id="local" aria-label="Audio files">
     <input id="audioFile" disabled type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple><label class="filelabel" for="audioFile">Choose audio files <span>+</span></label>
     <audio id="audio" controls preload="metadata" hidden></audio>
@@ -88,7 +82,7 @@ body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#
     </details>
   </div>
   <details class="test-only"><summary>Check files</summary><p id="buildStatus" hidden></p><button id="verifyBuild" type="button">Save build evidence</button><p id="buildCheckResult" role="status"></p><p class="note">Pause playback before checking file responses. No audio is collected.</p></details>
-  <p class="note"><a href="privacy.html?v=device1">Privacy</a> · <a href="source.html?v=optics3">Source &amp; credits</a></p>
+  <p class="note"><a href="privacy.html?v=device1">Privacy</a> · <a href="source.html?v=nye1">Source &amp; credits</a></p>
 </aside>
 
 <aside id="testPanel" hidden aria-label="Visual test">
@@ -123,10 +117,10 @@ body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#
     <label class="check"><input type="checkbox" id="clean" checked> clean artifacts</label>
     <label class="check"><input type="checkbox" id="sh" checked> view color</label>
 
-    
+
   </details>
 
 </aside>
 
-<script src="mir.js?v=solstice33"></script><script src="structure.js?v=solstice33"></script><script src="essentia-adapter.js?v=solstice29"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="musical-events.js?v=solstice22"></script><script src="music-structure.js?v=solstice33"></script><script src="musical-context.js?v=solstice33"></script><script src="audible-grid.js?v=score2"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="device-audio.js?v=device1"></script><script src="music.js?v=device1"></script><script src="build-evidence.js?v=solstice40"></script><script type="module" src="launch.mjs?v=optics3"></script>
+<script src="mir.js?v=solstice33"></script><script src="structure.js?v=solstice33"></script><script src="essentia-adapter.js?v=solstice29"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="musical-events.js?v=solstice22"></script><script src="music-structure.js?v=solstice33"></script><script src="musical-context.js?v=solstice33"></script><script src="audible-grid.js?v=score2"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="device-audio.js?v=device1"></script><script src="music.js?v=device1"></script><script src="build-evidence.js?v=solstice40"></script><script type="module" src="launch.mjs?v=nye1"></script>
 </body></html>

@@ -1,6 +1,6 @@
 import {createSourceHandoff} from './source-handoff.mjs?v=solstice36';
 // Independent of GL, the sort worker and the main scene's memory allocations.
-import {install} from './player.mjs?v=solstice44';
+import {isNyeRoute} from '../engine/root-fallback-policy.mjs?v=nye1';
 import {loadObject,objectNames} from './objects.mjs?v=solstice42';
 import {createStudyTreatmentSelector,studyInteriorFor} from '../engine/composition.js?v=solstice42';
 const interiors=new Set(['mansion','berlin','church','interior','tower']);
@@ -24,11 +24,22 @@ export function createCompatibleBag(names,random=Math.random){
  function reject(name){if(name!==pending)return false;failed.add(name);pending=null;return true;}
  return {nominate,accept,reject,coverage:()=>[...seen]};
 }
-export function start(){
+export async function start(){
  const by=id=>document.getElementById(id);
  document.body.classList.add('compatible');
- const player=install(),bar=document.createElement('aside');
- bar.id='compatibleControls';bar.append(by('rehearse'));
+ const bar=document.createElement('aside');
+ bar.id='compatibleControls';
+ let player=null;
+ if(isNyeRoute(location.pathname)&&by('rehearse')){
+  try{
+   player=(await import('./player.mjs?v=solstice44')).install();
+   by('rehearse').disabled=false;
+  }catch(e){
+   console.warn('New Year show unavailable',e);
+   by('nyeTiming').textContent='New Year show unavailable. Reload to retry.';
+  }
+  bar.append(by('nyeTiming'),by('rehearse'));
+ }
  const label=document.createElement('span');label.setAttribute('role','status');label.textContent='Loading lightweight player…';bar.append(label);
  const link=document.createElement('a');const url=new URL(location.href);url.searchParams.delete('safe');link.href=url.href;link.textContent='Full player';bar.append(link);document.body.append(bar);
  const c=by('view'),g=c.getContext('2d',{alpha:false}),hold=document.createElement('canvas'),hg=hold.getContext('2d');
@@ -66,7 +77,7 @@ export function start(){
   if(document.hidden){last=now;return;}
   if(now-last<62)return;
   const dt=Number.isFinite(last)?Math.min(.2,Math.max(0,(now-last)/1000)):0;last=now;
-  if(player.intercept(performance.now(),!reduce.matches,active?.credited===true))return;
+  if(player?.intercept(performance.now(),!reduce.matches,active?.credited===true))return;
   if(paused&&!force&&active)return;
   if(!active||force||(!reduce.matches&&active.age>=active.plan.length-4))prepare(now);
   if(pending?.draw&&(!active||force||active.age>=active.plan.length)){

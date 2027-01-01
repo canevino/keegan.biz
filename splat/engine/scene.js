@@ -1,8 +1,7 @@
 import {opticalImpactRole} from './peak-impact.js?v=solstice32';
 import {createProtectedOpticalHandoff} from './protected-optical-handoff.js?v=solstice34';
 import {foregroundSourceGap,boundedFrameGapEnabled} from './foreground-source-gap.mjs?v=solstice28';
-import {cameraAt as festivalCameraAt} from '../festival/camera-contract.mjs?v=solstice22';
-import {rootFallbackURL,graphicsFallbackError} from './root-fallback-policy.mjs?v=solstice35';
+import {isNyeRoute,rootFallbackURL,graphicsFallbackError} from './root-fallback-policy.mjs?v=nye1';
 import {rootRenderProfile,rootRenderCap,renderLoadMode,setRenderLoadMode} from './root-quality.mjs?v=solstice44';
 import {densityEnabled,densitySourceId,densityStamp,densityGains} from './object-density-study.js?v=solstice22';
 import {naturalHeadGrade,guidedRoomAdditive,calmCapturedGrade} from './head-pigment-policy.js?v=solstice34';
@@ -1083,12 +1082,24 @@ function driftUniform(){
 }
 function experimentActiveForDrift(){return !!solo;}
 
-if(!solo&&$('rehearse')){
+let festivalCameraAt;
+if(!solo){
+ // These materials also render the regular object, sky and tapestry passages.
  try{
-  festival=(await import('../festival/player.mjs?v=solstice44')).install({rehearsalOnly:test,preludeRehearsal:test});
   materials=(await import('../festival/materials.mjs?v=score2')).createMaterials();
-  cv.addEventListener('webglcontextlost',()=>{festival?.leave();materials?.retire?.(masterPlan);materials?.hide()});
- }catch(e){console.warn('Optional scenes unavailable',e);$('rehearse').hidden=true}
+ }catch(e){console.warn('Optional scenes unavailable',e)}
+ if(isNyeRoute(location.pathname)&&$('rehearse')){
+  try{
+   const [player,camera]=await Promise.all([import('../festival/player.mjs?v=solstice44'),import('../festival/camera-contract.mjs?v=solstice22')]);
+   festivalCameraAt=camera.cameraAt;
+   festival=player.install({rehearsalOnly:test,preludeRehearsal:test});
+   $('rehearse').disabled=false;
+  }catch(e){
+   console.warn('New Year show unavailable',e);
+   $('nyeTiming').textContent='New Year show unavailable. Reload to retry.';
+  }
+ }
+ cv.addEventListener('webglcontextlost',()=>{festival?.leave();materials?.retire?.(masterPlan);materials?.hide()});
 }
 function loop(now){
   if(failed){clearRegistration();return;} requestAnimationFrame(loop); if(document.hidden){clearRegistration();lastFrame=now;return;} try { const elapsed=Math.max(0,now-lastFrame),steps=frameSteps(elapsed);let dt=steps.camera,compositionDt=0;lastFrame=now;
