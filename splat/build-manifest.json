@@ -276,7 +276,8 @@
     "The room leads automatic playback. All 40 backing layers, scored sky transitions, the two-face peel, optical rotation and device audio are included.",
     "Automatic playback rotates through all 43 optical effects, with full-frame pixel sorting and datamoshing first. Completed holds require presented frames.",
     "The live New Year clock and manual show are available only on /splat/nye/ in both full and lightweight public playback.",
-    "Full playback recovers from missing scene destinations and stalled audio clocks and continues visuals after natural audio completion."
+    "Full playback recovers from missing scene destinations and stalled audio clocks and continues visuals after natural audio completion.",
+    "Automatic camera passages consume the displayed frame before accepting the next geometry update."
   ],
   "parent_bridge_sha256": "bc9d2f83fc9eef9b1e20c204dd9888d1b8391e34d547f08dee6a3bcaf92fcb2a",
   "parent_cheese1_sha256": "b711aa42a23f4e7569f913632db17ff487b0646525e1283836a3f202dd047c4e",
@@ -520,8 +521,8 @@
     {
       "path": "engine/scene.js",
       "scope": "current-source-reference",
-      "sha256": "56e27fec7064cecae57b39d09322684d06f1a4e0a5b421a3be7940f5c6dcf634",
-      "url": "engine/scene.js?v=motion1"
+      "sha256": "fbaaf15b1cd78684541439a45eb0ea4178aa5c270019acfa32cd8d248f1846ca",
+      "url": "engine/scene.js?v=motion2"
     },
     {
       "path": "engine/shaders.js",
@@ -580,8 +581,8 @@
     {
       "path": "index.html",
       "scope": "current-response-reference",
-      "sha256": "1f22e887ec1506b30566852319370342ea725505867ba72a5278eb0de9a8ebf3",
-      "url": "index.html?v=motion1"
+      "sha256": "810980b74739f674e764cef674adb3c1dc1e5c1843232707f5d7bf68dd8450b8",
+      "url": "index.html?v=motion2"
     },
     {
       "path": "mir.js",
@@ -682,14 +683,14 @@
     {
       "path": "scene.js",
       "scope": "current-source-reference",
-      "sha256": "755b65351fd767382c10c5e05af2378ed9acd6fd9fd8549653bc93a653b9e661",
-      "url": "scene.js?v=motion1"
+      "sha256": "9a6680bb49bfab8f36b5e1b3b49987f680198064b368e74382d157b8a2eedd53",
+      "url": "scene.js?v=motion2"
     },
     {
       "path": "source.html",
       "scope": "current-response-reference",
-      "sha256": "6727950b487ef456387e1dc0f0ef15f3681d8f54d54db71aba30381b689c1082",
-      "url": "source.html?v=motion1"
+      "sha256": "653579a113922293ad529b36b8ba843e3096144b6b0d0819680e616b77253084",
+      "url": "source.html?v=motion2"
     },
     {
       "path": "sponge/index.html",
@@ -724,8 +725,8 @@
     {
       "path": "launch.mjs",
       "scope": "current-source-reference",
-      "sha256": "52ee9b68c95b6bbc6d08d050ca9ca3afa7fdfaf0f8c134f94771c41e02202a01",
-      "url": "launch.mjs?v=motion1"
+      "sha256": "195593532bc8f6d83dea4af5fa22fe663f0f3e0609649f1eb806b4be94462f75",
+      "url": "launch.mjs?v=motion2"
     },
     {
       "path": "check.html",
@@ -880,8 +881,8 @@
     {
       "path": "index.html",
       "scope": "current-source-reference",
-      "sha256": "1f22e887ec1506b30566852319370342ea725505867ba72a5278eb0de9a8ebf3",
-      "url": "index.html?v=motion1"
+      "sha256": "810980b74739f674e764cef674adb3c1dc1e5c1843232707f5d7bf68dd8450b8",
+      "url": "index.html?v=motion2"
     },
     {
       "path": "festival/materials.mjs",
@@ -1744,8 +1745,8 @@
     {
       "path": "tests/classic.test.mjs",
       "scope": "current-source-reference",
-      "sha256": "f9c373f562450d20b9b1fb151472f7a27bd069505c4386ad246c89d99f1f3336",
-      "url": "tests/classic.test.mjs?v=motion1"
+      "sha256": "13ad32831ca6dec784af3aacdd316eb9356929901e62ec51e765eee849f9dd0b",
+      "url": "tests/classic.test.mjs?v=motion2"
     },
     {
       "path": "engine/faces-jk.js",
@@ -1900,8 +1901,8 @@
     {
       "path": "nye/index.html",
       "scope": "current-source-reference",
-      "url": "nye/index.html?v=motion1",
-      "sha256": "af1b630e4a3c86e2b5137f30758c7ef8325d9f0d4c3c855a480223f3e5c774dc"
+      "url": "nye/index.html?v=motion2",
+      "sha256": "57e4ed284446d538d44eb3423ee051ea2005d5d07f4e3649fe0f9b9e4c245200"
     },
     {
       "path": "tests/nye-route.test.mjs",
@@ -1924,21 +1925,21 @@
     {
       "path": "engine/playback-progress.mjs",
       "scope": "current-source-reference",
-      "url": "engine/playback-progress.mjs?v=motion1",
-      "sha256": "ba60e045f5894df378c1906286a5d1b34c757798f49025b4387bfb6247b31ee2"
+      "url": "engine/playback-progress.mjs?v=motion2",
+      "sha256": "6b22781753664e59f2944ac985501f68f84ebfcb02250199605de7d7533353f9"
     },
     {
       "path": "tests/playback-progress.test.mjs",
       "scope": "current-source-reference",
-      "url": "tests/playback-progress.test.mjs?v=motion1",
-      "sha256": "168c4fb96f0c85ba07545d752c3eaed520915e6b564072735abb006ace06557f"
+      "url": "tests/playback-progress.test.mjs?v=motion2",
+      "sha256": "39b73ff5dfa9ad2749e267b2c6cd797ecb30edc990f13dcf9b4f67cd1b81e7a4"
     }
   ],
   "routeBuild": "root",
   "runtimePins": {
     "buildEvidenceScriptURL": "/splat/build-evidence.js?v=solstice40",
     "geometryCacheEpoch": "director1",
-    "sceneModuleURL": "/splat/engine/scene.js?v=motion1",
+    "sceneModuleURL": "/splat/engine/scene.js?v=motion2",
     "workerURL": "/splat/r1-worker.js?v=director1"
   },
   "soloInventory": {
@@ -2029,11 +2030,11 @@
   },
   "sourceArchive": "splat-source-solstice34-fa2cb156a737.zip",
   "sourceArchiveSHA256": "719087e17775bff58d4cb475b76315badb679fa011586bda4bf354bc0f2adcfc",
-  "sourceCommit": "9bd12ddbb78d7533bf2ad746c4e538939dc5d87a",
+  "sourceCommit": "8185d2517b59e4a5a83cd798d1c67b25169e8939",
   "sourceArchiveBaseCommit": "fa2cb156a7376ca134f9a9d72c01bd1574cd57c6",
   "sourcePatch": "splat-source-solstice44.patch",
   "sourcePatchSHA256": "1973a86b9e6bcd01d14422d2ece85a041e7cf3d9471a2b1b7d3bc64094b3ab78",
   "sourceArchiveFormat": "Extract sourceArchive, then apply sourcePatch and sourceUpdate in order from the extracted root.",
   "sourceUpdate": "splat-source-device1.patch",
-  "sourceUpdateSHA256": "3727adc2b350816a84d0ae77c5d8f4c4006458b431ad35dc6718276a3002de47"
+  "sourceUpdateSHA256": "bc93835d14ba283c12b83d798f06a3a3b7cca6590a6ffbfdf711b626778898c5"
 }
