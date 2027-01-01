@@ -45,7 +45,7 @@
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "build": "solstice40-root",
   "cacheEpoch": "solstice40",
-  "executionStatus": "Device audio. Browser checks use synthetic input. Physical Mac and Windows playback remains unverified.",
+  "executionStatus": "Chromium tested with WebGL, 19 studies, synthetic capture and eight beat rates. Physical Mac and Windows playback remains unverified.",
   "manifestInventory": {
     "head": [
       [
@@ -272,7 +272,8 @@
     "Solstice 43 resolves the opening cloud into the resident face before scene selection. The core, shared audio buffer and six model defaults remain on 38m settings.",
     "Solstice 44 rotates J and K, revises midnight lighting and separates music and test controls. The core, shared audio buffer and six model defaults remain on 38m settings.",
     "Device audio supports continuous isolated playback and a rolling system buffer. The director honors the base shot after a long arrival.",
-    "Full player uses all V39 additive groups and alternates the two resident face scans across peels. Timed reveals and scene crossings use musical landmarks."
+    "Full player uses all V39 additive groups and alternates the two resident face scans across peels. Timed reveals and scene crossings use musical landmarks.",
+    "The room leads automatic playback. All 40 backing layers, scored sky transitions, the two-face peel, optical rotation and device audio are included."
   ],
   "parent_bridge_sha256": "bc9d2f83fc9eef9b1e20c204dd9888d1b8391e34d547f08dee6a3bcaf92fcb2a",
   "parent_cheese1_sha256": "b711aa42a23f4e7569f913632db17ff487b0646525e1283836a3f202dd047c4e",
@@ -318,14 +319,14 @@
     {
       "path": "audible-grid.js",
       "scope": "static-route-graph",
-      "sha256": "032481d59d1f5389339e6b0c2fdb4f7a6ba89876f2a770ce4b9adfe8942577d7",
-      "url": "audible-grid.js?v=84.55.0-audio"
+      "sha256": "f0b3b506b5671f1ea4f663170a8d4886cafe42dec89eb745336abaf541a47737",
+      "url": "audible-grid.js?v=score2"
     },
     {
       "path": "audible-grid.js",
       "scope": "static-route-graph",
-      "sha256": "032481d59d1f5389339e6b0c2fdb4f7a6ba89876f2a770ce4b9adfe8942577d7",
-      "url": "audible-grid.js?v=84.55.8-i2a-ball1-visual2-beat1"
+      "sha256": "f0b3b506b5671f1ea4f663170a8d4886cafe42dec89eb745336abaf541a47737",
+      "url": "audible-grid.js?v=score2"
     },
     {
       "path": "audio-timeline.js",
@@ -336,8 +337,8 @@
     {
       "path": "audio-worklet.js",
       "scope": "static-route-graph",
-      "sha256": "7633cb8b51d4cf455f30648b0e6a77733bdad32f22584552895f630f9e837dd9",
-      "url": "audio-worklet.js?v=84.55.0-audio"
+      "sha256": "2757bc729fdf86d21f3b6282cf7b08c69f54012f645db48353b055e8b82d383f",
+      "url": "audio-worklet.js?v=score2"
     },
     {
       "path": "ball/index.html",
@@ -390,7 +391,7 @@
     {
       "path": "engine/composition.js",
       "scope": "current-source-reference",
-      "sha256": "10cf6ad85d2edeb7188595dab3f246cdb000ea587ddff4d3c367ee700c9ab1d6",
+      "sha256": "978f4705b5abcae7a98d72a539089996ec0a6b713944a030ddcb860968cbe2fa",
       "url": "engine/composition.js?v=device1"
     },
     {
@@ -468,8 +469,8 @@
     {
       "path": "engine/objects.js",
       "scope": "current-response-reference",
-      "sha256": "18da771877920606e8d2f4a722ceba500eaa45e199fcda9d66fbee64e3f56e22",
-      "url": "engine/objects.js?v=84.55.9-sponge1"
+      "sha256": "47c685ac343fdaddfed1fbc52c20d2c8781805176b657acb3e5c88744a54d13d",
+      "url": "engine/objects.js?v=score2"
     },
     {
       "path": "engine/opening.js",
@@ -480,8 +481,8 @@
     {
       "path": "engine/policy.js",
       "scope": "current-source-reference",
-      "sha256": "3f2d885843d015b0972a68fc66a1dcce75cc27aa388c5e1c3ad58b25b4cbe9d0",
-      "url": "engine/policy.js?v=solstice34"
+      "sha256": "32435f4dd1e6fad29a3867d202f03587fc6fec8019d9ae5ce18f929305f6d0c2",
+      "url": "engine/policy.js?v=score2"
     },
     {
       "path": "engine/r1-identity.js",
@@ -516,25 +517,25 @@
     {
       "path": "engine/scene.js",
       "scope": "current-source-reference",
-      "sha256": "d30319df0e663abfe788d1a63288e64cba4ef186b08f59b4767dd1a9ef1b6dde",
+      "sha256": "9724d60ef34e546c1b0fda59140d6e59f1bcb5b9869e22b949e443eb803b81c8",
       "url": "engine/scene.js?v=device1"
     },
     {
       "path": "engine/shaders.js",
       "scope": "current-source-reference",
-      "sha256": "f857462a020e6b48c200be03967370f04e06db1acc6171bff2c0102d257f659c",
+      "sha256": "d53f5abc8e713db4a3aa447cb9fca735f27439c9c78dfe19f8e1efd49721fdc3",
       "url": "engine/shaders.js?v=director1"
     },
     {
       "path": "engine/solo-route.js",
       "scope": "static-route-graph",
-      "sha256": "c96bde9c650f8efc4313bbd48354f7e1b597a618a0573eb3f6bf454bf2e0013a",
-      "url": "engine/solo-route.js?v=faces-jk2"
+      "sha256": "5b5de8bd6cfd5afd8a85e7dc83497484f008e63c5692473ffab657c34c992030",
+      "url": "engine/solo-route.js?v=score2"
     },
     {
       "path": "engine/sorter.js",
       "scope": "static-route-graph",
-      "sha256": "4d041502df3526d33eb0b7e3d886b0ac2c7003700339dd7e960e1a6553cb53d4",
+      "sha256": "8cf0b76f4ff96252ebc1bdfddbe275a8a84e0df8cda0998895a6481cce23e020",
       "url": "engine/sorter.js?v=director1"
     },
     {
@@ -576,7 +577,7 @@
     {
       "path": "index.html",
       "scope": "current-response-reference",
-      "sha256": "fa26f31f20462a7f98871ec9d8cac835bdb8fc1d9a472fd5e722229d423b3002",
+      "sha256": "1c29e2b01c39c061d81b989cf2eaa928ae55479a12d39668b671c7e2f217b535",
       "url": "index.html?v=device1"
     },
     {
@@ -630,7 +631,7 @@
     {
       "path": "music.js",
       "scope": "current-source-reference",
-      "sha256": "620f28bda876ad62c05875e79ee26220587f671805a3b8e8d936b24f39854dbb",
+      "sha256": "1e76b6cb40c09921f9889e9dca6c66171aadb7aa881525a716b3d316d3fb9744",
       "url": "music.js?v=device1"
     },
     {
@@ -684,7 +685,7 @@
     {
       "path": "source.html",
       "scope": "current-response-reference",
-      "sha256": "82fbd4aa85844c80831b4faf2e309f93386da73b853e9afe30bde16b65c489a5",
+      "sha256": "dcba1d0faa5b9a20990e3434f6a4b1b7d479cfa5d706a11cf9bc07b9f32bd2f6",
       "url": "source.html?v=device1"
     },
     {
@@ -816,8 +817,8 @@
     {
       "path": "festival/materials.mjs",
       "scope": "current-response-reference",
-      "sha256": "62b5f27cfac426c60b261aa9570a23fea1ed723820743093c5928429a2addcc3",
-      "url": "festival/materials.mjs?v=solstice42"
+      "sha256": "00960011c5f032e5cf9e1dbdad8fa8d17cb70e531742a99e017ccc3427d26dbe",
+      "url": "festival/materials.mjs?v=score2"
     },
     {
       "path": "festival/night-room.mjs",
@@ -876,14 +877,14 @@
     {
       "path": "index.html",
       "scope": "current-source-reference",
-      "sha256": "fa26f31f20462a7f98871ec9d8cac835bdb8fc1d9a472fd5e722229d423b3002",
+      "sha256": "1c29e2b01c39c061d81b989cf2eaa928ae55479a12d39668b671c7e2f217b535",
       "url": "index.html?v=device1"
     },
     {
       "path": "festival/materials.mjs",
       "scope": "current-source-reference",
-      "sha256": "62b5f27cfac426c60b261aa9570a23fea1ed723820743093c5928429a2addcc3",
-      "url": "festival/materials.mjs?v=solstice42"
+      "sha256": "00960011c5f032e5cf9e1dbdad8fa8d17cb70e531742a99e017ccc3427d26dbe",
+      "url": "festival/materials.mjs?v=score2"
     },
     {
       "path": "festival/objects.mjs",
@@ -1656,8 +1657,8 @@
     {
       "path": "festival/source-handoff.mjs",
       "scope": "current-source-reference",
-      "sha256": "56c56fe5f8cd0a9fd4da387dad660aa75f8ce75f5cd399ed6e5728566446e542",
-      "url": "festival/source-handoff.mjs?v=solstice36"
+      "sha256": "81eac1605a724868ca328bd05b9bd53b5a7af4c6dd0b85ce329ee6b3a12f3d04",
+      "url": "festival/source-handoff.mjs?v=score2"
     },
     {
       "path": "test-solstice36.html",
@@ -1818,7 +1819,7 @@
     {
       "path": "tools/verify-room-peel.cjs",
       "scope": "current-source-reference",
-      "sha256": "733b23c7ecf2677587a217c5efc1a009ec1fcdb6e62cd9d0df5ad4955bf896dd",
+      "sha256": "942a49ba4082e07a7ea5fe9bad6633e6a2773b5dd5f7b2e5f7746e363cc2a681",
       "url": "tools/verify-room-peel.cjs?v=director1"
     },
     {
@@ -1844,6 +1845,36 @@
       "url": "assets/head-k-manifest.json?v=ded9cad601c7",
       "scope": "reference",
       "sha256": "ded9cad601c7f94adf99a2fa1bf00701dcb67154f8b93eb79830af32111f2d18"
+    },
+    {
+      "path": "festival/study-sky.mjs",
+      "scope": "current-source-reference",
+      "url": "festival/study-sky.mjs?v=score2",
+      "sha256": "ccdb94b1f9a85894d24d607345a5ede1d71f9b2653c0c14475d43042096669a1"
+    },
+    {
+      "path": "tests/score-rotation.test.mjs",
+      "scope": "current-source-reference",
+      "url": "tests/score-rotation.test.mjs?v=score2",
+      "sha256": "f9758862dae8dac63f0cec7cff698a346d1edc6e6e5cf92fbd364d08e9a417a3"
+    },
+    {
+      "path": "tools/verify-effect-frames.cjs",
+      "scope": "current-source-reference",
+      "url": "tools/verify-effect-frames.cjs?v=score2",
+      "sha256": "31ed21f09d0fecfcec21229f7db08af7dd0b173b7f3c6cc4bf4d0d5ae3271c85"
+    },
+    {
+      "path": "tools/verify-i2a-audio2-accent.cjs",
+      "scope": "current-source-reference",
+      "url": "tools/verify-i2a-audio2-accent.cjs?v=score2",
+      "sha256": "b9f1fd2eecc19cc16d81aa1685cdbd1b7470edf09a5ff254b1f9302b756e8c64"
+    },
+    {
+      "path": "tools/verify-study-transitions.cjs",
+      "scope": "current-source-reference",
+      "url": "tools/verify-study-transitions.cjs?v=score2",
+      "sha256": "6dad8d1c1e4adec5728e4b69e28f6dd4da4e41735fcaff7500514915e1b58ce2"
     }
   ],
   "routeBuild": "root",
@@ -1941,11 +1972,11 @@
   },
   "sourceArchive": "splat-source-solstice34-fa2cb156a737.zip",
   "sourceArchiveSHA256": "719087e17775bff58d4cb475b76315badb679fa011586bda4bf354bc0f2adcfc",
-  "sourceCommit": "84edef97e2720387f5b0a1eb24675c211d54b48f",
+  "sourceCommit": "b19049160bbb383c75af5f95c8330a82dedb1233",
   "sourceArchiveBaseCommit": "fa2cb156a7376ca134f9a9d72c01bd1574cd57c6",
   "sourcePatch": "splat-source-solstice44.patch",
   "sourcePatchSHA256": "1973a86b9e6bcd01d14422d2ece85a041e7cf3d9471a2b1b7d3bc64094b3ab78",
   "sourceArchiveFormat": "Extract sourceArchive, then apply sourcePatch and sourceUpdate in order from the extracted root.",
   "sourceUpdate": "splat-source-device1.patch",
-  "sourceUpdateSHA256": "a287e6e7e8221b5f688ad25e8476683ceec233f397500f5dc516d3115b6e9487"
+  "sourceUpdateSHA256": "a406889ec5ff074047af33df63f8f2aa0a205cb53a38486091986caaa80e6e9f"
 }
