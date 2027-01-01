@@ -319,8 +319,8 @@ export function createCompositionDirector(random = Math.random) {
     }
     if(highlight!==null&&!previous.featured&&(previous.used.length>=1||priority)&&eligible.includes(highlight))eligible=[highlight];
     if(tag==='optics'&&eligible.length&&opticalTurn++%2===0){
-      const raster=eligible.filter(k=>[7,8,28].includes(k)), unusual=eligible.filter(k=>unusualOptics.has(k));
-      if(raster.length)eligible=raster;else if(unusual.length)eligible=unusual;
+      const unusual=eligible.filter(k=>unusualOptics.has(k));
+      if(unusual.length)eligible=unusual;
     }
     const k = weighted(eligible.length ? eligible : pool, affinity, random);
     if(k===highlight)previous.featured=true;

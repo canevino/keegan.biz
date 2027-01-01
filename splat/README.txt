@@ -30,6 +30,16 @@ single-face studies keep their own geometry. A measured section, harmony or
 drop can time the crossing or reveal. Without a forecast the director uses
 a reliable beat grid or its ordinary pace. Manual scenes remain independent.
 
+Automatic optical effects
+
+Leave Single effect override on auto with automatic phases enabled in the
+full player. When the scene settles, pixel sorting and datamoshing lead the
+first two optical holds. After that, musical cues and the current scene
+guide a rotation through all 43 effects. A completed hold takes 4–7.4
+visible seconds plus attack and release. Scene changes, peels, sky events
+and material studies can pause the rotation. A missing history frame or
+an interrupted attack leaves the effect eligible for another attempt.
+
 Checks from this directory
   node --test tests/*.test.*
   node --experimental-vm-modules tools/verify-integration.cjs
@@ -42,6 +52,13 @@ Checks from this directory
 With the repository served at localhost:3000 and Playwright installed
   node tools/verify-device-audio.cjs http://localhost:3000/splat/
   node tools/verify-device-audio.cjs http://localhost:3000/splat/ --renderer --models
+  node tools/verify-effect-frames.cjs http://localhost:3000/splat/
+  node tools/verify-effect-frames.cjs http://localhost:3000/splat/ --auto
+
+The effects checks use the room scan and WebGL. The first checks each effect
+in isolation. The second advances the automatic optical director on a moving
+crop and compares each hold with a frame with the lead removed. Set SAMPLE_FILE
+to a JSON file path to capture both versions of each image in the second run.
 
 The browser test uses synthetic stereo input and simulated device selection.
 Set LOOKAHEAD to a supported number of seconds and CHROMIUM_PATH to a browser
