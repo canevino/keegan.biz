@@ -1,5 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+// One request is allowed in flight. During a crossing, consume the last
+// displayed frame before swapping its geometry. Otherwise every replacement
+// looks like a lost destination and brakes the camera back to zero.
+export function createSortHandoff(){
+ let pending=null;
+ return {
+  receive(apply,crossing){
+   if(!crossing){apply();return;}
+   pending??=apply;
+  },
+  flush(){
+   const apply=pending;pending=null;
+   apply?.();
+  },
+  clear(){pending=null;}
+ };
+}
+
 // A sort may finish between every two animation frames. Present a newly
 // loaded destination once before scheduling the next replacement. The
 // director can then read the checked frame on its next tick.

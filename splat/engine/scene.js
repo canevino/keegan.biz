@@ -1,4 +1,4 @@
-import {createAudioWatch,createCrossingWatch,needsPresentation} from './playback-progress.mjs?v=motion1';
+import {createAudioWatch,createCrossingWatch,createSortHandoff,needsPresentation} from './playback-progress.mjs?v=motion2';
 import {opticalImpactRole} from './peak-impact.js?v=solstice32';
 import {createProtectedOpticalHandoff} from './protected-optical-handoff.js?v=solstice34';
 import {foregroundSourceGap,boundedFrameGapEnabled} from './foreground-source-gap.mjs?v=solstice28';
@@ -55,7 +55,7 @@ window.splatBuildEvidence?.scene?.('solstice40-root',solo?.slug??null,import.met
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const masterDirector=createCompositionDirector(), readTransport=createVisualTransport();
-const watchAudio=createAudioWatch(),crossingWatch=createCrossingWatch();
+const watchAudio=createAudioWatch(),crossingWatch=createCrossingWatch(),sortHandoff=createSortHandoff();
 let lastOpticalAudioSource=null,audibleFrame=null,masterAuto=false,masterPlan=null,lastDirected=0,masterMix=masterDirector.controls(0),masterEffectAffinity=null;
 let festival=null,materials=null,festivalNormalOwner=null,festivalMaterialPlan=null;
 const masterPermission=key=>!masterAuto||masterMix[key];
@@ -461,7 +461,7 @@ function updateRoam(now,cameraClockDt){
   return 0;
 }
 
-function fail(error){ if(failed)return;failed=true;try{rootDirectional?.dispose();rootDirectional=null;}catch{}try{festival?.leave();materials?.retire?.(masterPlan);materials?.hide();}catch{}if(graphicsFallbackError(error))compatiblePlayer();sceneEpoch++;window.roomMusic?.haltForRenderer?.();clearTimeout(geometryWatchdog);geometryWatchdog=0;worker?.terminate();worker=null;sortPending=false;sortDiscard=false;sortRestarting=false;sortSnapshot=null;sortSeq++;ready=false;sceneLoading=false;if(probeFence){if(gl&&!gl.isContextLost())gl.deleteSync(probeFence);probeFence=null;} console.error(error); $('loadText').textContent=String(error.message||error); $('loading').hidden=false;$('retry').hidden=false; $('progress').hidden=true;const f=$('fallback');if(!solo){f.src='assets/safe1-fallback.svg';f.hidden=false;}cv.hidden=true; }
+function fail(error){ if(failed)return;failed=true;sortHandoff.clear();try{rootDirectional?.dispose();rootDirectional=null;}catch{}try{festival?.leave();materials?.retire?.(masterPlan);materials?.hide();}catch{}if(graphicsFallbackError(error))compatiblePlayer();sceneEpoch++;window.roomMusic?.haltForRenderer?.();clearTimeout(geometryWatchdog);geometryWatchdog=0;worker?.terminate();worker=null;sortPending=false;sortDiscard=false;sortRestarting=false;sortSnapshot=null;sortSeq++;ready=false;sceneLoading=false;if(probeFence){if(gl&&!gl.isContextLost())gl.deleteSync(probeFence);probeFence=null;} console.error(error); $('loadText').textContent=String(error.message||error); $('loading').hidden=false;$('retry').hidden=false; $('progress').hidden=true;const f=$('fallback');if(!solo){f.src='assets/safe1-fallback.svg';f.hidden=false;}cv.hidden=true; }
 let pendingResize=false,publicRenderProfile=null;
 // Last submitted guided-particle pixels only, not a resident geometry ticket.
 let particleResizeFrame=null;
@@ -837,6 +837,7 @@ function effectiveMotion(){return clamp(Number($('motion').value)/100*(visual?.n
 // A restarted sorter decodes the same ordered manifest. Existing GPU data and audio stay resident.
 let loadSerial=0,residentGeometry=null,activeLoad=null;
 function startGeometryWorker(epoch,recovering){
+ sortHandoff.clear();
  const serial=++loadSerial,variant=fullRoom||rootV39.enabled?'v39':'v33';
  const identity=SplatR1.identity(geometryFiles,epoch,serial,variant,document.baseURI);
  activeLoad=null;let accepted=false;
@@ -856,7 +857,12 @@ function startGeometryWorker(epoch,recovering){
    accepted=true;clearTimeout(geometryWatchdog);if(recovering){if(m.n!==total)throw Error('Recovered geometry differs from resident scene');sortRestarting=false;sortDirty=true;sortSnapshot=null;lastSort=-Infinity;}else {initData(m);residentGeometry=identity;}
    activeLoad=Object.freeze({owner:w,epoch,serial,identity,runtime:Object.freeze({workerURL:m.receipt.workerURL,cacheEpoch:m.receipt.cacheEpoch}),...selectFaceMap(identity)});
   }
-  if(m.type==='sort'&&accepted&&activeLoad?.owner===w)uploadSort(m);
+  if(m.type==='sort'&&accepted&&activeLoad?.owner===w&&sortPending&&m.seq===sortSeq){
+   sortHandoff.receive(()=>{
+    if(!current()||loadSerial!==serial||activeLoad?.owner!==w)return;
+    try{uploadSort(m);}catch(err){onFailure(err);}
+   },!test&&!solo&&(passage?.automatic||masterAuto&&sceneState.changing));
+  }
   if(m.type==='error')onFailure(m.error);
  }catch(err){onFailure(err);}};
  w.postMessage({type:'load',epoch,serial,variant,files:geometryFiles,recovery:recovering});
@@ -910,6 +916,9 @@ function particlePresentationCurrent(){
  return true;
 }
 function requestSort(now,b){
+ // The director and the camera have just consumed the previous submission.
+ // Apply the queued result through the ordinary owner and layer checks.
+ sortHandoff.flush();
  if(sortRestarting){if(now>sortRestartDeadline)recoverSorter(now);return;}if(sortPending&&now-lastSort>8000){recoverSorter(now);return;}if(sortPending||!ready||!worker)return;
  if(peelHold&&!sameOwner(peelHold.ticket,sortOwner()))peelHold=null;
  if(peelHold?.terminal&&sceneMix[3]>=.003){
@@ -1592,6 +1601,7 @@ function updateTest(dt,now){if(!testRun)return null;const state=testRun.update(c
  return state;}
 
 async function loadScene(kind){
+ sortHandoff.clear();crossingWatch.reset();
  openingGradeClock.reset();
  soloEntryAge=0;
  const epoch=++sceneEpoch;sceneLoading=true;ready=false;visible=0;sortPending=false;sortDiscard=false;sortRestarting=false;sortRestarts=0;sortFailures=0;geometryFiles=null;sortSnapshot=null;sortDirty=true;historyValid=false;laneHistoryValid=false;effects?.reset();

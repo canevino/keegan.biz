@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createAudioWatch,createCrossingWatch,needsPresentation} from '../engine/playback-progress.mjs';
+import {createAudioWatch,createCrossingWatch,createSortHandoff,needsPresentation} from '../engine/playback-progress.mjs';
+import {checkedPassageStep} from '../engine/camera-motion.js';
 import {createVisualTransport} from '../engine/composition.js';
 import {createSceneMix} from '../engine/scene-mix.js';
 
@@ -56,4 +57,25 @@ test('stalled timestamps release visual time, suppress repeated accents and re-a
  assert.equal(tick({...sample,time:165.125}).dt,.125);
  for(let i=0;i<50;i++)assert.equal(tick(sample,false).dt,0);
  assert.equal(tick(sample).dt,0);
+});
+
+test('a replacement on every frame cannot repeatedly brake a checked camera passage',()=>{
+ const queue=createSortHandoff();
+ let age=0,rate=0,submitted=true,readyAt=0;
+ for(let i=1;i<=240;i++){
+  const now=50*i;
+  queue.receive(()=>{submitted=false;},true);
+  const step=checkedPassageStep(age,rate,.05,{ready:submitted,required:true,acquired:true,
+    at:readyAt,now,pace:1,hold:2,duration:9});
+  age=step.age;rate=step.rate;
+  queue.flush();
+  assert.equal(submitted,false);
+  submitted=true;readyAt=now;
+ }
+ assert.equal(age,9);
+ queue.receive(()=>assert.fail('retired worker receipt'),true);
+ queue.clear();queue.flush();
+ let normal=false;
+ queue.receive(()=>{normal=true;},false);
+ assert.ok(normal);
 });

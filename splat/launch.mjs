@@ -29,6 +29,6 @@ if(safe){
  try{await (await import('./festival/compatible.mjs?v=nye1')).start()}
  catch(e){console.error(e);showRecovery()}
 }else{
- try{await import('./engine/scene.js?v=motion1')}
+ try{await import('./engine/scene.js?v=motion2')}
  catch(e){console.error(e);if(!recoverWindowsImport())showRecovery()}
 }
