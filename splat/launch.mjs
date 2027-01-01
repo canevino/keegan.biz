@@ -13,6 +13,6 @@ if(safe){
  try{(await import('./festival/compatible.mjs?v=solstice42')).start()}
  catch(e){console.error(e);document.body.classList.remove('compatible');document.getElementById('loadText').textContent='Player unavailable. Reload to try again.'}
 }else{
- try{await import('./engine/scene.js?v=solstice42')}
+ try{await import('./engine/scene.js?v=solstice43')}
  catch(e){console.error(e);if(!recoverWindowsImport())document.getElementById('loadText').textContent='Full player unavailable. Choose Lightweight player.'}
 }
