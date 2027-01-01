@@ -114,6 +114,15 @@ async function test(){
    await pause.press('Space');assert.equal(await pause.getAttribute('aria-pressed'),'true');
   }
   await until('idle');assert.equal((await read()).source,'idle');
+  if(renderer){
+   // A finite replay ending must not strand the viewer on its last image.
+   await page.waitForTimeout(800);
+   assert.equal(await page.locator('#playToggle').isEnabled(),true);
+   assert.equal(await page.locator('#sourceGate').isVisible(),false);
+   const before=await page.locator('#view').evaluate(c=>c.toDataURL());
+   await page.waitForFunction(before=>document.getElementById('view').toDataURL()!==before,before,{timeout:20000,polling:500});
+   console.log('Visuals advanced after replay ended');
+  }
   if(!renderer){
    await mode('safe');await click('deviceAudio');await until('filling');
    assert.equal((await read()).policy.route,'buffer');await click('stopInput');assert.ok((await read()).ended);

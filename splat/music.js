@@ -321,7 +321,7 @@ audio.addEventListener('seeked',()=>resumeMedia('local seek completed'));
 audio.addEventListener('waiting',suspendMedia);audio.addEventListener('stalled',()=>{if(audio.readyState<2)suspendMedia();});
 audio.addEventListener('playing',()=>resumeMedia('local playback resumed'));
 audio.addEventListener('ratechange',()=>{if(input==='files'){suspendMedia();resumeMedia('local rate changed');}});
-audio.addEventListener('pause',()=>{suspendMedia();updateLocal();}); audio.addEventListener('ended',()=>{if(input!=='files'||inputStream)return;if(pendingCapture?.ticket===captureEpoch){if(index+1<files.length)pendingCapture.next=index+1;suspendMedia();updateLocal();return;}if(index+1<files.length)load(index+1,true);else{suspendMedia();updateLocal();}}); audio.addEventListener('error',()=>{if(input!=='files'||index<0||!audio.error)return;suspendMedia();$('audioStatus').textContent=fileError;updateLocal();});
+audio.addEventListener('pause',()=>{suspendMedia();updateLocal();}); audio.addEventListener('ended',()=>{if(input!=='files'||inputStream)return;if(pendingCapture?.ticket===captureEpoch){if(index+1<files.length)pendingCapture.next=index+1;suspendMedia();updateLocal();return;}if(index+1<files.length)load(index+1,true);else{suspendMedia();updateLocal();window.dispatchEvent(new Event('roomaudioended'));}}); audio.addEventListener('error',()=>{if(input!=='files'||index<0||!audio.error)return;suspendMedia();$('audioStatus').textContent=fileError;updateLocal();});
 // Hold automatic queue advance while explicit capture permission is pending.
 function beginCapture(){const next=pendingCapture?.ticket===captureEpoch?pendingCapture.next:null;setMode('live');const ticket=++captureEpoch;pendingCapture={ticket,next};return ticket;}
 function finishCapture(ticket){if(pendingCapture?.ticket!==ticket)return;const next=pendingCapture.next;pendingCapture=null;if(ticket===captureEpoch&&!inputStream&&input==='files'&&audio.ended&&next!==null&&next===index+1&&next<files.length)load(next,true);}
@@ -448,7 +448,8 @@ function analyze(){
   // Nothing new is being captured. Do not overwrite the measured history
   // with silence, or issue new analysis work while the delay drains.
   if(audibleContextTime(now)>=replayEnd){
-   stopStream();$('liveStatus').textContent='Buffer finished. Share audio again to refill it.';return;
+   stopStream();$('liveStatus').textContent='Buffer finished. Share audio again to refill it.';
+   window.dispatchEvent(new Event('roomaudioended'));return;
   }
   updateBuffer(now);presentAnalysis(now,ctx.state==='running');return;
  }

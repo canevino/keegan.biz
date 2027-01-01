@@ -1,3 +1,4 @@
+import {createAudioWatch,createCrossingWatch,needsPresentation} from './playback-progress.mjs?v=motion1';
 import {opticalImpactRole} from './peak-impact.js?v=solstice32';
 import {createProtectedOpticalHandoff} from './protected-optical-handoff.js?v=solstice34';
 import {foregroundSourceGap,boundedFrameGapEnabled} from './foreground-source-gap.mjs?v=solstice28';
@@ -54,6 +55,7 @@ window.splatBuildEvidence?.scene?.('solstice40-root',solo?.slug??null,import.met
 const activeObjectSlot=(frame,i)=>{const slots=frame.slots.map((s,k)=>({s,k})).filter(x=>x.s.opacity>.04);return slots.length?slots[i%slots.length].k+1:0;};
 let objectFrame=objectDirector.update(0,{mix:[1,0,1,1],allowed:false}),objectCounts={11:198265,12:134403,13:62082,14:71038};let presentedFade=[0,0],presentedPeel=0,testPassageHoldUntil=0;
 const masterDirector=createCompositionDirector(), readTransport=createVisualTransport();
+const watchAudio=createAudioWatch(),crossingWatch=createCrossingWatch();
 let lastOpticalAudioSource=null,audibleFrame=null,masterAuto=false,masterPlan=null,lastDirected=0,masterMix=masterDirector.controls(0),masterEffectAffinity=null;
 let festival=null,materials=null,festivalNormalOwner=null,festivalMaterialPlan=null;
 const masterPermission=key=>!masterAuto||masterMix[key];
@@ -179,7 +181,22 @@ function observeOpeningGrade(now){
 }
 
 let silent=false;
-const sourceReady=()=>test||silent||['local','tab','mic','device'].includes(window.roomMusic?.source);
+function sourceReady(){
+ const audio=window.roomMusic;
+ if(test||silent||['local','tab','mic','device'].includes(audio?.source))return true;
+ // A running live input can be muted or interrupted by the OS. Continue
+ // the picture while it reconnects, without skipping initial buffering.
+ return !solo&&!sourceWaiting&&['tab','mic','device'].includes(audio?.input)&&
+   ['playing','live'].includes(audio.buffer?.state);
+}
+window.addEventListener('roomaudioended',()=>{
+ // Finite device replays and the last queued file can finish in fullscreen.
+ // Keep the visual show running. Never restart audio or override a pause.
+ if(!test&&!solo&&musicStarted&&!failed&&!silent){
+  silent=true;frameDirty=true;
+  notice('Audio ended · visuals continuing');
+ }
+});
 // Keep the existing camera/opening clock offset for standalone shots. Their
 // presentation clock starts at zero, independently of that camera convention.
 const nonHeadOpeningAge=()=>Math.max(0,openingAge-INTRO_END-16);
@@ -546,8 +563,8 @@ function visualEvents(music,enabled){
  const events=music?.events||[];
  return alignmentCueFloor===null?events:events.filter(e=>Number.isFinite(e.t)&&e.t>alignmentCueFloor);
 }
-function updateMusicArc(dt){
- const music=window.roomMusic,b=audibleFrame?.bands||music?.sample?.()||[0,0,0,0],r=audibleFrame?.rhythm||music?.rhythm||[0,0,0,0],g=audibleFrame?.grid||null;
+function updateMusicArc(dt,clockLost=false){
+ const music=clockLost?null:window.roomMusic,b=audibleFrame?.bands||music?.sample?.()||[0,0,0,0],r=audibleFrame?.rhythm||music?.rhythm||[0,0,0,0],g=audibleFrame?.grid||null;
  const active=(!testRun||testState?.step.scene==='auto')&&!!music&&['local','tab','mic','device'].includes(music.source)&&$('react').checked&&Number($('response').value)>0;
  const incomingTrack=music?.trackEvent;if(incomingTrack?.serial&&incomingTrack.serial!==seenTrackSerial){artDirector.reset();musicScore.reset();profileAt=-Infinity;lastMusicCue=lastPaletteCue=lastDynamicCue=sectionCueTime=previousCueClock=-Infinity;lastPulseBeat=-Infinity;}const secNow=music?.section||null;const e=active?clamp(.35*(.45*b[0]+.35*b[1]+.20*b[2])+.65*(secNow?.dynamic??0)):0;
  const eventTime=active?(audibleFrame?.time??0):openingAge,events=visualEvents(music,active);if(active!==profileActive||eventTime<profileAt||eventTime-profileAt>.5){if(active!==profileActive)artDirector.reset();profileActive=active;profileAt=eventTime;artProfile=artDirector.update(dt,{time:eventTime,section:active?(secNow||{}):{},model:active?music?.model:null,character:active?music?.musicalCharacter:null,forecast:active?music?.forecast||[]:[],past:active?music?.past||[]:[],futureModels:active?music?.futureModels||[]:[],events});}direction=director.update(dt,{time:eventTime,section:secNow||{},character:active?music?.musicalCharacter:null,cues:events,score:scoreSerial,active});responseMode=direction.role;previousResponseMode=direction.previousRole;responseMix=direction.roleMix;
@@ -895,7 +912,17 @@ function particlePresentationCurrent(){
 function requestSort(now,b){
  if(sortRestarting){if(now>sortRestartDeadline)recoverSorter(now);return;}if(sortPending&&now-lastSort>8000){recoverSorter(now);return;}if(sortPending||!ready||!worker)return;
  if(peelHold&&!sameOwner(peelHold.ticket,sortOwner()))peelHold=null;
- if(peelHold?.terminal&&sceneMix[3]>=.003){peelStatus(now,'HOLD: peel halted; replay or change view');return;}
+ if(peelHold?.terminal&&sceneMix[3]>=.003){
+  if(test||solo||!masterAuto||paused){peelStatus(now,'HOLD: peel halted; replay or change view');return;}
+  // Never present an unverified underlayer. Request an intact face and let
+  // the director move on instead of permanently disabling the sorter.
+  if(masterPlan?.family==='peel')releaseBlockedPlan();
+  geometryDirector.reset();geometry=neutralGeometry();sortDirty=true;
+ }
+ if(!peelHold&&needsPresentation(sceneState.changing||passage,residentTicket,frameTicket,
+    frameTicket!==residentTicket&&residentTicket?.buffer===idBuffer&&residentTicket?.count===visible&&sameOwner(residentTicket,sortOwner()))){
+  frameDirty=true;return;
+ }
  if(peelHold&&sceneMix[3]<.003)peelHold=null;
  const tanY=Math.tan(camera.fov*Math.PI/360),tanX=tanY*cv.width/cv.height;
  const snapshot=[...camera.eye,camera.yaw,camera.pitch+stuntPitch,camera.fov,visual?.shape||0,visual?.spin||0,visual?.ring||0,visual?.ribbon||0,repairAmount(),camera.roll+stuntRoll,...sceneMix,...subjectPose.offset,...subjectPose.rotation,...geometry.headMatrix,...celestial.values,...celestial.motion,ensemble.pile||0,ensemble.pileFill||0,ensemble.pileSpread||0,...ensemble.slots.flatMap(c=>[...c.offset,c.scale,c.opacity,c.stretchX,c.stretchZ]),...geometry.roomMatrix,...geometry.headField,...geometry.roomField,...geometry.architecture,roomWarpAmount(),...geometry.region,...geometry.shift,...geometry.regional,...objectFrame.slots.flatMap(s=>[...s.center,...s.matrix,s.size,s.opacity,s.cloud,s.sky,s.skyAngle,s.skyTide,s.twist,s.group]),geometry.peel,residentPeel().peel,geometry.peelFade||0,geometry.peelStyle||0,geometry.peelRelease||0,geometry.headShape,geometry.roomShape,...(presentedRoomOffset()),introActive?1:0];
@@ -909,7 +936,7 @@ function requestSort(now,b){
  const sortingMix=sceneMix.slice();const targetLayout=layouts[sceneState.targetKind]||layouts.head,prewarmLayout=!passage&&sceneState.changing&&targetLayout[1]>.05,prewarmLayoutHead=!passage&&sceneState.changing&&targetLayout[3]>.05;if(passage?.plan.prewarm||prewarmLayout)sortingMix[1]=Math.max(.004,sortingMix[1]);if(passage?.plan.prewarmHead||prewarmLayoutHead)sortingMix[3]=Math.max(.004,sortingMix[3]);if(passage)sortPassageId=passage.id;else sortPassageId=0;
  // Include worker time. Measuring from the last upload only gave a busy
  // renderer one frame of movement per sort, so it could miss the reveal.
- const oldPeel=residentPeel(),closing=!!peelHold&&(peelHold.attempts>=6||now-peelHold.since>=2000),peelTuple=sceneMix[3]<.003?peelNeutral:paused?oldPeel:peelRequest(oldPeel,closing?peelNeutral:geometry,Math.max(.016,Math.min(.2,(now-(residentTicket?.requestedAt??now))/1000)));const peelTarget=closing||peelTuple.peelStyle!==geometry.peelStyle?peelTuple.peel:Math.max(peelTuple.peel,geometry.peel);
+ const oldPeel=residentPeel(),closing=!!peelHold&&(peelHold.attempts>=6||now-peelHold.since>=2000),peelTuple=sceneMix[3]<.003||peelHold?.terminal?peelNeutral:paused?oldPeel:peelRequest(oldPeel,closing?peelNeutral:geometry,Math.max(.016,Math.min(.2,(now-(residentTicket?.requestedAt??now))/1000)));const peelTarget=closing||peelTuple.peelStyle!==geometry.peelStyle?peelTuple.peel:Math.max(peelTuple.peel,geometry.peel);
  requestTicket=Object.freeze({...sortOwner(),seq:sortSeq+1,requestedAt:now,limit:requestBudget,peelTuple,...(guidedParticleStep(testState?.step)&&!introActive&&!passage&&!passageRecovery?{particleShape:geometry.headShape}:{}),
   copies:ensemble.slots.map(c=>c.opacity>.002),pile:ensemble.pile>.002,
   props:Object.fromEntries(objectFrame.slots.filter(s=>s.opacity>.002).map(s=>[s.slot,s.group])),propPoses:Object.fromEntries(objectFrame.slots.filter(s=>s.opacity>.002).map(s=>[s.slot,s.poseId])),...(objectDensityStudy?{densityObject:densityStamp(objectFrame,densitySourceId(testState?.step,solo))}:{})});
@@ -926,7 +953,7 @@ function destinationReady(needsHead,needsRoom,counts=sortedSubjects){
 function retireSort(){materials?.retire?.();rootDirectional?.reset();rootDirectionalHistoryFrames=0;generation++;frameTicket=null;if(sortPending)sortDiscard=true;sortDirty=true;}
 function uploadSort(m){if(!sortPending||m.seq!==sortSeq)return;const now=performance.now();sortMs=now-lastSort;sortPending=false;if(sortDiscard||requestTicket?.seq!==m.seq||!sameOwner(requestTicket,sortOwner())){sortDiscard=false;sortDirty=true;return;}
  const verified=inspectIds(m,activeLoad.map,requestTicket);
- if(!verifyPeelProof(m,activeLoad.map,requestTicket)){const prior=peelHold&&sameOwner(peelHold.ticket,sortOwner())?peelHold:null;const attempts=(prior?.attempts||0)+1,since=prior?.since??now;peelHold={ticket:requestTicket,attempts,since,terminal:attempts>=12||now-since>=4000};frameTicket=null;chapterFrameReceipt=null;sortDirty=!peelHold.terminal;if(attempts===1||peelHold.terminal)notice(peelHold.terminal?'Peel held: missing paired surface. Replay or change view.':'Peel waiting for paired surface.');peelStatus(now,'HOLD: incomplete paired surface');return;}
+ if(!verifyPeelProof(m,activeLoad.map,requestTicket)){const prior=peelHold&&sameOwner(peelHold.ticket,sortOwner())?peelHold:null;const attempts=(prior?.attempts||0)+1,since=prior?.since??now;peelHold={ticket:requestTicket,attempts,since,terminal:attempts>=12||now-since>=4000};frameTicket=null;chapterFrameReceipt=null;sortDirty=!peelHold.terminal;if(attempts===1||peelHold.terminal)notice(peelHold.terminal?(test||solo?'Peel held: missing paired surface. Replay or change view.':'Restoring the face…'):'Peel waiting for paired surface.');peelStatus(now,'HOLD: incomplete paired surface');return;}
  // A later partial result must not replace the complete resident list after
  // the destination gate has opened. Retain it and retry, without queuing twice.
  if(passage&&!passage.settle&&passage.roomReady&&sortPassageId===passage.id&&!destinationReady(passage.plan.prewarmHead,passage.plan.prewarm,verified)){sortDirty=true;return;}
@@ -934,7 +961,7 @@ function uploadSort(m){if(!sortPending||m.seq!==sortSeq)return;const now=perform
  if(!intentional&&autoView()&&!lastSortWide&&m.visible<Math.min(sceneMix[3]>.1?6500:18000,budget*.025)&&visible>18000&&!headHandoff){lowViewSorts++;sortDirty=true;if(lowViewSorts>=2&&now>=viewRecoverUntil)recoverView(now);return;}else if(!lastSortWide)lowViewSorts=0;
  if(!m.visible){sortDirty=true;emptySorts++;if(emptySorts>=3&&(!intentional||emptySorts>=8&&!passage&&!passageRecovery)&&autoView()&&now>=viewRecoverUntil){recoverView(now);emptySorts=0;}return;}if(!(m.ids instanceof Uint32Array)||m.ids.length!==m.visible)throw Error('Invalid index receipt');
  uploadIds(m.ids);
- emptySorts=0;sortFailures=0;lastLayerReport=m.layerReport||null;sortedSubjects={...verified,head:m.headVisible||0,room:m.roomVisible||0,repair:m.repairVisible||0,lights:m.lightVisible||0,copies:m.copyVisible||0,objects:m.objectVisible||0,objectSlots:m.objectSlots||[0,0,0,0],objectSlotGroups:m.objectSlotGroups||[0,0,0,0],peelPrepared:m.peelPrepared||0,peelBase:m.peelBaseVisible||0,peelCore:m.peelCoreVisible||0};residentTicket=Object.freeze({...requestTicket,buffer:idBuffer,count:m.visible,at:now});frameTicket=null;if(peelHold&&peelHold.attempts<6&&now-peelHold.since<2000)peelHold=null;
+ emptySorts=0;sortFailures=0;lastLayerReport=m.layerReport||null;sortedSubjects={...verified,head:m.headVisible||0,room:m.roomVisible||0,repair:m.repairVisible||0,lights:m.lightVisible||0,copies:m.copyVisible||0,objects:m.objectVisible||0,objectSlots:m.objectSlots||[0,0,0,0],objectSlotGroups:m.objectSlotGroups||[0,0,0,0],peelPrepared:m.peelPrepared||0,peelBase:m.peelBaseVisible||0,peelCore:m.peelCoreVisible||0};residentTicket=Object.freeze({...requestTicket,buffer:idBuffer,count:m.visible,at:now});frameTicket=null;if(peelHold&&(requestTicket.peelTuple?.peel===0||peelHold.attempts<6&&now-peelHold.since<2000))peelHold=null;
  visible=m.visible;coverage=m.coverage||1;repairCoverage=fullRoom?m.repairCoverage??1:1;frameDirty=true;presentedObjectSamples={counts:sortedSubjects.objectSlots,groups:sortedSubjects.objectSlotGroups};if(!$('loading').hidden){$('loading').hidden=true;notice('');}}
 function drawSplats(start,count){ if(count<=0) return; gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER,idBuffer); gl.vertexAttribIPointer(0,1,gl.UNSIGNED_INT,4,start*4); gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,count); }
 // Small asynchronous readback of the final rendered image. No full-resolution
@@ -1116,7 +1143,7 @@ function loop(now){
  if(!connected){materials?.hide();openingGradeClock.interrupt();clearRegistration();
    drawCount=0;activeReportMs=0;reportTime=now;lastReport=now;lastActualDraw=0;qualityGovernor.reset();
    // Keep the last presented frame while waiting for audio; resize on the next draw.
-   readTransport(0,null,false);
+   watchAudio(null,0,false);readTransport(0,null,false);
    if(!sourceWaiting){sourceWaiting=true; $('sourceGate').hidden=false; gateControls(true); panel('music');}
    if(roam.leg)roam.leg.start+=elapsed;if(transition)transition.start+=elapsed;
    if(Number.isFinite(autoResumeAt)&&autoResumeAt>0)autoResumeAt+=elapsed;
@@ -1124,7 +1151,9 @@ function loop(now){
  }
  if(sourceWaiting){historyValid=false;laneHistoryValid=false;effects?.reset();frameDirty=true;if(!ready||!visible)$('loading').hidden=false;sourceWaiting=false;$('sourceGate').hidden=true;gateControls(false);if(!test&&$('musicPanel').hidden)panel(null);if(!musicStarted){musicStarted=true;lastManual=-Infinity;}}
  const audio=window.roomMusic;
- const measured=audio&&['local','tab','mic','device'].includes(audio.source)?audio.visualTransport():null;
+ const sample=audio&&['local','tab','mic','device'].includes(audio.source)?audio.visualTransport():null;
+ const measured=watchAudio(sample,elapsed/1000,!paused&&!reduce&&!test&&!solo);
+ const clockLost=!!sample&&!measured;
  audibleFrame=readTransport(elapsed/1000,measured,!document.hidden&&!paused);
  // Pointer and keyboard navigation keep working while the visual transport is paused.
  if(!paused)dt=Math.min(steps.camera,.065);
@@ -1141,7 +1170,7 @@ function loop(now){
     const advance=publicCloudOpening?Math.min(elapsed/1000,1):cameraClockDt;
     introTime=Math.min(INTRO_END,introTime+advance);
   }
-  updateMusicArc(paused?0:measured?Math.min(.2,audibleFrame.elapsed):dt);testState=updateTest(compositionDt,now);
+  updateMusicArc(paused?0:measured?Math.min(.2,audibleFrame.elapsed):dt,clockLost);testState=updateTest(compositionDt,now);
   syncSceneBudget();masterAuto=!manualMode&&!reduce&&$('autoPhases').checked&&$('sceneChoice').value==='auto'&&(!testState||testState.step.scene==='auto')&&$('dissolveView').value==='auto'&&Number($('dissolve').value)===0;
   const available=ready&&visible>0&&!passageRecovery&&roomArrivalHold<=0&&!introActive&&!protectedArrival()&&!dragging&&!keys.size&&!transition&&!stunt&&!returningOrbit&&now>=autoResumeAt&&now>=viewRecoverUntil&&now-lastManual>12000;
   if(!paused){
@@ -1163,7 +1192,15 @@ function loop(now){
       }
     }
   }
-  advancePassage(cameraClockDt);if(!paused){const spill=passage?.frame?.screenSpill|| (passageRecovery?passageRecovery.spill*(1-easeSine(passageRecovery.age/passageRecovery.duration)):0);passageScreenSpill+=clamp(spill-passageScreenSpill,-cameraClockDt*.65,cameraClockDt*.65);}roomArrivalHold=Math.max(0,roomArrivalHold-compositionDt);const recoveryFrame=advancePassageRecovery(cameraClockDt),routeFrame=passage?.frame;const nextScene=routeFrame?{mode:passage.automatic?'auto':sceneState.mode,kind:routeFrame.kind,targetKind:routeFrame.targetKind,values:routeFrame.values.slice(),progress:routeFrame.progress,age:routeFrame.age,changing:true}:recoveryFrame??sceneMixer.update(masterAuto?audibleElapsed:compositionDt,{directed:masterAuto,advance:!introActive&&((!paused&&!reduce)||$('sceneChoice').value!=='auto')&&(!sceneState.changing||destinationReady(layouts[sceneState.targetKind][3]>.05,layouts[sceneState.targetKind][1]>.05)),allow:!solo&&!masterAuto&&!(musicStory.drop&&musicStory.impactLane==='space')&&!passage&&!introActive&&(!protectedArrival()||arrivalEnvelope().scene>=1)&&!manualMode&&!paused&&!reduce&&!stunt&&!transition&&!dragging&&!keys.size&&$('autoMove').checked,cue:!!musicStory.major||musicStory.anticipation>.19,energy:musicStory.energy,profile:artProfile,intent,time:musicPresence>.05?(audibleFrame?.time??0):openingAge,motif:audioFrame.section?.motifId!=null?trackThemeKey+":"+audioFrame.section.motifId:null,onChoice:(next,from)=>{if(passage||manualMode||testState&&testState.step.scene!=='auto')return false;if(ensemble.strength>.12||celestialDirector.pending()||objectFrame.slots.some(s=>s.opacity>.05))return 'defer';if(from==='room'&&next==='head'){if(geometry.roomShape>.12||geometry.mode!=='still')return 'defer';startPassage('windowReverse',Math.random()<.5?-1:1,true);return true;}if(from!=='head')return false;if(geometry.mode!=='still'||geometry.headShape>.12)return 'defer';const variants=next==='room'?['window','window','window','direct']:next==='portrait'?['eyes','return']:['nested'];startPassage(variants[Math.floor(Math.random()*variants.length)],Math.random()<.5?-1:1,true);return true;}});if(nextScene.kind!==sceneKind){const wasHead=isHead();sceneKind=nextScene.kind;lastTransitionReason=(musicStory.major?.type||(musicStory.planned?'approaching '+musicStory.planned.type:'scene evolution'))+' · '+sceneLabels[sceneKind];const names=isHead()?['inside','front','left','back','right','low']:['seat','room','doorway','back','kitchen','floor'];['seat','room','door','back','kitchen','floor'].forEach((id,i)=>$(id).textContent=names[i]);roam.leg=null;orbitAnchor=null;orbitMix=0;returningOrbit=false;if(isHead()&&!passage){headClock=0;portraitShots.reset();headHandoff={eye:camera.eye.slice(),forward:basis().forward.slice(),age:0,duration:12,fov:camera.fov};}if(!isHead()&&!passage){roomArrivalHold=18;repairSmooth=1;beginRoam(now,true);}if(manualMode||!$('autoMove').checked)station(isHead()?'room':'seat');sortDirty=true;frameDirty=true;}if(!passage&&(sceneState.targetKind!==nextScene.targetKind||sceneState.changing!==nextScene.changing))retireSort();
+  advancePassage(cameraClockDt);
+  const layoutReady=!sceneState.changing||!!passage||!!passageRecovery||
+   destinationReady(layouts[sceneState.targetKind][3]>.05,layouts[sceneState.targetKind][1]>.05);
+  const automaticCrossing=masterAuto&&!test&&!solo&&!passage&&!passageRecovery&&!introActive&&!festivalLease;
+  if(!layoutReady&&automaticCrossing)sortDirty=true;
+  const rollback=crossingWatch.update(!paused&&compositionDt>0&&!dragging&&!keys.size?elapsed/1000:0,
+   automaticCrossing?sceneState:null,layoutReady);
+  if(rollback)recoverLayout(rollback);
+  if(!paused){const spill=passage?.frame?.screenSpill|| (passageRecovery?passageRecovery.spill*(1-easeSine(passageRecovery.age/passageRecovery.duration)):0);passageScreenSpill+=clamp(spill-passageScreenSpill,-cameraClockDt*.65,cameraClockDt*.65);}roomArrivalHold=Math.max(0,roomArrivalHold-compositionDt);const recoveryFrame=advancePassageRecovery(cameraClockDt),routeFrame=passage?.frame;const nextScene=routeFrame?{mode:passage.automatic?'auto':sceneState.mode,kind:routeFrame.kind,targetKind:routeFrame.targetKind,values:routeFrame.values.slice(),progress:routeFrame.progress,age:routeFrame.age,changing:true}:recoveryFrame??sceneMixer.update(masterAuto?audibleElapsed:compositionDt,{directed:masterAuto,advance:!introActive&&((!paused&&!reduce)||$('sceneChoice').value!=='auto')&&layoutReady,allow:!solo&&!masterAuto&&!(musicStory.drop&&musicStory.impactLane==='space')&&!passage&&!introActive&&(!protectedArrival()||arrivalEnvelope().scene>=1)&&!manualMode&&!paused&&!reduce&&!stunt&&!transition&&!dragging&&!keys.size&&$('autoMove').checked,cue:!!musicStory.major||musicStory.anticipation>.19,energy:musicStory.energy,profile:artProfile,intent,time:musicPresence>.05?(audibleFrame?.time??0):openingAge,motif:audioFrame.section?.motifId!=null?trackThemeKey+":"+audioFrame.section.motifId:null,onChoice:(next,from)=>{if(passage||manualMode||testState&&testState.step.scene!=='auto')return false;if(ensemble.strength>.12||celestialDirector.pending()||objectFrame.slots.some(s=>s.opacity>.05))return 'defer';if(from==='room'&&next==='head'){if(geometry.roomShape>.12||geometry.mode!=='still')return 'defer';startPassage('windowReverse',Math.random()<.5?-1:1,true);return true;}if(from!=='head')return false;if(geometry.mode!=='still'||geometry.headShape>.12)return 'defer';const variants=next==='room'?['window','window','window','direct']:next==='portrait'?['eyes','return']:['nested'];startPassage(variants[Math.floor(Math.random()*variants.length)],Math.random()<.5?-1:1,true);return true;}});if(nextScene.kind!==sceneKind){const wasHead=isHead();sceneKind=nextScene.kind;lastTransitionReason=(musicStory.major?.type||(musicStory.planned?'approaching '+musicStory.planned.type:'scene evolution'))+' · '+sceneLabels[sceneKind];const names=isHead()?['inside','front','left','back','right','low']:['seat','room','doorway','back','kitchen','floor'];['seat','room','door','back','kitchen','floor'].forEach((id,i)=>$(id).textContent=names[i]);roam.leg=null;orbitAnchor=null;orbitMix=0;returningOrbit=false;if(isHead()&&!passage){headClock=0;portraitShots.reset();headHandoff={eye:camera.eye.slice(),forward:basis().forward.slice(),age:0,duration:12,fov:camera.fov};}if(!isHead()&&!passage){roomArrivalHold=18;repairSmooth=1;beginRoam(now,true);}if(manualMode||!$('autoMove').checked)station(isHead()?'room':'seat');sortDirty=true;frameDirty=true;}if(!passage&&(sceneState.targetKind!==nextScene.targetKind||sceneState.changing!==nextScene.changing))retireSort();
   sceneState=nextScene;sceneMix=nextScene.values;if(!paused&&!reduce&&!introActive&&!passage)poseClock+=compositionDt*(protectedArrival()?arrivalEnvelope().clock:1);const nextVisual=chapterFrame(ready?compositionDt:0);const sampleStep=testState?.step;const guidedParticles=guidedParticleStep(sampleStep)&&!introActive&&!passage&&!passageRecovery;const sampleEnvelope=testState?testEnvelope(Math.max(0,testState.age-testSettle),Math.max(1,sampleStep.duration-testSettle),4):0;const cloudSample=sampleStep?.cloud?(guidedParticles?particleShape(testState.age-testSettle,sampleStep.duration-testSettle)/.96:testEnvelope(testState.age-testSettle-2,8,3)):0;
     if(!paused){const directedSky=masterAuto&&masterPlan?.family==='celestial';const forced=sampleStep?.celestial??(directedSky?masterPlan.variant:null);const eligible=!masterAuto&&!introActive&&!protectedArrival()&&!passage&&!sceneState.changing&&!stunt&&!returningOrbit&&!manualMode&&!reduce&&$('autoPhases').checked&&$('autoMove').checked&&$('dissolveView').value==='auto'&&Number($('dissolve').value)===0&&ensemble.strength<.025&&!ensembleDirector.running()&&(!sampleStep||sampleStep.scene==='auto');celestial=celestialDirector.update(compositionDt,{allowed:eligible,settled:!sceneState.changing&&(geometry.mode==='still'||celestial.amount>.002),head:sceneMix[3],room:sceneMix[1],story:musicStory,profile:artProfile,cue:!!musicStory.major||intent.phraseChanged,forced,forcedScope:(directedSky?masterPlan.target==='room':sampleStep?.scene==='room')?[0,1]:[1,0],forcedProgress:directedSky?(masterPlan.opening?Math.max(.30,masterPlan.progress):masterPlan.progress):clamp((testState?.age-testSettle)/Math.max(1,(sampleStep?.duration||1)-testSettle)),enabled:!introActive&&!reduce&&!manualMode&&!passage});}
   const coverTarget=!introActive&&!manualMode&&!paused&&!reduce&&$('autoMove').checked&&now-lastManual>12000&&!isHead()&&sideRoomLeg()?1:0;
@@ -1412,6 +1449,24 @@ function reconcileRoomCloudHistory(sampleStep){
 }
 function presentedRoomOffset(){return passage?.frame?.roomOffset||passageRecovery?.offset||[0,0,0];}
 function presentedSurfaceClip(){return passage?.frame?.surfaceClip||passageRecovery?.clip||[0,0,0,0];}
+function releaseBlockedPlan(){
+ if(masterPlan){
+  materials?.retire?.(masterPlan);
+  masterDirector.reject(masterPlan.id);
+  masterPlan=null;masterMix=masterDirector.controls(0);
+ }
+}
+function recoverLayout(origin){
+ // Use the normal recovery blend from the current pose. Do not grant
+ // readiness to a missing face, wall layer or light just to escape a wait.
+ const from=sceneMix.slice(),to=layouts[origin].slice(),offset=presentedRoomOffset().slice();
+ releaseBlockedPlan();retireSort();
+ passageRecovery={origin,mode:'auto',from,to,fromOffset:offset,offset,clip:presentedSurfaceClip().slice(),
+  pose:structuredClone(subjectPose),holdHead:false,spill:0,age:0,duration:4};
+ sceneMixer.adopt(origin,from,'auto');sceneKind=origin;sceneHandoff=null;roomArrivalPose=null;
+ returningOrbit=false;orbitAnchor=null;orbitMix=0;roam.leg=null;roomArrivalHold=0;frameDirty=true;
+ lastTransitionReason='Destination unavailable · returning to '+origin;
+}
 function advancePassageRecovery(dt){
  const r=passageRecovery;if(!r)return null;
  r.age=Math.min(r.duration,r.age+Math.max(0,dt));const q=easeSine(r.age/r.duration),v=mix3(r.from,r.to,q);

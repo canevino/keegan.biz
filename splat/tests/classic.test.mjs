@@ -50,10 +50,11 @@ test('Canvas presentation forwards diagnostics, time, alpha and disposal',()=>{
 test('Classic module pins match the shipped files',()=>{
  const read=p=>readFileSync(new URL('../'+p,import.meta.url));
  const manifest=JSON.parse(read('build-manifest.json'));
- const routeFiles=['engine/scene.js','scene.js','launch.mjs','engine/root-fallback-policy.mjs','festival/compatible.mjs','nye/index.html'];
- for(const path of [...routeFiles,'engine/effects.js','engine/effect-repertoire.js','engine/policy.js','engine/composition.js','engine/shaders.js','festival/classic.mjs','festival/objects.mjs','festival/scan.mjs']){
+ const routeFiles=['engine/root-fallback-policy.mjs','festival/compatible.mjs'];
+ const motionFiles=['engine/scene.js','scene.js','launch.mjs','music.js','engine/playback-progress.mjs','nye/index.html'];
+ for(const path of [...motionFiles,...routeFiles,'engine/effects.js','engine/effect-repertoire.js','engine/policy.js','engine/composition.js','engine/shaders.js','festival/classic.mjs','festival/objects.mjs','festival/scan.mjs']){
   const pin=manifest.probe.find(row=>row.path===path);
-  assert.equal(pin.url,path+(routeFiles.includes(path)?'?v=nye1':path==='engine/shaders.js'?'?v=director1':path.startsWith('festival/')?'?v=solstice42':'?v=optics3'));
+  assert.equal(pin.url,path+(motionFiles.includes(path)?'?v=motion1':routeFiles.includes(path)?'?v=nye1':path==='engine/shaders.js'?'?v=director1':path.startsWith('festival/')?'?v=solstice42':'?v=optics3'));
   assert.equal(pin.sha256,createHash('sha256').update(read(path)).digest('hex'));
  }
 });
