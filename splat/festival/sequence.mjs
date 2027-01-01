@@ -1,5 +1,5 @@
-import {renderLoadMode,nyeRenderSize} from '../engine/root-quality.mjs?v=solstice36';
-import {createNyeHost} from './nye-host.mjs?v=solstice42';
+import {renderLoadMode,nyeRenderSize} from '../engine/root-quality.mjs?v=solstice44';
+import {createNyeHost} from './nye-host.mjs?v=solstice44';
 import {createBallProvider} from './ball-provider.mjs?v=solstice42';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
 import * as footage from '../nye-preview/assets/footage/footage-grid.mjs?v=solstice33';

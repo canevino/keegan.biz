@@ -123,7 +123,7 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
   const radius=b.r*(1.8+4*t);
   const light=g.createRadialGradient(b.x,b.y,0,b.x,b.y,radius);
   light.addColorStop(0,'#fff6cd');light.addColorStop(.28,'#ffaf54');light.addColorStop(1,'#ff782000');
-  g.globalAlpha=0.65*Math.exp(-9*t);g.fillStyle=light;g.fillRect(0,0,w,h);
+  g.globalAlpha=0.12*Math.exp(-6*t);g.fillStyle=light;g.fillRect(0,0,w,h);
   const p=C.sparkPitch,a=C.spark;
   g.font='bold '+Math.round(p*1.95)+'px monospace';
   g.textAlign='center';g.textBaseline='middle';
@@ -171,7 +171,7 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
  function render(w,h,t,frame,b,nativeFrame=null){setup(w,h,b);const g=C.canvas.getContext('2d');g.clearRect(0,0,w,h);if(t<0||t>=CODA_DURATION)return {canvas:C.canvas,phase:'source',sourceTime:null};
   if(!frame)return null;if(t===0){if(!capture(nativeFrame))return null;return {canvas:C.canvas,phase:'source-entry',sourceTime:frame.sourceTime,capture:true,sourceCells:sourceCells.length};}
   if(!captured)return null;
-  const plan=codaPlan(t),palette=nightPalette('midnight'),fireworkPalette=[palette[0],'dca194','aac5e6','e9c780','94c5ad','f6e6be'],v=plan.footageOpacity>0?video.render(w,h,t,frame,fireworkPalette,CODA_DURATION,{zoom:plan.zoom,zoomY:plan.zoomY,anchorY:plan.anchorY,contain:true,fieldScale:.98,legibleSourceInk:true}):{weights:[0,0,1],geometry:null};
+  const plan=codaPlan(t),palette=nightPalette('midnight'),fireworkPalette=[palette[0],'ff236f','13eaff','ffb71b','c2ff15','fff6ce'],v=plan.footageOpacity>0?video.render(w,h,t,frame,fireworkPalette,CODA_DURATION,{zoom:plan.zoom,zoomY:plan.zoomY,anchorY:plan.anchorY,contain:true,fieldScale:.98,legibleSourceInk:true}):{weights:[0,0,1],geometry:null};
   g.fillStyle='#'+palette[0];g.fillRect(0,0,w,h);
   const roomCoverage=C.room?roomBurst(g,t):0;
   if(v.canvas){g.globalAlpha=plan.footageOpacity;g.drawImage(v.canvas,0,0);}
@@ -187,5 +187,5 @@ export function createCodaVisual({ball,videoFactory=createVideoTapestry,factory=
   }
   return {canvas:C.canvas,phase:t<.64?'shell':t<7.85?'knit year':t<30?'full-field ASCII fireworks':'planned source optical afterglow',sourceTime:frame.sourceTime,weights:v.weights,geometry:v.geometry,plan,sourceCoverage:Math.max(roomCoverage,coverage),fragmentCount:t<2.5?C.stars?.length??0:0,sourceFragments:C.stars?.length??0,particles,sourceCells:sourceCells.length,yearCells:C.yearCells,yearBounds:C.yearBounds,captured};
  }
- return {render,keepRoom(w,h,b,image,source){setup(w,h,b);C.room=make(w,h);C.room.getContext("2d").drawImage(image,0,0);C.stars=projectRoom(source)},warmFootage(w,h,frame,b){if(!frame||!captured)return false;const r=render(w,h,.95,frame,b);if(!r)return false;r.canvas.getContext('2d').getImageData(0,0,w,h);return video.prewarmPrint(w,h,[nightPalette('midnight')[0],'dca194','aac5e6','e9c780','94c5ad','f6e6be']);},prime(w,h,b,frame){setup(w,h,b);return capture(frame);},reset(){C=null;captured=false;key='';sourceCells=null;video.reset();}};
+ return {render,keepRoom(w,h,b,image,source){setup(w,h,b);C.room=make(w,h);C.room.getContext("2d").drawImage(image,0,0);C.stars=projectRoom(source)},warmFootage(w,h,frame,b){if(!frame||!captured)return false;const r=render(w,h,.95,frame,b);if(!r)return false;r.canvas.getContext('2d').getImageData(0,0,w,h);return video.prewarmPrint(w,h,[nightPalette('midnight')[0],'ff236f','13eaff','ffb71b','c2ff15','fff6ce']);},prime(w,h,b,frame){setup(w,h,b);return capture(frame);},reset(){C=null;captured=false;key='';sourceCells=null;video.reset();}};
 }

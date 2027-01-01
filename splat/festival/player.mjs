@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Only the main player's frame loop advances the sequence. Rehearsals never claim midnight.
-import {renderLoadMode} from '../engine/root-quality.mjs?v=solstice36';
+import {renderLoadMode} from '../engine/root-quality.mjs?v=solstice44';
 import {scheduleReading,createTrustedClock,createEventGate,indexedDBOnceClaim,createOriginClockPump} from '../nye-clock-test/clock.mjs?v=solstice37';
 
 // The source owns its transport and may change while the recording is playing.
@@ -107,7 +107,7 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
   if(request&&(preparedLoad===load||run?.live))return request;
   if(draw){draw.dispose?.();draw=null;}
   preparedLoad=load;const generation=++prepareGeneration;
-  request=import('./sequence.mjs?v=solstice42').then(m=>m.prepare({prelude:preludeEnabled,budgetMs,loadMode:load})).then(v=>{if(generation!==prepareGeneration){v.dispose?.();throw Error('Rendering load changed');}draw=v;if(v.roomQuality){layer.dataset.roomQuality=v.roomQuality.mode;layer.dataset.qualityReason=v.roomQuality.reason;layer.dataset.renderLoad=load;}return v;}).catch(e=>{if(generation===prepareGeneration)request=null;throw e});return request;
+  request=import('./sequence.mjs?v=solstice44').then(m=>m.prepare({prelude:preludeEnabled,budgetMs,loadMode:load})).then(v=>{if(generation!==prepareGeneration){v.dispose?.();throw Error('Rendering load changed');}draw=v;if(v.roomQuality){layer.dataset.roomQuality=v.roomQuality.mode;layer.dataset.qualityReason=v.roomQuality.reason;layer.dataset.renderLoad=load;}return v;}).catch(e=>{if(generation===prepareGeneration)request=null;throw e});return request;
  };
  function prepareSound(){
   if(silentRehearsal||!sound||preparingSound)return;
@@ -123,6 +123,12 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
    if(sound.state!=='running')sound.resume().catch(()=>{if(run)msg.textContent='Tap for sound'});
    if(run||autoSound)prepareSound();
   }catch{if(run)msg.textContent='Sound unavailable'}
+ }
+ // Retain the last accepted seasonal plate across transient sort gaps.
+ function opacityAt(t){
+  if(!preludeEnabled)return 1;
+  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+  return ease((t-run.shownAt)/1.8)*ease((168.2-t)/3.5);
  }
  function leave(){
   if(run?.live){gate?.retire();pump.stop();blocked=true;report('New Year sequence ended')}
@@ -223,11 +229,11 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
    return Object.freeze({id:run.leaseId,phase,normalOwns:true,accepted,elapsed:Math.max(0,120+t),remaining:-60-t,roomQuality:draw?.roomQuality?.mode??normalState?.roomQuality??null});
   }
   if(phase==='recovery'){
-   if(!(t>=166.2&&t<168.2))return null;
+   if(!(t>=163.2&&t<168.2))return null;
    // Normal has already resumed beneath an actual previously accepted coda,
    // never grant ownership if there is no genuine seasonal plate to release.
    if(!accepted&&!(layer.style.display==='block'&&Number.isFinite(last)&&last>=0))return null;
-   return Object.freeze({id:run.leaseId,phase,normalOwns:true,accepted,elapsed:t-166.2,remaining:168.2-t,roomQuality:draw?.roomQuality?.mode??null});
+   return Object.freeze({id:run.leaseId,phase,normalOwns:true,accepted,elapsed:t-163.2,remaining:168.2-t,roomQuality:draw?.roomQuality?.mode??null});
   }
   return null;
  }
@@ -265,23 +271,24 @@ export function install({rehearsalOnly=false,startAtMidnight=false,preludeRehear
    if(notice!==msg.textContent)msg.textContent=notice;
    // Quantize the admission slot, never the camera time. A relative 41.67 ms
    // delay would otherwise fall to 20 fps on 60 Hz and 15 fps on 30 Hz.
-   const prelude=t< -60,tail=t>=166.2;
+   const prelude=t< -60,tail=t>=163.2;
    // The normal renderer must have actually presented its source. Geometry
    // readiness alone is insufficient. A prior accepted seasonal lease may
    // hold through a temporary sort/resize gap, but cannot mint new credit.
-   if(prelude&&normalCurrent!==true){normalState=ownNormal(t,'prelude',false);layer.style.display='none';return false;}
-   const slots=prelude?12:24;if(!prelude&&!tail)normalState=null;if(!seeking&&Math.floor(t*slots)<=Math.floor(last*slots)){if(tail&&!normalState)normalState=ownNormal(t,'recovery',false);return !prelude&&!tail;}
+   if(prelude&&normalCurrent!==true&&normalState?.id!==run.leaseId){normalState=ownNormal(t,'prelude',false);return false;}
+   const slots=prelude?12:24;if(!prelude&&!tail)normalState=null;if(!seeking&&Math.floor(t*slots)<=Math.floor(last*slots)){if(tail&&run.shownAt!=null)layer.style.opacity=String(opacityAt(t));if(tail&&!normalState)normalState=ownNormal(t,'recovery',false);return !prelude&&!tail;}
    // Never skip the beginning of the yarn movement when the trusted
    // lower bound clears midnight after its midpoint. Rejoin absolute
    // visual time during the hold. Sound stays on the absolute clock.
    if(run.live&&t>=0&&run.revealOffset==null)run.revealOffset=Math.min(1.25,t);
    const visualTime=run.live&&t>=0?revealTime(t,run.revealOffset):t;
    const frame=draw(visualTime);if(draw.roomQuality){layer.dataset.roomQuality=draw.roomQuality.mode;layer.dataset.qualityReason=draw.roomQuality.reason;layer.dataset.roomRows=String(draw.roomQuality.sourceRows??'legacy');}
-   if(!frame){if(prelude){normalState=ownNormal(t,'prelude',false);layer.style.display='none';return false;}if(tail){normalState=ownNormal(t,'recovery',false);layer.style.opacity=String(Math.max(0,(168.2-t)/2));return false;}if(now-lastGood>(seeking?15000:draw.roomQuality?.recovering===true?8000:3500))leave();return layer.style.display==='block'}
+   if(!frame){if(prelude){normalState=ownNormal(t,'prelude',false);return false;}if(tail){normalState=ownNormal(t,'recovery',false);layer.style.opacity=String(opacityAt(t));return false;}if(now-lastGood>(seeking?15000:draw.roomQuality?.recovering===true?8000:3500))leave();return layer.style.display==='block'}
    if(layer.width!==frame.width||layer.height!==frame.height){layer.width=frame.width;layer.height=frame.height}
-   if(prelude)ctx.clearRect(0,0,layer.width,layer.height);
+   ctx.clearRect(0,0,layer.width,layer.height);
    ctx.drawImage(frame,0,0);
-   layer.style.opacity=String(Math.min(1,(168.2-t)/2));layer.style.display='block';
+   if(run.shownAt==null&&(!prelude||draw.roomQuality?.prelude))run.shownAt=t;
+   layer.style.opacity=String(run.shownAt==null?0:opacityAt(t));layer.style.display='block';
    last=t;lastGood=now;
    if(review&&slider){
     if(seeking){run.anchor=performance.now()-(t+60)*1000;run.pending=null;run.rehearsalFloor=-60;}

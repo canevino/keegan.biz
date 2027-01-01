@@ -12,4 +12,6 @@ const study=params.has('rootRoomV39')||params.has('roomStudy')||params.has('room
 const current=/^\/splat\/(?:review-next1\/)?(?:face[jk]\/)?(?:index\.html)?$/.test(path);
 export const faces=current&&!study?Object.freeze([j,k]):previous;
 const route=/\/face([jk])\//.exec(path);
-export const activeFace=faces.find(f=>f.id===(route?.[1]||params.get('face')))||faces[0];
+export let activeFace=faces.find(f=>f.id===(route?.[1]||params.get('face')))||faces[0];
+
+export function selectResidentFace(index){if(!faces[index])throw Error('Missing face');activeFace=faces[index];}

@@ -1,4 +1,4 @@
-import {renderLoadMode,setRenderLoadMode} from '../engine/root-quality.mjs?v=solstice36';
+import {renderLoadMode,setRenderLoadMode} from '../engine/root-quality.mjs?v=solstice44';
 import {objectNames,loadObject} from './objects.mjs?v=solstice42';
 import {garden,knit} from './materials.mjs?v=solstice42';
 import {cameraAt} from './camera-contract.mjs?v=solstice22';
@@ -26,7 +26,7 @@ async function setup(){
  if(nye){
   const load=$('renderLoad');load.hidden=false;load.value=renderLoadMode(params);load.onchange=()=>{history.replaceState(null,'',setRenderLoadMode(load.value));note.textContent=load.value==='reduced'?'Reduced: smaller buffers and legacy room.':'High-detail room preferred.';};
   for(const id of ['pause','seek','elapsed','next'])$(id).hidden=true;
-  const {install}=await import('./player.mjs?v=solstice42');
+  const {install}=await import('./player.mjs?v=solstice44');
   // A rehearsal must not expose the year before the reveal.
   const {createNumeralPainter}=await import('./numerals.mjs?v=solstice42');
   const preview=createNumeralPainter();

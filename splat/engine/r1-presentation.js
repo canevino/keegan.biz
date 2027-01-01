@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Reconstruct roles from authenticated file order rather than aggregate worker claims.
 export function inventory(load){
- const groups=new Uint8Array(load.total);let at=0,headStart=-1,headCount=0;
+ const groups=new Uint8Array(load.total);const ranges=[];let at=0,headStart=-1,headCount=0;
  for(const r of load.rows){
-  if(r.head){headStart=at;headCount=r.count;}
+  if(r.head){ranges.push({headStart:at,headCount:r.count,offset:headCount});headCount+=r.count;}
   groups.fill(r.head?20:r.windowBacking?21:r.group,at,at+r.count);at+=r.count;
  }
  if(at+headCount!==load.total)throw Error('Bad source ranges');
  groups.fill(22,at);
- return {groups,headStart,headCount};
+ const maps=ranges.map(row=>({groups,...row,baseStart:at+row.offset,paired:ranges.length>1}));
+ return {...(maps[0]||{groups,headStart,headCount}),maps};
 }
 export function inspectIds(m,map,ticket){
  if(!(m.ids instanceof Uint32Array)||m.visible!==m.ids.length||m.visible>ticket.limit||m.visible>map.groups.length)throw Error('Index length mismatch');
@@ -22,6 +23,7 @@ export function inspectIds(m,map,ticket){
   }
   const g=map.groups[i];
   if(g===20||g===22){
+   if(map.paired){const start=g===20?map.headStart:map.baseStart;if(i<start||i>=start+map.headCount)throw Error('Inactive face range');}
    if(slot>8&&!(slot===16&&g===22)||slot>0&&slot<=8&&!ticket.copies[slot-1])throw Error('Head slot');
    head++;if(slot>0&&slot<=8)copies++;else if(slot===0&&g===20)primary++;
   }else if(g>=11&&g<=14){

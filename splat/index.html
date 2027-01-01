@@ -1,4 +1,4 @@
-<!doctype html><!-- Splat visualizer: Copyright (C) 2026 Keegan Andrulis. AGPL-3.0-only. Modified 2026-12-08. See LICENSE.txt. --><html lang="en"><head><meta charset="utf-8"><script>{const q=new URLSearchParams(location.search);if(q.has('test')&&!(q.getAll('rootRoomV39').length===1&&q.get('rootRoomV39')==='1'))location.replace('/splat/review-next1/'+location.search+location.hash);}</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>splat | keegan.biz</title><link rel="stylesheet" href="style.css?v=r5-35a195a294ac"><link rel="stylesheet" href="/splat/chrome-green-white.css?v=r5-c192223b8490"><style>
+<!doctype html><!-- Splat visualizer: Copyright (C) 2026 Keegan Andrulis. AGPL-3.0-only. Modified 2026-12-08. See LICENSE.txt. --><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>splat | keegan.biz</title><link rel="stylesheet" href="style.css?v=r5-35a195a294ac"><link rel="stylesheet" href="/splat/chrome-green-white.css?v=r5-c192223b8490"><style>
 #festivalControls[hidden]{display:none!important}
 #festivalControls{position:fixed;z-index:99999;bottom:max(12px,env(safe-area-inset-bottom));right:12px;display:flex;align-items:center;flex-wrap:wrap;gap:12px;background:#10101adc;color:#f7dfac;padding:8px 14px;max-width:94vw;font:14px Arial,sans-serif}
 #festivalControls button{font:inherit;color:inherit;background:none;border:none;padding:6px;cursor:pointer}
@@ -11,7 +11,7 @@ body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#
 </style><link rel="stylesheet" href="/splat/fullscreen-clean.css?v=solstice36"></head><body>
 <main id="stage" aria-label="Interactive splat scene"><canvas id="view" tabindex="0" aria-label="Drag to look around. Arrow keys turn. W A S D to move, Q and E for height, Shift for faster movement."></canvas><img id="fallback" alt="Graphics unavailable" hidden></main>
 <div id="festivalControls" hidden><button id="festivalMessage"></button><button id="skipToYear">Midnight</button><button id="festivalMute">Mute</button><button id="festivalExit">Return to Splat</button></div><header><a href="/">keegan.biz</a> </header>
-<div id="loading" role="status"><span id="loadText">Loading…</span><progress id="progress" max="100" value="0"></progress><a href="?safe=1" style="color:inherit;pointer-events:auto">Lightweight player</a> <button id="retry" hidden>reload</button></div>
+<div id="loading" role="status"><span id="loadText">Loading…</span><progress id="progress" max="100" value="0"></progress><a class="test-only" href="?safe=1" style="color:inherit;pointer-events:auto">Lightweight player</a> <button id="retry" hidden>reload</button></div>
 <div id="sourceGate" role="status"><span id="sourceGateText"></span> <button id="connectMusic">Choose audio</button> <button id="watchQuick">Watch without audio</button></div>
 <div id="notice" role="status" aria-live="polite"></div>
 <footer>
@@ -32,7 +32,7 @@ body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#
 <aside id="musicPanel" hidden aria-label="Music">
   <div class="panelhead"><h1>SPLAT</h1><button data-close aria-label="Close music">×</button></div>
   <label class="scene-choice test-only">Scene<select id="sceneChoice"><option value="auto">Automatic</option><option value="head">FACE J</option><option value="room">Living room</option><option value="portrait">FACE J in room</option><option value="interior">Room inside FACE J</option></select></label><label id="faceLibraryLabel" hidden>Face<select id="faceLibrary"></select></label><p id="activeSource" class="source-line" role="status">No audio</p>
-  <div id="nyeTiming" style="font-size:13px;line-height:1.45"></div><button type="button" id="rehearse">New Year rehearsal</button> <button id="watchOnly">Watch without audio</button>
+  <div class="test-only" id="nyeTiming" style="font-size:13px;line-height:1.45"></div><button type="button" id="rehearse" class="test-only">New Year rehearsal</button> <button id="watchOnly">Watch without audio</button>
   <section id="local" aria-label="Audio files">
     <input id="audioFile" disabled type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple><label class="filelabel" for="audioFile">Choose audio files <span>+</span></label>
     <audio id="audio" controls preload="metadata" hidden></audio>
@@ -45,7 +45,7 @@ body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#
     <div><label class="check"><input id="bufferAudio" type="checkbox" checked> Buffer shared audio for the director</label><label>Lookahead <select id="bufferDuration"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90" selected>90 seconds</option></select></label></div>
     <p id="liveStatus" role="status">Share sound when prompted. The microphone only drives the visuals.</p>
   </section>
-  <details id="renderOptions"><summary>Rendering</summary><label>Rendering load <select id="renderLoad"><option value="auto">Automatic</option><option value="reduced">Reduced</option></select></label><p id="renderLoadInfo" class="note">Adapts to your device.</p><a href="?safe=1">Lightweight player</a></details>
+  <details class="test-only" id="renderOptions"><summary>Rendering</summary><label>Rendering load <select id="renderLoad"><option value="auto">Automatic</option><option value="reduced">Reduced</option></select></label><p id="renderLoadInfo" class="note">Adapts to your device.</p><a href="?safe=1">Lightweight player</a></details>
   <div class="music-response">
     <label class="check"><input id="modelAnalysis" type="checkbox" checked> Music models <span aria-hidden="true">·</span> <span id="modelSummary" class="summary-status">waiting</span></label>
     <p class="note">Analyzes instruments, mood, vocals, style and tempo on this device. Downloads models on first use.</p>
@@ -103,5 +103,5 @@ body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#
 
 </aside>
 
-<script src="mir.js?v=solstice33"></script><script src="structure.js?v=solstice33"></script><script src="essentia-adapter.js?v=solstice29"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="musical-events.js?v=solstice22"></script><script src="music-structure.js?v=solstice33"></script><script src="musical-context.js?v=solstice33"></script><script src="audible-grid.js?v=84.55.8-i2a-ball1-visual2-beat1"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="music.js?v=solstice37a"></script><script src="build-evidence.js?v=solstice40"></script><script type="module" src="launch.mjs?v=solstice43"></script>
+<script src="mir.js?v=solstice33"></script><script src="structure.js?v=solstice33"></script><script src="essentia-adapter.js?v=solstice29"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="musical-events.js?v=solstice22"></script><script src="music-structure.js?v=solstice33"></script><script src="musical-context.js?v=solstice33"></script><script src="audible-grid.js?v=84.55.8-i2a-ball1-visual2-beat1"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="music.js?v=solstice37a"></script><script src="build-evidence.js?v=solstice40"></script><script type="module" src="launch.mjs?v=solstice44"></script>
 </body></html>

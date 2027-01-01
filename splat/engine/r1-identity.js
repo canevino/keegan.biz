@@ -68,10 +68,11 @@ function identity(files,sceneEpoch,loadSerial,variant,base){
  const allowlist=Object.create(null);
  // Select one pinned model before checking the complete ordered inventory.
  const requested=files.filter(f=>f.head);
- if(requested.length>1||files.length>1&&requested.length!==1)fail('Expected one head');
+ const paired=variant==='v33'&&requested.length===2;
+ if(!paired&&(requested.length>1||files.length>1&&requested.length!==1))fail('Expected one head');
  const head=requested.length?heads.find(h=>h.file===new URL(requested[0].file).pathname.split('/').pop()):heads[0];
  if(!head)fail('Unknown head');
- const catalog=[...rooms[variant],...objects,head];
+ const catalog=[...rooms[variant],...objects,...(paired?['head-j.spz','head-k.spz'].map(file=>heads.find(h=>h.file===file)):[head])];
  for(const row of catalog){allowlist[row.file]=row;if(row.normal)allowlist[row.normal.file]=row.normal;}
  const selected=files.map(f=>{
   const file=new URL(f.file).pathname.split('/').pop(),ref=required(allowlist,file);
@@ -83,7 +84,24 @@ function identity(files,sceneEpoch,loadSerial,variant,base){
  return createLoadIdentity({worker:'geometry-'+variant,sceneEpoch,loadSerial,manifestSHA256:pins[variant==='v39'?'manifest-room-v39-main.json':'manifest.json'].sha256,selected,canonical,allowlist});
 }
 function install(){
- const send=postMessage.bind(globalThis),download=createGeometryDownload({tell:send});let job=null,rows=[],ready=false;
+ const send=postMessage.bind(globalThis),download=createGeometryDownload({tell:send});let job=null,rows=[],ready=false,banks=null;
+ // Keep original GPU and peel indices. Restrict the existing sorter to one scan.
+ function selectBank(index){
+  if(!banks){
+   const heads=job.identity.rows.filter(r=>r.head);
+   if(heads.length!==2)return;
+   let offset=0;
+   banks=heads.map(({count})=>{
+    const ids=headIds.subarray(offset,offset+count),base=baseHeadIds.subarray(offset,offset+count);
+    const order=headOrder.filter(i=>i>=offset&&i<offset+count).map(i=>i-offset);
+    if(ids.length!==count||base.length!==count||order.length!==count)fail('Incomplete face inventory');
+    offset+=count;
+    return {ids,base,order,samples:order.map(i=>ids[i])};
+   });
+  }
+  const bank=banks[index];if(!bank)fail('Unknown face index');
+  headIds=bank.ids;baseHeadIds=bank.base;headOrder=bank.order;headSampleIds=bank.samples;
+ }
  fetchGeometry=async f=>{
   const spec=typeof f==='string'?job.files.find(row=>row.file===f):f;
   return download({...spec,roomABVerified:true});
@@ -106,7 +124,7 @@ function install(){
      const normal=row.normal?await checked(await fetch(job.files[index].normalFile,{signal:AbortSignal.timeout(30000)}),row.normal):null;
      rows.push({index,row});return normal;
     }).catch(report);
-   }else if(m.type==='sort'&&ready)sort(m);
+   }else if(m.type==='sort'&&ready){selectBank(m.faceIndex??0);sort(m);}
    else fail('Unexpected worker request');
   }catch(err){report(err);}
  };
