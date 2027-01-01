@@ -1941,11 +1941,11 @@
   },
   "sourceArchive": "splat-source-solstice34-fa2cb156a737.zip",
   "sourceArchiveSHA256": "719087e17775bff58d4cb475b76315badb679fa011586bda4bf354bc0f2adcfc",
-  "sourceCommit": "e95e208bf7bd250d18e8ce4ea303a3d9c6463c9d",
+  "sourceCommit": "84edef97e2720387f5b0a1eb24675c211d54b48f",
   "sourceArchiveBaseCommit": "fa2cb156a7376ca134f9a9d72c01bd1574cd57c6",
   "sourcePatch": "splat-source-solstice44.patch",
   "sourcePatchSHA256": "1973a86b9e6bcd01d14422d2ece85a041e7cf3d9471a2b1b7d3bc64094b3ab78",
   "sourceArchiveFormat": "Extract sourceArchive, then apply sourcePatch and sourceUpdate in order from the extracted root.",
   "sourceUpdate": "splat-source-device1.patch",
-  "sourceUpdateSHA256": "9e20dc5756cc45168b451a3faad10e0a3d63a122e74634f0e0cbe61555f2a975"
+  "sourceUpdateSHA256": "a287e6e7e8221b5f688ad25e8476683ceec233f397500f5dc516d3115b6e9487"
 }
