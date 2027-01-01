@@ -34,7 +34,9 @@ Automatic optical effects
 
 Leave Single effect override on auto with automatic phases enabled in the
 full player. When the scene settles, pixel sorting and datamoshing lead the
-first two optical holds. After that, musical cues and the current scene
+first two optical holds. The opening face gets four seconds to settle before
+pixel sorting starts. Datamoshing waits for a stable scene after the portrait.
+After that, musical cues and the current scene
 guide a rotation through all 43 effects. A completed hold takes 4–7.4
 visible seconds plus attack and release. Scene changes, peels, sky events
 and material studies can pause the rotation. A missing history frame or

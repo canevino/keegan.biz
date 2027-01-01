@@ -45,6 +45,19 @@ test('a skipped, hidden or priming render cannot complete an automatic hold',()=
  assert.equal(r.diagnostics().visible,0);
 });
 
+test('the settled opening portrait admits one plate and reserves motion history for the next scene',()=>{
+ const r=createEffectRepertoire(),targets=values();
+ for(let i=0;i<110;i++){
+  targets.fill(0);
+  const cue=r.update(.1,{...input,openingPortrait:true},targets);
+  if(cue)assert.equal(cue.lead,18);
+  r.present(targets[18],passes);
+ }
+ assert.equal(r.diagnostics().count,1);
+ for(let i=0;i<180;i++)assert.equal(r.update(.1,{...input,enabled:false},targets),null);
+ assert.equal(r.update(.1,input,targets).lead,17);
+});
+
 test('measured downbeats release a finished hold, with a bounded fallback',()=>{
  for(const beat of [true,false]){
   const r=createEffectRepertoire(),targets=values();

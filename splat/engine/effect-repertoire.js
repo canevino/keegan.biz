@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Nominate one lead for the existing optical phrase. Only a presented frame
 // can spend its hold time. A request or a history priming pass doesn't count.
-import {effectProfiles} from './policy.js?v=optics1';
+import {effectProfiles} from './policy.js?v=optics2';
 
 const sort=18, mosh=17;
 const experimental=new Set([4,5,8,10,12,13,14,16,17,18,19,21,22,23,32,34,36,37,38]);
@@ -51,7 +51,7 @@ export function createEffectRepertoire(random=Math.random){
   return pool[weights.findIndex(w=>(n-=w)<0)]??pool[0];
  }
 
- function update(dt,{enabled,strength,preferred=-1,story={},grid,affinity,jump=false},targets){
+ function update(dt,{enabled,strength,preferred=-1,story={},grid,affinity,jump=false,openingPortrait=false},targets){
   dt=Math.min(.2,unit(dt));
   if(jump){current=null;elapsed=0;return null;}
   if(!enabled||!(strength>.06)){
@@ -73,6 +73,9 @@ export function createEffectRepertoire(random=Math.random){
    }
   }
   if(!current){
+   // One developing plate over the settled portrait. Do not prime the
+   // motion history while the camera is about to leave the face.
+   if(openingPortrait&&(count>0||retry.has(sort)))return null;
    const lead=select({preferred,affinity,story});
    if(lead<0)return null;
    current={lead,visible:0,idle:0,hold:4.2+1.8*(1-unit(story.pace))};

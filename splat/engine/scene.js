@@ -16,14 +16,14 @@ import {rootV39Selection,verifyRootV39Load} from './root-v39-study.js?v=solstice
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 import {unlockTest,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope} from './visual-test.js?v=solstice34';
-import {createCompositionDirector,createVisualTransport,passageMusicPace,chooseOpeningSubject,tapestryVisualSource} from './composition.js?v=optics1';
-import {createEffects} from './effects.js?v=optics1';
-import {createEffectRepertoire,canFeature} from './effect-repertoire.js?v=optics1';
+import {createCompositionDirector,createVisualTransport,passageMusicPace,chooseOpeningSubject,tapestryVisualSource} from './composition.js?v=optics2';
+import {createEffects} from './effects.js?v=optics2';
+import {createEffectRepertoire,canFeature} from './effect-repertoire.js?v=optics2';
 import {createRootDirectionalMosh} from './root-directional-mosh.js?v=solstice22';
 import {rootDirectionalEnabled,ROOT_DIRECTIONAL_STEP,rootDirectionalSource} from './root-directional-gate.js?v=solstice22';
 import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=director1';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
-import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './policy.js?v=optics1';
+import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './policy.js?v=optics2';
 import {faces,activeFace,selectResidentFace,validateSceneManifest} from './faces-jk.js?v=solstice44';
 import {createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './scene-mix.js?v=director1';
 import {createPassagePlan,openingHeadView} from './routes.js?v=solstice44';
@@ -698,10 +698,12 @@ function glitchFrame(dt,transport){
  // still owns navigation, reveals, masks, musical accents and all cuts.
  const featureReady=automaticOptics&&masterAuto&&inScore&&!testRun&&!testState&&!reduce&&
   ready&&visible>0&&!failed&&!document.hidden&&!sourceWaiting&&festivalNormalOwner===null&&
-  !protectedArrival()&&openingAge>=INTRO_END+4&&!sceneState.changing&&!transition&&!passage&&!passageRecovery&&
+  openingAge>=INTRO_END+4&&!sceneState.changing&&!transition&&!passage&&!passageRecovery&&
   !dragging&&!keys.size&&!stunt&&visual.name!=='Still'&&performance.now()>=blankRecoveryUntil&&
   canFeature(masterPlan)&&geometry.peel<.02&&celestial.amount<.04&&!objectFrame.slots.some(s=>s.sky>.01);
- feature=repertoire.update(dt,{enabled:featureReady,jump:audibleFrame?.jump,strength,
+ const openingPortrait=protectedArrival();
+ feature=repertoire.update(dt,{enabled:featureReady,jump:audibleFrame?.jump,openingPortrait,
+   strength:strength*(openingPortrait?mix(.55,1,arrivalEnvelope().effects):1),
    preferred:masterMix.lead,affinity:k=>effectAffinity(k,artProfile),story:musicStory,grid:g},fxTargets);
  if(automaticOptics){const protectedResult=protectedOpticalHandoff.update(fxTargets,fxWeights,dt,{preferred:feature?.lead??(masterAuto&&masterMix.lead>=0?masterMix.lead:recipeLead),advance:!!feature,allowChange:!passage&&!introActive&&!sceneState.changing&&!paused&&!reduce&&(!!feature||!masterAuto||masterMix.allowOpticalChange)&&performance.now()>=blankRecoveryUntil,drama:intent.drama},protectedOpticalFrameInput(frameTicket,!!passage&&ready&&visible>0&&frameCurrent(),protectedRequested));if(protectedResult.hardRetire)retireProtectedOpticalOutput();const serial=opticalPhrasing.diagnostics().serial;if(serial!==opticalSerial){opticalSerial=serial;if(feature)fxSeedTarget=randomBetween(0,100);if(!fxWeights.some(x=>x>.026)){fxSeed=fxSeedTarget;foldSeed=fxSeed;}}}else{protectedOpticalHandoff.reset();opticalPhrasing.reset();opticalSerial=-1;}
  // A full release can otherwise consume the incoming hold. Use the
@@ -709,7 +711,7 @@ function glitchFrame(dt,transport){
  const changingPlate=automaticOptics&&masterAuto&&!testRun&&opticalPhrasing.diagnostics().pending;
  const shortDrain=continuousOpticsStudy&&quietHandoffDrain({eligible:masterAuto&&!guided&&!manual&&!manualMode&&!paused&&!reduce&&!introActive&&!testRun&&!testState&&!document.hidden&&!passage&&!passageRecovery&&!sceneState.changing&&!protectedArrival()&&openingBuild()>=.999&&!audibleFrame?.jump&&performance.now()>=blankRecoveryUntil&&!experimentActiveForDrift()&&!sourceWaiting&&sourceReady()&&ready&&!failed&&registrationResidentCurrent()&&!subjectFx.active&&geometry.peel<.002&&celestial.amount<.02&&visual.name!=='Still'&&$('glitchStyle').value==='auto'&&$('autoPhases').checked&&fxValue('glitchAmount')>0,plan:masterPlan,mix:masterMix,phrase:opticalPhrasing.diagnostics(),weights:fxWeights,targets:fxTargets,accents:accentMix,dt,profiles:effectProfiles,transition:fxTransition,frameMs:Math.max(frameMean,gpuFrameMs)});
  const featureRelease=automaticOptics&&masterAuto&&!testRun&&!testState&&!feature&&
-  (!canFeature(masterPlan)||geometry.peel>=.02||celestial.amount>=.04||objectFrame.slots.some(s=>s.sky>.01));
+  (openingPortrait||!canFeature(masterPlan)||geometry.peel>=.02||celestial.amount>=.04||objectFrame.slots.some(s=>s.sky>.01));
  const cleanHandoff=!guided&&!manual&&!manualMode&&(sceneState.changing||!!passage||!!transition);
  if(cleanHandoff){for(let i=0;i<43;i++)fxTargets[i]=[7,8,28].includes(i)?Math.min(.20,fxTargets[i]):0;}
  const immediate=paused||reduce||visual.name==='Still';if(immediate){fxWeights.fill(0);fxTransition.reset();renderCostScale=1;}else if(guided||manual||manualMode){for(let i=0;i<43;i++)fxWeights[i]=mix(fxWeights[i],fxTargets[i],1-Math.exp(-dt*3));fxTransition.reset(fxWeights);}else{const v=fxTransition.update(fxTargets,dt,effectProfiles,!!passage||changingPlate||shortDrain||!!feature||featureRelease);fxWeights.set(v);if(cleanHandoff)for(let i=0;i<43;i++)if(![7,8,28].includes(i))fxWeights[i]*=Math.exp(-dt*8);}

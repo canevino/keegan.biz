@@ -29,6 +29,6 @@ if(safe){
  try{(await import('./festival/compatible.mjs?v=solstice44')).start()}
  catch(e){console.error(e);showRecovery()}
 }else{
- try{await import('./engine/scene.js?v=optics1')}
+ try{await import('./engine/scene.js?v=optics2')}
  catch(e){console.error(e);if(!recoverWindowsImport())showRecovery()}
 }
