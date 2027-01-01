@@ -21,11 +21,21 @@ Splat ends sharing before playing that interval once. To listen to the original
 and use live visuals without advance planning, uncheck Buffer before sharing.
 Microphone input always stays analysis-only. Lightweight playback is visual-only.
 
+Music direction and room coverage
+
+The full player uses the V39 room with 144 source layers including all 40
+additive repairs. The renderer samples each layer within the point budget.
+The normal two-face player peels J to reveal K and K to reveal J. Dedicated
+single-face studies keep their own geometry. A measured section, harmony or
+drop can time the crossing or reveal. Without a forecast the director uses
+a reliable beat grid or its ordinary pace. Manual scenes remain independent.
+
 Checks from this directory
   node --test tests/*.test.*
   node --experimental-vm-modules tools/verify-integration.cjs
   node --experimental-vm-modules tools/verify-audit2.cjs
   node tools/verify-production.cjs
+  node tools/verify-room-peel.cjs
   node tools/verify-audio-pass7.cjs
   node tools/verify-capture-pass8.cjs
 

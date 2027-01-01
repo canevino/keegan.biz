@@ -68,7 +68,7 @@ function identity(files,sceneEpoch,loadSerial,variant,base){
  const allowlist=Object.create(null);
  // Select one pinned model before checking the complete ordered inventory.
  const requested=files.filter(f=>f.head);
- const paired=variant==='v33'&&requested.length===2;
+ const paired=(variant==='v33'||variant==='v39')&&requested.length===2;
  if(!paired&&(requested.length>1||files.length>1&&requested.length!==1))fail('Expected one head');
  const head=requested.length?heads.find(h=>h.file===new URL(requested[0].file).pathname.split('/').pop()):heads[0];
  if(!head)fail('Unknown head');
@@ -96,11 +96,12 @@ function install(){
     const order=headOrder.filter(i=>i>=offset&&i<offset+count).map(i=>i-offset);
     if(ids.length!==count||base.length!==count||order.length!==count)fail('Incomplete face inventory');
     offset+=count;
-    return {ids,base,order,samples:order.map(i=>ids[i])};
+    return {ids,base,order,samples:order.map(i=>ids[i]),underlay:order.map(i=>base[i])};
    });
   }
   const bank=banks[index];if(!bank)fail('Unknown face index');
   headIds=bank.ids;baseHeadIds=bank.base;headOrder=bank.order;headSampleIds=bank.samples;
+  return banks[1-index].underlay;
  }
  fetchGeometry=async f=>{
   const spec=typeof f==='string'?job.files.find(row=>row.file===f):f;
@@ -124,7 +125,7 @@ function install(){
      const normal=row.normal?await checked(await fetch(job.files[index].normalFile,{signal:AbortSignal.timeout(30000)}),row.normal):null;
      rows.push({index,row});return normal;
     }).catch(report);
-   }else if(m.type==='sort'&&ready){selectBank(m.faceIndex??0);sort(m);}
+   }else if(m.type==='sort'&&ready){const other=selectBank(m.faceIndex??0);sort(m,other);}
    else fail('Unexpected worker request');
   }catch(err){report(err);}
  };

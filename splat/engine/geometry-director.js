@@ -13,7 +13,9 @@ export function peelEnvelope(u,full=false,style=0,vanish=false){
  u=clamp(u);const r=(a,b)=>ease((u-a)/(b-a));const maximum=full?2:1.12,detached=full&&style===2;
  const peel=maximum*(.22*r(.04,.20)+.78*r(.20,.47))*(1-r(detached?.84:.64,1));
  const release=detached?r(.54,.70)*(1-r(.79,.91)):0;
- const fade=detached&&vanish?.88*r(.70,.79)*(1-r(.79,.86)):0;
+ // Once the moving sheet clears the hinge, let the new portrait read for
+ // a whole phrase before the old surface returns along the same curl.
+ const fade=!full||!vanish?0:detached?r(.54,.69)*(1-r(.81,.90)):r(.39,.50)*(1-r(.64,.75));
  const phase=u<.04||u>=1?'intact':u<.20?'lifting':u<.47?'curling':u<(detached?.54:.64)?'revealing':detached&&u<.70?'detaching':detached&&u<.79?'drifting':'reconstruction';
  return {peel,peelRelease:release,peelFade:fade,peelStyle:style,peelPhase:phase};
 }
@@ -31,11 +33,36 @@ export function peelRequest(previous,desired,dt){
  if(peel<=.0001){peel=peelRelease=peelFade=0;}
  return Object.freeze({peelStyle:active?p.peelStyle:d.peelStyle,peel,peelRelease,peelFade});
 }
+// The two independent scans do not have corresponding vertex indices.
+ // Validate each instance against its own two authenticated ranges. Recompute
+ // the split from the IDs received so a dropped underlayer cannot pass.
+function verifyAlternatePeel(m,map,ticket,q){
+ if(!q?.alternate||q.amount!==ticket.peelTuple.peel||m.seq!==ticket.seq||
+    !(m.ids instanceof Uint32Array)||q.shell!==m.peelShellVisible||q.base!==m.peelBaseVisible)return false;
+ const slots=[],size=map.headCount+map.underCount;
+ if(!Number.isSafeInteger(size)||map.underCount<=0||map.headCount<=0)return false;
+ for(const v of m.ids){
+  const slot=v>>>24,i=v&0xffffff,g=map.groups[i];
+  if(g!==20&&g!==22)continue;
+  if(slot===16)continue; // decorative core, already range-checked by inspectIds
+  if(slot>8)return false;
+  const base=g===22,j=i-(base?map.underStart:map.headStart);
+  if(j<0||j>=(base?map.underCount:map.headCount))return false;
+  const s=slots[slot]??={seen:new Uint8Array(size),shell:0,base:0},k=base?map.headCount+j:j;
+  if(s.seen[k])return false;
+  s.seen[k]=1;if(base)s.base++;else s.shell++;
+ }
+ return !!slots[0]&&slots[0].shell===q.shell&&slots[0].base===q.base&&slots.every(({shell,base})=>{
+  const count=shell+base;
+  return shell>0&&base>0&&shell===Math.max(1,Math.min(count-1,Math.round(count*map.headCount/size)));
+ });
+}
 export function verifyPeelProof(m,map,ticket){
  const p=ticket.peelTuple;
  if(!p||!Number.isFinite(p.peel)||p.peel<0||p.peel>2||![0,1,2,3,4].includes(p.peelStyle)||![p.peelRelease,p.peelFade].every(x=>Number.isFinite(x)&&x>=0&&x<=1))return false;
  if(p.peel<=.0001)return p.peelRelease===0&&p.peelFade===0;
  const q=m.peelProof;
+ if(map.paired)return verifyAlternatePeel(m,map,ticket,q);
  if(!q?.ok||q.amount!==p.peel||m.seq!==ticket.seq||!(q.needed instanceof Uint32Array)||q.required!==q.needed.length||q.missing!==0||q.duplicates!==0)return false;
  const count=map.headCount,hs=map.headStart,bs=map.baseStart??(map.groups.length-count);if(!Number.isSafeInteger(count)||count<=0||hs<0||bs<hs+count)return false;
  const slots=Array(9).fill(null);let shell=0,base=0,main=0;for(const v of m.ids){const slot=v>>>24,id=v&0xffffff;if(slot>8)continue;let j=-1,bit=0;if(id>=hs&&id<hs+count&&map.groups[id]===20){j=id-hs;bit=1;shell++;if(!slot)main++;}else if(id>=bs&&id<bs+count&&map.groups[id]===22){j=id-bs;bit=2;base++;}else continue;const a=slots[slot]||(slots[slot]=new Uint8Array(count));if(a[j]&bit)return false;a[j]|=bit;}

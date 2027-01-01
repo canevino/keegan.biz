@@ -9,6 +9,10 @@ export function inventory(load){
  if(at+headCount!==load.total)throw Error('Bad source ranges');
  groups.fill(22,at);
  const maps=ranges.map(row=>({groups,...row,baseStart:at+row.offset,paired:ranges.length>1}));
+ if(maps.length===2)for(const [i,map] of maps.entries()){
+  const other=maps[1-i];
+  map.underStart=other.baseStart;map.underCount=other.headCount;
+ }
  return {...(maps[0]||{groups,headStart,headCount}),maps};
 }
 export function inspectIds(m,map,ticket){
@@ -23,7 +27,11 @@ export function inspectIds(m,map,ticket){
   }
   const g=map.groups[i];
   if(g===20||g===22){
-   if(map.paired){const start=g===20?map.headStart:map.baseStart;if(i<start||i>=start+map.headCount)throw Error('Inactive face range');}
+   if(map.paired){
+    const revealed=g===22&&ticket.peelTuple?.peel>.0001;
+    const start=revealed?map.underStart:g===20?map.headStart:map.baseStart;
+    if(i<start||i>=start+(revealed?map.underCount:map.headCount))throw Error('Inactive face range');
+   }
    if(slot>8&&!(slot===16&&g===22)||slot>0&&slot<=8&&!ticket.copies[slot-1])throw Error('Head slot');
    head++;if(slot>0&&slot<=8)copies++;else if(slot===0&&g===20)primary++;
   }else if(g>=11&&g<=14){

@@ -32,7 +32,15 @@
     "assets/head-j.spz": "1844f5157b63b1db970bdbcabf15e474273fa8832f34a799bcc7ac940de5dc37",
     "assets/head-k-manifest.json": "ded9cad601c7f94adf99a2fa1bf00701dcb67154f8b93eb79830af32111f2d18",
     "assets/head-k-normals.bin": "d06567af2c4066ecee83ec6415f5eac8f3e4cde8b3b9ddcba3d5ef763636e0a5",
-    "assets/head-k.spz": "4af3c019becb26baf82d47816467c542ddd5fbd1f193ee37a90a0cdb1c0ededf"
+    "assets/head-k.spz": "4af3c019becb26baf82d47816467c542ddd5fbd1f193ee37a90a0cdb1c0ededf",
+    "assets/manifest-room-v39-main.json": "8da1b8c8a18795dbc163ed5d18cedf22618adc0f81e52e8ab08b8c08b505ce64",
+    "assets/room-v39-part-1-g0.spz": "19023070fb5128eb478644e147be47bf2e630642ffd5fd429395a654396d4b9b",
+    "assets/room-v39-part-1-g2.spz": "15eb91cba859d2e4b24c061a1db6d21d92e73110dbf583dbd3cc7a3dd351c7ca",
+    "assets/room-v39-part-2-g0.spz": "ce329dabefb091ee22c29d0a16bdb79467d9a2a3e3a65117a6cabf719a12c266",
+    "assets/room-v39-part-3-g2.spz": "d19388150b5334ad21e5a0ae3fddfab70cddd468c8f35c34d891b1099e0710be",
+    "assets/room-v39-part-3-g3.spz": "f6d2e9977073f8043fb5974c482d1808f8b09902cbd5a5d50bb9a922d32783be",
+    "assets/room-v39-part-4-g2.spz": "ce4afed6ba4ffdcd05650d928e141242190d35c378112a2293e13de6c41bbc97",
+    "assets/room-v39-part-4-g3.spz": "2b740cce7bebbeceb39139035fe96ecbecfaf529d5ae81a2a7313456d591f858"
   },
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "build": "solstice40-root",
@@ -41,10 +49,18 @@
   "manifestInventory": {
     "head": [
       [
-        "maverick-head.spz",
+        "head-j.spz",
         0,
-        116112,
-        "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
+        151055,
+        "1844f5157b63b1db970bdbcabf15e474273fa8832f34a799bcc7ac940de5dc37",
+        null,
+        null
+      ],
+      [
+        "head-k.spz",
+        0,
+        68379,
+        "4af3c019becb26baf82d47816467c542ddd5fbd1f193ee37a90a0cdb1c0ededf",
         null,
         null
       ]
@@ -85,10 +101,10 @@
     ],
     "room": [
       [
-        "v33-part-1-0.spz",
+        "room-v39-part-1-g0.spz",
         0,
-        400579,
-        "9270f983b9578754f7d7eba6f6de82d5e1e0e7df0b3bcf8d498ab69ba87c309c",
+        400408,
+        "19023070fb5128eb478644e147be47bf2e630642ffd5fd429395a654396d4b9b",
         null,
         null
       ],
@@ -101,10 +117,10 @@
         null
       ],
       [
-        "v33-part-1-2.spz",
+        "room-v39-part-1-g2.spz",
         2,
-        276809,
-        "5b2fb355f9e8f217092f78c43b9bf529662761740aab523202b6810b60fd8989",
+        275683,
+        "15eb91cba859d2e4b24c061a1db6d21d92e73110dbf583dbd3cc7a3dd351c7ca",
         null,
         null
       ],
@@ -117,10 +133,10 @@
         null
       ],
       [
-        "v33-part-2-0.spz",
+        "room-v39-part-2-g0.spz",
         0,
-        292999,
-        "6d206c4dcbeda955e25ab2b25d513be99c77f0981a6936b8f2c0f2bbd1615b8e",
+        292865,
+        "ce329dabefb091ee22c29d0a16bdb79467d9a2a3e3a65117a6cabf719a12c266",
         null,
         null
       ],
@@ -165,18 +181,34 @@
         null
       ],
       [
-        "v33-part-3-2.spz",
+        "room-v39-part-3-g2.spz",
         2,
-        397653,
-        "1024911f04c7e1b577acc3be1b802857c42a497492785066455ba8c4f4610912",
+        394331,
+        "d19388150b5334ad21e5a0ae3fddfab70cddd468c8f35c34d891b1099e0710be",
         null,
         null
       ],
       [
-        "v33-part-3-3.spz",
+        "room-v39-part-3-g3.spz",
         3,
-        153991,
-        "f280270704176c5f95378be500eacebfdd27e404894bcf8ace2e97f2207cdcc8",
+        147881,
+        "f6d2e9977073f8043fb5974c482d1808f8b09902cbd5a5d50bb9a922d32783be",
+        null,
+        null
+      ],
+      [
+        "room-v39-part-4-g2.spz",
+        2,
+        157,
+        "ce4afed6ba4ffdcd05650d928e141242190d35c378112a2293e13de6c41bbc97",
+        null,
+        null
+      ],
+      [
+        "room-v39-part-4-g3.spz",
+        3,
+        99349,
+        "2b740cce7bebbeceb39139035fe96ecbecfaf529d5ae81a2a7313456d591f858",
         null,
         null
       ],
@@ -239,7 +271,8 @@
     "Solstice 42 restores the cloud opening, removes automatic Hand, unifies scan presentation and refines the countdown. The core, shared audio buffer and six model defaults remain on 38m settings.",
     "Solstice 43 resolves the opening cloud into the resident face before scene selection. The core, shared audio buffer and six model defaults remain on 38m settings.",
     "Solstice 44 rotates J and K, revises midnight lighting and separates music and test controls. The core, shared audio buffer and six model defaults remain on 38m settings.",
-    "Device audio supports continuous isolated playback and a rolling system buffer. The director honors the base shot after a long arrival."
+    "Device audio supports continuous isolated playback and a rolling system buffer. The director honors the base shot after a long arrival.",
+    "Full player uses all V39 additive groups and alternates the two resident face scans across peels. Timed reveals and scene crossings use musical landmarks."
   ],
   "parent_bridge_sha256": "bc9d2f83fc9eef9b1e20c204dd9888d1b8391e34d547f08dee6a3bcaf92fcb2a",
   "parent_cheese1_sha256": "b711aa42a23f4e7569f913632db17ff487b0646525e1283836a3f202dd047c4e",
@@ -357,7 +390,7 @@
     {
       "path": "engine/composition.js",
       "scope": "current-source-reference",
-      "sha256": "6e16837be17598ea5401e138bb20dfc5ae94083ea9df4e33b5ffeb0813d32708",
+      "sha256": "10cf6ad85d2edeb7188595dab3f246cdb000ea587ddff4d3c367ee700c9ab1d6",
       "url": "engine/composition.js?v=device1"
     },
     {
@@ -393,8 +426,8 @@
     {
       "path": "engine/geometry-director.js",
       "scope": "static-route-graph",
-      "sha256": "1dcac0dec952596c18959a4926d5739752a2e6552030093ca9e786bc9d891f96",
-      "url": "engine/geometry-director.js?v=solstice44"
+      "sha256": "480583cba5dcc40e9a10b4fa16153df8d81e9e91c0357a383da3018f3b0d3f02",
+      "url": "engine/geometry-director.js?v=director1"
     },
     {
       "path": "engine/geometry-kernel.js",
@@ -453,14 +486,14 @@
     {
       "path": "engine/r1-identity.js",
       "scope": "static-route-graph",
-      "sha256": "f40b1281bc175639ee1f69bf789bfe1701b0ea41241cbc86c90cd4625787c2a7",
-      "url": "engine/r1-identity.js?v=solstice44"
+      "sha256": "1c802662c27b37cdcd717eb39cb8a130f1894b605af1361cd069764e70471428",
+      "url": "engine/r1-identity.js?v=director1"
     },
     {
       "path": "engine/r1-presentation.js",
       "scope": "static-route-graph",
-      "sha256": "1713f5a9378590bda8a35e2bbf34e0c9a63f251cf3cd0da750561757cb6491c4",
-      "url": "engine/r1-presentation.js?v=solstice44"
+      "sha256": "ae82b06b00a06442b23ae4767840fe3be746bb8f633f25abd9e550ad8e4f1c41",
+      "url": "engine/r1-presentation.js?v=director1"
     },
     {
       "path": "engine/review-next1-download.js",
@@ -477,20 +510,20 @@
     {
       "path": "engine/scene-mix.js",
       "scope": "static-route-graph",
-      "sha256": "1c625445bb121e6be1eed8ba2a92f068b006e86bcd85b4811f6b8b17cb7f8dc5",
-      "url": "engine/scene-mix.js?v=solstice44"
+      "sha256": "fdb0cc249e19b42280f46c3263da81348bcb48a13a1396c65c31282aeef0aa5f",
+      "url": "engine/scene-mix.js?v=director1"
     },
     {
       "path": "engine/scene.js",
       "scope": "current-source-reference",
-      "sha256": "7d4a6dc4f351dea0b30cf1b9714fa559b8be575f3bceef8b871a0a7438762d09",
+      "sha256": "d30319df0e663abfe788d1a63288e64cba4ef186b08f59b4767dd1a9ef1b6dde",
       "url": "engine/scene.js?v=device1"
     },
     {
       "path": "engine/shaders.js",
       "scope": "current-source-reference",
-      "sha256": "d01780f028f0249555d036cc39282720b88747f08c4de7dc56a7a475f4a61a1f",
-      "url": "engine/shaders.js?v=solstice41"
+      "sha256": "f857462a020e6b48c200be03967370f04e06db1acc6171bff2c0102d257f659c",
+      "url": "engine/shaders.js?v=director1"
     },
     {
       "path": "engine/solo-route.js",
@@ -501,8 +534,8 @@
     {
       "path": "engine/sorter.js",
       "scope": "static-route-graph",
-      "sha256": "2b0743965798afcac6b2b9a70d386b021584476d58304beb8fc180f63fcf4303",
-      "url": "engine/sorter.js?v=r5-c192223b8490"
+      "sha256": "4d041502df3526d33eb0b7e3d886b0ac2c7003700339dd7e960e1a6553cb53d4",
+      "url": "engine/sorter.js?v=director1"
     },
     {
       "path": "engine/visual-test.js",
@@ -633,8 +666,8 @@
     {
       "path": "r1-worker.js",
       "scope": "static-route-graph",
-      "sha256": "1c2019e1d1051280f3285e992a1e9b3e79c8f49117901fea181ec367d0f09b8e",
-      "url": "r1-worker.js?v=solstice44"
+      "sha256": "2ab1ba19aa9e116cacde6853e5f7d3cc4c9815e0bb5087d490d1f31ec157d523",
+      "url": "r1-worker.js?v=director1"
     },
     {
       "path": "rhythm-worker.js",
@@ -651,7 +684,7 @@
     {
       "path": "source.html",
       "scope": "current-response-reference",
-      "sha256": "e60caabc7c09a418cde1943daf697e238e7a2bb8f62e3dd0ab78d860c1183cae",
+      "sha256": "82fbd4aa85844c80831b4faf2e309f93386da73b853e9afe30bde16b65c489a5",
       "url": "source.html?v=device1"
     },
     {
@@ -1707,7 +1740,7 @@
     {
       "path": "tests/classic.test.mjs",
       "scope": "current-source-reference",
-      "sha256": "d1a8ca01b9830f9b91532627f9bd49c426e84e41ac0bd7b1318b2d6ea99c6b63",
+      "sha256": "a4738cc1b22e185246708a5c8523b2b12450398b9115c29cc8b535d6d905970b",
       "url": "tests/classic.test.mjs?v=device1"
     },
     {
@@ -1781,14 +1814,44 @@
       "scope": "current-source-reference",
       "sha256": "ad83407068d3cfff5ab6baa6d0aba7af3fdca7618110a6a3f32dcf411376b3bd",
       "url": "tools/verify-device-audio.cjs?v=device1"
+    },
+    {
+      "path": "tools/verify-room-peel.cjs",
+      "scope": "current-source-reference",
+      "sha256": "733b23c7ecf2677587a217c5efc1a009ec1fcdb6e62cd9d0df5ad4955bf896dd",
+      "url": "tools/verify-room-peel.cjs?v=director1"
+    },
+    {
+      "path": "tests/director-reveal.test.mjs",
+      "scope": "current-source-reference",
+      "sha256": "226e87923cd03a1a35084d87fab50df0962fea083763f089edf97c6cd86b375c",
+      "url": "tests/director-reveal.test.mjs?v=director1"
+    },
+    {
+      "path": "assets/manifest-room-v39-main.json",
+      "url": "assets/manifest-room-v39-main.json?v=8da1b8c8a187",
+      "scope": "reference",
+      "sha256": "8da1b8c8a18795dbc163ed5d18cedf22618adc0f81e52e8ab08b8c08b505ce64"
+    },
+    {
+      "path": "assets/head-j-manifest.json",
+      "url": "assets/head-j-manifest.json?v=64782acd2eda",
+      "scope": "reference",
+      "sha256": "64782acd2edabac5125728081687085582b91de1a5a2521a17ec5803e009d3b9"
+    },
+    {
+      "path": "assets/head-k-manifest.json",
+      "url": "assets/head-k-manifest.json?v=ded9cad601c7",
+      "scope": "reference",
+      "sha256": "ded9cad601c7f94adf99a2fa1bf00701dcb67154f8b93eb79830af32111f2d18"
     }
   ],
   "routeBuild": "root",
   "runtimePins": {
     "buildEvidenceScriptURL": "/splat/build-evidence.js?v=solstice40",
-    "geometryCacheEpoch": "solstice44",
+    "geometryCacheEpoch": "director1",
     "sceneModuleURL": "/splat/engine/scene.js?v=device1",
-    "workerURL": "/splat/r1-worker.js?v=solstice44"
+    "workerURL": "/splat/r1-worker.js?v=director1"
   },
   "soloInventory": {
     "ball": {
@@ -1822,10 +1885,10 @@
     "facej": {
       "head": [
         [
-          "maverick-head.spz",
+          "head-j.spz",
           0,
-          116112,
-          "9aa8033da41495076553a4509978b34fb6641838d52987c66db360cc8c6cbdaf",
+          151055,
+          "1844f5157b63b1db970bdbcabf15e474273fa8832f34a799bcc7ac940de5dc37",
           null,
           null
         ]
@@ -1859,6 +1922,20 @@
           "454ae5fde0722c0cb2e1903c981f685f5cba1f32bae23e67700b52a1c458c960"
         ]
       ],
+      "room": []
+    },
+    "facek": {
+      "head": [
+        [
+          "head-k.spz",
+          0,
+          68379,
+          "4af3c019becb26baf82d47816467c542ddd5fbd1f193ee37a90a0cdb1c0ededf",
+          null,
+          null
+        ]
+      ],
+      "objects": [],
       "room": []
     }
   },

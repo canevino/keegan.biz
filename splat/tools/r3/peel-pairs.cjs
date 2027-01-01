@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),{readFileSync}=require('node:fs'),{join}=require('node:path');
 const read=n=>readFileSync(join(__dirname,'../../engine',n),'utf8');
 const s=read('sorter.js'),d=read('geometry-director.js');
-const p0=s.indexOf('function peelPairProof'),p1=s.indexOf('function sort(m)'),q0=d.indexOf('export const peelNeutral='),q1=d.indexOf('export function createPeelMotion',q0);
+const p0=s.indexOf('function peelPairProof'),p1=s.indexOf('function sort('),q0=d.indexOf('export const peelNeutral='),q1=d.indexOf('export function createPeelMotion',q0);
 assert(p0>=0&&p1>p0&&q0>=0&&q1>q0);
 const proof=new Function(s.slice(p0,p1)+'\nreturn peelPairProof;')();
 const api=new Function(d.slice(q0,q1).replace(/\bexport /g,'')+'\nreturn {peelNeutral,peelRequest,verifyPeelProof};')();

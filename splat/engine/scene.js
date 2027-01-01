@@ -7,8 +7,8 @@ import {rootRenderProfile,rootRenderCap,renderLoadMode,setRenderLoadMode} from '
 import {densityEnabled,densitySourceId,densityStamp,densityGains} from './object-density-study.js?v=solstice22';
 import {naturalHeadGrade,guidedRoomAdditive,calmCapturedGrade} from './head-pigment-policy.js?v=solstice34';
 import {guidedParticleStep,particleShape,particleCamera,particleSortMatch,particleSortDemand,particleSortInterval,particleResizeMatch,captureParticleBackbuffer,restoreParticleBackbuffer} from './guided-particle-study.js?v=r5-5451504bf16b';
-import {inventory,inspectIds,sameOwner} from './r1-presentation.js?v=solstice44';
-import './r1-identity.js?v=solstice44';
+import {inventory,inspectIds,sameOwner} from './r1-presentation.js?v=director1';
+import './r1-identity.js?v=director1';
 import {V33,V39,selectRoomManifest,verifiedRoomFiles,roomReceiptMatch} from './review-next1-room-ab.js?v=solstice16';
 import {capturedRoomLighting,capturedRoomDaylight} from './captured-room-lighting.js?v=solstice23';
 import {rootV39Selection,verifyRootV39Load} from './root-v39-study.js?v=solstice16';
@@ -16,18 +16,18 @@ import {rootV39Selection,verifyRootV39Load} from './root-v39-study.js?v=solstice
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 import {unlockTest,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope} from './visual-test.js?v=solstice34';
-import {createCompositionDirector,createVisualTransport,chooseOpeningSubject,tapestryVisualSource} from './composition.js?v=device1';
+import {createCompositionDirector,createVisualTransport,passageMusicPace,chooseOpeningSubject,tapestryVisualSource} from './composition.js?v=device1';
 import {createEffects} from './effects.js?v=solstice34';
 import {createRootDirectionalMosh} from './root-directional-mosh.js?v=solstice22';
 import {rootDirectionalEnabled,ROOT_DIRECTIONAL_STEP,rootDirectionalSource} from './root-directional-gate.js?v=solstice22';
-import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=solstice41';
+import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=director1';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
 import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './policy.js?v=solstice34';
 import {faces,activeFace,selectResidentFace,validateSceneManifest} from './faces-jk.js?v=solstice44';
-import {createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './scene-mix.js?v=solstice44';
+import {createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './scene-mix.js?v=director1';
 import {createPassagePlan,openingHeadView} from './routes.js?v=solstice44';
 import {createCloudGuard} from './cloud-guard.js?v=84.54.3';
-import {createGeometryDirector,createMaterialDirector,neutralGeometry,peelNeutral,peelRequest,verifyPeelProof,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=solstice44';
+import {createGeometryDirector,createMaterialDirector,neutralGeometry,peelNeutral,peelRequest,verifyPeelProof,fitGeometry,constrainPortrait,constrainPortraitCopies} from './geometry-director.js?v=director1';
 import {createMusicScore} from './music-score.js?v=solstice30';
 import {createChoreography,effectAffinity,swellPalette} from './choreography.js?v=solstice30';
 import {createDirector,smoothScene} from './director.js?v=84.54.3';
@@ -99,8 +99,11 @@ if(solo){
 }
 // Persistent passage scheduler state (shared by guided and automatic playback).
 let nextSurfaceAt=45,lastSurface="",lastPulseBeat=-Infinity;let passageSerial=0,lastAutomaticPassage="";
+// The complete V39 scan includes the entrance, kitchen, sofa and lamp repairs.
+ // Keep the comparison routes on their separately pinned worker and source.
+const fullRoom=!solo&&faces.length===2&&!rootV39.enabled;
 const pairedFaces=!solo&&faces.length===2&&(!test||params.get('test')===''&&!params.has('face')&&!rootV39.enabled&&!rootDirectionalStudy);
-let faceIndex=pairedFaces?faces.indexOf(activeFace):0,faceVisibleTime=0,faceTurn=0,faceChanges=0;
+let faceIndex=pairedFaces?faces.indexOf(activeFace):0,faceVisibleTime=0,faceChanges=0;
 function selectFaceMap(identity){
  const root=inventory(identity);
  return pairedFaces?{map:root.maps[faceIndex],banks:root.maps}:{map:root};
@@ -108,24 +111,16 @@ function selectFaceMap(identity){
 function rotateFace(dt){
  if(!pairedFaces||testRun||!activeLoad||!ready||introActive||paused||reduce||!masterAuto||passage||passageRecovery||festivalNormalOwner!=null)return;
  const onstage=sceneMix[3]>.8&&presentedFade[0]<.2&&sortedSubjects.headPrimary>0&&!masterPlan?.material;
- if(onstage&&!faceTurn)faceVisibleTime+=dt;
+ if(onstage)faceVisibleTime+=dt;
+ // Rotate only behind a fully concealed subject. An independent dissolve
+ // can interrupt the director's peel, camera move or material hold.
  const concealed=sceneMix[3]<.001||presentedFade[0]>.998;
- const free=!sceneState.changing&&!peelHold&&geometry.peel<.0001&&residentPeel().peel<.0001&&ensemble.strength<.01&&celestial.amount<.01;
- if(!faceTurn&&free&&onstage&&faceVisibleTime>=(faceChanges?25:6))faceTurn=.001;
- if(!faceTurn&&!(free&&concealed&&faceVisibleTime>4))return;
- const old=faceTurn;
- if(faceTurn&&(faceTurn<1.6||frameCurrent()))faceTurn+=dt;
- if(!faceTurn||old<1.6&&faceTurn>=1.6){
-  retireSort();faceIndex=1-faceIndex;selectResidentFace(faceIndex);
-  headPointCount=activeFace.count;faceVisibleTime=0;faceChanges++;
-  activeLoad=Object.freeze({...activeLoad,map:activeLoad.banks[faceIndex]});
-  historyValid=false;laneHistoryValid=false;effects?.reset();frameDirty=true;
- }
- if(faceTurn){
-  const weight=easeSine(Math.min(faceTurn,3.2-faceTurn)/1.5);
-  geometry.headShape=Math.max(geometry.headShape,weight);
-  if(faceTurn>=3.2)faceTurn=0;
- }
+ if(!concealed||faceVisibleTime<=4||sceneState.changing||peelHold||geometry.peel>.0001||
+    residentPeel().peel>.0001||ensemble.strength>=.01||celestial.amount>=.01)return;
+ retireSort();faceIndex=1-faceIndex;selectResidentFace(faceIndex);
+ headPointCount=activeFace.count;faceVisibleTime=0;faceChanges++;
+ activeLoad=Object.freeze({...activeLoad,map:activeLoad.banks[faceIndex]});
+ historyValid=false;laneHistoryValid=false;effects?.reset();frameDirty=true;
 }
 const requestedScene=!solo&&test&&['head','room','portrait','interior'].includes(params.get('scene'))?params.get('scene'):'auto';const sceneMixer=createSceneMix(solo?'head':requestedScene),musicScore=createMusicScore();let sceneState=sceneMixer.update(0),sceneKind=sceneState.kind,sceneMix=sceneState.values,sceneLoading=false,sceneEpoch=0;let subjectPose=headPose(0,sceneMix),poseClock=0,poseRelease=null;const isHead=()=>sceneKind!=='room';$("sceneChoice").value=requestedScene;for(const opt of $("sceneChoice").options)if(sceneLabels[opt.value])opt.textContent=sceneLabels[opt.value];for(const f of faces)$("faceLibrary").add(new Option(f.label,f.id));$("faceLibrary").value=activeFace.id;$("faceLibraryLabel").hidden=!test||!!solo||faces.length<2;$("faceLibrary").onchange=()=>{const url=new URL(location.href);url.searchParams.set('face',$("faceLibrary").value);location.href=url.href;};let musicStory={energy:0,space:0,color:0,light:0,strand:0,register:0,bass:0,texture:0,voice:0,harmony:0,anticipation:0,accent:[0,0,0],role:'waiting'};
 let editor=test;let manualMode=false;
@@ -140,7 +135,7 @@ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 const normalize=v=>{const d=Math.hypot(...v)||1;return v.map(x=>x/d)};
 const mix3=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
 let gl,worker,ready=false,failed=false,sortPending=false,sortDiscard=false,sortDirty=true,sortSeq=0,sortSnapshot=null;
-let program,postProgram,postVao,sceneTarget,historyTargets,historyIndex=0,vao,idBuffer,texWidth=2048,texHeight=0,texs=[],total=0,visible=0,coverage=1;
+let program,postProgram,postVao,sceneTarget,historyTargets,historyIndex=0,vao,idBuffer,texWidth=2048,texHeight=0,texs=[],total=0,visible=0,coverage=1,repairCoverage=1;
 let geometryWatchdog=0;let sortRestarts=0,sortFailures=0,sortRestarting=false,sortRestartDeadline=0,geometryFiles=null;let sortMs=0,fpsWindowStart=performance.now(),fpsWindowDraws=0,fpsWorstGap=0,lastFpsDraw=0;let lastSort=0,lastDraw=0,lastFrame=performance.now(),lastReport=0,phase=0,frameMean=16.7,resScale=1,budget=700000;
 let frameDirty=true,lastVisualKey='',noticeTimer,drawCount=0,reportTime=performance.now();
 const ranges=['motion','dissolve','color','glow','speed'];$('filaments').oninput=()=>{$('filamentsOut').value=$('filaments').value;frameDirty=true;};
@@ -800,17 +795,17 @@ function effectiveMotion(){return clamp(Number($('motion').value)/100*(visual?.n
 // A restarted sorter decodes the same ordered manifest. Existing GPU data and audio stay resident.
 let loadSerial=0,residentGeometry=null,activeLoad=null;
 function startGeometryWorker(epoch,recovering){
- const serial=++loadSerial,variant=rootV39.enabled?'v39':'v33';
+ const serial=++loadSerial,variant=fullRoom||rootV39.enabled?'v39':'v33';
  const identity=SplatR1.identity(geometryFiles,epoch,serial,variant,document.baseURI);
  activeLoad=null;let accepted=false;
- const workerPath=rootV39.enabled?'review-next1-room-load-worker.js?v=r5-c192223b8490':'r1-worker.js?v=solstice44';const workerURL=new URL(workerPath,document.baseURI).href;const w=new Worker(workerURL);worker=w;clearTimeout(geometryWatchdog);
+ const workerPath=rootV39.enabled?'review-next1-room-load-worker.js?v=r5-c192223b8490':'r1-worker.js?v=director1';const workerURL=new URL(workerPath,document.baseURI).href;const w=new Worker(workerURL);worker=w;clearTimeout(geometryWatchdog);
  const current=()=>epoch===sceneEpoch&&worker===w&&!failed;
  const onFailure=error=>{if(!current())return;if(ready){if(recovering){clearTimeout(geometryWatchdog);w.terminate();worker=null;sortRestartDeadline=performance.now()+Math.min(8000,1000*2**sortFailures);}else recoverSorter(performance.now());}else fail(error);};
  const arm=()=>{clearTimeout(geometryWatchdog);geometryWatchdog=setTimeout(()=>onFailure('Geometry download or decoding timed out.'),120000);};arm();
  w.onerror=e=>onFailure('Geometry worker: '+(e.message||'unknown error'));
  w.onmessageerror=()=>onFailure('Geometry worker message could not be decoded.');
  w.onmessage=e=>{if(!current()||e.currentTarget!==w||loadSerial!==serial)return;try{const m=e.data;
-  if(rootV39.enabled&&m.type==='download'&&Number.isFinite(m.loaded)&&m.loaded>0){arm();if(recovering)sortRestartDeadline=performance.now()+120000;}
+  if((fullRoom||rootV39.enabled)&&m.type==='download'&&Number.isFinite(m.loaded)&&m.loaded>0){arm();if(recovering)sortRestartDeadline=performance.now()+120000;}
   if(m.type==='progress'){arm();if(recovering)sortRestartDeadline=performance.now()+120000;if(!recovering){$('progress').value=m.value;$('loadText').textContent=m.text;}}
   if(m.type==='data'){
    if(accepted||m.n!==identity.total||!SplatR1.verifyLoadReceipt(identity,m.receipt)||!SplatR1.verifyWorkerRuntime(m.receipt,workerURL))throw Error('Unverified decoded geometry');
@@ -886,8 +881,10 @@ function requestSort(now,b){
  const wideView=!!audit?.fullSource||celestial.amount>.002||!!passage||sceneState.changing||introActive&&isHead()||(!isHead()&&!introActive&&(!!stunt||(openingAge>=nextStunt-4))&&orbitMix<.35);
  lastSortWide=wideView;const lead=clamp(sortMs/1000*.55,.10,.65);
  const sortingMix=sceneMix.slice();const targetLayout=layouts[sceneState.targetKind]||layouts.head,prewarmLayout=!passage&&sceneState.changing&&targetLayout[1]>.05,prewarmLayoutHead=!passage&&sceneState.changing&&targetLayout[3]>.05;if(passage?.plan.prewarm||prewarmLayout)sortingMix[1]=Math.max(.004,sortingMix[1]);if(passage?.plan.prewarmHead||prewarmLayoutHead)sortingMix[3]=Math.max(.004,sortingMix[3]);if(passage)sortPassageId=passage.id;else sortPassageId=0;
- const oldPeel=residentPeel(),closing=!!peelHold&&(peelHold.attempts>=6||now-peelHold.since>=2000),peelTuple=sceneMix[3]<.003?peelNeutral:paused?oldPeel:peelRequest(oldPeel,closing?peelNeutral:geometry,Math.max(.016,Math.min(.2,(now-(residentTicket?.at??now))/1000)));const peelTarget=closing||peelTuple.peelStyle!==geometry.peelStyle?peelTuple.peel:Math.max(peelTuple.peel,geometry.peel);
- requestTicket=Object.freeze({...sortOwner(),seq:sortSeq+1,limit:requestBudget,peelTuple,...(guidedParticleStep(testState?.step)&&!introActive&&!passage&&!passageRecovery?{particleShape:geometry.headShape}:{}),
+ // Include worker time. Measuring from the last upload only gave a busy
+ // renderer one frame of movement per sort, so it could miss the reveal.
+ const oldPeel=residentPeel(),closing=!!peelHold&&(peelHold.attempts>=6||now-peelHold.since>=2000),peelTuple=sceneMix[3]<.003?peelNeutral:paused?oldPeel:peelRequest(oldPeel,closing?peelNeutral:geometry,Math.max(.016,Math.min(.2,(now-(residentTicket?.requestedAt??now))/1000)));const peelTarget=closing||peelTuple.peelStyle!==geometry.peelStyle?peelTuple.peel:Math.max(peelTuple.peel,geometry.peel);
+ requestTicket=Object.freeze({...sortOwner(),seq:sortSeq+1,requestedAt:now,limit:requestBudget,peelTuple,...(guidedParticleStep(testState?.step)&&!introActive&&!passage&&!passageRecovery?{particleShape:geometry.headShape}:{}),
   copies:ensemble.slots.map(c=>c.opacity>.002),pile:ensemble.pile>.002,
   props:Object.fromEntries(objectFrame.slots.filter(s=>s.opacity>.002).map(s=>[s.slot,s.group])),propPoses:Object.fromEntries(objectFrame.slots.filter(s=>s.opacity>.002).map(s=>[s.slot,s.poseId])),...(objectDensityStudy?{densityObject:densityStamp(objectFrame,densitySourceId(testState?.step,solo))}:{})});
  try{worker.postMessage({type:'sort',faceIndex,guidedParticleSort:particleSortActive,objects:objectFrame.slots,objectHeadFade:objectFrame.headFade,sceneMix:sortingMix,headOffset:subjectPose.offset,headRotation:subjectPose.rotation,headCopies:ensemble.slots,pile:ensemble.pile||0,pileFill:ensemble.pileFill||0,pileSpread:ensemble.pileSpread||0,celestial:celestial.values,celestialMotion:celestial.motion,geometry:{...geometry,...peelTuple,peelTarget},roomWarpAmount:roomWarpAmount(),wideView,arrival:introActive||starterBridgeAge>0&&openingSubject!=='abstract',roomOffset:presentedRoomOffset(),surfaceClip:presentedSurfaceClip(),prewarmRoom:!!passage?.plan.prewarm||prewarmLayout,prewarmHead:!!passage?.plan.prewarmHead||prewarmLayoutHead,seq:++sortSeq,eye:camera.eye.map((v,i)=>v+camera.velocity[i]*(passage||introActive?0:lead)),...b,tanX,tanY,budget:requestBudget,auditLayers:!!audit,windowBacking:!audit&&$('lighting').checked&&fxValue('glow')>.001,mask:audit?Array.from({length:10},(_,i)=>audit.layerGroups.includes(i)):[true,$('exterior').checked,$('captured').checked,$('backing').checked,false,false,$('lighting').checked,$('lighting').checked,$('lighting').checked,$('lighting').checked],repair:introActive&&introTime>5.5?Math.max(.015,repairAmount()):repairAmount(),clean:$('clean').checked,shape:visual?.shape||0,spin:visual?.spin||0,ring:visual?.ring||0,ribbon:visual?.ribbon||0,phase});}catch(err){console.warn(err);recoverSorter(now);}
@@ -912,7 +909,7 @@ function uploadSort(m){if(!sortPending||m.seq!==sortSeq)return;const now=perform
  if(!m.visible){sortDirty=true;emptySorts++;if(emptySorts>=3&&(!intentional||emptySorts>=8&&!passage&&!passageRecovery)&&autoView()&&now>=viewRecoverUntil){recoverView(now);emptySorts=0;}return;}if(!(m.ids instanceof Uint32Array)||m.ids.length!==m.visible)throw Error('Invalid index receipt');
  uploadIds(m.ids);
  emptySorts=0;sortFailures=0;lastLayerReport=m.layerReport||null;sortedSubjects={...verified,head:m.headVisible||0,room:m.roomVisible||0,repair:m.repairVisible||0,lights:m.lightVisible||0,copies:m.copyVisible||0,objects:m.objectVisible||0,objectSlots:m.objectSlots||[0,0,0,0],objectSlotGroups:m.objectSlotGroups||[0,0,0,0],peelPrepared:m.peelPrepared||0,peelBase:m.peelBaseVisible||0,peelCore:m.peelCoreVisible||0};residentTicket=Object.freeze({...requestTicket,buffer:idBuffer,count:m.visible,at:now});frameTicket=null;if(peelHold&&peelHold.attempts<6&&now-peelHold.since<2000)peelHold=null;
- visible=m.visible;coverage=m.coverage||1;frameDirty=true;presentedObjectSamples={counts:sortedSubjects.objectSlots,groups:sortedSubjects.objectSlotGroups};if(!$('loading').hidden){$('loading').hidden=true;notice('');}}
+ visible=m.visible;coverage=m.coverage||1;repairCoverage=fullRoom?m.repairCoverage??1:1;frameDirty=true;presentedObjectSamples={counts:sortedSubjects.objectSlots,groups:sortedSubjects.objectSlotGroups};if(!$('loading').hidden){$('loading').hidden=true;notice('');}}
 function drawSplats(start,count){ if(count<=0) return; gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER,idBuffer); gl.vertexAttribIPointer(0,1,gl.UNSIGNED_INT,4,start*4); gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,count); }
 // Small asynchronous readback of the final rendered image. No full-resolution
 // readback, and never override manual tests or an authored blackout.
@@ -957,7 +954,7 @@ function draw(now,b,bands,travelPulse){if(temporalExitPending){historyValid=fals
   gl.enable(gl.BLEND);const pal=paletteNow(phase,Number($('color').value)/100); const bg=pal.bg; gl.bindFramebuffer(gl.FRAMEBUFFER,sceneTarget.fb);gl.drawBuffers(subjectFx.active?[gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]:[gl.COLOR_ATTACHMENT0]);gl.clearBufferfv(gl.COLOR,0,new Float32Array([bg[0],bg[1],bg[2],1]));if(subjectFx.active)gl.clearBufferfv(gl.COLOR,1,new Float32Array([0,0,0,0])); if(!visible){gl.bindFramebuffer(gl.FRAMEBUFFER,null);return;}
   const focal=[cv.height/(2*Math.tan(camera.fov*Math.PI/360)),cv.height/(2*Math.tan(camera.fov*Math.PI/360))];
   activeLightFrame=lightFrame(lightingLook.spatial,pal,{color:fxValue('color'),level:fxValue('glow'),accent:paused||reduce||introActive?[0,0,0]:lightAudio,impact:paused||reduce||introActive?0:lightingLook.accent,geometry,warpAmount:roomWarpAmount(),phase,enabled:$('lighting').checked,screenSpill:passageScreenSpill,neutral:introActive||!!testState?.step.inspect||!!testState?.step.lightOnly});
-  gl.useProgram(program); uniforms(program,b,focal);uploadLightFrame(program);gl.uniform1f(u(program,'rawMix'),rawAmount());gl.uniform1f(u(program,'repairMix'),repairAmount());
+  gl.useProgram(program); uniforms(program,b,focal);uploadLightFrame(program);gl.uniform1f(u(program,'rawMix'),rawAmount());gl.uniform1f(u(program,'repairMix'),repairAmount());gl.uniform1f(u(program,'repairCoverage'),repairCoverage);
   const peelDraw=residentPeel();gl.uniform1f(u(program,'peelStyle'),peelDraw.peelStyle);
   const renderedPeel=peelDraw.peel;gl.uniform1f(u(program,'peelRelease'),peelDraw.peelRelease);
   gl.uniform4f(u(program,'fixtureHits'),musicStory.accent[0],musicStory.accent[1],musicStory.accent[2],musicStory.harmony*.50+musicStory.voice*.25);gl.uniform1f(u(program,'arrivalRepairGate'),arrivalRepairGate());gl.uniform1f(u(program,'filamentAmount'),introActive||testState?.step.openingDemo?0:filamentMix);gl.uniform1f(u(program,'filamentBeat'),musicStory.strand);gl.uniform1f(u(program,'isolate'),isolateAmount());gl.uniform1f(u(program,'roomDark'),testState?.step.lightOnly?.86:roomDarkness());gl.uniform1f(u(program,'roomRecolor'),testState?.step.lightOnly?0:manualMode?Number($('recolor').value)/100:clamp(Math.max(Number($('recolor').value)/100,.25+.65*intent.room+.22*(visual.arch?.[1]||0)))*openingColor());gl.uniform4fv(u(program,'roomArt'),testState?.step.lightOnly?[0,0,0,0]:visual.arch||[0,0,0,0]);gl.uniform2fv(u(program,'architecture'),geometry.architecture);gl.uniform1f(u(program,'roomWarpAmount'),roomWarpAmount());
@@ -1007,7 +1004,7 @@ function directedGeometry(plan){
  const peeling=plan.family==='peel';
  return {mode:peeling?8:plan.variant,target:peeling?'head':plan.target,region:plan.region,
    musical:!peeling,sign:plan.sign,axis:plan.axis,progress:plan.progress,fullPeel:peeling&&plan.full,
-   vanishPeel:peeling&&plan.variant==='detach',peelStyle:({slices:1,detach:2,strata:3,embers:4})[plan.variant]||0};
+   vanishPeel:peeling&&(pairedFaces||plan.variant==='detach'),peelStyle:({slices:1,detach:2,strata:3,embers:4})[plan.variant]||0};
 }
 function createDrift(){
  let age=0,source=null;
@@ -1120,10 +1117,10 @@ function loop(now){
     masterMix=masterDirector.controls(audibleElapsed);
     if(masterPlan&&masterPlan.id!==lastDirected){
       lastDirected=masterPlan.id;
-      if(masterPlan.family==='subject'){if(sceneKind!==masterPlan.subject)sceneMixer.request(masterPlan.subject);}
-      else if(masterPlan.family==='object'){const target=masterPlan.target==='room'?'room':'head';if(sceneKind!==target)sceneMixer.request(target);}
+      if(masterPlan.family==='subject'){if(sceneKind!==masterPlan.subject)sceneMixer.request(masterPlan.subject,masterPlan.transitionSeconds);}
+      else if(masterPlan.family==='object'){const target=masterPlan.target==='room'?'room':'head';if(sceneKind!==target)sceneMixer.request(target,masterPlan.transitionSeconds);}
       else if(masterPlan.family==='spatial'){
-        if(layouts[masterPlan.variant])sceneMixer.request(masterPlan.variant);
+        if(layouts[masterPlan.variant])sceneMixer.request(masterPlan.variant,masterPlan.transitionSeconds);
         else {startPassage(masterPlan.variant,masterPlan.side,true,masterPlan.id);if(!passage){masterDirector.reject(masterPlan.id);masterPlan=null;masterMix=masterDirector.controls(0);}}
       }
     }
@@ -1222,7 +1219,7 @@ function loop(now){
         nextPassageAt=openingAge+(chosen==='window'||chosen==='nested'?58:46)+Math.random()*(42+36*(1-musicGate));
       }else nextPassageAt=openingAge+10+Math.random()*14;
     }
-    if(!passage){const view=headView(headClock,sceneKind,sceneMix[2],cameraMood.drive,subjectPose,geometry,{...Object.fromEntries(Object.keys(intent.route).map(k=>[k,(cameraMood['route_'+k]||0)*cameraFreedom*masterGain('camera')])),direction:firstArcSign,shot:free&&sceneKind!=='interior'?portraitShots.update(cameraClockDt,{energy:cameraMood.energy,drive:cameraMood.drive,atmospheric:artProfile.atmospheric,texture:musicStory.texture,portrait:sceneKind==='portrait',arrival:first}):null,portraitOnly:first||!!sampleStep&&sampleStep.scene==='head'&&!sampleStep.cloud},sceneMix[0]);
+    if(!passage){const view=headView(headClock,sceneKind,sceneMix[2],cameraMood.drive,subjectPose,geometry,{...Object.fromEntries(Object.keys(intent.route).map(k=>[k,(cameraMood['route_'+k]||0)*cameraFreedom*masterGain('camera')])),direction:firstArcSign,peelProgress:masterPlan?.family==='peel'?masterPlan.progress:null,shot:free&&sceneKind!=='interior'?portraitShots.update(cameraClockDt,{energy:cameraMood.energy,drive:cameraMood.drive,atmospheric:artProfile.atmospheric,texture:musicStory.texture,portrait:sceneKind==='portrait',arrival:first}):null,portraitOnly:first||!!sampleStep&&sampleStep.scene==='head'&&!sampleStep.cloud},sceneMix[0]);
       let aim=view.aim;camera.target=view.eye;
       if(celestial.values[0]>.002&&sceneKind==='head'){
         const away=normalize(sub(view.eye,view.aim)),a=celestial.values[0];
@@ -1348,7 +1345,7 @@ function loop(now){
     else {const materialReceipt=materials?.show(eligibleMaterial,cv,visualSource);masterDirector.observeModel(materialReceipt,frameCurrent());}}
    if(introActive)introPresented=true;drawCount++;fpsWindowDraws++;if(lastFpsDraw)fpsWorstGap=Math.max(fpsWorstGap,now-lastFpsDraw);lastFpsDraw=now;}}catch(e){fail(e);return;} }
   if(now-fpsWindowStart>=1000){if($('lightStatus'))$('lightStatus').textContent=`Lighting: ${$('lighting').checked?(sceneMix[1]>.5?lightingLook.spatial.roomName:lightingLook.spatial.headName):'off (captured color)'}`;const span=now-fpsWindowStart;$('fpsReadout').textContent=`${Math.round(fpsWindowDraws*1000/span)} fps · ${Math.round(fpsWorstGap)} ms max gap${active||moving?"":" · idle"}`;fpsWindowStart=now;fpsWindowDraws=0;fpsWorstGap=0;if(!active)lastFpsDraw=0;}
-  if(now-lastReport>1800){window.splatBuildEvidence?.state?.({ms:now,ready,failed,face:activeFace.id,faceChanges,faceTurn,introActive,introTime,openingSubject,openingAge,publicCloudOpening,starterBridgeAge,openingBridgeProof,openingBridgeWait,sceneKind,subject:masterPlan?.subject||null,family:masterPlan?.family||null,variant:masterPlan?.variant||null,sceneMix:sceneMix.slice(),visible,sortedSubjects:{...sortedSubjects},objectSlots:objectFrame.slots.map(s=>({group:s.group,opacity:s.opacity})),palette:wadaIndex+1,effects:Array.from(fxWeights),cameraOwner,eye:camera.eye.slice(),fps:drawCount*1000/Math.max(1,now-reportTime),sortMs,sortPending,sortRestarts,budget,renderScale:resScale,passage:passage?.plan?.variant||null});if(!$('musicPanel').hidden){$('scoreState').textContent=(masterPlan?.subject==='ball'?'Soccer ball':masterPlan?.subject==='can'?'Gira can':masterPlan?.subject==='sponge'?'SpongeBob':masterPlan?.subject==='cheese'?'Cheese':masterPlan?.subject==='abstract'?'Abstraction':sceneLabels[sceneKind])+' / '+(visual?.name||'Arrival')+' · '+(sceneState.changing?'transitioning':Math.round((visual?.shape||0)*100)+'% dissolution');const activeNames=Array.from(fxWeights,(v,i)=>({v,i})).filter(x=>x.v>.08).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>effectProfiles[x.i].name+" "+Math.round(x.v*100)+"%");$('analysisActivity').textContent=(activeNames.length?"Active: "+activeNames.join(", "):"Active: geometry / lighting")+(geometry.mode!=="still"?" · "+geometry.target+" "+geometry.mode:"")+(celestial.name?" · "+celestial.name:"")+(filamentMix>.08?" · filaments "+Math.round(filamentMix*100)+"%":"");} const reportSpan=Math.max(1,now-reportTime),sampleActive=activeReportMs/reportSpan>.85;const fps=drawCount*1000/reportSpan;const adjusted=qualityGovernor.update({fps,target:Number($('fpsTarget').value),active:ready&&!paused&&visible>0&&sampleActive,changing:sceneState.changing,scale:resScale,budget,ceiling:qualityBudget,locked:fixedBudget||!!testState?.step.fullSource,room:sceneMix[1]>.02,scaleCeiling:publicRenderProfile?.maxScale??.80,sortMs:sortPending?Math.max(sortMs,now-lastSort):now-lastSort<2500?sortMs:0});if(adjusted.scale!==resScale){resScale=adjusted.scale;resize();}if(adjusted.budget!==budget){budget=adjusted.budget;sortDirty=true;} lastReport=now; if(!$('musicPanel').hidden&&$('musicDebug').open)$('renderStatus').textContent=ready?`${sceneLabels[sceneKind]}${sceneState.changing?" (blending)":""} · ${Math.round(resScale*100)}% render scale · ${visible.toLocaleString()} visible splats · ${masterPlan?masterPlan.family+" / "+(masterPlan.variant??masterPlan.support)+" · ":""}${sortedSubjects.room.toLocaleString()} room / ${(sortedSubjects.repair||0).toLocaleString()} repair / ${(sortedSubjects.lights||0).toLocaleString()} light / ${(sortedSubjects.objects||0).toLocaleString()} object · ${(sortedSubjects.peelBase||0).toLocaleString()} reveal / ${(sortedSubjects.peelCore||0).toLocaleString()} inner · ${Math.round(fps)} fps (rendered${sampleActive?"":"; idle/mixed"}) · sort ${sortPending?'pending':'ready'} (${Math.round(sortPending?now-lastSort:sortMs)} ms) · worker restarts ${sortRestarts} · budget ${budget.toLocaleString()}${fixedBudget?" (fixed)":""} · opening ${openingAge.toFixed(1)}s · arrival ${introActive?introTime.toFixed(1):"done"} · dissolve ${Math.round((visual?.shape||0)*100)}% · cloud ${cloudGuard.status()} · repair ${Math.round(repairAmount()*100)}% · eye ${camera.eye.map(v=>v.toFixed(2)).join(",")} · camera ${cameraMotion.diagnostics().owner} ${Math.hypot(...camera.velocity).toFixed(2)} m/s · blank recoveries ${blankRecoveries} · frame luminance ${(visibilityWatch.diagnostics().frame?.mean??0).toFixed(1)} · path ${roam.leg?((now-roam.leg.start)/1000).toFixed(1)+"/"+(roam.leg.move/1000).toFixed(1)+"s":"none"} · rotation ${stunt?(["roll","backflip","inversion"][stunt.kind]):"none"} · recoveries ${roamRecoveries}${returningOrbit?" · returning to room":""} · palette ${$('roomPalette').value==='auto'?'Wada '+(wadaIndex+1)+' / 348':$('roomPalette').value} · active FX ${Array.from(fxWeights).map((v,i)=>v>.08?effectProfiles[i].name+':'+Math.round(v*100):null).filter(v=>v!==null).join(' ')}`:''; drawCount=0;activeReportMs=0;reportTime=now;}
+  if(now-lastReport>1800){window.splatBuildEvidence?.state?.({ms:now,ready,failed,face:activeFace.id,faceChanges,introActive,introTime,openingSubject,openingAge,publicCloudOpening,starterBridgeAge,openingBridgeProof,openingBridgeWait,sceneKind,subject:masterPlan?.subject||null,family:masterPlan?.family||null,variant:masterPlan?.variant||null,sceneMix:sceneMix.slice(),visible,sortedSubjects:{...sortedSubjects},objectSlots:objectFrame.slots.map(s=>({group:s.group,opacity:s.opacity})),palette:wadaIndex+1,effects:Array.from(fxWeights),cameraOwner,eye:camera.eye.slice(),fps:drawCount*1000/Math.max(1,now-reportTime),sortMs,sortPending,sortRestarts,budget,renderScale:resScale,passage:passage?.plan?.variant||null});if(!$('musicPanel').hidden){$('scoreState').textContent=(masterPlan?.subject==='ball'?'Soccer ball':masterPlan?.subject==='can'?'Gira can':masterPlan?.subject==='sponge'?'SpongeBob':masterPlan?.subject==='cheese'?'Cheese':masterPlan?.subject==='abstract'?'Abstraction':sceneLabels[sceneKind])+' / '+(visual?.name||'Arrival')+' · '+(sceneState.changing?'transitioning':Math.round((visual?.shape||0)*100)+'% dissolution');const activeNames=Array.from(fxWeights,(v,i)=>({v,i})).filter(x=>x.v>.08).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>effectProfiles[x.i].name+" "+Math.round(x.v*100)+"%");$('analysisActivity').textContent=(activeNames.length?"Active: "+activeNames.join(", "):"Active: geometry / lighting")+(geometry.mode!=="still"?" · "+geometry.target+" "+geometry.mode:"")+(celestial.name?" · "+celestial.name:"")+(filamentMix>.08?" · filaments "+Math.round(filamentMix*100)+"%":"");} const reportSpan=Math.max(1,now-reportTime),sampleActive=activeReportMs/reportSpan>.85;const fps=drawCount*1000/reportSpan;const adjusted=qualityGovernor.update({fps,target:Number($('fpsTarget').value),active:ready&&!paused&&visible>0&&sampleActive,changing:sceneState.changing,scale:resScale,budget,ceiling:qualityBudget,locked:fixedBudget||!!testState?.step.fullSource,room:sceneMix[1]>.02,scaleCeiling:publicRenderProfile?.maxScale??.80,sortMs:sortPending?Math.max(sortMs,now-lastSort):now-lastSort<2500?sortMs:0});if(adjusted.scale!==resScale){resScale=adjusted.scale;resize();}if(adjusted.budget!==budget){budget=adjusted.budget;sortDirty=true;} lastReport=now; if(!$('musicPanel').hidden&&$('musicDebug').open)$('renderStatus').textContent=ready?`${sceneLabels[sceneKind]}${sceneState.changing?" (blending)":""} · ${Math.round(resScale*100)}% render scale · ${visible.toLocaleString()} visible splats · ${masterPlan?masterPlan.family+" / "+(masterPlan.variant??masterPlan.support)+" · ":""}${sortedSubjects.room.toLocaleString()} room / ${(sortedSubjects.repair||0).toLocaleString()} repair / ${(sortedSubjects.lights||0).toLocaleString()} light / ${(sortedSubjects.objects||0).toLocaleString()} object · ${(sortedSubjects.peelBase||0).toLocaleString()} reveal / ${(sortedSubjects.peelCore||0).toLocaleString()} inner · ${Math.round(fps)} fps (rendered${sampleActive?"":"; idle/mixed"}) · sort ${sortPending?'pending':'ready'} (${Math.round(sortPending?now-lastSort:sortMs)} ms) · worker restarts ${sortRestarts} · budget ${budget.toLocaleString()}${fixedBudget?" (fixed)":""} · opening ${openingAge.toFixed(1)}s · arrival ${introActive?introTime.toFixed(1):"done"} · dissolve ${Math.round((visual?.shape||0)*100)}% · cloud ${cloudGuard.status()} · repair ${Math.round(repairAmount()*100)}% · eye ${camera.eye.map(v=>v.toFixed(2)).join(",")} · camera ${cameraMotion.diagnostics().owner} ${Math.hypot(...camera.velocity).toFixed(2)} m/s · blank recoveries ${blankRecoveries} · frame luminance ${(visibilityWatch.diagnostics().frame?.mean??0).toFixed(1)} · path ${roam.leg?((now-roam.leg.start)/1000).toFixed(1)+"/"+(roam.leg.move/1000).toFixed(1)+"s":"none"} · rotation ${stunt?(["roll","backflip","inversion"][stunt.kind]):"none"} · recoveries ${roamRecoveries}${returningOrbit?" · returning to room":""} · palette ${$('roomPalette').value==='auto'?'Wada '+(wadaIndex+1)+' / 348':$('roomPalette').value} · active FX ${Array.from(fxWeights).map((v,i)=>v>.08?effectProfiles[i].name+':'+Math.round(v*100):null).filter(v=>v!==null).join(' ')}`:''; drawCount=0;activeReportMs=0;reportTime=now;}
  }catch(error){fail(error);}
 }
 
@@ -1418,7 +1415,14 @@ function advancePassage(dt){
  // Preselect the hidden room in the same sorter well before revealing it. If a sort is stalled,
  // hold inside the head (not at its pupil) rather than arriving at an empty destination.
  // Follow the actual audible clock on rhythmic routes, but never jump the camera after a seek or stalled worker.
- const desiredPace=p.automatic&&p.plan.variant==='window'&&p.rush?1.08:1;const bucket=Math.floor(p.age*4);if(p.paceBucket!==bucket){p.paceBucket=bucket;p.pace=routePace(p.plan,p.age,desiredPace);}
+ const desiredPace=p.automatic&&p.plan.variant==='window'&&p.rush?1.08:1;
+ const bucket=Math.floor(p.age*4);
+ if(p.paceBucket!==bucket||audibleFrame?.jump){
+  p.paceBucket=bucket;
+  const target=p.automatic&&!audibleFrame?.jump&&p.directorId!=null
+   ?passageMusicPace(p.plan,p.age,audibleFrame?.time,musicStory.planned,desiredPace):desiredPace;
+  p.pace=routePace(p.plan,p.age,target);
+ }
  const pace=p.pace??desiredPace;
  const tick=checkedPassageStep(p.age,p.rate??1,dt,{now:performance.now(),at:p.readyAt,required:!!(p.plan.prewarm||p.plan.prewarmHead),acquired:!!p.roomReady,ready:fresh,hold:p.plan.marks.readyHold??p.plan.marks.inside,duration:p.plan.duration,pace});p.age=tick.age;p.rate=tick.rate;
  if(tick.waiting){p.wait+=dt;sortDirty=true;if(p.wait>15){const origin=p.origin,automatic=p.automatic;
@@ -1514,14 +1518,14 @@ async function loadScene(kind){
     solo?.group?blank:pairedFaces?Promise.all(faces.map(f=>readManifest(f.manifest))).then(parts=>({files:parts.flatMap(p=>p.files)})):readManifest(activeFace.manifest),
     solo&&solo.group===0?blank:readManifest('object-manifest.json')
   ]);
-  if(epoch!==sceneEpoch)return;const roomPlan=rootV39.enabled?selectRoomManifest(await readManifest('manifest-room-v39-main.json'),{variant:'v39',optional:[],sha256:V39},baseRoomManifest):null;if(epoch!==sceneEpoch)return;const roomManifest=roomPlan?.manifest||baseRoomManifest;
+  if(epoch!==sceneEpoch)return;const roomPlan=fullRoom||rootV39.enabled?selectRoomManifest(await readManifest('manifest-room-v39-main.json'),{variant:'v39',optional:[],sha256:V39},baseRoomManifest):null;if(epoch!==sceneEpoch)return;const roomManifest=roomPlan?.manifest||baseRoomManifest;
   const manifest={files:solo?soloFiles(solo,solo.group===0?headManifest:objectManifest):[...roomManifest.files,...objectManifest.files,...headManifest.files.map(f=>({...f,head:true}))]};
   validateSceneManifest(manifest);if(epoch!==sceneEpoch)return;
   window.splatBuildEvidence?.manifest?.(solo?{room:{files:[]},head:{files:solo.group===0?manifest.files:[]},objects:{files:solo.group?manifest.files:[]}}:{room:roomManifest,head:headManifest,objects:objectManifest});
   headPointCount=pairedFaces?activeFace.count:headManifest.files.reduce((sum,f)=>sum+f.count,0);
   fixturePointCount=roomManifest.files.reduce((sum,f)=>sum+(f.group>=6&&f.group<=9?f.count:0),0);
   roomSourceLayers=roomPlan?roomPlan.layers:roomManifest.source_layers.map((l,i)=>({...l,id:i+1}));roomSourceCount=roomSourceLayers.reduce((s,l)=>s+l.count,0);lastLayerReport=null;
-  geometryFiles=manifest.files.map(f=>({bytes:f.bytes,sha256:f.sha256,layers:roomSourceLayers.filter(l=>f.file===`v33-part-${l.part}-${l.group}.spz`).map(({id,count})=>({id,count})),file:new URL('assets/'+f.file+'?v='+f.sha256.slice(0,12),document.baseURI).href,group:f.group,count:f.count,windowBacking:f.synthetic==='window-light-backing',head:f.head===true,normalFile:f.head&&f.normal?new URL('assets/'+f.normal.file+'?v='+f.normal.sha256.slice(0,16),document.baseURI).href:f.head&&f.file==='maverick-head.spz'?new URL('assets/maverick-head-normals.bin?v=1c11638bfd371788',document.baseURI).href:null,additive:f.group===3}));if(roomPlan){rootV39RoomFiles=verifiedRoomFiles(roomPlan,document.baseURI);geometryFiles=[...rootV39RoomFiles,...geometryFiles.slice(roomPlan.files.length)];$('loadText').textContent='Root V39 room · verified loading';}startGeometryWorker(epoch,false);
+  geometryFiles=manifest.files.map(f=>({bytes:f.bytes,sha256:f.sha256,layers:roomSourceLayers.filter(l=>f.file===`v33-part-${l.part}-${l.group}.spz`).map(({id,count})=>({id,count})),file:new URL('assets/'+f.file+'?v='+f.sha256.slice(0,12),document.baseURI).href,group:f.group,count:f.count,windowBacking:f.synthetic==='window-light-backing',head:f.head===true,normalFile:f.head&&f.normal?new URL('assets/'+f.normal.file+'?v='+f.normal.sha256.slice(0,16),document.baseURI).href:f.head&&f.file==='maverick-head.spz'?new URL('assets/maverick-head-normals.bin?v=1c11638bfd371788',document.baseURI).href:null,additive:f.group===3}));if(roomPlan){rootV39RoomFiles=verifiedRoomFiles(roomPlan,document.baseURI);geometryFiles=[...rootV39RoomFiles,...geometryFiles.slice(roomPlan.files.length)];if(rootV39.enabled)$('loadText').textContent='Root V39 room · verified loading';}startGeometryWorker(epoch,false);
  }catch(e){if(epoch===sceneEpoch)fail(e);}
 }
 async function start(){
