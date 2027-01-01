@@ -22,7 +22,15 @@ class RhythmProcessor extends AudioWorkletProcessor {
   const novelty=Math.max(0,Math.log1p(amp/floor)-Math.log1p(this.prev[i]/floor));const threshold=this.flux[i]+Math.max([.085,.10,.11][i],1.55*this.deviation[i]);
   const lowLeak=i===1&&rms[0]>amp*1.55&&this.clock-this.last[0]<.085;const onset=!lowLeak&&signal>.10&&amp>Math.max(floor*2.5,avg*.88,dominant*[.20,.20,.18][i])&&novelty>threshold&&amp-this.prev[i]>Math.max(floor*.35,avg*.055);
   this.pulse[i]*=Math.exp(-dt/[.15,.105,.065][i]);
-  if(this.clock>.05&&onset&&this.clock-this.last[i]>[.145,.085,.055][i]){this.last[i]=this.clock;this.lastStrength[i]=Math.min(1,.46+novelty*.29+Math.min(.16,amp/this.peak[i]*.16));this.pulse[i]=this.lastStrength[i];if(amp>=Math.max([.0025,.002,.0015][i],floor*5)&&amp>=avg*1.7&&amp-this.prev[i]>=Math.max(.001,avg*.20)&&(broadRise||(amp>=dominant*.65&&amp>=avg*2.1&&amp-this.prev[i]>=Math.max(.002,avg*.4))))this.lastEvidence[i]={t:currentTime+n/sampleRate,strength:this.lastStrength[i]};hits.push(i);this.serial++;
+  // A kick can cross the novelty threshold at the very end of a block.
+  // Let the next block confirm it without counting a second onset.
+  const stamp=currentTime+n/sampleRate-dt*.5,ageSinceOnset=this.clock-this.last[i];
+  const confirmed=onset&&(amp>=Math.max([.0025,.002,.0015][i],floor*5)&&amp>=avg*1.45&&amp-this.prev[i]>=Math.max(.001,avg*.20)&&
+    (broadRise||(amp>=dominant*.55&&amp>=avg*1.85&&amp-this.prev[i]>=Math.max(.002,avg*.4))||
+      (i===0&&amp>=dominant*.38&&novelty>threshold*1.6&&amp-this.prev[i]>=Math.max(.004,avg*.55))));
+  if(confirmed&&ageSinceOnset<=dt*1.1&&stamp-(this.lastEvidence[i]?.t??-Infinity)>.05)
+   this.lastEvidence[i]={t:stamp,strength:this.lastStrength[i]};
+  if(this.clock>.05&&onset&&this.clock-this.last[i]>[.145,.085,.055][i]){this.last[i]=this.clock;this.lastStrength[i]=Math.min(1,.46+novelty*.29+Math.min(.16,amp/this.peak[i]*.16));this.pulse[i]=this.lastStrength[i];if(confirmed)this.lastEvidence[i]={t:stamp,strength:this.lastStrength[i]};hits.push(i);this.serial++;
    if(i===0){const gap=this.clock-this.lastKick;if(gap>.25&&gap<2.1){if(this.period){const ratio=gap/this.period,err=Math.abs(ratio-Math.round(ratio));this.mismatch=err>.20?this.mismatch+1:Math.max(0,this.mismatch-1);if(this.mismatch>=3){this.intervals=this.intervals.slice(-2);this.period=0;this.confidence=0;this.mismatch=0;}}this.intervals.push(gap);if(this.intervals.length>18)this.intervals.shift();this.tempo();}if(!this.period||this.confidence<.56){this.beatCount++;this.beatOrigin=this.clock;}else if(this.clock-this.beatOrigin>this.period*.55){const steps=Math.max(1,Math.round((this.clock-this.beatOrigin)/this.period));this.beatCount+=steps;this.beatOrigin+=steps*this.period;this.beatOrigin+=(this.clock-this.beatOrigin)*.32;}this.lastKick=this.clock;}
   }
   const d=novelty-this.flux[i];this.flux[i]+=d*(1-Math.exp(-dt/.65));this.deviation[i]+=(Math.abs(d)-this.deviation[i])*(1-Math.exp(-dt/.85));this.avg[i]+=(amp-avg)*(1-Math.exp(-dt/.55));this.prev[i]=amp;

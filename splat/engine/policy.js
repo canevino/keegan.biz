@@ -112,7 +112,13 @@ export function renderSize(width,height,dpr,scale,maxSize=1600){
 export function createOpticalPhrasing(){
  let lead=-1,support=[],age=0,missing=0,pending=false,serial=0;
  const reset=()=>{lead=-1;support=[];age=missing=0;pending=false;serial=0;};
- return {reset,active(k){return !pending&&(k===lead||support.includes(k));},diagnostics(){return {lead,support:support.slice(),age,pending,serial};},update(values,visible,dt,{preferred=-1,allowChange=true,drama=.4,retireProtected=false}={}){
+ return {reset,accent(preferred,band){
+  // When the score chose a different family, send the transient to a
+  // visible plate. Never restart or relight a phrase during its release.
+  if(pending||lead<0)return -1;
+  if(preferred===lead||support.includes(preferred))return preferred;
+  return support[band-1]??lead;
+ },active(k){return !pending&&(k===lead||support.includes(k));},diagnostics(){return {lead,support:support.slice(),age,pending,serial};},update(values,visible,dt,{preferred=-1,allowChange=true,drama=.4,retireProtected=false}={}){
   dt=Math.max(0,Math.min(.2,Number.isFinite(dt)?dt:0));age+=dt;
   const positive=k=>Number.isFinite(values[k])?Math.max(0,values[k]):0;
   const ranked=Array.from({length:43},(_,k)=>k).filter(k=>positive(k)>.018).sort((a,b)=>positive(b)/effectProfiles[b].max-positive(a)/effectProfiles[a].max||a-b);

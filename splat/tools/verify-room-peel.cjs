@@ -47,6 +47,30 @@ async function run(){
   }
   console.log(budget,'points, 144/144 layers, 40/40 repairs,',m.repairVisible,'backing splats');
  }
+ // Face each wall with the foreground camera and frustum culling enabled.
+ for(const [x,y] of [[0,-1],[1,0],[0,1],[-1,0]]){
+  const m=await send({...common,eye:[-.65,-.65,1.5],forward:[x,y,0],right:[-y,x,0],
+    seq:++seq,budget:320000,sceneMix:[1,1,1,0],wideView:false,windowBacking:true});
+  inspectIds(m,maps[0],{limit:320000});
+  assert.ok(m.repairVisible>10000&&m.roomVisible>100000);
+  console.log('Wall direction',x,y,m.repairVisible,'backing splats');
+ }
+ const {createObjectDirector}=await import('../engine/objects.js');
+ for(const [subject,group] of [['ball',11],['can',12],['cheese',13],['sponge',14]]){
+  const director=createObjectDirector();
+  for(const progress of [.18,.35,.55,.82]){
+   const frame=director.update(.1,{plan:{family:'object',subject,id:1,variant:'cloud',progress,skyMode:0},
+    allowed:true,prime:true,auto:true,mix:[1,0,1,1],pose:{offset:[0,0,0]}});
+   const slot=frame.slots.find(s=>s.opacity>.1);
+   assert.equal(slot.group,group);
+   assert.equal(slot.sky>0,progress>.19&&progress<.82);
+   const m=await send({...common,eye:[-.65,-7.35,1.45],budget:320000,seq:++seq,sceneMix:[1,0,1,1],
+    objects:frame.slots,objectHeadFade:frame.headFade});
+   inspectIds(m,maps[0],{limit:320000,props:{[slot.slot]:group}});
+   assert(m.objectVisible>50000);
+  }
+ }
+ console.log('Four props retained the source group and submitted points through sky expansion and return');
  for(const faceIndex of [0,1])for(const budget of [90000,320000,690000]){
   for(const peel of [.0005,.45,1.3,2,0]){
    const map=maps[faceIndex],p={peel,peelStyle:3,peelRelease:0,peelFade:0};

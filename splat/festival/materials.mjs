@@ -1,6 +1,7 @@
-import {studyProgress} from '../engine/composition.js?v=solstice42';
+import {studyProgress} from '../engine/composition.js?v=device1';
+import {createStudySky} from './study-sky.mjs?v=score2';
 const softCell=(amount,rank,width)=>{const lo=Math.max(0,rank-width/2),hi=Math.min(1,rank+width/2);return Math.max(0,Math.min(1,(amount-lo)/(hi-lo)))**2*(3-2*Math.max(0,Math.min(1,(amount-lo)/(hi-lo))));};
-import {createSourceHandoff} from './source-handoff.mjs?v=solstice36';
+import {createSourceHandoff} from './source-handoff.mjs?v=score2';
 // A frame is sampled only after the source renderer presented successfully.
 import {motifRole} from '../../misc/stitch-watch.js';
 const factory=()=>document.createElement('canvas');
@@ -243,7 +244,8 @@ export function sameBridgeSource(plan,old,next){
  return validBridgeSource(plan,next)&&!!old&&['kind','group','slot','poseId','epoch','planId'].every(k=>next[k]===old[k])&&next.seq>=old.seq;
 }
 export function createMaterials(){
- const layer=factory(),g=layer.getContext('2d'),loaded=new Map(),handoff=createSourceHandoff();
+ const layer=factory(),g=layer.getContext('2d'),loaded=new Map(),handoff=createSourceHandoff(),sky=createStudySky(factory);
+ let coverage=0;
  layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none';
  document.getElementById('stage').append(layer);
  const failed=new WeakSet();let ticket=0,active=null,age=-1,previous=null,objects=[],model=null,currentDraw=null,admitAge=null,bridgeStamp=null,baseOpacity=0,bridgeSerial=0;
@@ -251,7 +253,7 @@ export function createMaterials(){
  import('./objects.mjs?v=solstice42').then(m=>{if(Array.isArray(m.objectNames)){objects=m.objectNames;model=m}}).catch(()=>{});
  function hide(){
   if((bridgeStamp||admitAge!==null)&&active&&active.age<active.length-.05)failed.add(active);
-  layer.style.display='none';handoff.reset();active=null;age=-1;admitAge=null;bridgeStamp=null;baseOpacity=0;
+  layer.style.display='none';coverage=0;sky.reset();handoff.reset();active=null;age=-1;admitAge=null;bridgeStamp=null;baseOpacity=0;
   currentDraw?.dispose?.();currentDraw=null;
  }
  function show(plan,source,visualSource=null,opacityScale=1){
@@ -274,11 +276,11 @@ export function createMaterials(){
    }
   }
   const draw=owned?currentDraw:loaded.get(name),u=plan.progress;
-  if(!draw||u<=0||u>=1){layer.style.display="none";return}
+  if(!draw||u<=0||u>=1){layer.style.display="none";coverage=0;return}
   // Optional model downloads may finish well inside a musical lease. Admit
   // only on a successfully painted source frame, not the planned nomination.
   // Keep original endpoint/recovery and never force a late full-opacity cut.
-  const entry=plan.entry||plan.length*.13;
+  const entry=isObject?Math.min(5,plan.length*.16,Math.max(3.2,plan.entry||plan.length*.13)):plan.entry||plan.length*.13;
   if(admission&&admitAge===null){
    if(!Number.isFinite(plan.age)||!Number.isFinite(plan.length)||!Number.isFinite(entry)||entry<=0||plan.length-plan.age<Math.max(2*entry+4,plan.length*.70)){failed.add(plan);hide();return}
    admitAge=plan.age;
@@ -292,8 +294,8 @@ export function createMaterials(){
    const materialDuration=admission?plan.length-admitAge:plan.length;
    const t=name==='tapestry'?64*(plan.gardenCycle||0)+visibleProgress*materialDuration:26*(isObject?studyProgress(visibleProgress,plan,admitAge||0):visibleProgress);
    const im=draw(t,innerWidth,innerHeight,source,bridged?{...plan,materialProgress:visibleProgress,materialDuration,bridgePaletteOwner:bridgeSerial}:plan);
-   if(!im?.width||!im.height){layer.style.display='none';return}
-   if(bridged&&im===source){layer.style.display='none';baseOpacity=0;age=plan.age;previous=plan;return {planId:plan.id,material:name,opacity:0,layerOpacity:0,localTime:t,admitted:admission?admitAge:null,treatment:plan.studyTreatment?.signature??null};}
+   if(!im?.width||!im.height){coverage=0;layer.style.display='none';return}
+   if(bridged&&im===source){coverage=0;layer.style.display='none';baseOpacity=0;age=plan.age;previous=plan;return {planId:plan.id,material:name,opacity:0,layerOpacity:0,localTime:t,admitted:admission?admitAge:null,treatment:plan.studyTreatment?.signature??null};}
    const w=Math.round(innerWidth*Math.min(1,960/Math.max(innerWidth,innerHeight))),h=Math.round(w*innerHeight/innerWidth);
    if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h}
    g.fillStyle='#0a0907';g.fillRect(0,0,w,h);
@@ -302,12 +304,24 @@ export function createMaterials(){
    const fit=name==='hand'?Math.min(w/im.width,h/im.height)*1.04:0;
    const scale=(name==='stitch'||name==='tapestry'||isObject?1:1+.035*(plan.pressure||0)+.05*(1-value));
    const sw=(fit?im.width*fit:w)*scale,sh=(fit?im.height*fit:h)*scale;
-   if(isObject&&source?.width&&source?.height){const merged=handoff.draw(source,im,w,h,value,plan.id);g.drawImage(merged,0,0,w,h);}else g.drawImage(im,(w-sw)/2,(h-sh)/2,sw,sh);
+   if(isObject&&source?.width&&source?.height){
+    if(value<1){
+     // Composite the incoming alpha over the live, full-resolution WebGL
+     // frame. Avoid replacing it with a resized copy at either endpoint.
+     const plate=handoff.draw(source,im,w,h,value,plan.id,true);
+     g.clearRect(0,0,w,h);if(plate)g.drawImage(plate,0,0,w,h);
+    }else if(!sky.draw(g,im,plan,t/26,w,h,visibleProgress))g.drawImage(im,0,0,w,h);
+   }else g.drawImage(im,(w-sw)/2,(h-sh)/2,sw,sh);
+   coverage=value*opacityLimit;
    baseOpacity=bridged||isObject?1:value;layer.style.opacity=String(baseOpacity*opacityLimit);layer.style.display='block';layer.dataset.material=name;
    age=plan.age;previous=plan;
    const witness=isObject&&draw.studyPresentation?.canvas===im?draw.studyPresentation.layout:null;
    return {planId:plan.id,material:name,opacity:value*opacityLimit,layerOpacity:baseOpacity*opacityLimit,localTime:t,admitted:admission?admitAge:null,treatment:plan.studyTreatment?.signature??null,studyLayout:witness};
   }catch(e){failed.add(plan);console.warn(name,e);if(!owned)loaded.delete(name);hide()}
  }
- return {hide,show,retire(plan){if(plan&&typeof plan==='object')failed.add(plan);if(active)failed.add(active);hide()},get objects(){return objects}}
+ return {hide,show,get coverage(){return coverage},hold(plan){
+  // Only bridge a short sort gap for this exact study. Retirement, input
+  // changes and seeks still invalidate its ticket through hide/retire.
+  if(active!==plan||!objects.includes(plan.material)||plan.age-age>.55)return hide();
+ },retire(plan){if(plan&&typeof plan==='object')failed.add(plan);if(active)failed.add(active);hide()},get objects(){return objects}}
 }

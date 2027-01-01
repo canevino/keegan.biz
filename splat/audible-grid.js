@@ -59,7 +59,7 @@ function align(g,t,list){
 }
 // Buffered PCM can corroborate a local pulse on both sides of the audible clock.
 // Require a run of observed intervals, never guess the downbeat or choose a half/double tempo.
-function bufferedPulse(list,t){
+function consecutivePulse(list,t){
  const hits=[];for(const h of list||[]){if(!Number.isFinite(h.t)||h.strength<.25)continue;if(!hits.length||h.t-hits.at(-1)>.070)hits.push(h.t);}
  let k=-1;while(k+1<hits.length&&hits[k+1]<=t+1e-7)k++;if(k<0||k+1>=hits.length)return null;
  const at=hits[k],next=hits[k+1],p=next-at;if(p<.30||p>.90)return null;
@@ -70,9 +70,57 @@ function bufferedPulse(list,t){
  if(dev>period*.045)return null;
  return {beatTime:at,nextBeatTime:next,period:next-at,nominalPeriod:period,confidence:clamp(.66+.08*(1-dev/tolerance),.66,.74),count:n};
 }
+// Look for a repeated run around two real attacks. Extra subdivisions do
+// not disqualify the beat. A missing beat is allowed outside the current
+// interval only. Never fill an audible gap with a synthetic attack.
+function supportedPulse(hits,t){
+ const clean=consecutivePulse(hits,t);
+ if(clean)return clean;
+ if(hits.length<6)return null;
+ let winner=null,score=0;
+ for(let i=0;i<hits.length;i++){
+  const a=hits[i];
+  if(a.t>t+1e-7)break;
+  if(a.t<t-.9||a.strength<.25)continue;
+  for(let j=i+1;j<hits.length;j++){
+   const b=hits[j],p=b.t-a.t;
+   if(p>.9)break;
+   if(p<.30||b.t<=t+1e-7||b.strength<.25)continue;
+   const tolerance=Math.min(.043,p*.072),periods=[p];
+   let strength=a.strength+b.strength,missed=0,deviation=0;
+   for(const sign of [-1,1]){
+    let previous=sign===1?b:a;
+    for(let step=1;step<=5;step++){
+     const at=(sign===1?b.t:a.t)+sign*step*p;
+     if(at<hits[0].t-tolerance||at>hits.at(-1).t+tolerance)break;
+     const h=nearestAttack(hits,at,tolerance);
+     if(!h){if(missed++)break;previous=null;continue}
+     if(previous)periods.push(Math.abs(h.t-previous.t));
+     strength+=h.strength;deviation+=Math.abs(h.t-at)/tolerance;previous=h;
+    }
+   }
+   if(periods.length<5)continue;
+   const weight=strength-.30*deviation-.4*missed;
+   if(weight<=score)continue;
+   score=weight;
+   const median=periods.sort((a,b)=>a-b)[periods.length>>1];
+   winner={beatTime:a.t,nextBeatTime:b.t,period:p,nominalPeriod:median,
+    confidence:clamp(.72-deviation*.02,.60,.72),count:periods.length};
+  }
+ }
+ return winner;
+}
+function bufferedPulse(list,t){
+ if(!Number.isFinite(t)||!list?.length)return null;
+ const hits=list.filter(h=>Number.isFinite(h.t)&&h.strength>=.25&&Math.abs(t-h.t)<=3.5);
+ // A regular kick should survive an interleaved hi-hat or syncopated snare.
+ const low=hits.filter(h=>h.band===0);
+ return supportedPulse(low,t)||supportedPulse(hits,t);
+}
 function preferBufferedPulse(g,pulse,t){
  if(!pulse)return g;const p=g?.nominalPeriod||g?.period,ratio=p?pulse.nominalPeriod/p:1;
- if(g&&(Math.abs(ratio-1)<=.085||ratio<.65||ratio>1.5))return g;
+ if(g&&(ratio<.65||ratio>1.5))return g;
+ if(g&&!g.held&&g.confidence>=.5&&Math.abs(ratio-1)<=.085)return g;
  if(g?.confidence>=.80&&!g.held&&pulse.count<6)return g;
  // Distinct local tempo, or no reliable model: label pulse-only and leave meter unknown.
  return {...pulse,bpm:60/pulse.nominalPeriod,phase:clamp((t-pulse.beatTime)/pulse.period,0,.999999),meter:0,meterConfidence:0,beatInBar:0,phrase:0,beat:0,held:false,measured:true,native:false,evidenceEnd:pulse.nextBeatTime,pulseDerived:true};

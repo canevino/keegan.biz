@@ -34,6 +34,8 @@ export function soloObjectFrame(route,frame,o) {
   const p=o.plan?.family==='cloud'?o.plan.progress:0;
   const manual=Number.isFinite(o.dissolve)?Math.max(0,Math.min(1,o.dissolve)):0;
   const entry=Number.isFinite(o.entryProgress)?Math.max(0,Math.min(1,o.entryProgress)):1;
-  const cloud=Math.max(manual,Math.sin(Math.PI*p)**2*.87,(1-entry*entry*(3-2*entry))*.82);
-  return {...frame,slots:frame.slots.map(s=>s.group===route.group&&s.opacity>0?{...s,cloud}:s)};
+  const cloud=Math.max(manual,(1-entry*entry*(3-2*entry))*.82);
+  const sky=Math.sin(Math.PI*p)**2*(1-cloud);
+  const skyMode=({ring:2,ribbon:3,cloud:0})[o.plan?.variant]??0;
+  return {...frame,slots:frame.slots.map(s=>s.group===route.group&&s.opacity>0?{...s,cloud,sky,skyMode,skyAngle:3.8*p,skyTide:.55}:s)};
 }
