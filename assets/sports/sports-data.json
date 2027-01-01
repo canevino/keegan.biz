@@ -1,45 +1,14 @@
 {
-  "updatedAt": "2027-01-01T07:18:21.261Z",
+  "updatedAt": "2027-01-01T18:15:03.801Z",
   "baseball": {
     "yankees": {
-      "active": true,
+      "active": false,
       "team": "New York Yankees",
       "shortName": "Yankees",
       "game": null,
       "standings": {
         "title": "AL East",
-        "rows": [
-          {
-            "rank": 1,
-            "team": "Rays",
-            "record": "98–64",
-            "highlight": false
-          },
-          {
-            "rank": 2,
-            "team": "Yankees",
-            "record": "93–68",
-            "highlight": true
-          },
-          {
-            "rank": 3,
-            "team": "Red Sox",
-            "record": "87–75",
-            "highlight": false
-          },
-          {
-            "rank": 4,
-            "team": "Orioles",
-            "record": "79–82",
-            "highlight": false
-          },
-          {
-            "rank": 5,
-            "team": "Blue Jays",
-            "record": "79–83",
-            "highlight": false
-          }
-        ]
+        "rows": []
       }
     }
   },
