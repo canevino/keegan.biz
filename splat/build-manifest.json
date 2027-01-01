@@ -274,7 +274,8 @@
     "Device audio supports continuous isolated playback and a rolling system buffer. The director honors the base shot after a long arrival.",
     "Full player uses all V39 additive groups and alternates the two resident face scans across peels. Timed reveals and scene crossings use musical landmarks.",
     "The room leads automatic playback. All 40 backing layers, scored sky transitions, the two-face peel, optical rotation and device audio are included.",
-    "Automatic playback rotates through all 43 optical effects, with full-frame pixel sorting and datamoshing first. Completed holds require presented frames."
+    "Automatic playback rotates through all 43 optical effects, with full-frame pixel sorting and datamoshing first. Completed holds require presented frames.",
+    "The live New Year clock and manual show are available only on /splat/nye/ in both full and lightweight public playback."
   ],
   "parent_bridge_sha256": "bc9d2f83fc9eef9b1e20c204dd9888d1b8391e34d547f08dee6a3bcaf92fcb2a",
   "parent_cheese1_sha256": "b711aa42a23f4e7569f913632db17ff487b0646525e1283836a3f202dd047c4e",
@@ -518,8 +519,8 @@
     {
       "path": "engine/scene.js",
       "scope": "current-source-reference",
-      "sha256": "a9490c603be64a4169eba741354683230539293f89c87f4e1c6b41bc28d384f6",
-      "url": "engine/scene.js?v=optics3"
+      "sha256": "537a4410c4cacae4ad69c236c11f166be439eed69a62191a06d63542bce572b5",
+      "url": "engine/scene.js?v=nye1"
     },
     {
       "path": "engine/shaders.js",
@@ -578,8 +579,8 @@
     {
       "path": "index.html",
       "scope": "current-response-reference",
-      "sha256": "286fe08fa8d2d58847c98a8199d0a43a3f7bdc3478bf759184a34df8c086dcf0",
-      "url": "index.html?v=optics3"
+      "sha256": "7c37043bc6e9cea6262f08e092606cd2c6c277f3bd80454599eec86b4fb68efc",
+      "url": "index.html?v=nye1"
     },
     {
       "path": "mir.js",
@@ -680,14 +681,14 @@
     {
       "path": "scene.js",
       "scope": "current-source-reference",
-      "sha256": "2040950c66c5a79ea8dbadea4ed7ffcdc8cd4960eacdc92a789b080400b62d2f",
-      "url": "scene.js?v=optics3"
+      "sha256": "7c47a41ea592e27c58f30cf31115a56e2b6dd1adb535fccc48001360c9bcf6e4",
+      "url": "scene.js?v=nye1"
     },
     {
       "path": "source.html",
       "scope": "current-response-reference",
-      "sha256": "38a6480d7e3b1605ce10ff76c9c590a03cd64b0485b4bda06eb7d30573319957",
-      "url": "source.html?v=optics3"
+      "sha256": "b80502a4a9a2aa8d3098c7c421aca1fbd51a78152513ccb1fcdbe6310d93afd6",
+      "url": "source.html?v=nye1"
     },
     {
       "path": "sponge/index.html",
@@ -722,8 +723,8 @@
     {
       "path": "launch.mjs",
       "scope": "current-source-reference",
-      "sha256": "0cb39499f7f06e0391f4dca91889d4323cbc4a6d5cf1414bf01db64d3508cd36",
-      "url": "launch.mjs?v=optics3"
+      "sha256": "b8ea227cc80af0e7ab2a5973346b1a5547c79f347759390241691ba762260ff0",
+      "url": "launch.mjs?v=nye1"
     },
     {
       "path": "check.html",
@@ -794,8 +795,8 @@
     {
       "path": "festival/compatible.mjs",
       "scope": "current-source-reference",
-      "sha256": "60d4f1d2204f406fd2e7f4eb5a464ae34d1197ddf2ef4048eee03c81e52a67bf",
-      "url": "festival/compatible.mjs?v=solstice44"
+      "sha256": "52230b76d6b87d3d8ff79c55ed5c4308b7f88b6700339253fbc9f56bd3327150",
+      "url": "festival/compatible.mjs?v=nye1"
     },
     {
       "path": "festival/decode.mjs",
@@ -878,8 +879,8 @@
     {
       "path": "index.html",
       "scope": "current-source-reference",
-      "sha256": "286fe08fa8d2d58847c98a8199d0a43a3f7bdc3478bf759184a34df8c086dcf0",
-      "url": "index.html?v=optics3"
+      "sha256": "7c37043bc6e9cea6262f08e092606cd2c6c277f3bd80454599eec86b4fb68efc",
+      "url": "index.html?v=nye1"
     },
     {
       "path": "festival/materials.mjs",
@@ -1214,8 +1215,8 @@
     {
       "path": "engine/root-fallback-policy.mjs",
       "scope": "current-source-reference",
-      "sha256": "eb56c7ee4c6c2343019be5be1bb03667d06187f3aabb6cab200469eb79849902",
-      "url": "engine/root-fallback-policy.mjs?v=solstice35"
+      "sha256": "2a60efc100589647c7b913b1e4fdba112ef377e77ae0add262de5933dcec5161",
+      "url": "engine/root-fallback-policy.mjs?v=nye1"
     },
     {
       "path": "engine/camera-motion.js",
@@ -1742,8 +1743,8 @@
     {
       "path": "tests/classic.test.mjs",
       "scope": "current-source-reference",
-      "sha256": "4732709218ccbc035cb3c863b92b17bab5e14c31e841cc0ee50abdaa5c556aca",
-      "url": "tests/classic.test.mjs?v=optics3"
+      "sha256": "e1eaac607fe4b4272809aa9261a9d05d75f76f0ba407f7abd0f92a2fdea12ec7",
+      "url": "tests/classic.test.mjs?v=nye1"
     },
     {
       "path": "engine/faces-jk.js",
@@ -1880,8 +1881,8 @@
     {
       "path": "README.txt",
       "scope": "current-source-reference",
-      "url": "README.txt?v=optics3",
-      "sha256": "88280bf64a21ba7b3929c4405a5007b040a0304e0abedf67562415fd4fd27ec4"
+      "url": "README.txt?v=nye1",
+      "sha256": "254cded1cacdd9f98625557db648d2b61c8f6c4ab52488818e225fe749d37ae9"
     },
     {
       "path": "engine/effect-repertoire.js",
@@ -1894,13 +1895,37 @@
       "scope": "current-source-reference",
       "url": "tests/effect-repertoire.test.mjs?v=optics3",
       "sha256": "4483e1e8c7c27b96a12d5a2890a8ce3e1690b4108c4fa51cb2b662c303c57285"
+    },
+    {
+      "path": "nye/index.html",
+      "scope": "current-source-reference",
+      "url": "nye/index.html?v=nye1",
+      "sha256": "29a5c74c1de9bbd892710d07ed3d98f4c42b6eb0d68853dc088bb7c8e77df081"
+    },
+    {
+      "path": "tests/nye-route.test.mjs",
+      "scope": "current-source-reference",
+      "url": "tests/nye-route.test.mjs?v=nye1",
+      "sha256": "b9eeac736d09e6189aacfe7886c98c0c7a4b4fa0c304705037732d9b67eaf394"
+    },
+    {
+      "path": "tools/build-nye.mjs",
+      "scope": "current-source-reference",
+      "url": "tools/build-nye.mjs?v=nye1",
+      "sha256": "8f1497ba949967261017896263be656509d9af1bdad79153d28f295fb8e392ac"
+    },
+    {
+      "path": "tools/verify-nye-routes.cjs",
+      "scope": "current-source-reference",
+      "url": "tools/verify-nye-routes.cjs?v=nye1",
+      "sha256": "15f0ad7846114f12733b387405d8b1904c2026785fd9eb0453b42943a38912cf"
     }
   ],
   "routeBuild": "root",
   "runtimePins": {
     "buildEvidenceScriptURL": "/splat/build-evidence.js?v=solstice40",
     "geometryCacheEpoch": "director1",
-    "sceneModuleURL": "/splat/engine/scene.js?v=optics3",
+    "sceneModuleURL": "/splat/engine/scene.js?v=nye1",
     "workerURL": "/splat/r1-worker.js?v=director1"
   },
   "soloInventory": {
@@ -1991,11 +2016,11 @@
   },
   "sourceArchive": "splat-source-solstice34-fa2cb156a737.zip",
   "sourceArchiveSHA256": "719087e17775bff58d4cb475b76315badb679fa011586bda4bf354bc0f2adcfc",
-  "sourceCommit": "a46cb38496604231eb839ce047935c6dd564f568",
+  "sourceCommit": "ada9c60126148da90e3e43d976864f1b67b6d4ee",
   "sourceArchiveBaseCommit": "fa2cb156a7376ca134f9a9d72c01bd1574cd57c6",
   "sourcePatch": "splat-source-solstice44.patch",
   "sourcePatchSHA256": "1973a86b9e6bcd01d14422d2ece85a041e7cf3d9471a2b1b7d3bc64094b3ab78",
   "sourceArchiveFormat": "Extract sourceArchive, then apply sourcePatch and sourceUpdate in order from the extracted root.",
   "sourceUpdate": "splat-source-device1.patch",
-  "sourceUpdateSHA256": "2407f34112d4dda134f4124ecf468f75fae82397cb70b9affc381e2070bb3275"
+  "sourceUpdateSHA256": "a5abc6d2856cf696fc43afe9786be3502f1211a70a05d9e1e2dc43afc73b20be"
 }
