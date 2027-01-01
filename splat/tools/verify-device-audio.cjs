@@ -6,7 +6,8 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const url=process.argv[2],renderer=process.argv.includes('--renderer'),duration=Number(process.env.LOOKAHEAD||15);
 async function test(){
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--mute-audio']});
+ const args=process.env.EGL_PLATFORM==='surfaceless'?['--use-gl=angle','--use-angle=gl-egl','--ignore-gpu-blocklist']:['--enable-unsafe-swiftshader'];
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:[...args,'--mute-audio']});
  try{
   const page=await browser.newPage({viewport:{width:760,height:560}});
   const errors=[];
@@ -98,9 +99,16 @@ async function test(){
    await page.waitForFunction(()=>document.getElementById('loading').hidden&&!document.getElementById('playToggle').disabled);
    await page.keyboard.press('Escape');
    await page.locator('#musicPanel').waitFor({state:'hidden'});
-   await page.waitForFunction(()=>window.splatBuildEvidence.snapshot().state?.visible>0,null,{timeout:20000});
-   const state=await page.evaluate(()=>splatBuildEvidence.snapshot().state);
-   console.log('Renderer',state.ready,state.visible,state.fps);
+   // The renderer skips performance reports after large frame gaps.
+   // Check actual canvas pixels even on software GL.
+   await page.waitForFunction(()=>{
+    const view=document.getElementById('view'),sample=document.createElement('canvas');
+    sample.width=64;sample.height=36;
+    const g=sample.getContext('2d');g.drawImage(view,0,0,64,36);
+    return g.getImageData(0,0,64,36).data.some((v,i)=>i%4!==3&&v>5);
+   },null,{polling:500,timeout:60000});
+   assert.equal((await read()).source,'device');
+   console.log('Visible scene with device audio');
    const pause=page.locator('#playToggle');
    await pause.press('Space');assert.equal(await pause.getAttribute('aria-pressed'),'false');
    await pause.press('Space');assert.equal(await pause.getAttribute('aria-pressed'),'true');
