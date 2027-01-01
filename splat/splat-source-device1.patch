@@ -1,0 +1,903 @@
+diff --git a/splat/README.txt b/splat/README.txt
+index ebfe811..7ce559e 100644
+--- a/splat/README.txt
++++ b/splat/README.txt
+@@ -1 +1,40 @@
++Device audio in the full /splat player
++
++For uninterrupted desktop music in Chrome, open Music → Continuous device audio.
++Select a lookahead of 15, 30, 60 or 90 seconds. Start with the music paused.
++
++• macOS — Install BlackHole 2ch and choose it in System Settings → Sound → Output.
++• Windows — Install VB-CABLE. In Volume mixer, send the music app to CABLE Input.
++
++Click Find audio devices and allow Chrome to list devices. Select BlackHole 2ch
++or CABLE Output for Music input and physical speakers or headphones for Play
++through. Click Start device buffer, then play the music. The original goes to
++the cable, so silence during the initial delay is expected. Leave Splat open
++and in the foreground. Stop clears the buffer. Restore the usual system or app
++output when done. Audio routed to the cable can include other apps and alerts.
++
++Without a cable, select system audio, choose Entire Screen and share audio.
++If Chrome confirms local playback suppression and self-audio exclusion, Splat
++runs continuously. Otherwise it holds the last selected interval in memory.
++Pause the original when ready, leave sharing active and click Play last … seconds.
++Splat ends sharing before playing that interval once. To listen to the original
++and use live visuals without advance planning, uncheck Buffer before sharing.
++Microphone input always stays analysis-only. Lightweight playback is visual-only.
++
++Checks from this directory
++  node --test tests/*.test.*
++  node --experimental-vm-modules tools/verify-integration.cjs
++  node --experimental-vm-modules tools/verify-audit2.cjs
++  node tools/verify-production.cjs
++  node tools/verify-audio-pass7.cjs
++  node tools/verify-capture-pass8.cjs
++
++With the repository served at localhost:3000 and Playwright installed
++  node tools/verify-device-audio.cjs http://localhost:3000/splat/
++  node tools/verify-device-audio.cjs http://localhost:3000/splat/ --renderer --models
++
++The browser test uses synthetic stereo input and simulated device selection.
++Set LOOKAHEAD to a supported number of seconds and CHROMIUM_PATH to a browser
++executable as needed. Check real output, fallback and unplug behavior on each OS.
++
+ Splat V84.53 (complete)
+diff --git a/splat/device-audio.js b/splat/device-audio.js
+new file mode 100644
+index 0000000..88a8d78
+--- /dev/null
++++ b/splat/device-audio.js
+@@ -0,0 +1,109 @@
++/* Splat visualizer — Copyright (C) 2026 Keegan Andrulis.
++ * SPDX-License-Identifier: AGPL-3.0-only */
++(function(root){
++'use strict';
++// Desktop sharing can leave both the original app and Splat in the mix.
++// Only an isolated route can be monitored continuously. For other shares,
++// keep the last delay window silent until every capture track has stopped.
++function plan(policy,requested){
++ if(!requested||policy.route==='buffer')return policy;
++ return {...policy,route:'replay',reason:'Pause your music, then play the buffer. Sharing stops before playback.'};
++}
++
++// Only offer identifiable virtual inputs, never a microphone or a moving
++// system default. The latter might follow the user onto the cable itself.
++const cableName=/\b(?:BlackHole|VB[- ]Audio|CABLE(?:-[A-D])? (?:Input|Output)|Soundflower|Loopback Audio)\b/i;
++function choices(devices){
++ const named=devices.filter(d=>d.label&&d.deviceId&&!['default','communications'].includes(d.deviceId));
++ return {
++  inputs:named.filter(d=>d.kind==='audioinput'&&cableName.test(d.label)),
++  outputs:named.filter(d=>d.kind==='audiooutput'&&!cableName.test(d.label))
++ };
++}
++function pair(devices,inputId,outputId){
++ const {inputs,outputs}=choices(devices);
++ const input=inputs.find(d=>d.deviceId===inputId),output=outputs.find(d=>d.deviceId===outputId);
++ if(!input||!output||inputId===outputId||input.groupId&&input.groupId===output.groupId)
++  throw Error('Choose a virtual cable and a separate speaker or headphones. Refresh the device list if needed.');
++ return {inputId,outputId};
++}
++function create(){
++ const media=navigator.mediaDevices,by=id=>document.getElementById(id);
++ const find=by('findDevices'),start=by('startDevice'),input=by('deviceInput'),output=by('deviceOutput'),status=by('deviceStatus');
++ let release=null,scanning=false,retired=false;
++ function update(){
++  start.disabled=retired||scanning||!input.value||!output.value||!!release;
++ }
++ function populate(el,options,placeholder){
++  const previous=el.value;
++  el.replaceChildren(new Option(placeholder,''),...options.map(d=>new Option(d.label,d.deviceId)));
++  el.value=options.some(d=>d.deviceId===previous)?previous:'';
++ }
++ async function scan(){
++  if(scanning||retired)return;
++  scanning=true;find.disabled=true;update();
++  try{
++   if(!media?.enumerateDevices||!media.getUserMedia||!window.AudioContext?.prototype.setSinkId)
++    throw Error('Use desktop Chrome over HTTPS to choose a separate output.');
++   let devices=await media.enumerateDevices();
++   if(!devices.some(d=>d.kind==='audioinput'&&d.label)){
++    status.textContent='Allow microphone access to list device names.';
++    const permission=await media.getUserMedia({audio:true});
++    try{devices=await media.enumerateDevices();}
++    finally{permission.getTracks().forEach(t=>t.stop());}
++   }
++   if(retired)return;
++   const {inputs,outputs}=choices(devices);
++   populate(input,inputs,'Choose a virtual cable');
++   populate(output,outputs,'Choose headphones or speakers');
++   by('deviceChoices').hidden=!inputs.length||!outputs.length;
++   status.textContent=!inputs.length?'No virtual cable found. Install BlackHole 2ch or VB-CABLE, then refresh.':!outputs.length?'Connect speakers or headphones and refresh.':'Choose where Splat should play your delayed music.';
++  }catch(e){status.textContent=e.name==='NotAllowedError'?'Allow microphone access in Chrome to list audio devices.':e.message;}
++  finally{scanning=false;find.disabled=retired;update();}
++ }
++ async function request(){
++  const route=pair(await media.enumerateDevices(),input.value,output.value);
++  const stream=await media.getUserMedia({audio:{deviceId:{exact:route.inputId},channelCount:{ideal:2},echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
++  if(stream.getAudioTracks()[0]?.getSettings().deviceId!==route.inputId){
++   stream.getTracks().forEach(t=>t.stop());
++   throw Error('Chrome did not open the selected virtual cable.');
++  }
++  return {stream,route};
++ }
++ // Sink changes are asynchronous. Queue restoration behind any in-flight
++ // selection, including when Stop is pressed while Chrome is switching.
++ let pending=Promise.resolve();
++ function setSink(ctx,id){
++  const change=pending.then(()=>ctx.setSinkId(id));
++  pending=change.catch(()=>{});
++  return change;
++ }
++ async function routeTo(ctx,route,lost){
++  const {inputId,outputId}=route;
++  const changed=async()=>{
++   try{
++    if(ctx.sinkId!==outputId)throw Error();
++    pair(await media.enumerateDevices(),inputId,outputId);
++   }catch{if(release===dispose)lost();}
++  };
++  const dispose=()=>{
++   media.removeEventListener('devicechange',changed);
++   ctx.removeEventListener('sinkchange',changed);
++   release=null;update();
++   setSink(ctx,'').catch(()=>{status.textContent='Could not restore the default output. Reload to reset audio.';});
++  };
++  release=dispose;update();
++  await setSink(ctx,outputId);
++  if(release!==dispose)return;
++  if(ctx.sinkId!==outputId)throw Error('Could not select that playback device.');
++  media.addEventListener('devicechange',changed);
++  ctx.addEventListener('sinkchange',changed);
++  await changed();
++ }
++ find.onclick=scan;input.onchange=output.onchange=update;
++ return {request,routeTo,disconnect(){release?.();},ready(){find.disabled=false;update();},
++  retire(){retired=true;release?.();find.disabled=true;update();}};
++}
++const api={plan,choices,pair,create};
++if(typeof module!=='undefined')module.exports=api;else root.SplatDeviceAudio=api;
++})(globalThis);
+diff --git a/splat/engine/composition.js b/splat/engine/composition.js
+index 5cc5db1..3e439ff 100644
+--- a/splat/engine/composition.js
++++ b/splat/engine/composition.js
+@@ -289,3 +289,5 @@ export function createCompositionDirector(random = Math.random) {
+     // Fixed camera and unfinished geometry cannot safely start a layout change.
+-    const leaveHead=head&&sceneAge>=24&&!input.soloSubject&&!input.unsettled&&!input.busy&&input.canNavigate!==false;
++    // Arrival or an object can consume the entire 24s threshold. Honor
++    // the promised base shot before forcing another trip to the room.
++    const leaveHead=head&&!baseShotDue&&sceneAge>=24&&!input.soloSubject&&!input.unsettled&&!input.busy&&input.canNavigate!==false;
+     if(leaveHead){baseShotDue=false;subjectRecent=['room',...subjectRecent].slice(0,4);subjectSelections.room++;return directPlan('room','subject','room',story,grid);}
+diff --git a/splat/engine/scene.js b/splat/engine/scene.js
+index 7120174..f75101b 100644
+--- a/splat/engine/scene.js
++++ b/splat/engine/scene.js
+@@ -18,3 +18,3 @@ import {rootV39Selection,verifyRootV39Load} from './root-v39-study.js?v=solstice
+ import {unlockTest,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope} from './visual-test.js?v=solstice34';
+-import {createCompositionDirector,createVisualTransport,chooseOpeningSubject,tapestryVisualSource} from './composition.js?v=solstice42';
++import {createCompositionDirector,createVisualTransport,chooseOpeningSubject,tapestryVisualSource} from './composition.js?v=device1';
+ import {createEffects} from './effects.js?v=solstice34';
+diff --git a/splat/index.html b/splat/index.html
+index e18564b..7c08562 100644
+--- a/splat/index.html
++++ b/splat/index.html
+@@ -1,2 +1,11 @@
+ <!doctype html><!-- Splat visualizer: Copyright (C) 2026 Keegan Andrulis. AGPL-3.0-only. Modified 2026-12-08. See LICENSE.txt. --><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>splat | keegan.biz</title><link rel="stylesheet" href="style.css?v=r5-35a195a294ac"><link rel="stylesheet" href="/splat/chrome-green-white.css?v=r5-c192223b8490"><style>
++#musicPanel #deviceSetup summary{font-size:13px;font-weight:normal;padding:8px 0}
++#musicPanel #deviceSetup p{line-height:1.5}
++#musicPanel #deviceSetup label{margin:12px 0}
++#musicPanel #deviceSetup select{max-width:100%}
++#musicPanel #findDevices{color:var(--ui-green);text-decoration:underline;text-underline-offset:3px}
++#musicPanel :is(#startDevice,#playBuffer){display:block;width:100%;padding:10px 12px;margin-top:8px}
++#musicPanel #playBuffer:disabled{border:1px solid var(--ui-line)}
++#musicPanel #liveStatus{margin-bottom:8px}
++
+ #festivalControls[hidden]{display:none!important}
+@@ -45,3 +54,19 @@ body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#
+     <div><label class="check"><input id="bufferAudio" type="checkbox" checked> Buffer shared audio for the director</label><label>Lookahead <select id="bufferDuration"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90" selected>90 seconds</option></select></label></div>
+-    <p id="liveStatus" role="status">Share sound when prompted. The microphone only drives the visuals.</p>
++    <p id="liveStatus" role="status">For system audio, share your screen with sound. If Chrome can’t isolate playback, pause the original and press Play when the buffer is ready.</p>
++    <button id="playBuffer" class="primary-action" hidden disabled>Play buffer</button>
++    <details id="deviceSetup">
++      <summary>Continuous device audio</summary>
++      <p>Install a virtual cable, then send music to it. Splat plays through a separate output after the selected delay.</p>
++      <p><b>Mac</b> · Select BlackHole 2ch in System Settings → Sound → Output.</p>
++      <p><b>Windows</b> · In Volume mixer, set the app’s output to CABLE Input (VB-Audio). Select CABLE Output below.</p>
++      <p>Chrome may briefly open the microphone to list devices. Only the selected cable feeds the buffer.</p>
++      <button id="findDevices" disabled>Find audio devices</button>
++      <p id="deviceStatus" role="status"></p>
++      <div id="deviceChoices" hidden>
++        <label>Music input<select id="deviceInput"></select></label>
++        <label>Play through<select id="deviceOutput"></select></label>
++        <button id="startDevice" class="primary-action" disabled>Start device buffer</button>
++      </div>
++      <p>Restore your usual sound output when you finish.</p>
++    </details>
+   </section>
+@@ -65,3 +90,3 @@ body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#
+   <details class="test-only"><summary>Check files</summary><p id="buildStatus" hidden></p><button id="verifyBuild" type="button">Save build evidence</button><p id="buildCheckResult" role="status"></p><p class="note">Pause playback before checking file responses. No audio is collected.</p></details>
+-  <p class="note"><a href="privacy.html?v=solstice22">Privacy</a> · <a href="source.html?v=solstice41">Source &amp; credits</a></p>
++  <p class="note"><a href="privacy.html?v=device1">Privacy</a> · <a href="source.html?v=device1">Source &amp; credits</a></p>
+ </aside>
+@@ -105,3 +130,3 @@ body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#
+
+-<script src="mir.js?v=solstice33"></script><script src="structure.js?v=solstice33"></script><script src="essentia-adapter.js?v=solstice29"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="musical-events.js?v=solstice22"></script><script src="music-structure.js?v=solstice33"></script><script src="musical-context.js?v=solstice33"></script><script src="audible-grid.js?v=84.55.8-i2a-ball1-visual2-beat1"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="music.js?v=solstice37a"></script><script src="build-evidence.js?v=solstice40"></script><script type="module" src="launch.mjs?v=solstice44"></script>
++<script src="mir.js?v=solstice33"></script><script src="structure.js?v=solstice33"></script><script src="essentia-adapter.js?v=solstice29"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="musical-events.js?v=solstice22"></script><script src="music-structure.js?v=solstice33"></script><script src="musical-context.js?v=solstice33"></script><script src="audible-grid.js?v=84.55.8-i2a-ball1-visual2-beat1"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="device-audio.js?v=device1"></script><script src="music.js?v=device1"></script><script src="build-evidence.js?v=solstice40"></script><script type="module" src="launch.mjs?v=device1"></script>
+ </body></html>
+diff --git a/splat/launch.mjs b/splat/launch.mjs
+index dd39e7b..4421d9e 100644
+--- a/splat/launch.mjs
++++ b/splat/launch.mjs
+@@ -11,8 +11,24 @@ function recoverWindowsImport(){
+ }
++function showRecovery(){
++ const by=id=>document.getElementById(id);
++ window.roomMusic?.haltForRenderer();
++ document.body.classList.remove('compatible');
++ by('sourceGate').hidden=by('musicPanel').hidden=by('progress').hidden=true;
++ by('musicToggle').disabled=by('playToggle').disabled=true;
++ by('loading').hidden=false;
++ by('loadText').textContent=safe?'Player unavailable. ':'Full player unavailable. ';
++ const link=by('loading').querySelector('a');
++ link.classList.remove('test-only');
++ if(safe){
++  const url=new URL(location.href);url.searchParams.delete('safe');
++  link.href=url.href;link.textContent='Full player';
++ }
++ by('retry').hidden=false;by('retry').onclick=()=>location.reload();
++}
+ if(safe){
+  try{(await import('./festival/compatible.mjs?v=solstice44')).start()}
+- catch(e){console.error(e);document.body.classList.remove('compatible');document.getElementById('loadText').textContent='Player unavailable. Reload to try again.'}
++ catch(e){console.error(e);showRecovery()}
+ }else{
+- try{await import('./engine/scene.js?v=solstice44')}
+- catch(e){console.error(e);if(!recoverWindowsImport())document.getElementById('loadText').textContent='Full player unavailable. Choose Lightweight player.'}
++ try{await import('./engine/scene.js?v=device1')}
++ catch(e){console.error(e);if(!recoverWindowsImport())showRecovery()}
+ }
+diff --git a/splat/music.js b/splat/music.js
+index 1419260..1a2cd75 100644
+--- a/splat/music.js
++++ b/splat/music.js
+@@ -11,3 +11,4 @@ let workletSelected=false,workletRecovery=0,workletLastSerial=-1,analysisSwitche
+ let mediaElementSource=null,localOutputGain=null,localOutputConnected=false,streamSource=null,inputStream=null,silentSink=null; let beatAt=-Infinity,beatMean=0,beatDev=.02,priorBass=0,fluxMean=.02,priorSpectrum=null,latest=[0,0,0,0],lastMeter=0,captureEpoch=0;
+-let pendingCapture=null;
++let pendingCapture=null,replayEnd=null;
++const deviceAudio=window.SplatDeviceAudio?.create();
+ let beatSpectrum=null,analysisFrames=0,fluxAverage=[0,0,0],fluxDeviation=[.0002,.0002,.0002];let rhythm=[0,0,0,0],transient=[0,0,0],bandPrior=[0,0,0],bandMean=[0,0,0],bandDev=[.02,.02,.02],bandAt=[-Infinity,-Infinity,-Infinity];
+@@ -45,3 +46,3 @@ const packetAttacks=[[],[],[]];
+ // while rendering stalls. Never extend this to unsuppressed live monitoring.
+-function ownsBufferedPCM(){return ctx?.state==='running'&&['tab','device'].includes(input)&&capturePolicy?.route==='buffer'&&!!inputStream&&!!monitorGain&&!!delayNode&&lookaheadSeconds>0&&['filling','playing'].includes(bufferStatus);}
++function ownsBufferedPCM(){return ctx?.state==='running'&&['tab','device'].includes(input)&&['buffer','replay'].includes(capturePolicy?.route)&&(!!inputStream||replayEnd!==null)&&!!monitorGain&&!!delayNode&&lookaheadSeconds>0&&['filling','playing'].includes(bufferStatus);}
+ function bufferedRecentHit(t=descriptorPosition()){if(!ownsBufferedPCM()||!transportActive())return null;let best=null;for(const a of packetAttacks){const hit=rhythmEvidence.recentAttack(a,t,.10);if(hit&&(!best||hit.t>best.t))best=hit;}return best;}
+@@ -53,3 +54,7 @@ const waitingSection=()=>({state:'waiting',serial:0,id:0,lock:0,energy:0,brightn
+ function audibleContextTime(now,clock){let stamp;try{stamp=ctx?.getOutputTimestamp?.();}catch{}return outputClock.update(clock??ctx?.currentTime,stamp,now,ctx?.baseLatency,ctx?.outputLatency,ctx);}
+-function transportActive(){return ctx?.state==='running'&&sourceState!=='idle'&&bufferStatus!=='filling'&&(input==='files'?!mediaWaiting&&!audio.paused&&!audio.seeking&&!audio.ended&&audio.readyState>=2:!!inputStream?.getAudioTracks().some(t=>t.readyState==='live'&&(lookaheadSeconds>0||t.enabled&&!t.muted)));}
++function streamRunning(){
++ if(replayEnd!==null)return audibleContextTime(performance.now())<replayEnd;
++ return !!inputStream?.getAudioTracks().some(t=>t.readyState==='live'&&(lookaheadSeconds>0||t.enabled&&!t.muted));
++}
++function transportActive(){return ctx?.state==='running'&&sourceState!=='idle'&&(input==='files'?!mediaWaiting&&!audio.paused&&!audio.seeking&&!audio.ended&&audio.readyState>=2:streamRunning());}
+ function descriptorPosition(){const clock=ctx?.currentTime||0;return (input==='files'||monitorGain?audibleContextTime(performance.now())-lookaheadSeconds:clock)+Number($('syncOffset').value||0)/1000/(input==='files'?(audio.playbackRate||1):1);}
+@@ -129,4 +134,4 @@ let rendererAvailable=false,rendererRetired=false;
+ const rendererControls=['tabAudio','deviceAudio','micAudio','audioFile'];
+-function rendererReady(){if(rendererRetired)return;rendererAvailable=true;for(const id of rendererControls)$(id).disabled=false;}
+-function haltForRenderer(){if(rendererRetired)return;rendererRetired=true;rendererAvailable=false;captureEpoch++;pendingCapture=null;analysisCancel?.();$('cancelAnalysis').hidden=true;stopStream();audio.pause();resetMeters();for(const id of [...rendererControls,'previous','next'])$(id).disabled=true;$('liveStatus').textContent='Graphics unavailable. Audio stopped; reload to reconnect.';$('sourceGateText').textContent='Graphics unavailable. Reload to reconnect.';}
++function rendererReady(){if(rendererRetired)return;rendererAvailable=true;deviceAudio?.ready();for(const id of rendererControls)$(id).disabled=false;}
++function haltForRenderer(){if(rendererRetired)return;rendererRetired=true;rendererAvailable=false;deviceAudio?.retire();captureEpoch++;pendingCapture=null;analysisCancel?.();$('cancelAnalysis').hidden=true;stopStream();audio.pause();resetMeters();for(const id of [...rendererControls,'previous','next'])$(id).disabled=true;$('liveStatus').textContent='Graphics unavailable. Audio stopped; reload to reconnect.';$('sourceGateText').textContent='Graphics unavailable. Reload to reconnect.';}
+ let festivalDucked=false;
+@@ -159,3 +164,3 @@ window.roomMusic={
+  return {time,grid,accent,rawBands,bands,rhythm,source:active?sourceState:'idle',serial:trackEvent?.serial??null,alignment};
+-},get festivalManualFadeRequired(){return transportActive()&&(input==='tab'||input==='device')&&capturePolicy?.route==='live'&&!monitorGain;},get rawVisualBands(){return rawVisualBands()},get model(){return modelAtAudible(eventPosition())},get instruments(){return instrumentPresence(eventPosition())},get musicalCharacter(){return SplatModelTimeline.character(modelAtAudible(eventPosition()))},get track(){return activeTrack()},get trackEvent(){return trackEvent},get mode(){return mode},get input(){return input},get rhythm(){return outputRhythm()},get transients(){return outputTransients()},get groove(){return outputGroove()},get beatGrid(){return visualGroove()},get source(){return transportActive()?sourceState:'idle'},get reactiveStrength(){const b=outputBands();return clamp(.55*b[0]+.38*b[1]+.24*b[2])},get section(){return outputSection()},get clock(){return eventPosition()},get forecast(){if(!transportActive()||!outputFeatures())return [];if(lookaheadSeconds>0&&published)return timeline.forecast(descriptorPosition(),[5,10,20,29,45,59,75,89].filter(t=>t<lookaheadSeconds));if(input==='files'&&trackMap?.frames?.length)return [5,10,20,29].map(offset=>{const t=eventPosition()+offset;if(t>trackMap.duration)return null;const f=trackMap.frames[Math.min(trackMap.frames.length-1,Math.floor(t*2))];return f?{offset,t:f.t,section:f}:null;}).filter(Boolean);return [];},get futureModels(){if(!transportActive()||!outputFeatures())return [];const t=eventPosition();return (input==='files'&&trackMap?[8,16,24]:lookaheadSeconds>0?[8,16,24].filter(x=>x<lookaheadSeconds-3):[]).map(x=>{const m=modelAtAudible(t+x);return m&&Math.abs(m.sampleTime-(t+x))<=5?m:null;}).filter(Boolean);},get past(){if(!transportActive()||!outputFeatures())return [];const t=eventPosition();if(lookaheadSeconds>0&&published)return timeline.forecast(descriptorPosition(),[-5,-10,-20,-30]);if(input==='files'&&trackMap?.frames?.length)return [-5,-10,-20,-30].map(offset=>({offset,section:trackMap.frames[Math.floor((t+offset)*2)]})).filter(f=>f.section);return [];},get events(){return upcomingEvents()},get eventClock(){return eventPosition()},get buffer(){return {state:bufferStatus,delay:lookaheadSeconds,remaining:Math.max(0,bufferStart+lookaheadSeconds-audibleContextTime(performance.now())),inputClock:audioClock,audibleClock,featureAge:published?audibleClock-published.t:null,reason:bufferReason}},get analysis(){return {engine:analysisEngine,packetAgeMs,switches:analysisSwitches,analysisMs,generation:analysisGeneration,outputLag:ctx?Math.max(0,ctx.currentTime-audibleContextTime(performance.now())):null,rhythmicEvidence:!!visualGroove()?.rhythmicEvidence,featureAge:outputFeatures()?Math.max(0,descriptorPosition()-outputFeatures().t):null,capturePolicy:capturePolicy?{...capturePolicy}:null}},get lookahead(){return lookaheadSeconds},setVisualPalette(colors,label){visualPalette={colors,label};},sample};
++},get festivalManualFadeRequired(){return transportActive()&&(input==='tab'||input==='device')&&capturePolicy?.route==='live'&&!monitorGain;},get rawVisualBands(){return rawVisualBands()},get model(){return modelAtAudible(eventPosition())},get instruments(){return instrumentPresence(eventPosition())},get musicalCharacter(){return SplatModelTimeline.character(modelAtAudible(eventPosition()))},get track(){return activeTrack()},get trackEvent(){return trackEvent},get mode(){return mode},get input(){return input},get rhythm(){return outputRhythm()},get transients(){return outputTransients()},get groove(){return outputGroove()},get beatGrid(){return visualGroove()},get source(){return transportActive()?sourceState:'idle'},get reactiveStrength(){const b=outputBands();return clamp(.55*b[0]+.38*b[1]+.24*b[2])},get section(){return outputSection()},get clock(){return eventPosition()},get forecast(){if(!transportActive()||!outputFeatures())return [];if(lookaheadSeconds>0&&published)return timeline.forecast(descriptorPosition(),[5,10,20,29,45,59,75,89].filter(t=>t<lookaheadSeconds));if(input==='files'&&trackMap?.frames?.length)return [5,10,20,29].map(offset=>{const t=eventPosition()+offset;if(t>trackMap.duration)return null;const f=trackMap.frames[Math.min(trackMap.frames.length-1,Math.floor(t*2))];return f?{offset,t:f.t,section:f}:null;}).filter(Boolean);return [];},get futureModels(){if(!transportActive()||!outputFeatures())return [];const t=eventPosition();return (input==='files'&&trackMap?[8,16,24]:lookaheadSeconds>0?[8,16,24].filter(x=>x<lookaheadSeconds-3):[]).map(x=>{const m=modelAtAudible(t+x);return m&&Math.abs(m.sampleTime-(t+x))<=5?m:null;}).filter(Boolean);},get past(){if(!transportActive()||!outputFeatures())return [];const t=eventPosition();if(lookaheadSeconds>0&&published)return timeline.forecast(descriptorPosition(),[-5,-10,-20,-30]);if(input==='files'&&trackMap?.frames?.length)return [-5,-10,-20,-30].map(offset=>({offset,section:trackMap.frames[Math.floor((t+offset)*2)]})).filter(f=>f.section);return [];},get events(){return upcomingEvents()},get eventClock(){return eventPosition()},get buffer(){return {state:bufferStatus,delay:lookaheadSeconds,remaining:Math.min(lookaheadSeconds,Math.max(0,(replayEnd??(bufferStart+lookaheadSeconds))-audibleContextTime(performance.now()))),inputClock:audioClock,audibleClock,featureAge:published?audibleClock-published.t:null,reason:bufferReason}},get analysis(){return {engine:analysisEngine,packetAgeMs,switches:analysisSwitches,analysisMs,generation:analysisGeneration,outputLag:ctx?Math.max(0,ctx.currentTime-audibleContextTime(performance.now())):null,rhythmicEvidence:!!visualGroove()?.rhythmicEvidence,featureAge:outputFeatures()?Math.max(0,descriptorPosition()-outputFeatures().t):null,capturePolicy:capturePolicy?{...capturePolicy}:null}},get lookahead(){return lookaheadSeconds},setVisualPalette(colors,label){visualPalette={colors,label};},sample};
+
+@@ -186,25 +191,113 @@ async function connectElement(){
+ }
+-async function connectStream(stream, label, ticket, requested=false){
+-  try{await ensureContext();}catch(e){stream.getTracks().forEach(t=>t.stop());throw e;}
+-  if(ticket!==captureEpoch){stream.getTracks().forEach(t=>t.stop());return;}
+-  analysisCancel?.();stopStream(); audio.pause(); resetMeters();
+-  inputStream=stream;$('stopInput').disabled=false; try{if(ctx.state!=='running')await ctx.resume();}catch(e){if(inputStream===stream)stopStream();else stream.getTracks().forEach(t=>t.stop());throw e;}
+-  if(ticket!==captureEpoch||inputStream!==stream){if(inputStream===stream)stopStream();else stream.getTracks().forEach(t=>t.stop());return;}
+-  if(!stream.getAudioTracks().some(t=>t.readyState==='live')){stopStream();throw Error('Audio sharing ended before capture started. Reconnect to continue.');}
+-  input=label; resetMeters(); $('stopInput').disabled=false; $('bufferAudio').disabled=true;$('bufferDuration').disabled=true;
+-  const settings=stream.getAudioTracks()[0]?.getSettings?.()||{};
+-  const policy=AudioTimeline.describe(label,requested,settings),route=policy.route;capturePolicy=policy;
+-  if(route==='unsafe'){stopStream();throw Error(policy.reason);}
+-  bufferReason=policy.reason;
+-  try{if(localOutputConnected){mediaElementSource.disconnect(localOutputGain);localOutputConnected=false;}streamSource=ctx.createMediaStreamSource(stream);streamSource.connect(analyser);if(worklet)streamSource.connect(worklet);if(route==='buffer'||route==='monitor'){
+-    monitorGain=ctx.createGain();monitorGain.gain.value=festivalDucked?0:1;
+-    if(route==='buffer'){const seconds=bufferDuration();timeline.delay=seconds;delayNode=ctx.createDelay(seconds+1);delayNode.delayTime.value=seconds;streamSource.connect(delayNode);delayNode.connect(monitorGain);lookaheadSeconds=seconds;bufferStart=ctx.currentTime;bufferStatus='filling';timeline.clear();}else{streamSource.connect(monitorGain);bufferStatus='live';}
+-    monitorGain.connect(ctx.destination);
+-  }else bufferStatus='live';}catch(e){stopStream();throw e;}
+-  $('liveStatus').textContent=lookaheadSeconds?'Buffering music · '+lookaheadSeconds+' seconds':bufferReason||'Live audio active.';
+-  track={title:label==='tab'?'Tab audio':label==='device'?'Device audio':'Microphone',artist:'Live input',playing:!lookaheadSeconds,source:label,art:''};if(!lookaheadSeconds){announceTrack(label+':'+captureEpoch,'live input started');bufferAnnounced=true;}emitTrack();
++function releaseTracks(stream){
++ for(const t of stream.getTracks()){t.onended=null;t.stop();}
++}
++function releaseInput(){
++ try{streamSource?.disconnect();}catch{}streamSource=null;
++ const old=inputStream;inputStream=null;
++ if(old)releaseTracks(old);
++}
++function monitor(node){
++ monitorGain=ctx.createGain();
++ monitorGain.gain.value=festivalDucked?0:1;
++ node.connect(monitorGain);
++ monitorGain.connect(ctx.destination);
++}
++async function connectStream(stream,label,ticket,requested=false,cable=null){
++ if(ticket!==captureEpoch){releaseTracks(stream);return;}
++ analysisCancel?.();stopStream();audio.pause();
++ inputStream=stream;$('stopInput').disabled=false;
++ const current=()=>{
++  if(inputStream!==stream)return false;
++  if(ticket===captureEpoch)return true;
++  stopStream();return false;
++ };
++ try{
++  // Stop must release a granted capture even while the worklet is loading.
+   stream.getTracks().forEach(t=>t.onended=()=>{if(inputStream===stream)stopStream();});
++  await ensureContext();
++  if(!current())return;
++  if(ctx.state!=='running')await ctx.resume();
++  if(!current())return;
++  const audioTrack=stream.getAudioTracks().find(t=>t.readyState==='live');
++  if(!audioTrack)throw Error('Audio sharing ended before capture started. Reconnect to continue.');
++  const settings=audioTrack.getSettings?.()||{};
++  let policy=AudioTimeline.describe(label,requested,settings);
++  if(cable){
++   await deviceAudio.routeTo(ctx,cable,()=>{
++    if(inputStream!==stream)return;
++    stopStream();$('deviceStatus').textContent='Playback device changed. Check your routing and reconnect.';
++   });
++   if(!current())return;
++   policy={...policy,route:'buffer',isolated:true,reason:'Virtual cable to separate playback device.'};
++  }else if(label==='device'&&deviceAudio){
++   policy=window.SplatDeviceAudio.plan(policy,requested);
++  }
++  const route=policy.route;
++  if(route==='unsafe')throw Error(policy.reason);
++  input=label;resetMeters();capturePolicy=policy;bufferReason=policy.reason;
++  $('bufferAudio').disabled=true;$('bufferDuration').disabled=true;
++  if(localOutputConnected){mediaElementSource.disconnect(localOutputGain);localOutputConnected=false;}
++  streamSource=ctx.createMediaStreamSource(stream);
++  streamSource.connect(analyser);
++  if(worklet)streamSource.connect(worklet);
++  if(route==='buffer'||route==='replay'){
++   const seconds=bufferDuration();
++   timeline.delay=seconds;delayNode=ctx.createDelay(seconds+1);delayNode.delayTime.value=seconds;
++   if(route==='replay'){
++    // Disconnection can downmix a DelayNode's tail to mono. Keep both
++    // channels alive, and render into silence until capture is released.
++    delayNode.channelCount=2;delayNode.channelCountMode='explicit';
++    delayNode.connect(silentSink);
++    $('playBuffer').hidden=false;$('playBuffer').disabled=true;
++    $('playBuffer').textContent='Play last '+seconds+' seconds';
++   }else monitor(delayNode);
++   streamSource.connect(delayNode);
++   lookaheadSeconds=seconds;bufferStart=ctx.currentTime;bufferStatus='filling';
++  }else{
++   if(route==='monitor')monitor(streamSource);
++   bufferStatus='live';
++  }
++  $('liveStatus').textContent=lookaheadSeconds?'Buffering music · '+lookaheadSeconds+' seconds':bufferReason||'Live audio active.';
++  track={title:label==='tab'?'Tab audio':label==='device'?'Device audio':'Microphone',artist:'Live input',playing:!lookaheadSeconds,source:label,art:''};
++  if(!lookaheadSeconds){announceTrack(label+':'+captureEpoch,'live input started');bufferAnnounced=true;}
++  emitTrack();
++ }catch(e){if(inputStream===stream)stopStream();throw e;}
++}
++function stopStream(){
++ const hadStream=!!inputStream||replayEnd!==null;
++ replayEnd=null;
++ for(const a of packetAttacks)a.length=0;
++ $('stopInput').disabled=true;
++ if(deviceAudio){
++  $('playBuffer').hidden=true;$('playBuffer').disabled=true;
++  if(capturePolicy?.isolated)$('deviceStatus').textContent='Disconnected. Restore your usual sound output when finished.';
++ }
++ if(monitorGain){try{monitorGain.gain.value=0;monitorGain.disconnect();}catch{}monitorGain=null;}
++ if(delayNode){try{delayNode.disconnect();}catch{}delayNode=null;}
++ releaseInput();deviceAudio?.disconnect();
++ timeline.clear();timeline.delay=0;published=null;bufferStart=0;bufferStatus='idle';bufferReason='';
++ capturePolicy=null;bufferAnnounced=false;audibleClock=0;sourceState='idle';lookaheadSeconds=0;
++ $('bufferAudio').disabled=false;$('bufferDuration').disabled=false;$('sourceGateText').textContent='';
++ if(hadStream)resetMeters();
++ if(input!=='files'){
++  input='files';updateLocal();
++  $('liveStatus').textContent='Live input stopped.';$('audioStatus').textContent='';
++ }
+ }
+-function stopStream(){for(const a of packetAttacks)a.length=0;$('stopInput').disabled=true;if(monitorGain){try{monitorGain.gain.value=0;monitorGain.disconnect()}catch{}monitorGain=null;}timeline.clear();timeline.delay=0;published=null;bufferStart=0;bufferStatus='idle';bufferReason='';capturePolicy=null;bufferAnnounced=false;audibleClock=0;sourceState='idle';$('bufferAudio').disabled=false;$('bufferDuration').disabled=false;$('sourceGateText').textContent='';if(delayNode){try{delayNode.disconnect()}catch{}delayNode=null;}lookaheadSeconds=0; if(inputStream)resetMeters(); if(streamSource){try{streamSource.disconnect()}catch{} streamSource=null;} if(inputStream){const old=inputStream;inputStream=null;old.getTracks().forEach(t=>{t.onended=null;t.stop();});} if(input!=='files'){ input='files'; $('stopInput').disabled=true; if(index<0){track=null; emitTrack();} else updateLocal(); $('liveStatus').textContent='Live input stopped.'; $('audioStatus').textContent=''; }}
+-function resetMeters({recovering=false}={}){if(!recovering||!(lookaheadSeconds>0&&inputStream&&monitorGain))for(const a of packetAttacks)a.length=0;if(!recovering)analysisRetryAt=0;sourceState='idle';fallbackEvidence=[null,null,null];fallbackRmsMean=fallbackRmsPrevious=0;descriptorTime=null;lastMediaPosition=null;lastMediaClock=null;quietSeconds=0;deepWorker?.terminate();deepWorker=null;deepBusy=false;deepStatus="not started";modelReadTime=-Infinity;modelReadCache=null;localPCMOffset=null;liveContext=[];liveCuts=[];liveInstrumentFrames=[];lastAudibleCut=-Infinity;modelSampleCount=0;cachedEventTime=-Infinity;grooveCacheTime=-Infinity;audibleGridTracker.reset();visualGridTracker.reset();modelClient.cancel();modelRows=[];modelEvents=[];lastModelEnd=-Infinity;modelRetryAt=-Infinity;modelFailures=0;metronomeReset();nativeWorker?.terminate();nativeWorker=null;nativeBusy=false;nativeChunks=[];nativeEnd=0;nativeLast=-Infinity;nativeMs=0;nativeStatus="waiting";nativeModels=[];liveStructureEvents=[];liveSegments=[];motifMemory=[];motifSerial=0;rhythmWorker?.terminate();rhythmWorker=null;rhythmBusy=false;spectralPending=0;spectralProgress=0;spectralRetryAt=0;spectralRecoveries=0;spectralMs=0;gridMs=0;droppedPCM=0;liveLayers=[];fluxScale=[.008,.008,.008];eventRows=[];eventModels=[];lastGridAt=-Infinity;lastEventAt=-Infinity;previousPulse=[0,0,0];liveBoundaries=[];lastBoundarySerial=null;timeline.clear();published=null;workletSelected=false;workletRecovery=0;workletLastSerial=-1;analysisSwitches=0;previousAudioClock=null;audioClock=0;packetAgeMs=null;deepAudioTime=null;deepResult=null;deepReceived=0;deepLast=0;featureClock=0;features=null;featureRms=undefined;sectionTracker.reset();sectionState=sectionTracker.snapshot();rawBands=[0,0,0];workletPacket=null;workletTime=0;workletHistory=[];groove=emptyGroove();analysisGeneration++;resetWorklet();fallbackHits=[];fallbackPeriod=0;fallbackConfidence=0;fallbackBeat=0;fallbackOrigin=0;reactiveStrength=0;analysisFrames=0;beatSpectrum=null;fluxAverage=[0,0,0];fluxDeviation=[.0002,.0002,.0002]; peak=[.08,.03,.01]; levels=[0,0,0]; bassMean=0; onset=0;beatAt=-Infinity;beatMean=0;beatDev=.02;priorBass=0;fluxMean=.02;priorSpectrum=null;latest=[0,0,0,0];rhythm=[0,0,0,0];transient=[0,0,0];bandPrior=[0,0,0];bandMean=[0,0,0];bandDev=[.02,.02,.02];bandAt=[-Infinity,-Infinity,-Infinity]; }
++if(deviceAudio)$('playBuffer').onclick=async()=>{
++ if(bufferStatus!=='ready'||capturePolicy?.route!=='replay'||!inputStream)return;
++ const stream=inputStream,ticket=captureEpoch;
++ try{
++  if(ctx.state!=='running')await ctx.resume();
++  if(inputStream!==stream||bufferStatus!=='ready')return;
++  if(!stream.getAudioTracks().some(t=>t.readyState==='live')){stopStream();return;}
++  // All capture tracks are stopped before the first audible connection.
++  // The delay tail plays once, with its original descriptor timestamps.
++  releaseInput();replayEnd=ctx.currentTime+lookaheadSeconds;
++  monitor(delayNode);$('playBuffer').hidden=true;
++  updateBuffer(performance.now());
++ }catch(e){if(ticket!==captureEpoch)return;stopStream();$('liveStatus').textContent=AudioTimeline.errorMessage(e);}
++};
++function resetMeters({recovering=false}={}){if(!recovering||!(lookaheadSeconds>0&&delayNode))for(const a of packetAttacks)a.length=0;if(!recovering)analysisRetryAt=0;sourceState='idle';fallbackEvidence=[null,null,null];fallbackRmsMean=fallbackRmsPrevious=0;descriptorTime=null;lastMediaPosition=null;lastMediaClock=null;quietSeconds=0;deepWorker?.terminate();deepWorker=null;deepBusy=false;deepStatus="not started";modelReadTime=-Infinity;modelReadCache=null;localPCMOffset=null;liveContext=[];liveCuts=[];liveInstrumentFrames=[];lastAudibleCut=-Infinity;modelSampleCount=0;cachedEventTime=-Infinity;grooveCacheTime=-Infinity;audibleGridTracker.reset();visualGridTracker.reset();modelClient.cancel();modelRows=[];modelEvents=[];lastModelEnd=-Infinity;modelRetryAt=-Infinity;modelFailures=0;metronomeReset();nativeWorker?.terminate();nativeWorker=null;nativeBusy=false;nativeChunks=[];nativeEnd=0;nativeLast=-Infinity;nativeMs=0;nativeStatus="waiting";nativeModels=[];liveStructureEvents=[];liveSegments=[];motifMemory=[];motifSerial=0;rhythmWorker?.terminate();rhythmWorker=null;rhythmBusy=false;spectralPending=0;spectralProgress=0;spectralRetryAt=0;spectralRecoveries=0;spectralMs=0;gridMs=0;droppedPCM=0;liveLayers=[];fluxScale=[.008,.008,.008];eventRows=[];eventModels=[];lastGridAt=-Infinity;lastEventAt=-Infinity;previousPulse=[0,0,0];liveBoundaries=[];lastBoundarySerial=null;timeline.clear();published=null;workletSelected=false;workletRecovery=0;workletLastSerial=-1;analysisSwitches=0;previousAudioClock=null;audioClock=0;packetAgeMs=null;deepAudioTime=null;deepResult=null;deepReceived=0;deepLast=0;featureClock=0;features=null;featureRms=undefined;sectionTracker.reset();sectionState=sectionTracker.snapshot();rawBands=[0,0,0];workletPacket=null;workletTime=0;workletHistory=[];groove=emptyGroove();analysisGeneration++;resetWorklet();fallbackHits=[];fallbackPeriod=0;fallbackConfidence=0;fallbackBeat=0;fallbackOrigin=0;reactiveStrength=0;analysisFrames=0;beatSpectrum=null;fluxAverage=[0,0,0];fluxDeviation=[.0002,.0002,.0002]; peak=[.08,.03,.01]; levels=[0,0,0]; bassMean=0; onset=0;beatAt=-Infinity;beatMean=0;beatDev=.02;priorBass=0;fluxMean=.02;priorSpectrum=null;latest=[0,0,0,0];rhythm=[0,0,0,0];transient=[0,0,0];bandPrior=[0,0,0];bandMean=[0,0,0];bandDev=[.02,.02,.02];bandAt=[-Infinity,-Infinity,-Infinity]; }
+ function updateLocal(){ const playing=input==='files'&&index>=0&&!audio.paused&&!audio.ended; track=input==='tab'||input==='mic'||input==='device'?track:index>=0?{title:files[index].name.replace(/\.[^.]+$/,''),artist:'Local audio',playing,source:'local',art:''}:null; emitTrack(); $('previous').disabled=index<=0; $('next').disabled=index<0||index>=files.length-1; $('clearAudio').disabled=index<0; [...$('queue').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-current',String(i===index))); }
+@@ -212,3 +305,7 @@ function queue(){ const list=$('queue'); audio.hidden=!files.length;$('queueCont
+ async function analyzeFile(file,ticket){if(ticket!==captureEpoch)return null;const deepRequested=$('deepAnalysis').checked;const cached=analyzedFiles.get(file);if(cached&&cached.essentiaRequested===deepRequested&&((cached.tonalEvidence===true)===tonalEvidence)&&((cached.eventMap?.orderedMotifs===true)===orderedMotifs)&&(!$('modelAnalysis').checked||cached.modelRows?.length))return cached;const bytes=await file.arrayBuffer();if(ticket!==captureEpoch||deepRequested!==$('deepAnalysis').checked)return null;const data=await ctx.decodeAudioData(bytes);if(ticket!==captureEpoch||deepRequested!==$('deepAnalysis').checked)return null;const rate=24000,length=Math.ceil(data.duration*rate),samples=new Float32Array(length),ratio=data.sampleRate/rate,channels=Array.from({length:data.numberOfChannels},(_,i)=>data.getChannelData(i));const power=channels.map(()=>0);let mixPower=0;for(let j=0;j<data.length;j++){let sum=0;for(let c=0;c<channels.length;c++){const x=channels[c][j];power[c]+=x*x;sum+=x;}mixPower+=(sum/channels.length)**2;}let strongest=0;for(let c=1;c<power.length;c++)if(power[c]>power[strongest])strongest=c;const selected=channels.length>1&&mixPower<power[strongest]*.0625?[channels[strongest]]:channels;for(let i=0;i<length;i++){const lo=i*ratio,hi=Math.min(data.length,(i+1)*ratio);let sum=0,weight=0;for(let j=Math.floor(lo);j<hi;j++){const w=Math.min(hi,j+1)-Math.max(lo,j);if(w<=0)continue;for(const ch of selected)sum+=ch[j]*w;weight+=w;}samples[i]=weight>0?sum/(weight*selected.length):0;}return new Promise((resolve,reject)=>{const w=new Worker('track-analysis.js?v=solstice33');analysisWorker=w;let timer;const done=()=>{clearTimeout(timer);w.terminate();if(analysisWorker===w){analysisWorker=null;analysisCancel=null;}};const failure=message=>{done();reject(Error(message));};const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>failure('Advance analysis stalled; live analysis retained.'),120000);};arm();analysisCancel=()=>{done();resolve(null);};w.onerror=e=>failure(e.message||'Track worker failed');w.onmessageerror=()=>failure('Track worker message invalid');w.onmessage=e=>{if(analysisWorker!==w||ticket!==captureEpoch){done();resolve(null);return;}if(e.data.progress!=null){arm();$('audioStatus').textContent=`${e.data.stage||'Analyzing track'} · ${Math.round(e.data.progress*100)}%`;return;}done();if(e.data.error){reject(Error(e.data.error));return;}analyzedFiles.set(file,e.data);resolve(e.data);};try{w.postMessage({samples,rate,models:$('modelAnalysis').checked,deep:deepRequested,...(orderedMotifs?{orderedMotifs:true}:{}),...(tonalEvidence?{tonalEvidence:true}:{})},[samples.buffer]);}catch(e){failure(e.message);}});}
+-async function load(i,play){if(!rendererAvailable)return;if(i<0||i>=files.length)return;const ticket=++captureEpoch;analysisCancel?.();stopStream();audio.pause();if(url)URL.revokeObjectURL(url);audio.removeAttribute('src');audio.load();index=i;const file=files[i];localTrackKey='local:'+file.name+':'+file.size+':'+file.lastModified;lastLocalAnnounced='';trackMap=null;trackMapIndex=0;resetMeters();updateLocal();$('audioStatus').textContent='Preparing audio…';$('cancelAnalysis').hidden=false;try{await connectElement();if(ticket!==captureEpoch)return;const map=await analyzeFile(file,ticket);if(ticket!==captureEpoch)return;trackMap=map?.essentiaRequested===$('deepAnalysis').checked&&((map?.tonalEvidence===true)===tonalEvidence)&&((map?.eventMap?.orderedMotifs===true)===orderedMotifs)?map:null;}catch(e){if(ticket===captureEpoch)$('audioStatus').textContent='Advance analysis unavailable; using live analysis.';}if(ticket!==captureEpoch||input!=='files')return;$('cancelAnalysis').hidden=true;url=URL.createObjectURL(file);audio.src=url;trackMapIndex=0;if(!trackMap)$('audioStatus').textContent='Using live signal analysis.';if(trackMap)$('audioStatus').textContent='Track analyzed · '+(trackMap.eventMap?.models.length||0)+' rhythm windows · '+trackMap.boundaries.length+' sections'+(trackMap.essentiaFrames?' · Essentia':'')+'.';if(play){try{await audio.play();}catch(e){$('audioStatus').textContent='Press play to start. '+e.message;}}}
++async function load(i,play){if(!rendererAvailable)return;if(i<0||i>=files.length)return;const ticket=++captureEpoch;analysisCancel?.();stopStream();audio.pause();if(url)URL.revokeObjectURL(url);audio.removeAttribute('src');audio.load();index=i;const file=files[i];localTrackKey='local:'+file.name+':'+file.size+':'+file.lastModified;lastLocalAnnounced='';trackMap=null;trackMapIndex=0;resetMeters();updateLocal();$('audioStatus').textContent='Preparing audio…';$('cancelAnalysis').hidden=false;try{await connectElement();if(ticket!==captureEpoch)return;const map=await analyzeFile(file,ticket);if(ticket!==captureEpoch)return;trackMap=map?.essentiaRequested===$('deepAnalysis').checked&&((map?.tonalEvidence===true)===tonalEvidence)&&((map?.eventMap?.orderedMotifs===true)===orderedMotifs)?map:null;}catch(e){if(ticket===captureEpoch)$('audioStatus').textContent='Advance analysis unavailable; using live analysis.';}if(ticket!==captureEpoch||input!=='files')return;$('cancelAnalysis').hidden=true;url=URL.createObjectURL(file);audio.src=url;trackMapIndex=0;if(!trackMap)$('audioStatus').textContent='Using live signal analysis.';if(trackMap)$('audioStatus').textContent='Track analyzed · '+(trackMap.eventMap?.models.length||0)+' rhythm windows · '+trackMap.boundaries.length+' sections'+(trackMap.essentiaFrames?' · Essentia':'')+'.';if(play){try{await audio.play();}catch(e){
++ if(input!=='files'||files[index]!==file||e.name==='AbortError')return;
++ $('audioStatus').textContent=e.name==='NotAllowedError'?'Press play to start.':fileError;
++}}}
++const fileError='Could not play this file. Try MP3, WAV, AAC, FLAC, or Ogg.';
+
+@@ -218,3 +315,3 @@ $('audioFile').onchange=()=>{if(!rendererAvailable)return;const added=[...$('aud
+ $('previous').onclick=()=>load(index-1,true); $('next').onclick=()=>load(index+1,true); $('clearAudio').onclick=()=>{if(input==='files'){captureEpoch++;analysisCancel?.();resetMeters();}$('cancelAnalysis').hidden=true;trackMap=null;audio.pause(); audio.removeAttribute('src'); audio.load(); if(url) URL.revokeObjectURL(url); url=null; files=[]; index=-1;localTrackKey='';lastLocalAnnounced=''; queue(); $('audioStatus').textContent='';};
+-audio.addEventListener('play',()=>{if(!rendererAvailable){audio.pause();return;}captureEpoch++;if(input!=='files')stopStream();mediaWaiting=true;connectElement().then(()=>resumeMedia('local track started')).catch(e=>$('audioStatus').textContent=e.message);updateLocal();});
++audio.addEventListener('play',()=>{if(!rendererAvailable){audio.pause();return;}captureEpoch++;if(input!=='files'||inputStream||pendingCapture)stopStream();mediaWaiting=true;connectElement().then(()=>resumeMedia('local track started')).catch(e=>$('audioStatus').textContent=e.message);updateLocal();});
+ function suspendMedia(){mediaWaiting=true;if(input==='files')resetMeters();}
+@@ -226,4 +323,3 @@ audio.addEventListener('playing',()=>resumeMedia('local playback resumed'));
+ audio.addEventListener('ratechange',()=>{if(input==='files'){suspendMedia();resumeMedia('local rate changed');}});
+-audio.addEventListener('pause',()=>{suspendMedia();updateLocal();}); audio.addEventListener('ended',()=>{if(input!=='files'||inputStream)return;if(pendingCapture?.ticket===captureEpoch){if(index+1<files.length)pendingCapture.next=index+1;suspendMedia();updateLocal();return;}if(index+1<files.length)load(index+1,true);else{suspendMedia();updateLocal();}}); audio.addEventListener('error',()=>{if(input==='files')suspendMedia();$('audioStatus').textContent='Could not play this file. Try MP3, WAV, AAC, FLAC, or Ogg.'; updateLocal();});
+-// Request suppression, but never replay system audio without a confirmed safe route.
++audio.addEventListener('pause',()=>{suspendMedia();updateLocal();}); audio.addEventListener('ended',()=>{if(input!=='files'||inputStream)return;if(pendingCapture?.ticket===captureEpoch){if(index+1<files.length)pendingCapture.next=index+1;suspendMedia();updateLocal();return;}if(index+1<files.length)load(index+1,true);else{suspendMedia();updateLocal();}}); audio.addEventListener('error',()=>{if(input!=='files'||index<0||!audio.error)return;suspendMedia();$('audioStatus').textContent=fileError;updateLocal();});
+ // Hold automatic queue advance while explicit capture permission is pending.
+@@ -231,14 +327,56 @@ function beginCapture(){const next=pendingCapture?.ticket===captureEpoch?pending
+ function finishCapture(ticket){if(pendingCapture?.ticket!==ticket)return;const next=pendingCapture.next;pendingCapture=null;if(ticket===captureEpoch&&!inputStream&&input==='files'&&audio.ended&&next!==null&&next===index+1&&next<files.length)load(next,true);}
+-async function captureDisplay(label){if(!rendererAvailable)return;const requested=$('bufferAudio').checked;const ticket=beginCapture();let stream=null;
+- try{if(inputStream)stopStream();$('stopInput').disabled=false;$('liveStatus').textContent='Choose a source in the browser sharing dialog.';if(!navigator.mediaDevices?.getDisplayMedia)throw Error('Screen audio capture is unavailable. Try uploaded audio.');
+- const tab=label==='tab';stream=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:tab?'browser':'monitor'},audio:{suppressLocalAudioPlayback:requested,restrictOwnAudio:true,echoCancellation:false,noiseSuppression:false,autoGainControl:false},systemAudio:tab?'exclude':'include',selfBrowserSurface:'exclude'});
+- if(ticket!==captureEpoch){stream.getTracks().forEach(t=>t.stop());return;}
+- const surface=stream.getVideoTracks()[0]?.getSettings?.().displaySurface;
+- if(surface&&(tab?surface!=='browser':surface==='browser'))throw Error(tab?'Choose a browser tab and share its audio.':'Choose a screen or window with system audio sharing enabled.');
+- if(!stream.getAudioTracks().length)throw Error('No audio track was shared. Enable audio sharing or choose another source.');
+- await connectStream(stream,label,ticket,requested);
+- }catch(e){if(stream&&inputStream!==stream)stream.getTracks().forEach(t=>t.stop());if(ticket===captureEpoch){$('stopInput').disabled=!inputStream;$('liveStatus').textContent=AudioTimeline.errorMessage(e);}}finally{finishCapture(ticket);}}
+-$('tabAudio').onclick=()=>captureDisplay('tab');$('deviceAudio').onclick=()=>captureDisplay('device');
+-$('micAudio').onclick=async()=>{if(!rendererAvailable)return;const ticket=beginCapture();try{if(inputStream)stopStream();$('stopInput').disabled=false;$('liveStatus').textContent='Allow microphone access in the browser.';if(!navigator.mediaDevices?.getUserMedia)throw Error('Microphone access is unavailable. Open the page over HTTPS.');const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}); if(ticket!==captureEpoch){s.getTracks().forEach(t=>t.stop());return;}await connectStream(s,'mic',ticket); }catch(e){if(ticket===captureEpoch){$('stopInput').disabled=!inputStream;$('liveStatus').textContent=AudioTimeline.errorMessage(e);} }finally{finishCapture(ticket);} };
+-$('stopInput').onclick=()=>{captureEpoch++;stopStream();resetMeters();$('liveStatus').textContent='Capture stopped.';};
++async function capture(label){
++ if(!rendererAvailable)return;
++ const cable=label==='cable',tab=label==='tab',mic=label==='mic';
++ const requested=cable||(!mic&&$('bufferAudio').checked);
++ const ticket=beginCapture();
++ if(inputStream||replayEnd!==null)stopStream();
++ if(deviceAudio)$('deviceStatus').textContent='';
++ if(cable)$('bufferAudio').checked=true;
++ $('stopInput').disabled=false;
++ $('bufferAudio').disabled=$('bufferDuration').disabled=true;
++ const status=$(cable?'deviceStatus':'liveStatus'),media=navigator.mediaDevices;
++ let stream,route;
++ try{
++  if(cable){
++   status.textContent='Connecting your audio devices…';
++   ({stream,route}=await deviceAudio.request());
++  }else if(mic){
++   status.textContent='Allow microphone access in the browser.';
++   if(!media?.getUserMedia)throw Error('Microphone access is unavailable. Open the page over HTTPS.');
++   stream=await media.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
++  }else{
++   status.textContent=tab?'Choose a browser tab and share its audio.':'Choose Entire Screen and turn on system audio sharing.';
++   if(!media?.getDisplayMedia)throw Error('Screen audio capture is unavailable. Try desktop Chrome over HTTPS or choose a file.');
++   stream=await media.getDisplayMedia({
++    video:{displaySurface:tab?'browser':'monitor',frameRate:{ideal:1}},
++    audio:{suppressLocalAudioPlayback:requested,restrictOwnAudio:true,echoCancellation:false,noiseSuppression:false,autoGainControl:false},
++    systemAudio:tab?'exclude':'include',selfBrowserSurface:'exclude'
++   });
++  }
++  if(ticket!==captureEpoch){releaseTracks(stream);return;}
++  if(!mic&&!cable){
++   const surface=stream.getVideoTracks()[0]?.getSettings?.().displaySurface;
++   if(surface&&(tab?surface!=='browser':surface==='browser'))throw Error(tab?'Choose a browser tab and share its audio.':'Choose a screen or window with system audio sharing enabled.');
++   if(!stream.getAudioTracks().length)throw Error(tab?'Enable tab audio in the sharing dialog.':'No system audio received. Share Entire Screen with audio enabled.'+(deviceAudio?' Or use Continuous device audio.':''));
++  }
++  await connectStream(stream,cable?'device':label,ticket,requested,route);
++  if(cable&&ticket===captureEpoch&&inputStream===stream){
++   status.textContent='Connected. Start music in your app now.';
++   $('deviceSetup').open=false;
++  }
++ }catch(e){
++  if(stream&&inputStream!==stream&&stream.getTracks().some(t=>t.readyState!=='ended'))releaseTracks(stream);
++  if(ticket===captureEpoch){
++   $('stopInput').disabled=!inputStream;
++   $('bufferAudio').disabled=$('bufferDuration').disabled=!!inputStream;
++   status.textContent=AudioTimeline.errorMessage(e);
++  }
++ }finally{finishCapture(ticket);}
++}
++$('tabAudio').onclick=()=>capture('tab');
++$('deviceAudio').onclick=()=>capture('device');
++$('micAudio').onclick=()=>capture('mic');
++if(deviceAudio)$('startDevice').onclick=()=>capture('cable');
++$('stopInput').onclick=()=>{captureEpoch++;if(deviceAudio&&pendingCapture)$('deviceStatus').textContent='';pendingCapture=null;stopStream();$('liveStatus').textContent='Capture stopped.';};
+ $('deepAnalysis').addEventListener('change',()=>{
+@@ -270,3 +408,3 @@ function updateDiagnostics(running,gain,now){
+  const reason=gain===0?'response off':signal?'active':'no signal';const path=input==='files'?(trackMap?'uploaded / preanalysis':'uploaded / live analysis'):input==='mic'?'mic / analysis only':lookaheadSeconds?'native delayed monitor':monitorGain?'native monitor':'capture / analysis only';
+- setText('activeSource',actual?`${input==='files'&&track?.title?track.title:actual} · ${bufferStatus==='filling'?'buffering':reason}`:index>=0&&audio.paused?'Audio paused':'No audio');
++ setText('activeSource',actual?`${input==='files'&&track?.title?track.title:actual} · ${bufferStatus==='filling'?'buffering':bufferStatus==='ready'?'buffer ready':reason}`:index>=0&&audio.paused?'Audio paused':'No audio');
+  $('tabAudio').setAttribute('aria-pressed',String(input==='tab'));$('micAudio').setAttribute('aria-pressed',String(input==='mic'));$('deviceAudio').setAttribute('aria-pressed',String(input==='device'));
+@@ -280,3 +418,3 @@ function updateDiagnostics(running,gain,now){
+  const mg=musicalGroove(),pos=eventPosition(),future=upcomingEvents().find(e=>e.type==='section'&&e.t>pos),layer=upcomingEvents().find(e=>e.type.startsWith('layer-')&&e.t>=pos),candidate=musical.modelAt(eventMap()?.models,pos);setText('debugLayers',`Spectral onsets: ${candidate?.onsets??'acquiring'}${candidate?' · grid fit '+Math.round(candidate.fit*100)+'%':''} · FFT ${spectralMs.toFixed(1)}ms · grid ${gridMs.toFixed(1)}ms · dropped ${(droppedPCM/(ctx?.sampleRate||48000)).toFixed(2)}s${layer?' · '+layer.type+' band '+(layer.band+1)+' in '+(layer.t-pos).toFixed(1)+'s':''}`);setText('debugEvents',mg?`Timeline: ${Math.round(mg.bpm)} BPM · ${mg.meter?mg.meter+' beats/bar (estimate) · beat '+mg.beatInBar:'meter uncertain'} · confidence ${Math.round(mg.confidence*100)}%${mg.held?' · holding grid':mg.phaseRefined?' · PCM-aligned intervals':mg.measured?' · measured intervals':' · estimated grid'} · meter ${Math.round(mg.meterConfidence*100)}%${future?' · next section '+(future.t-pos).toFixed(1)+'s':''}`:`Timeline: rhythm uncertain${future?' · next section '+(future.t-pos).toFixed(1)+'s':''}`);
+- setText('debugGroove',locked?`Groove: beat ${audibleGrid.beat} · phrase ${Math.round(audibleGrid.phrase*100)}% · ${Math.round(audibleGrid.bpm)} BPM`:running?`Groove: acquiring · ${Math.round(groove.confidence*100)}% confidence`:'Groove: no audio');
++ setText('debugGroove',locked?`Groove: beat ${audibleGrid.beat} · phrase ${Math.round(audibleGrid.phrase*100)}% · ${Math.round(audibleGrid.bpm)} BPM`:running?`Groove: acquiring · ${Math.round((groove?.confidence||0)*100)}% confidence`:'Groove: no audio');
+  setText('debugNative',`Native beat tracker: ${input==='files'&&trackMap?'full-track':nativeStatus}${nativeMs?' · '+Math.round(nativeMs)+' ms/window':''} · ${mg?.native?'native ticks':'spectral grid'}${outputSection().chord?.confidence>.25?' · chord estimate '+['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][outputSection().chord.root]+' '+outputSection().chord.mode:''}`);const k=outputSection().key;setText('debugMIR',`Structure: novelty ${Math.round((sectionState.structureNovelty||0)*100)}% · recurrence ${Math.round((sectionState.recurrence||0)*100)}% · periodicity ${Math.round((sectionState.periodicity||0)*100)}% · tension ${Math.round((sectionState.tension||0)*100)}%${k?.confidence>.35?' · key estimate '+['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][k.tonic]+' '+k.mode:''}`);setText('debugStrength',`Reactive strength: ${Math.round(reactiveStrength*100)}%`);const eq=sectionState.eq||[];[...$('eqShape').children].forEach((el,i)=>el.style.setProperty('--eq',Math.round(100*clamp(eq[i]||0))+'%'));
+@@ -284,7 +422,37 @@ function updateDiagnostics(running,gain,now){
+ }
++function updateBuffer(now){
++ const output=audibleContextTime(now);
++ audibleClock=output-lookaheadSeconds;
++ published=timeline.at(audibleClock,.30);
++ const rolling=capturePolicy?.route==='replay'&&replayEnd===null;
++ const remaining=Math.min(lookaheadSeconds,Math.max(0,bufferStart-audibleClock));
++ bufferStatus=AudioTimeline.ready(output,bufferStart,lookaheadSeconds)?(rolling?'ready':'playing'):'filling';
++ if(bufferStatus==='playing'){
++  sourceState=input;
++  if(!bufferAnnounced){
++   bufferAnnounced=true;track={...track,playing:true};
++   announceTrack(input+':'+captureEpoch,'buffered playback started');emitTrack();
++  }
++ }
++ const warning=quietSeconds>3?' · No signal. Check the music source.':'';
++ const message=remaining>0?'Buffering music · '+Math.ceil(remaining)+'s remaining'+warning:
++  rolling?bufferReason:replayEnd!==null?'Playing device buffer · '+Math.ceil(Math.min(lookaheadSeconds,Math.max(0,replayEnd-output)))+'s remaining':
++  'Buffered '+input+' audio · '+lookaheadSeconds+'s lookahead';
++ setText('liveStatus',message);
++ setText('sourceGateText',remaining>0?message:rolling?'Buffer ready. Open Music to play.':'');
++ if(rolling)$('playBuffer').disabled=bufferStatus!=='ready';
++}
+ function analyze(){
+  const now=performance.now();checkSpectralWorker(now);let dt=clamp((now-last)/1000,.005,.25);last=now;
++ if(replayEnd!==null){
++  // Nothing new is being captured. Do not overwrite the measured history
++  // with silence, or issue new analysis work while the delay drains.
++  if(audibleContextTime(now)>=replayEnd){
++   stopStream();$('liveStatus').textContent='Buffer finished. Share audio again to refill it.';return;
++  }
++  updateBuffer(now);presentAnalysis(now,ctx.state==='running');return;
++ }
+  let phaseEvidence=null,hitEvidence=[null,null,null],target=[0,0,0];rawBands=[0,0,0]; const attack=[.045,.035,.025],release=[.42,.32,.20];
+  transient=transient.map((v,i)=>v*Math.exp(-dt/[.16,.105,.07][i]));
+- const running=!!(analyser&&ctx?.state==='running'&&((input==='files'&&!mediaWaiting&&!audio.seeking&&!audio.paused&&!audio.ended&&audio.currentSrc&&audio.readyState>=2)||((input==='tab'||input==='mic'||input==='device')&&inputStream?.getAudioTracks().some(t=>t.readyState==='live'&&(lookaheadSeconds>0||t.enabled&&!t.muted)))));
++ const running=!!(analyser&&ctx?.state==='running'&&((input==='files'&&!mediaWaiting&&!audio.seeking&&!audio.paused&&!audio.ended&&audio.currentSrc&&audio.readyState>=2)||(input!=='files'&&streamRunning())));
+  // Clock follows the audio context, not requestAnimationFrame. Freshness checks both receipt and capture time.
+@@ -348,8 +516,6 @@ function analyze(){
+  }else quietSeconds=0;
+- if(lookaheadSeconds>0&&running){
+-  audibleClock=audibleContextTime(now)-lookaheadSeconds;published=timeline.at(audibleClock,.30);
+-  const remaining=Math.max(0,bufferStart-audibleClock);bufferStatus=AudioTimeline.ready(audibleContextTime(now),bufferStart,lookaheadSeconds)?'playing':'filling';
+-  if(bufferStatus==='playing'){sourceState=input;if(!bufferAnnounced){bufferAnnounced=true;track={...track,playing:true};announceTrack(input+':'+captureEpoch,'buffered playback started');emitTrack();}}
+-  if(now-lastMeter>=125){$('liveStatus').textContent=remaining>0?'Buffering music · '+Math.ceil(remaining)+'s remaining':'Buffered '+input+' audio · '+lookaheadSeconds+'s lookahead';$('sourceGateText').textContent=remaining>0?'Buffering music · '+Math.ceil(remaining)+'s remaining.':'';}
+- }
++ if(lookaheadSeconds>0&&running)updateBuffer(now);
++ presentAnalysis(now,running);
++}
++function presentAnalysis(now,running){
+  if(now-lastMeter>=125){const age=published?Math.max(0,audibleClock-published.t):null;setText('debugBuffer',lookaheadSeconds?'Buffer: '+bufferStatus+' · '+lookaheadSeconds+'s · input '+audioClock.toFixed(2)+'s · audible '+Math.max(0,audibleClock).toFixed(2)+'s · feature age '+(age===null?'waiting':Math.round(age*1000)+'ms')+(capturePolicy?' · suppression '+capturePolicy.suppression+' · self-audio exclusion '+capturePolicy.exclusion:''):'Buffer: '+(bufferReason||'live / uploaded audio')+(capturePolicy?' · suppression '+capturePolicy.suppression+' · self-audio exclusion '+capturePolicy.exclusion:''));}
+@@ -369,3 +535,3 @@ function recoverAnalysis(now){
+  // its already timestamped descriptors, but retire analysis workers and cues.
+- const queued=lookaheadSeconds>0&&inputStream&&monitorGain&&['filling','playing'].includes(bufferStatus)?timeline.frames:null;
++ const queued=lookaheadSeconds>0&&delayNode?timeline.frames:null;
+  const previousClock=audioClock;
+diff --git a/splat/privacy.html b/splat/privacy.html
+index 80d60f8..c7c091f 100644
+--- a/splat/privacy.html
++++ b/splat/privacy.html
+@@ -1 +1 @@
+-<!doctype html><!-- Splat visualizer: Copyright (C) 2026 Keegan Andrulis. AGPL-3.0-only. Modified 2026-12-08. See LICENSE.txt. --><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy | splat</title><link rel="stylesheet" href="style.css?v=r5-35a195a294ac"></head><body><main style="max-width:620px;margin:48px auto;padding:0 22px"><a href="./">back to splat</a><h1 style="font-size:25px;font-weight:normal">Privacy</h1><p>Audio stays on your device. Files, microphone and shared audio are analyzed locally, never uploaded or recorded. Buffered playback may hold up to 90 seconds of audio in browser memory; stopping capture clears it. Microphone and screen sharing require your permission, and screen video is not collected.</p><p>Splat does not collect analytics or send audio or analysis results to a server. The host and optional model-download CDN receive ordinary network requests; model analysis runs locally. Scene files are public to anyone with their URL.</p><p>Only use audio you have permission to analyze.</p><p><a href="source.html?v=r5-93d442213725">Source &amp; credits</a></p></main></body></html>
+\ No newline at end of file
++<!doctype html><!-- Splat visualizer: Copyright (C) 2026 Keegan Andrulis. AGPL-3.0-only. Modified 2026-12-08. See LICENSE.txt. --><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy | splat</title><link rel="stylesheet" href="style.css?v=r5-35a195a294ac"></head><body><main style="max-width:620px;margin:48px auto;padding:0 22px"><a href="./">back to splat</a><h1 style="font-size:25px;font-weight:normal">Privacy</h1><p>Audio stays on your device. Splat analyzes your files, microphone and shared audio locally. It never uploads audio or saves a recording. Screen sharing needs your permission. Splat uses the audio and does not process the video.</p><p>Buffered playback holds up to 90 seconds of sound in browser memory. When you choose to play the last buffer, sharing stops first and the buffer plays once. Stop, leaving the page or changing sources clears it.</p><p>Continuous device audio uses a virtual cable and a separate output. Chrome may request microphone access to list device names. Splat closes that temporary stream and only connects the selected cable to the director.</p><p>Splat does not collect analytics or send audio or analysis results to a server. The host and optional model-download CDN receive ordinary network requests; model analysis runs locally. Scene files are public to anyone with their URL.</p><p>Only use audio you have permission to analyze.</p><p><a href="source.html?v=device1">Source &amp; credits</a></p></main></body></html>
+\ No newline at end of file
+diff --git a/splat/scene.js b/splat/scene.js
+index 185301f..c2c3107 100644
+--- a/splat/scene.js
++++ b/splat/scene.js
+@@ -3,2 +3,2 @@
+  * See LICENSE.txt and source.html. No warranty. */
+-import './engine/scene.js?v=solstice44';
++import './engine/scene.js?v=device1';
+diff --git a/splat/tests/classic.test.mjs b/splat/tests/classic.test.mjs
+index a576972..8c88843 100644
+--- a/splat/tests/classic.test.mjs
++++ b/splat/tests/classic.test.mjs
+@@ -54,3 +54,3 @@ test('Classic module pins match the shipped files',()=>{
+   const pin=manifest.probe.find(row=>row.path===path);
+-  assert.equal(pin.url,path+(path==='engine/shaders.js'?'?v=solstice41':path.startsWith('festival/')?'?v=solstice42':'?v=solstice44'));
++  assert.equal(pin.url,path+(path==='engine/shaders.js'?'?v=solstice41':path.startsWith('festival/')?'?v=solstice42':path==='scene.js'?'?v=solstice44':'?v=device1'));
+   assert.equal(pin.sha256,createHash('sha256').update(read(path)).digest('hex'));
+diff --git a/splat/tests/device-audio.test.cjs b/splat/tests/device-audio.test.cjs
+new file mode 100644
+index 0000000..2cf7f98
+--- /dev/null
++++ b/splat/tests/device-audio.test.cjs
+@@ -0,0 +1,49 @@
++/* SPDX-License-Identifier: AGPL-3.0-only */
++const test=require('node:test');
++const assert=require('node:assert/strict');
++const Timeline=require('../audio-timeline.js');
++const {choices,pair,plan}=require('../device-audio.js');
++
++test('system audio never plays back into an unverified share',()=>{
++ for(const suppressLocalAudioPlayback of [true,false,undefined]){
++  for(const restrictOwnAudio of [true,false,undefined]){
++   const settings={suppressLocalAudioPlayback,restrictOwnAudio};
++   const route=requested=>plan(Timeline.describe('device',requested,settings),requested).route;
++   assert.equal(route(true),suppressLocalAudioPlayback&&restrictOwnAudio?'buffer':'replay');
++   assert.equal(route(false),suppressLocalAudioPlayback?(restrictOwnAudio?'monitor':'unsafe'):'live');
++  }
++ }
++});
++
++const audio=(kind,label,deviceId,groupId)=>({kind:'audio'+kind,label,deviceId,groupId});
++for(const [name,source,destination] of [
++ ['macOS','BlackHole 2ch','BlackHole 2ch'],
++ ['Windows','CABLE Output (VB-Audio Virtual Cable)','CABLE Input (VB-Audio Virtual Cable)']
++]){
++ test(name+' needs a specific virtual input and a separate listening device',()=>{
++  const cable=audio('input',source,'cable','a'),phones=audio('output','Headphones','phones','b');
++  const devices=[cable,phones,audio('input','Built-in mic','mic','b'),audio('output',destination,'loop','a'),
++   audio('input',source,'communications','a'),audio('output','System','default','b'),audio('input','','unknown','c')];
++  assert.deepEqual(choices(devices),{inputs:[cable],outputs:[phones]});
++  assert.deepEqual(pair(devices,'cable','phones'),{inputId:'cable',outputId:'phones'});
++  for(const ids of [['cable','loop'],['mic','phones'],['cable','default'],['cable','missing'],['unknown','phones']]){
++   assert.throws(()=>pair(devices,...ids));
++  }
++  assert.throws(()=>pair([cable,{...phones,groupId:'a'}],'cable','phones'));
++ });
++}
++
++test('a long opening object still gets a base shot before the room',async()=>{
++ const {createCompositionDirector}=await import('../engine/composition.js');
++ const director=createCompositionDirector(()=>.9);
++ const input={enabled:true,available:true,settled:true,canNavigate:true,scene:'head',maxCopies:6,story:{}};
++ const opening=director.beginOpening('ball');
++ assert.ok(opening.length>24);
++ let plan;
++ for(let i=0;i<300;i++){
++  plan=director.update(.2,input);
++  if(plan&&plan.id!==opening.id)break;
++ }
++ assert.equal(plan.subject,'head');
++ assert.notEqual(plan.family,'subject');
++});
+diff --git a/splat/tools/verify-audio-pass7.cjs b/splat/tools/verify-audio-pass7.cjs
+index b80cb3f..444836e 100644
+--- a/splat/tools/verify-audio-pass7.cjs
++++ b/splat/tools/verify-audio-pass7.cjs
+@@ -9,3 +9,3 @@ async function trial(root,rate,kind){
+  const channels=kind==='mono'?[left]:[left,Float32Array.from(left,x=>kind==='opposite'?-x:kind==='partial'?-x*.95:kind==='oneSilent'?0:x)];let captured;
+- const context={captureEpoch:1,analyzedFiles:new Map(),$:()=>({checked:false}),ctx:{decodeAudioData:async()=>({sampleRate:rate,duration:1,length:n,numberOfChannels:channels.length,getChannelData:i=>channels[i]})},analysisWorker:null,analysisCancel:null,setTimeout,clearTimeout,Worker:class{terminate(){}postMessage(m){captured=m.samples;assert.equal(m.rate,24000);queueMicrotask(()=>this.onmessage({data:{ok:true}}));}}};
++ const context={orderedMotifs:false,tonalEvidence:false,captureEpoch:1,analyzedFiles:new Map(),$:()=>({checked:false}),ctx:{decodeAudioData:async()=>({sampleRate:rate,duration:1,length:n,numberOfChannels:channels.length,getChannelData:i=>channels[i]})},analysisWorker:null,analysisCancel:null,setTimeout,clearTimeout,Worker:class{terminate(){}postMessage(m){captured=m.samples;assert.equal(m.rate,24000);queueMicrotask(()=>this.onmessage({data:{ok:true}}));}}};
+  vm.createContext(context);vm.runInContext(source,context);await context.analyzeFile({arrayBuffer:async()=>new ArrayBuffer(0)},1);assert.equal(captured.length,24000);assert(captured.every(Number.isFinite));return {rate,kind,rms:Math.sqrt(captured.reduce((a,x)=>a+x*x,0)/captured.length),zeroSamples:captured.filter(x=>x===0).length,samples:captured};
+diff --git a/splat/tools/verify-capture-pass8.cjs b/splat/tools/verify-capture-pass8.cjs
+index d1c035a..c664ad0 100644
+--- a/splat/tools/verify-capture-pass8.cjs
++++ b/splat/tools/verify-capture-pass8.cjs
+@@ -18,2 +18,3 @@ function runtime(root,{failWorklet=false}={}){
+  for(const f of ['mir.js','structure.js','essentia-adapter.js','audio-timeline.js','musical-events.js','music-structure.js','musical-context.js','audible-grid.js','model-client.js','model-timeline.js'])run(read(root,f));
++ if(!baseline)run(read(root,'device-audio.js'));
+  // Observation/control hooks are added only in this VM, never to production source.
+@@ -48,2 +49,29 @@ async function fresh(){const r=runtime(root);for(const id of ['tabAudio','device
+  for(const [label,surface] of [['tab','monitor'],['device','browser']]){const r=await fresh(),q=prompt(r,label),wrong=stream(safe);const video={stops:0,getSettings:()=>({displaySurface:surface}),stop(){this.stops++}};wrong.getVideoTracks=()=>[video];wrong.getTracks=()=>[wrong.t,video];q.grant(wrong);await q.done;await flush();assert.equal(r.p.state().inputStream,null);assert.equal(wrong.t.stops,1);assert.equal(video.stops,1);}console.log('wrong tab/device display surface retires both tracks PASS');
++ if(!baseline){
++  for(const seconds of [15,30,60,90]){
++   for(const settings of [{},{suppressLocalAudioPlayback:true},{suppressLocalAudioPlayback:false,restrictOwnAudio:true}]){
++    const r=await fresh();r.$('bufferDuration').value=String(seconds);
++    const q=prompt(r,'device'),st=stream(settings);q.grant(st);await q.done;
++    const {ctx,delayNode,streamSource}=r.p.state();
++    assert.equal(r.m.lookahead,seconds);
++    assert.equal(r.m.analysis.capturePolicy.route,'replay');
++    assert.equal(paths(streamSource,ctx.destination),0);
++    const start=ctx.currentTime;
++    r.clock(start+seconds-.5,0,100000+1000*(seconds-.5));r.p.analyze();
++    await r.$('playBuffer').onclick();
++    assert.equal(r.m.buffer.state,'filling');assert.equal(st.t.stops,0);
++    r.clock(start+seconds+.5,0,100000+1000*(seconds+.5));r.p.analyze();
++    assert.equal(r.m.buffer.state,'ready');assert.equal(r.m.source,'idle');
++    assert.equal(paths(delayNode,ctx.destination),0);
++    await r.$('playBuffer').onclick();
++    assert.equal(st.t.stops,1);assert.equal(r.m.source,'device');
++    assert.equal(paths(delayNode,ctx.destination),1);assert.equal(paths(streamSource,ctx.destination),0);
++    assert(Math.abs(r.m.eventClock-(start+.5))<.1);
++    r.clock(start+2*seconds+1,0,100000+1000*(2*seconds+1));r.p.analyze();
++    assert.equal(r.m.buffer.state,'idle');assert.equal(r.p.state().timeline,0);
++    assert.equal(paths(delayNode,ctx.destination),0);
++   }
++  }
++  console.log('Device buffer: 12 unsupported sharing combinations, isolated replay and expiry PASS');
++ }
+  const r=await fresh();end(r);await flush();assert.equal(r.p.state().index,1);assert.equal(r.$('audio').paused,false);console.log('ordinary auto advance PASS');
+diff --git a/splat/tools/verify-device-audio.cjs b/splat/tools/verify-device-audio.cjs
+new file mode 100644
+index 0000000..4660ab9
+--- /dev/null
++++ b/splat/tools/verify-device-audio.cjs
+@@ -0,0 +1,125 @@
++/* SPDX-License-Identifier: AGPL-3.0-only */
++// Serve the repository and run node splat/tools/verify-device-audio.cjs http://localhost:3000/splat/
++// Actual Web Audio, timers, analysis workers and controls. Synthetic capture and sink selection.
++// Use --renderer for a full WebGL run. No microphone, display or physical output is accessed.
++const assert=require('node:assert/strict');
++const {chromium}=require('playwright');
++const url=process.argv[2],renderer=process.argv.includes('--renderer'),duration=Number(process.env.LOOKAHEAD||15);
++async function test(){
++ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--mute-audio']});
++ try{
++  const page=await browser.newPage({viewport:{width:760,height:560}});
++  const errors=[];
++  page.on('pageerror',e=>errors.push(e.stack));
++  page.on('console',m=>{if(m.text().includes('Audio analysis recovery'))errors.push(m.text())});
++  if(!renderer)await page.route('**/launch.mjs*',r=>r.fulfill({contentType:'text/javascript',body:'roomMusic.rendererReady();document.getElementById("musicPanel").hidden=false;'}));
++  await page.addInitScript(()=>{
++   const media=navigator.mediaDevices;
++   const devices=[
++    {kind:'audioinput',label:'BlackHole 2ch',deviceId:'cable',groupId:'a'},
++    {kind:'audiooutput',label:'BlackHole 2ch',deviceId:'other',groupId:'a'},
++    {kind:'audiooutput',label:'Headphones',deviceId:'phones',groupId:'b'}
++   ];
++   const test=window.probe={mode:'replay',devices,paths:[],sources:[]};
++   let sink='';
++   Object.defineProperty(AudioContext.prototype,'sinkId',{get:()=>sink});
++   AudioContext.prototype.setSinkId=async function(id){test.sink=sink=id};
++   media.enumerateDevices=async()=>devices;
++   function source(settings){
++    const ctx=test.ctx??=new AudioContext(),dest=ctx.createMediaStreamDestination();
++    const merger=ctx.createChannelMerger(2);
++    for(const [channel,hz] of [100,960].entries()){
++     const osc=ctx.createOscillator(),gain=ctx.createGain();
++     osc.frequency.value=hz;osc.connect(gain);gain.connect(merger,0,channel);
++     for(let i=0;i<240;i++){
++      const t=ctx.currentTime+i*.5;
++      gain.gain.setValueAtTime(.25,t);gain.gain.linearRampToValueAtTime(.015,t+.12);
++     }
++     osc.start();test.sources.push(osc);
++    }
++    merger.connect(dest);test.stream=dest.stream;
++    const track=dest.stream.getAudioTracks()[0];
++    track.getSettings=()=>settings;
++    return dest.stream;
++   }
++   media.getUserMedia=async opts=>source({deviceId:opts.audio.deviceId?.exact||'mic'});
++   media.getDisplayMedia=async opts=>{
++    test.options=opts;
++    if(test.mode==='deny')throw new DOMException('denied','NotAllowedError');
++    const stream=test.mode==='empty'?new MediaStream():source(test.mode==='safe'?{suppressLocalAudioPlayback:true,restrictOwnAudio:true}:{});
++    const video=document.createElement('canvas').captureStream(1).getVideoTracks()[0];
++    video.getSettings=()=>({displaySurface:test.mode==='tab'?'browser':'monitor'});
++    stream.addTrack(video);test.stream=stream;return stream;
++   };
++   const connect=AudioNode.prototype.connect;
++   AudioNode.prototype.connect=function(dest,...rest){
++    if(this instanceof DelayNode&&dest instanceof GainNode&&dest.gain.value>0){
++     test.paths.push({allEnded:test.stream.getTracks().every(t=>t.readyState==='ended'),sink});
++     const split=this.context.createChannelSplitter(2);
++     connect.call(this,split);
++     test.stereo=[0,1].map(i=>{const a=this.context.createAnalyser();split.connect(a,i);return a;});
++    }
++    return connect.call(this,dest,...rest);
++   };
++  });
++  await page.goto(url);
++  await page.waitForFunction(()=>!document.getElementById('deviceAudio').disabled,null,{timeout:60000});
++  const click=id=>page.locator('#'+id).click(),mode=name=>page.evaluate(n=>probe.mode=n,name);
++  const read=()=>page.evaluate(()=>({
++   source:roomMusic.source,state:roomMusic.buffer.state,delay:roomMusic.lookahead,remaining:roomMusic.buffer.remaining,
++   policy:roomMusic.analysis.capturePolicy,engine:roomMusic.analysis.engine,upcoming:roomMusic.forecast.map(f=>f.offset),
++   clock:roomMusic.eventClock,transport:roomMusic.visualTransport(),model:document.getElementById('modelSummary').textContent,status:document.getElementById('liveStatus').innerText,
++   paths:probe.paths,sink:probe.sink,ended:probe.stream?.getTracks().every(t=>t.readyState==='ended'),
++   stereo:probe.stereo?.map(a=>{const data=new Float32Array(1024);a.getFloatFrequencyData(data);return data.indexOf(Math.max(...data))})
++  }));
++  const until=state=>page.waitForFunction(s=>roomMusic.buffer.state===s,state,{timeout:duration*1000+20000});
++  await page.locator('#bufferDuration').selectOption(String(duration));
++  if(!process.argv.includes('--models'))await page.locator('#modelAnalysis').uncheck();
++  if(!renderer){
++   await mode('deny');await click('deviceAudio');assert.match((await read()).status,/denied/);
++   await mode('empty');await click('deviceAudio');assert.ok((await read()).ended);assert.match((await read()).status,/No system audio/);
++   await mode('replay');await page.locator('#bufferAudio').uncheck();await click('deviceAudio');await until('live');
++   assert.equal((await read()).delay,0);await click('stopInput');await page.locator('#bufferAudio').check();
++   await mode('tab');await click('tabAudio');await until('live');assert.equal((await read()).policy.route,'live');await click('stopInput');
++   await click('micAudio');await until('live');assert.equal((await read()).policy.route,'live');await click('stopInput');
++  }
++  await mode('replay');await click('deviceAudio');await until('filling');
++  const filling=await read();assert.equal(filling.source,'idle');assert.equal(filling.policy.route,'replay');
++  assert.equal(filling.delay,duration);assert.equal(filling.paths.length,0);
++  await until('ready');assert.equal((await read()).paths.length,0);
++  await click('playBuffer');await until('playing');
++  await page.waitForFunction(()=>roomMusic.forecast.length>0&&roomMusic.sample().some(v=>v>0),null,{timeout:10000});
++  const playing=await read();console.log('Replay',playing.status,playing.upcoming,playing.stereo,playing.model);
++  assert.ok(playing.remaining<=duration);
++  assert.ok(Math.abs(playing.clock-playing.transport.time)<.1);
++  assert.equal(playing.ended,true);assert.equal(playing.paths.length,1);assert.ok(playing.paths[0].allEnded);
++  assert.equal(playing.transport.source,'device');assert.ok(playing.stereo[0]>0&&playing.stereo[1]>playing.stereo[0]);
++  if(renderer){
++   await page.waitForFunction(()=>document.getElementById('loading').hidden&&!document.getElementById('playToggle').disabled);
++   await page.keyboard.press('Escape');
++   await page.locator('#musicPanel').waitFor({state:'hidden'});
++   await page.waitForFunction(()=>window.splatBuildEvidence.snapshot().state?.visible>0,null,{timeout:20000});
++   const state=await page.evaluate(()=>splatBuildEvidence.snapshot().state);
++   console.log('Renderer',state.ready,state.visible,state.fps);
++   const pause=page.locator('#playToggle');
++   await pause.press('Space');assert.equal(await pause.getAttribute('aria-pressed'),'false');
++   await pause.press('Space');assert.equal(await pause.getAttribute('aria-pressed'),'true');
++  }
++  await until('idle');assert.equal((await read()).source,'idle');
++  if(!renderer){
++   await mode('safe');await click('deviceAudio');await until('filling');
++   assert.equal((await read()).policy.route,'buffer');await click('stopInput');assert.ok((await read()).ended);
++   await click('deviceSetup > summary');await click('findDevices');
++   await page.selectOption('#deviceInput','cable');await page.selectOption('#deviceOutput','phones');
++   await click('startDevice');await until('filling');
++   const cable=await read();assert.ok(cable.policy.isolated);assert.equal(cable.sink,'phones');
++   await until('playing');await page.waitForFunction(()=>roomMusic.forecast.length>0);
++   const continuous=await read();console.log('Continuous',continuous.status,continuous.upcoming,continuous.sink);
++   assert.equal(continuous.source,'device');assert.equal(continuous.ended,false);
++   await page.evaluate(()=>{probe.devices.pop();navigator.mediaDevices.dispatchEvent(new Event('devicechange'));});
++   await until('idle');assert.equal((await read()).sink,'');assert.ok((await read()).ended);
++  }
++  assert.deepEqual(errors,[]);console.log('Device audio browser checks passed');
++ }finally{await browser.close();}
++}
++test().catch(e=>{console.error(e);process.exitCode=1;});
+diff --git a/splat/tools/verify-integration.cjs b/splat/tools/verify-integration.cjs
+index 95fe8a0..b7d7733 100644
+--- a/splat/tools/verify-integration.cjs
++++ b/splat/tools/verify-integration.cjs
+@@ -8,8 +8,24 @@ function target(){const handlers={};return {handlers,addEventListener(k,f){(hand
+ const el=()=>Object.assign(target(),{style:{setProperty(){}},classList:{toggle(){},add(){},remove(){}},dataset:{},options:[],value:'0',checked:true,hidden:true,disabled:false,width:800,height:600,paused:true,readyState:4,querySelectorAll:()=>[],querySelector:()=>el(),setAttribute(){},removeAttribute(){},getAttribute(){return null},replaceChildren(){},append(){},add(o){this.options.push(o)},getContext(){return null},pause(){this.paused=true},load(){},parentElement:{},getBoundingClientRect(){return {width:800,height:600}}});
+-const els=new Map(),$=id=>{if(!els.has(id))els.set(id,el());return els.get(id)};const document=Object.assign(target(),{getElementById:$,querySelectorAll:()=>[],querySelector:()=>el(),body:el(),documentElement:el(),createElement:el,hidden:false});
+-class Worker {constructor(url){this.url=url;this.sent=[];this.terminated=false;workers.push(this)}postMessage(m){if(this.terminated)throw Error('dead worker');this.sent.push(m)}terminate(){this.terminated=true}emit(m){this.onmessage?.({data:m})}}
+-const sandbox={atob,btoa,document,location:{href:'http://localhost/splat/',search:''},navigator:{mediaDevices:{}},performance:{now:()=>now},console:{log(){},info(){},warn(...x){logs.push(x)},error(...x){logs.push(x)}},Worker,URL,URLSearchParams,AbortController,AbortSignal,structuredClone,TextEncoder,TextDecoder,Response,DecompressionStream,fetch:async()=>{throw Error('mock network')},Option:class{constructor(text,value){this.textContent=text;this.value=value}},Event:class{constructor(type){this.type=type}},CustomEvent:class{constructor(type,o){this.type=type;this.detail=o?.detail}},matchMedia:()=>({matches:false,addEventListener(){}}),innerWidth:800,innerHeight:600,devicePixelRatio:1,requestAnimationFrame(){},setTimeout:(fn,ms)=>{timers.set(++tid,{fn,at:now+ms});return tid},clearTimeout:id=>timers.delete(id),setInterval:(f)=>{sandbox.interval=f;return ++tid},clearInterval(){}};Object.assign(sandbox,target());sandbox.window=sandbox;const c=vm.createContext(sandbox);vm.runInContext("let testSeed=217;Math.random=()=>{testSeed=(Math.imul(testSeed,1664525)+1013904223)>>>0;return testSeed/4294967296;}",c);const run=s=>vm.runInContext(s,c);const modules=new Map();async function mod(f){f=f.split('?')[0];if(modules.has(f))return modules.get(f);let src=read(f);if(f==='engine/scene.js')src+='\n globalThis.sceneTest={requestSort,uploadSort,updateTest,startTestSequence,seekTest,leaveTest,startGeometryWorker,recoverSorter,pollVisibility,resize,loop,start,loadScene, state:()=>({failed,ready,sortPending,sortRestarting,sortSeq,sortFailures,worker,visible,probeFence,pendingResize,historyValid,laneHistoryValid,roamStart:roam.leg?.start,transitionStart:transition?.start,sceneEpoch,blankRecoveries,sceneLoading,sortDirty}),setup:()=>{failed=false;ready=true;sceneLoading=false;total=100;geometryFiles=[{file:"mock"}];sortPending=false;sortRestarting=false;sortFailures=0;sortDirty=true;lastSort=-Infinity;visible=0;introActive=false;gl=globalThis.mockGL;sceneTarget={};idBuffer={};}, probe:(f,t)=>{probeFence=f;probeAt=t},boot:()=>{ready=false;sceneLoading=true;},enableAuto:()=>{transition=null;roam.leg=null;lastManual=-Infinity;introActive=false;},alloc:()=>{postProgram={};sceneTarget=null;historyValid=laneHistoryValid=true;}, continuity:()=>{roam.leg={start:100};transition={start:200};historyValid=laneHistoryValid=true;}, clearTransition:()=>{transition=null;roam.leg=null;}, dirty:()=>{sortDirty=true},resetDirty:()=>{sortDirty=false;frameDirty=false;pendingResize=false;}, };';let m=new vm.SourceTextModule(src,{context:c,identifier:f});modules.set(f,m);return m;}
++const els=new Map(),$=id=>{if(!els.has(id))els.set(id,el());return els.get(id)};const document=Object.assign(target(),{baseURI:'http://localhost/splat/',getElementById:$,querySelectorAll:()=>[],querySelector:()=>el(),body:el(),documentElement:el(),createElement:el,hidden:false});
++class Worker {constructor(url){this.url=url;this.sent=[];this.terminated=false;workers.push(this)}postMessage(m){if(this.terminated)throw Error('dead worker');this.sent.push(m)}terminate(){this.terminated=true}emit(m){
++ if(m.type==='data'){
++  const {files,epoch,serial,variant}=this.sent[0];
++  const id=sandbox.SplatR1.identity(files,epoch,serial,variant,document.baseURI);
++  m={...m,n:id.total,receipt:{...id,rows:id.rows.map((row,index)=>({index,row})),workerURL:this.url,cacheEpoch:new URL(this.url).searchParams.get('v')}};
++ }
++ this.onmessage?.({data:m.type==='sort'?sorted(m):m,currentTarget:this});
++}}
++// Exercise the same pinned geometry identity and upload receipts as the current renderer.
++const head=JSON.parse(read('assets/head-manifest.json')).files[0];
++const geometry=[{...head,head:true,additive:false,windowBacking:false,layers:[],
++ file:document.baseURI+'assets/'+head.file+'?v='+head.sha256.slice(0,12),
++ normalFile:document.baseURI+'assets/maverick-head-normals.bin?v=1c11638bfd371788'}];
++function sorted(m){
++ return {...m,peelShellVisible:m.visible,baseRoomVisible:0,headVisible:m.visible,roomVisible:0,lightVisible:0,repairVisible:0,
++  copyVisible:0,objectVisible:0,objectSlots:[0,0,0,0],objectSlotGroups:[0,0,0,0]};
++}
++const sandbox={geometry,Uint32Array,Float32Array,atob,btoa,document,location:{href:'http://localhost/splat/',search:'',replace(url){this.redirect=url}},navigator:{mediaDevices:{}},performance:{now:()=>now},console:{log(){},info(){},warn(...x){logs.push(x)},error(...x){logs.push(x)}},Worker,URL,URLSearchParams,AbortController,AbortSignal,structuredClone,TextEncoder,TextDecoder,Response,DecompressionStream,fetch:async()=>{throw Error('mock network')},Option:class{constructor(text,value){this.textContent=text;this.value=value}},Event:class{constructor(type){this.type=type}},CustomEvent:class{constructor(type,o){this.type=type;this.detail=o?.detail}},matchMedia:()=>({matches:false,addEventListener(){}}),innerWidth:800,innerHeight:600,devicePixelRatio:1,requestAnimationFrame(){},setTimeout:(fn,ms)=>{timers.set(++tid,{fn,at:now+ms});return tid},clearTimeout:id=>timers.delete(id),setInterval:(f)=>{sandbox.interval=f;return ++tid},clearInterval(){}};Object.assign(sandbox,target());sandbox.window=sandbox;const c=vm.createContext(sandbox);vm.runInContext("let testSeed=217;Math.random=()=>{testSeed=(Math.imul(testSeed,1664525)+1013904223)>>>0;return testSeed/4294967296;}",c);const run=s=>vm.runInContext(s,c);const modules=new Map();async function mod(f){f=f.split('?')[0];if(modules.has(f))return modules.get(f);let src=read(f);if(f==='engine/scene.js')src+='\n globalThis.sceneTest={requestSort,uploadSort,updateTest,startTestSequence,seekTest,leaveTest,startGeometryWorker,recoverSorter,pollVisibility,resize,loop,start,loadScene, state:()=>({failed,ready,sortPending,sortRestarting,sortSeq,sortFailures,worker,visible,probeFence,pendingResize,historyValid,laneHistoryValid,roamStart:roam.leg?.start,transitionStart:transition?.start,sceneEpoch,blankRecoveries,sceneLoading,sortDirty}),setup:()=>{failed=false;ready=true;sceneLoading=false;geometryFiles=globalThis.geometry;residentGeometry=SplatR1.identity(geometryFiles,sceneEpoch,1,"v33",document.baseURI);total=residentGeometry.total;sortPending=false;sortRestarting=false;sortFailures=0;sortDirty=true;lastSort=-Infinity;visible=0;introActive=false;gl=globalThis.mockGL;sceneTarget={};idBuffer={};}, probe:(f,t)=>{probeFence=f;probeAt=t},boot:()=>{ready=false;sceneLoading=true;},enableAuto:()=>{transition=null;roam.leg=null;lastManual=-Infinity;introActive=false;},alloc:()=>{postProgram={};sceneTarget=null;historyValid=laneHistoryValid=true;}, continuity:()=>{roam.leg={start:100};transition={start:200};historyValid=laneHistoryValid=true;}, clearTransition:()=>{transition=null;roam.leg=null;}, dirty:()=>{sortDirty=true},resetDirty:()=>{sortDirty=false;frameDirty=false;pendingResize=false;}, };';let m=new vm.SourceTextModule(src,{context:c,identifier:f});modules.set(f,m);return m;}
+ const failures=[];
+-async function main(){const entry=await mod('engine/scene.js');await entry.link((s,r)=>mod(path.posix.normalize(path.posix.join(path.posix.dirname(r.identifier),s))));await entry.evaluate();const s=sandbox.sceneTest;assert(s.state().failed);assert.equal($('loadText').textContent,'WebGL2 is unavailable.');assert.equal($('fallback').hidden,false);console.log('startup no WebGL fallback PASS');
+-const gl={MAX_TEXTURE_SIZE:1,ARRAY_BUFFER:2,DYNAMIC_DRAW:3,TIMEOUT_EXPIRED:4,ALREADY_SIGNALED:5,CONDITION_SATISFIED:6,PIXEL_PACK_BUFFER:7,status:4,reads:0,deletes:0,getParameter:()=>1600,isContextLost:()=>false,createBuffer:()=>({}),bindBuffer(){},bufferData(){},bufferSubData(){},viewport(){},bindFramebuffer(){},clearColor(){},clear(){},deleteTexture(){},clientWaitSync(){return this.status},deleteSync(){this.deletes++},getBufferSubData(){this.reads++}};sandbox.mockGL=gl;s.setup();s.startGeometryWorker(s.state().sceneEpoch,true);const w=s.state().worker;w.emit({type:"data",n:100});const b={right:[1,0,0],up:[0,0,1],forward:[0,1,0]};let count=0;for(let i=0;i<300;i++){tick(1000);s.requestSort(now,b);const q=w.sent.filter(m=>m.type==='sort').at(-1);assert(q);for(let j=0;j<10;j++)s.requestSort(now+j,b);assert.equal(w.sent.filter(m=>m.type==='sort').length,i+1);s.uploadSort({seq:q.seq-1,visible:99,ids:new Uint32Array([1])});assert(s.state().sortPending);s.uploadSort({seq:q.seq,visible:1,ids:new Uint32Array([1])});assert(!s.state().sortPending);assert.equal(s.state().visible,1);count++;s.dirty();}console.log('sort queue',count,'cycles, 3000 blocked duplicates, 300 stale results');
++async function main(){const entry=await mod('engine/scene.js');await entry.link((s,r)=>mod(path.posix.normalize(path.posix.join(path.posix.dirname(r.identifier),s))));await entry.evaluate();const s=sandbox.sceneTest;assert(s.state().failed);assert.equal(sandbox.location.redirect,'http://localhost/splat/?safe=1');assert.equal($('loadText').textContent,'WebGL2 is unavailable.');assert.equal($('fallback').hidden,false);console.log('startup no WebGL fallback PASS');
++const gl={NO_ERROR:0,getError:()=>0,MAX_TEXTURE_SIZE:1,ARRAY_BUFFER:2,DYNAMIC_DRAW:3,TIMEOUT_EXPIRED:4,ALREADY_SIGNALED:5,CONDITION_SATISFIED:6,PIXEL_PACK_BUFFER:7,status:4,reads:0,deletes:0,getParameter:()=>1600,isContextLost:()=>false,createBuffer:()=>({}),bindBuffer(){},bufferData(){},bufferSubData(){},viewport(){},bindFramebuffer(){},clearColor(){},clear(){},deleteTexture(){},clientWaitSync(){return this.status},deleteSync(){this.deletes++},getBufferSubData(){this.reads++}};sandbox.mockGL=gl;s.setup();s.startGeometryWorker(s.state().sceneEpoch,true);const w=s.state().worker;w.emit({type:"data",n:100});const b={right:[1,0,0],up:[0,0,1],forward:[0,1,0]};let count=0;for(let i=0;i<300;i++){tick(1000);s.requestSort(now,b);const q=w.sent.filter(m=>m.type==='sort').at(-1);assert(q);for(let j=0;j<10;j++)s.requestSort(now+j,b);assert.equal(w.sent.filter(m=>m.type==='sort').length,i+1);s.uploadSort({seq:q.seq-1,visible:99,ids:new Uint32Array([1])});assert(s.state().sortPending);s.uploadSort(sorted({seq:q.seq,visible:1,ids:new Uint32Array([1])}));assert(!s.state().sortPending);assert.equal(s.state().visible,1);count++;s.dirty();}console.log('sort queue',count,'cycles, 3000 blocked duplicates, 300 stale results');
+ s.requestSort(now+1000,b);const old=s.state().worker;const stale=old.onmessage;tick(10000);s.requestSort(now,b);assert(old.terminated);assert(s.state().sortRestarting);const recovered=s.state().worker;stale({data:{type:'sort',seq:s.state().sortSeq,visible:99,ids:new Uint32Array([1])}});assert.equal(s.state().visible,1);recovered.emit({type:'data',n:100});assert(!s.state().sortRestarting);s.requestSort(now,b);assert(s.state().sortPending);const seq=s.state().sortSeq;recovered.emit({type:'sort',seq,visible:2,ids:new Uint32Array([1,2])});assert.equal(s.state().visible,2);console.log('sort timeout / restart / stale epoch PASS');
+@@ -18,3 +34,3 @@ $('testSequence').value='effects';$('testSubject').value='head';s.startTestSeque
+ for(let i=0;i<30;i++){s.seekTest(i%43);s.updateTest(0,now);tick(200);s.requestSort(now,b);}
+-if(s.state().worker.sent.length!==beforeChurn){failures.push('guided steps release in-flight sort gate');console.log('Audit 2 guided queue FAIL',s.state().worker.sent.length-beforeChurn);}else{assert(s.state().sortPending);s.uploadSort({seq:held.seq,visible:99,ids:new Uint32Array([99])});assert(!s.state().sortPending);assert.equal(s.state().visible,beforeVisible);tick(1000);s.requestSort(now,b);const latest=s.state().worker.sent.at(-1);assert(latest.seq>held.seq);s.uploadSort({seq:latest.seq,visible:2,ids:new Uint32Array([1,2])});assert.equal(s.state().visible,2);console.log('Audit 2: 30 guided-step changes, single in-flight sort, retired result discarded PASS');}
++if(s.state().worker.sent.length!==beforeChurn){failures.push('guided steps release in-flight sort gate');console.log('Audit 2 guided queue FAIL',s.state().worker.sent.length-beforeChurn);}else{assert(s.state().sortPending);s.uploadSort({seq:held.seq,visible:99,ids:new Uint32Array([99])});assert(!s.state().sortPending);assert.equal(s.state().visible,beforeVisible);tick(1000);s.requestSort(now,b);const latest=s.state().worker.sent.at(-1);assert(latest.seq>held.seq);s.uploadSort(sorted({seq:latest.seq,visible:2,ids:new Uint32Array([1,2])}));assert.equal(s.state().visible,2);console.log('Audit 2: 30 guided-step changes, single in-flight sort, retired result discarded PASS');}
+ s.leaveTest();s.setup();s.startGeometryWorker(s.state().sceneEpoch,true);s.state().worker.emit({type:'data',n:100});
+@@ -34,3 +50,3 @@ let resource=0,deletedTex=0,deletedFB=0;Object.assign(gl,{FRAMEBUFFER_COMPLETE:1
+ for(const f of ['mir.js','structure.js','essentia-adapter.js','audio-timeline.js','musical-events.js','music-structure.js','musical-context.js','audible-grid.js','model-client.js','model-timeline.js'])run(read(f));
+-run(read('music.js').replace(/\}\)\(\);\s*$/,`globalThis.audioTest={ensureContext,connectStream,stopStream,resetMeters,analyzeFile,load,modelClient,outputFeatures,ensureRhythmWorker,relayPCM,checkSpectralWorker,state:()=>({ctx,analyser,contextInit,inputStream,monitorGain,delayNode,lookaheadSeconds,captureEpoch,analysisWorker,analysisCancel,analysisGeneration,bufferStatus,deepWorker,rhythmWorker,nativeWorker,analysisRetryAt,sourceState,timelineCount:timeline.frames.length,spectralPending,spectralRetryAt,spectralRecoveries}),workletForTest:p=>{worklet=p;},filesForTest:f=>{files=f;index=-1;},seedBuffered:()=>{bufferStatus="playing";sourceState=input;for(let i=0;i<=900;i++)timeline.push({t:i/10,bands:[.5,.3,.2,.1],rhythm:[.1,.1,.1,0],groove:{},section:{state:"steady",silence:false}});},ticket:()=>++captureEpoch,seedWorkers:()=>{deepWorker=new Worker('deep');rhythmWorker=new Worker('rhythm');nativeWorker=new Worker('native');},seedCancel:()=>{analysisCancel=()=>{globalThis.canceled=true;analysisCancel=null;}}};})();`));
++run(read('music.js').replace(/\}\)\(\);\s*$/,`globalThis.audioTest={ensureContext,connectStream,stopStream,resetMeters,analyzeFile,load,modelClient,outputFeatures,ensureRhythmWorker,relayPCM,checkSpectralWorker,state:()=>({ctx,analyser,contextInit,inputStream,monitorGain,delayNode,lookaheadSeconds,captureEpoch,analysisWorker,analysisCancel,analysisGeneration,bufferStatus,deepWorker,rhythmWorker,nativeWorker,analysisRetryAt,sourceState,timelineCount:timeline.frames.length,workletEpoch,spectralPending,spectralRetryAt,spectralRecoveries}),workletForTest:p=>{worklet=p;},filesForTest:f=>{files=f;index=-1;},seedBuffered:()=>{bufferStatus="playing";sourceState=input;for(let i=0;i<=900;i++)timeline.push({t:i/10,bands:[.5,.3,.2,.1],rhythm:[.1,.1,.1,0],groove:{},section:{state:"steady",silence:false}});},ticket:()=>++captureEpoch,seedWorkers:()=>{deepWorker=new Worker('deep');rhythmWorker=new Worker('rhythm');nativeWorker=new Worker('native');},seedCancel:()=>{analysisCancel=()=>{globalThis.canceled=true;analysisCancel=null;}}};})();`));
+ sandbox.roomMusic.rendererReady();const a=sandbox.audioTest;let constructions=0,closeCount=0,analyzerError=true,analyzerCalls=0;const node=()=>({gain:{value:1},delayTime:{value:0},connect(){},disconnect(){this.disconnected=true}});class AudioContext{constructor(){this.n=++constructions;this.state='running';this.destination={};this.currentTime=0;this.sampleRate=48000}createAnalyser(){if(this.n===1)throw Error('injected analyser error');return {...node(),frequencyBinCount:4096,getFloatFrequencyData(a){analyzerCalls++;if(analyzerError)throw Error('injected analysis error');a.fill(-80)},getFloatTimeDomainData(a){a.fill(0)}}}createGain(){return node()}createDelay(){return node()}createMediaStreamSource(){return node()}createMediaElementSource(){return node()}decodeAudioData(){return Promise.resolve({duration:.01,sampleRate:24000,numberOfChannels:1,length:240,getChannelData:()=>new Float32Array(240)})}resume(){this.state='running';return Promise.resolve()}close(){this.state='closed';closeCount++;return Promise.resolve()}}sandbox.AudioContext=AudioContext;
+@@ -73,3 +89,3 @@ let Processor;const packets=[];const aw=vm.createContext({sampleRate:48000,curre
+ // Main audio-side spectral worker recovery; no native inference or signal claim.
+-const live=makeStream();await a.connectStream(live,'mic',a.ticket());const portMessages=[];a.workletForTest({port:{postMessage:m=>portMessages.push(m)}});$('deepAnalysis').checked=false;$('modelAnalysis').checked=false;for(let i=0;i<20;i++){const gen=a.state().analysisGeneration;const packet={generation:gen,pcm:new Float32Array(4096),start:ctx.currentTime,rate:48000};a.relayPCM(packet);const w=a.state().rhythmWorker;assert(w&&a.state().spectralPending===1);tick(3001);a.checkSpectralWorker(now);assert(w.terminated&&!a.state().rhythmWorker&&a.state().spectralPending===0);assert.equal(a.state().spectralRetryAt,now+2000);const resetCount=portMessages.length;w.emit({type:'spectral',generation:gen,rows:[],pcm:new Float32Array(4096)});assert.equal(portMessages.length,resetCount);a.relayPCM(packet);assert(!a.state().rhythmWorker);tick(2000);}a.stopStream();a.workletForTest(null);console.log('20 spectral worker stalls with retry and retired-message rejection PASS');
++const live=makeStream();await a.connectStream(live,'mic',a.ticket());const portMessages=[];a.workletForTest({port:{postMessage:m=>portMessages.push(m)}});$('deepAnalysis').checked=false;$('modelAnalysis').checked=false;for(let i=0;i<20;i++){const gen=a.state().analysisGeneration;const packet={generation:gen,epoch:a.state().workletEpoch,pcm:new Float32Array(4096),start:ctx.currentTime,rate:48000};a.relayPCM(packet);const w=a.state().rhythmWorker;assert(w&&a.state().spectralPending===1);tick(3001);a.checkSpectralWorker(now);assert(w.terminated&&!a.state().rhythmWorker&&a.state().spectralPending===0);assert.equal(a.state().spectralRetryAt,now+2000);const resetCount=portMessages.length;w.emit({type:'spectral',generation:gen,rows:[],pcm:new Float32Array(4096)});assert.equal(portMessages.length,resetCount);a.relayPCM(packet);assert(!a.state().rhythmWorker);tick(2000);}a.stopStream();a.workletForTest(null);console.log('20 spectral worker stalls with retry and retired-message rejection PASS');
+
+diff --git a/splat/tools/verify-production.cjs b/splat/tools/verify-production.cjs
+index 7c90b34..e1c3bd2 100644
+--- a/splat/tools/verify-production.cjs
++++ b/splat/tools/verify-production.cjs
+@@ -14,3 +14,3 @@ const C=[-.65,-.55,1.45],unit=v=>{const d=Math.hypot(...v)||1;return v.map(x=>x/
+ function view(radius,angle=0){const away=unit([Math.sin(angle),-Math.cos(angle),.10]),eye=C.map((x,i)=>x+radius*away[i]),forward=away.map(x=>-x),right=unit(cross(forward,[0,0,1])),up=unit(cross(right,forward));return {eye,forward,right,up,tanX:Math.tan(50*Math.PI/360)*16/9,tanY:Math.tan(50*Math.PI/360)};}
+-async function go(){const data=await new Promise(resolve=>{resolveLoad=resolve;c.onmessage({data:{type:'load',files}})});assert.equal(data.type,'data',data.error);assert.equal(data.n,3252633);for(const a of ['positions','attr','sh'])assert.equal(data[a].length,data.n*4);console.log('Production decoder:',data.n,'points; all arrays match');let seq=0;
++async function go(){const data=await new Promise(resolve=>{resolveLoad=resolve;c.onmessage({data:{type:'load',files}})});assert.equal(data.type,'data',data.error);assert.equal(data.n,files.reduce((n,f)=>n+f.count*(f.head?2:1),0));for(const a of ['positions','attr','sh'])assert.equal(data[a].length,data.n*4);console.log('Production decoder:',data.n,'points; all arrays match');let seq=0;
+ function sort(label,budget,sceneMix,geometry={},extra={}){out=null;const m={type:'sort',seq:++seq,...view(10.5),budget,mask,wideView:true,sceneMix,geometry,auditLayers:true,windowBacking:true,...extra};c.onmessage({data:m});assert.equal(out.type,'sort',out.error);assert.equal(out.seq,seq);assert.equal(out.visible,out.ids.length);assert(out.visible>0&&out.visible<=budget);assert(out.ids.every(id=>(id>>>31)?(id&131071)<116112:(id&0xffffff)<data.n));const slots=new Set(Array.from(out.ids).filter(id=>id>>>31).map(id=>(id>>>17)&2047));console.log(label,budget,'points',out.visible,'room',out.roomVisible,'head',out.headVisible,'objects',out.objectVisible,'repair',out.repairVisible,'lights',out.lightVisible,'pile slots',slots.size);return {result:out,slots};}

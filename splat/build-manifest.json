@@ -651,7 +651,7 @@
     {
       "path": "source.html",
       "scope": "current-response-reference",
-      "sha256": "61c9ae5dd1803fcfc0b92008db3a55bcc2f5a693b41154bfb7a1993fd2ea428a",
+      "sha256": "e60caabc7c09a418cde1943daf697e238e7a2bb8f62e3dd0ab78d860c1183cae",
       "url": "source.html?v=device1"
     },
     {
@@ -1864,9 +1864,11 @@
   },
   "sourceArchive": "splat-source-solstice34-fa2cb156a737.zip",
   "sourceArchiveSHA256": "719087e17775bff58d4cb475b76315badb679fa011586bda4bf354bc0f2adcfc",
-  "sourceCommit": "b8485094dd4de1c197a40b03384037511fa0d3dd",
+  "sourceCommit": "95ccacc0c3fd3a31e01ae242ac59bd4181ac25a1",
   "sourceArchiveBaseCommit": "fa2cb156a7376ca134f9a9d72c01bd1574cd57c6",
   "sourcePatch": "splat-source-solstice44.patch",
   "sourcePatchSHA256": "1973a86b9e6bcd01d14422d2ece85a041e7cf3d9471a2b1b7d3bc64094b3ab78",
-  "sourceArchiveFormat": "base archive plus cumulative sourcePatch applied once from extracted root"
+  "sourceArchiveFormat": "Extract sourceArchive, then apply sourcePatch and sourceUpdate in order from the extracted root.",
+  "sourceUpdate": "splat-source-device1.patch",
+  "sourceUpdateSHA256": "f46fe752a8d41ccb5f2ec470b225f4a4300a6c2f22a04af05cfb72a7bedc7725"
 }
