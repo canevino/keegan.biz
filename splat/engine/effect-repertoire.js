@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Nominate one lead for the existing optical phrase. Only a presented frame
 // can spend its hold time. A request or a history priming pass doesn't count.
-import {effectProfiles} from './policy.js?v=optics2';
+import {effectProfiles} from './policy.js?v=optics3';
 
 const sort=18, mosh=17;
 const experimental=new Set([4,5,8,10,12,13,14,16,17,18,19,21,22,23,32,34,36,37,38]);

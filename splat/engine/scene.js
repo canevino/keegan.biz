@@ -16,14 +16,14 @@ import {rootV39Selection,verifyRootV39Load} from './root-v39-study.js?v=solstice
  * Modified 2026-12-08 (V80). SPDX-License-Identifier: AGPL-3.0-only
  * See LICENSE.txt and source.html. No warranty. */
 import {unlockTest,selectTestSteps,testSubjectChoices,createVisualTest,testEnvelope} from './visual-test.js?v=solstice34';
-import {createCompositionDirector,createVisualTransport,passageMusicPace,chooseOpeningSubject,tapestryVisualSource} from './composition.js?v=optics2';
-import {createEffects} from './effects.js?v=optics2';
-import {createEffectRepertoire,canFeature} from './effect-repertoire.js?v=optics2';
+import {createCompositionDirector,createVisualTransport,passageMusicPace,chooseOpeningSubject,tapestryVisualSource} from './composition.js?v=optics3';
+import {createEffects} from './effects.js?v=optics3';
+import {createEffectRepertoire,canFeature} from './effect-repertoire.js?v=optics3';
 import {createRootDirectionalMosh} from './root-directional-mosh.js?v=solstice22';
 import {rootDirectionalEnabled,ROOT_DIRECTIONAL_STEP,rootDirectionalSource} from './root-directional-gate.js?v=solstice22';
 import {vs,fs,postVS,postFS,copyFS,subjectFS} from './shaders.js?v=director1';
 import {openingEffects,openingEnd,resetOpening} from './opening.js?v=84.54.3';
-import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './policy.js?v=optics2';
+import {frameSteps,limitAutomaticEffects,effectProfiles,compatibility,capRenderedCost,bassGrade,createFramePacer,createEffectRotation,createEffectBalance,createOpticalPhrasing,createQualityGovernor,renderSize} from './policy.js?v=optics3';
 import {faces,activeFace,selectResidentFace,validateSceneManifest} from './faces-jk.js?v=solstice44';
 import {createSceneMix,createHeadEnsemble,celestialFlight,createPortraitShots,headView,headPose,blendHeadPose,layouts,labels as sceneLabels} from './scene-mix.js?v=director1';
 import {createPassagePlan,openingHeadView} from './routes.js?v=solstice44';
@@ -702,7 +702,11 @@ function glitchFrame(dt,transport){
   !dragging&&!keys.size&&!stunt&&visual.name!=='Still'&&performance.now()>=blankRecoveryUntil&&
   canFeature(masterPlan)&&geometry.peel<.02&&celestial.amount<.04&&!objectFrame.slots.some(s=>s.sky>.01);
  const openingPortrait=protectedArrival();
- feature=repertoire.update(dt,{enabled:featureReady,jump:audibleFrame?.jump,openingPortrait,
+ // In visual-only playback the camera step is capped at 65 ms. The
+ // opening and scene changes use the transport clock, so keep featured
+ // effects on that same clock when rendering falls below 15 fps.
+ const featureDt=featureReady&&!transport&&dt>0?Math.max(dt,audibleFrame?.dt||0):dt;
+ feature=repertoire.update(featureDt,{enabled:featureReady,jump:audibleFrame?.jump,openingPortrait,
    strength:strength*(openingPortrait?mix(.55,1,arrivalEnvelope().effects):1),
    preferred:masterMix.lead,affinity:k=>effectAffinity(k,artProfile),story:musicStory,grid:g},fxTargets);
  if(automaticOptics){const protectedResult=protectedOpticalHandoff.update(fxTargets,fxWeights,dt,{preferred:feature?.lead??(masterAuto&&masterMix.lead>=0?masterMix.lead:recipeLead),advance:!!feature,allowChange:!passage&&!introActive&&!sceneState.changing&&!paused&&!reduce&&(!!feature||!masterAuto||masterMix.allowOpticalChange)&&performance.now()>=blankRecoveryUntil,drama:intent.drama},protectedOpticalFrameInput(frameTicket,!!passage&&ready&&visible>0&&frameCurrent(),protectedRequested));if(protectedResult.hardRetire)retireProtectedOpticalOutput();const serial=opticalPhrasing.diagnostics().serial;if(serial!==opticalSerial){opticalSerial=serial;if(feature)fxSeedTarget=randomBetween(0,100);if(!fxWeights.some(x=>x>.026)){fxSeed=fxSeedTarget;foldSeed=fxSeed;}}}else{protectedOpticalHandoff.reset();opticalPhrasing.reset();opticalSerial=-1;}
@@ -714,7 +718,7 @@ function glitchFrame(dt,transport){
   (openingPortrait||!canFeature(masterPlan)||geometry.peel>=.02||celestial.amount>=.04||objectFrame.slots.some(s=>s.sky>.01));
  const cleanHandoff=!guided&&!manual&&!manualMode&&(sceneState.changing||!!passage||!!transition);
  if(cleanHandoff){for(let i=0;i<43;i++)fxTargets[i]=[7,8,28].includes(i)?Math.min(.20,fxTargets[i]):0;}
- const immediate=paused||reduce||visual.name==='Still';if(immediate){fxWeights.fill(0);fxTransition.reset();renderCostScale=1;}else if(guided||manual||manualMode){for(let i=0;i<43;i++)fxWeights[i]=mix(fxWeights[i],fxTargets[i],1-Math.exp(-dt*3));fxTransition.reset(fxWeights);}else{const v=fxTransition.update(fxTargets,dt,effectProfiles,!!passage||changingPlate||shortDrain||!!feature||featureRelease);fxWeights.set(v);if(cleanHandoff)for(let i=0;i<43;i++)if(![7,8,28].includes(i))fxWeights[i]*=Math.exp(-dt*8);}
+ const immediate=paused||reduce||visual.name==='Still';if(immediate){fxWeights.fill(0);fxTransition.reset();renderCostScale=1;}else if(guided||manual||manualMode){for(let i=0;i<43;i++)fxWeights[i]=mix(fxWeights[i],fxTargets[i],1-Math.exp(-dt*3));fxTransition.reset(fxWeights);}else{const v=fxTransition.update(fxTargets,feature?featureDt:dt,effectProfiles,!!passage||changingPlate||shortDrain||!!feature||featureRelease);fxWeights.set(v);if(cleanHandoff)for(let i=0;i<43;i++)if(![7,8,28].includes(i))fxWeights[i]*=Math.exp(-dt*8);}
  // Audible transients add detail to the selected family without restarting its long envelope.
  const accentAllowed=!manualMode&&!manual&&!guided&&!paused&&!reduce&&!introActive&&!passage&&visual.name!=='Still'&&musicPresence>.05&&!cleanHandoff&&!audibleFrame?.jump;
  // The transport owns attack age and decay. Never accumulate this lane in frame time.
