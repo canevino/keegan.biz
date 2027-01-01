@@ -16,6 +16,7 @@ function runtime(root,{failWorklet=false}={}){
  class Worker{constructor(url){this.url=url;this.sent=[];this.terminated=false;workers.push(this);}postMessage(m){if(this.terminated)throw Error('dead worker');this.sent.push(m);if(this.url.startsWith('track-analysis.js'))queueMicrotask(()=>this.onmessage?.({data:{boundaries:[],eventMap:{models:[]}}}));}terminate(){this.terminated=true;}}
  const sandbox={document,AudioContext,AudioWorkletNode,Worker,URL,URLSearchParams,AbortController,structuredClone,TextEncoder,TextDecoder,performance:{now:()=>now},console:{log(){},warn(...x){logs.push(x);},error(...x){logs.push(x);}},Event:class{constructor(type){this.type=type;}},CustomEvent:class{constructor(type,o){this.type=type;this.detail=o?.detail;}},setInterval:()=>++timer,clearInterval(){},setTimeout:(fn,ms)=>{timers.set(++timer,{fn,ms});return timer;},clearTimeout:id=>timers.delete(id),navigator:{mediaDevices:{}}};Object.assign(sandbox,target());sandbox.window=sandbox;const c=vm.createContext(sandbox);const run=s=>vm.runInContext(s,c);
  for(const f of ['mir.js','structure.js','essentia-adapter.js','audio-timeline.js','musical-events.js','music-structure.js','musical-context.js','audible-grid.js','model-client.js','model-timeline.js'])run(read(root,f));
+ if(!baseline)run(read(root,'device-audio.js'));
  // Observation/control hooks are added only in this VM, never to production source.
  run(read(root,'music.js').replace(/\}\)\(\);\s*$/,`globalThis.audioProbe={ensureContext,connectElement,connectStream,stopStream,resetMeters,recoverAnalysis,recoverRhythmWorker,ensureRhythmWorker,outputFeatures,eventPosition,musicalGroove,suspendMedia,resumeMedia,submitDeep,analyze,ticket:()=>++captureEpoch,
  seedQueue:f=>{files=f;index=0;input="files";audio.paused=false;audio.ended=false;},state:()=>({index,captureEpoch,inputStream,bufferStatus,ctx,mediaElementSource,streamSource,monitorGain,delayNode,lookaheadSeconds,input,worklet,workletPacket,analysisGeneration,epoch:typeof workletEpoch==='undefined'?null:workletEpoch,analysisRetryAt,eventRows:eventRows.length,eventModels:eventModels.length,timeline:timeline.frames.length,spectralPending,rhythmWorker,deepWorker,deepStatus,sourceState}),
@@ -46,6 +47,33 @@ async function fresh(){const r=runtime(root);for(const id of ['tabAudio','device
   console.log(label,'grant, denial, stop/late grant or denial, newer grant or denial, explicit next, stale ended PASS');
  }
  for(const [label,surface] of [['tab','monitor'],['device','browser']]){const r=await fresh(),q=prompt(r,label),wrong=stream(safe);const video={stops:0,getSettings:()=>({displaySurface:surface}),stop(){this.stops++}};wrong.getVideoTracks=()=>[video];wrong.getTracks=()=>[wrong.t,video];q.grant(wrong);await q.done;await flush();assert.equal(r.p.state().inputStream,null);assert.equal(wrong.t.stops,1);assert.equal(video.stops,1);}console.log('wrong tab/device display surface retires both tracks PASS');
+ if(!baseline){
+  for(const seconds of [15,30,60,90]){
+   for(const settings of [{},{suppressLocalAudioPlayback:true},{suppressLocalAudioPlayback:false,restrictOwnAudio:true}]){
+    const r=await fresh();r.$('bufferDuration').value=String(seconds);
+    const q=prompt(r,'device'),st=stream(settings);q.grant(st);await q.done;
+    const {ctx,delayNode,streamSource}=r.p.state();
+    assert.equal(r.m.lookahead,seconds);
+    assert.equal(r.m.analysis.capturePolicy.route,'replay');
+    assert.equal(paths(streamSource,ctx.destination),0);
+    const start=ctx.currentTime;
+    r.clock(start+seconds-.5,0,100000+1000*(seconds-.5));r.p.analyze();
+    await r.$('playBuffer').onclick();
+    assert.equal(r.m.buffer.state,'filling');assert.equal(st.t.stops,0);
+    r.clock(start+seconds+.5,0,100000+1000*(seconds+.5));r.p.analyze();
+    assert.equal(r.m.buffer.state,'ready');assert.equal(r.m.source,'idle');
+    assert.equal(paths(delayNode,ctx.destination),0);
+    await r.$('playBuffer').onclick();
+    assert.equal(st.t.stops,1);assert.equal(r.m.source,'device');
+    assert.equal(paths(delayNode,ctx.destination),1);assert.equal(paths(streamSource,ctx.destination),0);
+    assert(Math.abs(r.m.eventClock-(start+.5))<.1);
+    r.clock(start+2*seconds+1,0,100000+1000*(2*seconds+1));r.p.analyze();
+    assert.equal(r.m.buffer.state,'idle');assert.equal(r.p.state().timeline,0);
+    assert.equal(paths(delayNode,ctx.destination),0);
+   }
+  }
+  console.log('Device buffer: 12 unsupported sharing combinations, isolated replay and expiry PASS');
+ }
  const r=await fresh();end(r);await flush();assert.equal(r.p.state().index,1);assert.equal(r.$('audio').paused,false);console.log('ordinary auto advance PASS');
  const b=await fresh();const s=stream(safe);await b.p.connectStream(s,'tab',b.p.ticket(),true);const old=b.p.state();b.p.seedHistory();assert.equal(old.lookaheadSeconds,30);assert.equal(paths(old.streamSource,old.ctx.destination),1);s.t.readyState='ended';s.t.onended();assert.equal(paths(old.streamSource,old.ctx.destination),0);assert.equal(b.p.state().timeline,0);console.log('ended source: simulated monitor disconnect and descriptor discard confirmed; physical tail not measured');
 })().catch(e=>{console.error(e);process.exitCode=1;});

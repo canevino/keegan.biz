@@ -37,7 +37,7 @@
   "baseline_sha256": "c63a720265e3b42279da21b85251d58e517d88c9dddc1d3b8808c9d844740757",
   "build": "solstice40-root",
   "cacheEpoch": "solstice40",
-  "executionStatus": "Solstice 44 verified browser rehearsal candidate. Native MacBook playback and live system-audio synchronization pending. Response references are not executed-byte or hardware proof.",
+  "executionStatus": "Device audio. Browser checks use synthetic input. Physical Mac and Windows playback remains unverified.",
   "manifestInventory": {
     "head": [
       [
@@ -238,7 +238,8 @@
     "Solstice 41 applies Classic shading to J and K with reduced surface density. The core, shared audio buffer and six model defaults remain on 38m settings.",
     "Solstice 42 restores the cloud opening, removes automatic Hand, unifies scan presentation and refines the countdown. The core, shared audio buffer and six model defaults remain on 38m settings.",
     "Solstice 43 resolves the opening cloud into the resident face before scene selection. The core, shared audio buffer and six model defaults remain on 38m settings.",
-    "Solstice 44 rotates J and K, revises midnight lighting and separates music and test controls. The core, shared audio buffer and six model defaults remain on 38m settings."
+    "Solstice 44 rotates J and K, revises midnight lighting and separates music and test controls. The core, shared audio buffer and six model defaults remain on 38m settings.",
+    "Device audio supports continuous isolated playback and a rolling system buffer. The director honors the base shot after a long arrival."
   ],
   "parent_bridge_sha256": "bc9d2f83fc9eef9b1e20c204dd9888d1b8391e34d547f08dee6a3bcaf92fcb2a",
   "parent_cheese1_sha256": "b711aa42a23f4e7569f913632db17ff487b0646525e1283836a3f202dd047c4e",
@@ -356,8 +357,8 @@
     {
       "path": "engine/composition.js",
       "scope": "current-source-reference",
-      "sha256": "dcab0a12bd6ced62bede574fe6da08742c1e3ae9b677ab960f9c9e0380902a98",
-      "url": "engine/composition.js?v=solstice42"
+      "sha256": "6e16837be17598ea5401e138bb20dfc5ae94083ea9df4e33b5ffeb0813d32708",
+      "url": "engine/composition.js?v=device1"
     },
     {
       "path": "engine/continuity.js",
@@ -482,8 +483,8 @@
     {
       "path": "engine/scene.js",
       "scope": "current-source-reference",
-      "sha256": "8d1da3f52cc9bb0576163091fd0f2237ee66e2408f564e288e6cba319f4c31fc",
-      "url": "engine/scene.js?v=solstice44"
+      "sha256": "7d4a6dc4f351dea0b30cf1b9714fa559b8be575f3bceef8b871a0a7438762d09",
+      "url": "engine/scene.js?v=device1"
     },
     {
       "path": "engine/shaders.js",
@@ -542,8 +543,8 @@
     {
       "path": "index.html",
       "scope": "current-response-reference",
-      "sha256": "899c69fffbfde7cc29de9e213b93aa1d44af337da8277e8770064448f5db39fe",
-      "url": "index.html?v=solstice44"
+      "sha256": "fa26f31f20462a7f98871ec9d8cac835bdb8fc1d9a472fd5e722229d423b3002",
+      "url": "index.html?v=device1"
     },
     {
       "path": "mir.js",
@@ -596,8 +597,8 @@
     {
       "path": "music.js",
       "scope": "current-source-reference",
-      "sha256": "49e7f3f3d33690cab5d0ab7c6ad35d91a13a1aa3231d10442da67620ae29854a",
-      "url": "music.js?v=solstice37a"
+      "sha256": "620f28bda876ad62c05875e79ee26220587f671805a3b8e8d936b24f39854dbb",
+      "url": "music.js?v=device1"
     },
     {
       "path": "musical-context.js",
@@ -626,8 +627,8 @@
     {
       "path": "privacy.html",
       "scope": "reference",
-      "sha256": "2cab0dde39e3f5b756ae2b5dbea3de7b15271baa24689796bb5a2c0d3421c5ec",
-      "url": "privacy.html"
+      "sha256": "07b0b91d064fdeaad3930dcc4936b8361b408179c3e4c5e5ae9253dd8668ad11",
+      "url": "privacy.html?v=device1"
     },
     {
       "path": "r1-worker.js",
@@ -644,14 +645,14 @@
     {
       "path": "scene.js",
       "scope": "current-source-reference",
-      "sha256": "9f210e65ffdc93722183dd676b7d726f65a557a523d2a4f5ed10e2b6632d3e3a",
+      "sha256": "cbc3deaf775b0ee7b684f692bbf0266c1c46439dc18a41b80de515de9f874f1a",
       "url": "scene.js?v=solstice44"
     },
     {
       "path": "source.html",
       "scope": "current-response-reference",
       "sha256": "61c9ae5dd1803fcfc0b92008db3a55bcc2f5a693b41154bfb7a1993fd2ea428a",
-      "url": "source.html?v=solstice44"
+      "url": "source.html?v=device1"
     },
     {
       "path": "sponge/index.html",
@@ -686,8 +687,8 @@
     {
       "path": "launch.mjs",
       "scope": "current-source-reference",
-      "sha256": "f8093306aabb590942dc87af211f91dc04b587b0db8569b1f927f28fe3d8b1ec",
-      "url": "launch.mjs?v=solstice44"
+      "sha256": "25b1efc2b065a82687e4b77f64bb2c24d69f8a25c628cfab24dc98acffc45311",
+      "url": "launch.mjs?v=device1"
     },
     {
       "path": "check.html",
@@ -842,8 +843,8 @@
     {
       "path": "index.html",
       "scope": "current-source-reference",
-      "sha256": "899c69fffbfde7cc29de9e213b93aa1d44af337da8277e8770064448f5db39fe",
-      "url": "index.html?v=solstice44"
+      "sha256": "fa26f31f20462a7f98871ec9d8cac835bdb8fc1d9a472fd5e722229d423b3002",
+      "url": "index.html?v=device1"
     },
     {
       "path": "festival/materials.mjs",
@@ -1706,8 +1707,8 @@
     {
       "path": "tests/classic.test.mjs",
       "scope": "current-source-reference",
-      "sha256": "176d5adb8503ca8468c9047900a6d2ca207769bc7f83df438609706a3df84294",
-      "url": "tests/classic.test.mjs?v=solstice44"
+      "sha256": "d1a8ca01b9830f9b91532627f9bd49c426e84e41ac0bd7b1318b2d6ea99c6b63",
+      "url": "tests/classic.test.mjs?v=device1"
     },
     {
       "path": "engine/faces-jk.js",
@@ -1762,13 +1763,31 @@
       "scope": "current-source-reference",
       "sha256": "ce4234f58035e5580b8462167a7468349960fc64550de043697b26a2ff6d2389",
       "url": "tests/face-inventory.test.mjs?v=solstice44"
+    },
+    {
+      "path": "device-audio.js",
+      "scope": "current-source-reference",
+      "sha256": "6be2623cd695ccb5eadbc665a87e20a8ba1eb71939f5dc0611688d5ea1677bac",
+      "url": "device-audio.js?v=device1"
+    },
+    {
+      "path": "tests/device-audio.test.cjs",
+      "scope": "current-source-reference",
+      "sha256": "21f63b6cf14d13542c6c000500eddbf45da671695ff0083d4608ba239ac05632",
+      "url": "tests/device-audio.test.cjs?v=device1"
+    },
+    {
+      "path": "tools/verify-device-audio.cjs",
+      "scope": "current-source-reference",
+      "sha256": "b2f0fde8c30531903b2ef97dc0b4746273f4f30e04e387bf9db29843127a68ea",
+      "url": "tools/verify-device-audio.cjs?v=device1"
     }
   ],
   "routeBuild": "root",
   "runtimePins": {
     "buildEvidenceScriptURL": "/splat/build-evidence.js?v=solstice40",
     "geometryCacheEpoch": "solstice44",
-    "sceneModuleURL": "/splat/engine/scene.js?v=solstice44",
+    "sceneModuleURL": "/splat/engine/scene.js?v=device1",
     "workerURL": "/splat/r1-worker.js?v=solstice44"
   },
   "soloInventory": {

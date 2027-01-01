@@ -9,10 +9,26 @@ function recoverWindowsImport(){
  location.replace(next);
  return true;
 }
+function showRecovery(){
+ const by=id=>document.getElementById(id);
+ window.roomMusic?.haltForRenderer();
+ document.body.classList.remove('compatible');
+ by('sourceGate').hidden=by('musicPanel').hidden=by('progress').hidden=true;
+ by('musicToggle').disabled=by('playToggle').disabled=true;
+ by('loading').hidden=false;
+ by('loadText').textContent=safe?'Player unavailable. ':'Full player unavailable. ';
+ const link=by('loading').querySelector('a');
+ link.classList.remove('test-only');
+ if(safe){
+  const url=new URL(location.href);url.searchParams.delete('safe');
+  link.href=url.href;link.textContent='Full player';
+ }
+ by('retry').hidden=false;by('retry').onclick=()=>location.reload();
+}
 if(safe){
  try{(await import('./festival/compatible.mjs?v=solstice44')).start()}
- catch(e){console.error(e);document.body.classList.remove('compatible');document.getElementById('loadText').textContent='Player unavailable. Reload to try again.'}
+ catch(e){console.error(e);showRecovery()}
 }else{
- try{await import('./engine/scene.js?v=solstice44')}
- catch(e){console.error(e);if(!recoverWindowsImport())document.getElementById('loadText').textContent='Full player unavailable. Choose Lightweight player.'}
+ try{await import('./engine/scene.js?v=device1')}
+ catch(e){console.error(e);if(!recoverWindowsImport())showRecovery()}
 }

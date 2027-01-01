@@ -287,7 +287,9 @@ export function createCompositionDirector(random = Math.random) {
       spatial:.6+owed(head?'architecture':'portrait')+(head?.85:0)+(story.drop&&story.impactLane==='space'?2:0),
       cloud:.26+texture+owed('abstract'), peel:.35+energy, geometry:.45+energy, optics:.4+(profile.mechanical||0)};
     // Fixed camera and unfinished geometry cannot safely start a layout change.
-    const leaveHead=head&&sceneAge>=24&&!input.soloSubject&&!input.unsettled&&!input.busy&&input.canNavigate!==false;
+    // Arrival or an object can consume the entire 24s threshold. Honor
+    // the promised base shot before forcing another trip to the room.
+    const leaveHead=head&&!baseShotDue&&sceneAge>=24&&!input.soloSubject&&!input.unsettled&&!input.busy&&input.canNavigate!==false;
     if(leaveHead){baseShotDue=false;subjectRecent=['room',...subjectRecent].slice(0,4);subjectSelections.room++;return directPlan('room','subject','room',story,grid);}
     const retainBase=(head||room)&&baseShotDue&&!input.unsettled;
     const allowedSubjects=input.soloSubject?[input.soloSubject]:input.unsettled?[room?'room':'head']:retainBase||room&&sceneAge<30?[scene]:input.canNavigate===false?(room?['room','abstract']:head?['head','ball','can','cheese','sponge','abstract']:['head','abstract']):primarySubjects;

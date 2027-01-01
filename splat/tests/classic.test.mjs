@@ -52,7 +52,7 @@ test('Classic module pins match the shipped files',()=>{
  const manifest=JSON.parse(read('build-manifest.json'));
  for(const path of ['engine/scene.js','engine/shaders.js','festival/classic.mjs','scene.js','launch.mjs','festival/objects.mjs','festival/scan.mjs']){
   const pin=manifest.probe.find(row=>row.path===path);
-  assert.equal(pin.url,path+(path==='engine/shaders.js'?'?v=solstice41':path.startsWith('festival/')?'?v=solstice42':'?v=solstice44'));
+  assert.equal(pin.url,path+(path==='engine/shaders.js'?'?v=solstice41':path.startsWith('festival/')?'?v=solstice42':path==='scene.js'?'?v=solstice44':'?v=device1'));
   assert.equal(pin.sha256,createHash('sha256').update(read(path)).digest('hex'));
  }
 });

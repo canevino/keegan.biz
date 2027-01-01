@@ -1,4 +1,13 @@
 <!doctype html><!-- Splat visualizer: Copyright (C) 2026 Keegan Andrulis. AGPL-3.0-only. Modified 2026-12-08. See LICENSE.txt. --><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>splat | keegan.biz</title><link rel="stylesheet" href="style.css?v=r5-35a195a294ac"><link rel="stylesheet" href="/splat/chrome-green-white.css?v=r5-c192223b8490"><style>
+#musicPanel #deviceSetup summary{font-size:13px;font-weight:normal;padding:8px 0}
+#musicPanel #deviceSetup p{line-height:1.5}
+#musicPanel #deviceSetup label{margin:12px 0}
+#musicPanel #deviceSetup select{max-width:100%}
+#musicPanel #findDevices{color:var(--ui-green);text-decoration:underline;text-underline-offset:3px}
+#musicPanel :is(#startDevice,#playBuffer){display:block;width:100%;padding:10px 12px;margin-top:8px}
+#musicPanel #playBuffer:disabled{border:1px solid var(--ui-line)}
+#musicPanel #liveStatus{margin-bottom:8px}
+
 #festivalControls[hidden]{display:none!important}
 #festivalControls{position:fixed;z-index:99999;bottom:max(12px,env(safe-area-inset-bottom));right:12px;display:flex;align-items:center;flex-wrap:wrap;gap:12px;background:#10101adc;color:#f7dfac;padding:8px 14px;max-width:94vw;font:14px Arial,sans-serif}
 #festivalControls button{font:inherit;color:inherit;background:none;border:none;padding:6px;cursor:pointer}
@@ -43,7 +52,23 @@ body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#
   <section id="liveInput" aria-label="Live audio">
     <div class="choices tight"><button id="tabAudio" disabled aria-pressed="false">tab audio</button><button id="deviceAudio" disabled aria-pressed="false">system audio</button><button id="micAudio" disabled aria-pressed="false">microphone</button><button id="stopInput" disabled>stop</button></div>
     <div><label class="check"><input id="bufferAudio" type="checkbox" checked> Buffer shared audio for the director</label><label>Lookahead <select id="bufferDuration"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90" selected>90 seconds</option></select></label></div>
-    <p id="liveStatus" role="status">Share sound when prompted. The microphone only drives the visuals.</p>
+    <p id="liveStatus" role="status">For system audio, share your screen with sound. If Chrome can’t isolate playback, pause the original and press Play when the buffer is ready.</p>
+    <button id="playBuffer" class="primary-action" hidden disabled>Play buffer</button>
+    <details id="deviceSetup">
+      <summary>Continuous device audio</summary>
+      <p>Install a virtual cable, then send music to it. Splat plays through a separate output after the selected delay.</p>
+      <p><b>Mac</b> · Select BlackHole 2ch in System Settings → Sound → Output.</p>
+      <p><b>Windows</b> · In Volume mixer, set the app’s output to CABLE Input (VB-Audio). Select CABLE Output below.</p>
+      <p>Chrome may briefly open the microphone to list devices. Only the selected cable feeds the buffer.</p>
+      <button id="findDevices" disabled>Find audio devices</button>
+      <p id="deviceStatus" role="status"></p>
+      <div id="deviceChoices" hidden>
+        <label>Music input<select id="deviceInput"></select></label>
+        <label>Play through<select id="deviceOutput"></select></label>
+        <button id="startDevice" class="primary-action" disabled>Start device buffer</button>
+      </div>
+      <p>Restore your usual sound output when you finish.</p>
+    </details>
   </section>
   <details class="test-only" id="renderOptions"><summary>Rendering</summary><label>Rendering load <select id="renderLoad"><option value="auto">Automatic</option><option value="reduced">Reduced</option></select></label><p id="renderLoadInfo" class="note">Adapts to your device.</p><a href="?safe=1">Lightweight player</a></details>
   <div class="music-response">
@@ -63,7 +88,7 @@ body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#
     </details>
   </div>
   <details class="test-only"><summary>Check files</summary><p id="buildStatus" hidden></p><button id="verifyBuild" type="button">Save build evidence</button><p id="buildCheckResult" role="status"></p><p class="note">Pause playback before checking file responses. No audio is collected.</p></details>
-  <p class="note"><a href="privacy.html?v=solstice22">Privacy</a> · <a href="source.html?v=solstice41">Source &amp; credits</a></p>
+  <p class="note"><a href="privacy.html?v=device1">Privacy</a> · <a href="source.html?v=device1">Source &amp; credits</a></p>
 </aside>
 
 <aside id="testPanel" hidden aria-label="Visual test">
@@ -103,5 +128,5 @@ body.compatible>:is(#loading,#sourceGate,footer,aside:not(#compatibleControls),#
 
 </aside>
 
-<script src="mir.js?v=solstice33"></script><script src="structure.js?v=solstice33"></script><script src="essentia-adapter.js?v=solstice29"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="musical-events.js?v=solstice22"></script><script src="music-structure.js?v=solstice33"></script><script src="musical-context.js?v=solstice33"></script><script src="audible-grid.js?v=84.55.8-i2a-ball1-visual2-beat1"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="music.js?v=solstice37a"></script><script src="build-evidence.js?v=solstice40"></script><script type="module" src="launch.mjs?v=solstice44"></script>
+<script src="mir.js?v=solstice33"></script><script src="structure.js?v=solstice33"></script><script src="essentia-adapter.js?v=solstice29"></script><script src="audio-timeline.js?v=84.55.5-audio"></script><script src="musical-events.js?v=solstice22"></script><script src="music-structure.js?v=solstice33"></script><script src="musical-context.js?v=solstice33"></script><script src="audible-grid.js?v=84.55.8-i2a-ball1-visual2-beat1"></script><script src="model-client.js?v=84.54.3"></script><script src="model-timeline.js?v=84.54.3"></script><script src="device-audio.js?v=device1"></script><script src="music.js?v=device1"></script><script src="build-evidence.js?v=solstice40"></script><script type="module" src="launch.mjs?v=device1"></script>
 </body></html>

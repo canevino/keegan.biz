@@ -1,3 +1,42 @@
+Device audio in the full /splat player
+
+For uninterrupted desktop music in Chrome, open Music → Continuous device audio.
+Select a lookahead of 15, 30, 60 or 90 seconds. Start with the music paused.
+
+• macOS — Install BlackHole 2ch and choose it in System Settings → Sound → Output.
+• Windows — Install VB-CABLE. In Volume mixer, send the music app to CABLE Input.
+
+Click Find audio devices and allow Chrome to list devices. Select BlackHole 2ch
+or CABLE Output for Music input and physical speakers or headphones for Play
+through. Click Start device buffer, then play the music. The original goes to
+the cable, so silence during the initial delay is expected. Leave Splat open
+and in the foreground. Stop clears the buffer. Restore the usual system or app
+output when done. Audio routed to the cable can include other apps and alerts.
+
+Without a cable, select system audio, choose Entire Screen and share audio.
+If Chrome confirms local playback suppression and self-audio exclusion, Splat
+runs continuously. Otherwise it holds the last selected interval in memory.
+Pause the original when ready, leave sharing active and click Play last … seconds.
+Splat ends sharing before playing that interval once. To listen to the original
+and use live visuals without advance planning, uncheck Buffer before sharing.
+Microphone input always stays analysis-only. Lightweight playback is visual-only.
+
+Checks from this directory
+  node --test tests/*.test.*
+  node --experimental-vm-modules tools/verify-integration.cjs
+  node --experimental-vm-modules tools/verify-audit2.cjs
+  node tools/verify-production.cjs
+  node tools/verify-audio-pass7.cjs
+  node tools/verify-capture-pass8.cjs
+
+With the repository served at localhost:3000 and Playwright installed
+  node tools/verify-device-audio.cjs http://localhost:3000/splat/
+  node tools/verify-device-audio.cjs http://localhost:3000/splat/ --renderer --models
+
+The browser test uses synthetic stereo input and simulated device selection.
+Set LOOKAHEAD to a supported number of seconds and CHROMIUM_PATH to a browser
+executable as needed. Check real output, fallback and unplug behavior on each OS.
+
 Splat V84.53 (complete)
 Optical review: explicit dominant optical phrasing, one or two compatible supports, 14-second ordinary lead dwell and drain before discrete seed changes; removed the all-43 automatic recipe. Audible accents reinforce only selected layers. Existing manual mixer remains unrestricted, and the guided Optical effects category adds nine controlled combination studies after the 43 individual choices. Reset image histories on transport jumps, source changes, passages, layout changes, invalid history, rendering gaps and explicit reset; the datamosh pass uses confidence-aware block/dense optical flow and elapsed-frame-scaled retention. Directional contiguous-run sorting retains full manual and bounded automatic variants. Glyph reconstruction uses a spatial reveal with irregular pockets; Ukrainian edge treatments retain letters, with small local rotations rather than replacement by line symbols. Existing black paper setting is passed through (black is its sole UI choice); source/palette ink coloration retained. Ordered/blue-noise dither no longer computes an unnecessary stochastic hash, and manual error-diffusion buffers are capped at 320 x 240. Visibility recovery clears optical envelopes. Longer dedicated optics leases allow development and recovery. No TV or mirror recursion added. Prior visual and audio code remains intact except for optical integration and version references.
 
